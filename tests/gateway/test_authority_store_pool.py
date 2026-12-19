@@ -20,7 +20,7 @@ from gateway.session_authority import SessionAuthority
 from persistence.core.aio import AwaitableStore
 
 _STORE_POOL = "authority-store"
-_REAL_STORE_POOL = "hermes-sqlite-store"  # the SQLite store's own executor
+_REAL_STORE_POOL = "synapse-sqlite-store"  # the SQLite store's own executor
 
 
 @contextlib.asynccontextmanager
@@ -63,13 +63,13 @@ def _on_store_pool(threads):
 
 @pytest.fixture
 def sqlite_store():
-    from hermes_constants import get_hermes_home
+    from synapse_constants import get_synapse_home
     from persistence import ProfileScope
     from persistence.sqlite import SQLiteBackend, _registry
-    home = get_hermes_home() / "profiles" / "pool"
+    home = get_synapse_home() / "profiles" / "pool"
     home.mkdir(parents=True, exist_ok=True)
     scope = ProfileScope(profile_dir=home, name="pool")
-    backend = SQLiteBackend({scope.hermes_home_key: home / "state.db"})
+    backend = SQLiteBackend({scope.synapse_home_key: home / "state.db"})
     try:
         yield backend.open(scope)
     finally:

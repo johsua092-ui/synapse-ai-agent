@@ -33,18 +33,18 @@ document.getElementById('root')!.innerHTML = `
 
 /** What store/translucency.ts sets on <html> for Glass at its default 29% tint. */
 const setGlass = (scope: GlassScope | null) => {
-  root.toggleAttribute('data-hermes-glass-on', scope !== null)
-  root.toggleAttribute('data-hermes-glass', scope !== null)
+  root.toggleAttribute('data-synapse-glass-on', scope !== null)
+  root.toggleAttribute('data-synapse-glass', scope !== null)
 
   if (scope === null) {
-    root.removeAttribute('data-hermes-glass-scope')
+    root.removeAttribute('data-synapse-glass-scope')
     root.style.removeProperty('--translucency-glass-keep')
     root.style.removeProperty('--glass-rail-edge')
 
     return
   }
 
-  root.setAttribute('data-hermes-glass-scope', scope)
+  root.setAttribute('data-synapse-glass-scope', scope)
   root.style.setProperty('--translucency-glass-keep', '71%')
   root.style.setProperty(
     '--glass-rail-edge',

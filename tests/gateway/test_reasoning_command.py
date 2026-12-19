@@ -68,15 +68,15 @@ class TestReasoningCommand:
 
     @pytest.mark.asyncio
     async def test_reasoning_command_reloads_current_state_from_config(self, tmp_path, monkeypatch):
-        hermes_home = tmp_path / "hermes"
-        hermes_home.mkdir()
-        config_path = hermes_home / "config.yaml"
+        synapse_home = tmp_path / "synapse"
+        synapse_home.mkdir()
+        config_path = synapse_home / "config.yaml"
         config_path.write_text(
             "agent:\n  reasoning_effort: none\ndisplay:\n  show_reasoning: true\n",
             encoding="utf-8",
         )
 
-        monkeypatch.setattr(gateway_run, "_hermes_home", hermes_home)
+        monkeypatch.setattr(gateway_run, "_synapse_home", synapse_home)
 
         runner = _make_runner()
         runner._reasoning_config = {"enabled": True, "effort": "xhigh"}
@@ -93,12 +93,12 @@ class TestReasoningCommand:
     async def test_handle_reasoning_command_accepts_extended_efforts(
         self, tmp_path, monkeypatch, effort
     ):
-        hermes_home = tmp_path / "hermes"
-        hermes_home.mkdir()
-        (hermes_home / "config.yaml").write_text(
+        synapse_home = tmp_path / "synapse"
+        synapse_home.mkdir()
+        (synapse_home / "config.yaml").write_text(
             "agent:\n  reasoning_effort: medium\n", encoding="utf-8"
         )
-        monkeypatch.setattr(gateway_run, "_hermes_home", hermes_home)
+        monkeypatch.setattr(gateway_run, "_synapse_home", synapse_home)
 
         runner = _make_runner()
         event = _make_event(f"/reasoning {effort}")
@@ -115,10 +115,10 @@ class TestReasoningCommand:
     async def test_reasoning_status_scope_follows_this_sessions_override(self, tmp_path, monkeypatch):
         from agent.i18n import t
 
-        hermes_home = tmp_path / "hermes"
-        hermes_home.mkdir()
-        (hermes_home / "config.yaml").write_text("agent:\n  reasoning_effort: low\n", encoding="utf-8")
-        monkeypatch.setattr(gateway_run, "_hermes_home", hermes_home)
+        synapse_home = tmp_path / "synapse"
+        synapse_home.mkdir()
+        (synapse_home / "config.yaml").write_text("agent:\n  reasoning_effort: low\n", encoding="utf-8")
+        monkeypatch.setattr(gateway_run, "_synapse_home", synapse_home)
         runner = _make_runner()
         session_key = runner._session_key_for_source(_make_event().source)
 
@@ -140,11 +140,11 @@ class TestReasoningCommand:
 
 
     def test_resolve_session_reasoning_prefers_session_override(self, tmp_path, monkeypatch):
-        hermes_home = tmp_path / "hermes"
-        hermes_home.mkdir()
-        (hermes_home / "config.yaml").write_text("agent:\n  reasoning_effort: low\n", encoding="utf-8")
+        synapse_home = tmp_path / "synapse"
+        synapse_home.mkdir()
+        (synapse_home / "config.yaml").write_text("agent:\n  reasoning_effort: low\n", encoding="utf-8")
 
-        monkeypatch.setattr(gateway_run, "_hermes_home", hermes_home)
+        monkeypatch.setattr(gateway_run, "_synapse_home", synapse_home)
 
         runner = _make_runner()
         source = _make_event("/reasoning").source
@@ -155,9 +155,9 @@ class TestReasoningCommand:
 
 
     def test_run_agent_includes_enabled_mcp_servers_in_gateway_toolsets(self, tmp_path, monkeypatch):
-        hermes_home = tmp_path / "hermes"
-        hermes_home.mkdir()
-        (hermes_home / "config.yaml").write_text(
+        synapse_home = tmp_path / "synapse"
+        synapse_home.mkdir()
+        (synapse_home / "config.yaml").write_text(
             "platform_toolsets:\n"
             "  cli: [web, memory]\n"
             "mcp_servers:\n"
@@ -168,8 +168,8 @@ class TestReasoningCommand:
             encoding="utf-8",
         )
 
-        monkeypatch.setattr(gateway_run, "_hermes_home", hermes_home)
-        monkeypatch.setattr(gateway_run, "_env_path", hermes_home / ".env")
+        monkeypatch.setattr(gateway_run, "_synapse_home", synapse_home)
+        monkeypatch.setattr(gateway_run, "_env_path", synapse_home / ".env")
         monkeypatch.setattr(
             gateway_run,
             "_resolve_runtime_agent_kwargs",
@@ -219,10 +219,10 @@ class TestLoadShowReasoningCoercion:
     """Regression: display.show_reasoning must be coerced, not bool()'d."""
 
     def _load_with_config(self, tmp_path, monkeypatch, yaml_body: str) -> bool:
-        hermes_home = tmp_path / "hermes"
-        hermes_home.mkdir()
-        (hermes_home / "config.yaml").write_text(yaml_body, encoding="utf-8")
-        monkeypatch.setattr(gateway_run, "_hermes_home", hermes_home)
+        synapse_home = tmp_path / "synapse"
+        synapse_home.mkdir()
+        (synapse_home / "config.yaml").write_text(yaml_body, encoding="utf-8")
+        monkeypatch.setattr(gateway_run, "_synapse_home", synapse_home)
         return gateway_run.GatewayRunner._load_show_reasoning()
 
     def test_quoted_false_is_false(self, tmp_path, monkeypatch):

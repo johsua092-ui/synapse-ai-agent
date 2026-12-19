@@ -18,8 +18,8 @@ import type { UiPreferencesBridge } from './sync'
 // (#145536 re-review round 3), against the real native writer on a real file:
 // a removal elsewhere, an edit carried over a reload or a takeover, a tab
 // whose unsent edit another tab already took over.
-const MODE = 'hermes-desktop-mode-v1'
-const FAVORITES = 'hermes.desktop.favorite-models'
+const MODE = 'synapse-desktop-mode-v1'
+const FAVORITES = 'synapse.desktop.favorite-models'
 
 const dirs: string[] = []
 const stops: (() => void)[] = []
@@ -27,7 +27,7 @@ const listeners = new Set<(snapshot: UiPreferencesSnapshot) => void>()
 const tick = (ms = 400) => new Promise(resolve => setTimeout(resolve, ms))
 
 function storeFile(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hermes-ui-concurrent-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'synapse-ui-concurrent-'))
   dirs.push(dir)
 
   return path.join(dir, 'ui-preferences.json')
@@ -185,7 +185,7 @@ it('a sibling tab flushing after another tab’s unsent favorite never drops tha
 
 it('an explicit reset stays deleted when a peer snapshot lands before flush', async () => {
   const file = storeFile()
-  const VISIBLE = 'hermes.desktop.visible-models'
+  const VISIBLE = 'synapse.desktop.visible-models'
   await writeUiPreferences(file, { values: { [VISIBLE]: JSON.stringify(['openai::gpt-5']) } })
   window.localStorage.setItem(VISIBLE, JSON.stringify(['openai::gpt-5']))
 

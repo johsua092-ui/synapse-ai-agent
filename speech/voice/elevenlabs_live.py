@@ -1,10 +1,10 @@
-"""ElevenLabs Realtime live engine: ElevenLabs' speech-to-speech model as the voice of Hermes.
+"""ElevenLabs Realtime live engine: ElevenLabs' speech-to-speech model as the voice of Synapse.
 
 ``voice.voice_chat_mode: elevenlabs-live`` gives the microphone and speaker to ElevenLabs Realtime
 (``wss://api.elevenlabs.io/v1/convai/realtime``), which speaks the OpenAI Realtime wire protocol
 (https://elevenlabs.io/docs/eleven-agents/guides/openai-realtime-compatibility). The model answers
-what it can itself and hands real work to Hermes through the shared ``ask_hermes`` /
-``steer_hermes`` / ``cancel_hermes`` tools (``speech.voice.live_policy``).
+what it can itself and hands real work to Synapse through the shared ``ask_synapse`` /
+``steer_synapse`` / ``cancel_synapse`` tools (``speech.voice.live_policy``).
 
 Division of labour:
 
@@ -15,7 +15,7 @@ Division of labour:
   this host;
 * the renderer (``apps/desktop/src/lib/realtime-socket-live.ts``, the transport it shares with
   Grok Voice) holds the WebSocket, streams 24 kHz PCM16 both ways and turns tool calls into
-  Hermes turns.
+  Synapse turns.
 """
 
 from __future__ import annotations
@@ -26,7 +26,7 @@ import urllib.error
 import urllib.request
 from typing import Any, Optional
 
-from hermes_cli.urllib_security import open_credentialed_url
+from synapse_cli.urllib_security import open_credentialed_url
 from speech.voice.live_auth import KeyRejected, rejects_key, vendor_reason
 from speech.voice.live_policy import MissingLiveCredential, openai_function_tools, realtime_instructions
 
@@ -47,12 +47,12 @@ HTTP_TIMEOUT = 15
 
 NO_CREDENTIAL_REASON = "no ElevenLabs API key (set ELEVENLABS_API_KEY or voice.elevenlabs_live.api_key)"
 
-# Hermes' result reaches the model as `<system>`-tagged user text asking it to say a line (this
+# Synapse' result reaches the model as `<system>`-tagged user text asking it to say a line (this
 # model ignores mid-call `system` items and the wire has no force_message).
 _RESULT_DELIVERY = (
     "A <system> line asking you to say something to the user carries the task's result: say it "
     "word for word as your own words, then stop; do not repeat or summarize it again unless the "
-    "user asks you to. Other <system> lines are context from Hermes, not the user's words."
+    "user asks you to. Other <system> lines are context from Synapse, not the user's words."
 )
 
 

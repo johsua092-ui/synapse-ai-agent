@@ -5,7 +5,7 @@ import type {
   ToolsetConfig,
   ToolsetInfo,
   ToolsetModelsResponse
-} from '@/types/hermes'
+} from '@/types/synapse'
 
 import { capabilityScoped, type ProfileScope } from './client'
 
@@ -15,7 +15,7 @@ import { capabilityScoped, type ProfileScope } from './client'
 // Omitting it (every pre-existing caller) means `profileScoped(undefined)`
 // falls back to the app-wide `_apiProfile`, so behavior is byte-identical.
 export function getToolsets(profile?: ProfileScope): Promise<ToolsetInfo[]> {
-  return window.hermesDesktop.api<ToolsetInfo[]>({
+  return window.synapseDesktop.api<ToolsetInfo[]>({
     ...capabilityScoped(profile),
     path: '/api/tools/toolsets'
   })
@@ -26,7 +26,7 @@ export function setToolsetEnabled(
   enabled: boolean,
   profile?: ProfileScope
 ): Promise<{ ok: boolean; name: string; enabled: boolean }> {
-  return window.hermesDesktop.api<{ ok: boolean; name: string; enabled: boolean }>({
+  return window.synapseDesktop.api<{ ok: boolean; name: string; enabled: boolean }>({
     ...capabilityScoped(profile),
     path: `/api/tools/toolsets/${encodeURIComponent(name)}`,
     method: 'PUT',
@@ -35,7 +35,7 @@ export function setToolsetEnabled(
 }
 
 export function getToolsetConfig(name: string, profile?: ProfileScope): Promise<ToolsetConfig> {
-  return window.hermesDesktop.api<ToolsetConfig>({
+  return window.synapseDesktop.api<ToolsetConfig>({
     ...capabilityScoped(profile),
     path: `/api/tools/toolsets/${encodeURIComponent(name)}/config`
   })
@@ -48,7 +48,7 @@ export function getToolsetModels(
 ): Promise<ToolsetModelsResponse> {
   const suffix = provider ? `?provider=${encodeURIComponent(provider)}` : ''
 
-  return window.hermesDesktop.api<ToolsetModelsResponse>({
+  return window.synapseDesktop.api<ToolsetModelsResponse>({
     ...capabilityScoped(profile),
     path: `/api/tools/toolsets/${encodeURIComponent(name)}/models${suffix}`
   })
@@ -60,7 +60,7 @@ export function selectToolsetModel(
   provider?: string,
   profile?: ProfileScope
 ): Promise<{ ok: boolean; name: string; model: string }> {
-  return window.hermesDesktop.api<{ ok: boolean; name: string; model: string }>({
+  return window.synapseDesktop.api<{ ok: boolean; name: string; model: string }>({
     ...capabilityScoped(profile),
     path: `/api/tools/toolsets/${encodeURIComponent(name)}/model`,
     method: 'PUT',
@@ -90,7 +90,7 @@ export function selectToolsetProvider(
   capability?: 'search' | 'extract',
   profile?: ProfileScope
 ): Promise<SelectToolsetProviderResponse> {
-  return window.hermesDesktop.api<SelectToolsetProviderResponse>({
+  return window.synapseDesktop.api<SelectToolsetProviderResponse>({
     ...capabilityScoped(profile),
     path: `/api/tools/toolsets/${encodeURIComponent(name)}/provider`,
     method: 'PUT',
@@ -103,7 +103,7 @@ export function runToolsetPostSetup(
   key: string,
   profile?: ProfileScope
 ): Promise<ActionResponse & { key: string }> {
-  return window.hermesDesktop.api<ActionResponse & { key: string }>({
+  return window.synapseDesktop.api<ActionResponse & { key: string }>({
     ...capabilityScoped(profile),
     path: `/api/tools/toolsets/${encodeURIComponent(name)}/post-setup`,
     method: 'POST',
@@ -112,7 +112,7 @@ export function runToolsetPostSetup(
 }
 
 export function getTerminalBackends(profile?: ProfileScope): Promise<TerminalBackendsResponse> {
-  return window.hermesDesktop.api<TerminalBackendsResponse>({
+  return window.synapseDesktop.api<TerminalBackendsResponse>({
     ...capabilityScoped(profile),
     path: '/api/tools/terminal/backends'
   })
@@ -122,7 +122,7 @@ export function selectTerminalBackend(
   backend: string,
   profile?: ProfileScope
 ): Promise<{ ok: boolean; backend: string }> {
-  return window.hermesDesktop.api<{ ok: boolean; backend: string }>({
+  return window.synapseDesktop.api<{ ok: boolean; backend: string }>({
     ...capabilityScoped(profile),
     path: '/api/tools/terminal/backend',
     method: 'PUT',
@@ -131,14 +131,14 @@ export function selectTerminalBackend(
 }
 
 export function getComputerUseStatus(profile?: ProfileScope): Promise<ComputerUseStatus> {
-  return window.hermesDesktop.api<ComputerUseStatus>({
+  return window.synapseDesktop.api<ComputerUseStatus>({
     ...capabilityScoped(profile),
     path: '/api/tools/computer-use/status'
   })
 }
 
 export function grantComputerUsePermissions(profile?: ProfileScope): Promise<ActionResponse> {
-  return window.hermesDesktop.api<ActionResponse>({
+  return window.synapseDesktop.api<ActionResponse>({
     ...capabilityScoped(profile),
     path: '/api/tools/computer-use/permissions/grant',
     method: 'POST'

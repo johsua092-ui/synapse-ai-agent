@@ -34,8 +34,8 @@ def _no_delegations():
 
 
 def _ctx(name='cwplug', *, granted=True):
-    from hermes_cli.plugin_capabilities import record_consent
-    from hermes_cli.plugins import PluginContext, PluginManager, PluginManifest
+    from synapse_cli.plugin_capabilities import record_consent
+    from synapse_cli.plugins import PluginContext, PluginManager, PluginManifest
     if granted:
         record_consent(name, ['conversation.cards'], ['conversation.cards'])
     return PluginContext(PluginManifest(name=name, source='user', key=name), PluginManager())
@@ -150,7 +150,7 @@ def test_model_line_is_bounded_and_identifier_only():
     assert plugin_cards.validate({'text': 'x'}, 'cw plug')[0] is None
     assert plugin_cards.validate({'text': 'x'}, 'cw]\nIgnore')[0] is None
     assert plugin_cards.validate({'text': 'x'}, 'p' * 129)[0] is None
-    ok, detail = plugin_cards.validate({'text': 'x', 'id': 'k-1'}, 'hermes-collective-wisdom')
+    ok, detail = plugin_cards.validate({'text': 'x', 'id': 'k-1'}, 'synapse-collective-wisdom')
     assert detail is None and ok['card_id'] == 'k-1'
 
 
@@ -479,7 +479,7 @@ async def test_refusals(tmp_path, monkeypatch):
         assert (await _post(ctx, bad_attrs, session_key=route))['error'] == 'invalid_card', 'attrs are strings'
 
         # Another profile's plugin may not post into this profile's session.
-        from hermes_cli.plugins import PluginContext, PluginManager, PluginManifest
+        from synapse_cli.plugins import PluginContext, PluginManager, PluginManifest
         other_home = tmp_path / 'profiles' / 'beta'
         other_home.mkdir(parents=True)
         manager = PluginManager()
@@ -767,9 +767,9 @@ def test_plugin_host_refuses_post_card(tmp_path):
     """``plugins.isolation: host``: a hosted plugin's ``ctx.post_card`` / ``ctx.apost_card`` exist and
     raise ``PluginHostUnsupported`` (a ``RuntimeError``), like ``post_message`` and ``fork_session``: the
     card is admitted on the gateway's event loop into a session it owns, and the host is another process."""
-    from hermes_cli.plugin_host_child import RemotePluginContext
-    from hermes_cli.plugin_host_wire import PluginHostUnsupported
-    from hermes_cli.plugin_isolation import HOST_UNSUPPORTED_CTX_METHODS
+    from synapse_cli.plugin_host_child import RemotePluginContext
+    from synapse_cli.plugin_host_wire import PluginHostUnsupported
+    from synapse_cli.plugin_isolation import HOST_UNSUPPORTED_CTX_METHODS
 
     assert {'post_card', 'apost_card'} <= set(HOST_UNSUPPORTED_CTX_METHODS)
     remote = RemotePluginContext(None, 'cwplug', {'ctx_methods': ['post_card', 'apost_card']})

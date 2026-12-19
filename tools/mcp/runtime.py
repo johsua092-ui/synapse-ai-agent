@@ -17,8 +17,8 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Optional
 
-from hermes_cli.process_identity import is_owner_death_supervisor, release_process_groups
-from hermes_constants import get_hermes_home
+from synapse_cli.process_identity import is_owner_death_supervisor, release_process_groups
+from synapse_constants import get_synapse_home
 from tools.context import is_interrupted
 from tools.mcp.models import ServerSpec
 from tools.mcp.models import (
@@ -94,7 +94,7 @@ def _acquire_lock_on_fh(fh: Any) -> bool:
 
 def _try_acquire_mcp_discovery_lock() -> Any:
     try:
-        lock_path = str(get_hermes_home() / ".mcp-discovery.lock")
+        lock_path = str(get_synapse_home() / ".mcp-discovery.lock")
         fh = open(lock_path, "w", encoding="utf-8")
     except Exception:
         return _models._LOCK_UNAVAILABLE
@@ -511,14 +511,14 @@ def _reregister_orphaned_adopters() -> None:
     if not pending:
         return
     from agent.secret_scope import build_profile_secret_scope, reset_secret_scope, set_secret_scope
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from synapse_constants import reset_synapse_home_override, set_synapse_home_override
     from tools.mcp import manager as _discovery  # health: allow PLC0415 -- avoid runtime<->manager cycle
     from tools.mcp.transport import _load_mcp_config
 
     for adopter, names in pending.items():
         home_token = secret_token = None
         try:
-            home_token = set_hermes_home_override(adopter)
+            home_token = set_synapse_home_override(adopter)
             secret_token = set_secret_scope(build_profile_secret_scope(Path(adopter)), profile_home=adopter)
             servers = {n: c for n, c in (_load_mcp_config() or {}).items() if n in names}
             if servers:
@@ -529,7 +529,7 @@ def _reregister_orphaned_adopters() -> None:
             if secret_token is not None:
                 reset_secret_scope(secret_token)
             if home_token is not None:
-                reset_hermes_home_override(home_token)
+                reset_synapse_home_override(home_token)
 
 
 def shutdown_mcp_servers(*, scope: Optional[str] = None, names: Optional[set] = None, timeout: float = 15.0):

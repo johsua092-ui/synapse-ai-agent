@@ -33,7 +33,7 @@ function Page() {
   return (
     <PageHeader
       actions={<button type="button">Refresh</button>}
-      description="Everything Hermes can use."
+      description="Everything Synapse can use."
       tabs={<PageTabs label="Capabilities" onChange={setTab} tabs={TABS} value={tab} />}
       title="Capabilities"
     />
@@ -44,7 +44,7 @@ it('names the page and exposes its tabs as one tab list with a single selected t
   render(<Page />)
 
   expect(screen.getByRole('heading', { level: 1, name: 'Capabilities' })).toBeTruthy()
-  expect(screen.getByText('Everything Hermes can use.')).toBeTruthy()
+  expect(screen.getByText('Everything Synapse can use.')).toBeTruthy()
   expect(screen.getByRole('button', { name: 'Refresh' })).toBeTruthy()
   expect(screen.getByRole('tablist', { name: 'Capabilities' })).toBeTruthy()
 
@@ -111,16 +111,16 @@ it('shows a loading placeholder in place of a count that has not arrived', () =>
 it('names the page by its H1 alone, with an eyebrow above it and a badge beside it', () => {
   render(
     <PageHeader
-      badge={<span>Hermes machine</span>}
-      eyebrow={<span>~/.hermes</span>}
+      badge={<span>Synapse machine</span>}
+      eyebrow={<span>~/.synapse</span>}
       tabs={<PageTabs label="Agent" onChange={() => {}} tabs={TABS} value="skills" variant="segmented" />}
       title="research"
     />
   )
 
   expect(screen.getByRole('heading', { level: 1, name: 'research' })).toBeTruthy()
-  expect(screen.getByText('~/.hermes')).toBeTruthy()
-  expect(screen.getByText('Hermes machine')).toBeTruthy()
+  expect(screen.getByText('~/.synapse')).toBeTruthy()
+  expect(screen.getByText('Synapse machine')).toBeTruthy()
 })
 
 it('keeps the tab roles and keys on the segmented tab bar', () => {

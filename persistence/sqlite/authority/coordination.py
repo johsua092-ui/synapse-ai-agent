@@ -43,7 +43,7 @@ from .subagents import KEEP_PROTECTED_ROUTES_SQL, SubagentLedgerVerbs, recover_s
 __all__ = ["SQLiteCoordinationRepository", "reserve_report_slot"]
 
 # The log records keep main's logger names: the store's and the delegation tool's.
-logger = logging.getLogger("hermes_state")
+logger = logging.getLogger("synapse_state")
 _delegation_logger = logging.getLogger("agent.subagents.background")
 
 # What the compression-lock writes log and answer as their empty value: a store failure (translated) or a torn-down

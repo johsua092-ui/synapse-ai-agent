@@ -14,7 +14,7 @@ export const PORTAL_SIDEBAR_STYLES = ['cards', 'slim', 'rows'] as const
 
 export type PortalSidebarStyle = (typeof PORTAL_SIDEBAR_STYLES)[number]
 
-export const $portalSidebarStyle = persistentAtom<PortalSidebarStyle>('hermes.desktop.portalSidebarStyle.v1', 'cards', {
+export const $portalSidebarStyle = persistentAtom<PortalSidebarStyle>('synapse.desktop.portalSidebarStyle.v1', 'cards', {
   decode: raw => (raw === 'slim' || raw === 'rows' ? raw : 'cards'),
   encode: value => (value === 'cards' ? null : value)
 })

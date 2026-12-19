@@ -13,8 +13,8 @@ const getSessionMessages = vi.hoisted(() => vi.fn())
 const openSessionFromPicker = vi.hoisted(() => vi.fn())
 const setSessionOwnerHint = vi.hoisted(() => vi.fn())
 
-vi.mock('@/hermes', async () => ({
-  ...(await vi.importActual('@/hermes')),
+vi.mock('@/synapse', async () => ({
+  ...(await vi.importActual('@/synapse')),
   listAllProfileSessions,
   getSessionMessages
 }))
@@ -41,7 +41,7 @@ beforeEach(() => {
       { role: 'assistant', timestamp: 2000, content: 'MEDIA:/out/brief.md and https://example.com/guide' }
     ]
   })
-  vi.stubGlobal('hermesDesktop', {
+  vi.stubGlobal('synapseDesktop', {
     readFileText: vi.fn().mockResolvedValue({ path: '/out/brief.md', text: '# Brief\n\nLaunch checklist ready.' }),
     saveGatewayFile: vi.fn().mockResolvedValue({ saved: true }),
     api: vi.fn().mockImplementation((req: { path?: string }) =>
@@ -107,7 +107,7 @@ it('steps through an image preview with the arrows, enlarges it, and Escape clos
 
   fireEvent.click(within(dialog).getByRole('button', { name: 'Download' }))
   await waitFor(() =>
-    expect(window.hermesDesktop.saveGatewayFile).toHaveBeenCalledWith(
+    expect(window.synapseDesktop.saveGatewayFile).toHaveBeenCalledWith(
       expect.objectContaining({ connectionId: 'studio', path: '/out/shot-28.png', profile: 'design', sessionId: 'art' })
     )
   )

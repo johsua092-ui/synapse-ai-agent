@@ -1,6 +1,6 @@
 name: Catalog core imports index
 
-# Daily: refresh scripts/ci/catalog_core_imports/, the index of every Hermes import each pinned
+# Daily: refresh scripts/ci/catalog_core_imports/, the index of every Synapse import each pinned
 # plugin-catalog entry makes, for the entries whose pin changed since the last run (new entries and
 # repins). The PR check in repo-guards.yml reads that index to tell a core PR which catalog plugins it
 # breaks; it never fetches a plugin itself.
@@ -28,7 +28,7 @@ concurrency:
 
 jobs:
   refresh:
-    if: github.repository == 'NousResearch/hermes-agent'
+    if: github.repository == 'NousResearch/synapse-agent'
     runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 60
     environment: trusted-automation

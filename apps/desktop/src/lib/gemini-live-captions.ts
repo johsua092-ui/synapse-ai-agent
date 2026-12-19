@@ -2,7 +2,7 @@
  * Gemini Live's output transcription, cleaned to the words the voice said.
  *
  * While it calls a tool, Gemini sometimes transcribes the call itself, glued to a run of stray
- * non-ASCII characters: `াবাদcall:ask_hermes{request:What's the weather` (recorded live, in a frame
+ * non-ASCII characters: `াবাদcall:ask_synapse{request:What's the weather` (recorded live, in a frame
  * with no audio). That text may arrive split over chunks: before its `{`, or with its `}` chunks
  * later, or never closed. `<no speech>` tokens are dropped too.
  */
@@ -10,7 +10,7 @@
 const NO_SPEECH = /<no speech>(\{[^}]*\})?/gi
 /** A tool call with its glued prefix, up to its `}` or the chunk's end (still open). */
 const TOOL_CALL = /[^\s\p{ASCII}]*\bcall:\s*[a-z_]+\s*\{[^}]*(\}|$)/giu
-/** A chunk ending where a tool call may be starting (`…call`, `…call:ask_hermes`): held back. */
+/** A chunk ending where a tool call may be starting (`…call`, `…call:ask_synapse`): held back. */
 const PARTIAL_CALL = /[^\s\p{ASCII}]*\bcall(:\s*[a-z_]*\s*)?$/iu
 /** An open leak never runs past this many characters: the rest is speech again. */
 const OPEN_LEAK_MAX_CHARS = 200

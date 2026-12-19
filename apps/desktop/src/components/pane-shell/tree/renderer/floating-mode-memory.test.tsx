@@ -13,9 +13,9 @@ afterEach(cleanup)
 it.each([false, true])('restores floating geometry and collapse with keep-alive=%s', async keepAlive => {
   window.localStorage.clear()
   // Pins the classic shell, whose layout keeps the keys asserted here.
-  window.localStorage.setItem('hermes.desktop.agentShell.v1', 'false')
+  window.localStorage.setItem('synapse.desktop.agentShell.v1', 'false')
   vi.resetModules()
-  window.localStorage.setItem('hermes.desktop.floatingPanes.v1', JSON.stringify({ card: { x: 37, y: 71 } }))
+  window.localStorage.setItem('synapse.desktop.floatingPanes.v1', JSON.stringify({ card: { x: 37, y: 71 } }))
   const { registry } = await import('@/contrib/registry')
   const { setInterfaceMode } = await import('@/store/interface-mode')
   const { FloatingPanes } = await import('./floating-panes')

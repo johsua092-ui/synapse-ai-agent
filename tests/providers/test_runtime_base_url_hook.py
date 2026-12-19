@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli.auth import get_api_key_provider_status, resolve_api_key_provider_credentials
+from synapse_cli.auth import get_api_key_provider_status, resolve_api_key_provider_credentials
 KIMI_CODE_BASE_URL = "https://api.kimi.com/coding"
 from providers.base import ProviderProfile
 
@@ -47,16 +47,16 @@ def test_zai_status_does_not_probe(monkeypatch):
     def forbidden(*args, **kwargs):
         raise AssertionError("status touched probe or auth store")
 
-    monkeypatch.setattr("hermes_cli.auth.detect_zai_endpoint", forbidden)
-    monkeypatch.setattr("hermes_cli.auth._load_auth_store", forbidden)
+    monkeypatch.setattr("synapse_cli.auth.detect_zai_endpoint", forbidden)
+    monkeypatch.setattr("synapse_cli.auth._load_auth_store", forbidden)
     status = get_api_key_provider_status("zai")
     assert status["configured"]
     assert status["base_url"] == "https://api.z.ai/api/paas/v4"
 
 
 def test_zai_success_is_persisted_and_reused(monkeypatch):
-    from hermes_cli import auth, auth_zai_kimi
-    from hermes_constants import get_hermes_home
+    from synapse_cli import auth, auth_zai_kimi
+    from synapse_constants import get_synapse_home
 
     monkeypatch.setenv("GLM_API_KEY", "glm-cache-test")
     monkeypatch.delenv("GLM_BASE_URL", raising=False)
@@ -69,7 +69,7 @@ def test_zai_success_is_persisted_and_reused(monkeypatch):
 
     monkeypatch.setattr(auth, "detect_zai_endpoint", detect)
     assert resolve_api_key_provider_credentials("zai")["base_url"] == detected["base_url"]
-    stored = json.loads((get_hermes_home() / "auth.json").read_text())
+    stored = json.loads((get_synapse_home() / "auth.json").read_text())
     assert stored["providers"]["zai"]["detected_endpoint"] == {
         "base_url": detected["base_url"], "endpoint_id": "cn", "model": "glm-test", "label": "China",
         "key_hash": hashlib.sha256(b"glm-cache-test").hexdigest()[:16], "probe_order": auth_zai_kimi._ZAI_PROBE_ORDER,
@@ -86,7 +86,7 @@ def test_zai_success_is_persisted_and_reused(monkeypatch):
 def test_concurrent_zai_resolutions_of_one_key_probe_once(monkeypatch, answer, persist_fails):
     import threading
 
-    from hermes_cli import auth_zai_kimi
+    from synapse_cli import auth_zai_kimi
     from tests.waiting import wait_until
 
     default = "https://api.z.ai/api/paas/v4"
@@ -94,7 +94,7 @@ def test_concurrent_zai_resolutions_of_one_key_probe_once(monkeypatch, answer, p
     monkeypatch.setattr(auth_zai_kimi, "_zai_unpersisted_endpoints", {})
     monkeypatch.setattr(auth_zai_kimi, "_zai_probe_outcomes", {})
     if persist_fails:
-        monkeypatch.setattr("hermes_cli.auth._save_auth_store", lambda *a, **k: (_ for _ in ()).throw(OSError("ro")))
+        monkeypatch.setattr("synapse_cli.auth._save_auth_store", lambda *a, **k: (_ for _ in ()).throw(OSError("ro")))
     lookups, calls, release = [], [], threading.Event()
     real_known = auth_zai_kimi._zai_cached_endpoint
 
@@ -109,7 +109,7 @@ def test_concurrent_zai_resolutions_of_one_key_probe_once(monkeypatch, answer, p
         return answer
 
     monkeypatch.setattr(auth_zai_kimi, "_zai_cached_endpoint", counting_known)
-    monkeypatch.setattr("hermes_cli.auth.detect_zai_endpoint", detect)
+    monkeypatch.setattr("synapse_cli.auth.detect_zai_endpoint", detect)
     results = []
     threads = [threading.Thread(target=lambda: results.append(
         auth_zai_kimi.detect_cached_zai_base_url("glm-shared", default))) for _ in range(4)]
@@ -129,7 +129,7 @@ def test_concurrent_zai_resolutions_of_one_key_probe_once(monkeypatch, answer, p
 def test_zai_waiter_reuses_the_probe_it_waited_for_after_auth_json_changed(monkeypatch):
     import threading
 
-    from hermes_cli import auth, auth_zai_kimi
+    from synapse_cli import auth, auth_zai_kimi
     from tests.waiting import wait_until
 
     monkeypatch.setattr(auth_zai_kimi, "_zai_probe_failed_until", {})
@@ -168,7 +168,7 @@ def test_zai_waiter_reuses_the_probe_it_waited_for_after_auth_json_changed(monke
             if threading.current_thread() is waiter:
                 past_guard.set()
 
-    monkeypatch.setattr("hermes_cli.auth.detect_zai_endpoint", detect)
+    monkeypatch.setattr("synapse_cli.auth.detect_zai_endpoint", detect)
     monkeypatch.setattr(auth_zai_kimi, "_zai_probe_and_persist", probe_then_overwrite)
     monkeypatch.setattr(auth_zai_kimi, "_zai_probe_locks_guard", Guard())
     first = threading.Thread(target=lambda: results.append(auth_zai_kimi.detect_cached_zai_base_url("glm-a", default)))
@@ -186,7 +186,7 @@ def test_zai_waiter_reuses_the_probe_it_waited_for_after_auth_json_changed(monke
 def test_zai_caller_still_in_its_first_lookup_reuses_a_probe_finishing_meanwhile(monkeypatch):
     import threading
 
-    from hermes_cli import auth, auth_zai_kimi
+    from synapse_cli import auth, auth_zai_kimi
 
     monkeypatch.setattr(auth_zai_kimi, "_zai_probe_failed_until", {})
     monkeypatch.setattr(auth_zai_kimi, "_zai_unpersisted_endpoints", {})
@@ -215,7 +215,7 @@ def test_zai_caller_still_in_its_first_lookup_reuses_a_probe_finishing_meanwhile
             assert resume.wait(30)
         return real_known(key_hash, default_url)
 
-    monkeypatch.setattr("hermes_cli.auth.detect_zai_endpoint", detect)
+    monkeypatch.setattr("synapse_cli.auth.detect_zai_endpoint", detect)
     monkeypatch.setattr(auth_zai_kimi, "_zai_probe_and_persist", probe_then_overwrite)
     monkeypatch.setattr(auth_zai_kimi, "_zai_cached_endpoint", known)
     default = "https://api.z.ai/api/paas/v4"
@@ -235,7 +235,7 @@ def test_zai_caller_still_in_its_first_lookup_reuses_a_probe_finishing_meanwhile
 def test_zai_waiter_in_another_profile_probes_for_its_own_profile(monkeypatch, tmp_path):
     import threading
 
-    from hermes_cli import auth_zai_kimi
+    from synapse_cli import auth_zai_kimi
     from tests.waiting import wait_until
 
     monkeypatch.setattr(auth_zai_kimi, "_zai_probe_failed_until", {})
@@ -251,7 +251,7 @@ def test_zai_waiter_in_another_profile_probes_for_its_own_profile(monkeypatch, t
     default = "https://api.z.ai/api/paas/v4"
     results, past_guard = [], threading.Event()
     other = threading.Thread(target=lambda: results.append(auth_zai_kimi.detect_cached_zai_base_url("glm-a", default)))
-    real_home = auth_zai_kimi.get_hermes_home
+    real_home = auth_zai_kimi.get_synapse_home
 
     def home():  # the second caller resolves under another profile
         return tmp_path / "other-profile" if threading.current_thread() is other else real_home()
@@ -268,8 +268,8 @@ def test_zai_waiter_in_another_profile_probes_for_its_own_profile(monkeypatch, t
             if threading.current_thread() is other:
                 past_guard.set()
 
-    monkeypatch.setattr("hermes_cli.auth.detect_zai_endpoint", detect)
-    monkeypatch.setattr(auth_zai_kimi, "get_hermes_home", home)
+    monkeypatch.setattr("synapse_cli.auth.detect_zai_endpoint", detect)
+    monkeypatch.setattr(auth_zai_kimi, "get_synapse_home", home)
     monkeypatch.setattr(auth_zai_kimi, "_zai_probe_locks_guard", Guard())
     first = threading.Thread(target=lambda: results.append(auth_zai_kimi.detect_cached_zai_base_url("glm-a", default)))
     first.start()
@@ -297,8 +297,8 @@ def test_discovered_hookless_kimi_reregistration_keeps_bundled_routing(tmp_path)
         "register_provider(ProviderProfile(name='kimi-coding', display_name='User override'))\n"
     )
     env = os.environ.copy()
-    env.update(HERMES_HOME=str(home), KIMI_API_KEY="sk-kimi-test", HERMES_DISABLE_LAZY_INSTALLS="1")
-    for key in ("KIMI_CODING_API_KEY", "KIMI_BASE_URL", "HERMES_PROFILE"):
+    env.update(SYNAPSE_HOME=str(home), KIMI_API_KEY="sk-kimi-test", SYNAPSE_DISABLE_LAZY_INSTALLS="1")
+    for key in ("KIMI_CODING_API_KEY", "KIMI_BASE_URL", "SYNAPSE_PROFILE"):
         env.pop(key, None)
     root = Path(__file__).resolve().parents[2]
     env["PYTHONPATH"] = str(root)
@@ -306,7 +306,7 @@ def test_discovered_hookless_kimi_reregistration_keeps_bundled_routing(tmp_path)
         "import providers\n"
         "p = providers.get_provider_profile('kimi-coding')\n"
         "assert p.display_name == 'User override', p\n"
-        "from hermes_cli.auth import resolve_api_key_provider_credentials\n"
+        "from synapse_cli.auth import resolve_api_key_provider_credentials\n"
         "assert resolve_api_key_provider_credentials('kimi-coding')['base_url'] == 'https://api.kimi.com/coding'\n"
     ], cwd=root, env=env, capture_output=True, text=True, timeout=60, check=False)
     assert result.returncode == 0, result.stdout + result.stderr
@@ -357,7 +357,7 @@ def test_seed_and_refresh_ignore_active_hook(monkeypatch, tmp_path, path):
     from agent.credential_pool.seeding import _seed_from_env
     from agent.client_lifecycle import ClientLifecycleMixin
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("KIMI_API_KEY", "sk-kimi-test")
     monkeypatch.delenv("KIMI_CODING_API_KEY", raising=False)
     monkeypatch.delenv("KIMI_BASE_URL", raising=False)
@@ -380,14 +380,14 @@ def test_seed_and_refresh_ignore_active_hook(monkeypatch, tmp_path, path):
 
 @pytest.mark.parametrize("provider", ["kimi-coding", "kimi-coding-cn", "zai", "lmstudio", "actual"])
 def test_pool_choice_keeps_resolver_key(monkeypatch, provider):
-    from hermes_cli.runtime_provider import PoolChoice
-    monkeypatch.setattr("hermes_cli.runtime_provider.load_pool", lambda *a: pytest.fail("pool loaded"))
+    from synapse_cli.runtime_provider import PoolChoice
+    monkeypatch.setattr("synapse_cli.runtime_provider.load_pool", lambda *a: pytest.fail("pool loaded"))
     assert PoolChoice().choose(provider, provider, None, "https://example.test") is None
 
 
 def test_lmstudio_finalization_uses_bundled_profile_after_reregistration(monkeypatch):
     import providers
-    from hermes_cli.runtime_provider import _finalize_base_url
+    from synapse_cli.runtime_provider import _finalize_base_url
     providers.get_provider_profile("lmstudio")
     monkeypatch.setitem(providers._REGISTRY, "lmstudio", ProviderProfile(name="lmstudio"))
     assert _finalize_base_url("lmstudio", "chat_completions", "http://host:1234/api/v1") == "http://host:1234/v1"
@@ -397,7 +397,7 @@ def test_bundled_lookup_waits_for_discovery_running_on_another_thread(monkeypatc
     import threading
 
     import providers
-    from hermes_cli.auth_declared_providers import resolve_provider_base_url
+    from synapse_cli.auth_declared_providers import resolve_provider_base_url
 
     kimi = providers.bundled_profile("kimi-coding")
     started, release, waiting, bundled = threading.Event(), threading.Event(), threading.Event(), {}

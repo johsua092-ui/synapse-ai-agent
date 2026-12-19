@@ -138,7 +138,7 @@ export function createMacStrategy(
   return new MacStrategy({
     ...deps,
     updater,
-    // .../Hermes.app/Contents/MacOS/Hermes -> .../Hermes.app
+    // .../Synapse.app/Contents/MacOS/Synapse -> .../Synapse.app
     bundlePath: path.resolve(process.execPath, '..', '..', '..'),
     prepareInstall: () => prepareMacInstall(nativeUpdater)
   })

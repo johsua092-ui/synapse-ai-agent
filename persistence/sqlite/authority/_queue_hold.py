@@ -11,7 +11,7 @@ import logging
 
 QUEUE_HOLD_PREFIX = 'gateway.queue_hold.v1.'
 
-logger = logging.getLogger("hermes_state")
+logger = logging.getLogger("synapse_state")
 
 __all__ = ['QUEUE_HOLD_PREFIX', 'add_held', 'held_requests', 'inherit_hold', 'release_hold', 'resume_hold']
 

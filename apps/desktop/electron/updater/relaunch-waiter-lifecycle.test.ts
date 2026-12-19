@@ -44,7 +44,7 @@ for (const mode of [
     const cleanupError: Error = new Error('fixture staging cleanup refused')
 
     const start: SpawnWaiter = (command: string, args: string[], options: Parameters<SpawnWaiter>[2]): ChildProcess => {
-      const payload = JSON.parse(options.env.HERMES_UPDATE_HANDOFF!)
+      const payload = JSON.parse(options.env.SYNAPSE_UPDATE_HANDOFF!)
       stage = path.dirname(payload.parameters.ReadyFile)
       const readyFile: string = path.join(stage, 'ready.txt')
       assert.equal(
@@ -221,7 +221,7 @@ test('stages the waiter without fs.copyFile, which fails on EFS-encrypted resour
       {
         pollMs: 20,
         spawn: (_command, _args, options): ChildProcess => {
-          staged = JSON.parse(options.env.HERMES_UPDATE_HANDOFF!).script
+          staged = JSON.parse(options.env.SYNAPSE_UPDATE_HANDOFF!).script
           assert.deepEqual(fs.readFileSync(staged), fs.readFileSync(scriptPath))
 
           return spawn(process.execPath, ['-e', 'process.exit(2)'], { ...options, cwd: os.tmpdir(), stdio: 'ignore' })
@@ -303,32 +303,32 @@ test('the script log report keeps only this attempt, reads a bounded suffix, and
 
   try {
     // Older attempt's lines, then enough filler to push them past the bounded read.
-    const filler: string = `t [hermes-relaunch-old] pid=1 ${'x'.repeat(200)}\n`.repeat(
+    const filler: string = `t [synapse-relaunch-old] pid=1 ${'x'.repeat(200)}\n`.repeat(
       Math.ceil(RELAUNCH_WAITER_LOG_TAIL_BYTES / 200) + 5
     )
 
     fs.writeFileSync(
       file,
-      `t [hermes-relaunch-gone] pid=2 stale line\n${filler}t [hermes-relaunch-me] pid=3 pfad C:\\Benutzer\\Jörg fehlgeschlagen\nt [hermes-relaunch-other] pid=4 not mine\n`,
+      `t [synapse-relaunch-gone] pid=2 stale line\n${filler}t [synapse-relaunch-me] pid=3 pfad C:\\Benutzer\\Jörg fehlgeschlagen\nt [synapse-relaunch-other] pid=4 not mine\n`,
       'utf8'
     )
 
-    const report: string = waiterLogTail(file, 'hermes-relaunch-me')
+    const report: string = waiterLogTail(file, 'synapse-relaunch-me')
     assert.match(report, /Jörg fehlgeschlagen/)
-    assert.doesNotMatch(report, /not mine|stale line|\[hermes-relaunch-old\]/)
-    assert.equal(waiterLogTail(file, 'hermes-relaunch-gone'), `${file}:\nno lines from this attempt`)
+    assert.doesNotMatch(report, /not mine|stale line|\[synapse-relaunch-old\]/)
+    assert.equal(waiterLogTail(file, 'synapse-relaunch-gone'), `${file}:\nno lines from this attempt`)
     // Every physical line of a multi-line script error carries the tag, so none is dropped.
     fs.writeFileSync(
       file,
       [
-        't [hermes-relaunch-me] pid=3 failed: Exception: run.ps1:1',
-        't [hermes-relaunch-me] pid=3 Line |',
-        't [hermes-relaunch-me] pid=3  | first line second line third line',
-        't [hermes-relaunch-other] pid=4 not mine'
+        't [synapse-relaunch-me] pid=3 failed: Exception: run.ps1:1',
+        't [synapse-relaunch-me] pid=3 Line |',
+        't [synapse-relaunch-me] pid=3  | first line second line third line',
+        't [synapse-relaunch-other] pid=4 not mine'
       ].join('\n'),
       'utf8'
     )
-    const multi: string = waiterLogTail(file, 'hermes-relaunch-me')
+    const multi: string = waiterLogTail(file, 'synapse-relaunch-me')
     assert.match(multi, /Line \|/)
     assert.match(multi, /third line/)
     assert.doesNotMatch(multi, /not mine/)
@@ -342,7 +342,7 @@ test('buildRelaunchWaiterArgs appends staged registration parameters only when p
   const base = {
     processId: 42,
     processStartTimeMs: 1_000_000,
-    identityName: 'NousResearch.HermesBundled',
+    identityName: 'NousResearch.SynapseBundled',
     scriptPath: 'C:\\temp\\update-relaunch-waiter.ps1'
   }
 
@@ -353,16 +353,16 @@ test('buildRelaunchWaiterArgs appends staged registration parameters only when p
   const staged = buildRelaunchWaiterArgs(
     {
       ...base,
-      stagedPackageFullName: 'NousResearch.HermesBundled_26.1201.2.4413_x64__e60prshbsznhj',
-      fallbackInstallerFile: 'C:\\Users\\hermes\\update.appinstaller'
+      stagedPackageFullName: 'NousResearch.SynapseBundled_26.1201.2.4413_x64__e60prshbsznhj',
+      fallbackInstallerFile: 'C:\\Users\\synapse\\update.appinstaller'
     },
     'C:\\temp\\ready.txt'
   )
 
   assert.deepEqual(staged, {
     ...plain,
-    StagedPackageFullName: 'NousResearch.HermesBundled_26.1201.2.4413_x64__e60prshbsznhj',
-    FallbackInstallerFile: 'C:\\Users\\hermes\\update.appinstaller'
+    StagedPackageFullName: 'NousResearch.SynapseBundled_26.1201.2.4413_x64__e60prshbsznhj',
+    FallbackInstallerFile: 'C:\\Users\\synapse\\update.appinstaller'
   })
 })
 
@@ -371,7 +371,7 @@ const powershell = ['pwsh', 'powershell'].find(
 )
 
 test.skipIf(!powershell)(
-  'a staged registration that throws after Hermes quit still opens the fallback descriptor',
+  'a staged registration that throws after Synapse quit still opens the fallback descriptor',
   (): void => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'relaunch-staged-throw-'))
     const quote = (value: string): string => `'${value.replaceAll("'", "''")}'`
@@ -394,7 +394,7 @@ function Get-AppxPackage {
   return [pscustomobject]@{ Version = $version; PackageFamilyName = 'audit-only_e60prshbsznhj'; PackageFullName = "audit-only_$($version)_x64__e60prshbsznhj" }
 }
 function Get-AppxPackageManifest {
-  return [pscustomobject]@{ Package = [pscustomobject]@{ Applications = [pscustomobject]@{ Application = [pscustomobject]@{ Id = 'Hermes' } } } }
+  return [pscustomobject]@{ Package = [pscustomobject]@{ Applications = [pscustomobject]@{ Application = [pscustomobject]@{ Id = 'Synapse' } } } }
 }
 function Add-Type { throw 'WinRT projection unavailable' }
 function Start-Process {
@@ -418,7 +418,7 @@ exit $LASTEXITCODE
       assert.equal(result.status, 0, result.stdout + result.stderr)
       assert.deepEqual(fs.readFileSync(calls, 'utf8').trim().split(/\r?\n/), [
         fallback,
-        'shell:AppsFolder\\audit-only_e60prshbsznhj!Hermes'
+        'shell:AppsFolder\\audit-only_e60prshbsznhj!Synapse'
       ])
     } finally {
       fs.rmSync(root, { recursive: true, force: true })
@@ -427,7 +427,7 @@ exit $LASTEXITCODE
   40_000
 )
 
-// Hermes has quit; the gateway it started (4242) runs from the package's payload and the app paused
+// Synapse has quit; the gateway it started (4242) runs from the package's payload and the app paused
 // it (pause-for-update: restart when idle). It has a shell child (4343); 77 runs from elsewhere, and
 // 88 only reuses a dead parent's PID (born before 4242). Windows refuses the swap while 4242 or 4343 runs.
 // `recordOwner` is who wrote the pause record (default: this waiter's app); `reusedPid` is a captured
@@ -441,9 +441,9 @@ interface PackageReleaseOptions {
   noFallback?: boolean
   /** The fallback window opens but the version never changes. */
   neverInstalls?: boolean
-  /** The parent check throws while Hermes still runs. */
+  /** The parent check throws while Synapse still runs. */
   failBeforeQuit?: boolean
-  /** The package query throws once the fallback window is open (after Hermes quit). */
+  /** The package query throws once the fallback window is open (after Synapse quit). */
   failAfterQuit?: boolean
   pollMillis?: number
   expectStatus?: number
@@ -482,19 +482,19 @@ function Get-Process {
     $start = if ($Id -eq ${opts.reusedPid ?? -1}) { $born.AddHours(1) } elseif ($Id -eq 4343) { $born.AddMinutes(1) } else { $born }
     return [pscustomobject]@{ Id = $Id; StartTime = $start }
   }
-  if (${opts.failBeforeQuit ? '$true' : '$false'}) { throw 'process query failed while Hermes still runs' }
+  if (${opts.failBeforeQuit ? '$true' : '$false'}) { throw 'process query failed while Synapse still runs' }
   # The quitting app records the gateway it paused while the waiter waits for it to exit.
   Set-Content -LiteralPath ${quote(record)} -Value ('{"owner_pid": ' + ${opts.recordOwner ?? '$PID'} + ', "gateways": [{"pid": 4242, "paused": true}]}')
   return $null
 }
 function Get-AppxPackage {
   param($Name)
-  if ($global:opened -and ${opts.failAfterQuit ? '$true' : '$false'}) { throw 'package query failed after Hermes quit' }
+  if ($global:opened -and ${opts.failAfterQuit ? '$true' : '$false'}) { throw 'package query failed after Synapse quit' }
   $version = if ($global:opened -and ${opts.neverInstalls ? '$false' : '$true'}) { '2.0.0.0' } else { '1.0.0.0' }
   return [pscustomobject]@{ Version = $version; PackageFamilyName = 'audit-only_e60prshbsznhj'; PackageFullName = "audit-only_$($version)_x64__e60prshbsznhj"; InstallLocation = $install }
 }
 function Get-AppxPackageManifest {
-  return [pscustomobject]@{ Package = [pscustomobject]@{ Applications = [pscustomobject]@{ Application = [pscustomobject]@{ Id = 'Hermes' } } } }
+  return [pscustomobject]@{ Package = [pscustomobject]@{ Applications = [pscustomobject]@{ Application = [pscustomobject]@{ Id = 'Synapse' } } } }
 }
 function Get-CimInstance {
   param($ClassName)
@@ -564,7 +564,7 @@ function runPackageRelease(opts: PackageReleaseOptions): {
       timeout: 30_000
     })
 
-    const log = path.join(root, 'hermes-relaunch-waiter.log')
+    const log = path.join(root, 'synapse-relaunch-waiter.log')
     const logText = fs.existsSync(log) ? fs.readFileSync(log, 'utf8') : ''
     const calls = path.join(root, 'calls.txt')
     const launched = path.join(root, 'launched-at-ms.txt')
@@ -589,7 +589,7 @@ test.skipIf(!powershell)(
     // The swap waits for the gateway to leave (3 polls see it alive), and nothing is stopped.
     assert.deepEqual(lines.slice(0, 4), ['gateway-alive', 'gateway-alive', 'gateway-alive', 'register'])
     assert.match(lines[4] ?? '', /update\.appinstaller$/)
-    assert.deepEqual(lines.slice(5), ['shell:AppsFolder\\audit-only_e60prshbsznhj!Hermes'])
+    assert.deepEqual(lines.slice(5), ['shell:AppsFolder\\audit-only_e60prshbsznhj!Synapse'])
     assert.match(log, /waiting up to \d+s for paused gateway pid=4242 to finish its work and exit/)
   },
   40_000
@@ -635,21 +635,21 @@ test.skipIf(!powershell)(
   40_000
 )
 
-const LAUNCH_HERMES = 'shell:AppsFolder\\audit-only_e60prshbsznhj!Hermes'
+const LAUNCH_SYNAPSE = 'shell:AppsFolder\\audit-only_e60prshbsznhj!Synapse'
 
 test.skipIf(!powershell)(
-  'a staged registration that fails with no fallback descriptor starts Hermes again at once and exits 5',
+  'a staged registration that fails with no fallback descriptor starts Synapse again at once and exits 5',
   (): void => {
     const { lines, log } = runPackageRelease({ gatewayPolls: 0, drainSeconds: 0, noFallback: true, expectStatus: 5 })
 
-    assert.deepEqual(lines, ['register', LAUNCH_HERMES])
-    assert.match(log, /the update did not install; starting Hermes again so its gateway returns/)
+    assert.deepEqual(lines, ['register', LAUNCH_SYNAPSE])
+    assert.match(log, /the update did not install; starting Synapse again so its gateway returns/)
   },
   40_000
 )
 
 test.skipIf(!powershell)(
-  'a fallback window that never installs the update starts Hermes again at the deadline, not earlier, and exits 4',
+  'a fallback window that never installs the update starts Synapse again at the deadline, not earlier, and exits 4',
   (): void => {
     const { lines, log, launchedAtMs } = runPackageRelease({
       gatewayPolls: 0,
@@ -661,29 +661,29 @@ test.skipIf(!powershell)(
 
     assert.equal(lines[0], 'register')
     assert.match(lines[1] ?? '', /update\.appinstaller$/)
-    assert.deepEqual(lines.slice(2), [LAUNCH_HERMES])
+    assert.deepEqual(lines.slice(2), [LAUNCH_SYNAPSE])
     // The waiter's deadline is 300s on its (fake) clock; the fallback window opened at about 0s.
     assert.ok((launchedAtMs ?? 0) >= 295_000, `launched at ${launchedAtMs}ms`)
     assert.match(log, /timed out waiting for the package version to change from 1\.0\.0\.0/)
-    assert.match(log, /the update did not install; starting Hermes again so its gateway returns/)
+    assert.match(log, /the update did not install; starting Synapse again so its gateway returns/)
   },
   40_000
 )
 
-test.skipIf(!powershell)('an error after Hermes quit starts it again and exits 1', (): void => {
+test.skipIf(!powershell)('an error after Synapse quit starts it again and exits 1', (): void => {
   const { lines, log } = runPackageRelease({ gatewayPolls: 0, drainSeconds: 0, failAfterQuit: true, expectStatus: 1 })
 
-  assert.equal(lines.at(-1), LAUNCH_HERMES)
-  assert.match(log, /failed:[\s\S]*package query failed after Hermes quit/)
-  assert.match(log, /starting Hermes again so its gateway returns/)
+  assert.equal(lines.at(-1), LAUNCH_SYNAPSE)
+  assert.match(log, /failed:[\s\S]*package query failed after Synapse quit/)
+  assert.match(log, /starting Synapse again so its gateway returns/)
 }, 40_000)
 
-test.skipIf(!powershell)('an error before Hermes quits launches nothing: the app is still running', (): void => {
+test.skipIf(!powershell)('an error before Synapse quits launches nothing: the app is still running', (): void => {
   const { lines, log } = runPackageRelease({ gatewayPolls: 0, drainSeconds: 0, failBeforeQuit: true, expectStatus: 1 })
 
   assert.equal(lines.filter(line => line.startsWith('shell:')).length, 0)
-  assert.match(log, /failed:[\s\S]*process query failed while Hermes still runs/)
-  assert.doesNotMatch(log, /starting Hermes again/)
+  assert.match(log, /failed:[\s\S]*process query failed while Synapse still runs/)
+  assert.doesNotMatch(log, /starting Synapse again/)
 }, 40_000)
 
 test.skipIf(!powershell)(
@@ -692,7 +692,7 @@ test.skipIf(!powershell)(
     // 0x80073D02 (ERROR_PACKAGES_IN_USE) as the signed HRESULT WinRT reports, then success.
     const { lines, log } = runPackageRelease({ gatewayPolls: 0, drainSeconds: 0, registerResults: [0x80073d02 - 2 ** 32, 0] })
 
-    assert.deepEqual(lines, ['register:None', 'register:ForceTargetApplicationShutdown', LAUNCH_HERMES])
+    assert.deepEqual(lines, ['register:None', 'register:ForceTargetApplicationShutdown', LAUNCH_SYNAPSE])
     assert.match(log, /register attempt=1 options=None fullName=\S+ hr=0x80073D02/)
     assert.match(log, /register attempt=2 options=ForceTargetApplicationShutdown fullName=\S+ hr=0x00000000/)
     assert.doesNotMatch(log, /register attempt=3/)

@@ -151,7 +151,7 @@ def test_a_result_that_does_not_prove_the_call_finished_refuses(result):
 
 _KERNEL_TIMEOUT = ("Cell timed out after 300s; the session kernel was killed and its state was lost. "
                    "The next execute_code call starts a fresh kernel.")
-_SPILL_PATH = "/data/hermes/cache/terminal/spill/0b1c2d3e4f5a6b7c8d9e.txt"
+_SPILL_PATH = "/data/synapse/cache/terminal/spill/0b1c2d3e4f5a6b7c8d9e.txt"
 # Notes the terminal tool writes beside a command's output; together they fill the preview's metadata block,
 # so the preview keeps only the head of the output.
 _LONG_TERMINAL_NOTES = {

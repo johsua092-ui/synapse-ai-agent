@@ -15,7 +15,7 @@ import {
 } from './browser-session-url'
 
 afterEach(() => {
-  delete document.documentElement.dataset.hermesDesktopHost
+  delete document.documentElement.dataset.synapseDesktopHost
   window.history.replaceState(null, '', '/#/')
 })
 
@@ -30,17 +30,17 @@ describe('browser-session-url', () => {
     ).toBeUndefined()
 
     expect(
-      sessionRouteOwnerForWindow({ connectionId: 'dados-fly', profile: 'default' }, '?profile=hermes-contributor')
+      sessionRouteOwnerForWindow({ connectionId: 'dados-fly', profile: 'default' }, '?profile=synapse-contributor')
     ).toEqual({ connectionId: 'dados-fly', profile: 'default' })
     expect(
-      sessionRouteOwnerForWindow({ connectionId: 'local', profile: 'home' }, '?profile=hermes-contributor')
+      sessionRouteOwnerForWindow({ connectionId: 'local', profile: 'home' }, '?profile=synapse-contributor')
     ).toEqual({ connectionId: 'local', profile: 'home' })
   })
 
   it('clears stale ?profile= in Webapp when viewing a remote or different local profile session, keeping router state', () => {
-    document.documentElement.dataset.hermesDesktopHost = 'browser'
+    document.documentElement.dataset.synapseDesktopHost = 'browser'
     const state = { idx: 4, key: 'k1', usr: null }
-    window.history.replaceState(state, '', '/?profile=hermes-contributor#/s1?connection=dados-fly&profile=default')
+    window.history.replaceState(state, '', '/?profile=synapse-contributor#/s1?connection=dados-fly&profile=default')
 
     expect(clearStaleBrowserProfileSearch({ connectionId: 'dados-fly', profile: 'default' })).toBe(true)
     expect(window.location.search).toBe('')
@@ -49,7 +49,7 @@ describe('browser-session-url', () => {
   })
 
   it('preserves ?profile= when the opened session matches the tab profile, and ignores secondary or native windows', () => {
-    document.documentElement.dataset.hermesDesktopHost = 'browser'
+    document.documentElement.dataset.synapseDesktopHost = 'browser'
     window.history.replaceState(null, '', '/?profile=p2#/s1')
     expect(clearStaleBrowserProfileSearch({ connectionId: 'local', profile: 'p2' })).toBe(false)
     expect(window.location.search).toBe('?profile=p2')
@@ -60,14 +60,14 @@ describe('browser-session-url', () => {
     expect(window.location.search).toBe('?win=secondary&connectionId=mini&profile=research')
 
     // Native Electron never mutates location.search.
-    delete document.documentElement.dataset.hermesDesktopHost
-    window.history.replaceState(null, '', '/?profile=hermes-contributor#/s1')
+    delete document.documentElement.dataset.synapseDesktopHost
+    window.history.replaceState(null, '', '/?profile=synapse-contributor#/s1')
     expect(clearStaleBrowserProfileSearch({ connectionId: 'dados-fly', profile: 'default' })).toBe(false)
-    expect(window.location.search).toBe('?profile=hermes-contributor')
+    expect(window.location.search).toBe('?profile=synapse-contributor')
   })
 
   it('clears relayed peer query flags when navigating to a session on another machine', () => {
-    document.documentElement.dataset.hermesDesktopHost = 'browser'
+    document.documentElement.dataset.synapseDesktopHost = 'browser'
     window.history.replaceState(
       null,
       '',
@@ -80,7 +80,7 @@ describe('browser-session-url', () => {
   })
 
   it('preserves explicit local default owner when leaving a named-profile tab so copied links stay unambiguous on a named-profile gateway', () => {
-    document.documentElement.dataset.hermesDesktopHost = 'browser'
+    document.documentElement.dataset.synapseDesktopHost = 'browser'
     window.history.replaceState(null, '', '/?profile=work#/')
 
     const owner = sessionRouteOwnerForWindow({ connectionId: 'local', profile: 'default' })
@@ -122,12 +122,12 @@ describe('browser-session-url', () => {
   })
 
   it('syncBrowserNewChatUrl updates ?profile= for local agents, clears peer flags, and resets hash draft query', () => {
-    window.document.documentElement.dataset.hermesDesktopHost = 'browser'
+    window.document.documentElement.dataset.synapseDesktopHost = 'browser'
     const state = { idx: 2, key: 'k2', usr: null }
     window.history.replaceState(
       state,
       '',
-      '/hermes?shell=classic&peer=1&profileWindow=1&connectionId=hosted&profile=Reviewer#/?connection=hosted&profile=Reviewer'
+      '/synapse?shell=classic&peer=1&profileWindow=1&connectionId=hosted&profile=Reviewer#/?connection=hosted&profile=Reviewer'
     )
 
     const navigate = (to: string) => {
@@ -136,18 +136,18 @@ describe('browser-session-url', () => {
       window.history.replaceState(window.history.state, '', `${next.pathname}${next.search}${next.hash}`)
     }
 
-    expect(syncBrowserNewChatUrl({ connectionId: 'local', profile: 'hermes-contributor' }, navigate)).toBe(true)
-    expect(window.location.pathname).toBe('/hermes')
-    expect(window.location.search).toBe('?shell=classic&profile=hermes-contributor')
+    expect(syncBrowserNewChatUrl({ connectionId: 'local', profile: 'synapse-contributor' }, navigate)).toBe(true)
+    expect(window.location.pathname).toBe('/synapse')
+    expect(window.location.search).toBe('?shell=classic&profile=synapse-contributor')
     expect(window.location.hash).toBe('#/')
     expect(window.history.state).toEqual(state)
 
-    expect(syncBrowserNewChatUrl({ connectionId: 'local', profile: 'hermes-contributor' }, navigate)).toBe(false)
+    expect(syncBrowserNewChatUrl({ connectionId: 'local', profile: 'synapse-contributor' }, navigate)).toBe(false)
   })
 
   it('syncBrowserNewChatUrl strips stale ?profile= and writes #/?connection=...&profile=... for remote agents', () => {
-    window.document.documentElement.dataset.hermesDesktopHost = 'browser'
-    window.history.replaceState(null, '', '/?profile=hermes-contributor#/')
+    window.document.documentElement.dataset.synapseDesktopHost = 'browser'
+    window.history.replaceState(null, '', '/?profile=synapse-contributor#/')
 
     const navigated: Array<[string, { replace?: boolean } | undefined]> = []
     const navigate = (to: string, opts?: { replace?: boolean }) => {
@@ -164,7 +164,7 @@ describe('browser-session-url', () => {
   })
 
   it('syncBrowserNewChatUrl preserves matching relayed peer windows and ignores secondary/HUD/native windows', () => {
-    window.document.documentElement.dataset.hermesDesktopHost = 'browser'
+    window.document.documentElement.dataset.synapseDesktopHost = 'browser'
     window.history.replaceState(null, '', '/?peer=1&profileWindow=1&connectionId=hosted&profile=Reviewer#/')
 
     expect(syncBrowserNewChatUrl({ connectionId: 'hosted', profile: 'Reviewer' })).toBe(false)
@@ -183,14 +183,14 @@ describe('browser-session-url', () => {
     expect(syncBrowserNewChatUrl({ connectionId: 'local', profile: 'default' })).toBe(false)
     expect(window.location.search).toBe('?win=hud&profile=work')
 
-    delete window.document.documentElement.dataset.hermesDesktopHost
+    delete window.document.documentElement.dataset.synapseDesktopHost
     window.history.replaceState(null, '', '/?profile=work#/')
     expect(syncBrowserNewChatUrl({ connectionId: 'local', profile: 'default' })).toBe(false)
     expect(window.location.search).toBe('?profile=work')
   })
 
   it('syncBrowserNewChatUrl refuses to mutate search or hash once live hash leaves the draft route', () => {
-    window.document.documentElement.dataset.hermesDesktopHost = 'browser'
+    window.document.documentElement.dataset.synapseDesktopHost = 'browser'
 
     window.history.replaceState(null, '', '/?profile=home#/saved-chat')
     expect(syncBrowserNewChatUrl({ connectionId: 'hosted', profile: 'Reviewer' })).toBe(false)
@@ -208,13 +208,13 @@ describe('browser-session-url', () => {
   })
 
   it('gates browserDraftOwnerFromHash and browserOuterLocalDraftOwner strictly to the main Webapp window', () => {
-    delete window.document.documentElement.dataset.hermesDesktopHost
+    delete window.document.documentElement.dataset.synapseDesktopHost
     window.history.replaceState(null, '', '/?profile=work#/?connection=hosted&profile=Reviewer')
     expect(supportsBrowserDraftUrl()).toBe(false)
     expect(browserDraftOwnerFromHash()).toBeNull()
     expect(browserOuterLocalDraftOwner()).toBeNull()
 
-    window.document.documentElement.dataset.hermesDesktopHost = 'browser'
+    window.document.documentElement.dataset.synapseDesktopHost = 'browser'
     expect(supportsBrowserDraftUrl()).toBe(true)
     expect(browserDraftOwnerFromHash()).toEqual({ connectionId: 'hosted', profile: 'Reviewer' })
     expect(browserOuterLocalDraftOwner()).toEqual({ connectionId: 'local', profile: 'work' })

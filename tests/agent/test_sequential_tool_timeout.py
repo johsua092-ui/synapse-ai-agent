@@ -76,7 +76,7 @@ def _make_agent(tmp_path: Path) -> AIAgent:
         ),
         patch("tools.schemas.check_toolset_requirements", return_value={}),
         patch("agent.process_bootstrap.OpenAI"),
-        patch("run_agent._hermes_home", tmp_path),
+        patch("run_agent._synapse_home", tmp_path),
         patch("agent.model_metadata.fetch_model_metadata", return_value={}),
     ):
         agent = AIAgent(
@@ -174,7 +174,7 @@ def test_sequential_tool_timeout_emits_result_and_continues(tmp_path, monkeypatc
     calls = [_tool_call("hung"), _tool_call("next")]
     assistant = SimpleNamespace(tool_calls=calls)
     messages: list[dict] = []
-    monkeypatch.setenv("HERMES_CONCURRENT_TOOL_TIMEOUT_S", "1.0")
+    monkeypatch.setenv("SYNAPSE_CONCURRENT_TOOL_TIMEOUT_S", "1.0")
 
     started = time.monotonic()
     try:
@@ -204,7 +204,7 @@ def test_sequential_tool_timeout_emits_result_and_continues(tmp_path, monkeypatc
 
 
 def test_sequential_tool_timeout_suppresses_late_terminal_event(tmp_path, monkeypatch):
-    from hermes_cli import lifecycle
+    from synapse_cli import lifecycle
     from tools import schemas as tool_schemas
 
     agent = _make_agent(tmp_path)
@@ -224,7 +224,7 @@ def test_sequential_tool_timeout_suppresses_late_terminal_event(tmp_path, monkey
 
     calls = [_tool_call("hung"), _tool_call("next")]
     messages: list[dict] = []
-    monkeypatch.setenv("HERMES_CONCURRENT_TOOL_TIMEOUT_S", "1.0")
+    monkeypatch.setenv("SYNAPSE_CONCURRENT_TOOL_TIMEOUT_S", "1.0")
 
     try:
         with (
@@ -288,7 +288,7 @@ def test_sequential_tool_interrupt_hides_lifecycle_cancel_detail(tmp_path, monke
             "duration_seconds": 0,
         }
 
-    monkeypatch.setenv("HERMES_CONCURRENT_TOOL_TIMEOUT_S", "30")
+    monkeypatch.setenv("SYNAPSE_CONCURRENT_TOOL_TIMEOUT_S", "30")
     monkeypatch.setattr(
         "agent.subagents.spawn._build_child_preserving_parent_tools",
         lambda **_kwargs: agent,
@@ -337,10 +337,10 @@ def test_sequential_timeout_does_not_cut_clarify_human_wait(
     """Clarify waits on a human; the generic sequential deadline must not fire.
 
     Only ``agent.clarify_timeout`` (default 90s; ``<= 0`` unlimited) bounds the
-    wait, never ``HERMES_CONCURRENT_TOOL_TIMEOUT_S``.
+    wait, never ``SYNAPSE_CONCURRENT_TOOL_TIMEOUT_S``.
     """
     agent = _make_agent(tmp_path)
-    monkeypatch.setenv("HERMES_CONCURRENT_TOOL_TIMEOUT_S", "1.0")
+    monkeypatch.setenv("SYNAPSE_CONCURRENT_TOOL_TIMEOUT_S", "1.0")
     monkeypatch.setattr(
         "approval.clarify_gateway.get_clarify_timeout",
         lambda: clarify_timeout,

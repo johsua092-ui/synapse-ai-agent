@@ -36,7 +36,7 @@ async def test_levels_picked_during_a_running_turn_apply_to_the_next_turn_in_pic
     store, db, authority, owner, ref = _owner(tmp_path, monkeypatch, handle)
     state.update(authority=authority, ref=ref)
     if expected[1] == 'persistent':
-        from hermes_cli import model_switch
+        from synapse_cli import model_switch
         monkeypatch.setattr(model_switch, 'switch_model', lambda **kw: model_switch.ModelSwitchResult(
             success=True, new_model=kw['raw_input'], target_provider='openai-api',
             api_mode='codex_responses', base_url='https://api.openai.com/v1'))

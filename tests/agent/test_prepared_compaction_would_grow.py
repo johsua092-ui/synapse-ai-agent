@@ -24,7 +24,7 @@ from tests.gateway.fixtures.storage_handles import close_storage_handles, storag
 def _agent(db, session_id: str):
     from run_agent import AIAgent
 
-    Path(os.environ["HERMES_HOME"], "config.yaml").write_text("compression:\n  prepare_ahead: true\n", encoding="utf-8")
+    Path(os.environ["SYNAPSE_HOME"], "config.yaml").write_text("compression:\n  prepare_ahead: true\n", encoding="utf-8")
     with patch.dict(os.environ, {"OPENROUTER_API_KEY": "test-key"}):
         agent = AIAgent(
             api_key="test-key", base_url="https://openrouter.ai/api/v1", model="test/model", quiet_mode=True,

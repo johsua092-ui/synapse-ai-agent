@@ -10,11 +10,11 @@ import logging
 import math
 import re
 import time
-from hermes_dir_acl import make_user_dir
+from synapse_dir_acl import make_user_dir
 
 from gateway.session_detached import detached_key
-from hermes_constants import assert_named_profile_home_live, get_hermes_home
-from hermes_cli.config_backend import ConfigBackendUnavailable
+from synapse_constants import assert_named_profile_home_live, get_synapse_home
+from synapse_cli.config_backend import ConfigBackendUnavailable
 from persistence import STORE_FAILURES
 from gateway.session_context import get_session_env
 from utils import atomic_json_write
@@ -82,7 +82,7 @@ def completion_handoff(session) -> dict:
 
 def _result_paths():
     """Prune by completion time, not start time (jobs can take days)."""
-    directory = get_hermes_home() / "logs" / "process-results"
+    directory = get_synapse_home() / "logs" / "process-results"
     cutoff = time.time() - RESULT_RETENTION_SECONDS
     retained = []
     for path in directory.glob("proc_*.json"):
@@ -115,7 +115,7 @@ def save_completed_result(session) -> None:
         # Live-output opt-out must not persist raw credentials in durable receipts.
         record["output"] = redact_terminal_output(record["output"], record["command"], force=True)
         record["command"] = redact_sensitive_text(record["command"], code_file=True, force=True)
-        directory = get_hermes_home() / "logs" / "process-results"
+        directory = get_synapse_home() / "logs" / "process-results"
         try:
             assert_named_profile_home_live(directory)
             make_user_dir(directory, mode=0o700, parents=True, exist_ok=True)
@@ -150,7 +150,7 @@ def continued_result(receipt, session, task_id, session_key) -> bool:
             or receipt.parent_session_id != session.parent_session_id):
         return False
 
-    owner = get_session_env("HERMES_SESSION_ID", "")
+    owner = get_session_env("SYNAPSE_SESSION_ID", "")
     parent = receipt.parent_session_id
     return bool(owner and (
         (task_id == owner and session.owner_task_id == receipt.owner_task_id == parent)
@@ -164,7 +164,7 @@ def load_completed_results(prefix: str = "") -> dict:
 
     from terminal_backends.hosted_scope import hosted_scope
 
-    owner = get_session_env("HERMES_SESSION_ID", "")
+    owner = get_session_env("SYNAPSE_SESSION_ID", "")
     # A hosted agent's processes leave no receipt here and it sees no local one: never read or prune them.
     if not owner or hosted_scope() is not None:
         return {}
@@ -209,6 +209,6 @@ def load_completed_results(prefix: str = "") -> dict:
     if withheld:
         # Withheld, not dropped: without proof of the parent the receipts stay on disk for the next read.
         logger.warning("Could not verify access to %d retained process result(s) (%s): %s. Retry once the config "
-                       "backend and session store answer; if state.db is missing or corrupt, run `hermes doctor`.",
+                       "backend and session store answer; if state.db is missing or corrupt, run `synapse doctor`.",
                        len(withheld), failure, ", ".join(withheld))
     return results

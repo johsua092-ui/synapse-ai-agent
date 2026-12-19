@@ -1,10 +1,10 @@
 """Gateway slash commands must do their blocking work inside the routed profile.
 
 The multiplexed inbound handler wraps the whole message in
-``_profile_runtime_scope``, which installs the routed profile's ``HERMES_HOME``
+``_profile_runtime_scope``, which installs the routed profile's ``SYNAPSE_HOME``
 override and its secret scope as **contextvars**. A bare
 ``loop.run_in_executor(None, ...)`` starts the worker with an EMPTY context, so
-a store opened / ``get_hermes_home()`` called inside the worker resolve the LAUNCH
+a store opened / ``get_synapse_home()`` called inside the worker resolve the LAUNCH
 home — /insights reported the default profile's conversations from another
 profile's chat. ``/compress`` already routes through
 ``_run_in_executor_with_context``; every other hop in the mixin must too.
@@ -23,11 +23,11 @@ import pytest
 
 @pytest.fixture
 def profile_home(tmp_path, monkeypatch):
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".synapse"
     home = root / "profiles" / "coder"
     home.mkdir(parents=True)
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SYNAPSE_HOME", str(root))
     return home
 
 
@@ -63,7 +63,7 @@ async def test_insights_opens_session_db_under_the_routed_home(
     import agent.insights as insights_mod
     import persistence_assembly
     from gateway.run import _profile_runtime_scope
-    from hermes_constants import get_hermes_home
+    from synapse_constants import get_synapse_home
 
     seen: dict = {}
 
@@ -72,7 +72,7 @@ async def test_insights_opens_session_db_under_the_routed_home(
             pass
 
     def _open(scope, *, eager=False):
-        seen["home"] = str(get_hermes_home())
+        seen["home"] = str(get_synapse_home())
         seen["store"] = scope.profile_dir
         return _RecordingStore()
 

@@ -1,6 +1,6 @@
 """Local-viewer turn events the classic CLI renders through its own callbacks (CALLMAP W1).
 
-On the session authority the agent runs in the gateway, so every callback main's HermesCLI
+On the session authority the agent runs in the gateway, so every callback main's SynapseCLI
 passed to its in-process AIAgent must reach the viewer as an execution event: the reply-box
 segment boundary, the tool-generating line, every ``_print_fn`` status line and the tool
 duration. A messaging route must not see any of it.

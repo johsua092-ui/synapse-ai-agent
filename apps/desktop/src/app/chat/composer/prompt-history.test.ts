@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import type { HermesGateway } from '@/hermes'
+import type { SynapseGateway } from '@/synapse'
 
 import { promptHistoryEntries, rememberPrompt, resetPromptHistoryCache, suggestFromHistory } from './prompt-history'
 
@@ -28,7 +28,7 @@ describe('rememberPrompt', () => {
       'use sk-made-up-key-0000 for staging': () => new Promise(() => undefined)
     }
     const request = vi.fn((_method: string, params: Record<string, unknown>) => answers[String(params.text)]!())
-    const gateway = { connectionState: 'open', request, socketIdentity: {} } as unknown as HermesGateway
+    const gateway = { connectionState: 'open', request, socketIdentity: {} } as unknown as SynapseGateway
     const entries = () => promptHistoryEntries(undefined, null, gateway)
 
     for (const text of Object.keys(answers)) {

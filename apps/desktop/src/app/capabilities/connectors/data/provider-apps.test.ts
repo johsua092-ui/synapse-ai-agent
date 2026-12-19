@@ -3,9 +3,9 @@ import { act, cleanup, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { setApiRequestConnection, setApiRequestProfile } from '@/api/client'
-import type * as HermesModule from '@/hermes'
+import type * as SynapseModule from '@/synapse'
 import { queryClient } from '@/lib/query-client'
-import type { OAuthProvidersResponse } from '@/types/hermes'
+import type { OAuthProvidersResponse } from '@/types/synapse'
 
 import { disconnectProviderApp, useProviderApps } from './provider-apps'
 
@@ -14,8 +14,8 @@ const { DISCONNECT, LIST } = vi.hoisted(() => ({
   LIST: vi.fn<(scope: unknown) => Promise<OAuthProvidersResponse>>()
 }))
 
-vi.mock('@/hermes', async importOriginal => ({
-  ...(await importOriginal<typeof HermesModule>()),
+vi.mock('@/synapse', async importOriginal => ({
+  ...(await importOriginal<typeof SynapseModule>()),
   disconnectOAuthProvider: (...args: unknown[]) => DISCONNECT(...args),
   listOAuthProviders: (scope: unknown) => LIST(scope)
 }))
@@ -24,7 +24,7 @@ const codex = (loggedIn: boolean, email: string): OAuthProvidersResponse =>
   ({
     providers: [
       {
-        cli_command: 'hermes auth add openai-codex',
+        cli_command: 'synapse auth add openai-codex',
         docs_url: '',
         flow: 'device_code',
         id: 'openai-codex',

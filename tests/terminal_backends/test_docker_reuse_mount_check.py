@@ -46,7 +46,7 @@ class FakeDocker:
         if sub == "run":
             out = "fresh-container\n"
         elif sub == "ps" and "{{.ID}}\t{{.State}}" in cmd:
-            if self.same_fingerprint or not any(str(p).startswith("label=hermes-environment=") for p in cmd):
+            if self.same_fingerprint or not any(str(p).startswith("label=synapse-environment=") for p in cmd):
                 out = "".join(f"{cid}\t{state}\n" for cid, state, _ in self.containers)
         elif sub == "inspect" and "{{json .Mounts}}" in cmd:
             return self._mounts(cmd)
@@ -73,16 +73,16 @@ def docker(monkeypatch):
 @pytest.fixture
 def layout(tmp_path, monkeypatch):
     home = tmp_path / "home"
-    profile = home / ".hermes" / "profiles" / "work"
+    profile = home / ".synapse" / "profiles" / "work"
     project = home / "projects" / "app"
     for path in (profile, project):
         path.mkdir(parents=True)
     monkeypatch.setenv("HOME", str(home))
     monkeypatch.setenv("USERPROFILE", str(home))
-    monkeypatch.delenv("HERMES_REAL_HOME", raising=False)
+    monkeypatch.delenv("SYNAPSE_REAL_HOME", raising=False)
     # The guard also protects the OS account's root, read from the password database, not HOME.
-    monkeypatch.setattr("hermes_constants._account_home", lambda: home)
-    monkeypatch.setenv("HERMES_HOME", str(profile))
+    monkeypatch.setattr("synapse_constants._account_home", lambda: home)
+    monkeypatch.setenv("SYNAPSE_HOME", str(profile))
     return {"home": str(home), "project": str(project)}
 
 
@@ -283,12 +283,12 @@ def test_a_desktop_spelled_project_bind_is_reused(docker, make_env, layout):
 
 
 @pytest.mark.parametrize("source,reused", [
-    ("{home}/.hermes/profiles/other", False), ("{srv}/other-home", False), ("{srv}/next-to-it", True)])
+    ("{home}/.synapse/profiles/other", False), ("{srv}/other-home", False), ("{srv}/next-to-it", True)])
 def test_a_bind_of_a_sibling_profile_linked_outside_the_root_is_not_reused(docker, make_env, layout, source, reused):
     srv = Path(layout["home"]).parent / "srv"
     for name in ("other-home", "next-to-it"):
         (srv / name).mkdir(parents=True)
-    (Path(layout["home"]) / ".hermes" / "profiles" / "other").symlink_to(srv / "other-home", target_is_directory=True)
+    (Path(layout["home"]) / ".synapse" / "profiles" / "other").symlink_to(srv / "other-home", target_is_directory=True)
     docker.containers = [("old", "running", [(source.format(home=layout["home"], srv=srv), "/workspace")])]
 
     assert (make_env()._container_id == "old") is reused

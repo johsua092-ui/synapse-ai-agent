@@ -15,7 +15,7 @@ export const dePersonalities: PersonalitiesTranslations = {
   descriptionPlaceholder: 'Kurzer Hinweis für Persönlichkeitslisten',
   optional: 'optional',
   systemPrompt: 'Systemprompt',
-  systemPromptPlaceholder: 'Beschreibe, wie Hermes sprechen und sich verhalten soll.',
+  systemPromptPlaceholder: 'Beschreibe, wie Synapse sprechen und sich verhalten soll.',
   errors: {
     nameRequired: 'Gib einen Namen ein.',
     nameInvalid: 'Verwende ein Wort: Buchstaben, Ziffern, - oder _.',
@@ -28,5 +28,5 @@ export const dePersonalities: PersonalitiesTranslations = {
   deleteTitle: name => `Persönlichkeit ${name} löschen?`,
   deleteDescription: 'Ist sie ausgewählt, starten neue Chats wieder ohne Persönlichkeit.',
   deleteUnsupported:
-    'Dieser Agent kann Persönlichkeiten hier nicht löschen: Sein Hermes ist älter, oder ein Paketmanager verwaltet seine Konfiguration. Entferne den Eintrag dort, wo seine Konfiguration liegt.'
+    'Dieser Agent kann Persönlichkeiten hier nicht löschen: Sein Synapse ist älter, oder ein Paketmanager verwaltet seine Konfiguration. Entferne den Eintrag dort, wo seine Konfiguration liegt.'
 }

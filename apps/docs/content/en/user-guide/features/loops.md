@@ -1,14 +1,14 @@
 ---
 sidebar_position: 17
 title: "Recurring Loops"
-description: "Re-run a prompt on a recurring interval inside your session — Hermes' take on Claude Code's /loop."
+description: "Re-run a prompt on a recurring interval inside your session — Synapse' take on Claude Code's /loop."
 ---
 
 # Recurring Loops (`/loop`)
 
-`/loop` re-runs a prompt (or a slash command) on a recurring cadence **inside your current session**. Each wakeup is a real agent turn: Hermes reads the current state fresh — the latest CI result, the newest queue depth, the file as it is now — does the work, reports back, and goes quiet until the next tick.
+`/loop` re-runs a prompt (or a slash command) on a recurring cadence **inside your current session**. Each wakeup is a real agent turn: Synapse reads the current state fresh — the latest CI result, the newest queue depth, the file as it is now — does the work, reports back, and goes quiet until the next tick.
 
-It's Hermes' take on **Claude Code's `/loop`**. Where [`/goal`](./goals.md) is judge-driven — "keep working until this objective is achieved" — `/loop` is timer-driven: "do this again every N minutes (or whenever it makes sense) until something says stop."
+It's Synapse' take on **Claude Code's `/loop`**. Where [`/goal`](./goals.md) is judge-driven — "keep working until this objective is achieved" — `/loop` is timer-driven: "do this again every N minutes (or whenever it makes sense) until something says stop."
 
 ## When to use it
 
@@ -28,7 +28,7 @@ When the work should run **unattended** — overnight, on a real schedule, survi
 What you'll see:
 
 1. **Loop accepted** — `↻ Loop set (every 5m): check the deploy status…`
-2. **First wakeup fires right away** — on the next idle poll (gateway: the next 5s watcher scan, the cadence heartbeats polled at), Hermes injects the wakeup and runs a normal turn against current state.
+2. **First wakeup fires right away** — on the next idle poll (gateway: the next 5s watcher scan, the cadence heartbeats polled at), Synapse injects the wakeup and runs a normal turn against current state.
 3. **Repeat** — every 5 minutes after that, until a stop condition fires or you stop it.
 
 Add `--later` to skip the immediate first run: `/loop 5m check the deploy --later` first fires five minutes from now (a self-paced loop waits its starting delay).
@@ -55,7 +55,7 @@ Loop a slash command just as easily:
 /loop 2m poll the build at ci.example.com/job/42 and ping me the moment it finishes
 ```
 
-**Self-paced — Hermes sets the clock.** Omit the interval and the loop paces itself: it starts at the floor (1 minute by default), and while the agent's replies stop changing it backs off exponentially — 2m, 4m, 8m, up to the ceiling (15 minutes by default). The moment a reply differs from the last one, cadence snaps back to the floor. Change detection is a local digest comparison (timestamps are ignored), so idle waits cost nothing extra:
+**Self-paced — Synapse sets the clock.** Omit the interval and the loop paces itself: it starts at the floor (1 minute by default), and while the agent's replies stop changing it backs off exponentially — 2m, 4m, 8m, up to the ceiling (15 minutes by default). The moment a reply differs from the last one, cadence snaps back to the floor. Change detection is a local digest comparison (timestamps are ignored), so idle waits cost nothing extra:
 
 ```
 /loop keep an eye on the migration and summarize progress
@@ -95,9 +95,9 @@ Examples:
 | `/loop resume` | Pick it back up. |
 | `/loop stop` (or `/loop off`) | End the loop. |
 
-Works on the CLI, the TUI (`hermes --tui`), the web dashboard chat, the desktop app, and every gateway platform (Telegram, Discord, Slack, WhatsApp, …). On messaging platforms the gateway fires wakeups even between your messages — the loop belongs to the chat's session, and its results arrive as ordinary replies — also when that session is open in the TUI / Desktop app, which leaves the routed wakeup to the gateway.
+Works on the CLI, the TUI (`synapse --tui`), the web dashboard chat, the desktop app, and every gateway platform (Telegram, Discord, Slack, WhatsApp, …). On messaging platforms the gateway fires wakeups even between your messages — the loop belongs to the chat's session, and its results arrive as ordinary replies — also when that session is open in the TUI / Desktop app, which leaves the routed wakeup to the gateway.
 
-In the desktop app and dashboard chat, the backend keeps firing an active loop after you close the window or the app disconnects: a session with an active `/loop` (or a saved heartbeat) is exempt from the disconnected-session reaper, so the wakeups and their results are waiting when you reopen it. The exemption ends when the loop stops, pauses, or reaches its tick budget, and the session is then collected normally. The backend process itself must keep running: if it exits with the app, nothing fires until it is back. For unattended loops, run the session on a long-lived backend (a remote `hermes serve`, or the dashboard).
+In the desktop app and dashboard chat, the backend keeps firing an active loop after you close the window or the app disconnects: a session with an active `/loop` (or a saved heartbeat) is exempt from the disconnected-session reaper, so the wakeups and their results are waiting when you reopen it. The exemption ends when the loop stops, pauses, or reaches its tick budget, and the session is then collected normally. The backend process itself must keep running: if it exits with the app, nothing fires until it is back. For unattended loops, run the session on a long-lived backend (a remote `synapse serve`, or the dashboard).
 
 A loop set from the classic CLI is fired by that CLI while it stays open. If the CLI goes away without ending the session (a reboot, a killed terminal) and the conversation stays open elsewhere, such as in the desktop app, the gateway picks the loop up and keeps firing it there. Quitting the CLI normally ends the session, and its loop stays stopped.
 
@@ -135,7 +135,7 @@ Heartbeats saved before the change keep firing, uncapped, on their old schedule.
 ## Configuration
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.synapse/config.yaml
 loops:
   min_interval_seconds: 30       # floor for fixed intervals
   max_ticks: 100                 # backstop budget (0 = unlimited)

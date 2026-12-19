@@ -65,7 +65,7 @@ def _delivery() -> tuple[bytes, str]:
 @pytest.mark.platforms("posix")  # the routine is a /bin/sh script
 @pytest.mark.asyncio
 async def test_replay_after_restart_returns_receipt_without_second_run():
-    runs = _routine(Path(os.environ["HERMES_HOME"]))
+    runs = _routine(Path(os.environ["SYNAPSE_HOME"]))
     body, timestamp = _delivery()
     first = await _post_once("routine", body, timestamp)
     assert first[0] == 202 and runs() == 1, (first, runs())
@@ -82,7 +82,7 @@ async def test_replay_after_restart_returns_receipt_without_second_run():
 @pytest.mark.asyncio
 @pytest.mark.parametrize("ledger", ["{not json", "[]", '{"7:routine:sha256:x": null}', '{"7:routine:sha256:x": true}'])
 async def test_unparseable_ledger_refuses_instead_of_rerunning(ledger):
-    home = Path(os.environ["HERMES_HOME"])
+    home = Path(os.environ["SYNAPSE_HOME"])
     runs = _routine(home)
     body, timestamp = _delivery()
     assert (await _post_once("routine", body, timestamp))[0] == 202 and runs() == 1
@@ -166,7 +166,7 @@ async def test_retry_overlapping_receipt_release_cannot_restore_stale_receipt(mo
         return real_release(*args)
 
     monkeypatch.setattr(webhook_replay, "release", slow_release)
-    monkeypatch.setattr("gateway.platforms.webhook.get_hermes_home", lambda: tmp_path)
+    monkeypatch.setattr("gateway.platforms.webhook.get_synapse_home", lambda: tmp_path)
     releasing = asyncio.create_task(adapter._release_deliveries(None, "notify", ("sha256:rel",)))
     await asyncio.to_thread(entered.wait, 5)
     retry = asyncio.create_task(adapter._claim_non_durable_delivery(identity, tmp_path, now + 1))

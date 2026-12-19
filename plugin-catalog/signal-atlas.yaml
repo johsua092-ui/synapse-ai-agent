@@ -1,15 +1,15 @@
 name: signal-atlas
 title: Dive In
-repo: https://github.com/RahmelJackson/dive-in-hermes
+repo: https://github.com/RahmelJackson/dive-in-synapse
 sha: d449239595f66b25974b4e8f4430781a4fd5cad5
 version: "0.26.1"
 description: Turn a public source into a visual investigation with source-linked claims, charts, and follow-ups.
 maintainer: RahmelJackson
 tier: community
 category: desktop
-requires_hermes: ">=0.21.6"
+requires_synapse: ">=0.21.6"
 screenshots:
-  - https://raw.githubusercontent.com/RahmelJackson/dive-in-hermes/d449239595f66b25974b4e8f4430781a4fd5cad5/docs/big-picture.png
+  - https://raw.githubusercontent.com/RahmelJackson/dive-in-synapse/d449239595f66b25974b4e8f4430781a4fd5cad5/docs/big-picture.png
 capabilities:
   provides_tools:
     - signal_atlas_studio_action

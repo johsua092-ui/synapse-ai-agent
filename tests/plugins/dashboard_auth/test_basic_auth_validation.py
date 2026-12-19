@@ -24,9 +24,9 @@ class _Ctx:
 
 @pytest.fixture
 def home(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     for var in ("USERNAME", "PASSWORD", "PASSWORD_HASH", "SECRET", "TTL_SECONDS"):
-        monkeypatch.delenv(f"HERMES_DASHBOARD_BASIC_AUTH_{var}", raising=False)
+        monkeypatch.delenv(f"SYNAPSE_DASHBOARD_BASIC_AUTH_{var}", raising=False)
     return tmp_path
 
 
@@ -36,13 +36,13 @@ def _write_config(home, section):
 
 @pytest.mark.parametrize("source, encoded", [
     ("dashboard.basic_auth.password_hash", _SHELL_MANGLED),
-    ("HERMES_DASHBOARD_BASIC_AUTH_PASSWORD_HASH", _SHELL_MANGLED),
+    ("SYNAPSE_DASHBOARD_BASIC_AUTH_PASSWORD_HASH", _SHELL_MANGLED),
     ("dashboard.basic_auth.password_hash", _OVER_MEMORY_CAP),
     ("dashboard.basic_auth.password_hash", _OUT_OF_RANGE),
 ])
 def test_unverifiable_hash_declines_the_provider_and_names_its_source(home, monkeypatch, source, encoded):
     section = {"username": "admin", "password": "config-plaintext", "secret": "s" * 40}
-    if source.startswith("HERMES_"):
+    if source.startswith("SYNAPSE_"):
         monkeypatch.setenv(source, encoded)
     else:
         section["password_hash"] = encoded
@@ -57,7 +57,7 @@ def test_unverifiable_hash_declines_the_provider_and_names_its_source(home, monk
 
 def test_env_password_still_rotates_over_an_unverifiable_config_hash(home, monkeypatch):
     _write_config(home, {"username": "admin", "password_hash": _SHELL_MANGLED, "secret": "s" * 40})
-    monkeypatch.setenv("HERMES_DASHBOARD_BASIC_AUTH_PASSWORD", "env-password")
+    monkeypatch.setenv("SYNAPSE_DASHBOARD_BASIC_AUTH_PASSWORD", "env-password")
     ctx = _Ctx()
 
     basic.register(ctx)

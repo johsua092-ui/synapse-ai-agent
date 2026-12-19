@@ -13,7 +13,7 @@ import {
   shut
 } from '../test/ws-gateway-fixture'
 
-import { HermesGateway } from './client'
+import { SynapseGateway } from './client'
 import { USER_STOP } from './pending-stops'
 
 // A person's Stop through the real client against a fixture owner: bound to the run it was clicked
@@ -77,7 +77,7 @@ async function owner() {
       sockets.at(-1)!.send(JSON.stringify({ jsonrpc: '2.0', method: 'event', params: { type, session_id: 's', payload } }))
     },
     // Drops the client's socket from the owner side, as a lost connection does.
-    async drop(client: HermesGateway) {
+    async drop(client: SynapseGateway) {
       const closed = new Promise<void>(resolve => client.onState(next => { if (next === 'closed') { resolve() } }))
       sockets.at(-1)!.terminate()
       await closed
@@ -88,7 +88,7 @@ async function owner() {
 const userStop = (params: Record<string, unknown>) => ({ ...params, [USER_STOP]: true })
 
 // The owner answers frames of one socket in order: this reply proves every earlier frame arrived.
-const barrier = (client: HermesGateway) => client.request('session.resume', { session_id: 'barrier' })
+const barrier = (client: SynapseGateway) => client.request('session.resume', { session_id: 'barrier' })
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -96,7 +96,7 @@ afterEach(() => {
 
 test('a Stop clicked while a dial is still negotiating keeps the run it was clicked on, not the one the attach finds', async () => {
   const fixture = await owner()
-  const client = new HermesGateway()
+  const client = new SynapseGateway()
 
   try {
     await client.connect(fixture.publicUrl)
@@ -120,7 +120,7 @@ test('a Stop clicked while a dial is still negotiating keeps the run it was clic
 test('a Stop refused while the owner drains is resent once after a reconnect to the same running run', async () => {
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
   const fixture = await owner()
-  const client = new HermesGateway()
+  const client = new SynapseGateway()
 
   try {
     await client.connect(fixture.nativeUrl)
@@ -148,7 +148,7 @@ test('a Stop refused while the owner drains is resent once after a reconnect to 
 
 test('a buffered Stop is dropped when the reconnect finds a newer run', async () => {
   const fixture = await owner()
-  const client = new HermesGateway()
+  const client = new SynapseGateway()
 
   try {
     await client.connect(fixture.nativeUrl)
@@ -171,7 +171,7 @@ test('a buffered Stop is dropped when the reconnect finds a newer run', async ()
 
 test('Retry after a reconnect sends one Stop: the attach it triggers does not also resend the buffered one', async () => {
   const fixture = await owner()
-  const client = new HermesGateway()
+  const client = new SynapseGateway()
 
   try {
     await client.connect(fixture.nativeUrl)
@@ -195,7 +195,7 @@ test('Retry after a reconnect sends one Stop: the attach it triggers does not al
 
 test('Retry that cannot bind after a redial (a named launch profile) still sends one Stop, not the buffered one too', async () => {
   const fixture = await owner()
-  const client = new HermesGateway()
+  const client = new SynapseGateway()
 
   try {
     fixture.state.profileName = 'work'
@@ -221,7 +221,7 @@ test('Retry that cannot bind after a redial (a named launch profile) still sends
 
 test("the app's transport retry of a Stop keeps the run the click captured, not the one the reconnect found", async () => {
   const fixture = await owner()
-  const client = new HermesGateway()
+  const client = new SynapseGateway()
 
   try {
     await client.connect(fixture.nativeUrl)
@@ -247,7 +247,7 @@ test("the app's transport retry of a Stop keeps the run the click captured, not 
 
 test("the app's delayed transport retry of an older click does not drop the newer Stop buffered meanwhile", async () => {
   const fixture = await owner()
-  const client = new HermesGateway()
+  const client = new SynapseGateway()
 
   try {
     await client.connect(fixture.nativeUrl)
@@ -275,7 +275,7 @@ test.each(['', 'work'])(
   'a buffered Stop resent after the person resumed its held queue does not hold the queue again (launch profile %j)',
   async (profileName: string) => {
     const fixture = await owner()
-    const client = new HermesGateway()
+    const client = new SynapseGateway()
     const route = profileName ? { profile: profileName } : {}
 
     try {
@@ -306,7 +306,7 @@ test.each(['', 'work'])(
 
 test('an interrupt that is not a person\'s Stop (a delete, a rewind, /stop, a bot round) is never resent', async () => {
   const fixture = await owner()
-  const client = new HermesGateway()
+  const client = new SynapseGateway()
 
   try {
     await client.connect(fixture.nativeUrl)
@@ -328,7 +328,7 @@ test('an interrupt that is not a person\'s Stop (a delete, a rewind, /stop, a bo
 
 test('a Stop still in flight when the client closes is not resent after the next dial', async () => {
   const fixture = await owner()
-  const client = new HermesGateway()
+  const client = new SynapseGateway()
 
   try {
     await client.connect(fixture.nativeUrl)
@@ -352,7 +352,7 @@ test('a Stop still in flight when the client closes is not resent after the next
 
 test('a Stop clicked while a named launch profile redials keeps that profile and the run it was clicked on', async () => {
   const fixture = await owner()
-  const client = new HermesGateway()
+  const client = new SynapseGateway()
 
   try {
     fixture.state.profileName = 'work'
@@ -376,7 +376,7 @@ test('a Stop clicked while a named launch profile redials keeps that profile and
 
 test('a Stop with no profile after a redial is refused when its session was last attached under several profiles', async () => {
   const fixture = await owner()
-  const client = new HermesGateway()
+  const client = new SynapseGateway()
 
   try {
     await client.connect(fixture.nativeUrl)
@@ -396,7 +396,7 @@ test('a Stop with no profile after a redial is refused when its session was last
 
 test("the app's transport retry of a Stop keeps the profile its click captured when the same ID attaches under another first", async () => {
   const fixture = await owner()
-  const client = new HermesGateway()
+  const client = new SynapseGateway()
 
   try {
     await client.connect(fixture.nativeUrl)
@@ -419,7 +419,7 @@ test("the app's transport retry of a Stop keeps the profile its click captured w
 
 test("the app's transport retry of a Stop does not hold a queue the person resumed after the click", async () => {
   const fixture = await owner()
-  const client = new HermesGateway()
+  const client = new SynapseGateway()
 
   try {
     await client.connect(fixture.nativeUrl)
@@ -446,7 +446,7 @@ test("the app's transport retry of a Stop does not hold a queue the person resum
 
 test("the app's transport retry of a Stop is not sent when the reconnect finds the clicked run no longer running", async () => {
   const fixture = await owner()
-  const client = new HermesGateway()
+  const client = new SynapseGateway()
 
   try {
     await client.connect(fixture.nativeUrl)
@@ -479,7 +479,7 @@ test.each([
 ])("the app's transport retry of a Stop after the reconnect's attach respects the owner's later report %j", async ({ info, sent }) => {
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
   const fixture = await owner()
-  const client = new HermesGateway()
+  const client = new SynapseGateway()
   client.onAny(() => undefined)
 
   try {
@@ -509,7 +509,7 @@ test.each([
 
 test('a queue Resume releases the hold of a tile Stop still awaiting its route; a Stop clicked after it holds', async () => {
   const fixture = await owner()
-  const client = new HermesGateway()
+  const client = new SynapseGateway()
   const route = { session_id: 's', profile: 'research' }
 
   try {
@@ -534,7 +534,7 @@ test('a queue Resume releases the hold of a tile Stop still awaiting its route; 
 test("a queue Resume releases the hold of an older Stop a second one displaced, which the app's retry re-sends", async () => {
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
   const fixture = await owner()
-  const client = new HermesGateway()
+  const client = new SynapseGateway()
 
   try {
     await client.connect(fixture.nativeUrl)
@@ -563,8 +563,8 @@ test("a queue Resume releases the hold of an older Stop a second one displaced, 
 
 test('a Stop pinned on its owning client before a route lookup keeps the run it was clicked on; another client refuses it', async () => {
   const fixture = await owner()
-  const client = new HermesGateway()
-  const other = new HermesGateway()
+  const client = new SynapseGateway()
+  const other = new SynapseGateway()
 
   try {
     await client.connect(fixture.nativeUrl)
@@ -589,7 +589,7 @@ test('a Stop pinned on its owning client before a route lookup keeps the run it 
 
 test('a Stop the owner refuses as not_found is not re-aimed by session recovery at the run a resume finds', async () => {
   const fixture = await owner()
-  const client = new HermesGateway()
+  const client = new SynapseGateway()
   const requestGateway = <T>(method: string, params?: Record<string, unknown>) => client.request<T>(method, params)
 
   try {
@@ -617,7 +617,7 @@ test('a Stop the owner refuses as not_found is not re-aimed by session recovery 
 
 test("an unbound Stop for one profile keeps another profile's buffered Stop of the same session ID", async () => {
   const fixture = await owner()
-  const client = new HermesGateway()
+  const client = new SynapseGateway()
 
   try {
     await client.connect(fixture.nativeUrl)

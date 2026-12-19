@@ -31,9 +31,9 @@ def external_worker_work_label(job: dict) -> str:
 
 
 def journal_path(job_id, request_id):
-    from hermes_constants import get_hermes_home
+    from synapse_constants import get_synapse_home
     key = hashlib.sha256(json.dumps([job_id, request_id]).encode()).hexdigest()
-    return get_hermes_home() / 'cron' / 'admissions' / (key + '.json')
+    return get_synapse_home() / 'cron' / 'admissions' / (key + '.json')
 
 
 def _pause_identity(paused):
@@ -83,8 +83,8 @@ def run_canonical_job(job, *, extra_prompt=None, cancel_event=None, execution_id
     params. ``booked``: the result a finished ledger identity already booked; such an identity is
     only observed (its existing admission) and never submitted again."""
     from gateway.session_cron import owner_for_home, operation
-    from hermes_cli.gateway_client import connect_gateway
-    from hermes_constants import get_hermes_home
+    from synapse_cli.gateway_client import connect_gateway
+    from synapse_constants import get_synapse_home
     from storage_user_copy import error_type_name
     from utils import atomic_json_write
 
@@ -93,7 +93,7 @@ def run_canonical_job(job, *, extra_prompt=None, cancel_event=None, execution_id
         request_id = job['execution_id'] = uuid.uuid4().hex
     params = {'job_id': job['id'], 'request_id': request_id,
               'extra_prompt': extra_prompt}
-    root = get_hermes_home() / 'cron' / 'admissions'
+    root = get_synapse_home() / 'cron' / 'admissions'
     journal = journal_path(params['job_id'], params['request_id'])
     record: dict[str, Any] = {'params': params, 'receipt': None}
     if journal.exists():
@@ -101,7 +101,7 @@ def run_canonical_job(job, *, extra_prompt=None, cancel_event=None, execution_id
         if record['params'] != params:
             raise CronExecutionUnknown('cron admission identity conflict')
     attempted = journal.exists()
-    owner = owner_for_home(get_hermes_home())
+    owner = owner_for_home(get_synapse_home())
 
     def write_journal():
         root.mkdir(parents=True, exist_ok=True)
@@ -130,7 +130,7 @@ def run_canonical_job(job, *, extra_prompt=None, cancel_event=None, execution_id
         try:
             receipt = await call('submit', params)
         except Exception as exc:
-            from hermes_cli.gateway_client import GatewayRPCError
+            from synapse_cli.gateway_client import GatewayRPCError
             # A returned owner exception is definite; a transport disconnect is not. Even an
             # owner error after commit must retain the admitted identity, so verify its absence.
             if owner is not None or isinstance(exc, GatewayRPCError):
@@ -244,8 +244,8 @@ def reconcile_pending(*, allow_connect=True):
     live owner instead of ensuring or spawning a gateway.
     """
     from gateway.session_cron import owner_for_home, operation
-    from hermes_constants import get_hermes_home
-    from hermes_cli.gateway_client import connect_gateway
+    from synapse_constants import get_synapse_home
+    from synapse_cli.gateway_client import connect_gateway
     from cron.executions import FIRER_FINISHED_STATES, execution_owner_live, get_execution
     from cron.jobs import get_job, pause_job
     from cron.scheduler import (_RunDelivery, _FireOwnership, _apply_agent_failure_marker,
@@ -254,7 +254,7 @@ def reconcile_pending(*, allow_connect=True):
     from utils import atomic_json_write
     import logging
 
-    root = get_hermes_home() / 'cron' / 'admissions'
+    root = get_synapse_home() / 'cron' / 'admissions'
     for journal in sorted(root.glob('*.json')):
         try:
             record = json.loads(journal.read_text(encoding='utf-8-sig'))
@@ -274,7 +274,7 @@ def reconcile_pending(*, allow_connect=True):
             if 'refusal' in record:
                 state = {'status': 'terminal', 'result': record['refusal'], 'job': record['job']}
             else:
-                owner = owner_for_home(get_hermes_home())
+                owner = owner_for_home(get_synapse_home())
                 if owner is None and not allow_connect:
                     continue
                 async def observe():

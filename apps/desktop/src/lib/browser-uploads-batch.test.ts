@@ -49,7 +49,7 @@ async function installBrowser() {
         return new Response(JSON.stringify({ detail: 'File is too large; cap is 16 MiB' }), { status: 413 })
       }
 
-      return new Response(JSON.stringify({ path: `/srv/hermes/uploads/web-${uploads}-${file.name}` }), { status: 200 })
+      return new Response(JSON.stringify({ path: `/srv/synapse/uploads/web-${uploads}-${file.name}` }), { status: 200 })
     }
 
     if (url.pathname === '/api/fs/read-data-url') {
@@ -61,7 +61,7 @@ async function installBrowser() {
 
   vi.stubGlobal('fetch', fetchMock)
   expect(installBrowserDesktopBridge()).toBe(true)
-  $connection.set(await window.hermesDesktop.getConnection('owner'))
+  $connection.set(await window.synapseDesktop.getConnection('owner'))
 
   return fetchMock
 }
@@ -83,9 +83,9 @@ afterEach(() => {
   clearNotifications()
   $composerAttachments.set([])
   $connection.set(null)
-  Reflect.deleteProperty(window, 'hermesDesktop')
+  Reflect.deleteProperty(window, 'synapseDesktop')
   clearWebappSession()
-  document.documentElement.removeAttribute('data-hermes-desktop-host')
+  document.documentElement.removeAttribute('data-synapse-desktop-host')
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
 })
@@ -104,9 +104,9 @@ describe('browser multi-select attachment picker (HADESK-593)', () => {
 
     expect(seen.multiple).toBe(true)
     expect($composerAttachments.get()).toEqual([
-      expect.objectContaining({ id: 'file:/srv/hermes/uploads/web-1-notes.txt', kind: 'file' }),
-      expect.objectContaining({ id: 'file:/srv/hermes/uploads/web-2-spec.md', kind: 'file' }),
-      expect.objectContaining({ id: 'file:/srv/hermes/uploads/web-3-photo.png', kind: 'file' })
+      expect.objectContaining({ id: 'file:/srv/synapse/uploads/web-1-notes.txt', kind: 'file' }),
+      expect.objectContaining({ id: 'file:/srv/synapse/uploads/web-2-spec.md', kind: 'file' }),
+      expect.objectContaining({ id: 'file:/srv/synapse/uploads/web-3-photo.png', kind: 'file' })
     ])
   })
 
@@ -125,9 +125,9 @@ describe('browser multi-select attachment picker (HADESK-593)', () => {
 
     expect(seen.multiple).toBe(true)
     expect(attachments.map(attachment => attachment.id)).toEqual([
-      'image:/srv/hermes/uploads/web-1-first.png',
-      'image:/srv/hermes/uploads/web-2-second.png',
-      'image:/srv/hermes/uploads/web-3-third.png'
+      'image:/srv/synapse/uploads/web-1-first.png',
+      'image:/srv/synapse/uploads/web-2-second.png',
+      'image:/srv/synapse/uploads/web-3-third.png'
     ])
     expect(attachments.every(attachment => attachment.kind === 'image')).toBe(true)
   })
@@ -149,9 +149,9 @@ describe('browser multi-select attachment picker (HADESK-593)', () => {
     })
 
     expect($composerAttachments.get().map(attachment => attachment.id)).toEqual([
-      'file:/srv/hermes/uploads/web-1-first.txt',
-      'file:/srv/hermes/uploads/web-2-second.txt',
-      'file:/srv/hermes/uploads/web-3-third.txt'
+      'file:/srv/synapse/uploads/web-1-first.txt',
+      'file:/srv/synapse/uploads/web-2-second.txt',
+      'file:/srv/synapse/uploads/web-3-third.txt'
     ])
   })
 
@@ -166,8 +166,8 @@ describe('browser multi-select attachment picker (HADESK-593)', () => {
     })
 
     expect($composerAttachments.get().map(attachment => attachment.id)).toEqual([
-      'file:/srv/hermes/uploads/web-1-keep-a.txt',
-      'file:/srv/hermes/uploads/web-3-keep-b.txt'
+      'file:/srv/synapse/uploads/web-1-keep-a.txt',
+      'file:/srv/synapse/uploads/web-3-keep-b.txt'
     ])
     expect($notifications.get()).toEqual([
       expect.objectContaining({

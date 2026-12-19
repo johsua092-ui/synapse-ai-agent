@@ -21,7 +21,7 @@ from agent.proxy_bypass import is_loopback_host, split_host_port
 if TYPE_CHECKING:
     from agent.conversation_compression import CompressionCommitFence
 
-# Defaults for the in-agent progress-aware wrap; mirror hermes_cli.config.DEFAULT_CONFIG["compression"] keys.
+# Defaults for the in-agent progress-aware wrap; mirror synapse_cli.config.DEFAULT_CONFIG["compression"] keys.
 DEFAULT_CONTEXT_TIMEOUT_SECONDS = 120.0
 DEFAULT_CONTEXT_TOTAL_CEILING_SECONDS = 600.0
 
@@ -36,7 +36,7 @@ def resolve_context_compression_timeouts(compression_cfg: Optional[dict] = None)
     if cfg is None:
         cfg = {}
         with contextlib.suppress(Exception):
-            from hermes_cli.config import load_config
+            from synapse_cli.config import load_config
             raw = load_config()
             maybe = raw.get("compression", {}) if isinstance(raw, dict) else {}
             cfg = maybe if isinstance(maybe, dict) else {}
@@ -87,7 +87,7 @@ def resolve_context_compression_hard_ceiling(compression_cfg: Optional[dict] = N
     if cfg is None:
         cfg = {}
         with contextlib.suppress(Exception):
-            from hermes_cli.config import load_config
+            from synapse_cli.config import load_config
             raw = load_config()
             maybe = raw.get("compression", {}) if isinstance(raw, dict) else {}
             cfg = maybe if isinstance(maybe, dict) else {}

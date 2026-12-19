@@ -371,15 +371,15 @@ def test_prune_drops_builder_editable_buckets_and_sdist_editable_metadata(tmp_pa
     repo = tmp_path / "repo"
     repo.mkdir()
     (repo / "uv.lock").write_text(
-        'version = 1\n\n[[package]]\nname = "hermes-agent"\nversion = "0.23.5"\n'
+        'version = 1\n\n[[package]]\nname = "synapse-agent"\nversion = "0.23.5"\n'
         '\n[[package]]\nname = "setuptools"\nversion = "75.0.0"\n',
         encoding="utf-8",
     )
     cache = tmp_path / "uv-cache"
     editable_bucket = cache / "archive-v0" / "EPSXV4nc1zSmWrMZ"
-    (editable_bucket / "hermes_agent-0.23.5.dist-info").mkdir(parents=True)
-    (editable_bucket / "__editable__.hermes_agent-0.23.5.pth").write_text("C:/runner/tmp\n", encoding="utf-8")
-    (editable_bucket / "__editable___hermes_agent_0_23_5_finder.py").write_text("# finder\n", encoding="utf-8")
+    (editable_bucket / "synapse_agent-0.23.5.dist-info").mkdir(parents=True)
+    (editable_bucket / "__editable__.synapse_agent-0.23.5.pth").write_text("C:/runner/tmp\n", encoding="utf-8")
+    (editable_bucket / "__editable___synapse_agent_0_23_5_finder.py").write_text("# finder\n", encoding="utf-8")
 
     editable_sdist = cache / "sdists-v10" / "editable" / "41249dcef36e59ed"
     editable_sdist.mkdir(parents=True)

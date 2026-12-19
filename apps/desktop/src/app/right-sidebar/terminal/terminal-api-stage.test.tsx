@@ -29,12 +29,12 @@ afterEach(() => {
   vi.useRealTimers()
   $terminals.set([])
   $connectionsRegistry.set(null)
-  delete (window as { hermesDesktop?: unknown }).hermesDesktop
+  delete (window as { synapseDesktop?: unknown }).synapseDesktop
 })
 
 it('a remote tab restored before the connection list loads waits for it, says so if it never comes, and binds once it does', () => {
   vi.useFakeTimers()
-  ;(window as { hermesDesktop?: unknown }).hermesDesktop = { terminal: {} }
+  ;(window as { synapseDesktop?: unknown }).synapseDesktop = { terminal: {} }
   $connectionsRegistry.set(null)
   $terminals.set([{ auto: true, connectionId: 'homelab', cwd: '', id: 'restored', kind: 'user', title: 'bash' }])
 

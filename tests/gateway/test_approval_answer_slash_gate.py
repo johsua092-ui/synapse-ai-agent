@@ -132,7 +132,7 @@ def _slack_button(extra):
 
     def answer(uid):
         body = {"message": {"ts": "1.2", "blocks": []}, "channel": {"id": "C1"}, "user": {"name": uid, "id": uid}}
-        asyncio.run(adapter._handle_approval_action(AsyncMock(), body, {"action_id": "hermes_approve_once", "value": key}))
+        asyncio.run(adapter._handle_approval_action(AsyncMock(), body, {"action_id": "synapse_approve_once", "value": key}))
         return entry.result == "once"
     return answer
 

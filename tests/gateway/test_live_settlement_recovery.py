@@ -183,7 +183,7 @@ async def test_full_disk_ends_the_turn_for_its_viewers_and_settles_once_space_re
     from gateway import session_results
     from gateway import session_settlement_recovery as recovery
     from gateway.session_controls import AuthorityConnection
-    from hermes_cli.turn_exit import turn_exit_code
+    from synapse_cli.turn_exit import turn_exit_code
     from persistence.core.errors import DiskFull
     from tests.waiting import async_wait_until
     db, authority = _authority(tmp_path, monkeypatch)

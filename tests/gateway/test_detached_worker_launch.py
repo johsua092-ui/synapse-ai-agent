@@ -105,7 +105,7 @@ async def test_scoped_worker_starts_with_the_probed_user_bus(system_service_gate
 def test_scoped_worker_env_adds_only_the_bus_to_the_profile_env(system_service_gateway, monkeypatch):
     """A routed profile's scrubbed env stays the base: the scope adds the probed bus, nothing else
     from the launch env."""
-    profile_env = {'HERMES_HOME': '/profiles/b', 'PATH': os.environ['PATH'], 'XDG_RUNTIME_DIR': '/profiles/b/run'}
+    profile_env = {'SYNAPSE_HOME': '/profiles/b', 'PATH': os.environ['PATH'], 'XDG_RUNTIME_DIR': '/profiles/b/run'}
     monkeypatch.setattr(managed, '_worker_env', lambda authority: dict(profile_env))
     monkeypatch.setenv('LAUNCH_ONLY_SETTING', 'launch')
     argv, env, detachable = managed._worker_launch(_owner(), {'admission_id': 'a' * 32}, DETACHED)
@@ -162,7 +162,7 @@ def _refuse_spawn(*_args, **_kwargs):
 # Introduces itself, records the bootstrap it was sent (and whether its listener's directory
 # exists), then exits.
 BOOTSTRAP_RECORDER = """import json, os, sys, psutil
-from hermes_cli.process_identity import worker_birth
+from synapse_cli.process_identity import worker_birth
 me = psutil.Process()
 out = os.fdopen(os.dup(sys.stdout.fileno()), 'wb', buffering=0)
 out.write((json.dumps({'type': 'hello', 'pid': me.pid, 'birth': worker_birth(me),
@@ -187,7 +187,7 @@ def _run_managed_turn(tmp_path, monkeypatch, profile='owned'):
     from tests.fixtures.storage_seed import seed_session
     from tests.gateway.fixtures.storage_handles import storage_handle
 
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SYNAPSE_HOME', str(tmp_path))
     received = tmp_path / 'bootstrap.json'
 
     class Child(subprocess.Popen):

@@ -13,14 +13,14 @@ from dataclasses import dataclass
 from pathlib import Path
 
 REMEDY = ("add them to the Nix package (extraPythonPackages for plugin requirements, "
-          "extraDependencyGroups for Hermes extras) and rebuild; nothing was changed")
+          "extraDependencyGroups for Synapse extras) and rebuild; nothing was changed")
 
 
 @dataclass(frozen=True)
 class NixPackage:
     """The dependency environment a Nix build closed over: the site directories its stamp names.
 
-    The build writes them (``pythonPath`` in ``nix/hermes-agent.nix``), so what PM admits against
+    The build writes them (``pythonPath`` in ``nix/synapse-agent.nix``), so what PM admits against
     is fixed with the package, whatever ``PYTHONPATH`` the process that asks was started with.
     """
 
@@ -62,7 +62,7 @@ class NixPackage:
 
 
     def unavailable(self, extras: Iterable[str]) -> list[str]:
-        """The requested extras no rebuild of this package can add: unknown to this Hermes, or
+        """The requested extras no rebuild of this package can add: unknown to this Synapse, or
         gated to other platforms (``matrix`` on macOS)."""
         return _unavailable(list(extras), _installed(list(self.import_path)))
 
@@ -71,7 +71,7 @@ def _unavailable(extras: list[str], installed: dict) -> list[str]:
     report = []
     for extra in extras:
         if _extra_requirements(extra, installed, set()) is None:
-            report.append(f"extra '{extra}' (no such extra in this Hermes)")
+            report.append(f"extra '{extra}' (no such extra in this Synapse)")
         elif _gated_off(extra, installed):
             report.append(f"extra '{extra}' (not supported on this platform)")
     return report
@@ -81,8 +81,8 @@ def nix_package() -> NixPackage | None:
     """The Nix package PM serves, or None when the tree it serves is any other install.
 
     A PM worker's ``repo_root`` is the tree its caller named (pm/worker.py), and
-    ``install_stamp_path`` reads ``HERMES_INSTALL_ROOT``'s stamp for it, which update staging relies
-    on. Only the tree executing this code is the Nix package, so a checkout a Nix-installed Hermes
+    ``install_stamp_path`` reads ``SYNAPSE_INSTALL_ROOT``'s stamp for it, which update staging relies
+    on. Only the tree executing this code is the Nix package, so a checkout a Nix-installed Synapse
     was asked to sync is judged by its own stamp.
     """
     from pm.package import InstallError
@@ -93,7 +93,7 @@ def nix_package() -> NixPackage | None:
     if root.resolve() == executing:
         stamp_path = install_stamp_path(root)
     elif (root / ".git").exists():
-        return None  # A stamped checkout is a developer's tree and owns its venv (hermes_cli.steward).
+        return None  # A stamped checkout is a developer's tree and owns its venv (synapse_cli.steward).
     else:
         stamp_path = root / "install-stamp.json"
     try:
@@ -172,12 +172,12 @@ def _feature_requirements(distribution, feature: str) -> list[str]:
 
 
 def _extra_requirements(extra: str, installed: dict, seen: set[str]) -> list[str] | None:
-    """Requirements the installed Hermes declares for *extra*; None when it declares no such extra."""
+    """Requirements the installed Synapse declares for *extra*; None when it declares no such extra."""
     from packaging.requirements import Requirement
     from packaging.utils import canonicalize_name
 
     key = canonicalize_name(extra)
-    core = installed.get("hermes-agent")
+    core = installed.get("synapse-agent")
     if core is None:
         return None
     declared = {canonicalize_name(name) for name in core.metadata.get_all("Provides-Extra") or ()}
@@ -192,8 +192,8 @@ def _extra_requirements(extra: str, installed: dict, seen: set[str]) -> list[str
         marker = requirement.marker
         if marker is None or "extra" not in str(marker) or not marker.evaluate({"extra": key}):
             continue
-        if canonicalize_name(requirement.name) == "hermes-agent":
-            # ``all = ["hermes-agent[web]", ...]``: an extra made of other extras.
+        if canonicalize_name(requirement.name) == "synapse-agent":
+            # ``all = ["synapse-agent[web]", ...]``: an extra made of other extras.
             for nested in requirement.extras:
                 wanted.extend(_extra_requirements(nested, installed, seen) or ())
             continue
@@ -203,16 +203,16 @@ def _extra_requirements(extra: str, installed: dict, seen: set[str]) -> list[str
 
 
 def _gated_off(extra: str, installed: dict) -> bool:
-    """The installed Hermes declares requirements for *extra* and none applies on this platform.
+    """The installed Synapse declares requirements for *extra* and none applies on this platform.
 
-    pyproject's ``[tool.hermes.extras-platforms]`` gate is not in the package, so the requirements'
+    pyproject's ``[tool.synapse.extras-platforms]`` gate is not in the package, so the requirements'
     own markers are the only record that an extra (``matrix`` on macOS) is unsupported here.
     """
     from packaging.requirements import Requirement
     from packaging.utils import canonicalize_name
 
     clause = f'extra == "{canonicalize_name(extra)}"'
-    markers = [Requirement(spec).marker for spec in installed["hermes-agent"].requires or ()]
+    markers = [Requirement(spec).marker for spec in installed["synapse-agent"].requires or ()]
     own = [marker for marker in markers if marker is not None and clause in str(marker)]
     return bool(own) and not any(marker.evaluate({"extra": canonicalize_name(extra)}) for marker in own)
 

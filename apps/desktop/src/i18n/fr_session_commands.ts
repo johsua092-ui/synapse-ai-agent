@@ -7,7 +7,7 @@ export const frSessionCommands = {
   retryNothing: 'rien à réessayer',
   retryUnsupported: '/retry : impossible de réessayer un contenu multimédia ou des parties inconnues',
   busy: (command: string) =>
-    `session occupée — Hermes est encore en train de répondre. Arrêtez d’abord la réponse en cours (bouton Arrêter ou Ctrl+C dans un terminal), puis lancez /${command}.`,
+    `session occupée — Synapse est encore en train de répondre. Arrêtez d’abord la réponse en cours (bouton Arrêter ou Ctrl+C dans un terminal), puis lancez /${command}.`,
   titleSet: (title: string, queued: boolean) => `Titre de la session défini : ${title}${queued ? ' (en attente de l’initialisation de la session)' : ''}`,
   titleCleared: 'Titre de la session effacé.',
   busyCompressing: (command: string) =>
@@ -25,5 +25,5 @@ export const frSessionCommands = {
     "Il a démarré ou a été refusé avant l'enregistrement de ta modification. Ton texte modifié est dans la zone de saisie.",
   queueEditUnconfirmedTitle: 'Modification non confirmée',
   queueEditUnconfirmed:
-    "Hermes n'a pas pu confirmer ta modification. Enregistre à nouveau pour réessayer la même modification ; elle n'est jamais mise en file deux fois."
+    "Synapse n'a pas pu confirmer ta modification. Enregistre à nouveau pour réessayer la même modification ; elle n'est jamais mise en file deux fois."
 }

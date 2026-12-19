@@ -27,7 +27,7 @@ foreach ($package in $packages) {
         if ($processPrefixes -notcontains $prefix) { $processPrefixes += $prefix }
     }
 }
-$processPattern = [regex]::Escape($Identity) + '|hermes'
+$processPattern = [regex]::Escape($Identity) + '|synapse'
 try {
     $matchedProcs = @(Get-CimInstance Win32_Process -ErrorAction Stop | Where-Object {
         $exe = $_.ExecutablePath
@@ -50,9 +50,9 @@ try {
 }
 # The packaged app's relaunch waiter (update-relaunch-waiter.ps1) logs each registration attempt,
 # the hand-off to its copy outside the package and the relaunch here; nothing else records them.
-$waiterLog = Join-Path $env:TEMP 'hermes-relaunch-waiter.log'
+$waiterLog = Join-Path $env:TEMP 'synapse-relaunch-waiter.log'
 if (Test-Path -LiteralPath $waiterLog) {
-    Copy-Item -LiteralPath $waiterLog -Destination (Join-Path $OutDir 'hermes-relaunch-waiter.log')
+    Copy-Item -LiteralPath $waiterLog -Destination (Join-Path $OutDir 'synapse-relaunch-waiter.log')
     Write-Host "  [evidence] relaunch waiter log:"
     foreach ($line in @(Get-Content -LiteralPath $waiterLog | Select-Object -Last 30)) { Write-Host "    $line" }
 } else {

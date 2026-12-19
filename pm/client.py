@@ -80,7 +80,7 @@ def _worker_command(spec, arguments, worker: Path, environment: dict, launch=Non
             command = launch(worker, bootstrap=False, cache=cache)
         except InstallError as cold:
             raise _refuse_cold_runtime(cold, arguments) from None
-        environment["HERMES_DISABLE_LAZY_INSTALLS"] = "1"
+        environment["SYNAPSE_DISABLE_LAZY_INSTALLS"] = "1"
         return command
     if spec.bootstrap == "never":
         return launch(worker, bootstrap=False, cache=cache)
@@ -162,7 +162,7 @@ def one_worker():
 
     A pass that sends many requests (the default-plugins pass sends two per profile home) then pays
     the interpreter start, the runtime check and the worker's per-process reads (the core lock
-    closure, Hermes's version, unchanged manifests) once instead of once per request. Each request
+    closure, Synapse's version, unchanged manifests) once instead of once per request. Each request
     still runs whole and alone, under the worker's install lock, with the environment and context it
     would have started its own worker with. A request made while another one is in flight (another
     thread) starts its own worker, as outside the block.
@@ -274,7 +274,7 @@ def _request(operation, arguments, *, callbacks=None, pause_event=None, project_
                                   launch=session.launch if session is not None else None)
         if session is not None:
             # The shared worker was started with an earlier request's environment (another profile's
-            # HERMES_HOME): this request's own travels with it and replaces it for the request.
+            # SYNAPSE_HOME): this request's own travels with it and replaces it for the request.
             message["environment"] = environment
             process = session.process(command, environment)
             try:
@@ -362,7 +362,7 @@ def sync_venv(extras=None, *, explicit=False, plugins: PluginInput | None = None
         if data["expected_config"] == "missing" and "created_config" not in data:
             notice_home = Path(data["home"])
             created_config: dict = {}
-            from hermes_cli.config_version_stamp import stamp_new_config
+            from synapse_cli.config_version_stamp import stamp_new_config
             stamp_new_config(notice_home, created_config, pinned_out=pinned_notices)
             data["created_config"] = created_config
         plugins = Selection(data)
@@ -378,7 +378,7 @@ def sync_venv(extras=None, *, explicit=False, plugins: PluginInput | None = None
                                "carried": carried},
                  project_root=project_root)
     if pinned_notices and notice_home is not None:
-        from hermes_cli.left_core_migration import defer_startup_notice
+        from synapse_cli.left_core_migration import defer_startup_notice
         for note in pinned_notices:
             defer_startup_notice(note, home=notice_home)
 
@@ -390,7 +390,7 @@ def ensure_tools_for_sync() -> None:
     through its own dependency, so a bumped ripgrep/ffmpeg/node pin was never
     installed and activation skipped the managed tool dirs on every start.
     Publishing tools first also lets native builds resolve compilers and git
-    from the pinned store instead of the host (as `hermes pm install` does).
+    from the pinned store instead of the host (as `synapse pm install` does).
     An update is an explicit user action, so the lazy-install policy does not
     gate it; a failed download fails the update.
     """

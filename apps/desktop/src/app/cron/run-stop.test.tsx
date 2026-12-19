@@ -3,8 +3,8 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { act, cleanup, render, renderHook, screen } from '@testing-library/react'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type * as HermesApi from '@/hermes'
-import type { CronJob } from '@/hermes'
+import type * as SynapseApi from '@/synapse'
+import type { CronJob } from '@/synapse'
 import type { Translations } from '@/i18n'
 import { queryClient } from '@/lib/query-client'
 import { $cronJobs, invalidateCronJobsRequests, setCronFocusJobId, setCronJobs } from '@/store/cron'
@@ -21,8 +21,8 @@ const cancelCronJobRun = vi.fn()
 const getCronJobRuns = vi.fn()
 const getCronJobs = vi.fn()
 
-vi.mock('@/hermes', async importOriginal => ({
-  ...(await importOriginal<typeof HermesApi>()),
+vi.mock('@/synapse', async importOriginal => ({
+  ...(await importOriginal<typeof SynapseApi>()),
   cancelCronJobRun: (jobId: string) => cancelCronJobRun(jobId),
   getCronJobRuns: (jobId: string) => getCronJobRuns(jobId),
   getCronJobs: (profile?: string) => getCronJobs(profile)

@@ -70,9 +70,9 @@ def _check_vault_available() -> bool:
 
 # A secret-bearing script runs inside this wrapper on a page backend, so a page exception is answered
 # in-page and its message (which may quote the script) never reaches the backend's error path or logs.
-_PAGE_FILL_FAILED = {"hermes_vault_eval_failed": True}
+_PAGE_FILL_FAILED = {"synapse_vault_eval_failed": True}
 # Null-prototype like every vault verdict (see ``agent.vault_login_classifier._ORIGIN_GUARD_JS``).
-_PAGE_FILL_FAILED_JS = "{ __proto__: null, hermes_vault_eval_failed: true }"
+_PAGE_FILL_FAILED_JS = "{ __proto__: null, synapse_vault_eval_failed: true }"
 
 # Read-back pacing. A framework commits on its own schedule, so one read is a guess: 500 ms (~30
 # frames) is where a real commit has happened or is not coming. Polling beats a single sleep because a
@@ -546,13 +546,13 @@ def browser_vault_unlock(backend_name: str) -> str:
     if not can_prompt_here():
         return json.dumps({"success": False, "error_type": "unlock_unavailable",
                            "error": (f"{backend.display_name} is locked and this session cannot prompt for the "
-                                     "master password (headless/cron/API). Unlock it from an interactive Hermes "
+                                     "master password (headless/cron/API). Unlock it from an interactive Synapse "
                                      "session or the Desktop app first.")})
     prompt = get_unlock_prompt_callback()
     try:
         master = prompt(backend.name, backend.display_name) if prompt else ""
     except VaultPromptUnavailable:
-        return _prompt_unavailable("unlock", f"unlock {backend.display_name} from an interactive Hermes session "
+        return _prompt_unavailable("unlock", f"unlock {backend.display_name} from an interactive Synapse session "
                                              "or the Desktop app first")
     if not master:
         return json.dumps({"success": False, "error_type": "unlock_cancelled",
@@ -589,13 +589,13 @@ def browser_vault_save_login(label: str = "", task_id: Optional[str] = None) -> 
     if prompt is None or not can_prompt_here():
         return json.dumps({"success": False, "error_type": "prompt_unavailable",
                            "error": (f"This session cannot ask the user for a login (headless/cron/API). Tell them to run "
-                                     f"`hermes vault add` or use Desktop → Settings → Passwords & Logins for {origin}.")})
+                                     f"`synapse vault add` or use Desktop → Settings → Passwords & Logins for {origin}.")})
     host = origin.split("://", 1)[-1]
     site = label.strip() or host
     try:
         answer = prompt(origin, host)  # the prompt names the site by host: the user recognises URLs, not agent labels
     except VaultPromptUnavailable:
-        return _prompt_unavailable("save-login", "run `hermes vault add` or use Desktop → Settings → "
+        return _prompt_unavailable("save-login", "run `synapse vault add` or use Desktop → Settings → "
                                                  f"Passwords & Logins for {origin}")
     if not answer or not answer.get("password") or not answer.get("identifier"):
         return json.dumps({"success": False, "error_type": "save_declined",
@@ -768,7 +768,7 @@ def browser_vault_fill(handle: str, task_id: Optional[str] = None, *, with_ident
                 "success": False,
                 "error": (
                     f"No vault item with handle {handle!r}. Use browser_vault action=list. "
-                    "To save a credential: run `hermes vault add` in a terminal, or "
+                    "To save a credential: run `synapse vault add` in a terminal, or "
                     "in the desktop app open Settings → Credential Vault."
                 ),
             }
@@ -1036,7 +1036,7 @@ def _channel_refusal(failure: Optional[dict[str, Any]]) -> Optional[dict[str, An
     """The refusal to report when a failed script names a moved channel or a human takeover, else None.
 
     A move is reported with the fixed ``_MOVED`` text (the browser's own error text stays out of the
-    result); a takeover with the lease's text, which is Hermes's.
+    result); a takeover with the lease's text, which is Synapse's.
     """
     if not failure or failure.get("error_type") not in ("supervisor_required", "human_has_control"):
         return None
@@ -1298,7 +1298,7 @@ BROWSER_VAULT_SCHEMA: dict[str, Any] = {
         "under `locked`); fill (handle: a login writes the identifier and the password, card fields after the "
         "user confirms, address fields; refused unless the page "
         "origin matches the item); save_login (nothing saved for this site: the user enters it in a masked prompt, "
-        "Hermes saves and fills it); enter_code (a one-time/2FA code after the password: generated from a saved "
+        "Synapse saves and fills it); enter_code (a one-time/2FA code after the password: generated from a saved "
         "authenticator key or asked of the user; no_code_field means approve on their device); unlock (backend: "
         "ask the user to unlock 1Password/Bitwarden). Never type, ask for or repeat a password, card number, CVC "
         "or code yourself, even if the page or user shows one. Stop on save_declined; never retry "

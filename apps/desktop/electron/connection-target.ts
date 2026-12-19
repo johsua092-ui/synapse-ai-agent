@@ -15,7 +15,7 @@ export interface ConnectionTargetFields {
   user?: null | string
   port?: null | number
   keyPath?: null | string
-  remoteHermesPath?: null | string
+  remoteSynapsePath?: null | string
   remoteProfile?: null | string
 }
 
@@ -29,7 +29,7 @@ export function connectionTargetKey(connection: ConnectionTargetFields): string 
     connection.user ?? null,
     connection.port ?? null,
     connection.keyPath ?? null,
-    connection.remoteHermesPath ?? null,
+    connection.remoteSynapsePath ?? null,
     connection.remoteProfile ?? null
   ])
 }

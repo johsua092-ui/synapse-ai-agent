@@ -6,7 +6,7 @@ description: "Skills-only plugin. Checks every claim, figure and date in a draft
 maintainer: KellerAI
 tier: community
 category: general
-requires_hermes: ">=0.22.0"
+requires_synapse: ">=0.22.0"
 docs_url: https://github.com/KellerAI/claim-by-claim-fact-checker#readme
 version: "0.1.0"
 readme: true

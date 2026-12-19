@@ -13,7 +13,7 @@ import {
   useLocalRuntimeJobs
 } from '@/store/local-runtime-jobs'
 import { usePortalShell } from '@/store/shell-variant'
-import type { LocalRuntimeJob } from '@/types/hermes'
+import type { LocalRuntimeJob } from '@/types/synapse'
 
 import { isActiveStatus } from './local-models-actions'
 import { LocalModelsBrowseSection } from './local-models-browse'

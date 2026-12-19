@@ -8,7 +8,7 @@ import { createClientSessionState } from '@/lib/chat-runtime'
 import { $activeSessionId, $busy, $currentUsage, $selectedStoredSessionId } from '@/store/session'
 import { $sessionStates } from '@/store/session-states'
 import { $statusbarHiddenIds } from '@/store/statusbar-prefs'
-import type { ContextBreakdown, UsageStats } from '@/types/hermes'
+import type { ContextBreakdown, UsageStats } from '@/types/synapse'
 
 import { useStatusbarItems } from './use-statusbar-items'
 

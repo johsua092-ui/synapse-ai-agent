@@ -1,7 +1,7 @@
 name: mapa-agentes
 repo: https://github.com/Ameze95/mapa-agentes
 sha: f9bfb9258126ac7d04a8c4daaed30501cf1727bb
-description: Live agent-orchestration map for the Hermes dashboard — orchestrator with real context %, tool bar chart with avg duration, pixel-art subagent cards with role/goal, automatic diagnostics. Bilingual EN/ES (toggle), terminal-style UI, mobile-first.
+description: Live agent-orchestration map for the Synapse dashboard — orchestrator with real context %, tool bar chart with avg duration, pixel-art subagent cards with role/goal, automatic diagnostics. Bilingual EN/ES (toggle), terminal-style UI, mobile-first.
 maintainer: Ameze95
 tier: community
 category: desktop

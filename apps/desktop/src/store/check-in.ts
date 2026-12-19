@@ -1,5 +1,5 @@
 /**
- * "How's Hermes going so far?" (Onboarding C7 18677:28705): once two of a newcomer's chats have had
+ * "How's Synapse going so far?" (Onboarding C7 18677:28705): once two of a newcomer's chats have had
  * a task finish, their new chat's landing asks how it is going, with three things to try.
  *
  * - Due: two finished-task chats (the same count the starter ideas retire on, so failed or stopped

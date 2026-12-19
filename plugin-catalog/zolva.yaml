@@ -1,6 +1,6 @@
 name: zolva
 title: Zolva
-repo: https://github.com/zolvaagent/hermes-zolva
+repo: https://github.com/zolvaagent/synapse-zolva
 sha: 17516f666abcc422f0302bae7be3ca2d9f6d2139
 description: >-
   Read Zolva's trading agents on Robinhood Chain (tokenized US stocks and ETFs, ETH and BTC, and
@@ -19,7 +19,7 @@ description: >-
 maintainer: zolvaagent
 tier: community
 category: tools
-requires_hermes: ">=0.22.0"
+requires_synapse: ">=0.22.0"
 docs_url: https://zolvaagent.app/docs/mcp
 version: "1.0.0"
 platforms: []

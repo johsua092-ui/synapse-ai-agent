@@ -101,9 +101,9 @@ def _install_fake_llm(monkeypatch):
 
 
 def _run_facade(monkeypatch, tmp_path, privacy_filter):
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".synapse"
     _privacy_config(home, privacy_filter)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     _install_fake_llm(monkeypatch)
 
     from agent.moa_loop import MoAChatCompletions

@@ -31,7 +31,7 @@ export interface ActiveDowngrade {
 }
 
 function invalidateBilling(queryClient: ReturnType<typeof useQueryClient>) {
-  // The plan changed: the tray's Hermes Mobile item asks again.
+  // The plan changed: the tray's Synapse Mobile item asks again.
   forgetMobileAppPlan()
 
   return Promise.all([

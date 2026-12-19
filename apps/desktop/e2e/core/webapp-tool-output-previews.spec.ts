@@ -9,11 +9,11 @@ const SESSION_TITLE = 'Tool preview E2E session'
 const TERMINAL_TAIL = 'E2E_TERMINAL_TAIL_MARKER_9911'
 const PATCH_DIFF_TAIL = 'E2E_WHOLE_PATCH_DIFF_MARKER_7722'
 
-function seedToolHeavySession(hermesHome: string, env: Record<string, string>): {
+function seedToolHeavySession(synapseHome: string, env: Record<string, string>): {
   fullMessagesBytes: number
   terminalRowId: number
 } {
-  const python = process.env.HERMES_E2E_PYTHON || 'python3'
+  const python = process.env.SYNAPSE_E2E_PYTHON || 'python3'
 
   const script = `
 import json, sys
@@ -61,7 +61,7 @@ with open_persistence(profile_scope(home=home)) as db:
     print(json.dumps({"terminalRowId": int(term_row["id"]), "fullMessagesBytes": full_bytes}))
 `
 
-  const raw = execFileSync(python, ['-c', script, hermesHome, SESSION_ID, SESSION_TITLE, TERMINAL_TAIL, PATCH_DIFF_TAIL], {
+  const raw = execFileSync(python, ['-c', script, synapseHome, SESSION_ID, SESSION_TITLE, TERMINAL_TAIL, PATCH_DIFF_TAIL], {
     cwd: REPO_ROOT,
     encoding: 'utf8',
     env,
@@ -73,7 +73,7 @@ with open_persistence(profile_scope(home=home)) as db:
 
 test('Webapp loads 2 KB previews on initial transcript open, keeps patch diffs whole, and expands on Show all', async () => {
   await withWebapp('tool-output-previews', async (sandbox, _provider, browser) => {
-    const seeded = seedToolHeavySession(sandbox.hermesHome, coreAppEnv(sandbox))
+    const seeded = seedToolHeavySession(sandbox.synapseHome, coreAppEnv(sandbox))
     const context = await browser.newContext({ viewport: { width: 1280, height: 860 } })
 
     try {

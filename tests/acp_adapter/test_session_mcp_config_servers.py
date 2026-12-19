@@ -22,10 +22,10 @@ def _profile(tmp_path, multiplexed):
     """Single-profile: the launch home itself (bare connection keys). Multiplexed: a routed profile
     home with its secret scope bound, as a routed turn binds it."""
     from agent.secret_scope import build_profile_secret_scope, reset_secret_scope, set_secret_scope
-    from hermes_constants import get_hermes_home
+    from synapse_constants import get_synapse_home
     with reset_mcp_state(), multiplex_profiles(multiplexed):
         if not multiplexed:
-            yield get_hermes_home()
+            yield get_synapse_home()
             return
         home = tmp_path / 'routed-profile'
         home.mkdir()

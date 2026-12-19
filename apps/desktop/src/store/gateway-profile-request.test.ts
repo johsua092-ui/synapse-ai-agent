@@ -14,8 +14,8 @@ const secondaryGateways: Array<{
 
 let connectGate: Promise<void> | null = null
 
-vi.mock('@/hermes', () => ({
-  HermesGateway: class {
+vi.mock('@/synapse', () => ({
+  SynapseGateway: class {
     connectionState = 'closed'
     connect = vi.fn(async () => {
       if (this.connectionState === 'connecting') {
@@ -68,7 +68,7 @@ const {
 } = await import('./gateway')
 
 function installDesktop(getConnection: ReturnType<typeof vi.fn>): void {
-  ;(window as unknown as { hermesDesktop: unknown }).hermesDesktop = {
+  ;(window as unknown as { synapseDesktop: unknown }).synapseDesktop = {
     getConnection
   }
 }
@@ -90,7 +90,7 @@ beforeEach(async () => {
 afterEach(() => {
   closeSecondaryGateways()
   vi.clearAllMocks()
-  delete (window as unknown as { hermesDesktop?: unknown }).hermesDesktop
+  delete (window as unknown as { synapseDesktop?: unknown }).synapseDesktop
 })
 
 describe('requestGatewayForProfile', () => {
@@ -122,7 +122,7 @@ describe('requestGatewayForProfile', () => {
       // The target profile's backend never comes up.
       const getConnection = vi.fn(async (profile: null | string) => {
         if (profile === 'jody') {
-          throw new Error('Failed to connect to Hermes gateway')
+          throw new Error('Failed to connect to Synapse gateway')
         }
 
         return { port: 4242, token: 'primary-token' }
@@ -167,7 +167,7 @@ describe('requestGatewayForProfile', () => {
       const getConnection = vi.fn(async (profile: null | string) => {
         if (profile === 'jody') {
           if (!jodyUp) {
-            throw new Error('Failed to connect to Hermes gateway')
+            throw new Error('Failed to connect to Synapse gateway')
           }
 
           return { port: 5151, profile, token: 'secondary-token' }
@@ -348,7 +348,7 @@ describe('requestGatewayForAgent', () => {
     setPrimaryGateway(primary as never, 'default')
     setPrimaryGatewayConnection({ connectionId: 'remote-primary' })
 
-    ;(window as unknown as { hermesDesktop: unknown }).hermesDesktop = {
+    ;(window as unknown as { synapseDesktop: unknown }).synapseDesktop = {
       getConnection: vi.fn(),
       getConnectionFor,
       getGatewayWsUrlFor: vi.fn(async () => ({ ok: true as const, wsUrl: 'wss://remote.invalid/api/ws' }))
@@ -385,7 +385,7 @@ describe('requestGatewayForAgent', () => {
     setPrimaryGateway(primary as never, 'default')
     setPrimaryGatewayConnection({ connectionId: 'remote-primary' })
 
-    ;(window as unknown as { hermesDesktop: unknown }).hermesDesktop = {
+    ;(window as unknown as { synapseDesktop: unknown }).synapseDesktop = {
       getConnection: vi.fn(),
       getConnectionFor,
       getGatewayWsUrlFor: vi.fn(async () => ({ ok: true as const, wsUrl: 'wss://remote.invalid/api/ws' }))
@@ -417,7 +417,7 @@ describe('requestGatewayForAgent', () => {
     }))
 
     setPrimaryGateway(primary as never, 'default')
-    ;(window as unknown as { hermesDesktop: unknown }).hermesDesktop = {
+    ;(window as unknown as { synapseDesktop: unknown }).synapseDesktop = {
       getConnection,
       getConnectionFor,
       getGatewayWsUrlFor
@@ -459,7 +459,7 @@ describe('requestGatewayForAgent', () => {
     }))
 
     setPrimaryGateway(primary as never, 'default')
-    ;(window as unknown as { hermesDesktop: unknown }).hermesDesktop = {
+    ;(window as unknown as { synapseDesktop: unknown }).synapseDesktop = {
       getConnection,
       getConnectionFor,
       getGatewayWsUrlFor: vi.fn(async ({ connectionId, profile }) => ({
@@ -486,7 +486,7 @@ describe('requestGatewayForAgent', () => {
 
     setPrimaryGateway(primary as never, 'default')
     configureGatewayRegistry({ onActiveConnectionInvalidated, onEvent: vi.fn() })
-    ;(window as unknown as { hermesDesktop: unknown }).hermesDesktop = {
+    ;(window as unknown as { synapseDesktop: unknown }).synapseDesktop = {
       getConnection: vi.fn(),
       getConnectionFor,
       getGatewayWsUrlFor: vi.fn(async ({ connectionId, profile }) => ({
@@ -514,7 +514,7 @@ describe('requestGatewayForAgent', () => {
 
     setPrimaryGateway(primary as never, 'pinned')
     configureGatewayRegistry({ onActiveConnectionChanged, onActiveConnectionInvalidated, onEvent: vi.fn() })
-    ;(window as unknown as { hermesDesktop: unknown }).hermesDesktop = {
+    ;(window as unknown as { synapseDesktop: unknown }).synapseDesktop = {
       getConnection: vi.fn(),
       getConnectionFor: vi.fn(async ({ connectionId, profile }) => ({ connectionId, port: 5151, profile })),
       getGatewayWsUrlFor: vi.fn(async ({ connectionId, profile }) => ({
@@ -550,7 +550,7 @@ describe('requestGatewayForAgent', () => {
 
     setPrimaryGateway(primary as never, 'default')
     configureGatewayRegistry({ onActiveConnectionChanged, onEvent: vi.fn() })
-    ;(window as unknown as { hermesDesktop: unknown }).hermesDesktop = {
+    ;(window as unknown as { synapseDesktop: unknown }).synapseDesktop = {
       getConnection: vi.fn(async profile => ({ port: 4242, profile })),
       getConnectionFor: vi.fn(async ({ connectionId, profile }) => ({ connectionId, port: 5151, profile })),
       getGatewayWsUrlFor: vi.fn(async ({ connectionId, profile }) => ({
@@ -583,7 +583,7 @@ describe('requestGatewayForAgent', () => {
 
     setPrimaryGateway(primary as never, 'default')
     configureGatewayRegistry({ onActiveConnectionChanged, onEvent: vi.fn() })
-    ;(window as unknown as { hermesDesktop: unknown }).hermesDesktop = {
+    ;(window as unknown as { synapseDesktop: unknown }).synapseDesktop = {
       getConnection: vi.fn(async profile => ({ port: 4242, profile })),
       getConnectionFor: vi.fn(async ({ connectionId, profile }) => ({ connectionId, port: 5151, profile })),
       getGatewayWsUrlFor: vi.fn(async ({ connectionId, profile }) => ({
@@ -611,7 +611,7 @@ describe('requestGatewayForAgent', () => {
 
 describe('retainGatewayForAgent (#93602)', () => {
   function installRegistryDesktop() {
-    ;(window as unknown as { hermesDesktop: unknown }).hermesDesktop = {
+    ;(window as unknown as { synapseDesktop: unknown }).synapseDesktop = {
       getConnection: vi.fn(async (profile: null | string) => ({ port: 4242, profile, token: 't' })),
       getConnectionFor: vi.fn(async ({ connectionId, profile }) => ({ connectionId, port: 5151, profile })),
       getGatewayWsUrlFor: vi.fn(async ({ connectionId, profile }) => ({
@@ -695,7 +695,7 @@ describe('attached shared-remote group turns (#96493)', () => {
       sharedRemote: true
     }))
 
-    ;(window as unknown as { hermesDesktop: unknown }).hermesDesktop = {
+    ;(window as unknown as { synapseDesktop: unknown }).synapseDesktop = {
       getConnection: vi.fn(async (profile: null | string) => ({ port: 4242, profile, token: 't' })),
       getConnectionFor,
       getGatewayWsUrlFor: vi.fn(async ({ connectionId, profile }: { connectionId: string; profile: string }) => ({
@@ -738,7 +738,7 @@ describe('attached shared-remote group turns (#96493)', () => {
     const primary = makePrimary()
     setPrimaryGateway(primary as never, 'default')
     setPrimaryGatewayConnection({ connectionId: 'homelab' })
-    ;(window as unknown as { hermesDesktop: unknown }).hermesDesktop = {
+    ;(window as unknown as { synapseDesktop: unknown }).synapseDesktop = {
       getConnection: vi.fn(async (profile: null | string) => ({ port: 4242, profile, token: 't' })),
       getConnectionFor: vi.fn(async ({ connectionId, profile }: { connectionId: string; profile: string }) => ({
         connectionId,
@@ -763,7 +763,7 @@ describe('attached shared-remote group turns (#96493)', () => {
     const primary = makePrimary()
     setPrimaryGateway(primary as never, 'default')
     setPrimaryGatewayConnection({ connectionId: 'homelab' })
-    ;(window as unknown as { hermesDesktop: unknown }).hermesDesktop = {
+    ;(window as unknown as { synapseDesktop: unknown }).synapseDesktop = {
       getConnection: vi.fn(async (profile: null | string) => ({ port: 4242, profile, token: 't' })),
       getConnectionFor: vi.fn(async () => {
         throw new Error('Timed out connecting to profile "voter"')
@@ -779,7 +779,7 @@ describe('attached shared-remote group turns (#96493)', () => {
   })
 
   it('never collapses a pooled LOCAL profile onto the primary when its pool probe fails', async () => {
-    // A local Desktop primary is one `hermes serve --profile <primary>` child;
+    // A local Desktop primary is one `synapse serve --profile <primary>` child;
     // pooled profiles get their own child. Sending `session.create` with
     // `profile: sean` to the primary still succeeds (profile_home
     // multiplexing), but the lease then belongs to the primary's pid while
@@ -788,7 +788,7 @@ describe('attached shared-remote group turns (#96493)', () => {
     const primary = makePrimary()
     setPrimaryGateway(primary as never, 'default')
     setPrimaryGatewayConnection({ connectionId: 'local', mode: 'local' })
-    ;(window as unknown as { hermesDesktop: unknown }).hermesDesktop = {
+    ;(window as unknown as { synapseDesktop: unknown }).synapseDesktop = {
       getConnection: vi.fn(async (profile: null | string) => ({ mode: 'local', port: 4242, profile, token: 't' })),
       getConnectionFor: vi.fn(async () => {
         throw new Error('Timed out connecting to profile "sean"')
@@ -866,7 +866,7 @@ describe('session-owner calls for a profile on the shared local host backend (#1
       ...descriptorFor(profile)
     }))
 
-    ;(window as unknown as { hermesDesktop: unknown }).hermesDesktop = {
+    ;(window as unknown as { synapseDesktop: unknown }).synapseDesktop = {
       getConnection: vi.fn(async (profile: null | string) => ({ mode: 'local', port: 4242, profile, token: 't' })),
       getConnectionFor,
       getGatewayWsUrlFor: vi.fn(async ({ connectionId, profile }: { connectionId: string; profile: string }) => ({
@@ -879,7 +879,7 @@ describe('session-owner calls for a profile on the shared local host backend (#1
   }
 
   it('reuses the primary socket when main says the profile rides the host backend (sharedPrimary)', async () => {
-    // Under multiplex-only (#118246) one local `hermes serve` serves every
+    // Under multiplex-only (#118246) one local `synapse serve` serves every
     // profile. A registry secondary here is a second WebSocket to the SAME
     // process: the backend joins it to the chat and the renderer processes
     // every event twice (garbled deltas, duplicate interim bubble).
@@ -967,9 +967,9 @@ describe('session-owner calls for a profile on the shared local host backend (#1
     setPrimaryGatewayConnection({ connectionId: 'local', mode: 'local' })
     const getConnectionFor = installLocalHost(profile => ({ profile, sharedPrimary: true }))
     await ensureGatewayForProfile('default')
-    getConnectionFor.mockRejectedValue(new Error('Hermes gateway did not start'))
+    getConnectionFor.mockRejectedValue(new Error('Synapse gateway did not start'))
 
-    await expect(ensureGatewayForAgent('local', 'work')).rejects.toThrow('Hermes gateway did not start')
+    await expect(ensureGatewayForAgent('local', 'work')).rejects.toThrow('Synapse gateway did not start')
 
     expect(getConnectionFor).toHaveBeenCalledOnce()
     expect(secondaryGateways).toHaveLength(0)
@@ -983,7 +983,7 @@ describe('session-owner calls for a profile on the shared local host backend (#1
       setPrimaryGateway(primary as never, 'default')
       setPrimaryGatewayConnection({ connectionId: 'local', mode: 'local' })
       const getConnectionFor = installLocalHost(profile => ({ profile, sharedPrimary: true }))
-      const unavailable = new Error('Hermes gateway did not start')
+      const unavailable = new Error('Synapse gateway did not start')
       getConnectionFor.mockRejectedValue(unavailable)
       const poll = () => requestGatewayForAgent('local', 'work', 'session.control.read')
 

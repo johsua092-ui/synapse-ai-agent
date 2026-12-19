@@ -32,8 +32,8 @@ class GatewayGoalCommandsMixin:
     """Autonomy-loop gateway commands: /goal, /loop, /refine, /review."""
 
     async def _handle_goal_command(self, event: MessageEvent) -> str:
-        from hermes_cli.goal_command import dispatch_goal_command, is_subgoal_form
-        from hermes_cli.goals import last_user_message_from_db
+        from synapse_cli.goal_command import dispatch_goal_command, is_subgoal_form
+        from synapse_cli.goals import last_user_message_from_db
 
         # The access gate admitted /goal; its criteria forms also need their own ``goal-add`` permission.
         if (event.source is not None and is_subgoal_form(event.get_command_args() or "")
@@ -281,7 +281,7 @@ class GatewayGoalCommandsMixin:
     async def _handle_loop_command(self, event: MessageEvent) -> str:
         """Handle /loop — recurring in-session wakeups, via ``dispatch_loop_command`` (CLI mirror)."""
         try:
-            from hermes_cli.loops import LoopManager, dispatch_loop_command, goal_blocks_loop_tick
+            from synapse_cli.loops import LoopManager, dispatch_loop_command, goal_blocks_loop_tick
         except Exception as exc:
             logger.debug("loops module unavailable: %s", exc)
             return t("gateway.loop.unavailable")
@@ -312,7 +312,7 @@ class GatewayGoalCommandsMixin:
                 route = {k: v for k, v in route.items() if v}
         except Exception:
             route = {}
-        from hermes_cli.heartbeat import HeartbeatManager
+        from synapse_cli.heartbeat import HeartbeatManager
         result = dispatch_loop_command(mgr, (event.get_command_args() or "").strip(), route=route,
                                        heartbeat=HeartbeatManager(session_id=sid))
         quick_key = self._session_key_for_source(event.source) if event.source else None

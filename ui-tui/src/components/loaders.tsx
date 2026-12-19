@@ -1,5 +1,5 @@
-import { Box, Text } from '@hermes/ink'
-import { mix } from '@hermes/shared/color'
+import { Box, Text } from '@synapse/ink'
+import { mix } from '@synapse/shared/color'
 import { useEffect, useState } from 'react'
 
 /**

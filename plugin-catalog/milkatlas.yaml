@@ -8,7 +8,7 @@ maintainer: Milkatlas
 tier: community
 category: tools
 docs_url: https://milkatlas.com/mcp/
-requires_hermes: ">=0.21.6"
+requires_synapse: ">=0.21.6"
 readme: true
 platforms: []
 capabilities:

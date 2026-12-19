@@ -8,11 +8,11 @@ description: 查看会话恢复、自动化、工具、网关和诊断相关的�
 基础用法见[配置指南](../user-guide/configuration.mdx)。修改前先查看当前智能体的设置，例如：
 
 ```bash
-hermes config get cron.output_retention
-hermes config set cron.output_retention 100
+synapse config get cron.output_retention
+synapse config set cron.output_retention 100
 ```
 
-第二条命令会更改每个任务保留的输出文件数。要恢复继承的值，请运行 `hermes config unset cron.output_retention`。下表列出的是**内置默认值**，不包含覆盖设置。空字符串和 `null` 通常表示由平台或提供商决定。列出默认值不等于启用上层功能或安装插件。
+第二条命令会更改每个任务保留的输出文件数。要恢复继承的值，请运行 `synapse config unset cron.output_retention`。下表列出的是**内置默认值**，不包含覆盖设置。空字符串和 `null` 通常表示由平台或提供商决定。列出默认值不等于启用上层功能或安装插件。
 
 ## 单轮限制与恢复
 
@@ -21,7 +21,7 @@ hermes config set cron.output_retention 100
 | `agent.build_wait_timeout` | `600` | 提交请求后等待智能体启动（包括工具发现）的秒数。 |
 | `agent.empty_response_guard.enabled` | `true` | 若空回复的迹象表明重试无益，限制重复计费的尝试。 |
 | `agent.empty_response_guard.cost_threshold_usd` | `0.25` | 单次空回复的预计输入费用达到此美元数时，重试次数从三次降为一次。价格未知时不触发。 |
-| `agent.environment_hint` | `""` | 向模型说明特殊的本地工具链。`HERMES_ENVIRONMENT_HINT` 优先。不要填写凭据。 |
+| `agent.environment_hint` | `""` | 向模型说明特殊的本地工具链。`SYNAPSE_ENVIRONMENT_HINT` 优先。不要填写凭据。 |
 | `agent.environment_probe` | `true` | 检查本地 Python 工具链，必要时在提示词中说明问题。 |
 | `agent.gateway_startup_restore_drain_timeout` | `30` | 启动时等待恢复任务再接收新消息的秒数。0 表示一直等待。 |
 | `agent.gateway_startup_warmup_timeout` | `20` | 启动时为预热预留的秒数。0 表示跳过预热。 |
@@ -55,11 +55,11 @@ hermes config set cron.output_retention 100
 
 | 设置 | 默认值 | 用途 |
 |---|---|---|
-| `attachments.storage` | `"hermes-home"` | 默认存入智能体主目录。改用 `workspace` 可将附件放入工作区 `.hermes/attachments`，便于受限智能体读取。请留意该目录的访问权限。 |
+| `attachments.storage` | `"synapse-home"` | 默认存入智能体主目录。改用 `workspace` 可将附件放入工作区 `.synapse/attachments`，便于受限智能体读取。请留意该目录的访问权限。 |
 | `desktop.auto_continue.enabled` | `true` | 恢复时允许重新提交最近中断的请求。想先检查已完成的部分时请关闭。 |
 | `desktop.auto_continue.freshness_minutes` | `15` | 可自动继续的中断最长距今多少分钟。 |
 | `desktop.auto_continue.max_attempts` | `2` | 限制同一中断回合的自动重试次数，避免反复崩溃。 |
-| `desktop.disable_gpu` | `"auto"` | 启动时的硬件加速策略。`true` 禁用 GPU，`auto` 由 Hermes 选择。 |
+| `desktop.disable_gpu` | `"auto"` | 启动时的硬件加速策略。`true` 禁用 GPU，`auto` 由 Synapse 选择。 |
 | `desktop.password_store` | `"auto"` | 选择 Linux 桌面启动时的密码存储方式，其他系统忽略。 |
 | `desktop.renderer_accessibility` | `true` | 提供渲染器无障碍树。关闭可能影响辅助软件。 |
 | `computer_use.ax_max_elements` | `200` | 限制一次捕获中的无障碍元素数量。 |
@@ -89,7 +89,7 @@ hermes config set cron.output_retention 100
 | `display.resume_skip_tool_only` | `true` | 回顾时略过只有工具调用的交互，不影响已保存的历史。 |
 | `display.tui_agents_nudge` | `true` | 首次委派时提示可用 `/agents` 查看进度。 |
 | `display.tui_auto_resume_recent` | `false` | 启动终端界面时自动恢复最近的会话。 |
-| `display.tui_native` | `false` | 终端界面使用原生回滚，不跟踪鼠标。可用 `hermes --native` 试用一次。 |
+| `display.tui_native` | `false` | 终端界面使用原生回滚，不跟踪鼠标。可用 `synapse --native` 试用一次。 |
 | `display.turn_completion_explainer` | `true` | 说明回合为何没有正常的文本回复。 |
 | `display.user_message_preview.first_lines` | `2` | 缩略用户消息时保留的开头行数。 |
 | `display.user_message_preview.last_lines` | `2` | 缩略用户消息时保留的末尾行数。 |
@@ -140,7 +140,7 @@ hermes config set cron.output_retention 100
 | `context.memory_trim.log_every_n` | `1` | 每隔 N 次记录一次常规内存回收；强制回收另计。 |
 | `database.journal_size_limit` | `null` | SQLite 日志大小上限（字节）。空值保留常规数据库策略。 |
 | `database.wal_autocheckpoint` | `null` | 触发自动检查点的 WAL 页数。空值保留常规策略。 |
-| `doctor.live_probe_timeout` | `10` | `hermes doctor --live` 每次真实服务探测的超时秒数。 |
+| `doctor.live_probe_timeout` | `10` | `synapse doctor --live` 每次真实服务探测的超时秒数。 |
 | `logging.level` | `"INFO"` | 写入 `agent.log` 的最低日志级别。 |
 | `logging.max_size_mb` | `5` | 每个日志文件触发轮换的大小（MiB）。 |
 | `logging.backup_count` | `3` | 保留的旧日志文件数。 |
@@ -150,7 +150,7 @@ hermes config set cron.output_retention 100
 | `monitoring.gateway_health_export.export_interval_seconds` | `60` | 指标导出的间隔（秒）。 |
 | `monitoring.gateway_health_export.logs_export_interval_seconds` | `5` | 日志导出的间隔（秒）。 |
 | `monitoring.gateway_health_export.resource_attributes.deployment.environment.name` | `"production"` | 部署环境标签。`resource_attributes` 下使用字面键 `deployment.environment.name`。 |
-| `monitoring.gateway_health_export.resource_attributes.service.name` | `"hermes-gateway"` | 服务标签。`resource_attributes` 下使用字面键 `service.name`。 |
+| `monitoring.gateway_health_export.resource_attributes.service.name` | `"synapse-gateway"` | 服务标签。`resource_attributes` 下使用字面键 `service.name`。 |
 | `telemetry.shared_metrics.endpoint` | `"https://telemetry.nousresearch.com/v1/telemetry"` | 启用共享指标后使用的目标地址。设置地址不代表同意共享指标。 |
 
 ## 指令文件与凭据库

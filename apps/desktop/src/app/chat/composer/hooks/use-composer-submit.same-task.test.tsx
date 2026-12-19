@@ -24,7 +24,7 @@ vi.mock('@/store/gateway', async original => ({
 
 type ClientSessionState = ReturnType<typeof createClientSessionState>
 
-const bridge = window as unknown as { hermesDesktop?: unknown }
+const bridge = window as unknown as { synapseDesktop?: unknown }
 
 beforeEach(() => {
   window.localStorage.clear()
@@ -36,7 +36,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
-  delete bridge.hermesDesktop
+  delete bridge.synapseDesktop
 })
 
 // The real send path: the composer mints the send's identity and hands it to the submit hook. The
@@ -48,7 +48,7 @@ function composerOverRealSubmit(text: string, { gatewayAnswers = true, chat = 'a
   let state: ClientSessionState = createClientSessionState()
   const read = vi.fn(() => new Promise<string>(() => undefined))
 
-  bridge.hermesDesktop = { preparedSubmissions: { read, update: vi.fn(() => new Promise<void>(() => undefined)) } }
+  bridge.synapseDesktop = { preparedSubmissions: { read, update: vi.fn(() => new Promise<void>(() => undefined)) } }
 
   const requestGateway = vi.fn((_method: string, params?: Record<string, unknown>) =>
     gatewayAnswers

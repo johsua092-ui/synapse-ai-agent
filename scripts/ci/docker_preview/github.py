@@ -53,7 +53,7 @@ def http_fetch(base: str, token: str | None = None, *, opener: urllib.request.Op
         headers = {
             "Accept": "application/vnd.github+json",
             "X-GitHub-Api-Version": API_VERSION,
-            "User-Agent": "hermes-docker-preview",
+            "User-Agent": "synapse-docker-preview",
         }
         if token:
             headers["Authorization"] = f"Bearer {token}"

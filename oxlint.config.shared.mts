@@ -1,7 +1,7 @@
 import type { DummyRuleMap, OxlintConfig } from 'oxlint'
 
 /**
- * Shared Oxlint configuration for all Hermes TS workspaces.
+ * Shared Oxlint configuration for all Synapse TS workspaces.
  *
  * Ports eslint.config.shared.mjs natively in Oxlint (plus JS plugins for
  * perfectionist sorting and unused-imports autofix, and type-aware rules via

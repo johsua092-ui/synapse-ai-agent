@@ -112,7 +112,7 @@ describe('watchOnePagePerSide', () => {
       ids.map(id => group([id], { id: `grp-${id}` }))
     )
   const savedPaths = () =>
-    (JSON.parse(localStorage.getItem('hermes.desktop.routeTiles.v1') ?? '[]') as { path: string }[]).map(t => t.path)
+    (JSON.parse(localStorage.getItem('synapse.desktop.routeTiles.v1') ?? '[]') as { path: string }[]).map(t => t.path)
 
   it('a page tab dragged onto a side another page holds closes the occupant', () => {
     $routeTiles.set([

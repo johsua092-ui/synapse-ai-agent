@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { JsonRpcGatewayError } from '@hermes/shared'
+import { JsonRpcGatewayError } from '@synapse/shared'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { $gateway } from './gateway'

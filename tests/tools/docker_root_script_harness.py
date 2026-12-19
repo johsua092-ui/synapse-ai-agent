@@ -13,7 +13,7 @@ from pathlib import Path
 
 SYSTEM_PATH = "/command:/usr/sbin:/usr/bin:/sbin:/bin"
 ABSOLUTE_TOOLS = ("/usr/bin/id", "/command/s6-setuidgid", "/command/s6-svscan", "/bin/sleep")
-HERMES_LOCAL_BIN = "/opt/data/.local/bin"
+SYNAPSE_LOCAL_BIN = "/opt/data/.local/bin"
 # The post-drop launcher that runs its argv as given.
 ARGV_LAUNCHER = ("/bin/sh", "-c", 'exec "$@"', "sh")
 
@@ -48,7 +48,7 @@ def write_recorders(bindir: Path, log: Path, names: dict[str, str]) -> Path:
 
 
 def write_fake_id(bindir: Path) -> None:
-    """``id``: ``-u`` alone prints ``$FAKE_UID`` (default 0, root); any query about the hermes
+    """``id``: ``-u`` alone prints ``$FAKE_UID`` (default 0, root); any query about the synapse
     user prints its build UID/GID."""
     bindir.mkdir(parents=True, exist_ok=True)
     fake = bindir / "id"
@@ -60,12 +60,12 @@ def write_fake_id(bindir: Path) -> None:
 
 
 def write_fake_getent(bindir: Path, home: Path) -> None:
-    """``getent``: ``passwd hermes`` names ``home`` as the hermes home; any other key is unknown."""
+    """``getent``: ``passwd synapse`` names ``home`` as the synapse home; any other key is unknown."""
     bindir.mkdir(parents=True, exist_ok=True)
     fake = bindir / "getent"
     fake.write_text(
-        '#!/bin/sh\nif [ "$1 $2" = "passwd hermes" ]; then '
-        f"echo 'hermes:x:10000:10000::{home}:/bin/sh'; exit 0; fi\nexit 2\n",
+        '#!/bin/sh\nif [ "$1 $2" = "passwd synapse" ]; then '
+        f"echo 'synapse:x:10000:10000::{home}:/bin/sh'; exit 0; fi\nexit 2\n",
         encoding="utf-8",
     )
     fake.chmod(0o755)

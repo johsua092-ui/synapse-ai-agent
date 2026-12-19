@@ -93,7 +93,7 @@ const COPY: Record<BundledLocale, AgentCapabilityCopy> = {
       addServer: 'Add MCP server'
     },
     plugins: {
-      bannerTitle: 'Extend Hermes with plugins',
+      bannerTitle: 'Extend Synapse with plugins',
       bannerBody: count => `${count} plugins from Nous and the community.`,
       browse: 'Browse the plugin catalog',
       onAgent: 'On this agent',
@@ -143,7 +143,7 @@ const COPY: Record<BundledLocale, AgentCapabilityCopy> = {
       addServer: 'Ajouter un serveur MCP'
     },
     plugins: {
-      bannerTitle: 'Étendez Hermes avec des plugins',
+      bannerTitle: 'Étendez Synapse avec des plugins',
       bannerBody: count => `${count} plugins de Nous et de la communauté.`,
       browse: 'Parcourir les plugins',
       onAgent: 'Sur cet agent',
@@ -192,7 +192,7 @@ const COPY: Record<BundledLocale, AgentCapabilityCopy> = {
       addServer: 'MCP-Server hinzufügen'
     },
     plugins: {
-      bannerTitle: 'Erweitere Hermes mit Plugins',
+      bannerTitle: 'Erweitere Synapse mit Plugins',
       bannerBody: count => `${count} Plugins von Nous und der Community.`,
       browse: 'Plugin-Katalog durchsuchen',
       onAgent: 'Bei diesem Agenten',
@@ -241,7 +241,7 @@ const COPY: Record<BundledLocale, AgentCapabilityCopy> = {
       addServer: 'Añadir servidor MCP'
     },
     plugins: {
-      bannerTitle: 'Amplía Hermes con plugins',
+      bannerTitle: 'Amplía Synapse con plugins',
       bannerBody: count => `${count} plugins de Nous y la comunidad.`,
       browse: 'Explorar plugins',
       onAgent: 'En este agente',
@@ -290,7 +290,7 @@ const COPY: Record<BundledLocale, AgentCapabilityCopy> = {
       addServer: 'MCP サーバーを追加'
     },
     plugins: {
-      bannerTitle: 'プラグインで Hermes を拡張',
+      bannerTitle: 'プラグインで Synapse を拡張',
       bannerBody: count => `Nous とコミュニティによる${count}個のプラグイン。`,
       browse: 'プラグインカタログを見る',
       onAgent: 'このエージェント',
@@ -338,7 +338,7 @@ const COPY: Record<BundledLocale, AgentCapabilityCopy> = {
       addServer: '添加 MCP 服务器'
     },
     plugins: {
-      bannerTitle: '用插件扩展 Hermes',
+      bannerTitle: '用插件扩展 Synapse',
       bannerBody: count => `来自 Nous 和社区的 ${count} 个插件。`,
       browse: '浏览插件目录',
       onAgent: '此智能体上的插件',
@@ -386,7 +386,7 @@ const COPY: Record<BundledLocale, AgentCapabilityCopy> = {
       addServer: '新增 MCP 伺服器'
     },
     plugins: {
-      bannerTitle: '用外掛擴充 Hermes',
+      bannerTitle: '用外掛擴充 Synapse',
       bannerBody: count => `來自 Nous 和社群的 ${count} 個外掛。`,
       browse: '瀏覽外掛目錄',
       onAgent: '此智慧體上的外掛',
@@ -435,7 +435,7 @@ const COPY: Record<BundledLocale, AgentCapabilityCopy> = {
       addServer: 'Добавить MCP-сервер'
     },
     plugins: {
-      bannerTitle: 'Расширьте Hermes плагинами',
+      bannerTitle: 'Расширьте Synapse плагинами',
       bannerBody: count => `Плагинов от Nous и сообщества: ${count}.`,
       browse: 'Открыть каталог плагинов',
       onAgent: 'У этого агента',
@@ -484,7 +484,7 @@ const COPY: Record<BundledLocale, AgentCapabilityCopy> = {
       addServer: 'إضافة خادم MCP'
     },
     plugins: {
-      bannerTitle: 'وسّع Hermes بالإضافات',
+      bannerTitle: 'وسّع Synapse بالإضافات',
       bannerBody: count => `${count} إضافة من Nous والمجتمع.`,
       browse: 'تصفح كتالوج الإضافات',
       onAgent: 'لدى هذا الوكيل',

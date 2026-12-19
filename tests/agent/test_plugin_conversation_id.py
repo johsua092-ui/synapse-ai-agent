@@ -39,13 +39,13 @@ _GETS_CONVERSATION_ID = {"handler", "pre_tool_call", "post_tool_call"}  # the na
 
 @pytest.fixture
 def probe(tmp_path, monkeypatch):
-    from hermes_cli import plugins
+    from synapse_cli import plugins
     from tools.registry import registry
 
     home = tmp_path / "home"
     plugin = home / "plugins" / "conv_probe"
     plugin.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     (home / "config.yaml").write_text("plugins:\n  enabled: [conv_probe]\n")
     (plugin / "plugin.yaml").write_text("name: conv_probe\nversion: '0.1.0'\n")
     (plugin / "__init__.py").write_text(PLUGIN)

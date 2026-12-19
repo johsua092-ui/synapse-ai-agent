@@ -14,7 +14,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from hermes_state import SessionDB
+from synapse_state import SessionDB
 from run_agent import AIAgent
 
 SESSION = "steer-soft-interrupt"

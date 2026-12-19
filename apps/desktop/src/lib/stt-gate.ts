@@ -1,5 +1,5 @@
-import { hermesApi, hermesApiAs } from '@/api/client'
-import type { ResolvedOwner } from '@/hermes'
+import { synapseApi, synapseApiAs } from '@/api/client'
+import type { ResolvedOwner } from '@/synapse'
 import { runtimeTranslations } from '@/i18n/runtime'
 
 /** How long a take waits to learn whether its agent has speech-to-text on. The answer
@@ -54,7 +54,7 @@ export async function readSttGate(
 export function readOwnerSttGate(owner?: ResolvedOwner): Promise<SttGate> {
   const request = { path: '/api/config', timeoutMs: STT_GATE_TIMEOUT_MS }
 
-  return readSttGate(() => (owner ? hermesApiAs<unknown>(owner, request) : hermesApi<unknown>(request)))
+  return readSttGate(() => (owner ? synapseApiAs<unknown>(owner, request) : synapseApi<unknown>(request)))
 }
 
 /** Every transcription runs through here first: client-direct, relay and live streaming alike.

@@ -1,4 +1,4 @@
-import type { HermesConnection } from '@/global'
+import type { SynapseConnection } from '@/global'
 import {
   $activeSessionId,
   $currentBranch,
@@ -41,8 +41,8 @@ export function snapshotOpenChat(): OpenChatSnapshot {
 /** A redial of the SAME connection+profile is not a source move: put the
  *  snapshot back so the wipe never blinks the open chat through a loader. */
 export function restoreSameBackendTranscript(
-  before: HermesConnection | null,
-  after: HermesConnection | null,
+  before: SynapseConnection | null,
+  after: SynapseConnection | null,
   sameProfile: boolean,
   snapshot: OpenChatSnapshot
 ): boolean {

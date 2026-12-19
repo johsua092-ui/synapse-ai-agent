@@ -21,7 +21,7 @@ from pm.environments import install_state_dir, runtime_facts_path, site_packages
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
-# Prepended to every reader: boot on the selected generation the way hermes_bootstrap does, then
+# Prepended to every reader: boot on the selected generation the way synapse_bootstrap does, then
 # report on fd 1 (tui_gateway.server rebinds sys.stdout to stderr when it is imported).
 READER_PRELUDE = '''
 import os, sys

@@ -24,7 +24,7 @@ import { notify } from '@/store/notifications'
 
 import { connectionTargetKey } from '../../electron/connection-target'
 
-type UpdateAllBridge = NonNullable<NonNullable<Window['hermesDesktop']>['connections']>['updateAll']
+type UpdateAllBridge = NonNullable<NonNullable<Window['synapseDesktop']>['connections']>['updateAll']
 
 function notifyFanOutResult(row: DesktopConnectionUpdateResult): void {
   if (row.ok) {
@@ -88,7 +88,7 @@ async function fanOutOne(
 
 /** Update every saved machine outside `excludeIds` that is behind. */
 export async function runEverythingFanOut(excludeIds: string[]): Promise<void> {
-  const bridge = window.hermesDesktop?.connections
+  const bridge = window.synapseDesktop?.connections
   const registry = $connectionsRegistry.get() ?? (await refreshConnectionsRegistry().catch(() => null))
   const remaining = (registry?.connections ?? []).filter(connection => !excludeIds.includes(connection.id))
   const updateAll = bridge?.updateAll

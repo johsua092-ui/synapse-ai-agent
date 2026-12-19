@@ -9,7 +9,7 @@ from tests.agent.test_turn_finalizer_final_response_persistence import FakeAgent
 @pytest.mark.parametrize("saved", [False, True, None])
 def test_a_closing_flush_that_wrote_nothing_marks_the_reply_unsaved(monkeypatch, saved):
     """False = the flush failed (here: a full disk), True = written, None = this agent never persists."""
-    monkeypatch.setattr("hermes_cli.plugins.invoke_hook", lambda *_a, **_kw: [])
+    monkeypatch.setattr("synapse_cli.plugins.invoke_hook", lambda *_a, **_kw: [])
     agent = FakeAgent()
     agent._last_persistence_error_cause = "disk"
     agent._persist_session = lambda _messages, _history: saved

@@ -179,7 +179,7 @@ describe('portal-projects store', () => {
   })
 
   it('never hands an armed project New chat a provisional draft', () => {
-    const draft = makeSessionInfo({ id: '__hermes-new-session-draft__', provisional: true })
+    const draft = makeSessionInfo({ id: '__synapse-new-session-draft__', provisional: true })
     const stub = makeSessionInfo({ id: 'draft-stub', provisional: true })
     const real = makeSessionInfo({ id: 'real-new' })
     const baseline = new Set(['existing-1'])
@@ -203,33 +203,33 @@ describe('portal-projects store', () => {
       },
       {
         created_at: 200,
-        folders: [{ is_primary: true, path: '/work/hermes' }],
-        id: 'p_hermes',
-        name: 'Hermes',
-        primary_path: '/work/hermes',
-        slug: 'hermes'
+        folders: [{ is_primary: true, path: '/work/synapse' }],
+        id: 'p_synapse',
+        name: 'Synapse',
+        primary_path: '/work/synapse',
+        slug: 'synapse'
       }
     ])
 
     const entry = agentPortalProjectsFor($portalAgentProjects.get(), owner)
     expect(entry.projects.map(p => [p.id, p.path, p.color, p.icon, p.backend])).toEqual([
       ['p_root', '/work', '#22c55e', 'repo', true],
-      ['p_hermes', '/work/hermes', null, null, true]
+      ['p_synapse', '/work/synapse', null, null, true]
     ])
 
-    expect(resolvePortalProjectForSession(entry, { cwd: '/work/hermes/apps/desktop', id: 's-nested' })).toBe('p_hermes')
+    expect(resolvePortalProjectForSession(entry, { cwd: '/work/synapse/apps/desktop', id: 's-nested' })).toBe('p_synapse')
     expect(resolvePortalProjectForSession(entry, { cwd: '/work/other', id: 's-parent' })).toBe('p_root')
     expect(resolvePortalProjectForSession(entry, { cwd: '/tmp', id: 's-outside' })).toBeNull()
 
     // Explicit override takes precedence over cwd matching.
     moveSessionToPortalProject(owner, 's-nested', 'p_root')
     const updated = agentPortalProjectsFor($portalAgentProjects.get(), owner)
-    expect(resolvePortalProjectForSession(updated, { cwd: '/work/hermes/apps/desktop', id: 's-nested' })).toBe('p_root')
+    expect(resolvePortalProjectForSession(updated, { cwd: '/work/synapse/apps/desktop', id: 's-nested' })).toBe('p_root')
 
     // Explicit detach prevents cwd prefix matching from re-filing the chat back into its folder project.
     moveSessionToPortalProject(owner, 's-nested', null, { detach: true })
     const detached = agentPortalProjectsFor($portalAgentProjects.get(), owner)
-    expect(resolvePortalProjectForSession(detached, { cwd: '/work/hermes/apps/desktop', id: 's-nested' })).toBeNull()
+    expect(resolvePortalProjectForSession(detached, { cwd: '/work/synapse/apps/desktop', id: 's-nested' })).toBeNull()
 
     // Identical backend merge is a no-op (preserves store reference identity).
     const beforeRef = $portalAgentProjects.get()
@@ -246,11 +246,11 @@ describe('portal-projects store', () => {
       },
       {
         created_at: 999,
-        folders: [{ is_primary: true, path: '/work/hermes' }],
-        id: 'p_hermes',
-        name: 'Hermes',
-        primary_path: '/work/hermes',
-        slug: 'hermes'
+        folders: [{ is_primary: true, path: '/work/synapse' }],
+        id: 'p_synapse',
+        name: 'Synapse',
+        primary_path: '/work/synapse',
+        slug: 'synapse'
       }
     ])
     expect($portalAgentProjects.get()).toBe(beforeRef)

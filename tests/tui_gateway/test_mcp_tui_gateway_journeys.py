@@ -1,4 +1,4 @@
-"""Real TUI gateway MCP RPC and helper journeys against real temp HERMES_HOME and FakeMCPServer."""
+"""Real TUI gateway MCP RPC and helper journeys against real temp SYNAPSE_HOME and FakeMCPServer."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ def _clean_mcp():
         yield
 
 
-def test_tui_gateway_mcp_servers_rpc_crud_toggle_status_and_live_probe(hermes_home) -> None:
+def test_tui_gateway_mcp_servers_rpc_crud_toggle_status_and_live_probe(synapse_home) -> None:
     with RunningFakeHttpMcpServer() as srv:
         add_resp = tui_server.handle_request({
             "id": "1",

@@ -6,7 +6,7 @@ time of two sources: input the owner itself sees on that connection (``INPUT_MET
 ``touch`` from ``AuthorityConnection.dispatch``, and a result frame answering a server request a
 reconnecting viewer is handed again, a skip or cancel included, via ``seen``) and the client's own
 ``client.activity`` reports (``report``), which say how long ago the user last touched the device or
-the Hermes window. Idle time is simply ``now - last input``: no timer ages a record out, so it grows
+the Synapse window. Idle time is simply ``now - last input``: no timer ages a record out, so it grows
 until new input. Non-`away` reports replace only previously reported ``(_REPORTED, session_id)``
 entries and never erase owner-seen input. ``away`` (screen locked, machine suspending) clears the
 connection's records up to its receipt time, and each source keeps at most ``MAX_SESSIONS`` records,

@@ -2,7 +2,7 @@ import { sanitizeTextForSpeech } from './speech-text'
 import { SENTENCE_END_CHARS } from './voice-reply-length'
 
 /**
- * Hermes' reply as the sentences a live voice is handed. The reply is read from the chat on every
+ * Synapse' reply as the sentences a live voice is handed. The reply is read from the chat on every
  * tick and is not append-only: a steer seals the interrupted partial answer and the redirected one
  * follows it, and a new chat re-homes its first turn. So what has been said is a ledger of
  * sentences, never a character offset into text that can change under it.
@@ -46,7 +46,7 @@ export function replySentences(text: string, { final, sealed }: ReplyState): str
 const UNHEARD_MAX_CHARS = 1_500
 
 /** The line a superseding request carries when the previous task's finished answer was never
- *  spoken (it waited for quiet and the user spoke first): Hermes decides whether the new request
+ *  spoken (it waited for quiet and the user spoke first): Synapse decides whether the new request
  *  builds on it ("also say whether each has a throttle") or replaces it ("check Rome instead"). */
 export function unheardAnswerContext(unheard: readonly string[]): string {
   const text = unheard.join(' ').slice(0, UNHEARD_MAX_CHARS)

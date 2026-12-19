@@ -29,7 +29,7 @@ from pathlib import Path
 from typing import Any, Iterator, Mapping, Optional
 
 from bots.roster_probe import _default_home, alias_forms
-from hermes_cli.active_sessions import _FileLock
+from synapse_cli.active_sessions import _FileLock
 from utils import atomic_json_write, unlink_files_older_than
 
 logger = logging.getLogger(__name__)
@@ -48,7 +48,7 @@ DEFAULT_ENVELOPE_TTL_SECONDS = 900  # older envelopes are refused at drain with 
 # settles failed with a transient error, ONE retry under a derived identity (``gateway.session_bot._maybe_retry``).
 TURN_ATTEMPT_TIMEOUT_SECONDS = 600
 TURN_MAX_ATTEMPTS = 2  # first admission + the owner's one transient-failure retry (gateway.session_bot)
-# Mirrors RELAY_DELIVER_TIMEOUT_MS in apps/desktop/src/plugins/hermes-bots/relay-budget.ts; both test suites pin it.
+# Mirrors RELAY_DELIVER_TIMEOUT_MS in apps/desktop/src/plugins/synapse-bots/relay-budget.ts; both test suites pin it.
 DESKTOP_DELIVER_SETTLEMENT_MARGIN_SECONDS = 180
 DESKTOP_DELIVER_TIMEOUT_SECONDS = (
     TURN_WAIT_SECONDS_FALLBACK + TURN_ATTEMPT_TIMEOUT_SECONDS * TURN_MAX_ATTEMPTS + DESKTOP_DELIVER_SETTLEMENT_MARGIN_SECONDS
@@ -66,9 +66,9 @@ REPLY_WAIT_SECONDS = REOFFER_AFTER_SECONDS + DESKTOP_DELIVER_TIMEOUT_SECONDS + 6
 STALE_AFTER_SECONDS = 6 * 3600
 # While Bot Mode is on and at least two connections are relayed (the ``peerCount(connections) < 2``
 # gates in syncRelayRosters / drainRelayOutboxes), the Desktop re-pushes roster.sync to every profile
-# route it relays every RELAY_ROSTER_INTERVAL_MS (60 s, apps/desktop/src/plugins/hermes-bots/relay.ts)
+# route it relays every RELAY_ROSTER_INTERVAL_MS (60 s, apps/desktop/src/plugins/synapse-bots/relay.ts)
 # and drains the same routes. So a roster older than this means no Desktop serves this folder: the
-# fail-fast check treats its targets as offline. apps/desktop/src/plugins/hermes-bots/relay.test.ts
+# fail-fast check treats its targets as offline. apps/desktop/src/plugins/synapse-bots/relay.test.ts
 # ('never conflates a transient fetch failure with an empty connection') runs that loop on fake
 # timers and expects the next roster.sync 60 s after the first.
 ROSTER_FRESH_SECONDS = 600
@@ -119,8 +119,8 @@ def relay_root(root: Path | str) -> Path:
 def _ensure_dirs(root: Path | str) -> Path:
     base = relay_root(root)
     for sub in (OUTBOX_DIR, CLAIMED_DIR, REPLIES_DIR):
-        from hermes_constants import mkdir_under_hermes_home
-        mkdir_under_hermes_home(base / sub)
+        from synapse_constants import mkdir_under_synapse_home
+        mkdir_under_synapse_home(base / sub)
     return base
 
 
@@ -132,7 +132,7 @@ def _bot_mode_cfg(key: str, *, loader: str) -> Any:
     """``bot_mode.<key>`` from config, read lazily (tools/ must not import CLI
     config at import time); None when absent or the config is unreadable."""
     try:
-        import hermes_cli.config as cfgmod
+        import synapse_cli.config as cfgmod
 
         cfg = getattr(cfgmod, loader)() or {}
         return (cfg.get("bot_mode") or {}).get(key)
@@ -142,7 +142,7 @@ def _bot_mode_cfg(key: str, *, loader: str) -> Any:
 
 
 #: A Desktop's relay identity, a scoped hash of its installation id minted by the Desktop
-#: (apps/desktop/electron/main.ts ``hermes:relay-owner-id``) and sent with roster.sync / outbox.drain.
+#: (apps/desktop/electron/main.ts ``synapse:relay-owner-id``) and sent with roster.sync / outbox.drain.
 #: Empty for a Desktop that predates the field. A row's ``install`` has the same shape: the Desktop's
 #: hash of the machine a connection reaches, so two Desktops naming one machine can be told from two
 #: Desktops whose registries merely share a connection id.
@@ -162,7 +162,7 @@ def _normalize_roster_row(row: Any, owner: Optional[str] = None) -> Optional[dic
     if not isinstance(row, dict):
         return None
     profile = str(row.get("profile") or "").strip()
-    handle = str(row.get("handle") or "").strip().lstrip("@") or ("hermes" if profile == "default" else profile)
+    handle = str(row.get("handle") or "").strip().lstrip("@") or ("synapse" if profile == "default" else profile)
     connection_id = str(row.get("connection_id") or "").strip()
     if not profile or not connection_id or not all(_HANDLE_RE.match(v) for v in (handle, profile, connection_id)):
         return None
@@ -265,7 +265,7 @@ def _target_ids(row: dict) -> set[str]:
 def _target_aliases(row: dict) -> set[str]:
     """Every lower-cased bare form that addresses ``row``: routing ids plus the Bot Mode title's
     mention slugs (``"CoS Bot"`` → ``cos-bot``/``cosbot``, what the Desktop picker inserts). A remote
-    ``default`` is ``@hermes`` on every gateway, so its title is the only bare form that can single it out."""
+    ``default`` is ``@synapse`` on every gateway, so its title is the only bare form that can single it out."""
     return _target_ids(row) | alias_forms(row.get("title") or "")
 
 
@@ -291,7 +291,7 @@ def resolve_remote_target(raw_target: str, roster: list[dict]) -> Any:
 
 def _title_slug(row: dict) -> str:
     """The Bot Mode title's slug form (``"CoS Bot"`` → ``cos-bot``, what the picker inserts); "" when the
-    title is empty, reserved (a bot titled "Hermes") or not a valid handle."""
+    title is empty, reserved (a bot titled "Synapse") or not a valid handle."""
     title = str(row.get("title") or "")
     slug = re.sub(r"[^a-z0-9_-]+", "-", title.strip().lower()).strip("-")
     return slug if slug in alias_forms(title) else ""
@@ -301,7 +301,7 @@ def remote_target_forms(roster: list[dict], local_taken: set[str] | frozenset[st
     """One unambiguous target string per row, shortest first: the bare handle when no other remote
     row and no LOCAL profile (``local_taken``: this gateway's handles and friendly-name slugs) answers
     to it; else the title slug under the same test (a remote ``default`` titled "CoS Bot" is
-    ``@cos-bot``, since bare ``@hermes`` is always this gateway's own default); else
+    ``@cos-bot``, since bare ``@synapse`` is always this gateway's own default); else
     ``handle@connection``. Mirrors ``resolve_remote_target``."""
     taken = {form.lower() for form in local_taken}
     id_claims: dict[str, int] = {}
@@ -330,7 +330,7 @@ def qualify_sender_stamp(message: str, from_handle: Any, from_connection: Any, r
                          local_taken: set[str] | frozenset[str] = frozenset()) -> str:
     """Rewrite a relayed DM's ``Message from 🤖 <name> (@<handle>):`` stamp so the handle is the
     form THIS gateway can reply to: the sender's row in the local relay roster as
-    ``remote_target_forms`` renders it, else ``handle@connection``. A relayed ``@hermes`` is another
+    ``remote_target_forms`` renders it, else ``handle@connection``. A relayed ``@synapse`` is another
     machine's default — left bare, a reply lands on the recipient's own default (#103731)."""
     handle, conn = str(from_handle or "").strip().lstrip("@"), str(from_connection or "").strip()
     match = _SENDER_STAMP_RE.match(str(message or ""))
@@ -648,7 +648,7 @@ def waiter_command(root: Path | str, envelope: dict) -> str:
     return shlex.join(argv)
 
 
-def _hermes_cli() -> str:
+def _synapse_cli() -> str:
     """Prefer this install's published launcher, then interpreter/PATH fallbacks.
 
     A long-lived caller can still run in an older dependency generation. Its
@@ -658,13 +658,13 @@ def _hermes_cli() -> str:
     """
     # Do not select batch shims: cmd.exe reinterprets otherwise literal argv
     # (for example an ampersand in a query-file path), even with shell=False.
-    name = "hermes.exe" if sys.platform == "win32" else "hermes"
-    from hermes_cli._startup_fast import project_root_str
-    published = Path(project_root_str()) / ".hermes" / "bin" / name
+    name = "synapse.exe" if sys.platform == "win32" else "synapse"
+    from synapse_cli._startup_fast import project_root_str
+    published = Path(project_root_str()) / ".synapse" / "bin" / name
     if published.is_file():
         return str(published)
     sibling = Path(sys.executable or "").parent / name
-    return str(sibling) if sibling.is_file() else shutil.which("hermes") or "hermes"
+    return str(sibling) if sibling.is_file() else shutil.which("synapse") or "synapse"
 
 
 class DeliveryAuthor:
@@ -702,8 +702,8 @@ def _delivery_child_session_env_names() -> tuple[str, ...]:
     """Session-bound env names to strip from a delivery child, from ``gateway.session_context``.
 
     Synced with the session binding surface as vars are added; deliberately NOT a
-    ``HERMES_SESSION_*`` prefix match, which would also strip non-identity knobs
-    (e.g. ``HERMES_SESSION_STALL_TIMEOUT``)."""
+    ``SYNAPSE_SESSION_*`` prefix match, which would also strip non-identity knobs
+    (e.g. ``SYNAPSE_SESSION_STALL_TIMEOUT``)."""
     from gateway.session_context import _VAR_MAP
 
     return tuple(_VAR_MAP)
@@ -723,19 +723,19 @@ def relaying_principal_author(principal: str) -> dict:
 
 
 def delivery_env(author: Optional[dict], profile_home: str | Path | None = None) -> dict[str, str]:
-    """Environment for one delivery turn's ``hermes -p <profile>`` child. The dispatcher's own
-    HERMES_TURN_AUTHOR is dropped first so a delivery without an author never inherits the author of the turn
+    """Environment for one delivery turn's ``synapse -p <profile>`` child. The dispatcher's own
+    SYNAPSE_TURN_AUTHOR is dropped first so a delivery without an author never inherits the author of the turn
     that sent it. Dispatcher session identity (the canonical ``gateway.session_context`` session env names) is
     dropped too: a nested recipient that ``message_agent``s onward must not stamp that grandchild
     notify with the grandparent's key, or the live recipient never resumes. The child runs the target
     profile's Bot Chat turn, so it starts from THAT profile's env (``served_profile_child_env``: launch
     profile ``.env`` / TERMINAL_* residue dropped, target secrets overlaid), never the multiplexer's raw
-    ``os.environ``; ``-p`` alone only pinned HERMES_HOME. ``profile_home`` is the target's home when the
+    ``os.environ``; ``-p`` alone only pinned SYNAPSE_HOME. ``profile_home`` is the target's home when the
     caller knows it (relay RPC, roster); otherwise the active override, and under multiplex the launch
     home."""
     from agent.secret_scope import current_secret_scope, is_multiplex_active
     from agent.turn_author import TURN_AUTHOR_ENV, turn_author_env
-    from hermes_constants import get_hermes_home_override, get_routing_process_hermes_home
+    from synapse_constants import get_synapse_home_override, get_routing_process_synapse_home
     from terminal_backends.local import served_profile_child_env
 
     # ``_profile_home`` answers None for the launch profile by design and a relay RPC binds no scope,
@@ -744,9 +744,9 @@ def delivery_env(author: Optional[dict], profile_home: str | Path | None = None)
     # inside ``served_profile_child_env``, so fill it only when both are absent; a single-profile host
     # keeps its pass-through env.
     target_home = profile_home
-    if (not target_home and is_multiplex_active() and not get_hermes_home_override()
+    if (not target_home and is_multiplex_active() and not get_synapse_home_override()
             and current_secret_scope() is None):
-        target_home = get_routing_process_hermes_home()
+        target_home = get_routing_process_synapse_home()
     env = served_profile_child_env(base=os.environ, target_home=target_home, inherit_credentials=True)
     env.pop(TURN_AUTHOR_ENV, None)
     for name in _delivery_child_session_env_names():
@@ -757,14 +757,14 @@ def delivery_env(author: Optional[dict], profile_home: str | Path | None = None)
 
 
 # Two deliveries into the SAME profile must never run Bot Chat turns concurrently.
-# Deliveries are separate ``hermes`` subprocesses, so the lock is a per-profile
+# Deliveries are separate ``synapse`` subprocesses, so the lock is a per-profile
 # lockfile under ``<root>/bot_relay/locks/`` held with ``fcntl.flock`` for exactly
 # the turn window; the kernel releases it on fd close (incl. process death), so a
 # crashed turn can never wedge the profile.
 
 
 # ── per-profile turn lock (#93091) ─────────────────────────────────────────── Two deliveries into the SAME
-# target profile must never run their Bot Chat turns concurrently: deliveries spawn separate ``hermes``
+# target profile must never run their Bot Chat turns concurrently: deliveries spawn separate ``synapse``
 # subprocesses, so an in-memory mutex is useless — the lock is a per-profile lockfile under
 # ``<root>/bot_relay/locks/`` held with ``fcntl.flock`` for exactly the turn execution window. flock is
 # released by the kernel when the holder's fd closes (including process death), so a crashed turn can never

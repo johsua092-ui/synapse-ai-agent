@@ -17,8 +17,8 @@ import pytest
 from cron.cancellation import _publish_first
 from gateway import hosted_room_peer
 from gateway.platforms.helpers import _read_or_create_log_hash_salt
-from hermes_cli.update_cmd_zip import _link_or_copy_artifact
-from hermes_cli.update_lock import _publish_exclusive
+from synapse_cli.update_cmd_zip import _link_or_copy_artifact
+from synapse_cli.update_lock import _publish_exclusive
 
 
 def _salt(home):

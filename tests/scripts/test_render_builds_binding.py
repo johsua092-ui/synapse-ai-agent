@@ -5,8 +5,8 @@ from scripts.releases.downloads_page import recorded_build
 from tests.scripts.test_render_builds_publication import rbt
 
 SHA = 'a' * 40
-PACKAGE = 'HermesBundled-1.2.3-win-x64.msix'
-OTHER = 'HermesBundled-1.2.4-win-x64.msix'
+PACKAGE = 'SynapseBundled-1.2.3-win-x64.msix'
+OTHER = 'SynapseBundled-1.2.4-win-x64.msix'
 PREFIX = f'releases/commit/{SHA}/'
 
 

@@ -184,7 +184,7 @@
 /* Touch: each dot's hit area (portal-controls.css) reaches the target's height but only half the gap
    to each neighbour, so a tap lands on the dot under the finger, never its neighbour. */
 @media (hover: none), (pointer: coarse) {
-  html[data-hermes-desktop-host='browser'][data-shell='portal'] .catalog-featured-dots > .catalog-featured-dot::after { inset-inline: calc(var(--catalog-dot-gap) / -2); }
+  html[data-synapse-desktop-host='browser'][data-shell='portal'] .catalog-featured-dots > .catalog-featured-dot::after { inset-inline: calc(var(--catalog-dot-gap) / -2); }
 }
 
 /* Redesign, compact (breakpoints.ts: max-width 639.98px): the category chips were squeezed to one

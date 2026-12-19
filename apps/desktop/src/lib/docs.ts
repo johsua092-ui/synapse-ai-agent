@@ -4,7 +4,7 @@
  * (bundled installs with a damaged payload) and any future doc links point
  * at the same place.
  */
-export const DESKTOP_DOCS_URL = 'https://hermes-agent.nousresearch.com/docs/user-guide/desktop'
+export const DESKTOP_DOCS_URL = 'https://synapse-agent.nousresearch.com/docs/user-guide/desktop'
 
 /** The docs home, for a general "Documentation" link. */
-export const DOCS_URL = 'https://hermes-agent.nousresearch.com/docs/'
+export const DOCS_URL = 'https://synapse-agent.nousresearch.com/docs/'

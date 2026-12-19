@@ -10,8 +10,8 @@ import { clearLiveGrants } from './voice-live-grant'
 
 // What the realtime-socket adapter (Grok Voice, ElevenLabs) puts on the wire: the
 // server-built session.update verbatim (that is where the delegation policy and
-// tools travel), the greeting, completed tool calls turned into Hermes
-// delegations, and Hermes' reply spoken one sentence per response.
+// tools travel), the greeting, completed tool calls turned into Synapse
+// delegations, and Synapse' reply spoken one sentence per response.
 
 class FakeSocket {
   static instances: FakeSocket[] = []
@@ -49,7 +49,7 @@ class FakeSocket {
 }
 
 const SESSION_UPDATE = {
-  session: { instructions: 'persona + delegation policy', tools: [{ name: 'ask_hermes', type: 'function' }] },
+  session: { instructions: 'persona + delegation policy', tools: [{ name: 'ask_synapse', type: 'function' }] },
   type: 'session.update'
 }
 
@@ -62,7 +62,7 @@ function installApi(greeting = 'Hey, what can I do?') {
     url: 'wss://api.x.ai/v1/realtime?model=grok-voice-latest'
   }))
 
-  Object.defineProperty(window, 'hermesDesktop', { configurable: true, value: { api } })
+  Object.defineProperty(window, 'synapseDesktop', { configurable: true, value: { api } })
 
   return api
 }
@@ -268,7 +268,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals()
-  Reflect.deleteProperty(window, 'hermesDesktop')
+  Reflect.deleteProperty(window, 'synapseDesktop')
   Reflect.deleteProperty(window.navigator, 'mediaDevices')
 })
 
@@ -312,7 +312,7 @@ describe('RealtimeSocketLiveSession (Grok Voice)', () => {
     quiet.session.close()
   })
 
-  it('turns ask_hermes into a delegation carrying the whole request and speaks the reply verbatim', async () => {
+  it('turns ask_synapse into a delegation carrying the whole request and speaks the reply verbatim', async () => {
     installApi('')
     const { h, session, socket } = await connect()
     socket.receive({
@@ -324,7 +324,7 @@ describe('RealtimeSocketLiveSession (Grok Voice)', () => {
     finishCall(socket, {
       args: { request: 'List the events on my calendar for tomorrow' },
       callId: 'call_1',
-      name: 'ask_hermes'
+      name: 'ask_synapse'
     })
 
     expect(h.onDelegation).toHaveBeenCalledWith(
@@ -366,7 +366,7 @@ describe('RealtimeSocketLiveSession (Grok Voice)', () => {
       item: {
         arguments: '{"request":"top three Hacker News stories"}',
         call_id: 'call_1',
-        name: 'ask_hermes',
+        name: 'ask_synapse',
         status: 'completed',
         type: 'function_call'
       },
@@ -382,7 +382,7 @@ describe('RealtimeSocketLiveSession (Grok Voice)', () => {
     session.close()
   })
 
-  it("a 'Respond now' nudge waiting behind the voice still runs when Hermes' answer arrives", async () => {
+  it("a 'Respond now' nudge waiting behind the voice still runs when Synapse' answer arrives", async () => {
     installApi('')
     const { session, socket } = await connect()
     const creates = () => socket.sent.filter(event => event.type === 'response.create').length
@@ -424,7 +424,7 @@ describe('RealtimeSocketLiveSession (Grok Voice)', () => {
     const { session, socket } = await connect()
     socket.receive({ response: { id: 'resp_call_1' }, type: 'response.created' })
     socket.receive({ delta: "I'll grab the top three from Hacker News.", type: 'response.output_audio_transcript.delta' })
-    finishCall(socket, { args: { request: 'top three Hacker News stories' }, callId: 'call_1', name: 'ask_hermes' })
+    finishCall(socket, { args: { request: 'top three Hacker News stories' }, callId: 'call_1', name: 'ask_synapse' })
 
     expect(socket.sent.filter(event => event.type === 'response.create')).toHaveLength(0)
     session.close()
@@ -452,10 +452,10 @@ describe('RealtimeSocketLiveSession (Grok Voice)', () => {
   it('confirms a steer through the model and routes it to the running delegation', async () => {
     installApi('')
     const { h, session, socket } = await connect()
-    finishCall(socket, { args: { request: 'book a table' }, callId: 'c1', name: 'ask_hermes' })
+    finishCall(socket, { args: { request: 'book a table' }, callId: 'c1', name: 'ask_synapse' })
     socket.receive({ response: { id: 'resp_ack' }, type: 'response.created' })
     socket.receive({ response: { id: 'resp_ack', status: 'completed' }, type: 'response.done' })
-    finishCall(socket, { args: { message: 'make it 8pm' }, callId: 'c2', name: 'steer_hermes' })
+    finishCall(socket, { args: { message: 'make it 8pm' }, callId: 'c2', name: 'steer_synapse' })
 
     expect(h.onDelegation).toHaveBeenLastCalledWith('c1', [], { action: 'steer', request: 'make it 8pm' })
     expect(socket.sent.at(-1)).toEqual({ type: 'response.create' })
@@ -465,14 +465,14 @@ describe('RealtimeSocketLiveSession (Grok Voice)', () => {
   it('a steer the model already confirmed out loud asks for no second turn (it narrated the tool)', async () => {
     installApi('')
     const { h, session, socket } = await connect()
-    finishCall(socket, { args: { request: 'ideas for Tokyo tonight' }, callId: 'c1', name: 'ask_hermes' })
+    finishCall(socket, { args: { request: 'ideas for Tokyo tonight' }, callId: 'c1', name: 'ask_synapse' })
     socket.receive({ response: { id: 'resp_ack' }, type: 'response.created' })
     socket.receive({ response: { id: 'resp_ack', status: 'completed' }, type: 'response.done' })
     const creates = () => socket.sent.filter(event => event.type === 'response.create').length
     const before = creates()
     socket.receive({ response: { id: 'resp_steer' }, type: 'response.created' })
     socket.receive({ delta: 'Going with just the top pick.', type: 'response.output_audio_transcript.delta' })
-    finishCall(socket, { args: { message: 'just the top pick' }, callId: 'c2', name: 'steer_hermes' }, 'completed', 'resp_steer')
+    finishCall(socket, { args: { message: 'just the top pick' }, callId: 'c2', name: 'steer_synapse' }, 'completed', 'resp_steer')
 
     expect(h.onDelegation).toHaveBeenLastCalledWith('c1', expect.any(Array), { action: 'steer', request: 'just the top pick' })
     expect(creates()).toBe(before)
@@ -511,17 +511,17 @@ describe('RealtimeSocketLiveSession (Grok Voice)', () => {
   it('a tool call from an interrupted response starts no work; a completed one runs once', async () => {
     installApi('')
     const { h, session, socket } = await connect()
-    finishCall(socket, { args: { request: 'delete the old branch' }, callId: 'cut', name: 'ask_hermes' }, 'cancelled')
-    finishCall(socket, { args: { request: 'half a request' }, callId: 'short', name: 'ask_hermes' }, 'incomplete')
+    finishCall(socket, { args: { request: 'delete the old branch' }, callId: 'cut', name: 'ask_synapse' }, 'cancelled')
+    finishCall(socket, { args: { request: 'half a request' }, callId: 'short', name: 'ask_synapse' }, 'incomplete')
     expect(h.onDelegation).not.toHaveBeenCalled()
     expect(JSON.stringify(socket.sent)).not.toContain('function_call_output')
 
-    finishCall(socket, { args: { request: 'list my open PRs' }, callId: 'ok', name: 'ask_hermes' })
+    finishCall(socket, { args: { request: 'list my open PRs' }, callId: 'ok', name: 'ask_synapse' })
     // A late duplicate of the same call (arguments event replayed) runs nothing more.
     socket.receive({
       arguments: '{"request":"list my open PRs"}',
       call_id: 'ok',
-      name: 'ask_hermes',
+      name: 'ask_synapse',
       type: 'response.function_call_arguments.done'
     })
     expect(h.onDelegation).toHaveBeenCalledTimes(1)
@@ -535,7 +535,7 @@ describe('RealtimeSocketLiveSession (Grok Voice)', () => {
     socket.receive({
       arguments: '{"request":"weather in Paris"}',
       call_id: 'a',
-      name: 'ask_hermes',
+      name: 'ask_synapse',
       response_id: 'resp_a',
       type: 'response.function_call_arguments.done'
     })
@@ -546,7 +546,7 @@ describe('RealtimeSocketLiveSession (Grok Voice)', () => {
     socket.receive({
       arguments: '{"request":"weather in Rome"}',
       call_id: 'b',
-      name: 'ask_hermes',
+      name: 'ask_synapse',
       response_id: 'resp_b',
       type: 'response.function_call_arguments.done'
     })
@@ -586,9 +586,9 @@ describe('RealtimeSocketLiveSession (Grok Voice)', () => {
     const responses = () =>
       socket.sent.filter(event => event.type === 'response.create' || (event.item as { type?: string })?.type === 'force_message')
     // A silent hand-off: its completed call asks for a restating turn as soon as the response ends.
-    finishCall(socket, { args: { request: 'what time is it in Tokyo' }, callId: 'c1', name: 'ask_hermes' })
+    finishCall(socket, { args: { request: 'what time is it in Tokyo' }, callId: 'c1', name: 'ask_synapse' })
     expect(responses()).toEqual([{ type: 'response.create' }])
-    // Hermes answers before the server acknowledged that request.
+    // Synapse answers before the server acknowledged that request.
     session.speak('c1', 'It is nine in the morning in Tokyo.')
     expect(responses()).toHaveLength(1)
     socket.receive({ response: { id: 'resp_ack' }, type: 'response.created' })
@@ -635,7 +635,7 @@ describe('RealtimeSocketLiveSession (Grok Voice)', () => {
     }
   })
 
-  it("marks what the voice reads for Hermes as relayed, never its own words", async () => {
+  it("marks what the voice reads for Synapse as relayed, never its own words", async () => {
     installApi('')
     const h = { ...handlers(), onTranscript: vi.fn<NonNullable<VoiceLiveHandlers['onTranscript']>>() }
     const { session, socket } = await connect(h)
@@ -649,7 +649,7 @@ describe('RealtimeSocketLiveSession (Grok Voice)', () => {
     socket.receive({ delta: "I'll check the forecast.", item_id: 'item_ack', response_id: 'resp_ack', type: 'response.output_audio_transcript.delta' })
     socket.receive({ response: { id: 'resp_ack', status: 'completed' }, type: 'response.done' })
 
-    // Hermes' answer, read out as a forced message.
+    // Synapse' answer, read out as a forced message.
     session.speak('call_1', 'Saturday is the better day.')
     socket.receive({ response: { id: 'resp_say' }, type: 'response.created' })
     socket.receive({ delta: 'Saturday is the better day.', item_id: 'item_say', response_id: 'resp_say', type: 'response.output_audio_transcript.delta' })

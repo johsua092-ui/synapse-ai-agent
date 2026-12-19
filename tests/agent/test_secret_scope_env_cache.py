@@ -1,4 +1,4 @@
-"""The per-path ``load_env_file()`` memo in ``hermes_cli.profile_env``.
+"""The per-path ``load_env_file()`` memo in ``synapse_cli.profile_env``.
 
 ``build_profile_secret_scope()`` sits on the gateway's hot paths (every turn, cron fire, MCP/browser
 adoption, housekeeping drain) and used to re-read and re-parse the profile ``.env`` on each call.
@@ -16,7 +16,7 @@ import os
 import pytest
 
 import agent.secret_scope as ss
-from hermes_cli import profile_env
+from synapse_cli import profile_env
 
 # Comfortably past the coarsest mtime resolution in common use (FAT32 truncates to two seconds).
 _MTIME_STEP_NS = 10_000_000_000
@@ -49,7 +49,7 @@ def test_unchanged_file_is_parsed_once_and_each_caller_gets_its_own_dict(tmp_pat
     env = tmp_path / ".env"
     env.write_bytes(b"A=1\nB=2\n")
     calls = _count_parses(monkeypatch)
-    monkeypatch.setattr("hermes_cli.env_loader.get_secret_source_values", lambda home: {"EXT": "vault"})
+    monkeypatch.setattr("synapse_cli.env_loader.get_secret_source_values", lambda home: {"EXT": "vault"})
 
     first = profile_env.load_env_file(env)
     first["INJECTED"] = "must-not-persist"  # callers mutate what they get back

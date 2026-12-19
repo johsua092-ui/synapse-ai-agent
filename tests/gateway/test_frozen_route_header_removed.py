@@ -21,7 +21,7 @@ def _session(tmp_path, monkeypatch, cfg=CFG):
     from gateway.session_policy import bind_launch_key, build_policy
     home = tmp_path / 'profile'
     home.mkdir()
-    monkeypatch.setenv('HERMES_HOME', str(home))
+    monkeypatch.setenv('SYNAPSE_HOME', str(home))
     (home / 'config.yaml').write_text(json.dumps(cfg))
 
     def owner():  # a fresh authority per read, like a restarted owner (no in-memory cache)
@@ -75,7 +75,7 @@ def _prepared_client(config):
     from gateway.session_worker_construct import route_runtime
     from run_agent import AIAgent
     runtime, _ = route_runtime(SimpleNamespace(request_json='{}'), config, 'm1', None, fallback=False)
-    with patch('hermes_cli.config.load_config', return_value=config), \
+    with patch('synapse_cli.config.load_config', return_value=config), \
             patch('agent.process_bootstrap.OpenAI', return_value=MagicMock()):
         agent = AIAgent(model='m1', quiet_mode=True, skip_context_files=True, skip_memory=True,
                         **_runtime_agent_kwargs(runtime))

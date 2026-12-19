@@ -49,7 +49,7 @@ describe('the check-in (C7)', () => {
     expect($checkInDue.get()).toBe(true)
   })
 
-  it('is not for someone who used Hermes before', () => {
+  it('is not for someone who used Synapse before', () => {
     $guidanceLedger.set({ renameSplash: 'seen', finishedTaskChats: ['a', 'b'] })
 
     expect($checkInDue.get()).toBe(false)

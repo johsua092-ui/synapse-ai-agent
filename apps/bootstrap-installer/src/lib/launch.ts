@@ -8,7 +8,7 @@
  * Backstop for a launch invoke whose IPC response never arrives (#128804).
  *
  * The backend bounds its own work: the desktop-exe probe inside
- * `launch_hermes_desktop` runs on the blocking pool under a 30s deadline
+ * `launch_synapse_desktop` runs on the blocking pool under a 30s deadline
  * (`EXE_PROBE_TIMEOUT` in src-tauri/src/bootstrap.rs) and returns a
  * specific, actionable error on every path. This backstop sits ABOVE that
  * deadline so the backend's message wins whenever its own timer works; it
@@ -17,7 +17,7 @@
  *
  * A retry after any failure is idempotent: the backend holds a one-shot
  * launch slot, so a second invoke while the first is still in flight is
- * refused with its own message instead of spawning a second Hermes.exe.
+ * refused with its own message instead of spawning a second Synapse.exe.
  */
 export const LAUNCH_INVOKE_BACKSTOP_MS = 35_000
 
@@ -26,7 +26,7 @@ export const LAUNCH_TIMED_OUT_MESSAGE = 'The desktop launch request timed out. P
 /**
  * How long Setup may stay open after the backend reported a successful launch.
  * The backend exits the installer ~150ms after spawning the desktop
- * (`launch_hermes_desktop` -> `app.exit(0)`), so reaching this deadline means
+ * (`launch_synapse_desktop` -> `app.exit(0)`), so reaching this deadline means
  * the exit did not happen and the window would otherwise sit on a disabled
  * "Launching" button forever.
  */
@@ -36,8 +36,8 @@ export const LAUNCH_EXIT_GRACE_MS = 10_000
 export class LaunchStillOpenError extends Error {
   constructor() {
     super(
-      "Hermes was started, but Setup didn't close by itself. If the desktop app hasn't opened, " +
-        'run `hermes desktop` from a terminal.'
+      "Synapse was started, but Setup didn't close by itself. If the desktop app hasn't opened, " +
+        'run `synapse desktop` from a terminal.'
     )
     this.name = 'LaunchStillOpenError'
   }

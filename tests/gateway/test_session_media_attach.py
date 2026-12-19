@@ -33,7 +33,7 @@ async def _attach(conn, data, filename):
 async def test_staged_clip_rides_the_next_plain_submit_as_an_audio_attachment(tmp_path, monkeypatch):
     home = tmp_path / 'owner'
     home.mkdir()
-    monkeypatch.setenv('HERMES_HOME', str(home))
+    monkeypatch.setenv('SYNAPSE_HOME', str(home))
     with open_persistence(profile_scope(home=home)) as db:
         owner = _attach_connection(_make_authority(home, db, monkeypatch))
 
@@ -50,7 +50,7 @@ async def test_staged_clip_rides_the_next_plain_submit_as_an_audio_attachment(tm
 async def test_a_non_media_upload_is_refused(tmp_path, monkeypatch):
     home = tmp_path / 'owner'
     home.mkdir()
-    monkeypatch.setenv('HERMES_HOME', str(home))
+    monkeypatch.setenv('SYNAPSE_HOME', str(home))
     with open_persistence(profile_scope(home=home)) as db:
         owner = _attach_connection(_make_authority(home, db, monkeypatch))
 

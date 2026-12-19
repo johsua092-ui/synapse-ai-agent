@@ -1,14 +1,14 @@
 ---
 sidebar_position: 11
 title: "Wake Word"
-description: "Hands-free 'Hey Hermes' wake word — start a voice session by speaking, the 'Hey Siri' way"
+description: "Hands-free 'Hey Synapse' wake word — start a voice session by speaking, the 'Hey Siri' way"
 ---
 
-# Wake Word ("Hey Hermes")
+# Wake Word ("Hey Synapse")
 
-The wake word turns Hermes into a hands-free assistant across the CLI, TUI, and
-desktop app: with one setting on, Hermes listens in the background for a spoken
-trigger phrase. Say it, and Hermes starts a fresh session, opens the microphone,
+The wake word turns Synapse into a hands-free assistant across the CLI, TUI, and
+desktop app: with one setting on, Synapse listens in the background for a spoken
+trigger phrase. Say it, and Synapse starts a fresh session, opens the microphone,
 captures your command via the normal [voice pipeline](./voice-mode.md),
 and answers — exactly like "Hey Siri" or "Alexa". Use `surface` to pick which
 one listens.
@@ -39,12 +39,12 @@ container" still goes through normally.
 
 ## Remote desktop (client capture)
 
-When the desktop app connects to a **remote** Hermes backend (for example a
+When the desktop app connects to a **remote** Synapse backend (for example a
 headless Docker host or a machine in another room), the backend often has **no
 microphone**. Server-side PortAudio then fails with “Failed to open the
 wake-word microphone.”
 
-Hermes supports **client capture** for that case:
+Synapse supports **client capture** for that case:
 
 1. The desktop arms wake with `capture: client` (automatic for the GUI when the
    backend has no local input device, or set explicitly below).
@@ -76,7 +76,7 @@ backend process.
 
 | Engine | Cost | API key | Notes |
 |--------|------|---------|-------|
-| **openWakeWord** | Free | None | TFLite through `pyopen-wakeword`. Includes the **"hey hermes"** model. Custom models require a `.tflite` file. Not available on Intel macOS or native Windows ARM64. |
+| **openWakeWord** | Free | None | TFLite through `pyopen-wakeword`. Includes the **"hey synapse"** model. Custom models require a `.tflite` file. Not available on Intel macOS or native Windows ARM64. |
 | **sherpa** | Free | None | Open-vocabulary detection for typed phrases. Downloads an English model on first use. Supports native Windows ARM64. |
 | **Porcupine** | Free tier / paid | `PORCUPINE_ACCESS_KEY` | Picovoice engine; built-in keywords + custom `.ppn` files |
 
@@ -89,27 +89,27 @@ that of the Python backend, not a remote desktop client:
   (free, no key).
 
 An explicit provider stays selected, even if this platform does not support it.
-Hermes reports the requirement error instead of silently switching engines.
+Synapse reports the requirement error instead of silently switching engines.
 Existing explicit settings are not migrated. To opt into automatic selection,
-run `hermes config set wake_word.provider auto`. Wake detection stays **off**
+run `synapse config set wake_word.provider auto`. Wake detection stays **off**
 until you enable it.
 
-The default phrase label is **"hey hermes"**. For openWakeWord, Hermes includes
+The default phrase label is **"hey synapse"**. For openWakeWord, Synapse includes
 its trained TFLite model.
 The `pyopen-wakeword` package includes the shared feature-extraction models, so
 this engine does not download models when it starts.
 
-If the selected engine is missing, Hermes requests its PM extra when you enable
+If the selected engine is missing, Synapse requests its PM extra when you enable
 wake-word detection. `security.allow_lazy_installs` controls this installation.
-A new dependency environment can require a Hermes restart before the engine loads.
+A new dependency environment can require a Synapse restart before the engine loads.
 Packaged builds include the engine dependencies supported by their target.
 
 The `pyopen-wakeword` macOS
-wheel contains an ARM64-only library despite its `universal2` label. Hermes
+wheel contains an ARM64-only library despite its `universal2` label. Synapse
 excludes that engine on Intel Macs and native Windows ARM64. Sherpa provides
 keyless detection on both targets.
 
-Porcupine's default keyword is **"jarvis"**, not "hey hermes". Its `phrase`
+Porcupine's default keyword is **"jarvis"**, not "hey synapse". Its `phrase`
 setting is only a display label; choose a built-in keyword or supply a custom
 `.ppn` model to change what it detects. Get an access key at
 [console.picovoice.ai](https://console.picovoice.ai) and store
@@ -117,13 +117,13 @@ setting is only a display label; choose a built-in keyword or supply a custom
 
 The supported `pyopen-wakeword` wheels target Apple Silicon with macOS 15 or
 later, glibc Linux 2.35 or later, and Windows x64. These requirements apply to
-that engine, not every Hermes feature. Termux's core/ACP package does not
+that engine, not every Synapse feature. Termux's core/ACP package does not
 include this wake stack.
 
 ## Quick start
 
 ```bash
-# In an interactive `hermes` session:
+# In an interactive `synapse` session:
 /wake on        # start listening (installs the engine on first use)
 /wake status    # show phrase, provider, and state
 /wake off       # stop listening
@@ -133,7 +133,7 @@ In the desktop app, hover the microphone in the composer and click the ear
 that fans out of it. The ear is solid when the wake word is listening.
 
 The toggle IS the setting: turning the wake word on or off — via `/wake` or the
-desktop ear button — also writes `wake_word.enabled` to `~/.hermes/config.yaml`,
+desktop ear button — also writes `wake_word.enabled` to `~/.synapse/config.yaml`,
 so your choice persists across sessions. Turning it on writes the setting only
 once the gateway's listener has started; if that cannot start (no phrase it can
 hear, the engine fails, scoped to another surface, another surface owns it), the
@@ -160,12 +160,12 @@ wake_word:
   input_device: null           # PortAudio input index or device-name substring; null = process default
   capture: auto               # auto | local | client — where PCM is captured (see Remote desktop)
   provider: auto              # auto | openwakeword | sherpa | porcupine (requires an access key)
-  phrase: "hey hermes"        # cosmetic label only — detection is keyed by the model/keyword below
+  phrase: "hey synapse"        # cosmetic label only — detection is keyed by the model/keyword below
   sensitivity: 0.6            # 0.0-1.0 — higher = stricter (fewer false triggers), consistent across all engines
   confirmation_frames: 3      # openWakeWord only — consecutive over-threshold frames required to fire
   start_new_session: true     # start a fresh session on wake vs. continue the current one
   openwakeword:
-    model: hey_hermes         # bundled default, or an absolute path to a custom .tflite
+    model: hey_synapse         # bundled default, or an absolute path to a custom .tflite
   porcupine:
     keyword: jarvis           # built-in keyword OR path to a custom .ppn
 ```
@@ -187,7 +187,7 @@ threshold and fire the wake word unintentionally. Two knobs control this:
 
 - **`confirmation_frames`** (default `3`, openWakeWord only) — how many
   *consecutive* over-threshold frames are required before the wake fires. A real
-  "hey hermes" holds a high score across several frames; an ambient blip spikes
+  "hey synapse" holds a high score across several frames; an ambient blip spikes
   just one. Raise it (e.g. `4`–`5`) if you still get false triggers in a noisy
   room; the cost is a few tens of milliseconds of extra latency. `1` restores
   the old fire-on-first-frame behavior.
@@ -198,7 +198,7 @@ threshold and fire the wake word unintentionally. Two knobs control this:
   internally so "higher = stricter" holds there too. The `0.6` default sits
   above openWakeWord's permissive `0.5` baseline, which let near-misses like
   "hey hor" through; raise toward `0.8` if you still get false fires, lower it
-  if real "hey hermes" utterances are missed.
+  if real "hey synapse" utterances are missed.
 
 The `sherpa` and `porcupine` engines decode the whole phrase internally, so they
 don't have the single-frame-spike problem and ignore `confirmation_frames`
@@ -206,26 +206,26 @@ don't have the single-frame-spike problem and ignore `confirmation_frames`
 
 The `openwakeword` provider name now selects
 [pyopen-wakeword](https://github.com/rhasspy/pyopen-wakeword). Its wheel includes
-the TFLite library and shared feature models. Hermes uses the bundled
-`hey_hermes.tflite` model by default. ONNX wake models and the
+the TFLite library and shared feature models. Synapse uses the bundled
+`hey_synapse.tflite` model by default. ONNX wake models and the
 `inference_framework` setting are no longer supported.
 
 ### Surfaces (CLI, TUI, GUI)
 
-The wake word works in all three Hermes surfaces, and `surface` picks which one
+The wake word works in all three Synapse surfaces, and `surface` picks which one
 owns the listener and opens the new session when it fires:
 
 | `surface` | Behavior |
 |-----------|----------|
 | `auto` (default) | All local surfaces are eligible; the first one to arm owns the listener. |
-| `cli` | Only the classic `hermes` CLI. |
-| `tui` | Only `hermes --tui`. |
+| `cli` | Only the classic `synapse` CLI. |
+| `tui` | Only `synapse --tui`. |
 | `gui` | Only the desktop app. |
 
 The detector is on-device and single-mic, so only one surface listens at a time,
-including when Hermes surfaces run in separate processes. Ownership is sticky:
+including when Synapse surfaces run in separate processes. Ownership is sticky:
 the first eligible claimant keeps the listener until it stops, disconnects, or
-its process exits. Hermes does not silently fail over to another open surface.
+its process exits. Synapse does not silently fail over to another open surface.
 Set `surface` when you want to pin ownership instead of using first-claim wins.
 The TUI and desktop GUI share the same Python backend (`tui_gateway`), which
 runs the detector server-side and yields the mic to voice capture while a
@@ -233,7 +233,7 @@ command records.
 
 ## Using a different phrase
 
-"Hey Hermes" is the default detection phrase with openWakeWord and sherpa.
+"Hey Synapse" is the default detection phrase with openWakeWord and sherpa.
 Porcupine uses its configured keyword instead ("jarvis" by default).
 To wake on something else, the easiest path on supported platforms is the
 open-vocabulary engine:
@@ -257,39 +257,39 @@ agent can set its own phrase — "hey \<agent\>" for every agent you run.
 
 With the sherpa engine, ONE listener can wake ANY agent. Every agent
 whose config has `wake_word.enabled: true` is enrolled automatically; its
-phrase defaults to `hey <profile name>` when unset (`hey hermes` for the
+phrase defaults to `hey <profile name>` when unset (`hey synapse` for the
 default agent). The default agent answers to its phrase even if the wake
 word was only ever turned on with another agent on screen; set
 `wake_word.enabled: false` in the default agent's own config to stop
-"hey hermes" reaching it from other agents' listeners. The
+"hey synapse" reaching it from other agents' listeners. The
 phrases route the same whichever agent is on screen when the listener
 arms, and they match regardless of case, spacing or compatibility forms
-("Hey  Hermes" and fullwidth "Ｈey Hermes" are "hey hermes"). Each agent's
+("Hey  Synapse" and fullwidth "Ｈey Synapse" are "hey synapse"). Each agent's
 phrase and on/off setting are read from its loaded config, so `${VAR}`
 values (from that agent's `.env`) and managed settings apply. If two
 agents claim the same phrase, a phrase an agent set itself beats a default
-one (`hey <name>`, or the default agent's `hey hermes`); between two set
+one (`hey <name>`, or the default agent's `hey synapse`); between two set
 phrases, or two defaults, the first agent in profile order wins, with the
 default agent first. Which agent armed the listener never matters. A phrase
 the keyword model cannot spell (for example one with accented letters or
 non-Latin script) is skipped too. The gateway log names every phrase that
 is not heard, and so does the desktop app's wake word switch: "'Hey Team'
 is also set for b; it opens a", or "The wake model can't recognise 'Hey
-José' (Hermes)". If no phrase can be heard at all, the listener does not
+José' (Synapse)". If no phrase can be heard at all, the listener does not
 start and the switch lists why. `wake.status` and `wake.start` return these
 under `unheard`, each with a `reason` of `cannot_spell` or `taken_by` (plus
 the agent that keeps the phrase). Say an agent's phrase
 and the desktop app live-switches to that agent, opens a fresh session
 there, and starts hands-free voice:
 
-- "hey hermes" → default agent
+- "hey synapse" → default agent
 - "hey coder" → the `coder` agent
 - "hey trader" → the `trader` agent
 
 Set `wake_word.profile_routing: false` on the listener's agent to opt out
 and listen only for its own phrase (`hey <its name>` unless it sets one). The CLI and TUI are single-agent
 processes: a wake phrase belonging to another agent prints the switch
-command (`hermes -p <profile>`) instead of routing.
+command (`synapse -p <profile>`) instead of routing.
 
 Names are matched acoustically by their English subword sounds: two-word
 phrases with distinct, 2+ syllable names work best. Very short names, heavy
@@ -299,7 +299,7 @@ degrade accuracy — tune per-agent `sensitivity` if needed.
 ### Option B — openWakeWord (free, trained model)
 
 For a different phrase, obtain or train a compatible openWakeWord TFLite model.
-Set its absolute path in the configuration. Hermes does not resolve built-in
+Set its absolute path in the configuration. Synapse does not resolve built-in
 names such as `hey_jarvis` or download their models for you.
 
 ```yaml
@@ -318,25 +318,25 @@ Training references:
 
 :::tip[Pick a distinctive phrase]
 Wake phrases that don't collide with everyday speech generalize best. Two
-syllables with an uncommon word ("hermes" qualifies) beat common words like
+syllables with an uncommon word ("synapse" qualifies) beat common words like
 "hello" or "stop".
 :::
 
 ### Option C — Porcupine (custom keyword in seconds)
 
-Create a "Hey Hermes" keyword in the [Picovoice Console](https://console.picovoice.ai/),
+Create a "Hey Synapse" keyword in the [Picovoice Console](https://console.picovoice.ai/),
 download the `.ppn`, and:
 
 ```yaml
 wake_word:
   enabled: true
   provider: porcupine
-  phrase: "hey hermes"
+  phrase: "hey synapse"
   porcupine:
-    keyword: ~/.hermes/wakewords/hey_hermes.ppn
+    keyword: ~/.synapse/wakewords/hey_synapse.ppn
 ```
 
-Set your access key in `~/.hermes/.env`:
+Set your access key in `~/.synapse/.env`:
 
 ```bash
 PORCUPINE_ACCESS_KEY=your-key-here
@@ -351,8 +351,8 @@ PORCUPINE_ACCESS_KEY=your-key-here
   full provider list.
 - A TTS provider for speaking the reply (the default `edge-tts` works with no
   key). The wake flow is fully hands-free, so the toggle refuses to arm until
-  both STT and TTS are ready — `hermes tools` (Voice section) sets them up.
-- The wake engine deps (auto-installed, or `hermes-agent[wake]`).
+  both STT and TTS are ready — `synapse tools` (Voice section) sets them up.
+- The wake engine deps (auto-installed, or `synapse-agent[wake]`).
 
 `/wake status` reports exactly what's missing if the listener won't start.
 
@@ -362,11 +362,11 @@ macOS grants microphone access per **process**. STT working in the desktop app
 proves the *renderer* has mic access — the wake listener runs in the Python
 *backend*, which needs its own grant. Without it, CoreAudio hands the backend a
 "working" stream that only ever delivers silence, so the ear shows listening
-but the phrase never fires. Hermes detects this (`/wake status` shows
+but the phrase never fires. Synapse detects this (`/wake status` shows
 "mic delivers only silence"; the desktop's folded voice menu carries the same
 hint on its trigger).
-Fix: System Settings → Privacy & Security → Microphone → enable the Hermes
-backend (it may appear as your terminal, `python`, or Hermes), then toggle the
+Fix: System Settings → Privacy & Security → Microphone → enable the Synapse
+backend (it may appear as your terminal, `python`, or Synapse), then toggle the
 wake word off and on.
 
 ### "Listening" but receives silence (Windows)
@@ -381,13 +381,13 @@ When it reports silence, set `wake_word.input_device` to the numeric index or an
 unambiguous name of the working PortAudio input, then toggle the wake word:
 
 ```bash
-hermes config set wake_word.input_device "Microphone Array"
+synapse config set wake_word.input_device "Microphone Array"
 ```
 
 Use `null` to return to the process default:
 
 ```bash
-hermes config set wake_word.input_device null
+synapse config set wake_word.input_device null
 ```
 
 ## Notes & limits

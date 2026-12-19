@@ -1,5 +1,5 @@
 import { useAuiState } from '@assistant-ui/react'
-import { acceptsPromptSuggestion, offeredPromptSuggestion } from '@hermes/shared/prompt-suggestion'
+import { acceptsPromptSuggestion, offeredPromptSuggestion } from '@synapse/shared/prompt-suggestion'
 import { useStore } from '@nanostores/react'
 import { type KeyboardEvent, type RefObject, useMemo } from 'react'
 

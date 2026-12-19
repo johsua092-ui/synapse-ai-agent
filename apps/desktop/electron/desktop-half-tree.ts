@@ -1,7 +1,7 @@
 /**
  * Whether a published desktop half still holds its source, judged by content alone: the same file set and
  * sizes, then the same bytes, and links by where they lead. No clock is consulted. The gateway's twin is
- * `_copy_holds` in `hermes_cli/desktop_plugin_halves.py`; both writers share the folder and this rule.
+ * `_copy_holds` in `synapse_cli/desktop_plugin_halves.py`; both writers share the folder and this rule.
  */
 
 import fs from 'node:fs'

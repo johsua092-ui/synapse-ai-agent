@@ -690,13 +690,13 @@ class TestTeamsPluginRegistration:
 class TestTeamsInteractiveSetup:
     def test_interactive_setup_persists_credentials(self, tmp_path, monkeypatch):
         """Regression for #19173: interactive_setup must import prompt helpers
-        from hermes_cli.cli_output (not hermes_cli.config) and persist
+        from synapse_cli.cli_output (not synapse_cli.config) and persist
         credentials to .env without crashing.
         """
-        hermes_home = tmp_path / "hermes"
-        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+        synapse_home = tmp_path / "synapse"
+        monkeypatch.setenv("SYNAPSE_HOME", str(synapse_home))
 
-        import hermes_cli.cli_output as cli_output_mod
+        import synapse_cli.cli_output as cli_output_mod
 
         answers = iter(["client-id", "client-secret", "tenant-id", "aad-1, aad-2"])
         monkeypatch.setattr(cli_output_mod, "prompt", lambda *_a, **_kw: next(answers))
@@ -707,7 +707,7 @@ class TestTeamsInteractiveSetup:
 
         _teams_mod.interactive_setup()
 
-        env_text = (hermes_home / ".env").read_text(encoding="utf-8")
+        env_text = (synapse_home / ".env").read_text(encoding="utf-8")
         assert "TEAMS_CLIENT_ID=client-id" in env_text
         assert "TEAMS_TENANT_ID=tenant-id" in env_text
 
@@ -1543,8 +1543,8 @@ class TestTeamsRequireMention:
         ("channel", {}, False),
         ("groupChat", {}, False),
         ("channel", {"text": "<at>Alice</at> hi", "mentioned_id": "29:alice"}, False),  # someone else
-        ("channel", {"text": "<at>Hermes</at> hi", "mentioned_id": "28:bot-id"}, True),  # wire form of the bot id
-        ("groupChat", {"text": "<at>Hermes</at> hi", "mentioned_id": "bot-id"}, True),
+        ("channel", {"text": "<at>Synapse</at> hi", "mentioned_id": "28:bot-id"}, True),  # wire form of the bot id
+        ("groupChat", {"text": "<at>Synapse</at> hi", "mentioned_id": "bot-id"}, True),
         ("channel", {"reply_to_id": "bot-msg-1"}, True),
         ("personal", {}, True),
     ])
@@ -1583,7 +1583,7 @@ async def test_expired_approval_click_keeps_the_request():
     adapter._card_action_denied = lambda _from: None
     adapter._invoke_card = lambda body: body
     ctx = MagicMock()
-    ctx.activity.value.action.data = {"hermes_action": "approve_once", "session_key": "s1",
+    ctx.activity.value.action.data = {"synapse_action": "approve_once", "session_key": "s1",
                                       "cmd": "rm -rf ./build", "desc": "dangerous deletion"}
     with patch("approval.gate.has_blocking_approval", return_value=False):
         body = await adapter._on_card_action(ctx)

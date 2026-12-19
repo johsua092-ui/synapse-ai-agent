@@ -112,7 +112,7 @@ _DEFAULT_PORTS = {"http": 80, "https": 443, "socks5": 1080, "socks5h": 1080, "so
 def offline_wait_seconds() -> float:
     """``agent.offline_wait_minutes`` in seconds (default 360 min; 0 restores fail-after-ladder)."""
     try:
-        from hermes_cli.config import load_config_readonly
+        from synapse_cli.config import load_config_readonly
         raw = ((load_config_readonly() or {}).get("agent") or {}).get(
             "offline_wait_minutes", _DEFAULT_OFFLINE_WAIT_MINUTES)
         return max(float(raw), 0.0) * 60.0
@@ -150,7 +150,7 @@ def first_hop(agent: Any) -> Optional[tuple[str, int]]:
 
 def _connect_any(hop: tuple[str, int], deadline: float, outcome: list[bool]) -> None:
     """Connect to ``hop`` once before ``deadline``; appends the verdict to ``outcome``. Goes through
-    ``socket.create_connection``, which hermes_bootstrap replaces with the Happy Eyeballs racer, so a
+    ``socket.create_connection``, which synapse_bootstrap replaces with the Happy Eyeballs racer, so a
     blackholed IPv6 address cannot hide a working IPv4 one for the whole bound."""
     try:
         with socket.create_connection(hop, timeout=max(deadline - time.monotonic(), 0.01)):
@@ -213,7 +213,7 @@ def hop_reachable(agent: Any, hop: tuple[str, int], *, newer_than: Optional[floa
         if worker is None or (not worker.is_alive() and not reusable):
             outcome, began = [], now
             worker = threading.Thread(target=_connect_any, args=(hop, now + _PROBE_TIMEOUT_S, outcome),
-                                      name="hermes-network-probe", daemon=True)
+                                      name="synapse-network-probe", daemon=True)
             _PROBES[hop] = (worker, outcome, began)
             worker.start()
     deadline = time.monotonic() + _PROBE_TIMEOUT_S

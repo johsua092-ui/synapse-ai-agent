@@ -123,16 +123,16 @@ async def test_store_cancel_undoes_only_its_own_pause_when_the_reply_is_lost(tmp
     import os
 
     import gateway.control_socket as control
-    import hermes_cli.gateway
+    import synapse_cli.gateway
     from gateway.restart_when_idle import request_restart
     from gateway.run_bootstrap import _start_gateway_start_control_socket
-    from hermes_cli import update_lock, windows_package_update_gateways as release
+    from synapse_cli import update_lock, windows_package_update_gateways as release
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     monkeypatch.setattr(update_lock, "update_marker_path", lambda: tmp_path / "marker")
-    monkeypatch.setattr(release, "package_full_name", lambda *args: "Hermes")
+    monkeypatch.setattr(release, "package_full_name", lambda *args: "Synapse")
     monkeypatch.setattr(release, "_wait_for_release", lambda *args: [{"pid": os.getpid()}])
-    monkeypatch.setattr(hermes_cli.gateway, "find_profile_gateway_processes",
+    monkeypatch.setattr(synapse_cli.gateway, "find_profile_gateway_processes",
                         lambda: [SimpleNamespace(pid=os.getpid(), profile="default", path=tmp_path)])
     query = control.query_gateway_control_checked
     pending = {}
@@ -176,7 +176,7 @@ async def test_control_socket_dispatches_cancel_update_pause_and_only_if_drainin
     from gateway.control_socket import cancel_gateway_update_pause, pause_gateway_for_update
     from gateway.run_bootstrap import _start_gateway_start_control_socket
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
 
     runner = _DummyRunner(active=1)
 

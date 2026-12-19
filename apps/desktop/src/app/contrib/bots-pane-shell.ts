@@ -1,11 +1,11 @@
 import { findGroupOfPane } from '@/components/pane-shell/tree/model'
 import { $layoutTree, removeTreePane } from '@/components/pane-shell/tree/store'
-import { $botsPaneHosted } from '@/plugins/hermes-bots/bots-pane-host'
+import { $botsPaneHosted } from '@/plugins/synapse-bots/bots-pane-host'
 import { modeLayout } from '@/store/interface-mode'
 import { $botsInAgentsPage } from '@/store/shell-policy'
 
 /** The Bots plugin's sidebar pane, as the registry namespaces it. */
-export const BOTS_PANE_ID = 'hermes-bots:pane'
+export const BOTS_PANE_ID = 'synapse-bots:pane'
 
 /** The redesign's layout never holds the Bots pane. A classic→redesign flip loads the redesign's
  *  layout while the pane may still be registered (adoption takes it in), and the pane unregisters

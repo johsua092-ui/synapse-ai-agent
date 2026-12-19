@@ -49,11 +49,11 @@ def endpoints():
 def home(monkeypatch):
     from agent import models_dev
     from gateway import run
-    from hermes_constants import get_hermes_home
-    home = get_hermes_home()
+    from synapse_constants import get_synapse_home
+    home = get_synapse_home()
     home.mkdir(parents=True, exist_ok=True)
     # gateway.run binds its home at first import; the loader itself is real.
-    monkeypatch.setattr(run, '_hermes_home', home)
+    monkeypatch.setattr(run, '_synapse_home', home)
     catalog = {'custom': {'id': 'custom', 'models': {
         name: {'id': name, 'name': name, 'tool_call': True, 'cost': {'input': 0, 'output': 0},
                'limit': {'context': 100000, 'output': 4000}} for name in MODELS}}}
@@ -166,8 +166,8 @@ async def test_a_bare_pick_on_a_named_provider_keeps_its_launch_key(home, endpoi
 @pytest.mark.asyncio
 @pytest.mark.parametrize('success', [False, True])
 async def test_model_refusal_reaches_rpc_client_with_expired_target(home, monkeypatch, success):
-    from hermes_cli import model_switch
-    from hermes_cli.gateway_client import rpc_error
+    from synapse_cli import model_switch
+    from synapse_cli.gateway_client import rpc_error
 
     _configure(home, 'original', 'http://127.0.0.1:9/v1', 'local')
     store, runner, authority, owner = _owner(home)
@@ -195,7 +195,7 @@ async def test_model_refusal_reaches_rpc_client_with_expired_target(home, monkey
 
 
 _DEAD_ANTHROPIC = {'credential_pool': {'anthropic': [{
-    'id': 'a', 'auth_type': 'oauth', 'source': 'manual:hermes_pkce', 'label': 'test@gmail.com',
+    'id': 'a', 'auth_type': 'oauth', 'source': 'manual:synapse_pkce', 'label': 'test@gmail.com',
     'access_token': 'dead-access', 'refresh_token': 'dead-refresh', 'last_status': 'dead',
     'last_error_reason': 'invalid_grant'}]}}
 
@@ -205,7 +205,7 @@ _DEAD_ANTHROPIC = {'credential_pool': {'anthropic': [{
 async def test_a_dead_anthropic_login_refuses_only_routes_that_use_it(home, monkeypatch, route_key):
     """An ``anthropic`` route on Azure Foundry resolved with its own ``model.api_key``/``key_env``
     key is picked beside a dead Anthropic OAuth row; a route left on that login asks for sign-in."""
-    from hermes_cli import model_switch
+    from synapse_cli import model_switch
 
     for key in ('ANTHROPIC_API_KEY', 'ANTHROPIC_TOKEN', 'CLAUDE_CODE_OAUTH_TOKEN'):
         monkeypatch.delenv(key, raising=False)
@@ -276,7 +276,7 @@ async def test_a_route_that_cannot_authenticate_does_not_block_switching_away(ho
     try:
         live = await _create(owner, authority, home, 'bare')
         sid = next(sid for sid, value in authority.sessions.items() if value is live)
-        from hermes_cli.auth_constants import AuthError
+        from synapse_cli.auth_constants import AuthError
         with pytest.raises(AuthError):
             _route(runner, live)
 
@@ -296,7 +296,7 @@ async def test_a_stopped_local_runtime_does_not_block_switching_away(home, endpo
     out of ``session.mutate`` — only AuthError was caught — so the client got ``internal error`` and
     could never leave the dead local route, not even by picking a remote provider."""
     # A llama-server the developer runs on its default port would be detected and resolve this route.
-    monkeypatch.setattr('hermes_cli.local_runtime.endpoint.resolve_llamacpp_endpoint',
+    monkeypatch.setattr('synapse_cli.local_runtime.endpoint.resolve_llamacpp_endpoint',
                         lambda *args, **kwargs: None)
     (_, url), _ = endpoints
     (home / 'config.yaml').write_text(json.dumps({

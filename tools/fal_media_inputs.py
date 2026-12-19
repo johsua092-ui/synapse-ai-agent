@@ -53,7 +53,7 @@ _UPLOAD_PATH = "/api/uploads/fal"
 _FREE_TIER_CODE = "FREE_CREDITS_TOOL_NOT_COVERED"
 # Local video/audio reads use the resolver's host ceiling (the gateway allows 500 MiB video, 100 MiB audio).
 _MAX_LOCAL_MEDIA_BYTES = 250 * 1024 * 1024
-# The gateway's default per-file image cap (hermes-portal FAL_CDN_UPLOAD_MAX_IMAGE_BYTES). An image above it is
+# The gateway's default per-file image cap (synapse-portal FAL_CDN_UPLOAD_MAX_IMAGE_BYTES). An image above it is
 # downscaled before upload (it used to be inlined and shrunk); nothing is refused on this number.
 _MANAGED_IMAGE_DOWNSCALE_BYTES = 50 * 1024 * 1024
 
@@ -235,7 +235,7 @@ class StagedMediaBatch:
 
 
 def _stage_one(resolved: ResolvedImage, index: int, kind: str) -> StagedMedia:
-    handle = tempfile.TemporaryFile(prefix="hermes-media-")
+    handle = tempfile.TemporaryFile(prefix="synapse-media-")
     try:
         handle.write(resolved.data)
     except BaseException:

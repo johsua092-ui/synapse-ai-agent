@@ -37,7 +37,7 @@ export const SIDEBAR_NAV: SidebarNavItem[] = [
     keybindActionId: 'nav.messaging'
   },
   INBOX_NAV_ITEM,
-  // Artifacts and Scheduled jobs are outputs of running Hermes the developer
+  // Artifacts and Scheduled jobs are outputs of running Synapse the developer
   // way; Capabilities and Messaging are how anyone sets it up.
   {
     id: 'artifacts',

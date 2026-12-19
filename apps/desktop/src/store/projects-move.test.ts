@@ -53,7 +53,7 @@ describe('Classic moveSessionToProject ordering and membership sync', () => {
     $projectTree.set([{ id: 'p_app', isAuto: false, label: 'App', path: '/work/app', repos: [], sessionCount: 0 }])
     $sessions.set([{ cwd: '/work/old', id: 's-1', profile: 'default', project_id: null, started_at: 1 } as never])
 
-    await expect(moveSessionToProject('s-1', 'p_app')).rejects.toThrow('Hermes gateway is not connected')
+    await expect(moveSessionToProject('s-1', 'p_app')).rejects.toThrow('Synapse gateway is not connected')
     expect(gwRequest).not.toHaveBeenCalled()
     expect(setSessionProjectMembershipRemote).not.toHaveBeenCalled()
   })

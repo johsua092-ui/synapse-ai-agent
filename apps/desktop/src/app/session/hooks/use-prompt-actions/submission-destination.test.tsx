@@ -88,14 +88,14 @@ describe('submission intent destinations', () => {
     const gateway = await vi.importActual<typeof Gateway>('@/store/gateway')
     const { deps } = setup()
     const owner = { connectionId: 'owl', profile: 'research' }
-    const original = window.hermesDesktop
-    const { HermesGateway } = await import('@/hermes')
+    const original = window.synapseDesktop
+    const { SynapseGateway } = await import('@/synapse')
     const getConnectionFor = vi.fn(async () => ({ port: 6161, profile: owner.profile, token: 'fixture' }))
-    window.hermesDesktop = { ...original, getConnectionFor, getGatewayWsUrlFor: async () => 'ws://localhost:6161/ws' } as never
+    window.synapseDesktop = { ...original, getConnectionFor, getGatewayWsUrlFor: async () => 'ws://localhost:6161/ws' } as never
     let connected = false
-    vi.spyOn(HermesGateway.prototype, 'connect').mockImplementation(async () => { connected = true })
-    vi.spyOn(HermesGateway.prototype, 'connectionState', 'get').mockImplementation(() => connected ? 'open' : 'closed')
-    const request = vi.spyOn(HermesGateway.prototype, 'request').mockImplementation(async (method: string, params?: Record<string, unknown>) =>
+    vi.spyOn(SynapseGateway.prototype, 'connect').mockImplementation(async () => { connected = true })
+    vi.spyOn(SynapseGateway.prototype, 'connectionState', 'get').mockImplementation(() => connected ? 'open' : 'closed')
+    const request = vi.spyOn(SynapseGateway.prototype, 'request').mockImplementation(async (method: string, params?: Record<string, unknown>) =>
       (method === 'prompt.submit' ? { admission_id: params?.submission_id, status: 'started' } : { status: 'complete' }) as never
     )
     $sessions.set([{ id: 'stored-a', connection_id: owner.connectionId, profile: owner.profile }] as never)
@@ -122,7 +122,7 @@ describe('submission intent destinations', () => {
     } finally {
       gateway.closeSecondaryGateways()
       $connectionsRegistry.set(null)
-      window.hermesDesktop = original
+      window.synapseDesktop = original
     }
   })
 
@@ -148,10 +148,10 @@ describe('submission intent destinations', () => {
 
   it('stages canonical images on the captured owner without a legacy image RPC', async () => {
     const { uploadComposerAttachment } = await import('.')
-    const original = window.hermesDesktop
+    const original = window.synapseDesktop
     const gate = deferred<string>()
     const api = vi.fn(async () => ({ path: '/owner/cache/images/exact.png', mime_type: 'image/png' }))
-    window.hermesDesktop = { ...original, readFileDataUrl: () => gate.promise, api } as never
+    window.synapseDesktop = { ...original, readFileDataUrl: () => gate.promise, api } as never
     $connection.set({ connectionId: 'local', wsUrl: 'ws://localhost/ws?native_dial=1' } as never)
     $activeGatewayProfile.set('alice')
     const request = vi.fn() as GatewayRequest
@@ -166,14 +166,14 @@ describe('submission intent destinations', () => {
       expect(staged).toMatchObject({ path: '/owner/cache/images/exact.png', mime: 'image/png', attachedSessionId: 'runtime-a' })
       expect(api).toHaveBeenCalledWith(expect.objectContaining({ method: 'POST', path: '/api/chat/image-upload', connectionId: 'local', profile: 'alice', body: { data_url: 'data:image/png;base64,aGVsbG8=', filename: 'exact.png' } }))
       expect(request).not.toHaveBeenCalled()
-    } finally { window.hermesDesktop = original }
+    } finally { window.synapseDesktop = original }
   })
 
   it('does not pin an unnamed remote primary canonical image upload to the local registry route', async () => {
     const { uploadComposerAttachment } = await import('.')
-    const original = window.hermesDesktop
+    const original = window.synapseDesktop
     const api = vi.fn(async () => ({ path: '/remote/cache/images/exact.png', mime_type: 'image/png' }))
-    window.hermesDesktop = { ...original, readFileDataUrl: async () => 'data:image/png;base64,aGVsbG8=', api } as never
+    window.synapseDesktop = { ...original, readFileDataUrl: async () => 'data:image/png;base64,aGVsbG8=', api } as never
     $connection.set({ baseUrl: 'http://127.0.0.1:9999', mode: 'remote', wsUrl: 'ws://127.0.0.1:9999/api/ws' } as never)
     recordConnectionWire({ mode: 'remote' }, 'canonical')
     $activeGatewayProfile.set('default')
@@ -195,18 +195,18 @@ describe('submission intent destinations', () => {
       const call = (api.mock.calls[0] as unknown as [{ connectionId?: string }])[0]
       expect(call.connectionId).toBeUndefined()
       expect(request).not.toHaveBeenCalled()
-    } finally { window.hermesDesktop = original }
+    } finally { window.synapseDesktop = original }
   })
 
   it('aborts an unnamed remote primary upload without posting if the primary switches during readFileDataUrl', async () => {
     const { uploadComposerAttachment } = await import('.')
-    const original = window.hermesDesktop
+    const original = window.synapseDesktop
     let resolveRead!: (value: string) => void
     const deferredRead = new Promise<string>(resolve => {
       resolveRead = resolve
     })
     const api = vi.fn(async () => ({ path: '/other-remote/cache/images/exact.png', mime_type: 'image/png' }))
-    window.hermesDesktop = { ...original, readFileDataUrl: () => deferredRead, api } as never
+    window.synapseDesktop = { ...original, readFileDataUrl: () => deferredRead, api } as never
     $connection.set({ baseUrl: 'http://127.0.0.1:9999', mode: 'remote', wsUrl: 'ws://127.0.0.1:9999/api/ws' } as never)
     recordConnectionWire({ mode: 'remote' }, 'canonical')
     $activeGatewayProfile.set('default')
@@ -226,19 +226,19 @@ describe('submission intent destinations', () => {
       await expect(uploadPromise).rejects.toThrow('Submission destination changed')
       expect(api).not.toHaveBeenCalled()
       expect(request).not.toHaveBeenCalled()
-    } finally { window.hermesDesktop = original }
+    } finally { window.synapseDesktop = original }
   })
 
   it('aborts a second unnamed remote primary image upload when the primary switches while the first POST is pending', async () => {
     const { uploadComposerAttachment } = await import('.')
-    const original = window.hermesDesktop
+    const original = window.synapseDesktop
     let resolveFirstPost!: (value: { path: string; mime_type: string }) => void
     const firstPost = new Promise<{ path: string; mime_type: string }>(resolve => {
       resolveFirstPost = resolve
     })
     const api = vi.fn(() => firstPost)
     const readFileDataUrl = vi.fn(async () => 'data:image/png;base64,aGVsbG8=')
-    window.hermesDesktop = { ...original, readFileDataUrl, api } as never
+    window.synapseDesktop = { ...original, readFileDataUrl, api } as never
     $connection.set({ baseUrl: 'http://127.0.0.1:9999', mode: 'remote', wsUrl: 'ws://127.0.0.1:9999/api/ws' } as never)
     recordConnectionWire({ mode: 'remote' }, 'canonical')
     $activeGatewayProfile.set('default')
@@ -268,7 +268,7 @@ describe('submission intent destinations', () => {
       expect(api).toHaveBeenCalledTimes(1)
       expect(readFileDataUrl).toHaveBeenCalledTimes(1)
       expect(request).not.toHaveBeenCalled()
-    } finally { window.hermesDesktop = original }
+    } finally { window.synapseDesktop = original }
   })
 
   it('retains exact canonical image parameters and identity through ambiguous submit and remount', async () => {
@@ -611,8 +611,8 @@ describe('submission intent destinations', () => {
   it('captures an attachment upload owner before native byte reading yields', async () => {
     const { uploadComposerAttachment } = await import('.')
     const gate = deferred<string>()
-    const original = window.hermesDesktop
-    window.hermesDesktop = { ...original, readFileDataUrl: vi.fn(() => gate.promise) } as never
+    const original = window.synapseDesktop
+    window.synapseDesktop = { ...original, readFileDataUrl: vi.fn(() => gate.promise) } as never
     $sessions.set([{ id: 'stored-a', connection_id: 'owner-a', profile: 'alice' }] as never)
     wire.request.mockResolvedValue({ attached: true, ref_text: '@file:staged.txt' })
     const ambient = vi.fn(async () => ({ attached: true, ref_text: '@file:wrong.txt' })) as GatewayRequest
@@ -645,7 +645,7 @@ describe('submission intent destinations', () => {
       )
       expect(ambient).not.toHaveBeenCalled()
     } finally {
-      window.hermesDesktop = original
+      window.synapseDesktop = original
     }
   })
 

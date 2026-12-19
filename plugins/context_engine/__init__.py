@@ -1,5 +1,5 @@
 """Context engine plugin discovery: bundled ``plugins/context_engine/<name>/`` then user
-``$HERMES_HOME/plugins/<name>/`` (bundled wins on collision) → ``ContextEngine``. Separate from the
+``$SYNAPSE_HOME/plugins/<name>/`` (bundled wins on collision) → ``ContextEngine``. Separate from the
 general plugin system: ``context.engine`` in config.yaml names the active engine (default
 ``"compressor"``, the built-in ContextCompressor), so a user-installed engine needs no
 ``plugins.enabled`` entry to be selectable."""
@@ -17,7 +17,7 @@ logger = logging.getLogger(__name__)
 _CONTEXT_ENGINE_PLUGINS_DIR = Path(__file__).parent
 # Synthetic parent package for user-installed engines (keeps them out of the bundled namespace);
 # each user engine dir gets its own subpackage, so profiles' same-named engines never share a module.
-_USER_NAMESPACE = "_hermes_user_context_engine"
+_USER_NAMESPACE = "_synapse_user_context_engine"
 #: The ``context.engine`` value that keeps the built-in ContextCompressor and loads no plugin.
 BUILTIN_ENGINE = "compressor"
 # Values that select the built-in: the name itself, unset, and ``default``, the placeholder the
@@ -113,7 +113,7 @@ def _load_engine_from_dir(engine_dir: Path) -> Optional[ContextEngine]:
     is_bundled = _is_bundled(engine_dir)
     namespace = None if is_bundled else _loader.user_namespace(_USER_NAMESPACE, engine_dir)
     module_name = f"{__package__}.{name}" if namespace is None else f"{namespace}.{name}"
-    from hermes_cli.plugin_isolation import user_plugin_host
+    from synapse_cli.plugin_isolation import user_plugin_host
     host = None if is_bundled else user_plugin_host()
     if host is not None:
         return host.load_instance(engine_dir, module_name=module_name, capture="register_context_engine",
@@ -145,14 +145,14 @@ class _EngineCollector(_loader.NoopPluginContext):
             return
         conflict = "Context engine '%s' tried to register command '/%s' which %s Skipping."
         try:
-            from hermes_cli.commands import resolve_command
+            from synapse_cli.commands import resolve_command
             if resolve_command(clean) is not None:
                 logger.warning(conflict, self._engine_name, clean, "conflicts with a built-in command.")
                 return
         except Exception:
             pass
         try:
-            from hermes_cli.plugins import get_plugin_manager
+            from synapse_cli.plugins import get_plugin_manager
             manager = get_plugin_manager()
             if clean in manager._plugin_commands:
                 logger.warning(conflict, self._engine_name, clean, "is already registered by a plugin.")

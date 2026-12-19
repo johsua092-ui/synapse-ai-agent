@@ -1,10 +1,10 @@
 ---
 sidebar_position: 3
 title: "Android / Termux"
-description: "Install Hermes Agent on Android from its signed Termux APT repository"
+description: "Install Synapse Agent on Android from its signed Termux APT repository"
 ---
 
-# Hermes on Android with Termux
+# Synapse on Android with Termux
 
 :::danger[Termux is currently broken]
 The Termux package does not work reliably right now. A fix is in progress and
@@ -13,21 +13,21 @@ does not run. No stable Termux release has been published yet, so the steps
 use the `canary` channel; the `stable` URLs return 404.
 :::
 
-The Termux package runs Hermes on **aarch64 (arm64-v8a)** Android devices.
+The Termux package runs Synapse on **aarch64 (arm64-v8a)** Android devices.
 APT packages are published under
-`https://hermes-assets.nousresearch.com/releases/termux/<channel>`.
+`https://synapse-assets.nousresearch.com/releases/termux/<channel>`.
 Only the `canary` channel is published right now:
 
 | Channel | APT suite | Contents |
 | --- | --- | --- |
-| `canary` | `hermes-canary` | Prerelease builds from canary tags; versions carry `~canary.<timestamp>` |
+| `canary` | `synapse-canary` | Prerelease builds from canary tags; versions carry `~canary.<timestamp>` |
 
-The steps below use `canary`. The `stable` channel (`hermes-stable` suite
+The steps below use `canary`. The `stable` channel (`synapse-stable` suite
 with tagged `vMAJOR.MINOR.PATCH` releases) is not published yet. Both
 channels are signed with the same key.
 
 The package includes Python, Node.js, npm, uv, ripgrep, ffmpeg, and their runtime libraries.
-The first `hermes dashboard` downloads pnpm and installs the web UI's JavaScript dependencies.
+The first `synapse dashboard` downloads pnpm and installs the web UI's JavaScript dependencies.
 CI builds the native Python wheels and the TUI before it creates the package.
 The device does not compile core dependencies or assemble its base Python
 environment during installation. The package uses Python 3.14 with the bionic
@@ -53,14 +53,14 @@ Do not use the desktop/server `install.sh` or a glibc Linux archive on this targ
    ```bash
    mkdir -p "$PREFIX/etc/apt/keyrings"
    curl -fsSL \
-     https://hermes-assets.nousresearch.com/releases/termux/canary/key.asc \
-     -o "$PREFIX/etc/apt/keyrings/hermes-agent.asc"
+     https://synapse-assets.nousresearch.com/releases/termux/canary/key.asc \
+     -o "$PREFIX/etc/apt/keyrings/synapse-agent.asc"
    ```
 
 3. Verify its primary fingerprint:
 
    ```bash
-   gpg --show-keys --with-fingerprint "$PREFIX/etc/apt/keyrings/hermes-agent.asc"
+   gpg --show-keys --with-fingerprint "$PREFIX/etc/apt/keyrings/synapse-agent.asc"
    ```
 
    The repository key fingerprint is:
@@ -75,48 +75,48 @@ Do not use the desktop/server `install.sh` or a glibc Linux archive on this targ
 
    ```bash
    printf '%s\n' \
-     "deb [signed-by=$PREFIX/etc/apt/keyrings/hermes-agent.asc] https://hermes-assets.nousresearch.com/releases/termux/canary hermes-canary main" \
-     > "$PREFIX/etc/apt/sources.list.d/hermes-agent.list"
+     "deb [signed-by=$PREFIX/etc/apt/keyrings/synapse-agent.asc] https://synapse-assets.nousresearch.com/releases/termux/canary synapse-canary main" \
+     > "$PREFIX/etc/apt/sources.list.d/synapse-agent.list"
    ```
 
-5. Install Hermes:
+5. Install Synapse:
 
    ```bash
    pkg update
-   pkg install hermes-agent
+   pkg install synapse-agent
    ```
 
 6. Configure a provider, then start the TUI:
 
    ```bash
-   hermes setup
-   hermes --tui
+   synapse setup
+   synapse --tui
    ```
 
-The `hermes`, `hermes-agent`, and `hermes-acp` commands use the packaged runtimes.
+The `synapse`, `synapse-agent`, and `synapse-acp` commands use the packaged runtimes.
 They do not require Termux's `python` or `nodejs` packages.
 
 ## Files and updates
 
 | Contents | Location |
 | --- | --- |
-| Package files | `$PREFIX/lib/hermes-agent/` |
-| Command symlinks | `$PREFIX/bin/hermes`, `$PREFIX/bin/hermes-agent`, `$PREFIX/bin/hermes-acp` |
-| Configuration and user data | `~/.hermes/`, or the selected `HERMES_HOME` |
+| Package files | `$PREFIX/lib/synapse-agent/` |
+| Command symlinks | `$PREFIX/bin/synapse`, `$PREFIX/bin/synapse-agent`, `$PREFIX/bin/synapse-acp` |
+| Configuration and user data | `~/.synapse/`, or the selected `SYNAPSE_HOME` |
 
 Update through APT:
 
 ```bash
 pkg update
-pkg upgrade hermes-agent
+pkg upgrade synapse-agent
 ```
 
-`hermes update` refuses to modify an APT-owned installation.
+`synapse update` refuses to modify an APT-owned installation.
 It prints the package-manager command instead.
 Canary versions contain `~canary.<timestamp>` and sort before the corresponding
 stable version. Each suite only lists its own channel's packages; to move
-between channels (once stable is published), edit the channel path and suite in `hermes-agent.list`, then
-`pkg update && pkg upgrade hermes-agent`.
+between channels (once stable is published), edit the channel path and suite in `synapse-agent.list`, then
+`pkg update && pkg upgrade synapse-agent`.
 
 ## Gateway
 
@@ -124,14 +124,14 @@ This APT installation does not use systemd, launchd, or Windows Scheduled Tasks.
 Run the gateway in a Termux session:
 
 ```bash
-hermes gateway run
+synapse gateway run
 ```
 
 For a background process:
 
 ```bash
-mkdir -p "${HERMES_HOME:-$HOME/.hermes}/logs"
-nohup hermes gateway run >> "${HERMES_HOME:-$HOME/.hermes}/logs/gateway.log" 2>&1 &
+mkdir -p "${SYNAPSE_HOME:-$HOME/.synapse}/logs"
+nohup synapse gateway run >> "${SYNAPSE_HOME:-$HOME/.synapse}/logs/gateway.log" 2>&1 &
 ```
 
 :::warning[Android process limits]
@@ -161,7 +161,7 @@ or skill gated only to `linux` is not automatically available on Android.
 ## Uninstall
 
 ```bash
-pkg uninstall hermes-agent
+pkg uninstall synapse-agent
 ```
 
 APT removes the package and its command symlinks. It preserves your configuration, sessions, skills, and memories.
@@ -171,7 +171,7 @@ APT removes the package and its command symlinks. It preserves your configuratio
 - **Package not found:** verify the repository entry, then run `pkg update`.
 - **Signature error:** verify the public key fingerprint. Do not use an unsigned repository or bypass the error.
 - **Missing command:** verify that `$PREFIX/bin` is on `PATH`, or reinstall the package.
-- **Missing library or TUI bundle:** report `hermes --version` and the complete error. The core package must not require a local rebuild.
+- **Missing library or TUI bundle:** report `synapse --version` and the complete error. The core package must not require a local rebuild.
 - **Gateway stops with the screen off:** review Android's battery and background-process limits.
 
-For general diagnostics, run `hermes doctor`.
+For general diagnostics, run `synapse doctor`.

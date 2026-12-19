@@ -55,7 +55,7 @@ def _record_into(events):
 
 @pytest.mark.parametrize("leave", ["close", "switch"])
 def test_a_closed_chat_s_summary_is_spliced_by_the_next_agent_of_the_session(tmp_path, leave):
-    from hermes_cli.cli_session_switch import _sync_agent_to_session
+    from synapse_cli.cli_session_switch import _sync_agent_to_session
 
     db = storage_handle(tmp_path)
     seed_session(db, "S-SAVED", "test")

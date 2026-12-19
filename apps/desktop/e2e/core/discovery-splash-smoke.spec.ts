@@ -23,7 +23,7 @@ const COMPOSER_STYLE = `
 `
 
 function launchHeadlessBrowser(): Promise<Browser> {
-  return chromium.launch({ executablePath: process.env.HERMES_E2E_CHROMIUM || undefined })
+  return chromium.launch({ executablePath: process.env.SYNAPSE_E2E_CHROMIUM || undefined })
 }
 
 async function withHtmlPage(
@@ -69,14 +69,14 @@ test.describe('waitForChatReady discovery-splash contract', () => {
           }, 150)
 
           setTimeout(() => {
-            localStorage.setItem('hermes.desktop.guidance.v1', JSON.stringify({ renameSplash: 'not_applicable' }))
+            localStorage.setItem('synapse.desktop.guidance.v1', JSON.stringify({ renameSplash: 'not_applicable' }))
             const cover = document.getElementById('chat-cover')!
             cover.setAttribute('data-route-covered', 'true')
             cover.setAttribute('inert', '')
 
             const layer = document.createElement('div')
             layer.setAttribute('data-slot', 'discovery-splash-layer')
-            layer.innerHTML = '<section data-slot="discovery-splash" data-splash="first-time">Welcome to Hermes</section>'
+            layer.innerHTML = '<section data-slot="discovery-splash" data-splash="first-time">Welcome to Synapse</section>'
             document.body.appendChild(layer)
 
             const onKeyDown = (event: KeyboardEvent) => {
@@ -86,7 +86,7 @@ test.describe('waitForChatReady discovery-splash contract', () => {
 
               w.__escapeCount += 1
               localStorage.setItem(
-                'hermes.desktop.guidance.v1',
+                'synapse.desktop.guidance.v1',
                 JSON.stringify({ firstTimeSplash: 'seen', renameSplash: 'not_applicable' })
               )
               document.documentElement.removeAttribute('data-discovery-splash')
@@ -131,14 +131,14 @@ test.describe('waitForChatReady discovery-splash contract', () => {
           w.__seenAt = 0
 
           setTimeout(() => {
-            localStorage.setItem('hermes.desktop.guidance.v1', JSON.stringify({ firstTimeSplash: 'not_applicable' }))
+            localStorage.setItem('synapse.desktop.guidance.v1', JSON.stringify({ firstTimeSplash: 'not_applicable' }))
             const cover = document.getElementById('chat-cover')!
             cover.setAttribute('data-route-covered', 'true')
             cover.setAttribute('inert', '')
 
             const layer = document.createElement('div')
             layer.setAttribute('data-slot', 'discovery-splash-layer')
-            layer.innerHTML = '<section data-slot="discovery-splash" data-splash="rename">Hermes got a new look</section>'
+            layer.innerHTML = '<section data-slot="discovery-splash" data-splash="rename">Synapse got a new look</section>'
             document.body.appendChild(layer)
 
             const onKeyDown = (event: KeyboardEvent) => {
@@ -162,7 +162,7 @@ test.describe('waitForChatReady discovery-splash contract', () => {
               // The ledger mark lands after the layer has gone.
               setTimeout(() => {
                 localStorage.setItem(
-                  'hermes.desktop.guidance.v1',
+                  'synapse.desktop.guidance.v1',
                   JSON.stringify({ firstTimeSplash: 'not_applicable', renameSplash: 'seen' })
                 )
                 w.__seenAt = Date.now()
@@ -241,7 +241,7 @@ test.describe('waitForChatReady discovery-splash contract', () => {
         await relaunchOk.goto(url)
         await relaunchOk.evaluate(() => {
           localStorage.setItem(
-            'hermes.desktop.guidance.v1',
+            'synapse.desktop.guidance.v1',
             JSON.stringify({ firstTimeSplash: 'seen', renameSplash: 'not_applicable' })
           )
         })
@@ -297,7 +297,7 @@ test.describe('waitForInteractive after discovery settles', () => {
     await withHtmlPage(PAGE, async (url, browser) => {
       const page = await browser.newPage()
       await page.goto(url)
-      await page.evaluate(ledger => localStorage.setItem('hermes.desktop.guidance.v1', ledger), SETTLED)
+      await page.evaluate(ledger => localStorage.setItem('synapse.desktop.guidance.v1', ledger), SETTLED)
 
       await expect(waitForInteractive(visibleApp, page, 10_000)).resolves.toBeUndefined()
     })
@@ -308,7 +308,7 @@ test.describe('waitForInteractive after discovery settles', () => {
       const page = await browser.newPage()
       await page.goto(url)
       await page.evaluate(ledger => {
-        localStorage.setItem('hermes.desktop.guidance.v1', ledger)
+        localStorage.setItem('synapse.desktop.guidance.v1', ledger)
         const chat = document.getElementById('chat')!
         chat.setAttribute('data-route-covered', 'true')
         chat.setAttribute('inert', '')
@@ -326,7 +326,7 @@ test.describe('waitForInteractive after discovery settles', () => {
       const page = await browser.newPage()
       await page.goto(url)
       await page.evaluate(ledger => {
-        localStorage.setItem('hermes.desktop.guidance.v1', ledger)
+        localStorage.setItem('synapse.desktop.guidance.v1', ledger)
         const cover = document.createElement('div')
         cover.id = 'cover'
         cover.style.cssText = 'position: absolute; left: 0; top: 0; width: 400px; height: 60px;'

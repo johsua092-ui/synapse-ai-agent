@@ -14,7 +14,7 @@ from types import ModuleType
 from collections.abc import Iterator
 from contextlib import contextmanager
 
-_PLUGIN_MODULE_PREFIXES = ("plugins.model_providers", "_hermes_user_provider")
+_PLUGIN_MODULE_PREFIXES = ("plugins.model_providers", "_synapse_user_provider")
 _TABLES = ("_REGISTRY", "_ALIASES", "_SOURCES", "_BUNDLED")
 
 

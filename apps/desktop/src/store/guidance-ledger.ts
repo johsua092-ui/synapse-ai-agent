@@ -21,7 +21,7 @@ import { Codecs, persistentAtom } from '@/lib/persisted'
  *  - the usage-stats offer's sidebar card is `deferred` (its × moved it to the tray) or `cleared`
  *    (cleared from the tray too); with no mark an unanswered offer shows as the card. Answering
  *    is the backend's, never a mark here;
- *  - the check-in ("How's Hermes going so far?") is `answered` or `dismissed` (then the tray offers
+ *  - the check-in ("How's Synapse going so far?") is `answered` or `dismissed` (then the tray offers
  *    it); with no mark it is due once two chats have had a task finish;
  *  - the developer-view offer is `accepted` or `declined`; with no mark it may be offered. */
 const TOPIC_MARKS = {
@@ -45,7 +45,7 @@ type GuidanceLedger = { [T in GuidanceTopic]?: GuidanceMarkOf<T> } & {
   finishedTaskChats?: string[]
 }
 
-export const GUIDANCE_LEDGER_KEY = 'hermes.desktop.guidance.v1'
+export const GUIDANCE_LEDGER_KEY = 'synapse.desktop.guidance.v1'
 
 const isTopic = (topic: string): topic is GuidanceTopic => Object.hasOwn(TOPIC_MARKS, topic)
 

@@ -7,7 +7,7 @@ import pytest
 
 from agent.subagents.redaction import parent_copy
 from agent.subagents.results import _trim_summary_with_footer
-from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+from synapse_constants import reset_synapse_home_override, set_synapse_home_override
 from terminal_backends.terminal_scope import bind_terminal_task, reset_terminal_scope, set_terminal_scope
 from tools import terminal_tool, web_tools_truncate
 from tools.results import BudgetConfig
@@ -26,7 +26,7 @@ def _container(copies, mode="active"):
 
 @pytest.fixture
 def docker_scope(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "profile"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / "profile"))
     monkeypatch.setenv("TERMINAL_ENV", "local")
     token = set_terminal_scope({"TERMINAL_ENV": "docker", "TERMINAL_CONTAINER_PERSISTENT": "false"})
     try:
@@ -40,7 +40,7 @@ def docker_scope(tmp_path, monkeypatch):
 @pytest.mark.parametrize("kind", ["web", "summary"])
 @pytest.mark.parametrize("mode", ["active", "unbound", "absent", "failed", "persistent", "unmarked"])
 def test_docker_footer_copy(monkeypatch, tmp_path, kind, mode):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     monkeypatch.setenv("TERMINAL_ENV", "docker")
     monkeypatch.setenv("TERMINAL_CONTAINER_PERSISTENT", str(mode == "persistent"))
     text = "first line\n" * 100 + "omitted line\n" + "last line\n" * 100
@@ -54,7 +54,7 @@ def test_docker_footer_copy(monkeypatch, tmp_path, kind, mode):
             footer, _ = _trim_summary_with_footer(text, 300, 1)
     assert "omitted line" not in footer
     if mode == "persistent":
-        assert "/root/.hermes/cache/" in footer and not copies
+        assert "/root/.synapse/cache/" in footer and not copies
     elif mode == "active":
         assert list(copies.values()) == [text]
         assert next(iter(copies)) in footer
@@ -72,7 +72,7 @@ def test_routed_footer_uses_only_qualified_parent(monkeypatch, tmp_path, docker_
     monkeypatch.setattr(terminal_tool, "_active_environments", active)
     home = tmp_path / "profile/profiles/second"
     home.mkdir(parents=True)
-    token = set_hermes_home_override(home)
+    token = set_synapse_home_override(home)
     try:
         key = terminal_tool._resolve_container_task_id("parent")
         assert key != "parent"
@@ -89,7 +89,7 @@ def test_routed_footer_uses_only_qualified_parent(monkeypatch, tmp_path, docker_
         else:
             assert "could not be stored" in footer and key not in active
     finally:
-        reset_hermes_home_override(token)
+        reset_synapse_home_override(token)
 
 
 def test_session_copy_limits_pages_and_uses_forced_summary(monkeypatch, docker_scope):
@@ -132,7 +132,7 @@ def test_per_tool_budget_without_routed_container(monkeypatch, tmp_path, docker_
     monkeypatch.setattr(terminal_tool, "_active_environments", {"parent": _container(copies)})
     home = tmp_path / "profile/profiles/second"
     home.mkdir(parents=True)
-    token = set_hermes_home_override(home)
+    token = set_synapse_home_override(home)
     try:
         with bind_terminal_task("parent"):
             agent = MagicMock()
@@ -148,7 +148,7 @@ def test_per_tool_budget_without_routed_container(monkeypatch, tmp_path, docker_
             assert not copies and str(home) not in str(messages)
             assert "Full output could not be saved" in str(messages)
     finally:
-        reset_hermes_home_override(token)
+        reset_synapse_home_override(token)
 
 
 @pytest.mark.parametrize("raw", [True, False])
@@ -160,7 +160,7 @@ def test_turn_budget_without_routed_container(monkeypatch, tmp_path, docker_scop
     monkeypatch.setattr(terminal_tool, "_active_environments", active)
     home = tmp_path / "profile/profiles/second"
     home.mkdir(parents=True)
-    token = set_hermes_home_override(home)
+    token = set_synapse_home_override(home)
     try:
         with bind_terminal_task("parent"):
             assert terminal_tool._resolve_container_task_id("parent") not in active
@@ -172,7 +172,7 @@ def test_turn_budget_without_routed_container(monkeypatch, tmp_path, docker_scop
             assert any("Full output could not be saved" in msg["content"] for msg in messages)
             assert all(str(home) not in msg["content"] for msg in messages)
     finally:
-        reset_hermes_home_override(token)
+        reset_synapse_home_override(token)
 
 @pytest.mark.parametrize("mode", ["owned", "different", "persistent"])
 @pytest.mark.parametrize("task", ["batch", "child"])

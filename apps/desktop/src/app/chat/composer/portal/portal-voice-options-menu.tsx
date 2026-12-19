@@ -50,7 +50,7 @@ export function PortalVoiceOptionsMenu({ autoSpeak, disabled, onToggleAutoSpeak,
   const wake = useStore($wakeWord)
   const activeProfile = useStore($activeGatewayProfile)
   const connectionId = useStore($activeConnectionId)
-  const phrase = wake.phrase || 'hey hermes'
+  const phrase = wake.phrase || 'hey synapse'
   // On means the ear really listens. A wake word config has on but that could not arm (mic
   // refused, engine unavailable) reads off and says why, as the classic ear does.
   const wakeOn = wake.listening

@@ -70,7 +70,7 @@ const version = (fields: Partial<DesktopVersionInfo>): DesktopVersionInfo => ({
   electronVersion: '40',
   nodeVersion: '26',
   platform: 'darwin',
-  hermesRoot: '/test/hermes',
+  synapseRoot: '/test/synapse',
   ...fields
 })
 

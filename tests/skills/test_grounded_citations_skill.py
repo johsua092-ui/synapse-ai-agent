@@ -282,15 +282,15 @@ def test_cli_verify_missing_draft_returns_2(sources_mod, tmp_path: Path) -> None
 
 
 def test_cli_ledger_path_prefers_flag_over_env(sources_mod, tmp_path: Path, monkeypatch) -> None:
-    monkeypatch.setenv("HERMES_CITATION_LEDGER", str(tmp_path / "env.json"))
+    monkeypatch.setenv("SYNAPSE_CITATION_LEDGER", str(tmp_path / "env.json"))
     flagged = tmp_path / "flag.json"
     assert sources_mod.resolve_ledger_path(str(flagged)) == flagged
     assert sources_mod.resolve_ledger_path(None) == tmp_path / "env.json"
 
 
-def test_cli_ledger_path_defaults_under_hermes_home(sources_mod, tmp_path: Path, monkeypatch) -> None:
-    monkeypatch.delenv("HERMES_CITATION_LEDGER", raising=False)
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+def test_cli_ledger_path_defaults_under_synapse_home(sources_mod, tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.delenv("SYNAPSE_CITATION_LEDGER", raising=False)
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / ".synapse"))
     path = sources_mod.resolve_ledger_path(None)
     assert path.parts[-3:] == ("cache", "citations", "ledger.json")
     assert str(tmp_path) in str(path)
@@ -412,9 +412,9 @@ def test_evidence_renderer_marks_every_continuation_including_empty_lines(source
         [{"id": 1, "url": "https://example.org/pilot", "quotes": [{"text": quote}]}], style="evidence",
     )
     assert block.splitlines()[-5:] == [
-        '    <!--hermes-evidence:4--> > "The screen measured 17"', '    <!--hermes-evidence-line-->',
-        '    <!--hermes-evidence-line-->> 90% [2].', '    <!--hermes-evidence-line-->    > "literal""',
-        '    <!--/hermes-evidence-->',
+        '    <!--synapse-evidence:4--> > "The screen measured 17"', '    <!--synapse-evidence-line-->',
+        '    <!--synapse-evidence-line-->> 90% [2].', '    <!--synapse-evidence-line-->    > "literal""',
+        '    <!--/synapse-evidence-->',
     ]
 
 
@@ -836,13 +836,13 @@ def test_report_ledgers_and_worker_fragments_stay_isolated(sources_mod, tmp_path
     """Concurrent reports never share ids, a profile reset cannot reach them,
     and merged worker drafts resolve to the report's own ids."""
     a, b, c = (str(tmp_path / n) for n in ("a", "b", "c"))
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "profile-a"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / "profile-a"))
     _cli(sources_mod, capsys, "--report", a, "add", "https://shared.example/s")
     _cli(sources_mod, capsys, "--report", a, "add", "https://a.example/only")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "profile-b"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / "profile-b"))
     _cli(sources_mod, capsys, "--report", b, "add", "https://b.example/only")
     _cli(sources_mod, capsys, "--report", b, "add", "https://shared.example/s")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "profile-a"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / "profile-a"))
     _cli(sources_mod, capsys, "add", "https://third.example")
     _cli(sources_mod, capsys, "reset")
     for report, ids in ((a, ("https://shared.example/s", "https://a.example/only")),

@@ -4,8 +4,8 @@ import threading
 
 
 def test_async_delegations_hold_busy_accounting_through_finalization(tmp_path, monkeypatch):
-    from hermes_cli import backend_retirement
-    from hermes_cli.web_server_idle_proof import idle_proof
+    from synapse_cli import backend_retirement
+    from synapse_cli.web_server_idle_proof import idle_proof
     from agent.subagents import background as async_delegation
 
     fence = backend_retirement.RetirementFence()

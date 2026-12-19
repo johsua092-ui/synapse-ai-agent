@@ -2,7 +2,7 @@
  * native-oauth.ts
  *
  * Pure, electron-free helpers for the desktop's RFC 8252 (OAuth 2.0 for Native
- * Apps) login to a gated Hermes gateway: system-browser + loopback redirect +
+ * Apps) login to a gated Synapse gateway: system-browser + loopback redirect +
  * PKCE, with tokens returned to the app (never browser session cookies).
  *
  * Kept standalone (no `import 'electron'`) so it unit-tests with `node --test`
@@ -33,7 +33,7 @@ import { type AdvertisedAuthProvider, oauthGuardMayHardFail } from './native-aut
 import { CLOUD_AGENT_TOKEN_PROVIDER, PORTAL_TOKEN_PROVIDER } from './portal-oauth'
 
 // The gateway status field that lists supported auth flows. See
-// hermes_cli/web_server.py status handler.
+// synapse_cli/web_server.py status handler.
 const NATIVE_FLOW_ID = 'native_pkce'
 
 export interface NativePkcePair {
@@ -161,7 +161,7 @@ export function nativeRefreshUrl(baseUrl: string): string {
  * The user backed out of a loopback sign-in: pressed Deny on the
  * authorization server's page (RFC 6749 §4.1.2.1 `error=access_denied`) or
  * cancelled the pending flow from the app. A clean cancel, not a failure —
- * both the Hermes Cloud login and the gateway `oauth-login` IPC report
+ * both the Synapse Cloud login and the gateway `oauth-login` IPC report
  * "not signed in" without an error toast.
  */
 export class NativeLoginCancelledError extends Error {

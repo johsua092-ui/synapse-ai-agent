@@ -11,16 +11,16 @@ vi.mock('./mac-applications-guard', async importOriginal => {
   return {
     ...actual,
     guardMacApplicationsLaunch: async (deps: { dialog: { showMessageBox: (o: object) => Promise<unknown> } }) => {
-      await deps.dialog.showMessageBox({ message: 'Update installed Hermes from 1.0.2 to 1.0.3?' })
+      await deps.dialog.showMessageBox({ message: 'Update installed Synapse from 1.0.2 to 1.0.3?' })
 
       return { action: 'continue' }
     }
   }
 })
 
-const DMG_EXEC = '/Volumes/Hermes Agent/Hermes Agent.app/Contents/MacOS/Hermes Agent'
-const INSTALLED = '/Applications/Hermes Agent.app'
-const USER_DATA = '/Users/u/Library/Application Support/Hermes'
+const DMG_EXEC = '/Volumes/Synapse Agent/Synapse Agent.app/Contents/MacOS/Synapse Agent'
+const INSTALLED = '/Applications/Synapse Agent.app'
+const USER_DATA = '/Users/u/Library/Application Support/Synapse'
 
 const stamp: InstallStamp = {
   schemaVersion: 1,
@@ -62,7 +62,7 @@ function macSession() {
     handleSecondInstance(argv, {
       mainWindow: primaryWindow,
       launchGuard: { action: 'continue' } as never,
-      deepLinkSchemes: ['hermes'],
+      deepLinkSchemes: ['synapse'],
       handleDeepLink: () => undefined,
       createWindow: () => undefined,
       focusWindow: () => {
@@ -86,7 +86,7 @@ function macSession() {
         return true
       }
 
-      deliverSecondInstance(['Hermes Agent'])
+      deliverSecondInstance(['Synapse Agent'])
 
       return false
     }
@@ -132,7 +132,7 @@ describe('macOS DMG upgrade prompt stays in front of the running older app', () 
       platform: 'darwin',
       execPath: DMG_EXEC,
       env: {},
-      argv: ['Hermes Agent'],
+      argv: ['Synapse Agent'],
       handoffCheck,
       readMacLockOwnerBundle: () => INSTALLED
     })
@@ -144,10 +144,10 @@ describe('macOS DMG upgrade prompt stays in front of the running older app', () 
     await runSecondaryBundleHandoff({
       app: handoffApp as never,
       dialog: dialog as never,
-      appName: 'Hermes Agent',
+      appName: 'Synapse Agent',
       isPackaged: true,
       installStamp: stamp,
-      resourcesPath: '/Volumes/Hermes Agent/Hermes Agent.app/Contents/Resources',
+      resourcesPath: '/Volumes/Synapse Agent/Synapse Agent.app/Contents/Resources',
       log: () => undefined
     })
 
@@ -161,7 +161,7 @@ describe('macOS DMG upgrade prompt stays in front of the running older app', () 
     const { screen, deliverSecondInstance } = macSession()
 
     screen.frontmost = 'handoff'
-    deliverSecondInstance(['Hermes Agent'])
+    deliverSecondInstance(['Synapse Agent'])
 
     expect(screen.activations).toBe(1)
     expect(screen.frontmost).toBe('primary')

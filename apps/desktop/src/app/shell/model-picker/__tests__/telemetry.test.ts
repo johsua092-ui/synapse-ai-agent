@@ -233,7 +233,7 @@ describe('help telemetry', () => {
       help_open_id: 'p:help:7',
       name: 'model_picker_control_activated'
     })
-    expect(JSON.stringify(events)).not.toContain('Hermes Bench')
+    expect(JSON.stringify(events)).not.toContain('Synapse Bench')
   })
 })
 

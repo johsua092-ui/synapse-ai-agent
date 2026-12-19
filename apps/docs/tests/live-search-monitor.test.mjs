@@ -25,7 +25,7 @@ import {
 } from '../scripts/live-search-probe.mjs';
 import { SITE_URL } from '../src/lib/urls.ts';
 
-const CONFIG = { appId: 'TESTAPPID1', apiKey: '0123456789abcdef'.repeat(2), indexName: 'hermes-agent' };
+const CONFIG = { appId: 'TESTAPPID1', apiKey: '0123456789abcdef'.repeat(2), indexName: 'synapse-agent' };
 // Stand-in for credential material in leak tests: no failure message, note or
 // annotation may ever contain it.
 const SENTINEL = 'S3N7INEL9';
@@ -104,7 +104,7 @@ test('invalid-JSON config failures never echo the raw config, which can contain 
   // A half-rendered config whose key literal sits at the syntax error: Node's
   // JSON.parse message quotes the raw text around the error position, so the
   // diagnostic must say only that the config is not valid JSON.
-  const raw = `{"appId":"TESTAPPID1","apiKey":${SENTINEL},"indexName":"hermes-agent"}`;
+  const raw = `{"appId":"TESTAPPID1","apiKey":${SENTINEL},"indexName":"synapse-agent"}`;
   const { error } = parseSearchConfig(raw);
   assert.match(error, /not valid JSON/);
   assert.ok(!error.includes(SENTINEL), error);

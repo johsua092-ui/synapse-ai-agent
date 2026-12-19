@@ -1,5 +1,5 @@
 // Refuse a new worktree on a nearly full disk. Same rule as the backend's
-// REST path (hermes_cli/web_git.py::worktree_add): a checkout needs
+// REST path (synapse_cli/web_git.py::worktree_add): a checkout needs
 // `floor + 2 x checkout size` free on the repo's disk, where the floor is the
 // profile's `worktree_min_free_gb` (default 2 GB, 0 turns the check off) and
 // the checkout size is the sum of the blob sizes of the ref git will check out. A disk whose free

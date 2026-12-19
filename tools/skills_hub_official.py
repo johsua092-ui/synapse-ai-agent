@@ -1,4 +1,4 @@
-"""Skills Hub official sources: repo-shipped optional skills and the centralized Hermes index."""
+"""Skills Hub official sources: repo-shipped optional skills and the centralized Synapse index."""
 
 import logging
 from pathlib import Path, PurePosixPath
@@ -7,7 +7,7 @@ from typing import Dict, List, Optional, Tuple, Union
 from agent.skill_utils import is_excluded_skill_path
 from tools.skills_hub_github import GitHubAuth, GitHubSource, _skip_bundle_file, _tree_members
 from tools.skills_hub_models import (
-    SkillBundle, SkillMeta, SkillSource, _hermes_tags, _matches_query, _memo_json, _parse_frontmatter, hub,
+    SkillBundle, SkillMeta, SkillSource, _synapse_tags, _matches_query, _memo_json, _parse_frontmatter, hub,
 )
 
 logger = logging.getLogger("tools.skills_hub")
@@ -33,18 +33,18 @@ def _entry_provider(entry: dict) -> str:
 
 class OptionalSkillSource(SkillSource):
     """Skills from the repo's ``optional-skills/`` directory: official (Nous-maintained) but not
-    activated by default — absent from the system prompt and not copied to ~/.hermes/skills/ at
+    activated by default — absent from the system prompt and not copied to ~/.synapse/skills/ at
     setup. Discoverable via the Skills Hub as source "official" with "builtin" trust."""
 
     SOURCE_ID = "official"
     TRUST_LEVEL = "builtin"
-    OFFICIAL_REPO = "NousResearch/hermes-agent"
+    OFFICIAL_REPO = "NousResearch/synapse-agent"
     OPTIONAL_SKILLS_PREFIX = "optional-skills"
 
     def __init__(self, auth: Optional[GitHubAuth] = None):
-        from hermes_constants import get_optional_skills_dir
+        from synapse_constants import get_optional_skills_dir
 
-        from hermes_cli._startup_fast import project_root_str
+        from synapse_cli._startup_fast import project_root_str
         self._optional_dir = get_optional_skills_dir(Path(project_root_str()) / "optional-skills")
         self._auth = auth
         # GitHubSource for the live-repo fallback, created only when a skill is missing locally.
@@ -116,7 +116,7 @@ class OptionalSkillSource(SkillSource):
         rel_id = skill_dir.resolve().relative_to(optional_root).as_posix()
 
         # Catalog stubs point at the real skill in an upstream-maintained repo
-        # (metadata.hermes.upstream); install pulls the live content from there.
+        # (metadata.synapse.upstream); install pulls the live content from there.
         try:
             skill_md = (skill_dir / "SKILL.md").read_text(encoding="utf-8-sig")
         except (OSError, UnicodeDecodeError):
@@ -156,7 +156,7 @@ class OptionalSkillSource(SkillSource):
 
     def _fetch_from_live_repo(self, rel: str) -> Optional[SkillBundle]:
         """Fetch an optional skill straight from the live default branch. Local installs lag
-        ``main``; rather than demanding ``hermes update`` first, resolve against the live repo.
+        ``main``; rather than demanding ``synapse update`` first, resolve against the live repo.
         ``rel`` is ``category/skill`` (used verbatim) or a bare skill name (located via the repo tree)."""
         parts = _clean_rel_parts(rel.strip("/"))
         if parts is None:
@@ -218,7 +218,7 @@ class OptionalSkillSource(SkillSource):
         return self._remote_dirs
 
     def _upstream_pointer_from_content(self, content: str | bytes) -> Optional[dict[str, str]]:
-        """Parse ``metadata.hermes.upstream: {repo: owner/name, path: ...}`` out of SKILL.md content
+        """Parse ``metadata.synapse.upstream: {repo: owner/name, path: ...}`` out of SKILL.md content
         (a catalog stub); None for vendored skills."""
         if isinstance(content, bytes):
             try:
@@ -230,8 +230,8 @@ class OptionalSkillSource(SkillSource):
     @staticmethod
     def _upstream_pointer_from_frontmatter(fm: dict) -> Optional[dict[str, str]]:
         meta_block = fm.get("metadata")
-        hermes_meta = meta_block.get("hermes") if isinstance(meta_block, dict) else None
-        upstream = hermes_meta.get("upstream") if isinstance(hermes_meta, dict) else None
+        synapse_meta = meta_block.get("synapse") if isinstance(meta_block, dict) else None
+        upstream = synapse_meta.get("upstream") if isinstance(synapse_meta, dict) else None
         if not isinstance(upstream, dict):
             return None
         repo = str(upstream.get("repo", "")).strip().strip("/")
@@ -278,20 +278,20 @@ class OptionalSkillSource(SkillSource):
             except (OSError, UnicodeDecodeError):
                 continue
             fm = _parse_frontmatter(content)
-            tags = _hermes_tags(fm)
+            tags = _synapse_tags(fm)
             results.append(self._meta(parent.relative_to(self._optional_dir).as_posix(), fm.get("name", parent.name),
                                       fm.get("description", "")[:200], tags if isinstance(tags, list) else [],
                                       upstream=self._upstream_pointer_from_frontmatter(fm)))
         return results
 
 
-class HermesIndexSource(SkillSource):
-    """Skill source backed by the centralized Hermes Skills Index: a JSON catalog on the docs site,
+class SynapseIndexSource(SkillSource):
+    """Skill source backed by the centralized Synapse Skills Index: a JSON catalog on the docs site,
     rebuilt daily by CI, with metadata + resolved GitHub paths for every skill — search and path
     discovery cost zero GitHub API calls. When unavailable every method returns empty/None so
     downstream sources take over transparently."""
 
-    SOURCE_ID = "hermes-index"
+    SOURCE_ID = "synapse-index"
 
     def __init__(self, auth: GitHubAuth):
         self._index: Optional[dict] = None
@@ -301,8 +301,8 @@ class HermesIndexSource(SkillSource):
 
     def _ensure_loaded(self) -> dict:
         if not self._loaded:
-            from tools.skills_hub_search import _load_hermes_index
-            self._index, self._loaded = _load_hermes_index(), True
+            from tools.skills_hub_search import _load_synapse_index
+            self._index, self._loaded = _load_synapse_index(), True
         return self._index or {}
 
     def _skills(self) -> list:
@@ -379,7 +379,7 @@ class HermesIndexSource(SkillSource):
                 return None
         if skills_sh and bundle.name == "skills":  # same name resolved or not, never a shared "skills/"
             bundle.name = slug
-        bundle.source = entry.get("source", "hermes-index")
+        bundle.source = entry.get("source", "synapse-index")
         bundle.identifier = identifier
         if bundle.source == "official" and repo and repo != OptionalSkillSource.OFFICIAL_REPO:
             bundle.metadata = {**bundle.metadata, "upstream_repo": repo, "upstream_path": path}
@@ -402,7 +402,7 @@ class HermesIndexSource(SkillSource):
     def _to_meta(entry: dict) -> SkillMeta:
         return SkillMeta(
             name=entry.get("name", ""), description=entry.get("description", ""),
-            source=entry.get("source", "hermes-index"), identifier=entry.get("identifier", ""),
+            source=entry.get("source", "synapse-index"), identifier=entry.get("identifier", ""),
             trust_level=entry.get("trust_level", "community"), repo=entry.get("repo"), path=entry.get("path"),
             tags=entry.get("tags", []), extra=entry.get("extra", {}),
         )

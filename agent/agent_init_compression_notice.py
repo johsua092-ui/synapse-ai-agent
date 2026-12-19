@@ -7,7 +7,7 @@ from typing import Any, Optional
 
 from agent.native_compaction import is_codex_compaction_route
 from agent.oneshot_footprint import agent_is_oneshot
-from hermes_constants import get_hermes_home
+from synapse_constants import get_synapse_home
 
 
 def offer_codex_native_compaction(agent: Any) -> None:
@@ -24,14 +24,14 @@ def offer_codex_native_compaction(agent: Any) -> None:
     # A gateway can rebuild multiple agents for one profile concurrently. Only the first
     # watched turn claims the notice; do not rewrite the config or block the conversation.
     try:
-        (get_hermes_home() / ".codex_native_compaction_notice").touch(exist_ok=False)
+        (get_synapse_home() / ".codex_native_compaction_notice").touch(exist_ok=False)
     except OSError:
         return
     host = "" if agent.platform == "cli" else " on the gateway host"
     agent._emit_startup_warning(
         "This profile has Codex native compaction turned off. To let OpenAI compact long chats, "
-        f"run `hermes config set compression.codex_responses_native auto` for this profile{host}. "
-        "To keep Hermes summaries, leave the setting off."
+        f"run `synapse config set compression.codex_responses_native auto` for this profile{host}. "
+        "To keep Synapse summaries, leave the setting off."
     )
 
 
@@ -56,13 +56,13 @@ def _build_codex_gpt5_autoraise_notice(
         f"ℹ Codex {model} caps context at {cap}, so auto-compaction was raised "
         f"to {to_pct}% (from {from_pct}%) to use more of the window before "
         f"summarizing.\n"
-        f"  Opt back out: hermes config set compression.codex_gpt55_autoraise false"
+        f"  Opt back out: synapse config set compression.codex_gpt55_autoraise false"
     )
 
 
 def _codex_gpt55_autoraise_notice_marker():
-    """Per-profile marker path (``$HERMES_HOME`` is profile-scoped; not a config key)."""
-    return get_hermes_home() / ".codex_gpt55_autoraise_notice"
+    """Per-profile marker path (``$SYNAPSE_HOME`` is profile-scoped; not a config key)."""
+    return get_synapse_home() / ".codex_gpt55_autoraise_notice"
 
 
 def _codex_gpt55_autoraise_notice_state(autoraise: dict[str, Any]) -> str:

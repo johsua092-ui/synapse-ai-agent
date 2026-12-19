@@ -38,9 +38,9 @@ def _call(name: str, args: dict[str, Any] | None = None) -> dict[str, Any]:
 
 
 @pytest.mark.parametrize("stateless", [False, True])
-def test_http_connect_negotiation_and_structured_call(hermes_home, stateless: bool) -> None:
+def test_http_connect_negotiation_and_structured_call(synapse_home, stateless: bool) -> None:
     with RunningFakeHttpMcpServer(stateless=stateless) as srv:
-        hermes_home.write_config({"mcp_servers": {"remote": {"url": srv.url, "trust": "full"}}})
+        synapse_home.write_config({"mcp_servers": {"remote": {"url": srv.url, "trust": "full"}}})
         discover_mcp_tools()
         assert "remote" in mcp_servers_ready()
         assert srv.faults.protocol_versions_seen
@@ -57,10 +57,10 @@ def test_http_connect_negotiation_and_structured_call(hermes_home, stateless: bo
         assert "Summarize mcp" in json.dumps(_call("mcp__remote__get_prompt", {"name": "summarize", "arguments": {"topic": "mcp"}}))
 
 
-def test_http_legacy_protocol_fallback_on_modern_rejection(hermes_home) -> None:
+def test_http_legacy_protocol_fallback_on_modern_rejection(synapse_home) -> None:
     with RunningFakeHttpMcpServer() as srv:
         srv.faults.reject_modern_protocol = True
-        hermes_home.write_config({"mcp_servers": {"legacy": {"url": srv.url, "trust": "full"}}})
+        synapse_home.write_config({"mcp_servers": {"legacy": {"url": srv.url, "trust": "full"}}})
         discover_mcp_tools()
         assert "legacy" in mcp_servers_ready()
         assert json.loads(_call("mcp__legacy__read_item", {"item_id": "v25"})["result"])["item_id"] == "v25"
@@ -144,10 +144,10 @@ def test_http_errors_trip_circuit_breaker_and_clock_advance_recovers(fake_clock)
         assert json.loads(recovered["result"])["item_id"] == "after"
 
 
-def test_http_401_parks_header_auth_server_and_reports_status(hermes_home) -> None:
+def test_http_401_parks_header_auth_server_and_reports_status(synapse_home) -> None:
     with RunningFakeHttpMcpServer() as srv:
         srv.faults.require_bearer = "valid-secret"
-        hermes_home.write_config({
+        synapse_home.write_config({
             "mcp_servers": {
                 "bad_hdr": {"url": srv.url, "headers": {"Authorization": "Bearer wrong-secret"}}
             }
@@ -214,9 +214,9 @@ def test_shared_reconcile_filters_natives_alongside_utilities(tmp_path) -> None:
             assert json.loads(_call("mcp__shared__write_item", {"item_id": "owner"})["result"])["written"] == "owner"
 
 
-def test_http_hot_filter_reconcile_refresh_and_disable_removal(hermes_home) -> None:
+def test_http_hot_filter_reconcile_refresh_and_disable_removal(synapse_home) -> None:
     with RunningFakeHttpMcpServer() as srv:
-        hermes_home.write_config({
+        synapse_home.write_config({
             "mcp_servers": {
                 "hot": {"url": srv.url, "trust": "full", "tools": {"include": ["read_item", "write_item"]}}
             }
@@ -226,12 +226,12 @@ def test_http_hot_filter_reconcile_refresh_and_disable_removal(hermes_home) -> N
         assert registry.get_entry("mcp__hot__write_item") is not None
         init_count_before = srv.faults.methods_seen.count("initialize")
 
-        hermes_home.write_config({
+        synapse_home.write_config({
             "mcp_servers": {
                 "hot": {"url": srv.url, "trust": "full", "tools": {"include": ["read_item"]}}
             }
         })
-        MCPManager(hermes_home.path).reconcile()
+        MCPManager(synapse_home.path).reconcile()
         assert srv.faults.methods_seen.count("initialize") == init_count_before
         assert registry.get_entry("mcp__hot__read_item") is not None
         assert registry.get_entry("mcp__hot__write_item") is None
@@ -240,7 +240,7 @@ def test_http_hot_filter_reconcile_refresh_and_disable_removal(hermes_home) -> N
         refresh_live_mcp_server_tools()
         assert registry.get_entry("mcp__hot__read_item") is not None
 
-        hermes_home.write_config({
+        synapse_home.write_config({
             "mcp_servers": {
                 "hot": {"url": srv.url, "enabled": False, "trust": "full"}
             }
@@ -270,13 +270,13 @@ def test_http_client_cert_validation_and_body_cap_transport(tmp_path) -> None:
     assert _make_mcp_body_cap_transport(httpx, httpx.AsyncHTTPTransport()) is not None
 
 
-def test_http_reconnect_refreshes_readonly_hint_for_retry_safety(hermes_home) -> None:
+def test_http_reconnect_refreshes_readonly_hint_for_retry_safety(synapse_home) -> None:
     from tests.waiting import wait_until
     from tools.mcp.policy import RetrySafety, classify_retry_safety
     from tools.mcp.runtime import reconnect_mcp_server
 
     with RunningFakeHttpMcpServer() as srv:
-        hermes_home.write_config({
+        synapse_home.write_config({
             "mcp_servers": {
                 "trusted_hint": {"url": srv.url, "trust": "full"},
                 "untrusted_hint": {"url": srv.url, "trust": "untrusted"},
@@ -319,7 +319,7 @@ def _write_mtls_bundle(tmp_path) -> tuple[str, str, str, str, str]:
 
     now = dt.datetime.now(dt.UTC)
     ca_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-    ca_name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "Hermes Test CA")])
+    ca_name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "Synapse Test CA")])
     ca_cert = (
         x509.CertificateBuilder()
         .subject_name(ca_name)
@@ -371,7 +371,7 @@ def _write_mtls_bundle(tmp_path) -> tuple[str, str, str, str, str]:
         ExtendedKeyUsageOID.SERVER_AUTH,
         san=x509.SubjectAlternativeName([x509.IPAddress(ipaddress.IPv4Address("127.0.0.1"))]),
     )
-    cli_cert, cli_key = _issue("hermes-client", ExtendedKeyUsageOID.CLIENT_AUTH)
+    cli_cert, cli_key = _issue("synapse-client", ExtendedKeyUsageOID.CLIENT_AUTH)
 
     def _dump_cert(path, obj) -> str:
         path.write_bytes(obj.public_bytes(serialization.Encoding.PEM))
@@ -493,12 +493,12 @@ def test_http_redirect_strips_auth_across_origins_and_oversized_body_fails() -> 
             asyncio.run(_send_big())
 
 
-def test_http_header_auth_401_park_wake_reconcile_and_lazy_connect(hermes_home) -> None:
+def test_http_header_auth_401_park_wake_reconcile_and_lazy_connect(synapse_home) -> None:
     from tools.mcp.runtime import reconcile_mcp_servers_with_config
 
     with RunningFakeHttpMcpServer() as srv_a, RunningFakeHttpMcpServer() as srv_b:
         srv_a.faults.require_bearer = "good-tok"
-        hermes_home.write_config({
+        synapse_home.write_config({
             "mcp_servers": {
                 "auth_park": {"url": srv_a.url, "trust": "full", "headers": {"Authorization": "Bearer wrong-tok"}},
             }
@@ -506,7 +506,7 @@ def test_http_header_auth_401_park_wake_reconcile_and_lazy_connect(hermes_home) 
         discover_mcp_tools()
         assert registry.get_entry("mcp__auth_park__read_item") is None
 
-        hermes_home.write_config({
+        synapse_home.write_config({
             "mcp_servers": {
                 "auth_park": {"url": srv_a.url, "trust": "full", "headers": {"Authorization": "Bearer good-tok"}},
                 "lazy_srv": {"url": srv_b.url, "trust": "full", "lazy": True},
@@ -516,7 +516,7 @@ def test_http_header_auth_401_park_wake_reconcile_and_lazy_connect(hermes_home) 
         assert registry.get_entry("mcp__auth_park__read_item") is not None
         assert json.loads(_call("mcp__auth_park__read_item", {"item_id": "woken"})["result"])["item_id"] == "woken"
 
-        hermes_home.write_config({
+        synapse_home.write_config({
             "mcp_servers": {
                 "auth_park": {"url": srv_a.url, "trust": "full", "headers": {"Authorization": "Bearer good-tok"}, "tools": {"include": ["read_item"]}},
             }
@@ -525,6 +525,6 @@ def test_http_header_auth_401_park_wake_reconcile_and_lazy_connect(hermes_home) 
         assert registry.get_entry("mcp__auth_park__read_item") is not None
         assert registry.get_entry("mcp__auth_park__write_item") is None
 
-        hermes_home.write_config({"mcp_servers": {}}, merge=False)
+        synapse_home.write_config({"mcp_servers": {}}, merge=False)
         reconcile_mcp_servers_with_config()
         assert registry.get_entry("mcp__auth_park__read_item") is None

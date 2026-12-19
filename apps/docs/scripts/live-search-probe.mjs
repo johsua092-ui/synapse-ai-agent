@@ -7,7 +7,7 @@ export const MIN_HITS = 5;
 // the check with time left to retry and alert instead of hanging.
 export const REQUEST_TIMEOUT_MS = 20_000;
 export const UA =
-  'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36 hermes-docs-search-monitor';
+  'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36 synapse-docs-search-monitor';
 // Vercel keeps one cache entry per exact Accept-Encoding string, so a request
 // without Chrome's value reads a different copy of the page than visitors do.
 export const ACCEPT_ENCODING = 'gzip, deflate, br, zstd';

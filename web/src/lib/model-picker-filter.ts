@@ -1,4 +1,4 @@
-import { fuzzyScoreMulti } from "@hermes/shared";
+import { fuzzyScoreMulti } from "@synapse/shared";
 
 /**
  * True when `trimmedQuery` located the selected provider by name/slug but

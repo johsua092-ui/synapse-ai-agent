@@ -2,10 +2,10 @@ import type { FirstRunCopy } from './types_first_run'
 
 export const frFirstRun: FirstRunCopy = {
   guide: {
-    title: 'Configurer Hermes',
+    title: 'Configurer Synapse',
     resume: 'Reprendre la configuration',
     upgradeRequired:
-      'Hermes sur cet ordinateur doit être mis à jour pour la configuration sans session. Sur cet ordinateur, exécutez hermes update, redémarrez Hermes, puis réessayez. Vos conversations restent inchangées.',
+      'Synapse sur cet ordinateur doit être mis à jour pour la configuration sans session. Sur cet ordinateur, exécutez synapse update, redémarrez Synapse, puis réessayez. Vos conversations restent inchangées.',
     intro:
       'Quelques préférences facultatives, puis votre chat habituel. La configuration ne crée jamais de conversation.',
     appearance: 'Apparence',
@@ -60,7 +60,7 @@ export const frFirstRun: FirstRunCopy = {
     notNow: 'Pas maintenant'
   },
   intro: {
-    greeting: 'Bonjour, je suis Hermes.',
+    greeting: 'Bonjour, je suis Synapse.',
     plan: 'Configurons tout pour vous. Ensuite, nous ferons quelque chose de génial.'
   },
   rerun: {

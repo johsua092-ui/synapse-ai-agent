@@ -49,7 +49,7 @@ async def _connect(adapter, timeline, *, is_reconnect=False):
 @pytest.mark.parametrize("encryption,quiet_room", [(True, False), (True, True), (False, False)],
                          ids=["e2ee-live-message", "e2ee-quiet-room", "plaintext"])
 async def test_cold_boot_grace_drop_logs_one_summary(caplog, tmp_path, monkeypatch, encryption, quiet_room):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     adapter = _adapter()
     adapter._encryption = encryption
     now = time.time()

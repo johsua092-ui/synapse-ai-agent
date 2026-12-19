@@ -16,7 +16,7 @@ def test_canonical_reload_mcp_asks_cancels_and_saves_always_before_refusing(tmp_
     home.mkdir()
     user.mkdir()
     env = child_env()
-    env.update(HOME=str(user), USERPROFILE=str(user), HERMES_HOME=str(home),
+    env.update(HOME=str(user), USERPROFILE=str(user), SYNAPSE_HOME=str(home),
                PYTHONPATH=str(root), PYTHONUNBUFFERED='1')
     result = subprocess.run([sys.executable, str(root / 'tests/gateway/fixtures/reload_mcp_consent_peer.py')],
                             cwd=root, env=env, capture_output=True, text=True, timeout=120, check=False)

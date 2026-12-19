@@ -18,7 +18,7 @@ from dataclasses import dataclass
 from typing import Any, Optional
 
 from agent.deadline import kill_process_tree
-from agent.transports.hermes_tools_mcp_server import HERMES_TOOLS_MCP_SERVER_NAME
+from agent.transports.synapse_tools_mcp_server import SYNAPSE_TOOLS_MCP_SERVER_NAME
 from terminal_backends.local import served_model_cli_env
 
 MIN_CODEX_VERSION = (0, 125, 0)
@@ -94,7 +94,7 @@ class CodexAppServerClient:
     ) -> None:
         self._codex_bin = codex_bin
         # codex app-server runs a model-chosen agentic loop, so it needs the served profile's LLM provider
-        # credentials (never the launch profile's during a routed turn), but no Tier-1 Hermes secret:
+        # credentials (never the launch profile's during a routed turn), but no Tier-1 Synapse secret:
         # gateway bot tokens, GitHub auth, Modal/Daytona infra tokens, the dashboard session token,
         # AUXILIARY_* side-LLM keys, GATEWAY_RELAY_* auth (#29157 sibling spawn-site gap).
         spawn_env = served_model_cli_env()
@@ -108,23 +108,23 @@ class CodexAppServerClient:
             DELEGATED_CHILD_ENV_MARKER, KANBAN_ENV_KEYS,
             delegated_child_subprocess_env, is_dispatcher_owned_worker_context,
         )
-        # Native shell children remain unowned. Only Hermes' managed MCP tool
+        # Native shell children remain unowned. Only Synapse' managed MCP tool
         # endpoint acts for this worker; grant it scope via its existing per-server
         # environment (the entry the runtime migration registers), never by granting
         # the whole executor process ownership.
-        owned_task = os.environ.get("HERMES_KANBAN_TASK") and is_dispatcher_owned_worker_context()
+        owned_task = os.environ.get("SYNAPSE_KANBAN_TASK") and is_dispatcher_owned_worker_context()
         if owned_task:
-            for key in (*KANBAN_ENV_KEYS, "HERMES_KANBAN_DB", "HERMES_KANBAN_BOARD"):
+            for key in (*KANBAN_ENV_KEYS, "SYNAPSE_KANBAN_DB", "SYNAPSE_KANBAN_BOARD"):
                 if key in os.environ:
-                    cmd += ["-c", f"mcp_servers.{HERMES_TOOLS_MCP_SERVER_NAME}.env.{key}={json.dumps(os.environ[key])}"]
-            cmd += ["-c", f'mcp_servers.{HERMES_TOOLS_MCP_SERVER_NAME}.env.{DELEGATED_CHILD_ENV_MARKER}=""']
+                    cmd += ["-c", f"mcp_servers.{SYNAPSE_TOOLS_MCP_SERVER_NAME}.env.{key}={json.dumps(os.environ[key])}"]
+            cmd += ["-c", f'mcp_servers.{SYNAPSE_TOOLS_MCP_SERVER_NAME}.env.{DELEGATED_CHILD_ENV_MARKER}=""']
         spawn_env = delegated_child_subprocess_env(spawn_env)
         # Kanban workers must write handoff/status to the board DB outside the
         # workspace: keep the sandbox on, add the Kanban root as writable.
         if owned_task:
-            kanban_db = spawn_env.get("HERMES_KANBAN_DB")
-            default_root = os.path.join(spawn_env.get("HERMES_HOME", os.path.expanduser("~/.hermes")), "kanban")
-            kanban_root = os.path.dirname(kanban_db) if kanban_db else spawn_env.get("HERMES_KANBAN_ROOT", default_root)
+            kanban_db = spawn_env.get("SYNAPSE_KANBAN_DB")
+            default_root = os.path.join(spawn_env.get("SYNAPSE_HOME", os.path.expanduser("~/.synapse")), "kanban")
+            kanban_root = os.path.dirname(kanban_db) if kanban_db else spawn_env.get("SYNAPSE_KANBAN_ROOT", default_root)
             cmd += [
                 "-c", 'sandbox_mode="workspace-write"',
                 "-c", f'sandbox_workspace_write.writable_roots=["{kanban_root}"]',
@@ -136,7 +136,7 @@ class CodexAppServerClient:
         # Hide the console the codex child would otherwise flash on Windows (#56747).
         # Hide-only — stdio pipes stay intact for the app-server wire.
         # See #56747.
-        from hermes_cli._subprocess_compat import windows_hide_flags
+        from synapse_cli._subprocess_compat import windows_hide_flags
 
         self._proc = subprocess.Popen(
             cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
@@ -158,7 +158,7 @@ class CodexAppServerClient:
         self._stderr_reader.start()
 
     def initialize(
-        self, client_name: str = "hermes", client_title: str = "Hermes Agent",
+        self, client_name: str = "synapse", client_title: str = "Synapse Agent",
         client_version: str = "0.1", capabilities: Optional[dict] = None, timeout: float = 10.0,
     ) -> dict:
         """Send ``initialize`` + ``initialized``; return the server's InitializeResponse."""

@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-import type { SessionInfo, SidebarSessionsResponse } from '@/hermes'
+import type { SessionInfo, SidebarSessionsResponse } from '@/synapse'
 import { gatewayActivationEpoch, setPrimaryGateway, setPrimaryGatewayConnection } from '@/store/gateway'
 import { $gatewayActivationEpoch } from '@/store/gateway-activation-epoch'
 import {
@@ -27,7 +27,7 @@ import { useSessionListActions } from './use-session-list-actions'
 
 const listSidebarSessions = vi.fn()
 
-vi.mock('@/hermes', async importOriginal => ({
+vi.mock('@/synapse', async importOriginal => ({
   ...(await importOriginal<Record<string, unknown>>()),
   getCronJobs: vi.fn(async () => []),
   listSidebarSessions: (...args: unknown[]) => listSidebarSessions(...args)

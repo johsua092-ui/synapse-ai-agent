@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, expect, it, vi } from 'vitest'
 
-const KEY = 'hermes.desktop.composerAutopredict.v1'
+const KEY = 'synapse.desktop.composerAutopredict.v1'
 
 beforeEach(() => {
   vi.resetModules()

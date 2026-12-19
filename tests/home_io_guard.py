@@ -27,19 +27,19 @@ _INTERPRETER_PREFIXES = tuple({
     Path(p).resolve() for p in (sys.prefix, sys.base_prefix, sys.exec_prefix, sys.base_exec_prefix)
 } | {
     # A PM-activated developer shell runs sys.prefix's python against a dependency generation
-    # whose site-packages sits under the (real) Hermes home; third-party imports from it are the
-    # interpreter's installation, not Hermes state.
+    # whose site-packages sits under the (real) Synapse home; third-party imports from it are the
+    # interpreter's installation, not Synapse state.
     Path(p).resolve() for p in sys.path if p and Path(p).name in ("site-packages", "dist-packages")
 } | {
     # scripts/run_tests.sh runs a PM generation venv (<installs>/<key>/{environments,test-environment}
     # /<gen>/venv) that sits under the home whenever HOME is the run's fake home. The generation dir
-    # around the venv is that interpreter's installation too: `hermes update` probes
-    # <venv>/../hermes_cli/main.py to find the checkout owning its venv (update_owning_install).
+    # around the venv is that interpreter's installation too: `synapse update` probes
+    # <venv>/../synapse_cli/main.py to find the checkout owning its venv (update_owning_install).
     *_pm_generation_dirs((sys.prefix, sys.exec_prefix)),
 } | {
     # The default install checks the repo out INSIDE the home (install.sh:
-    # INSTALL_DIR=$HERMES_HOME/hermes-agent). Reading test data, sources for tracebacks, or the
-    # checkout's own .venv is not Hermes state; without this every run from a default install
+    # INSTALL_DIR=$SYNAPSE_HOME/synapse-agent). Reading test data, sources for tracebacks, or the
+    # checkout's own .venv is not Synapse state; without this every run from a default install
     # trips on its first traceback.
     Path(__file__).resolve().parent.parent,
 })
@@ -100,22 +100,22 @@ class HomeIOGuard:
                 return
             resolved = self._refuse_installed_app_change(value, absolute) if destructive else None
             roots = tuple(_normcase(os.fspath(r)) for r in self.roots())
-            # Resolving the root itself (get_default_hermes_root's relative_to
+            # Resolving the root itself (get_default_synapse_root's relative_to
             # probe) reads no state; only its contents are guarded.
             if metadata and absolute in roots:
                 return
             # ``shutil.which`` stats/accesses ``<PATH entry>/<name>``, and command resolution
-            # realpath()s the entry itself (is it a Hermes-managed bin dir?), which lstats each of
-            # its ancestors. A developer shell puts PM's tool store (~/.hermes/tools/...) on PATH;
-            # probing there is command lookup, not reading Hermes state. CI has no such entries.
+            # realpath()s the entry itself (is it a Synapse-managed bin dir?), which lstats each of
+            # its ancestors. A developer shell puts PM's tool store (~/.synapse/tools/...) on PATH;
+            # probing there is command lookup, not reading Synapse state. CI has no such entries.
             if metadata:
                 path = os.environ.get("PATH", "")
                 cwd = os.getcwd() if self._relative_path_entries(path) else None
                 entries = self._path_entries(path, cwd)
                 if os.path.dirname(absolute) in entries or any(_contains(absolute, entry) for entry in entries):
                     return
-            # The interpreter's own installation (a PM-managed python under ~/.hermes/tools):
-            # stdlib source reads (linecache, traceback) are not Hermes state either, nor is
+            # The interpreter's own installation (a PM-managed python under ~/.synapse/tools):
+            # stdlib source reads (linecache, traceback) are not Synapse state either, nor is
             # realpath() walking up through its ancestors.
             for prefix in _INTERPRETER_PREFIX_STRS:
                 if _within(absolute, prefix) or (metadata and _contains(absolute, prefix)):
@@ -151,15 +151,15 @@ class HomeIOGuard:
                 import pytest
                 # pytest.fail, not AssertionError: removal helpers catch Exception and would log
                 # the refusal as a warning while the test passed.
-                pytest.fail(f"TEST BUG: changing the REAL installed Hermes desktop app: {value}\n"
-                            "Stub hermes_cli.gui_uninstall.packaged_gui_app_paths to a temporary path.")
+                pytest.fail(f"TEST BUG: changing the REAL installed Synapse desktop app: {value}\n"
+                            "Stub synapse_cli.gui_uninstall.packaged_gui_app_paths to a temporary path.")
         return resolved
 
     @staticmethod
     def refuse(value):
         raise AssertionError(
-            f"TEST BUG: file I/O against the REAL hermes home: {value}\n"
-            "Use the isolated HERMES_HOME or a temporary fixture instead."
+            f"TEST BUG: file I/O against the REAL synapse home: {value}\n"
+            "Use the isolated SYNAPSE_HOME or a temporary fixture instead."
         )
 
     @staticmethod

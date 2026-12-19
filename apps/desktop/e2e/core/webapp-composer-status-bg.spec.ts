@@ -225,11 +225,11 @@ test('Portal composer status stack keeps a solid fill matching the composer acro
     ])
 
     seedUiPreferences(
-      sandbox.hermesHome,
+      sandbox.synapseHome,
       {
         ...DISCOVERY_SPLASHES_SEEN,
-        'hermes-desktop-mode-v1': 'dark',
-        'hermes-desktop-theme-v2': 'portal'
+        'synapse-desktop-mode-v1': 'dark',
+        'synapse-desktop-theme-v2': 'portal'
       },
       { overwrite: true }
     )
@@ -241,7 +241,7 @@ test('Portal composer status stack keeps a solid fill matching the composer acro
     })
 
     await context.addInitScript(() => {
-      localStorage.setItem('hermes:update-toast-snooze-until', String(Date.now() + 86_400_000))
+      localStorage.setItem('synapse:update-toast-snooze-until', String(Date.now() + 86_400_000))
     })
 
     const page = await context.newPage()

@@ -1,7 +1,7 @@
 import type { DesktopCloudAgentSignInResult } from '@/global'
 
 /**
- * Re-establish a Hermes Cloud agent's gateway session from the shared desktop
+ * Re-establish a Synapse Cloud agent's gateway session from the shared desktop
  * portal session: drop this gateway's lapsed bearer, make sure the portal
  * session is live (a system-browser sign-in when it has lapsed), then run the
  * silent per-agent token exchange so a fresh agent bearer is stored for `url`.

@@ -167,7 +167,7 @@ async def test_stored_row_is_clean_and_sidecar_replays_byte_identical(
 def test_an_image_sidecar_sent_without_the_row_stamp_is_restamped_not_dropped():
     """Turned on after the turn, or another stamp: the description stays, under the row's own stamp."""
     from gateway.message_timestamps import format_message_timestamp, render_user_content_with_timestamp
-    from hermes_time import get_timezone
+    from synapse_time import get_timezone
     note = "[The user sent an image~ Here's what I can see:\nA red bicycle.]"
     row = {"role": "user", "content": "caption\n@image:/x.png", "timestamp": STAMP,
            "api_content": f"{note}\n\ncaption"}
@@ -189,7 +189,7 @@ def test_an_image_sidecar_sent_without_the_row_stamp_is_restamped_not_dropped():
 def test_a_recovery_wrapped_sidecar_replays_its_sent_bytes():
     """Recovery turns now store the durable text; the stamped text they sent sits after the system note."""
     from gateway.message_timestamps import render_user_content_with_timestamp
-    from hermes_time import get_timezone
+    from synapse_time import get_timezone
     stamped = render_user_content_with_timestamp("[The user sent an image~ ...]\n\ncaption", STAMP, tz=get_timezone())
     row = {"role": "user", "content": "caption\n@image:/x.png", "timestamp": STAMP,
            "api_content": f"[System note: The previous turn was interrupted.]\n\n{stamped}"}
@@ -211,7 +211,7 @@ async def test_queued_follow_up_keeps_the_description_on_stamped_replay(monkeypa
     assert make_agent().run_conversation(message, conversation_history=[], task_id="t1",
                                          persist_user_message=durable_user_text(event, message))["completed"]
     from gateway.message_timestamps import format_message_timestamp
-    from hermes_time import get_timezone
+    from synapse_time import get_timezone
     rows = conversation(db, sid)
     replay, _ = _build_gateway_agent_history(rows, inject_timestamps=True)
     stamp = format_message_timestamp(next(r for r in rows if r["role"] == "user")["timestamp"], tz=get_timezone())

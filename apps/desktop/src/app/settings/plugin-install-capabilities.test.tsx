@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 const { requestGateway } = vi.hoisted(() => ({ requestGateway: vi.fn() }))
 vi.mock('@/app/gateway/hooks/use-gateway-request', () => ({ useGatewayRequest: () => ({ requestGateway }) }))
-vi.mock('@/hermes', async original => ({
+vi.mock('@/synapse', async original => ({
   ...(await original<Record<string, unknown>>()),
   getProfiles: async () => ({ profiles: [] })
 }))
@@ -42,7 +42,7 @@ beforeEach(() => {
   closePluginInstallRequest()
   $activeGatewayProfile.set('default')
   $connection.set({ mode: 'remote' } as NonNullable<ReturnType<typeof $connection.get>>)
-  window.document.documentElement.dataset.hermesDesktopHost = 'browser'
+  window.document.documentElement.dataset.synapseDesktopHost = 'browser'
   requestGateway.mockImplementation(async (_method, params) =>
     params?.action === 'inspect'
       ? { ok: true, agent: true, desktop: false, agent_name: 'demo', sha: SHA, warnings: [], capabilities }
@@ -55,7 +55,7 @@ afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
   closePluginInstallRequest()
-  delete window.document.documentElement.dataset.hermesDesktopHost
+  delete window.document.documentElement.dataset.synapseDesktopHost
 })
 
 function open(catalog = true, force = false) {
@@ -272,8 +272,8 @@ it.each([
   ['electron', false, true]
 ] as const)('discloses one install decision on %s, catalog=%s, force=%s', async (host, catalog, force) => {
   if (host === 'electron') {
-    delete window.document.documentElement.dataset.hermesDesktopHost
-    vi.stubGlobal('hermesDesktop', {
+    delete window.document.documentElement.dataset.synapseDesktopHost
+    vi.stubGlobal('synapseDesktop', {
       probePluginRepo: vi.fn(async () => ({
         ok: true,
         agent: true,

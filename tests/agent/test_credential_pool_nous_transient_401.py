@@ -13,30 +13,30 @@ unexpired agent keys. Two invariants pinned here:
 
 import time
 
-import hermes_cli.auth as auth_mod
-from hermes_cli import auth_nous
+import synapse_cli.auth as auth_mod
+from synapse_cli import auth_nous
 from agent.agent_runtime_helpers import _recover_auth_failure
 from agent.credential_pool import load_pool
 
-from tests.hermes_cli.test_auth_nous_provider import _invoke_jwt, _setup_nous_auth
+from tests.synapse_cli.test_auth_nous_provider import _invoke_jwt, _setup_nous_auth
 
 
 def _future(seconds: int) -> str:
     return auth_mod.datetime.fromtimestamp(time.time() + seconds, tz=auth_mod.timezone.utc).isoformat()
 
 
-def _seed(hermes_home, token: str, refresh_token: str) -> None:
-    _setup_nous_auth(hermes_home, access_token=token, refresh_token=refresh_token,
+def _seed(synapse_home, token: str, refresh_token: str) -> None:
+    _setup_nous_auth(synapse_home, access_token=token, refresh_token=refresh_token,
                      scope=auth_mod.DEFAULT_NOUS_SCOPE, expires_at=_future(3000), expires_in=3000)
 
 
-def _peer_rotates(hermes_home, token: str) -> None:
+def _peer_rotates(synapse_home, token: str) -> None:
     """Another process rotated the grant: the store's invoke JWT is also its agent key, on the
     canonical Nous route (the route a real Portal refresh persists)."""
     import json
-    _setup_nous_auth(hermes_home, access_token=token, refresh_token="rt-peer", scope=auth_mod.DEFAULT_NOUS_SCOPE,
+    _setup_nous_auth(synapse_home, access_token=token, refresh_token="rt-peer", scope=auth_mod.DEFAULT_NOUS_SCOPE,
                      expires_at=_future(3500), expires_in=3500, agent_key=token, agent_key_expires_at=_future(3500))
-    path = hermes_home / "auth.json"
+    path = synapse_home / "auth.json"
     store = json.loads(path.read_text())
     store["providers"]["nous"]["inference_base_url"] = auth_mod.DEFAULT_NOUS_INFERENCE_URL
     path.write_text(json.dumps(store))
@@ -56,16 +56,16 @@ def _count_refresh_posts(monkeypatch) -> list[str]:
 
 
 def test_forced_refresh_never_adopts_the_bearer_that_just_failed(tmp_path, monkeypatch):
-    hermes_home = tmp_path / "hermes"
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
-    monkeypatch.setenv("HERMES_SHARED_AUTH_DIR", str(tmp_path / "shared"))
-    _seed(hermes_home, _invoke_jwt(seconds=2000), "rt-old")
+    synapse_home = tmp_path / "synapse"
+    monkeypatch.setenv("SYNAPSE_HOME", str(synapse_home))
+    monkeypatch.setenv("SYNAPSE_SHARED_AUTH_DIR", str(tmp_path / "shared"))
+    _seed(synapse_home, _invoke_jwt(seconds=2000), "rt-old")
     pool = load_pool("nous")  # this process's pool row: the older key
     (entry,) = pool.entries()
     # Another agent in the process adopted the rotated key from the store; the request sent it
     # and Nous rejected it.
     failing = _invoke_jwt(seconds=3000)
-    _seed(hermes_home, failing, "rt-current")
+    _seed(synapse_home, failing, "rt-current")
     posts = _count_refresh_posts(monkeypatch)
 
     refreshed = pool.try_refresh_matching(api_key_hint=failing, credential_id=entry.id)
@@ -102,11 +102,11 @@ class _Agent:
 
 
 def test_one_refresh_per_episode_then_bounded_backoff(tmp_path, monkeypatch):
-    hermes_home = tmp_path / "hermes"
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
-    monkeypatch.setenv("HERMES_SHARED_AUTH_DIR", str(tmp_path / "shared"))
+    synapse_home = tmp_path / "synapse"
+    monkeypatch.setenv("SYNAPSE_HOME", str(synapse_home))
+    monkeypatch.setenv("SYNAPSE_SHARED_AUTH_DIR", str(tmp_path / "shared"))
     key = _invoke_jwt(seconds=3000)
-    _seed(hermes_home, key, "rt-seed")
+    _seed(synapse_home, key, "rt-seed")
     pool = load_pool("nous")
     (entry,) = pool.entries()
     posts = _count_refresh_posts(monkeypatch)
@@ -137,10 +137,10 @@ def test_a_401_retries_at_once_with_a_key_a_peer_rotated_into_the_store(tmp_path
     """Another process rotated the grant after this episode's one refresh: the store already holds a
     different key, so the retry uses it immediately (no refresh POST, no 5 s backoff)."""
     from agent import credential_auth_recovery
-    hermes_home = tmp_path / "hermes"
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
-    monkeypatch.setenv("HERMES_SHARED_AUTH_DIR", str(tmp_path / "shared"))
-    _seed(hermes_home, _invoke_jwt(seconds=3000), "rt-seed")
+    synapse_home = tmp_path / "synapse"
+    monkeypatch.setenv("SYNAPSE_HOME", str(synapse_home))
+    monkeypatch.setenv("SYNAPSE_SHARED_AUTH_DIR", str(tmp_path / "shared"))
+    _seed(synapse_home, _invoke_jwt(seconds=3000), "rt-seed")
     pool = load_pool("nous")
     (entry,) = pool.entries()
     posts = _count_refresh_posts(monkeypatch)
@@ -156,7 +156,7 @@ def test_a_401_retries_at_once_with_a_key_a_peer_rotated_into_the_store(tmp_path
 
     assert _on_401()[0] is True and len(posts) == 1  # the episode's one forced refresh
     rotated = _invoke_jwt(seconds=3500)
-    _peer_rotates(hermes_home, rotated)
+    _peer_rotates(synapse_home, rotated)
     assert _on_401()[0] is True
 
     assert agent.api_key == rotated, "the retry must use the key the store holds now"
@@ -168,10 +168,10 @@ def test_a_store_that_keeps_changing_gets_bounded_fast_retries_and_a_stop_ends_t
     """Different is not newer: a store flipping between keys must not retry forever, never back
     onto a key that already failed, and never past a stop request."""
     from agent import credential_auth_recovery
-    hermes_home = tmp_path / "hermes"
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
-    monkeypatch.setenv("HERMES_SHARED_AUTH_DIR", str(tmp_path / "shared"))
-    _seed(hermes_home, _invoke_jwt(seconds=3000), "rt-seed")
+    synapse_home = tmp_path / "synapse"
+    monkeypatch.setenv("SYNAPSE_HOME", str(synapse_home))
+    monkeypatch.setenv("SYNAPSE_SHARED_AUTH_DIR", str(tmp_path / "shared"))
+    _seed(synapse_home, _invoke_jwt(seconds=3000), "rt-seed")
     pool = load_pool("nous")
     (entry,) = pool.entries()
     posts = _count_refresh_posts(monkeypatch)
@@ -180,7 +180,7 @@ def test_a_store_that_keeps_changing_gets_bounded_fast_retries_and_a_stop_ends_t
     agent = _Agent(entry.runtime_api_key)
 
     def _store(key):
-        _peer_rotates(hermes_home, key)
+        _peer_rotates(synapse_home, key)
 
     def _on_401():
         return _recover_auth_failure(
@@ -213,11 +213,11 @@ def test_a_401_retry_never_moves_the_key_to_a_non_nous_stored_route(tmp_path, mo
     """The store's row carries a non-canonical inference URL (the fixture's example host): neither
     the immediate nor the delayed retry may send the agent's key there."""
     from agent import credential_auth_recovery
-    hermes_home = tmp_path / "hermes"
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
-    monkeypatch.setenv("HERMES_SHARED_AUTH_DIR", str(tmp_path / "shared"))
+    synapse_home = tmp_path / "synapse"
+    monkeypatch.setenv("SYNAPSE_HOME", str(synapse_home))
+    monkeypatch.setenv("SYNAPSE_SHARED_AUTH_DIR", str(tmp_path / "shared"))
     monkeypatch.delenv("NOUS_INFERENCE_BASE_URL", raising=False)
-    _seed(hermes_home, _invoke_jwt(seconds=3000), "rt-seed")
+    _seed(synapse_home, _invoke_jwt(seconds=3000), "rt-seed")
     pool = load_pool("nous")
     (entry,) = pool.entries()
     monkeypatch.setattr(credential_auth_recovery, "_interruptible_wait", lambda *_a: True)
@@ -225,7 +225,7 @@ def test_a_401_retry_never_moves_the_key_to_a_non_nous_stored_route(tmp_path, mo
     agent = _Agent(entry.runtime_api_key, base_url=canonical)
     agent._auth_pool_refresh_counts = {("nous", entry.id): {"refreshes": 1, "waits": 0, "last": time.monotonic()}}
     rotated = _invoke_jwt(seconds=3500)
-    _setup_nous_auth(hermes_home, access_token=rotated, refresh_token="rt-peer", scope=auth_mod.DEFAULT_NOUS_SCOPE,
+    _setup_nous_auth(synapse_home, access_token=rotated, refresh_token="rt-peer", scope=auth_mod.DEFAULT_NOUS_SCOPE,
                      expires_at=_future(3500), expires_in=3500, agent_key=rotated, agent_key_expires_at=_future(3500))
 
     for _ in range(2):  # the immediate path, then the delayed one
@@ -239,9 +239,9 @@ def test_a_401_retry_never_moves_the_key_to_a_non_nous_stored_route(tmp_path, mo
 
 def test_a_served_response_does_not_hand_back_the_spent_nous_refresh(tmp_path, monkeypatch):
     from agent import credential_auth_recovery
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
-    monkeypatch.setenv("HERMES_SHARED_AUTH_DIR", str(tmp_path / "shared"))
-    _seed(tmp_path / "hermes", _invoke_jwt(seconds=3000), "rt-seed")
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / "synapse"))
+    monkeypatch.setenv("SYNAPSE_SHARED_AUTH_DIR", str(tmp_path / "shared"))
+    _seed(tmp_path / "synapse", _invoke_jwt(seconds=3000), "rt-seed")
     pool = load_pool("nous")
     (entry,) = pool.entries()
     posts = _count_refresh_posts(monkeypatch)

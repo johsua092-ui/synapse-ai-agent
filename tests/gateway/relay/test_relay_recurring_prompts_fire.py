@@ -95,7 +95,7 @@ async def _relay_only_gateway(tmp_path, monkeypatch, turns, served, instance_id=
 
 @pytest.mark.asyncio
 async def test_loop_wakeup_fires_through_the_relay_fronting_the_routes_platform(tmp_path, monkeypatch):
-    from hermes_cli.loops import list_active_loops
+    from synapse_cli.loops import list_active_loops
 
     turns = []
     async with _connector_server() as served, \
@@ -119,7 +119,7 @@ async def test_loop_wakeup_fires_through_the_relay_fronting_the_routes_platform(
 @pytest.mark.asyncio
 async def test_heartbeat_set_before_any_message_fires_once_due(tmp_path, monkeypatch):
     """A /heartbeat (now ``/loop … --later --forever``) set before any ordinary message fires once due."""
-    from hermes_cli.loops import LoopManager, list_active_loops, save_loop
+    from synapse_cli.loops import LoopManager, list_active_loops, save_loop
 
     turns = []
     async with _connector_server() as served, \
@@ -142,7 +142,7 @@ async def test_heartbeat_set_before_any_message_fires_once_due(tmp_path, monkeyp
 async def test_loop_wakeup_after_a_restart_replies_with_the_chats_relay_routing(tmp_path, monkeypatch):
     """The second gateway receives nothing live for the chat, so its Relay egress caches are cold:
     the wakeup's reply must still carry the chat's ``user_id`` the connector routes a DM by."""
-    from hermes_cli.loops import list_active_loops
+    from synapse_cli.loops import list_active_loops
 
     turns = []
     async with _connector_server() as served:
@@ -171,8 +171,8 @@ async def test_saved_prompts_stop_firing_once_their_sender_leaves_the_allowlist(
     as internal turns, which skip the inbound allowlist. A sender the operator removed after saving
     them must not keep starting turns; an allowed sender's still fire. The chat is made a native one
     (no Relay delivery marker), whose access the gateway's own allowlist decides."""
-    from hermes_cli.heartbeat import HeartbeatManager, HeartbeatState, save_heartbeat
-    from hermes_cli.loops import list_active_loops, save_loop
+    from synapse_cli.heartbeat import HeartbeatManager, HeartbeatState, save_heartbeat
+    from synapse_cli.loops import list_active_loops, save_loop
 
     monkeypatch.setenv('GATEWAY_ALLOWED_USERS', 'relay-user')
     turns = []

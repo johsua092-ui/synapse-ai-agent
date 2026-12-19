@@ -298,7 +298,7 @@ def test_opencode_go_plan_windows_reach_usage_through_profile_hook(opencode_go_p
 
     monkeypatch.setattr("httpx.Client", _Client)
     monkeypatch.setattr(
-        "hermes_cli.runtime_provider.resolve_runtime_provider",
+        "synapse_cli.runtime_provider.resolve_runtime_provider",
         # /v1 stripped, as anthropic_messages routing leaves it — the hook must not reuse this base_url.
         lambda requested, explicit_base_url=None, explicit_api_key=None: {
             "provider": "opencode-go", "base_url": "https://opencode.ai/zen/go", "api_key": "sk-test"},
@@ -326,10 +326,10 @@ def test_go_usage_never_coerces_a_command_key_or_resolves_an_ambient_replacement
     key = EmptyKey("synthetic-never-run")
     monkeypatch.setattr("agent.command_token_source._mint", lambda *a: pytest.fail("unexpected mint"))
     monkeypatch.setattr("httpx.Client.get", lambda *a, **kw: pytest.fail("unexpected request"))
-    monkeypatch.setattr("hermes_cli.runtime_provider.resolve_runtime_provider",
+    monkeypatch.setattr("synapse_cli.runtime_provider.resolve_runtime_provider",
                         lambda **kw: pytest.fail("ambient credential lookup"))
     assert fetch_account_usage(opencode_go_profile.name, api_key=key) is None
     assert opencode_go_profile.fetch_account_usage(api_key=key) is None
-    monkeypatch.setattr("hermes_cli.runtime_provider.resolve_runtime_provider", lambda **kw: {"api_key": key})
+    monkeypatch.setattr("synapse_cli.runtime_provider.resolve_runtime_provider", lambda **kw: {"api_key": key})
     assert opencode_go_profile.fetch_account_usage() is None
     assert not conversions

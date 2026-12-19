@@ -7,11 +7,11 @@ import pytest
 
 from scripts.releases import cdn77
 
-BASE = "https://hermes-assets.nousresearch.com"
+BASE = "https://synapse-assets.nousresearch.com"
 FEED = "releases/darwin/stable/latest-mac.yml"
 HEAD = "releases/stable/index.html"
-CANARY_DMG = "releases/darwin/canary/HermesBundled-mac-arm64.dmg"
-POOL = "releases/termux/canary/pool/main/h/hermes/hermes_1.0+canary.1_all.deb"
+CANARY_DMG = "releases/darwin/canary/SynapseBundled-mac-arm64.dmg"
+POOL = "releases/termux/canary/pool/main/h/synapse/synapse_1.0+canary.1_all.deb"
 BY_HASH = "releases/termux/canary/dists/x/by-hash/SHA256/abc"
 CACHE = "ci-cache/something"
 OLD_FEED = "releases/linux/stable/latest-linux.yml"
@@ -35,8 +35,8 @@ def test_objects_that_are_never_overwritten_are_not_purged():
 
 def test_paths_are_the_encoded_public_url_path():
     assert cdn77.url_paths([CANARY_DMG, POOL], BASE) == [
-        "/releases/darwin/canary/HermesBundled-mac-arm64.dmg",
-        "/releases/termux/canary/pool/main/h/hermes/hermes_1.0%2Bcanary.1_all.deb",
+        "/releases/darwin/canary/SynapseBundled-mac-arm64.dmg",
+        "/releases/termux/canary/pool/main/h/synapse/synapse_1.0%2Bcanary.1_all.deb",
     ]
     assert cdn77.url_paths(["a b/*.yml"], BASE + "/mirror") == ["/mirror/a%20b/%2A.yml"]
 
@@ -163,9 +163,9 @@ def test_prefetch_warms_the_staged_archive_objects_and_never_fails_the_release(m
         calls.append(request)
         return {"id": "job"}
 
-    assert cdn77.prefetch("rc.2-v1.0.2", ["apps/desktop/release/Hermes 1.0.msixbundle"], send=send) == 1
+    assert cdn77.prefetch("rc.2-v1.0.2", ["apps/desktop/release/Synapse 1.0.msixbundle"], send=send) == 1
     assert calls[0].full_url == "https://api.cdn77.com/v3/cdn/42/job/prefetch"
-    assert json.loads(calls[0].data) == {"paths": ["/releases/tag/rc.2-v1.0.2/Hermes%201.0.msixbundle"]}
+    assert json.loads(calls[0].data) == {"paths": ["/releases/tag/rc.2-v1.0.2/Synapse%201.0.msixbundle"]}
 
     def rejected(request):
         raise http_error(403)

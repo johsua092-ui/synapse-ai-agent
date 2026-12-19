@@ -10,7 +10,7 @@ import {
   setPreviewScope
 } from './preview'
 
-const TABS_STORAGE_KEY = 'hermes.desktop.previewTabs.v2'
+const TABS_STORAGE_KEY = 'synapse.desktop.previewTabs.v2'
 
 function fileTarget(source: string): PreviewTarget {
   return { kind: 'file', label: source, path: source, previewKind: 'text', source, url: `file://${source}` }

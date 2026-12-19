@@ -1,12 +1,12 @@
 import type { QueryClient } from '@tanstack/react-query'
 import type { ChangeEvent, RefObject } from 'react'
 
-import { saveHermesConfig } from '@/hermes'
+import { saveSynapseConfig } from '@/synapse'
 import { confirm } from '@/store/confirm'
 import { notify, notifyError } from '@/store/notifications'
-import type { HermesConfigRecord } from '@/types/hermes'
+import type { SynapseConfigRecord } from '@/types/synapse'
 
-import { hermesConfigCacheWriter, hermesConfigKey } from '../hooks/use-config-record'
+import { synapseConfigCacheWriter, synapseConfigKey } from '../hooks/use-config-record'
 
 import { type ConfigSettingsDraft, importedOwnedWrites, withOwnedFrom, withWritten } from './config-draft'
 import { clearsEnabledToolsets, setNested } from './helpers'
@@ -14,11 +14,11 @@ import { STT_TOOLSET_QUERY_PREFIX } from './stt-provider-field'
 
 interface OwnedConfigWritesDeps {
   draft: RefObject<ConfigSettingsDraft | null>
-  config: HermesConfigRecord | null
+  config: SynapseConfigRecord | null
   queryClient: QueryClient
-  setConfig: (config: HermesConfigRecord) => void
+  setConfig: (config: SynapseConfigRecord) => void
   /** The page's ordinary edit (owned keys in *proposed* are ignored there). */
-  applyConfig: (proposed: HermesConfigRecord) => void
+  applyConfig: (proposed: SynapseConfigRecord) => void
   failedMessage: string
   wipeConfirmTitle: string
 }
@@ -82,8 +82,8 @@ export function ownedConfigWrites({
         const written = result.written ?? expected
         pending.baseline = withWritten(pending.baseline, written)
         pending.config = withWritten(pending.config, written)
-        await queryClient.cancelQueries({ queryKey: hermesConfigKey(pending.writeScope), exact: true })
-        hermesConfigCacheWriter(pending.writeScope)(pending.baseline)
+        await queryClient.cancelQueries({ queryKey: synapseConfigKey(pending.writeScope), exact: true })
+        synapseConfigCacheWriter(pending.writeScope)(pending.baseline)
         setConfig(pending.config)
 
         if (Object.keys(written).some(key => key.startsWith('stt.'))) {
@@ -107,13 +107,13 @@ export function ownedConfigWrites({
 
     const patch = entries.reduce(
       (next, [key, value]) => (value === null ? next : setNested(next, key, value)),
-      {} as HermesConfigRecord
+      {} as SynapseConfigRecord
     )
 
     const unset = entries.filter(([, value]) => value === null).map(([key]) => key.split('.'))
 
     return runBackendWrite(async () => {
-      const result = await saveHermesConfig(patch, draft.current?.writeScope, { unset })
+      const result = await saveSynapseConfig(patch, draft.current?.writeScope, { unset })
 
       if (!result.ok) {
         throw new Error(failedMessage)
@@ -126,7 +126,7 @@ export function ownedConfigWrites({
   // The only place an owned key is read from a whole config: each owned key the imported file
   // contains is its own write, queued after any in flight (absent keys stay untouched); the rest
   // is an ordinary edit. An import the user cancels (it would clear Enabled Toolsets) writes neither.
-  const importConfig = (imported: HermesConfigRecord) => {
+  const importConfig = (imported: SynapseConfigRecord) => {
     const apply = () => {
       const pending = draft.current
 
@@ -179,7 +179,7 @@ export function ownedConfigWrites({
   }
 
   /** After a plain save: what autodetect runs (and whether speech-to-text is off) follows stt.*. */
-  const afterPlainSave = (patch: HermesConfigRecord) => {
+  const afterPlainSave = (patch: SynapseConfigRecord) => {
     if ('stt' in patch) {
       void queryClient.invalidateQueries({ queryKey: STT_TOOLSET_QUERY_PREFIX })
     }

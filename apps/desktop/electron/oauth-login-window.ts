@@ -116,7 +116,7 @@ export function startOauthLoginWindow<S>(
     try {
       win = deps.createWindow({
         session,
-        title: silent ? 'Connecting to Hermes Cloud agent…' : shellMessages.oauthWindowTitle(),
+        title: silent ? 'Connecting to Synapse Cloud agent…' : shellMessages.oauthWindowTitle(),
         // Silent windows start hidden: the auto-SSO chain normally finishes
         // in well under a second and never needs to be seen.
         show: !silent && !hiddenRecovery

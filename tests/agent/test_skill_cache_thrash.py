@@ -49,7 +49,7 @@ def test_cache_survives_platform_empty_string_none_flapping(tmp_path):
         assert scan_count == 1  # First scan
 
         # Second call: platform explicitly "" (what the TUI gateway sets)
-        with patch.dict(os.environ, {"HERMES_PLATFORM": ""}, clear=False):
+        with patch.dict(os.environ, {"SYNAPSE_PLATFORM": ""}, clear=False):
             cmds2 = get_skill_commands()
         # Both "" and None normalize to None — cache hit, NO rescan
         assert cmds2 is cmds1
@@ -71,7 +71,7 @@ def test_cache_creates_multiple_slots_for_distinct_platform_or_home(tmp_path):
     """
     import os
     import agent.skill_commands as sc_mod
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from synapse_constants import reset_synapse_home_override, set_synapse_home_override
 
     profile_a = tmp_path / "profile_a"
     profile_b = tmp_path / "profile_b"
@@ -95,42 +95,42 @@ def test_cache_creates_multiple_slots_for_distinct_platform_or_home(tmp_path):
         patch("agent.skill_commands.scan_skill_commands", side_effect=counting_scan),
     ):
         # Scan profile A, platform 'telegram'
-        token = set_hermes_home_override(profile_a)
+        token = set_synapse_home_override(profile_a)
         try:
-            with patch.dict(os.environ, {"HERMES_PLATFORM": "telegram"}):
+            with patch.dict(os.environ, {"SYNAPSE_PLATFORM": "telegram"}):
                 cmds_a_telegram = get_skill_commands()
         finally:
-            reset_hermes_home_override(token)
+            reset_synapse_home_override(token)
         assert "/a-skill" in cmds_a_telegram
         assert scan_count == 1  # First scan
 
         # Switch to profile B, same platform 'telegram' — different home → rescan
-        token = set_hermes_home_override(profile_b)
+        token = set_synapse_home_override(profile_b)
         try:
-            with patch.dict(os.environ, {"HERMES_PLATFORM": "telegram"}):
+            with patch.dict(os.environ, {"SYNAPSE_PLATFORM": "telegram"}):
                 cmds_b_telegram = get_skill_commands()
         finally:
-            reset_hermes_home_override(token)
+            reset_synapse_home_override(token)
         assert "/b-skill" in cmds_b_telegram
         assert scan_count == 2  # New (platform, home) key → second scan
 
         # Switch to profile A, platform 'discord' — different platform → rescan
-        token = set_hermes_home_override(profile_a)
+        token = set_synapse_home_override(profile_a)
         try:
-            with patch.dict(os.environ, {"HERMES_PLATFORM": "discord"}):
+            with patch.dict(os.environ, {"SYNAPSE_PLATFORM": "discord"}):
                 cmds_a_discord = get_skill_commands()
         finally:
-            reset_hermes_home_override(token)
+            reset_synapse_home_override(token)
         assert "/a-skill" in cmds_a_discord
         assert scan_count == 3  # New platform key → third scan
 
         # Back to profile A, telegram — cache hit from the first scan
-        token = set_hermes_home_override(profile_a)
+        token = set_synapse_home_override(profile_a)
         try:
-            with patch.dict(os.environ, {"HERMES_PLATFORM": "telegram"}):
+            with patch.dict(os.environ, {"SYNAPSE_PLATFORM": "telegram"}):
                 cmds_a_telegram_again = get_skill_commands()
         finally:
-            reset_hermes_home_override(token)
+            reset_synapse_home_override(token)
         # Same (platform='telegram', home=profile_a) as call 1 → cache hit
         assert cmds_a_telegram_again is cmds_a_telegram
         assert scan_count == 3  # No rescan
@@ -143,14 +143,14 @@ def test_cache_keys_project_as_third_dimension(tmp_path):
     """
     import agent.skill_commands as sc_mod
     from agent import skill_utils
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from synapse_constants import reset_synapse_home_override, set_synapse_home_override
 
     repo_a = tmp_path / "repo-a"
     repo_b = tmp_path / "repo-b"
     for repo in (repo_a, repo_b):
         (repo / ".git").mkdir(parents=True)
-    _make_skill((repo_a / ".hermes" / "skills"), "proj-a-skill")
-    _make_skill((repo_b / ".hermes" / "skills"), "proj-b-skill")
+    _make_skill((repo_a / ".synapse" / "skills"), "proj-a-skill")
+    _make_skill((repo_b / ".synapse" / "skills"), "proj-b-skill")
     # A shared, otherwise-empty home: only the project dimension differs.
     home = tmp_path / "shared-home"
     home.mkdir()
@@ -162,7 +162,7 @@ def test_cache_keys_project_as_third_dimension(tmp_path):
         return state["root"]
 
     def fake_project_dirs():
-        d = state["root"] / ".hermes" / "skills"
+        d = state["root"] / ".synapse" / "skills"
         return [d] if d.is_dir() else []
 
     scan_count = 0
@@ -173,7 +173,7 @@ def test_cache_keys_project_as_third_dimension(tmp_path):
         scan_count += 1
         return original_scan(*args, **kwargs)
 
-    token = set_hermes_home_override(home)
+    token = set_synapse_home_override(home)
     try:
         with (
             patch.object(sc_mod, "_skill_commands_by_key", {}),
@@ -200,7 +200,7 @@ def test_cache_keys_project_as_third_dimension(tmp_path):
             assert get_skill_commands() is cmds_b
             assert scan_count == 2
     finally:
-        reset_hermes_home_override(token)
+        reset_synapse_home_override(token)
 
 
 def test_reload_invalidates_every_identity_slot(tmp_path):
@@ -208,7 +208,7 @@ def test_reload_invalidates_every_identity_slot(tmp_path):
     any (platform, home, project) identity, so every cached view must rescan."""
     import os
     import agent.skill_commands as sc_mod
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from synapse_constants import reset_synapse_home_override, set_synapse_home_override
     from agent.skill_commands import reload_skills
 
     profile_a = tmp_path / "profile_a"
@@ -222,22 +222,22 @@ def test_reload_invalidates_every_identity_slot(tmp_path):
 
     with patch.object(sc_mod, "_skill_commands_by_key", {}):
         for profile, expected in ((profile_a, "/a-skill"), (profile_b, "/b-skill")):
-            token = set_hermes_home_override(profile)
+            token = set_synapse_home_override(profile)
             try:
                 assert expected in get_skill_commands()
             finally:
-                reset_hermes_home_override(token)
+                reset_synapse_home_override(token)
         assert len(sc_mod._skill_commands_by_key) == 2
 
         # Add a skill to profile A, then reload from A: BOTH slots must drop.
         _make_skill(profile_a / "skills", "a-second-skill")
-        token = set_hermes_home_override(profile_a)
+        token = set_synapse_home_override(profile_a)
         try:
             result = reload_skills()
             assert "/a-second-skill" in {item["name"] for item in result["added"]} or \
                 result["added"], result
         finally:
-            reset_hermes_home_override(token)
+            reset_synapse_home_override(token)
         # reload_skills() repopulated ONLY the current (A) slot with a fresh view
         # (it saw the skill added after the original scan); B's stale slot is gone.
         slots = sc_mod._skill_commands_by_key
@@ -245,18 +245,18 @@ def test_reload_invalidates_every_identity_slot(tmp_path):
         (a_cmds,) = slots.values()
         assert "/a-skill" in a_cmds and "/a-second-skill" in a_cmds
         # The next lookup from B rescans and still sees its own view.
-        token = set_hermes_home_override(profile_b)
+        token = set_synapse_home_override(profile_b)
         try:
             assert "/b-skill" in get_skill_commands()
         finally:
-            reset_hermes_home_override(token)
+            reset_synapse_home_override(token)
 
 
 def test_plugin_skill_projection_cache_survives_profile_switching(tmp_path, monkeypatch):
     """Switching between profile A and profile B must not thrash a single-slot plugin skill cache (#166416)."""
     import agent.skill_commands as sc_mod
-    from hermes_cli import plugins
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from synapse_cli import plugins
+    from synapse_constants import reset_synapse_home_override, set_synapse_home_override
 
     homes = {}
     for label in ("a", "b"):
@@ -288,12 +288,12 @@ def test_plugin_skill_projection_cache_survives_profile_switching(tmp_path, monk
     monkeypatch.setattr(sc_mod, "_scan_plugin_skill_commands", counting_scan)
     try:
         for label in ("a", "b", "a"):
-            token = set_hermes_home_override(homes[label])
+            token = set_synapse_home_override(homes[label])
             try:
                 cmds = sc_mod.get_plugin_skill_commands()
                 assert f"/p-{label}:guide" in cmds
             finally:
-                reset_hermes_home_override(token)
+                reset_synapse_home_override(token)
         assert scans == 2
     finally:
         plugins._reset_plugin_managers_for_tests()
@@ -306,7 +306,7 @@ def test_profile_global_skills_reused_across_workspaces_with_project_override(tm
     import agent.skill_commands as sc_mod
     import tools.skills_tool as st
     from agent import skill_utils
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from synapse_constants import reset_synapse_home_override, set_synapse_home_override
 
     home = tmp_path / "home"
     for name in ("global-a", "global-b"):
@@ -316,11 +316,11 @@ def test_profile_global_skills_reused_across_workspaces_with_project_override(tm
     repo_b_override = tmp_path / "repo-b-override"
     for repo in (repo_a, repo_b_empty, repo_b_override):
         (repo / ".git").mkdir(parents=True)
-    _make_skill(repo_b_override / ".hermes" / "skills", "global-a")
-    (repo_b_override / ".hermes" / "skills" / "global-a" / "SKILL.md").write_text(
+    _make_skill(repo_b_override / ".synapse" / "skills", "global-a")
+    (repo_b_override / ".synapse" / "skills" / "global-a" / "SKILL.md").write_text(
         "---\nname: global-a\ndescription: Project B override.\n---\n# override\n", encoding="utf-8"
     )
-    _make_skill(repo_b_override / ".hermes" / "skills", "proj-only")
+    _make_skill(repo_b_override / ".synapse" / "skills", "proj-only")
     (home / "config.yaml").write_text(
         f"skills:\n  trusted_project_dirs:\n    - {repo_b_override}\n", encoding="utf-8"
     )
@@ -349,7 +349,7 @@ def test_profile_global_skills_reused_across_workspaces_with_project_override(tm
     monkeypatch.setattr(sc_mod, "_scan_skill_md", track_scan)
     monkeypatch.setattr(st, "_read_skill_text", track_read)
 
-    token = set_hermes_home_override(home)
+    token = set_synapse_home_override(home)
     try:
         cmds_a = get_skill_commands()
         assert {"/global-a", "/global-b"} <= set(cmds_a)
@@ -368,7 +368,7 @@ def test_profile_global_skills_reused_across_workspaces_with_project_override(tm
         assert {"/global-b", "/proj-only"} <= set(cmds_b_override)
         assert global_scans == [] and global_reads == []
     finally:
-        reset_hermes_home_override(token)
+        reset_synapse_home_override(token)
 
 
 def test_profile_skill_cache_applies_app_gate_live_across_workspaces(tmp_path, monkeypatch):
@@ -377,7 +377,7 @@ def test_profile_skill_cache_applies_app_gate_live_across_workspaces(tmp_path, m
     import agent.skill_commands as sc_mod
     import tools.skills_tool as st
     from agent import skill_utils
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from synapse_constants import reset_synapse_home_override, set_synapse_home_override
 
     home = tmp_path / "home"
     skill_dir = home / "skills" / "needs-app"
@@ -399,11 +399,11 @@ def test_profile_skill_cache_applies_app_gate_live_across_workspaces(tmp_path, m
     monkeypatch.setattr(skill_utils, "find_project_root", lambda start=None: active_repo["root"])
     monkeypatch.setattr(st, "skill_matches_apps", lambda fm: not fm.get("requires_apps") or app_ready[0])
 
-    token = set_hermes_home_override(home)
+    token = set_synapse_home_override(home)
     try:
         assert "/needs-app" not in get_skill_commands()
         app_ready[0] = True
         active_repo["root"] = repo_b
         assert "/needs-app" in get_skill_commands()
     finally:
-        reset_hermes_home_override(token)
+        reset_synapse_home_override(token)

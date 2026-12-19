@@ -26,7 +26,7 @@ import pytest
 
 
 class _EveryScratchRootPruned(set):
-    """``hermes_constants._scratch_pruned_roots`` for the test process: every scratch root reads
+    """``synapse_constants._scratch_pruned_roots`` for the test process: every scratch root reads
     as already pruned, so resolving a scratch dir starts no detached prune and leaves no
     ``.last_prune`` stamp. A test of the gate swaps in an empty ``set()``."""
 
@@ -43,12 +43,12 @@ _UVICORN_NAMES = ("uvicorn", "uvicorn.error", "uvicorn.access", "uvicorn.asgi")
 _uvicorn_before_file: dict[str, tuple[list[logging.Handler], int, bool, bool]] = {}
 _INITIAL_CWD = os.getcwd()
 _SESSION_SSL_CONTEXT = ssl.SSLContext
-# Production modules that bind a ``hermes_cli.config`` function at import and that the setup
+# Production modules that bind a ``synapse_cli.config`` function at import and that the setup
 # wizard tests patch at the source: (importer, name, source). A file that first imports the
 # importer under the patch leaves it holding the double after undo.
 _SOURCE_BOUND_REEXPORTS = (
-    ("hermes_cli.setup", "get_env_value", "hermes_cli.config"),
-    ("hermes_cli.gateway", "get_env_value", "hermes_cli.config"),
+    ("synapse_cli.setup", "get_env_value", "synapse_cli.config"),
+    ("synapse_cli.gateway", "get_env_value", "synapse_cli.config"),
 )
 # agent.model_metadata's in-process per-endpoint verdicts (probe path, TCP blackhole, local
 # context probe, Bedrock probe failure, endpoint catalog memo): each answers the next file.
@@ -58,12 +58,12 @@ _MODEL_METADATA_VERDICT_CACHES = (
 )
 
 _LEAKED_ENV_VARS_TO_CLEAR = (
-    "HERMES_CONFIG_BACKEND",
-    "HERMES_CONFIG_REMOTE_URL",
-    "HERMES_CONFIG_INSTANCE_ID",
-    "HERMES_SINGLE_QUERY_SESSION",
-    "HERMES_SERVE_HEADLESS",
-    "HERMES_LANGUAGE",
+    "SYNAPSE_CONFIG_BACKEND",
+    "SYNAPSE_CONFIG_REMOTE_URL",
+    "SYNAPSE_CONFIG_INSTANCE_ID",
+    "SYNAPSE_SINGLE_QUERY_SESSION",
+    "SYNAPSE_SERVE_HEADLESS",
+    "SYNAPSE_LANGUAGE",
 )
 
 
@@ -72,7 +72,7 @@ def _is_test_stub_module(mod: object) -> bool:
     if isinstance(mod, (MagicMock, types.SimpleNamespace)):
         return True
     if isinstance(mod, types.ModuleType):
-        return bool(mod.__dict__.get("_hermes_test_stub"))
+        return bool(mod.__dict__.get("_synapse_test_stub"))
     return False
 
 
@@ -85,7 +85,7 @@ def install_importorskip_stub_guard() -> None:
     real-SDK test calling ``pytest.importorskip("telegram")`` would see that
     mock and fail instead of skipping.
     """
-    if getattr(pytest.importorskip, "_hermes_stub_guarded", False):
+    if getattr(pytest.importorskip, "_synapse_stub_guarded", False):
         return
 
     def _guarded_importorskip(modname: str, minversion: str | None = None, reason: str | None = None, *, exc_type=None):
@@ -100,7 +100,7 @@ def install_importorskip_stub_guard() -> None:
         kwargs = {"exc_type": exc_type} if exc_type is not None else {}
         return _ORIG_IMPORTORSKIP(modname, minversion=minversion, reason=reason, **kwargs)
 
-    _guarded_importorskip._hermes_stub_guarded = True  # type: ignore[attr-defined]
+    _guarded_importorskip._synapse_stub_guarded = True  # type: ignore[attr-defined]
     pytest.importorskip = _guarded_importorskip  # type: ignore[assignment]
 
 
@@ -117,13 +117,13 @@ def capture_initial_singletons_before_test() -> None:
             logger = logging.getLogger(name)
             _uvicorn_before_file[name] = (list(logger.handlers), logger.level, logger.propagate, logger.disabled)
     if _WEB_SERVER_INITIAL_SESSION_TOKEN is None:
-        ws = sys.modules.get("hermes_cli.web_server")
+        ws = sys.modules.get("synapse_cli.web_server")
         if ws is not None and isinstance(getattr(ws, "_SESSION_TOKEN", None), str):
             _WEB_SERVER_INITIAL_SESSION_TOKEN = ws._SESSION_TOKEN
 
 
 def _restore_uvicorn_logging() -> None:
-    # Both real test servers and the Hermes listener configure these process-wide loggers.
+    # Both real test servers and the Synapse listener configure these process-wide loggers.
     # A handler that outlives its file points at the previous capture stream.
     for name, (handlers, level, propagate, disabled) in _uvicorn_before_file.items():
         logger = logging.getLogger(name)
@@ -136,7 +136,7 @@ def _restore_uvicorn_logging() -> None:
 
 def _reset_web_server() -> None:
     global _WEB_SERVER_INITIAL_SESSION_TOKEN
-    ws = sys.modules.get("hermes_cli.web_server")
+    ws = sys.modules.get("synapse_cli.web_server")
     if ws is not None:
         if _WEB_SERVER_INITIAL_SESSION_TOKEN is None and isinstance(getattr(ws, "_SESSION_TOKEN", None), str):
             _WEB_SERVER_INITIAL_SESSION_TOKEN = ws._SESSION_TOKEN
@@ -151,12 +151,12 @@ def _reset_web_server() -> None:
         for attr in ("_SSH_OWNER_NONCE", "_SSH_RUNTIME_PURELIB", "_SSH_RUNTIME_MARKER", "_LAST_GATEWAY_RESTART"):
             if hasattr(ws, attr):
                 setattr(ws, attr, None)
-    da = sys.modules.get("hermes_cli.dashboard_auth")
+    da = sys.modules.get("synapse_cli.dashboard_auth")
     if da is not None and callable(getattr(da, "clear_providers", None)):
         da.clear_providers()
     # /api/status's 10 s topology cache is keyed by collector, not by home: a file's status read
-    # would otherwise answer the next file's, scanned under the previous file's HERMES_HOME.
-    wsg = sys.modules.get("hermes_cli.web_server_gateway")
+    # would otherwise answer the next file's, scanned under the previous file's SYNAPSE_HOME.
+    wsg = sys.modules.get("synapse_cli.web_server_gateway")
     if wsg is not None:
         wsg._TOPOLOGY_CACHE.update(ts=0.0, data=None, fn=None)
 
@@ -179,7 +179,7 @@ def _reset_gateway_runner() -> None:
 
 
 def _reset_config_backend() -> None:
-    cb = sys.modules.get("hermes_cli.config_backend")
+    cb = sys.modules.get("synapse_cli.config_backend")
     if cb is not None:
         if hasattr(cb, "_BOOTSTRAPPED"):
             cb._BOOTSTRAPPED = False
@@ -195,7 +195,7 @@ def _reset_config_backend() -> None:
 
 
 def _reset_env_loader() -> None:
-    el = sys.modules.get("hermes_cli.env_loader")
+    el = sys.modules.get("synapse_cli.env_loader")
     if el is None:
         return
     for name in (
@@ -214,7 +214,7 @@ def _reset_env_loader() -> None:
 
 
 def _reset_auth_store(*, clear_holders: bool = False) -> None:
-    auth = sys.modules.get("hermes_cli.auth")
+    auth = sys.modules.get("synapse_cli.auth")
     if auth is None:
         return
     if hasattr(auth, "_global_auth_store_cache"):
@@ -231,7 +231,7 @@ def _reset_auth_store(*, clear_holders: bool = False) -> None:
 def _reset_version_info(is_e2e: bool) -> None:
     if is_e2e or _VERSION_INFO_SEED is None:
         return
-    vi = sys.modules.get("hermes_cli.version_info")
+    vi = sys.modules.get("synapse_cli.version_info")
     if vi is not None and hasattr(vi, "_cached_version_info"):
         vi._cached_version_info = _VERSION_INFO_SEED
 
@@ -275,7 +275,7 @@ def _reset_persistence() -> None:
 
 
 def _prune_layer_provider_slugs(prov_mod: object, layer_slugs: set[str]) -> None:
-    mcs = sys.modules.get("hermes_cli.models_catalog_static")
+    mcs = sys.modules.get("synapse_cli.models_catalog_static")
     if mcs is None:
         return
     canon = getattr(mcs, "CANONICAL_PROVIDERS", None)
@@ -299,7 +299,7 @@ def _prune_layer_provider_slugs(prov_mod: object, layer_slugs: set[str]) -> None
     if isinstance(plabels, dict):
         for slug in dropped:
             plabels.pop(slug, None)
-    auth_mod = sys.modules.get("hermes_cli.auth")
+    auth_mod = sys.modules.get("synapse_cli.auth")
     auth_reg = getattr(auth_mod, "PROVIDER_REGISTRY", None) if auth_mod is not None else None
     if isinstance(auth_reg, dict):
         for slug in dropped:
@@ -327,19 +327,19 @@ def _reset_providers() -> None:
 
 def _reset_plugins_and_persistence() -> None:
     _reset_persistence()
-    plugins_mod = sys.modules.get("hermes_cli.plugins")
+    plugins_mod = sys.modules.get("synapse_cli.plugins")
     if plugins_mod is not None and callable(getattr(plugins_mod, "_reset_plugin_managers_for_tests", None)):
         plugins_mod._reset_plugin_managers_for_tests()
     _reset_providers()
-    ul = sys.modules.get("hermes_cli.update_lock")
+    ul = sys.modules.get("synapse_cli.update_lock")
     if ul is not None:
         own_ct = getattr(ul, "_OWN_CT", None)
         if isinstance(own_ct, dict):
             own_ct.clear()
-    hc = sys.modules.get("hermes_constants")
+    hc = sys.modules.get("synapse_constants")
     if hc is not None and hasattr(hc, "_scratch_pruned_roots"):
         hc._scratch_pruned_roots = EVERY_SCRATCH_ROOT_PRUNED
-    pc = sys.modules.get("hermes_cli.plugin_catalog")
+    pc = sys.modules.get("synapse_cli.plugin_catalog")
     if pc is not None and hasattr(pc, "_live_fetch_failed_until"):
         # The test network fence fails every real live-catalog fetch, and the failure is remembered
         # for 60 s: the next file would read "catalog unreachable" from a fetch it never made.
@@ -347,7 +347,7 @@ def _reset_plugins_and_persistence() -> None:
 
 
 def _reset_relay_and_pools() -> None:
-    rsm = sys.modules.get("hermes_cli.observability.relay_shared_metrics")
+    rsm = sys.modules.get("synapse_cli.observability.relay_shared_metrics")
     if rsm is not None:
         if callable(getattr(rsm, "shutdown_runtimes", None)):
             rsm.shutdown_runtimes()
@@ -434,7 +434,7 @@ def _reset_approval_state() -> None:
 
 
 def _reset_retirement_and_receipts() -> None:
-    br = sys.modules.get("hermes_cli.backend_retirement")
+    br = sys.modules.get("synapse_cli.backend_retirement")
     fence = getattr(br, "retirement", None) if br is not None else None
     if fence is not None and hasattr(fence, "_lock"):
         with fence._lock:
@@ -443,12 +443,12 @@ def _reset_retirement_and_receipts() -> None:
             fence._token = None
             fence._committed = False
             fence._expires_at = 0.0
-    ur = sys.modules.get("hermes_cli.update_receipt")
+    ur = sys.modules.get("synapse_cli.update_receipt")
     if ur is not None:
         finalized = getattr(ur, "_FINALIZED", None)
         if isinstance(finalized, dict):
             finalized.clear()
-    ssh_fs = sys.modules.get("hermes_cli.ssh_workspace_fs")
+    ssh_fs = sys.modules.get("synapse_cli.ssh_workspace_fs")
     if ssh_fs is not None:
         for attr in ("_BACKENDS", "_DIAL_LOCKS", "_ENDPOINT_LOCKS"):
             obj = getattr(ssh_fs, attr, None)
@@ -493,13 +493,13 @@ def _reset_process_registry() -> None:
 
 
 def _reset_update_attempt() -> None:
-    """End the ``hermes update`` attempt a test left armed past its commit point.
+    """End the ``synapse update`` attempt a test left armed past its commit point.
 
     ``cmd_update`` keeps its commit-point state for the process; the next attempt clears it at
     its start. In a shared worker, a test that only drives the fleet restart would otherwise
     read the earlier test's attempt as past the commit point and skip the stale-unit check.
     """
-    commit = sys.modules.get("hermes_cli.update_cmd_commit")
+    commit = sys.modules.get("synapse_cli.update_cmd_commit")
     if commit is not None:
         commit.begin_update_attempt()
 
@@ -508,7 +508,7 @@ def _reset_truststore_injection() -> None:
     """Undo a mid-run ``truststore.inject_into_ssl()`` so the next file starts on the
     ``ssl.SSLContext`` the session started with, as it would solo.
 
-    Production injects once at process start (pm/launch.py, hermes_cli.main), before any HTTPS
+    Production injects once at process start (pm/launch.py, synapse_cli.main), before any HTTPS
     library binds the class. Here the first test that builds a provider client reaches
     ``agent.ssl_verify.install_truststore()`` mid-process, after ``botocore.httpsession`` bound
     the stdlib class at import; ssl.py's ``options`` setter resolves ``SSLContext`` through the
@@ -526,11 +526,11 @@ def _reset_truststore_injection() -> None:
 
 def _reset_contextvars() -> None:
     specs: tuple[tuple[str, tuple[tuple[str, object], ...]], ...] = (
-        ("hermes_scope", (("_STATE", None),)),
+        ("synapse_scope", (("_STATE", None),)),
         ("gateway.session_policy", (("_ACTIVE_POLICY", None), ("_TURN_PROFILE", None))),
         ("gateway.hosted_room_execution_policy", (("_CURRENT_POLICY", None), ("_PROFILE_ROUTED", False))),
         ("agent.relay_runtime", (("_CURRENT_TURN", None), ("_MANAGED_CALLBACK_DEPTH", 0))),
-        ("hermes_cli.update_receipt", (("_current", None), ("_scope_terminal", None))),
+        ("synapse_cli.update_receipt", (("_current", None), ("_scope_terminal", None))),
         (
             "approval.context",
             (
@@ -538,7 +538,7 @@ def _reset_contextvars() -> None:
                 ("_approval_turn_id", ""),
                 ("_approval_tool_call_id", ""),
                 ("_approval_session_id", ""),
-                ("_hermes_interactive_ctx", None),
+                ("_synapse_interactive_ctx", None),
             ),
         ),
     )
@@ -552,7 +552,7 @@ def _reset_contextvars() -> None:
                 var.set(default)
     # ``clear_session_vars`` sets every session var to ``""`` (explicitly cleared), not back to
     # "never bound", and pytest runs every test in the main thread's context: one file's
-    # set/clear pair then masks ``HERMES_SESSION_*`` env that a later file sets with monkeypatch.
+    # set/clear pair then masks ``SYNAPSE_SESSION_*`` env that a later file sets with monkeypatch.
     session_context = sys.modules.get("gateway.session_context")
     if session_context is not None:
         session_context.reset_session_vars()
@@ -575,7 +575,7 @@ def _reset_speech_interrupt_latch() -> None:
 def _restore_source_bound_reexports() -> None:
     """Re-bind each ``_SOURCE_BOUND_REEXPORTS`` importer to its source's function.
 
-    ``from hermes_cli.config import get_env_value`` binds whatever the source holds at the
+    ``from synapse_cli.config import get_env_value`` binds whatever the source holds at the
     importer's FIRST import. By the file boundary every monkeypatch is undone, so the source holds
     the real function again; an importer first imported under the patch still holds the double.
     """

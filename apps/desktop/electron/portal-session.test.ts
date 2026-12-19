@@ -1,5 +1,5 @@
 /**
- * Behaviour tests for the desktop's portal session (client `hermes-desktop`):
+ * Behaviour tests for the desktop's portal session (client `synapse-desktop`):
  * system-browser login, single-flight refresh with rotation persisted before
  * use, invalid_grant = signed out, and the §5 agent token exchange. All I/O is
  * injected — no Electron, no sockets, no live portal.
@@ -65,7 +65,7 @@ const fresh = (overrides: Partial<NativeTokenSet> = {}): NativeTokenSet => ({
   accessToken: 'AT-1',
   refreshToken: 'RT-1',
   expiresAt: 10_000,
-  provider: 'hermes-desktop',
+  provider: 'synapse-desktop',
   userId: '',
   ...overrides
 })
@@ -125,7 +125,7 @@ test('login runs the §1 system-browser authorize and §2 code exchange, then st
 
   const authorize = new URL(opened[0])
   expect(`${authorize.origin}${authorize.pathname}`).toBe(`${PORTAL}/oauth/authorize`)
-  expect(authorize.searchParams.get('client_id')).toBe('hermes-desktop')
+  expect(authorize.searchParams.get('client_id')).toBe('synapse-desktop')
   expect(authorize.searchParams.get('redirect_uri')).toBe('http://127.0.0.1:53123/callback')
 
   state.hit(`code=CODE-1&state=${authorize.searchParams.get('state')}`)
@@ -135,7 +135,7 @@ test('login runs the §1 system-browser authorize and §2 code exchange, then st
   expect(posts[0].url).toBe(TOKEN_URL)
   expect(posts[0].body).toMatchObject({
     grant_type: 'authorization_code',
-    client_id: 'hermes-desktop',
+    client_id: 'synapse-desktop',
     code: 'CODE-1',
     redirect_uri: 'http://127.0.0.1:53123/callback'
   })
@@ -204,7 +204,7 @@ test('§3 refresh is single-flight and persists the rotated refresh token before
 
   await expect(Promise.all([a, b])).resolves.toEqual(['AT-2', 'AT-2'])
   expect(posts).toEqual([
-    { url: TOKEN_URL, body: { grant_type: 'refresh_token', client_id: 'hermes-desktop', refresh_token: 'RT-1' } }
+    { url: TOKEN_URL, body: { grant_type: 'refresh_token', client_id: 'synapse-desktop', refresh_token: 'RT-1' } }
   ])
   expect(store.events).toEqual(['store:RT-2', 'use:AT-2'])
 })
@@ -293,7 +293,7 @@ test('§5 exchange posts exactly the contract literals with the current portal a
     accessToken: 'AGENT-AT',
     refreshToken: '',
     expiresAt: 1_900,
-    provider: 'hermes-cloud-agent',
+    provider: 'synapse-cloud-agent',
     machinePassSource: 'portal',
     userId: 'agt_1'
   })
@@ -302,7 +302,7 @@ test('§5 exchange posts exactly the contract literals with the current portal a
       url: TOKEN_URL,
       body: {
         grant_type: 'urn:ietf:params:oauth:grant-type:token-exchange',
-        client_id: 'hermes-desktop',
+        client_id: 'synapse-desktop',
         subject_token: 'AT-1',
         subject_token_type: 'urn:ietf:params:oauth:token-type:access_token',
         audience: 'agent:agt_1'

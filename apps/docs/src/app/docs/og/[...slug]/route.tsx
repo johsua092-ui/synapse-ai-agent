@@ -18,7 +18,7 @@ const fonts = [
 
 const INK = '#f2f2f2';
 const NAVY = '#00002e';
-const DEFAULT_DESCRIPTION = 'Hermes Agent documentation. The self-improving AI agent.';
+const DEFAULT_DESCRIPTION = 'Synapse Agent documentation. The self-improving AI agent.';
 
 /** Oswald Light averages about 0.42 em per character: one line from 168 px down to 96 px, else two
  * lines at up to 76 px, inside the 740 px title column left of the wing. */

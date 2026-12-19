@@ -24,7 +24,7 @@ let releaseRaced: () => void = () => undefined
 const racedAsked = vi.fn()
 
 vi.mock('@/api/system', () => ({
-  checkHermesUpdate: (_force: boolean, owner: { connectionId: string }, contact: { passive?: boolean } = {}) =>
+  checkSynapseUpdate: (_force: boolean, owner: { connectionId: string }, contact: { passive?: boolean } = {}) =>
     owner.connectionId === 'raced'
       ? contact.passive
         ? Promise.reject(new Error('ECONNREFUSED'))
@@ -50,7 +50,7 @@ const { applyEverythingUpdate } = await import('@/store/updates')
 const { refreshMachineVersion } = await import('@/store/machine-versions')
 
 function desktopWith(updateAll: ReturnType<typeof vi.fn>, ids: string[]): void {
-  Object.defineProperty(window, 'hermesDesktop', {
+  Object.defineProperty(window, 'synapseDesktop', {
     configurable: true,
     value: {
       connections: { updateAll },
@@ -66,13 +66,13 @@ function desktopWith(updateAll: ReturnType<typeof vi.fn>, ids: string[]): void {
 }
 
 afterEach(() => {
-  Object.defineProperty(window, 'hermesDesktop', { configurable: true, value: undefined, writable: true })
+  Object.defineProperty(window, 'synapseDesktop', { configurable: true, value: undefined, writable: true })
 })
 
 it('update everything updates only the machines that are behind: up to date skipped, unchecked left as is', async () => {
   const updateAll = vi.fn().mockResolvedValue({ ok: true, results: [] })
 
-  Object.defineProperty(window, 'hermesDesktop', {
+  Object.defineProperty(window, 'synapseDesktop', {
     configurable: true,
     value: {
       connections: { updateAll },

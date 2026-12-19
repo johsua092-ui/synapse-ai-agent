@@ -17,10 +17,10 @@ _REPO = Path(__file__).resolve().parents[2]
 
 def _write_key_from_another_process(home: Path, key: str, value: str) -> None:
     code = ("import sys, json\n"
-            "from hermes_cli.config_backend import write_config_key\n"
+            "from synapse_cli.config_backend import write_config_key\n"
             "write_config_key(sys.argv[1], sys.argv[2], json.loads(sys.argv[3]))\n")
     subprocess.run([sys.executable, "-c", code, str(home / "config.yaml"), key, value],
-                   cwd=_REPO, env={"HERMES_HOME": str(home), "HOME": str(home.parent), "PATH": "/usr/bin:/bin",
+                   cwd=_REPO, env={"SYNAPSE_HOME": str(home), "HOME": str(home.parent), "PATH": "/usr/bin:/bin",
                                    "PYTHONPATH": str(_REPO)}, check=True, timeout=120)
 
 
@@ -30,7 +30,7 @@ def prepared(tmp_path, monkeypatch):
 
     home = tmp_path / "home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     repo = tmp_path / "repo"
     repo.mkdir()
     monkeypatch.setattr(paths, "repo_root", lambda: repo)
@@ -41,8 +41,8 @@ def prepared(tmp_path, monkeypatch):
 def test_an_unrelated_key_written_meanwhile_neither_refuses_nor_is_lost(prepared):
     """The default install of a platform plugin enabled it while the user answered the dashboard's metrics
     prompt: the whole-file compare refused the enable, leaving the plugin installed but disabled."""
-    from hermes_cli.runtime_state import finish_publication, runtime_lock
-    from hermes_yaml import safe_load
+    from synapse_cli.runtime_state import finish_publication, runtime_lock
+    from synapse_yaml import safe_load
     from pm.publication import PluginSelection
 
     home, repo = prepared
@@ -59,7 +59,7 @@ def test_an_unrelated_key_written_meanwhile_neither_refuses_nor_is_lost(prepared
 
 
 def test_a_plugin_selection_written_meanwhile_still_refuses_and_survives(prepared):
-    from hermes_cli.runtime_state import runtime_lock
+    from synapse_cli.runtime_state import runtime_lock
     from pm.publication import PluginSelection, SelectionChanged
 
     home, repo = prepared
@@ -75,7 +75,7 @@ def test_a_plugin_selection_written_meanwhile_still_refuses_and_survives(prepare
 
 @pytest.mark.parametrize("case", ["creation", "selection", "provider", "eviction"])
 def test_edit_after_the_selection_scan_is_not_adopted_as_the_publish_base(prepared, monkeypatch, case):
-    from hermes_cli.runtime_state import runtime_lock
+    from synapse_cli.runtime_state import runtime_lock
     from pm import publication
     from pm.environments import install_state_dir
     from pm.plugin_eviction import PluginEviction
@@ -114,7 +114,7 @@ def test_edit_after_the_selection_scan_is_not_adopted_as_the_publish_base(prepar
 
 
 def test_a_direct_edit_during_the_journal_write_survives(prepared, monkeypatch):
-    from hermes_cli.runtime_state import runtime_lock
+    from synapse_cli.runtime_state import runtime_lock
     from pm import publication
     from pm.environments import install_state_dir
 
@@ -126,7 +126,7 @@ def test_a_direct_edit_during_the_journal_write_survives(prepared, monkeypatch):
     def write_then_edit(path, data):
         write(path, data)
         if path.name == "publication.json":
-            config.write_bytes(theirs)  # an editor that does not take Hermes' lock
+            config.write_bytes(theirs)  # an editor that does not take Synapse' lock
 
     with runtime_lock(repo):
         change = publication.PluginSelection({"home": str(home), "enabled": ["qqbot"], "disabled": []})
@@ -139,7 +139,7 @@ def test_a_direct_edit_during_the_journal_write_survives(prepared, monkeypatch):
 
 @pytest.mark.parametrize("existing", [False, True])
 def test_eviction_rolls_back_only_its_own_edits_on_a_late_profile_conflict(prepared, monkeypatch, existing):
-    from hermes_cli.runtime_state import recover_publication, runtime_lock
+    from synapse_cli.runtime_state import recover_publication, runtime_lock
     from pm import publication
     from pm.environments import install_state_dir
     from pm.plugin_eviction import PluginEviction
@@ -179,9 +179,9 @@ def test_eviction_rolls_back_only_its_own_edits_on_a_late_profile_conflict(prepa
 @pytest.mark.platforms("posix")
 @pytest.mark.parametrize("target_in_batch", [False, True])
 def test_eviction_rollback_keeps_an_edit_started_after_replacing_a_link(prepared, monkeypatch, target_in_batch):
-    from hermes_cli import runtime_state
-    from hermes_cli.config_backend import write_config_key
-    from hermes_yaml import safe_load
+    from synapse_cli import runtime_state
+    from synapse_cli.config_backend import write_config_key
+    from synapse_yaml import safe_load
     from pm import publication
     from pm.plugin_eviction import PluginEviction
     from tests.lock_contention import watch_file_lock_contention
@@ -254,9 +254,9 @@ def pm_waiting(monkeypatch):
 @pytest.mark.parametrize("key,value", [("plugins.enabled", ["extra"]), ("memory.provider", "other"),
                                        ("terminal.cwd", "work")])
 def test_selection_rechecks_other_live_profiles_after_waiting(prepared, pm_waiting, key, value):
-    from hermes_cli.config_backend import path_write_lock, write_config_key
-    from hermes_cli.runtime_state import finish_publication, runtime_lock
-    from hermes_yaml import safe_load
+    from synapse_cli.config_backend import path_write_lock, write_config_key
+    from synapse_cli.runtime_state import finish_publication, runtime_lock
+    from synapse_yaml import safe_load
     from pm.environments import install_state_dir
     from pm.publication import PluginSelection, SelectionChanged
 
@@ -290,8 +290,8 @@ def test_selection_rechecks_other_live_profiles_after_waiting(prepared, pm_waiti
 
 @pytest.mark.platforms("windows", "posix")
 def test_inactive_plugin_enabled_while_waiting_for_metadata_needs_a_new_selection(prepared, monkeypatch):
-    from hermes_cli.config_backend import path_write_lock, write_config_key
-    from hermes_cli.runtime_state import runtime_lock
+    from synapse_cli.config_backend import path_write_lock, write_config_key
+    from synapse_cli.runtime_state import runtime_lock
     from pm.environments import install_state_dir
     from pm.publication import SelectionChanged, StagedPlugin
     from tests.lock_contention import watch_file_lock_contention
@@ -322,9 +322,9 @@ def test_inactive_plugin_enabled_while_waiting_for_metadata_needs_a_new_selectio
 @pytest.mark.parametrize("recover", [False, True], ids=["publish", "recover"])
 @pytest.mark.parametrize("replaced", ["first", "work"])
 def test_eviction_refuses_a_directory_replaced_while_waiting(prepared, pm_waiting, recover, replaced):
-    from hermes_cli import runtime_state
-    from hermes_cli.config_backend import path_write_lock
-    from hermes_yaml import safe_load
+    from synapse_cli import runtime_state
+    from synapse_cli.config_backend import path_write_lock
+    from synapse_yaml import safe_load
     from pm.environments import install_state_dir
     from pm.plugin_eviction import PluginEviction
     from pm.workspace import enabled_plugin_entries
@@ -369,9 +369,9 @@ def test_eviction_refuses_a_directory_replaced_while_waiting(prepared, pm_waitin
 @pytest.mark.parametrize("recover", [False, True], ids=["publish", "recover"])
 @pytest.mark.parametrize("target_in_batch", [False, True])
 def test_eviction_refuses_a_profile_redirected_while_waiting(prepared, pm_waiting, recover, target_in_batch):
-    from hermes_cli import runtime_state
-    from hermes_cli.config_backend import path_write_lock
-    from hermes_yaml import safe_load
+    from synapse_cli import runtime_state
+    from synapse_cli.config_backend import path_write_lock
+    from synapse_yaml import safe_load
     from pm.environments import install_state_dir
     from pm.plugin_eviction import PluginEviction
     from pm.workspace import enabled_plugin_entries
@@ -423,9 +423,9 @@ def test_eviction_refuses_a_profile_redirected_while_waiting(prepared, pm_waitin
 @pytest.mark.platforms("posix")
 @pytest.mark.parametrize("link_first", [False, True])
 def test_eviction_keeps_linked_homes_independent(prepared, link_first):
-    from hermes_cli.config_backend import write_config_key
-    from hermes_cli.runtime_state import finish_publication, runtime_lock
-    from hermes_yaml import safe_load
+    from synapse_cli.config_backend import write_config_key
+    from synapse_cli.runtime_state import finish_publication, runtime_lock
+    from synapse_yaml import safe_load
     from pm.plugin_eviction import PluginEviction
 
     home, repo = prepared
@@ -459,11 +459,11 @@ def test_eviction_keeps_linked_homes_independent(prepared, link_first):
 @pytest.mark.platforms("windows", "posix")
 @pytest.mark.parametrize("writer", ["set", "unset", "key", "consent", "rollback"])
 def test_a_writer_starting_during_replace_keeps_both_changes(prepared, monkeypatch, writer):
-    from hermes_cli import runtime_state
-    from hermes_cli.config import set_config_value, unset_config_value
-    from hermes_cli.config_backend import write_config_key
-    from hermes_cli.observability.shared_metrics_consent import save_consent
-    from hermes_yaml import safe_load
+    from synapse_cli import runtime_state
+    from synapse_cli.config import set_config_value, unset_config_value
+    from synapse_cli.config_backend import write_config_key
+    from synapse_cli.observability.shared_metrics_consent import save_consent
+    from synapse_yaml import safe_load
     from pm import publication
     from tests.lock_contention import watch_file_lock_contention
     from tests.waiting import wait_until
@@ -513,7 +513,7 @@ def test_a_writer_starting_during_replace_keeps_both_changes(prepared, monkeypat
 
 @pytest.mark.platforms("posix")
 def test_nested_config_write_cannot_reuse_a_displaced_lock(prepared):
-    from hermes_cli.config_backend import path_write_lock, write_config_key
+    from synapse_cli.config_backend import path_write_lock, write_config_key
 
     home, _ = prepared
     path = home / "config.yaml"
@@ -528,8 +528,8 @@ def test_nested_config_write_cannot_reuse_a_displaced_lock(prepared):
 
 @pytest.mark.platforms("posix")
 def test_waiting_config_writer_keeps_a_peer_edit_after_directory_replacement(prepared, monkeypatch):
-    from hermes_cli.config_backend import path_write_lock, write_config_key
-    from hermes_yaml import safe_load
+    from synapse_cli.config_backend import path_write_lock, write_config_key
+    from synapse_yaml import safe_load
     from tests.lock_contention import watch_file_lock_contention
     from tests.waiting import wait_until
     from utils import files
@@ -570,9 +570,9 @@ def test_waiting_config_writer_keeps_a_peer_edit_after_directory_replacement(pre
 
 @pytest.mark.platforms("posix")
 def test_waiting_config_set_keeps_a_peer_edit_when_publication_replaces_a_link(prepared, monkeypatch):
-    from hermes_cli import config, runtime_state
-    from hermes_cli.config_backend import write_config_key
-    from hermes_yaml import safe_load
+    from synapse_cli import config, runtime_state
+    from synapse_cli.config_backend import write_config_key
+    from synapse_yaml import safe_load
     from pm import publication
     from tests.lock_contention import watch_file_lock_contention
     from tests.waiting import wait_until

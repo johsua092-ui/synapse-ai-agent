@@ -3,8 +3,8 @@ import { atom } from 'nanostores'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type * as ProfileTagModule from '@/app/chat/profile-tag'
-import type * as HermesModule from '@/hermes'
-import type { SessionInfo } from '@/hermes'
+import type * as SynapseModule from '@/synapse'
+import type { SessionInfo } from '@/synapse'
 import type * as SessionStore from '@/store/session'
 import type * as SessionStatesStore from '@/store/session-states'
 
@@ -78,8 +78,8 @@ vi.mock('@/app/chat/profile-tag', async importOriginal => ({
   ProfileTag: () => null
 }))
 vi.mock('@/app/chat/session-drag', () => ({ startSessionDrag: vi.fn() }))
-vi.mock('@/hermes', async importOriginal => ({
-  ...(await importOriginal<typeof HermesModule>()),
+vi.mock('@/synapse', async importOriginal => ({
+  ...(await importOriginal<typeof SynapseModule>()),
   renameSession: vi.fn(),
   setSessionUnreadRemote: vi.fn(() => Promise.resolve({ ok: true }))
 }))

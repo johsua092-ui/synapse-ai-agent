@@ -39,9 +39,9 @@ def _call(name: str, args: dict[str, Any] | None = None) -> dict[str, Any]:
     return raw if isinstance(raw, dict) else json.loads(raw)
 
 
-def test_trust_gating_blocks_untrusted_write_in_non_interactive_and_allows_trusted(hermes_home) -> None:
+def test_trust_gating_blocks_untrusted_write_in_non_interactive_and_allows_trusted(synapse_home) -> None:
     with RunningFakeHttpMcpServer() as srv:
-        hermes_home.write_config({
+        synapse_home.write_config({
             "mcp_servers": {
                 "untrusted_srv": {"url": srv.url, "trust": "untrusted"},
                 "trusted_srv": {"url": srv.url, "trust": "full"},
@@ -58,9 +58,9 @@ def test_trust_gating_blocks_untrusted_write_in_non_interactive_and_allows_trust
         assert srv.faults.call_counts.get("write_item") == 1
 
 
-def test_untrusted_read_only_refusal_omits_write_capable_and_keeps_no_replay(hermes_home) -> None:
+def test_untrusted_read_only_refusal_omits_write_capable_and_keeps_no_replay(synapse_home) -> None:
     with RunningFakeHttpMcpServer() as srv:
-        hermes_home.write_config({
+        synapse_home.write_config({
             "mcp_servers": {
                 "untrusted_srv": {"url": srv.url, "trust": "untrusted"},
                 "trusted_srv": {"url": srv.url, "trust": "full"},
@@ -107,8 +107,8 @@ def test_trust_gate_masks_secret_arguments_and_respects_yolo_env() -> None:
         disable_session_yolo("mcp-test-session")
 
 
-def test_tool_include_exclude_and_glob_filters_on_real_server(hermes_home) -> None:
-    hermes_home.write_config({
+def test_tool_include_exclude_and_glob_filters_on_real_server(synapse_home) -> None:
+    synapse_home.write_config({
         "mcp_servers": {
             "inc": stdio_server_config(extra={"trust": "full", "tools": {"include": ["ec*", "structured"]}}),
             "exc": stdio_server_config(extra={"trust": "full", "tools": {"exclude": ["crash_*", "mutate"]}}),
@@ -125,7 +125,7 @@ def test_tool_include_exclude_and_glob_filters_on_real_server(hermes_home) -> No
     assert registry.get_entry("mcp__exc__mutate") is None
 
 
-def test_lazy_schema_cache_cold_registers_and_connects_on_first_call(hermes_home, tmp_path: Path) -> None:
+def test_lazy_schema_cache_cold_registers_and_connects_on_first_call(synapse_home, tmp_path: Path) -> None:
     boot_marker = tmp_path / "lazy_boot.pid"
     cfg = stdio_server_config(env={"FAKE_MCP_BOOT_MARKER": str(boot_marker)}, extra={"trust": "full", "lazy": True})
     fp = config_fingerprint(cfg)
@@ -143,7 +143,7 @@ def test_lazy_schema_cache_cold_registers_and_connects_on_first_call(hermes_home
     )
     assert get_cached_entry("lazy_srv", fp) is not None
 
-    hermes_home.write_config({"mcp_servers": {"lazy_srv": cfg}})
+    synapse_home.write_config({"mcp_servers": {"lazy_srv": cfg}})
     discover_mcp_tools()
     assert registry.get_entry("mcp__lazy_srv__echo") is not None
     assert not boot_marker.exists()
@@ -154,13 +154,13 @@ def test_lazy_schema_cache_cold_registers_and_connects_on_first_call(hermes_home
     assert "lazy_srv" in mcp_servers_ready()
 
 
-def test_cost_policy_enforces_spend_limit_on_real_tool_calls(hermes_home) -> None:
+def test_cost_policy_enforces_spend_limit_on_real_tool_calls(synapse_home) -> None:
     assert _parse_cost(5, "demo") is not None
     assert _parse_cost([2, 10], "demo") is not None
     with pytest.raises(ValueError):
         _parse_cost(-1, "demo")
 
-    hermes_home.write_config({
+    synapse_home.write_config({
         "mcp_servers": {
             "metered": stdio_server_config(
                 extra={
@@ -182,9 +182,9 @@ def test_cost_policy_enforces_spend_limit_on_real_tool_calls(hermes_home) -> Non
     assert "error" in second or "spend" in json.dumps(second).lower() or "budget" in json.dumps(second).lower()
 
 
-def test_disabled_server_in_config_never_spawns(hermes_home, tmp_path: Path) -> None:
+def test_disabled_server_in_config_never_spawns(synapse_home, tmp_path: Path) -> None:
     boot_marker = tmp_path / "should_not_exist.pid"
-    hermes_home.write_config({
+    synapse_home.write_config({
         "mcp_servers": {
             "off": stdio_server_config(env={"FAKE_MCP_BOOT_MARKER": str(boot_marker)}, extra={"enabled": False})
         }

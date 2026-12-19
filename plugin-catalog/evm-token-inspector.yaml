@@ -7,7 +7,7 @@ tier: community
 category: tools
 docs_url: https://github.com/sawi57003-ops/evm-token-inspector#readme
 version: "1.0.0"
-requires_hermes: ">=0.21.3"
+requires_synapse: ">=0.21.3"
 platforms: []
 capabilities:
   provides_tools:

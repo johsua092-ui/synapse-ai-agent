@@ -1,4 +1,4 @@
-import { pathToFileUrl } from '@hermes/shared'
+import { pathToFileUrl } from '@synapse/shared'
 import { useStore } from '@nanostores/react'
 import DOMPurify from 'dompurify'
 import { useEffect, useMemo, useState } from 'react'
@@ -49,7 +49,7 @@ function composeArtifactHtml(content: string): string {
  *  buffer-save IPC, then hand it to the OS browser. A blob/data URL can't
  *  cross into the OS default browser, so a file on disk is the honest path. */
 async function openHtmlInBrowser(content: string): Promise<void> {
-  const bridge = window.hermesDesktop
+  const bridge = window.synapseDesktop
 
   if (!bridge?.saveImageBuffer || !bridge.openExternal) {
     throw new Error('Desktop bridge unavailable')
@@ -242,7 +242,7 @@ export function ArtifactPreview({ onClose, target }: { onClose?: () => void; tar
                 <Download className="size-3" />
               </button>
             </Tip>
-            {record.kind === 'html' && window.hermesDesktop && (
+            {record.kind === 'html' && window.synapseDesktop && (
               <Tip label={copy.openInBrowser}>
                 <button
                   aria-label={copy.openInBrowser}

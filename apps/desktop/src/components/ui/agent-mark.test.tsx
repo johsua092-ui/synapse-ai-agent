@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, expect, it } from 'vitest'
 
-import { BotBadge } from '@/plugins/hermes-bots/avatar'
+import { BotBadge } from '@/plugins/synapse-bots/avatar'
 import { $portalAgentAvatars } from '@/store/portal-agent-avatar'
 import { $profileColors } from '@/store/profile'
 import { $shellChoice } from '@/store/shell-variant'

@@ -13,7 +13,7 @@ export const arPluginUpdateAll: PluginUpdateAllTranslations = {
   checkingForUpdates: 'جارٍ الفحص…',
   updatesAvailable: (count: number) => `${count} تحديثًا للإضافات متاح`,
   checkFailed: 'تعذّر البحث عن التحديثات',
-  checkUnsupported: 'لا يمكن لهذه الخلفية البحث عن تحديثات الإضافات. حدّث Hermes لتمكين ذلك',
+  checkUnsupported: 'لا يمكن لهذه الخلفية البحث عن تحديثات الإضافات. حدّث Synapse لتمكين ذلك',
   autoUpdate: 'التحديث التلقائي',
   autoUpdateTip: (hours: number) =>
     `تطبيق تحديثات الإضافات تلقائيًا عندما تفحصها البوابة (كل ${hours} ساعة). تُحمَّل الشيفرة المحدّثة في الجلسات الجديدة.`,

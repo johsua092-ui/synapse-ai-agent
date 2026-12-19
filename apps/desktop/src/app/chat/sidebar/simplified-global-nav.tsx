@@ -221,7 +221,7 @@ function RailButton({
   )
 }
 
-/** Blue Hermes wing badge (HADESK-265 §2: 16×28 vertical badge centred on the 16px icon column).
+/** Blue Synapse wing badge (HADESK-265 §2: 16×28 vertical badge centred on the 16px icon column).
  *  It doubles as the rail's collapse/expand control — except in compact, where the rail is always
  *  the icon strip and the badge is decoration, not a control. */
 function GlobalNavWingBadge({
@@ -870,7 +870,7 @@ export function SimplifiedGlobalNav({ onNavigate, footer }: SimplifiedGlobalNavP
     },
     {
       id: 'capabilities',
-      label: 'Hermes Market',
+      label: 'Synapse Market',
       icon: 'plug',
       area: 'capabilities',
       route: CAPABILITIES_ROUTE,
@@ -990,7 +990,7 @@ export function SimplifiedGlobalNav({ onNavigate, footer }: SimplifiedGlobalNavP
     >
       <div className="portal-nav-header" data-slot="global-nav-header" data-window-drag="">
         <GlobalNavWingBadge collapsed={collapsed} compact={compact} navId={navId} onToggle={toggleNav} />
-        <span className="portal-nav-brand">Hermes Agent</span>
+        <span className="portal-nav-brand">Synapse Agent</span>
         <Tip label={t.titlebar.search}>
           <Button
             aria-hidden={progress < 1 ? true : undefined}

@@ -9,8 +9,8 @@ import pytest
 from gateway.config import GatewayConfig, Platform
 from gateway.run import GatewayRunner, _profile_runtime_scope
 from gateway.session import SessionStore, SessionSource
-from hermes_cli.goals import manager as goals
-from hermes_cli.heartbeat import HeartbeatManager, HeartbeatState
+from synapse_cli.goals import manager as goals
+from synapse_cli.heartbeat import HeartbeatManager, HeartbeatState
 from persistence_assembly import open_persistence, profile_scope
 
 
@@ -18,12 +18,12 @@ from persistence_assembly import open_persistence, profile_scope
 async def test_restore_retries_persisted_routes_in_their_own_profiles(tmp_path, monkeypatch):
     from gateway.run_heartbeat_restore import restore_heartbeat_watches
 
-    home = tmp_path / '.hermes'
+    home = tmp_path / '.synapse'
     named = home / 'profiles' / 'work'
     named.mkdir(parents=True)
     (named / 'config.yaml').write_text('{}')
     monkeypatch.setattr(Path, 'home', lambda: tmp_path)
-    monkeypatch.setenv('HERMES_HOME', str(home))
+    monkeypatch.setenv('SYNAPSE_HOME', str(home))
     dbs = {str(p): open_persistence(profile_scope(home=p)) for p in (home, named)}
     monkeypatch.setattr(goals, '_DB_CACHE', dbs)
     config = GatewayConfig(multiplex_profiles=True)
@@ -77,7 +77,7 @@ async def test_restore_retries_persisted_routes_in_their_own_profiles(tmp_path, 
         assert sorted(resolved) == sorted(e.session_id for e in entries)
         assert runner._heartbeat_watch == expected
         with monkeypatch.context() as patch:
-            patch.setattr('hermes_cli.heartbeat.load_heartbeat', lambda sid: None)
+            patch.setattr('synapse_cli.heartbeat.load_heartbeat', lambda sid: None)
             await restore_heartbeat_watches(runner)
         assert runner._heartbeat_watch == expected
         runner._heartbeat_watch.clear()
@@ -98,12 +98,12 @@ async def test_restore_skips_session_sweep_when_no_heartbeats_exist(tmp_path, mo
     row, or a store the probe cannot read, brings the sweep back."""
     from gateway.run_heartbeat_restore import restore_heartbeat_watches
 
-    home = tmp_path / '.hermes'
+    home = tmp_path / '.synapse'
     named = home / 'profiles' / 'work'
     named.mkdir(parents=True)
     (named / 'config.yaml').write_text('{}')
     monkeypatch.setattr(Path, 'home', lambda: tmp_path)
-    monkeypatch.setenv('HERMES_HOME', str(home))
+    monkeypatch.setenv('SYNAPSE_HOME', str(home))
     dbs = {str(p): open_persistence(profile_scope(home=p)) for p in (home, named)}
     monkeypatch.setattr(goals, '_DB_CACHE', dbs)
     config = GatewayConfig(multiplex_profiles=True)
@@ -200,12 +200,12 @@ async def test_restore_enters_each_profile_scope_once_per_scan(tmp_path, monkeyp
     from gateway import run_heartbeat_restore
     from gateway.run_heartbeat_restore import restore_heartbeat_watches
 
-    home = tmp_path / '.hermes'
+    home = tmp_path / '.synapse'
     named = home / 'profiles' / 'work'
     named.mkdir(parents=True)
     (named / 'config.yaml').write_text('{}')
     monkeypatch.setattr(Path, 'home', lambda: tmp_path)
-    monkeypatch.setenv('HERMES_HOME', str(home))
+    monkeypatch.setenv('SYNAPSE_HOME', str(home))
     dbs = {str(p): open_persistence(profile_scope(home=p)) for p in (home, named)}
     monkeypatch.setattr(goals, '_DB_CACHE', dbs)
     config = GatewayConfig(multiplex_profiles=True)

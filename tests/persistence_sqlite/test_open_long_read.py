@@ -12,7 +12,7 @@ import os
 import sqlite3
 import threading
 
-import hermes_yaml as yaml
+import synapse_yaml as yaml
 import pytest
 
 import persistence_assembly
@@ -41,12 +41,12 @@ def store(tmp_path, monkeypatch):
 
 
 def _open_store(tmp_path, monkeypatch, *, journal_mode=None):
-    home = tmp_path / "hermes-home"
+    home = tmp_path / "synapse-home"
     home.mkdir()
     if journal_mode is not None:
         (home / "config.yaml").write_text(yaml.safe_dump({"database": {"journal_mode": journal_mode}}),
                                           encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     db = open_persistence(profile_scope(home=home), eager=True)
     seed_session(db, "s1", "cli")
     return db

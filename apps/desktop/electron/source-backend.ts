@@ -29,7 +29,7 @@ interface SourceOptions {
    *
    *  - 'reject' (default) — an unproven runtime is not runnable. Keeps
    *    `isSourceRuntimeUsable()` strict so `chooseUpdaterArgs()` picks `--repair`
-   *    for unproven pairs (`windows-hermes-path.ts`: only a runnable pair may
+   *    for unproven pairs (`windows-synapse-path.ts`: only a runnable pair may
    *    use `--update`).
    *  - 'accept' — the boot rung, where the only alternative is the first-run setup
    *    card. Presence beats a probe that never ran, so a stalled machine must not be
@@ -44,21 +44,21 @@ interface SourceOptions {
 export async function resolveSourceInstallationBackend(
   root: string,
   args: string[],
-  options: SourceOptions & { hermesHome?: string } = {}
+  options: SourceOptions & { synapseHome?: string } = {}
 ): Promise<SourceBackend | null> {
-  if (!existsSync(path.join(root, 'hermes_cli', 'main.py'))) {
+  if (!existsSync(path.join(root, 'synapse_cli', 'main.py'))) {
     return null
   }
 
   const isWindows: boolean = options.isWindows ?? process.platform === 'win32'
-  const identity: InstallationLauncherIdentity = resolveInstallationLauncherIdentity(root, isWindows, options.hermesHome)
+  const identity: InstallationLauncherIdentity = resolveInstallationLauncherIdentity(root, isWindows, options.synapseHome)
   const launcher: string | null = identity.launcher
 
   if (!launcher) {
     // The same timeout policy as --version below: a launcher that never answered the
     // identity probe is unknown, so the boot rung refuses instead of reading "not installed".
     if (identity.timedOut && options.onProbeTimeout === 'accept') {
-      throw new Error(`Hermes at ${identity.timedOut} did not answer in time. Retry the gateway connection.`)
+      throw new Error(`Synapse at ${identity.timedOut} did not answer in time. Retry the gateway connection.`)
     }
 
     return null
@@ -70,7 +70,7 @@ export async function resolveSourceInstallationBackend(
 
   const backend: SourceBackend = {
     kind: 'command',
-    label: `Hermes at ${root}`,
+    label: `Synapse at ${root}`,
     command,
     args: [...args],
     env,
@@ -132,9 +132,9 @@ export function createSourcePythonBackend(
 
   return {
     kind: 'python',
-    label: `Hermes source at ${root}`,
+    label: `Synapse source at ${root}`,
     command,
-    args: ['-m', 'hermes_cli.main', ...args],
+    args: ['-m', 'synapse_cli.main', ...args],
     // The backend runs in the user's workspace cwd, and the selected
     // interpreter need not have this checkout installed: name it explicitly.
     // (The scrubbed inherited value could point at another checkout.)

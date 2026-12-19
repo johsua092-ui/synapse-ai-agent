@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { afterEach, expect, test, vi } from 'vitest'
 
 import { ConfirmHost } from '@/components/confirm-host'
-import type { MessagingPlatformInfo } from '@/types/hermes'
+import type { MessagingPlatformInfo } from '@/types/synapse'
 
 import { RelayLinkSetup } from './relay-link'
 
@@ -14,7 +14,7 @@ const noAccounts = { platforms: [{ platform: 'telegram', accounts: [], bot_url: 
 const getRelayLinks = vi.fn(async (): Promise<unknown> => noAccounts)
 const unlinkRelayAccount = vi.fn(async (..._args: unknown[]) => ({ ok: true }))
 
-vi.mock('@/hermes', () => ({
+vi.mock('@/synapse', () => ({
   getRelayLinks: () => getRelayLinks(),
   getRelayLinkState: (code: string) => getRelayLinkState(code),
   requestRelayLink: (platform: string) => requestRelayLink(platform),
@@ -38,7 +38,7 @@ const telegram = { id: 'telegram', name: 'Telegram' } as MessagingPlatformInfo
 
 // What the Electron IPC bridge throws for a relay router refusal (real Desktop + connector readback).
 const ipcRefusal = (status: number, detail: unknown) =>
-  new Error(`Error invoking remote method 'hermes:api': Error: ${status}: ${JSON.stringify({ detail })}`)
+  new Error(`Error invoking remote method 'synapse:api': Error: ${status}: ${JSON.stringify({ detail })}`)
 
 test.each([
   [
@@ -56,7 +56,7 @@ test.each([
     'Start the gateway first: it holds the Team Gateway connection.'
   ],
   [
-    new Error("Error invoking remote method 'hermes:api': Error: Gateway ticket control socket missing"),
+    new Error("Error invoking remote method 'synapse:api': Error: Gateway ticket control socket missing"),
     'Gateway ticket control socket missing'
   ]
 ])('a refused link shows the backend sentence, not the IPC envelope', async (error, sentence) => {

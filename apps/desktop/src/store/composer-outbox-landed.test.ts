@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { getSessionMessages } from '@/api/sessions'
 import { optimisticUserMatchesCommitted } from '@/app/session/hooks/use-session-actions/optimistic-user-dedup'
 import { toChatMessages } from '@/lib/chat-messages'
-import type { SessionMessage } from '@/types/hermes'
+import type { SessionMessage } from '@/types/synapse'
 
 import { sendLanded } from './composer-outbox-landed'
 

@@ -14,7 +14,7 @@ from tests.scripts.test_code_health import _repo, _verdict
 _UTILS_X = """\
 import json
 import agent.redact
-from hermes_constants import get_hermes_home
+from synapse_constants import get_synapse_home
 from utils import sib
 from . import sib as sib2
 import sys
@@ -22,13 +22,13 @@ import yaml
 
 
 def f():
-    from hermes_cli.config import load_config
+    from synapse_cli.config import load_config
     return sys.modules.get("gateway.run")
 
 
 def g():
     # health: allow HX018 -- the waiver form keeps a real exception possible
-    from hermes_cli import config
+    from synapse_cli import config
 
 
 import run_agent
@@ -39,7 +39,7 @@ def test_utils_product_reach_blocks_and_honours_waiver(tmp_path, capsys):
     repo, base = _repo(tmp_path)
     tree: dict[str, str | None] = {
         "agent/__init__.py": "", "agent/redact.py": "", "gateway/__init__.py": "",
-        "hermes_cli/__init__.py": "", "hermes_constants.py": "", "run_agent.py": "",
+        "synapse_cli/__init__.py": "", "synapse_constants.py": "", "run_agent.py": "",
         "utils/__init__.py": "", "utils/sib.py": "", "utils/x.py": _UTILS_X,
         "pkg/b.py": "import agent\n",  # outside utils: not this rule's business
     }
@@ -58,10 +58,10 @@ def test_utils_product_reach_blocks_and_honours_waiver(tmp_path, capsys):
     ("import sys\nok = 'agent' in sys.modules\n", True),
     ("import sys\nok = 'agent' not in sys.modules\n", True),
     ("from .gateway import x\n", False),
-    ("import importlib\nimportlib.import_module('hermes_platform')\n", False),
+    ("import importlib\nimportlib.import_module('synapse_platform')\n", False),
     ("import sys\nm = sys.modules.get('json')\n", False),
     ("import importlib\ndef f(name):\n    return importlib.import_module(name)\n", False),
 ])
 def test_utils_product_reach_shapes(src, flagged):
-    ctx = Ctx(first_party=frozenset({"agent", "gateway", "hermes_platform", "utils"}))
+    ctx = Ctx(first_party=frozenset({"agent", "gateway", "synapse_platform", "utils"}))
     assert bool(list(CHECKERS["HX018"](canonical_tree(ast.parse(src)), ctx))) is flagged, src

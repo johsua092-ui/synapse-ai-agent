@@ -9,23 +9,23 @@ import { installBrowserDesktopBridge } from './browser-desktop-bridge'
 import { migrateBrowserStartupProfile } from './browser-startup-profile'
 
 const bootstrap = window as Window & {
-  __HERMES_AUTH_REQUIRED__?: boolean
-  __HERMES_BASE_PATH__?: string
+  __SYNAPSE_AUTH_REQUIRED__?: boolean
+  __SYNAPSE_BASE_PATH__?: string
 }
 
 beforeEach(() => {
   window.localStorage.clear()
-  bootstrap.__HERMES_BASE_PATH__ = '/hermes'
+  bootstrap.__SYNAPSE_BASE_PATH__ = '/synapse'
   seedWebappSession('test-session')
-  window.history.replaceState(null, '', '/hermes?profile=active#/session-1')
+  window.history.replaceState(null, '', '/synapse?profile=active#/session-1')
 })
 
 afterEach(() => {
-  Reflect.deleteProperty(window, 'hermesDesktop')
-  delete bootstrap.__HERMES_AUTH_REQUIRED__
-  delete bootstrap.__HERMES_BASE_PATH__
+  Reflect.deleteProperty(window, 'synapseDesktop')
+  delete bootstrap.__SYNAPSE_AUTH_REQUIRED__
+  delete bootstrap.__SYNAPSE_BASE_PATH__
   clearWebappSession()
-  document.documentElement.removeAttribute('data-hermes-desktop-host')
+  document.documentElement.removeAttribute('data-synapse-desktop-host')
   window.localStorage.clear()
   window.history.replaceState(null, '', '/#/')
   $connection.set(null)
@@ -34,7 +34,7 @@ afterEach(() => {
 
 it('persists the default separately from the active chat and synchronizes only the same server across tabs', async () => {
   expect(installBrowserDesktopBridge()).toBe(true)
-  const profile = window.hermesDesktop.profile
+  const profile = window.synapseDesktop.profile
   const originalUrl = window.location.href
   const changed = vi.fn()
   const unsubscribe = profile.onDefaultChanged(changed)
@@ -47,13 +47,13 @@ it('persists the default separately from the active chat and synchronizes only t
   await profile.remember('work')
   await expect(profile.getDefault()).resolves.toEqual(route)
 
-  Reflect.deleteProperty(window, 'hermesDesktop')
+  Reflect.deleteProperty(window, 'synapseDesktop')
   expect(installBrowserDesktopBridge()).toBe(true)
-  await expect(window.hermesDesktop.profile.getDefault()).resolves.toEqual(route)
-  Reflect.deleteProperty(window, 'hermesDesktop')
-  bootstrap.__HERMES_BASE_PATH__ = '/another-server'
+  await expect(window.synapseDesktop.profile.getDefault()).resolves.toEqual(route)
+  Reflect.deleteProperty(window, 'synapseDesktop')
+  bootstrap.__SYNAPSE_BASE_PATH__ = '/another-server'
   expect(installBrowserDesktopBridge()).toBe(true)
-  await expect(window.hermesDesktop.profile.getDefault()).resolves.toBeNull()
+  await expect(window.synapseDesktop.profile.getDefault()).resolves.toBeNull()
 
   const key = window.localStorage.key(0)!
   const updated = { ...route, profile: 'review' }
@@ -65,7 +65,7 @@ it('persists the default separately from the active chat and synchronizes only t
   window.dispatchEvent(storageEvent())
   expect(changed).toHaveBeenLastCalledWith(updated, 'chosen')
   // A rename in another tab rewrites the same preference, and says so.
-  migrateBrowserStartupProfile('/hermes', 'review', 'reviewed')
+  migrateBrowserStartupProfile('/synapse', 'review', 'reviewed')
   window.dispatchEvent(storageEvent())
   expect(changed).toHaveBeenLastCalledWith({ ...route, profile: 'reviewed' }, 'renamed')
   window.localStorage.setItem(key, 'null')
@@ -79,10 +79,10 @@ it('persists the default separately from the active chat and synchronizes only t
 
 it('records a live profile pick in the URL without dropping the router entry state', async () => {
   const entry = { idx: 3, key: 'entry', usr: { from: 'sidebar' } }
-  window.history.replaceState(entry, '', '/hermes?profile=active#/session-1')
+  window.history.replaceState(entry, '', '/synapse?profile=active#/session-1')
   expect(installBrowserDesktopBridge()).toBe(true)
 
-  await window.hermesDesktop.profile.remember('work')
+  await window.synapseDesktop.profile.remember('work')
 
   expect(new URLSearchParams(window.location.search).get('profile')).toBe('work')
   expect(window.location.hash).toBe('#/session-1')
@@ -91,13 +91,13 @@ it('records a live profile pick in the URL without dropping the router entry sta
 
 it('opens the requested profile on this host without carrying another session or spectator flags', async () => {
   // A gated host opens the window directly; a launch-link tab hands it a session first.
-  bootstrap.__HERMES_AUTH_REQUIRED__ = true
-  window.history.replaceState(null, '', '/hermes?profile=active&win=secondary&watch=1&connectionId=mini#/session-1')
+  bootstrap.__SYNAPSE_AUTH_REQUIRED__ = true
+  window.history.replaceState(null, '', '/synapse?profile=active&win=secondary&watch=1&connectionId=mini#/session-1')
   const { open } = browserOpensWebappWindows()
   expect(installBrowserDesktopBridge()).toBe(true)
 
   const originalUrl = window.location.href
-  await window.hermesDesktop.openWindow()
+  await window.synapseDesktop.openWindow()
   const peer = new URL(String(open.mock.calls[0][0]))
   expect(peer.searchParams.get('profile')).toBe('active')
   expect(peer.searchParams.has('connectionId')).toBe(false)
@@ -107,27 +107,27 @@ it('opens the requested profile on this host without carrying another session or
   expect(window.location.href).toBe(originalUrl)
   open.mockClear()
 
-  await window.hermesDesktop.openWindow({ connectionId: 'local', profile: 'research' })
+  await window.synapseDesktop.openWindow({ connectionId: 'local', profile: 'research' })
   const target = new URL(String(open.mock.calls[0][0]))
   expect(target.origin).toBe(window.location.origin)
-  expect(target.pathname).toBe('/hermes')
+  expect(target.pathname).toBe('/synapse')
   expect(target.searchParams.get('profile')).toBe('research')
   expect(target.searchParams.has('watch')).toBe(false)
   expect(target.searchParams.has('win')).toBe(false)
   expect(target.hash).toBe('#/')
 
-  await window.hermesDesktop.openWindow({ connectionId: null, profile: 'default' })
+  await window.synapseDesktop.openWindow({ connectionId: null, profile: 'default' })
   expect(new URL(String(open.mock.calls[1][0])).searchParams.get('profile')).toBe('default')
   open.mockClear()
   vi.stubGlobal(
     'fetch',
     vi.fn(async () => new Response(JSON.stringify({ connections: [], local: { id: 'local' } }), { status: 200 }))
   )
-  await expect(window.hermesDesktop.openWindow({ connectionId: 'another-host', profile: 'research' })).rejects.toThrow(
+  await expect(window.synapseDesktop.openWindow({ connectionId: 'another-host', profile: 'research' })).rejects.toThrow(
     'No connection with id'
   )
   await expect(
-    window.hermesDesktop.profile.setDefault({ connectionId: 'another-host', profile: 'research' })
+    window.synapseDesktop.profile.setDefault({ connectionId: 'another-host', profile: 'research' })
   ).rejects.toThrow('No connection with id')
   expect(open).not.toHaveBeenCalled()
 })
@@ -155,7 +155,7 @@ it('downloads a profile archive via authenticated POST without putting tokens in
 
   try {
     expect(installBrowserDesktopBridge()).toBe(true)
-    const download = window.hermesDesktop.profile.downloadArchive
+    const download = window.synapseDesktop.profile.downloadArchive
     expect(download).toBeTypeOf('function')
 
     const result = await download!('work', { extraFiles: { 'desktop.json': '{"version":1}' } })
@@ -163,12 +163,12 @@ it('downloads a profile archive via authenticated POST without putting tokens in
 
     const [rawUrl, init] = fetchMock.mock.calls[0]
     const url = rawUrl as URL
-    expect(url.pathname).toBe('/hermes/api/profiles/work/export/download')
+    expect(url.pathname).toBe('/synapse/api/profiles/work/export/download')
     expect(url.search).toBe('')
     expect(init?.method).toBe('POST')
     expect(init?.credentials).toBe('same-origin')
     const headers = new Headers(init?.headers)
-    expect(headers.get('X-Hermes-Session-Token')).toBe('test-session')
+    expect(headers.get('X-Synapse-Session-Token')).toBe('test-session')
     expect(headers.get('Content-Type')).toBe('application/json')
     expect(JSON.parse(String(init?.body))).toEqual({ extra_files: { 'desktop.json': '{"version":1}' } })
 
@@ -185,8 +185,8 @@ it('downloads a profile archive via authenticated POST without putting tokens in
 
 it('uses same-origin cookie auth on gated hosts and routes relayed profile downloads through /api/relay/<id>', async () => {
   clearWebappSession()
-  bootstrap.__HERMES_AUTH_REQUIRED__ = true
-  ;(window as Window & { __HERMES_UI_SURFACE__?: string }).__HERMES_UI_SURFACE__ = 'webapp'
+  bootstrap.__SYNAPSE_AUTH_REQUIRED__ = true
+  ;(window as Window & { __SYNAPSE_UI_SURFACE__?: string }).__SYNAPSE_UI_SURFACE__ = 'webapp'
 
   const fetchMock = vi.fn<typeof fetch>(async input => {
     const url = String(input)
@@ -221,27 +221,27 @@ it('uses same-origin cookie auth on gated hosts and routes relayed profile downl
 
   try {
     expect(installBrowserDesktopBridge()).toBe(true)
-    await window.hermesDesktop.connections!.list()
+    await window.synapseDesktop.connections!.list()
 
-    const result = await window.hermesDesktop.profile.downloadArchive!('work', { connectionId: 'remote-1' })
+    const result = await window.synapseDesktop.profile.downloadArchive!('work', { connectionId: 'remote-1' })
     expect(result).toEqual({ filename: 'work.tar.gz' })
 
     const downloadCall = fetchMock.mock.calls.find(([u]) => String(u).includes('/export/download'))
     expect(downloadCall).toBeDefined()
     const [rawUrl, init] = downloadCall!
     const url = rawUrl as URL
-    expect(url.pathname).toBe('/hermes/api/relay/remote-1/api/profiles/work/export/download')
+    expect(url.pathname).toBe('/synapse/api/relay/remote-1/api/profiles/work/export/download')
     expect(init?.credentials).toBe('same-origin')
-    expect(new Headers(init?.headers).has('X-Hermes-Session-Token')).toBe(false)
+    expect(new Headers(init?.headers).has('X-Synapse-Session-Token')).toBe(false)
   } finally {
-    delete (window as Window & { __HERMES_UI_SURFACE__?: string }).__HERMES_UI_SURFACE__
+    delete (window as Window & { __SYNAPSE_UI_SURFACE__?: string }).__SYNAPSE_UI_SURFACE__
     vi.unstubAllGlobals()
   }
 })
 
 it('triggers same-origin browser reauth on gated 401 session_expired during archive download', async () => {
   clearWebappSession()
-  bootstrap.__HERMES_AUTH_REQUIRED__ = true
+  bootstrap.__SYNAPSE_AUTH_REQUIRED__ = true
   vi.stubGlobal(
     'fetch',
     vi.fn<typeof fetch>(
@@ -250,7 +250,7 @@ it('triggers same-origin browser reauth on gated 401 session_expired during arch
           JSON.stringify({
             detail: 'Session expired',
             error: 'session_expired',
-            login_url: '/hermes/auth/login'
+            login_url: '/synapse/auth/login'
           }),
           { headers: { 'content-type': 'application/json' }, status: 401 }
         )
@@ -261,14 +261,14 @@ it('triggers same-origin browser reauth on gated 401 session_expired during arch
     event.preventDefault()
     reauthEvents.push((event as CustomEvent<{ loginUrl: string }>).detail.loginUrl)
   }
-  window.addEventListener('hermes:browser-reauth-required', onReauth)
+  window.addEventListener('synapse:browser-reauth-required', onReauth)
 
   try {
     expect(installBrowserDesktopBridge()).toBe(true)
-    await expect(window.hermesDesktop.profile.downloadArchive!('work')).rejects.toThrow(/session_expired/)
-    expect(reauthEvents).toEqual([`${window.location.origin}/hermes/auth/login`])
+    await expect(window.synapseDesktop.profile.downloadArchive!('work')).rejects.toThrow(/session_expired/)
+    expect(reauthEvents).toEqual([`${window.location.origin}/synapse/auth/login`])
   } finally {
-    window.removeEventListener('hermes:browser-reauth-required', onReauth)
+    window.removeEventListener('synapse:browser-reauth-required', onReauth)
     vi.unstubAllGlobals()
   }
 })
@@ -288,7 +288,7 @@ it('rejects an HTML 200 fallback response instead of saving HTML as a profile ar
 
   try {
     expect(installBrowserDesktopBridge()).toBe(true)
-    await expect(window.hermesDesktop.profile.downloadArchive!('work')).rejects.toThrow(/HTML/)
+    await expect(window.synapseDesktop.profile.downloadArchive!('work')).rejects.toThrow(/HTML/)
     expect(clickSpy).not.toHaveBeenCalled()
   } finally {
     vi.unstubAllGlobals()
@@ -296,8 +296,8 @@ it('rejects an HTML 200 fallback response instead of saving HTML as a profile ar
 })
 
 it('opens a relayed peer agent window on Webapp when warm or cold, refuses unknown ids, and warms cold relayed REST reads', async () => {
-  bootstrap.__HERMES_AUTH_REQUIRED__ = true
-  ;(window as Window & { __HERMES_UI_SURFACE__?: string }).__HERMES_UI_SURFACE__ = 'webapp'
+  bootstrap.__SYNAPSE_AUTH_REQUIRED__ = true
+  ;(window as Window & { __SYNAPSE_UI_SURFACE__?: string }).__SYNAPSE_UI_SURFACE__ = 'webapp'
   const paths: string[] = []
   const registry = {
     connections: [
@@ -312,7 +312,7 @@ it('opens a relayed peer agent window on Webapp when warm or cold, refuses unkno
       const url = new URL(String(input), window.location.origin)
       paths.push(url.pathname)
 
-      if (url.pathname === '/hermes/api/gateway-connections') {
+      if (url.pathname === '/synapse/api/gateway-connections') {
         return new Response(JSON.stringify(registry), {
           headers: { 'content-type': 'application/json' },
           status: 200
@@ -332,21 +332,21 @@ it('opens a relayed peer agent window on Webapp when warm or cold, refuses unkno
 
     // Cold deep-link REST read warms /api/gateway-connections before dialing /api/relay/mini.
     await expect(
-      window.hermesDesktop.api({ connectionId: 'mini', path: '/api/sessions', profile: 'research' })
+      window.synapseDesktop.api({ connectionId: 'mini', path: '/api/sessions', profile: 'research' })
     ).resolves.toBeDefined()
-    expect(paths).toContain('/hermes/api/gateway-connections')
-    expect(paths).toContain('/hermes/api/relay/mini/api/sessions')
+    expect(paths).toContain('/synapse/api/gateway-connections')
+    expect(paths).toContain('/synapse/api/relay/mini/api/sessions')
 
     // Warm cache opens a relayed peer agent window with zero extra fetches (keeps user gesture).
     const beforeOpen = paths.length
-    await expect(window.hermesDesktop.openWindow({ connectionId: 'mini', profile: 'research' })).resolves.toEqual({
+    await expect(window.synapseDesktop.openWindow({ connectionId: 'mini', profile: 'research' })).resolves.toEqual({
       ok: true
     })
     expect(paths.length).toBe(beforeOpen)
     expect(open).toHaveBeenCalledOnce()
 
     const url = new URL(String(open.mock.calls[0]?.[0]))
-    expect(url.pathname).toBe('/hermes')
+    expect(url.pathname).toBe('/synapse')
     expect(url.searchParams.get('peer')).toBe('1')
     expect(url.searchParams.get('profileWindow')).toBe('1')
     expect(url.searchParams.get('connectionId')).toBe('mini')
@@ -356,25 +356,25 @@ it('opens a relayed peer agent window on Webapp when warm or cold, refuses unkno
     expect(url.hash).toBe('#/')
 
     // Cold bridge fetches /api/gateway-connections before validating and rejects unknown/untrusted ids.
-    Reflect.deleteProperty(window, 'hermesDesktop')
-    document.documentElement.removeAttribute('data-hermes-desktop-host')
+    Reflect.deleteProperty(window, 'synapseDesktop')
+    document.documentElement.removeAttribute('data-synapse-desktop-host')
     open.mockClear()
     expect(installBrowserDesktopBridge()).toBe(true)
-    await expect(window.hermesDesktop.openWindow({ connectionId: 'mini', profile: 'research' })).resolves.toEqual({
+    await expect(window.synapseDesktop.openWindow({ connectionId: 'mini', profile: 'research' })).resolves.toEqual({
       ok: true
     })
     expect(open).toHaveBeenCalledOnce()
     open.mockClear()
 
     for (const badId of ['deleted-mini', 'https://evil.example', '../local']) {
-      await expect(window.hermesDesktop.openWindow({ connectionId: badId, profile: 'research' })).rejects.toThrow(
+      await expect(window.synapseDesktop.openWindow({ connectionId: badId, profile: 'research' })).rejects.toThrow(
         `No connection with id "${badId}"`
       )
     }
 
     expect(open).not.toHaveBeenCalled()
   } finally {
-    delete (window as Window & { __HERMES_UI_SURFACE__?: string }).__HERMES_UI_SURFACE__
+    delete (window as Window & { __SYNAPSE_UI_SURFACE__?: string }).__SYNAPSE_UI_SURFACE__
     vi.unstubAllGlobals()
   }
 })

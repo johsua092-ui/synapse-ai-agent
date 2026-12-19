@@ -1,5 +1,5 @@
 name: system-one
-repo: https://github.com/salismt/hermes-system-one
+repo: https://github.com/salismt/synapse-system-one
 sha: 9a48299c73db92e7cb175b23af24dc4315afd49a
 title: System One decision models
 description: >-
@@ -19,8 +19,8 @@ description: >-
 maintainer: salismt
 tier: community
 category: tools
-requires_hermes: ">=0.23"
-docs_url: https://github.com/salismt/hermes-system-one#readme
+requires_synapse: ">=0.23"
+docs_url: https://github.com/salismt/synapse-system-one#readme
 version: "0.4.1"
 platforms: []
 capabilities:

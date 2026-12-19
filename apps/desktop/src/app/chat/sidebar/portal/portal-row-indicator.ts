@@ -165,7 +165,7 @@ export function useTitleRevealMask(): TitleRevealMaskState {
   // `clientWidth` after every render of every row — a forced synchronous layout across the whole
   // sidebar on each commit (HADESK-1008). Without ResizeObserver (minimal jsdom), seed once on
   // mount so the reveal still has a width to start from.
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- DOM measurement cache written from a resize callback, not an atom mirror.
+  // eslint-disable-next-line synapse-desktop/no-atom-mirrored-ref -- DOM measurement cache written from a resize callback, not an atom mirror.
   useEffect(() => {
     const el = titleRef.current
 

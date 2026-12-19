@@ -1,19 +1,19 @@
 /**
- * Hand off the installer-created `Hermes.lnk` shortcuts after a successful Windows source -> Stable
+ * Hand off the installer-created `Synapse.lnk` shortcuts after a successful Windows source -> Stable
  * bundled migration (HACORE-860).
  *
- * `scripts/install.ps1` (New-DesktopShortcuts) wrote `Hermes.lnk` into the per-user Desktop and
- * Start Menu Programs folders, targeting `<checkout>\apps\desktop\release\win-unpacked\Hermes.exe`.
+ * `scripts/install.ps1` (New-DesktopShortcuts) wrote `Synapse.lnk` into the per-user Desktop and
+ * Start Menu Programs folders, targeting `<checkout>\apps\desktop\release\win-unpacked\Synapse.exe`.
  * After the switch, those entries keep launching the old source build. This
  * module touches ONLY a shortcut that is provably ours (exact installer shape pointing into the
  * migrated source root); custom shortcuts, other checkouts and anything ambiguous are left
  * untouched and logged.
  *
- * - Start Menu: the owned `Hermes.lnk` is removed. The package registers its own Start Menu entry,
+ * - Start Menu: the owned `Synapse.lnk` is removed. The package registers its own Start Menu entry,
  *   and the shell indexes Start Menu `.lnk` files into `shell:AppsFolder` by AUMID, so any Start
  *   Menu shortcut carrying the package AUMID shadows the real package app and turns every
  *   `shell:AppsFolder\<AUMID>` activation into an endless `explorer.exe` relaunch loop.
- * - Desktop: the owned `Hermes.lnk` is rewritten to `explorer.exe shell:AppsFolder\<AUMID>` with NO
+ * - Desktop: the owned `Synapse.lnk` is rewritten to `explorer.exe shell:AppsFolder\<AUMID>` with NO
  *   `appUserModelId`, so the wrapper never claims the package identity. No versioned WindowsApps
  *   path is written.
  */
@@ -22,8 +22,8 @@ import path from 'node:path'
 
 import type { ShortcutDetails } from 'electron'
 
-export const SOURCE_SHORTCUT_NAME = 'Hermes.lnk'
-export const SHORTCUT_DESCRIPTION = 'Hermes Agent'
+export const SOURCE_SHORTCUT_NAME = 'Synapse.lnk'
+export const SHORTCUT_DESCRIPTION = 'Synapse Agent'
 
 const win = path.win32
 
@@ -86,8 +86,8 @@ const INSTALLER_UNPACKED_DIRS = ['win-unpacked', 'win-ia32-unpacked', 'win-arm64
  * description and AUMID, so accept those official values alongside the
  * installer's (measured live on Windows x64).
  */
-const OFFICIAL_DESCRIPTIONS = new Set(['', 'Hermes', SHORTCUT_DESCRIPTION])
-const OFFICIAL_APP_USER_MODEL_IDS = new Set(['', 'com.nousresearch.hermes'])
+const OFFICIAL_DESCRIPTIONS = new Set(['', 'Synapse', SHORTCUT_DESCRIPTION])
+const OFFICIAL_APP_USER_MODEL_IDS = new Set(['', 'com.nousresearch.synapse'])
 
 function acceptedSourceRoot(root: string | null): string | null {
   return typeof root === 'string' && WIN_ABS_RE.test(root) ? root : null
@@ -101,7 +101,7 @@ export function isInstallerSourceShortcut(details: ShortcutDetails, sourceRoot: 
 }
 
 function matchesInstallerShape(details: ShortcutDetails, unpacked: string, env: NodeJS.ProcessEnv): boolean {
-  const exe = win.join(unpacked, 'Hermes.exe')
+  const exe = win.join(unpacked, 'Synapse.exe')
   const allowedCwd = new Set(['', key(env.USERPROFILE), key(unpacked)])
   const allowedIcon = new Set(['', key(exe), key(win.join(unpacked, 'resources', 'icon.ico'))])
 
@@ -120,7 +120,7 @@ function matchesInstallerShape(details: ShortcutDetails, unpacked: string, env: 
   )
 }
 
-// Validate the UNC root before joining: Hermes.lnk must never become the share name.
+// Validate the UNC root before joining: Synapse.lnk must never become the share name.
 function isUncShortcutFolder(folder: string): boolean {
   if (!folder.startsWith('\\\\')) {
     return false
@@ -186,7 +186,7 @@ function ownedShortcuts(
 }
 
 /**
- * Hand off installer-created source `Hermes.lnk` shortcuts to the registered package: remove the
+ * Hand off installer-created source `Synapse.lnk` shortcuts to the registered package: remove the
  * Start Menu one, retarget the Desktop one. Acts only right after this launch's
  * successful switch of *sourceRoot*, only on exact installer-shaped
  * shortcuts, and only once the running package identity is proven. A saved preference alone never
@@ -283,7 +283,7 @@ export async function repairSourceDesktopShortcuts(deps: SourceShortcutRepairDep
   result.kept = [...kept]
 
   if (result.kept.length > 0) {
-    deps.log(`[migration] kept non-installer Hermes shortcut(s) unchanged: ${result.kept.join(', ')}`)
+    deps.log(`[migration] kept non-installer Synapse shortcut(s) unchanged: ${result.kept.join(', ')}`)
   }
 
   const succeeded = result.retargeted.length + result.removed.length

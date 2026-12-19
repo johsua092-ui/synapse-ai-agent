@@ -269,7 +269,7 @@ function existingPreviewAnchor(tabId: string): string | undefined {
 export function watchPreviewTiles(): void {
   watchPreviewTileMirror()
 
-  window.hermesDesktop?.onBrowserPopoutClosed?.(tabId => {
+  window.synapseDesktop?.onBrowserPopoutClosed?.(tabId => {
     adoptPersistedBrowserTab(tabId)
     markBrowserTabPopped(tabId, false)
   })

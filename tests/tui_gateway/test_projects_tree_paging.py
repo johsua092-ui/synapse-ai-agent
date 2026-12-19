@@ -9,7 +9,7 @@ import sqlite3
 
 import pytest
 
-from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+from synapse_constants import reset_synapse_home_override, set_synapse_home_override
 from persistence_assembly import open_persistence, profile_scope
 from tests.fixtures.storage_holder import raw_holder
 from tests.fixtures.storage_seed import seed_messages, seed_session
@@ -98,7 +98,7 @@ def _seed_chats(
 
 
 def _bind_profiles(monkeypatch, tmp_path: Path, homes: dict[str, Path]) -> None:
-    from hermes_cli import profiles as profiles_mod
+    from synapse_cli import profiles as profiles_mod
 
     monkeypatch.setattr(profiles_mod, "profile_exists", lambda name: name in homes)
     monkeypatch.setattr(profiles_mod, "get_profile_dir", lambda name: homes[name])
@@ -111,10 +111,10 @@ def _serve_home(home: Path):
 
     @contextlib.contextmanager
     def _ctx():
-        prev_home = server._hermes_home
+        prev_home = server._synapse_home
         prev_db = server._db
-        token = set_hermes_home_override(home)
-        server._hermes_home = home
+        token = set_synapse_home_override(home)
+        server._synapse_home = home
         server._db = None
         try:
             yield
@@ -123,8 +123,8 @@ def _serve_home(home: Path):
                 with contextlib.suppress(Exception):
                     server._db.close()
             server._db = prev_db
-            server._hermes_home = prev_home
-            reset_hermes_home_override(token)
+            server._synapse_home = prev_home
+            reset_synapse_home_override(token)
 
     return _ctx()
 

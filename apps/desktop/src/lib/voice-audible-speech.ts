@@ -1,5 +1,5 @@
 // What the speaker actually played, and when — the voice echo guard's only
-// evidence that a transcript could be Hermes hearing itself. The playback
+// evidence that a transcript could be Synapse hearing itself. The playback
 // layer opens a span once audio for a piece of text really starts (play()
 // resolved, PCM scheduled) and closes it when that audio ends or is cut.
 // Text that was queued, still synthesizing, or whose playback failed never

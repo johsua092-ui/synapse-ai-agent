@@ -1,4 +1,4 @@
-"""CodeQL detection canaries for hermes/py/weak-sensitive-data-hashing. Never imported.
+"""CodeQL detection canaries for synapse/py/weak-sensitive-data-hashing. Never imported.
 
 ``EXPECT ALERT`` functions must be flagged; ``EXPECT CLEAN`` functions must not.
 """

@@ -18,7 +18,7 @@ from typing import TYPE_CHECKING, Any, Mapping
 
 from gateway.hosted_rooms_common import (
     bounded_int, canonical_json, clock as _now, compact_json, identifier)
-from hermes_constants import get_hermes_home, profile_layout_root
+from synapse_constants import get_synapse_home, profile_layout_root
 from persistence.gateway.hosted_rooms import (
     AuthorityConflictError, AuthoritySupersededError, EventConflictError, HostedOwnerClaim, HostedPlacement,
     HostedRoomError, RemoteRunIdentity, RemoteRunReceipt, RoomGrantClaims, RoomHistoryExpiredError, RoomLinkRecord,
@@ -142,7 +142,7 @@ def _validate_actor(value: Any, *, kind: str) -> tuple[dict[str, str], str]:
 def default_db_path(home: Path | None = None) -> Path:
     """Return the hosted-room coordination database for the install of ``home`` (the active home by default).
 
-    Profile gateways (``~/.hermes/profiles/<name>/``) resolve to the shared
+    Profile gateways (``~/.synapse/profiles/<name>/``) resolve to the shared
     ROOT ``shared-state.db`` instead of the master ``state.db``: hosted-room
     coordination is the only thing this module owns, and pointing profile
     gateways at the master session store makes every profile process a
@@ -152,12 +152,12 @@ def default_db_path(home: Path | None = None) -> Path:
     tables in a dedicated file means profile gateways never open the master
     session store writable.
     """
-    return profile_layout_root(Path(get_hermes_home() if home is None else home)) / "shared-state.db"
+    return profile_layout_root(Path(get_synapse_home() if home is None else home)) / "shared-state.db"
 
 
 def local_authority_gateway_id() -> str:
     """Return the stable server-owned identity for hosted-room authority."""
-    from hermes_cli.install_identity import get_install_id
+    from synapse_cli.install_identity import get_install_id
     install_id = get_install_id()
     if not install_id:
         raise HostedRoomError("stable gateway install identity is unavailable")

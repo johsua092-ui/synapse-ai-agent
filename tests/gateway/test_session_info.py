@@ -19,7 +19,7 @@ def _patch_info(tmp_path, config_yaml, model, runtime):
     if config_yaml is not None:
         cfg_path.write_text(config_yaml)
     return (
-        patch("gateway.run._hermes_home", tmp_path),
+        patch("gateway.run._synapse_home", tmp_path),
         patch("gateway.run._resolve_gateway_model", return_value=model),
         patch("gateway.run._resolve_runtime_agent_kwargs", return_value=runtime),
     )
@@ -58,7 +58,7 @@ class TestFormatSessionInfo:
             "reference_models": [{"provider": "openai", "model": "gpt-5.5"}],
             "aggregator": {"provider": "nous", "model": "claude-opus-4.8"},
         }}}}
-        with p1, p2, p3, patch("hermes_cli.config.load_config", return_value=moa_cfg):
+        with p1, p2, p3, patch("synapse_cli.config.load_config", return_value=moa_cfg):
             info = runner._format_session_info()
         assert "nous:claude-opus-4.8" in info
 
@@ -93,7 +93,7 @@ class TestFormatSessionInfo:
             },
         )
         with p1, p2, p3, patch(
-            "hermes_cli.config.get_compatible_custom_providers",
+            "synapse_cli.config.get_compatible_custom_providers",
             return_value=[
                 {
                     "name": "custom-local-agentw",
@@ -262,7 +262,7 @@ class TestResetNoticeSessionInfo:
         from types import SimpleNamespace
         base, profile = self._homes(tmp_path)
         runner.config = SimpleNamespace(multiplex_profiles=True)
-        with patch("gateway.run._hermes_home", base), \
+        with patch("gateway.run._synapse_home", base), \
              patch.object(GatewayRunner, "_resolve_profile_home_for_source", return_value=profile), \
              patch("gateway.run._resolve_runtime_agent_kwargs", return_value=self._RUNTIME):
             info = runner._reset_notice_session_info(self._source())

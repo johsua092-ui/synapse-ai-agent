@@ -99,7 +99,7 @@ import subprocess
 import sys
 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-from hermes_agent.compat.paths import current_path, original_path
+from synapse_agent.compat.paths import current_path, original_path
 
 _FRONTEND = ("ui-tui/", "web/", "apps/")  # TS typecheck-matrix packages
 # The docs app lives under apps/ but is NOT a frontend-matrix package: it has
@@ -137,7 +137,7 @@ _NIX_FILES = {"flake.nix", "flake.lock"} # base nix files
 _SITE = ("apps/docs/", "website/", "skills/", "optional-skills/")  # docs app + legacy JSON + skill pages
 # CI configuration outside .github/: workflows run their commands as just recipes
 # through this wrapper, so a change here can break any lane, as a workflow edit can.
-_CI_CONFIG_FILES = {"justfile", "scripts/hermes-python"}
+_CI_CONFIG_FILES = {"justfile", "scripts/synapse-python"}
 # Prose/frontend trees that can't touch Python. skills/ is excluded on purpose.
 # apps/docs/ skips Python for everything outside the carve-outs below (its
 # React/config trees are the docs app's own lane, not a Python surface).
@@ -168,13 +168,13 @@ _PY_RELEVANT_CONTRACT_FILES = {
     "apps/shared/src/gateway-contract.openrpc.json",
     # tests/gateway/test_control_socket_vectors.py (the public control-socket contract)
     "apps/shared/src/node/control-socket.vectors.json",
-    # tests/hermes_cli/test_desktop_slash_registry.py
+    # tests/synapse_cli/test_desktop_slash_registry.py
     "apps/desktop/src/lib/desktop-slash-registry.json",
     # tests/tui_gateway/test_show_reasoning_display_gate.py (card-tool names vs the gateway lifecycle set)
     "apps/desktop/src/lib/tool-render-class.ts",
     # tests/docs_site/test_catalog_rules_mirror.py (docs page mirrors the canonical rules)
     "plugin-catalog/README.md",
-    # tests/hermes_cli/test_plugin_docs_public_imports.py (its examples import only the plugin API)
+    # tests/synapse_cli/test_plugin_docs_public_imports.py (its examples import only the plugin API)
     "plugins/AGENTS.md",
 }
 
@@ -191,7 +191,7 @@ _SCAN_FILES = {"setup.cfg", "pyproject.toml"}
 # (the .rs/Cargo files are the ``rust`` lane's job). Changes here get the
 # bootstrap-installer.yml lane — a real sandboxed install + stamp check.
 _BOOTSTRAP_PATHS = ("apps/bootstrap-installer/",)
-_BOOTSTRAP_FILES = {"scripts/install.sh", "setup-hermes.sh"}
+_BOOTSTRAP_FILES = {"scripts/install.sh", "setup-synapse.sh"}
 # Windows desktop-update hand-off (scripts/desktop-update/windows.ps1 + the
 # Electron side that launches it) and the pytest files that spawn it.
 # tests/_fixtures/ holds the conftest's platform gating, so it re-arms the lane too.
@@ -210,8 +210,8 @@ _DESKTOP_UPDATER_FILES = {
     "apps/desktop/electron/remote-update-marker-programs.ts",
     "apps/desktop/electron/remote-update-marker-programs.test.ts",
     # Python the script runs: the post-update verify and the staged app swap.
-    "hermes_cli/desktop_update_verify.py",
-    "hermes_cli/main_desktop.py",
+    "synapse_cli/desktop_update_verify.py",
+    "synapse_cli/main_desktop.py",
     "tests/conftest.py",
     "pyproject.toml",
 }
@@ -225,7 +225,7 @@ _DESKTOP_UPDATER_FILES = {
 _SHARED_FIXTURE_CONSUMERS: dict[str, tuple[str, ...]] = {
     # A7 rule 7: the update-marker parse / judge / release corpus.
     "tests/fixtures/update_marker_corpus.json": (
-        "tests/hermes_cli/test_update_marker_corpus.py",  # Python: update_lock
+        "tests/synapse_cli/test_update_marker_corpus.py",  # Python: update_lock
         "apps/bootstrap-installer/src-tauri/src/marker_tests.rs",  # Rust: cargo test
         "apps/desktop/electron/update-marker-corpus.test.ts",  # Electron: vitest
         "tests/scripts/desktop_update/test_desktop_update_posix_marker_corpus.py",  # marker.sh
@@ -235,7 +235,7 @@ _SHARED_FIXTURE_CONSUMERS: dict[str, tuple[str, ...]] = {
     ),
     # Which halves a plugin folder ships: the gateway's and native Desktop's inspectors.
     "tests/fixtures/plugin_component_detection.json": (
-        "tests/hermes_cli/test_plugins_cmd_inspect.py",  # Python: detect_components
+        "tests/synapse_cli/test_plugins_cmd_inspect.py",  # Python: detect_components
         "apps/desktop/electron/desktop-plugin-install.test.ts",  # Electron: detectPluginComponents
     ),
 }
@@ -244,7 +244,7 @@ _SHARED_FIXTURE_CONSUMERS: dict[str, tuple[str, ...]] = {
 # electron/update-* starts the Desktop update E2E, which never reads the corpus).
 _FIXTURE_CONSUMER_LANES = ("python", "rust", "frontend", "desktop_updater")
 
-# Rust crates — currently just the Tauri bootstrap installer (Hermes-Setup).
+# Rust crates — currently just the Tauri bootstrap installer (Synapse-Setup).
 # These live under ``apps/``, so before this lane existed a ``.rs`` edit matched
 # ``frontend`` and nothing more: the TypeScript matrix built, cargo never ran,
 # and the crate's unit tests had never executed in CI at all.
@@ -269,17 +269,17 @@ _REMOTE_BACKEND_PATHS = (
 # release fail open.
 _WINDOWS_ARM64_PATHS = (
     "pm/",
-    "hermes_platform/",
+    "synapse_platform/",
     "pyproject.toml",
     "uv.lock",
-    "setup-hermes.ps1",
+    "setup-synapse.ps1",
     # install.ps1 selects native ARM64 Python; its suites check that branch on
     # the ARM64 runner, and the upgrade E2E lane does not run on plain PRs.
     "scripts/install.ps1",
     "scripts/tests/test-install-ps1-",
     "tests/scripts/install/test_install_ps1_",
-    "hermes_cli/main_desktop.py",
-    "hermes_cli/windows_ssh_runtime.py",
+    "synapse_cli/main_desktop.py",
+    "synapse_cli/windows_ssh_runtime.py",
     "scripts/desktop-update/",
     "scripts/windows-build-deps.ps1",
     "scripts/build/windows-deps.ps1",
@@ -320,47 +320,47 @@ _DESKTOP_E2E_SHARED = (
 # The Tauri updater (update.rs, its marker claim marker.rs, the paths.rs both resolve) is
 # compiled and tested by ``cargo test`` alone (the ``rust`` lane, via ``.rs``): no slow lane
 # builds the bootstrap installer, so none of the three starts one.
-# What `hermes update` runs outside the update_* module family: the steps of the
+# What `synapse update` runs outside the update_* module family: the steps of the
 # pipeline (entry, lock, early recovery, completion tail, launchers, fleet
 # restart/verify, Windows pause/resume) and the lock / marker / recovery state
 # the update_* modules import. Editing any of these changes what a real update
 # does, so the real-update suites (Linux e2e-upgrade and the Windows
 # install + update journey, including its crash cells) must run on the PR.
 _UPDATE_PIPELINE = (
-    "hermes_cli/main.py",  # cmd_update: lock, pre-update backup, receipt boundary
-    "hermes_cli/main_dashboard.py",  # hangup protection + update.log mirror
-    "hermes_cli/main_web_build.py",  # completion's bytecode sweep and dropped-folder prune
+    "synapse_cli/main.py",  # cmd_update: lock, pre-update backup, receipt boundary
+    "synapse_cli/main_dashboard.py",  # hangup protection + update.log mirror
+    "synapse_cli/main_web_build.py",  # completion's bytecode sweep and dropped-folder prune
     # Prefix: main_desktop.py (staged Desktop swap / rebuild in the tail) and the
     # main_desktop_* siblings it imports (macOS signing identity).
-    "hermes_cli/main_desktop",
+    "synapse_cli/main_desktop",
     # Prefix: _early_recovery.py and its _early_recovery_* siblings (ZIP swap journal).
-    "hermes_cli/_early_recovery",  # interrupted pull / shim restore at launch
-    "hermes_cli/venv_sync.py",  # completion obligation + launch-time tail
-    "hermes_cli/source_",  # source_completion/_build/_releases/_check/_stamp
-    "hermes_cli/_launchers.py",
-    "hermes_cli/release_channels.py",
-    "hermes_cli/gitlock.py",  # git self-heal + partial-clone fetch
-    "hermes_cli/git_commit_graph.py",  # every update starts the install checkout's graph refresh
-    "hermes_cli/process_identity.py",  # marker owner liveness
-    "hermes_cli/runtime_state.py",
-    "hermes_cli/relaunch.py",
-    "hermes_cli/managed_uv.py",
-    "hermes_cli/npm_engine.py",
-    "hermes_cli/_scan_venv_blockers.py",
-    "hermes_cli/dashboard_procs.py",
-    "hermes_cli/desktop_update",  # desktop_update_verify
-    "hermes_cli/gateway.py",  # fleet restart / verify
-    "hermes_cli/gateway_systemd_unit_text.py",  # the unit text gateway.py generates
-    "hermes_cli/gateway_windows",  # Windows pause / resume
-    "hermes_cli/gateway_launchd.py",
-    "hermes_cli/gateway_migrate",
-    "hermes_cli/gateway_supervised_restart.py",
-    "hermes_cli/gateway_restart_env.py",  # the fleet restart watcher's env
-    "hermes_cli/gateway_runtime_start.py",  # supervisor-marker strip for the watcher and the pause replay
-    "hermes_cli/git_pack_tidy.py",  # partial-clone pack tidy: every update's pre-fetch runs it
-    "hermes_bootstrap.py",  # every launch's prepare_launch
-    "hermes_constants.py",  # root home = update marker location
-    "hermes_dir_acl.py",  # update restores the Windows user ACL on the home after elevation
+    "synapse_cli/_early_recovery",  # interrupted pull / shim restore at launch
+    "synapse_cli/venv_sync.py",  # completion obligation + launch-time tail
+    "synapse_cli/source_",  # source_completion/_build/_releases/_check/_stamp
+    "synapse_cli/_launchers.py",
+    "synapse_cli/release_channels.py",
+    "synapse_cli/gitlock.py",  # git self-heal + partial-clone fetch
+    "synapse_cli/git_commit_graph.py",  # every update starts the install checkout's graph refresh
+    "synapse_cli/process_identity.py",  # marker owner liveness
+    "synapse_cli/runtime_state.py",
+    "synapse_cli/relaunch.py",
+    "synapse_cli/managed_uv.py",
+    "synapse_cli/npm_engine.py",
+    "synapse_cli/_scan_venv_blockers.py",
+    "synapse_cli/dashboard_procs.py",
+    "synapse_cli/desktop_update",  # desktop_update_verify
+    "synapse_cli/gateway.py",  # fleet restart / verify
+    "synapse_cli/gateway_systemd_unit_text.py",  # the unit text gateway.py generates
+    "synapse_cli/gateway_windows",  # Windows pause / resume
+    "synapse_cli/gateway_launchd.py",
+    "synapse_cli/gateway_migrate",
+    "synapse_cli/gateway_supervised_restart.py",
+    "synapse_cli/gateway_restart_env.py",  # the fleet restart watcher's env
+    "synapse_cli/gateway_runtime_start.py",  # supervisor-marker strip for the watcher and the pause replay
+    "synapse_cli/git_pack_tidy.py",  # partial-clone pack tidy: every update's pre-fetch runs it
+    "synapse_bootstrap.py",  # every launch's prepare_launch
+    "synapse_constants.py",  # root home = update marker location
+    "synapse_dir_acl.py",  # update restores the Windows user ACL on the home after elevation
     "gateway/status.py",  # code_sha stamp the fleet verify reads
     "gateway/status_inline_source.py",  # the Windows pause identifies inline-bootstrapped gateways
     "gateway/status_lock_dir.py",  # gateway/status.py imports it at module level
@@ -372,41 +372,41 @@ _UPDATE_PIPELINE = (
     "gateway/host_topology.py",  # update --force: the served homes of a host multiplexer
     "gateway/systemd_scope.py",  # update --force: stops the scopes of a killed gateway's children
     "tools/process_registry.py",  # update --force: sweeps a killed gateway's background processes
-    "scripts/desktop-update/",  # the hand-off scripts run `hermes update`
+    "scripts/desktop-update/",  # the hand-off scripts run `synapse update`
 )
 # Selectors are owned by the import graph, not remembered. The update
-# transaction's own modules (what `hermes update` and the launch-time completion
+# transaction's own modules (what `synapse update` and the launch-time completion
 # run between the lock and the receipt) are the entry points;
 # tests/ci/test_update_ci_routing.py reads every repo module they import (AST,
 # module level and lazy) and every build script they run, and fails until each
 # one is routed to the suite below or is a _SHARED_HUBS entry.
 _UPDATE_ENTRY_POINTS = (
-    "hermes_cli/update_",
-    "hermes_cli/_update_",
-    "hermes_cli/source_",
-    "hermes_cli/old_updater",
-    "hermes_cli/_old_updater",
-    "hermes_cli/post_update",
-    "hermes_cli/venv_sync.py",
-    "hermes_cli/_early_recovery",
-    "hermes_cli/main_desktop.py",
-    "hermes_cli/desktop_update_verify.py",
-    "hermes_cli/desktop_build_lock.py",
-    "hermes_cli/subcommands/update",
+    "synapse_cli/update_",
+    "synapse_cli/_update_",
+    "synapse_cli/source_",
+    "synapse_cli/old_updater",
+    "synapse_cli/_old_updater",
+    "synapse_cli/post_update",
+    "synapse_cli/venv_sync.py",
+    "synapse_cli/_early_recovery",
+    "synapse_cli/main_desktop.py",
+    "synapse_cli/desktop_update_verify.py",
+    "synapse_cli/desktop_build_lock.py",
+    "synapse_cli/subcommands/update",
 )
 # The entry points that build or verify the Desktop app inside an update
-# (`hermes desktop --build-only`, the source build/completion that feeds it).
+# (`synapse desktop --build-only`, the source build/completion that feeds it).
 _DESKTOP_BUILD_ENTRY_POINTS = (
-    "hermes_cli/source_build.py",
-    "hermes_cli/source_completion.py",
-    "hermes_cli/main_desktop.py",
-    "hermes_cli/desktop_update_verify.py",
-    "hermes_cli/desktop_build_lock.py",
+    "synapse_cli/source_build.py",
+    "synapse_cli/source_completion.py",
+    "synapse_cli/main_desktop.py",
+    "synapse_cli/desktop_update_verify.py",
+    "synapse_cli/desktop_build_lock.py",
 )
 # What the entry points import, outside the update_* family and the pipeline above.
 _UPDATE_DEPENDENCIES = (
-    "hermes_cli/_subprocess_compat.py",  # update git env, process-tree kill, PM git exposure
-    "hermes_cli/local_runtime/processes.py",  # bounded probes' spawn_server/job custody
+    "synapse_cli/_subprocess_compat.py",  # update git env, process-tree kill, PM git exposure
+    "synapse_cli/local_runtime/processes.py",  # bounded probes' spawn_server/job custody
     "agent/deadline.py",  # bounded probes' process-tree timeout cleanup
     # migrate_all_homes' second-hop provider/profile decisions, run on every update. Its
     # plugin-install branch (plugins_cmd, plugins_cmd_install) runs only for a home whose
@@ -416,54 +416,54 @@ _UPDATE_DEPENDENCIES = (
     "pm/plugins_state.py",
     "pm/install.py",  # also sealed()/lazy_installs_allowed(): every update's default-tool install
     "pm/packages.py",  # source_build's pnpm environment (pnpm_env)
-    "pm/index_config.py",  # source_build's npmrc bridge (read_npmrc, user_npmrc, hermes_npmrc)
-    "hermes_cli/desktop_build_lock.py",
-    "hermes_cli/desktop_build_reuse.py",  # source_build keeps the packaged app when no input changed
-    "hermes_cli/desktop_release_holders.py",  # main_desktop names/closes a holder of release/ on a failed swap
-    "hermes_cli/memory_provider_migration.py",
-    "hermes_cli/left_core_migration/",  # source_build migrates plugins that left core
-    "hermes_cli/default_plugins.py",  # the update tail and boot bootstrap install catalog defaults
-    "hermes_cli/config_version_stamp.py",  # post_update converts legacy AGENT_BROWSER_* before stamping
-    "hermes_cli/web_build_limits.py",  # source_build caps the dashboard Node build
-    "hermes_cli/desktop_console.py",
-    "hermes_cli/bundled_app.py",
-    "hermes_cli/gui_uninstall.py",
-    "hermes_cli/linux_desktop_entry.py",
-    "hermes_cli/github_api.py",  # source_check's release lookup
-    "hermes_cli/build_info.py",
-    "hermes_cli/image_provenance.py",
-    "hermes_cli/backup.py",  # pre-update backup
-    "hermes_cli/backup_cron_prompts.py",  # restore_cron_prompt_fields_if_degraded (update_cmd_config)
-    "hermes_cli/backup_restore.py",
-    "hermes_cli/backup_atomic.py",  # the post-update guard fsyncs the copy of the state.db it replaces
+    "pm/index_config.py",  # source_build's npmrc bridge (read_npmrc, user_npmrc, synapse_npmrc)
+    "synapse_cli/desktop_build_lock.py",
+    "synapse_cli/desktop_build_reuse.py",  # source_build keeps the packaged app when no input changed
+    "synapse_cli/desktop_release_holders.py",  # main_desktop names/closes a holder of release/ on a failed swap
+    "synapse_cli/memory_provider_migration.py",
+    "synapse_cli/left_core_migration/",  # source_build migrates plugins that left core
+    "synapse_cli/default_plugins.py",  # the update tail and boot bootstrap install catalog defaults
+    "synapse_cli/config_version_stamp.py",  # post_update converts legacy AGENT_BROWSER_* before stamping
+    "synapse_cli/web_build_limits.py",  # source_build caps the dashboard Node build
+    "synapse_cli/desktop_console.py",
+    "synapse_cli/bundled_app.py",
+    "synapse_cli/gui_uninstall.py",
+    "synapse_cli/linux_desktop_entry.py",
+    "synapse_cli/github_api.py",  # source_check's release lookup
+    "synapse_cli/build_info.py",
+    "synapse_cli/image_provenance.py",
+    "synapse_cli/backup.py",  # pre-update backup
+    "synapse_cli/backup_cron_prompts.py",  # restore_cron_prompt_fields_if_degraded (update_cmd_config)
+    "synapse_cli/backup_restore.py",
+    "synapse_cli/backup_atomic.py",  # the post-update guard fsyncs the copy of the state.db it replaces
     "gateway/runtime_ownership.py",  # the guard holds the maintenance reservation across copy + restore
     original_path("sqlite_support.py"),  # the guard opens the restored state.db read-only to check its tables
-    "hermes_cli/config_backend.py",  # update_channel writes the channel key through the seam
-    "hermes_cli/config_backend_selection.py",  # venv_sync's launch check names the config backend
-    "hermes_cli/env_loader.py",  # update_proxy_env keeps proxy keys a .env load wrote
+    "synapse_cli/config_backend.py",  # update_channel writes the channel key through the seam
+    "synapse_cli/config_backend_selection.py",  # venv_sync's launch check names the config backend
+    "synapse_cli/env_loader.py",  # update_proxy_env keeps proxy keys a .env load wrote
     "agent/proxy_bypass.py",  # update_proxy_env reads NO_PROXY entries with it
-    "hermes_cli/relay_plugin_migrate.py",
-    "hermes_cli/macos_tcc_anchor.py",
-    "hermes_cli/model_catalog.py",
-    "hermes_cli/sqlite_runtime.py",
-    "hermes_cli/sqlite_safe_read.py",
-    "hermes_cli/sizefmt.py",
-    "hermes_cli/tools_config_cua.py",
-    "hermes_cli/_startup_fast.py",
-    "hermes_cli/_parser.py",
-    "hermes_cli/gateway_multiplex_mode.py",
-    "hermes_cli/plugin_catalog.py",
-    "hermes_cli/plugins_auto_update.py",  # update_cmd_maint's catalog-pin notice after the code swap
-    "hermes_cli/steward.py",
-    "hermes_cli/observability/shared_metrics_update.py",
-    "hermes_cli/main_install_repair.py",
-    "hermes_logging.py",
-    "hermes_platform/host/__init__.py",
-    "hermes_platform/host/facts.py",
-    "hermes_platform/resolver/__init__.py",  # update_cmd_commit's interpreter lookup
-    "hermes_platform/resolver/base.py",
-    "hermes_platform/resolver/core.py",
-    "hermes_platform/resolver/git.py",  # macOS CLT git guard used by _subprocess_compat and source_check
+    "synapse_cli/relay_plugin_migrate.py",
+    "synapse_cli/macos_tcc_anchor.py",
+    "synapse_cli/model_catalog.py",
+    "synapse_cli/sqlite_runtime.py",
+    "synapse_cli/sqlite_safe_read.py",
+    "synapse_cli/sizefmt.py",
+    "synapse_cli/tools_config_cua.py",
+    "synapse_cli/_startup_fast.py",
+    "synapse_cli/_parser.py",
+    "synapse_cli/gateway_multiplex_mode.py",
+    "synapse_cli/plugin_catalog.py",
+    "synapse_cli/plugins_auto_update.py",  # update_cmd_maint's catalog-pin notice after the code swap
+    "synapse_cli/steward.py",
+    "synapse_cli/observability/shared_metrics_update.py",
+    "synapse_cli/main_install_repair.py",
+    "synapse_logging.py",
+    "synapse_platform/host/__init__.py",
+    "synapse_platform/host/facts.py",
+    "synapse_platform/resolver/__init__.py",  # update_cmd_commit's interpreter lookup
+    "synapse_platform/resolver/base.py",
+    "synapse_platform/resolver/core.py",
+    "synapse_platform/resolver/git.py",  # macOS CLT git guard used by _subprocess_compat and source_check
     "agent/curator.py",
     "plugins/memory/__init__.py",
     "agent/checkpoints/maintenance.py",
@@ -474,7 +474,7 @@ _UPDATE_DEPENDENCIES = (
     # tui, web, desktop and their shared frontend-common).
     "scripts/build/",
     "apps/desktop/scripts/build-webapp.mjs",  # source_build's Webapp renderer build
-    "hermes_cli/webapp.py",  # source_build rebuilds the Webapp bundle a home serves
+    "synapse_cli/webapp.py",  # source_build rebuilds the Webapp bundle a home serves
     "gateway/webapp_listener.py",  # source_build reads which homes serve the Webapp
 )
 # General-purpose modules an entry point imports but that half the product
@@ -484,18 +484,18 @@ _UPDATE_DEPENDENCIES = (
 # them run on most PRs. Never an update-specific module: own those above.
 HUB_MIN_IMPORTERS = 25
 _SHARED_HUBS = frozenset({
-    "hermes_cli/__init__.py",
-    "hermes_cli/config.py",
-    "hermes_cli/config_effective.py",
-    "hermes_cli/profiles.py",
-    "hermes_cli/version_info.py",
+    "synapse_cli/__init__.py",
+    "synapse_cli/config.py",
+    "synapse_cli/config_effective.py",
+    "synapse_cli/profiles.py",
+    "synapse_cli/version_info.py",
     "utils/__init__.py",
     "persistence_assembly.py",
     "agent/__init__.py",
     "cron/jobs.py",
     "tools/environments/local.py",
     # Desktop lane only (the upgrade lane owns these outright):
-    "hermes_constants.py",
+    "synapse_constants.py",
     "gateway/status.py",
     "pm/__init__.py",
     "pm/paths.py",
@@ -508,7 +508,7 @@ _E2E_LANES: dict[str, tuple[str, ...]] = {
         # The state.db torture chamber and the compaction/exactly-once
         # suites are the only tests that run real concurrent writers.
         "persistence/sqlite/",
-        # journal mode, WAL fallback and durability barriers; MOVES folds hermes_state_wal into it, so the
+        # journal mode, WAL fallback and durability barriers; MOVES folds synapse_state_wal into it, so the
         # guards see it under that oldest name
         original_path("sqlite_support.py"),
         # Messaging-gated gateway cases: only the e2e job installs the real
@@ -528,37 +528,37 @@ _E2E_LANES: dict[str, tuple[str, ...]] = {
         "tests/compat/",
         "pm/",
         "scripts/install.",
-        "setup-hermes.sh",
-        "hermes_cli/update_",
-        "hermes_cli/_update_",
-        "hermes_cli/old_updater",
-        # The downgrade refusal (hermes_cli/update_downgrade_guard.py) and the search-index notice
-        # (hermes_cli/update_cmd_maint.py) read state.db through the store admin: its contract, the
+        "setup-synapse.sh",
+        "synapse_cli/update_",
+        "synapse_cli/_update_",
+        "synapse_cli/old_updater",
+        # The downgrade refusal (synapse_cli/update_downgrade_guard.py) and the search-index notice
+        # (synapse_cli/update_cmd_maint.py) read state.db through the store admin: its contract, the
         # ledger probes and read-only URI, and the stored FTS layout read.
         "persistence/core/admin.py",
         "persistence/sqlite/admin/_backup.py",
         "persistence/sqlite/_state/holders.py",
         "persistence/sqlite/admin/_maintenance.py",
         "persistence/sqlite/_schema_ddl.py",
-        "hermes_cli/_old_updater",
-        "hermes_cli/post_update",
-        "hermes_cli/config_migrations",
-        "hermes_cli/subcommands/update",
-        "hermes_cli/install_",
-        "hermes_cli/_install_",
+        "synapse_cli/_old_updater",
+        "synapse_cli/post_update",
+        "synapse_cli/config_migrations",
+        "synapse_cli/subcommands/update",
+        "synapse_cli/install_",
+        "synapse_cli/_install_",
         # The module-rename finder and its table: every update entry point installs it, and a move
         # changes the table.
-        "hermes_agent/__init__.py",
-        "hermes_agent/compat/",
-        "hermes_cli/main_install",
-        # The old-backend notice (hermes_cli/update_backend_notice.py) reads the backend-migration marker.
-        "hermes_cli/backend_migration_marker.py",
+        "synapse_agent/__init__.py",
+        "synapse_agent/compat/",
+        "synapse_cli/main_install",
+        # The old-backend notice (synapse_cli/update_backend_notice.py) reads the backend-migration marker.
+        "synapse_cli/backend_migration_marker.py",
         # The same notice asks whether a plugin runs the profile elsewhere, and prints nothing when one does.
-        "hermes_cli/profiles_run_elsewhere.py",
+        "synapse_cli/profiles_run_elsewhere.py",
         # The same notice reads dashboard.sessions through the session relay's switch.
-        "hermes_cli/web_server_session_relay.py",
-        # The drain report (hermes_cli/update_cmd_drain_report.py) asks whose service home it names.
-        "hermes_cli/gateway_service_owner.py",
+        "synapse_cli/web_server_session_relay.py",
+        # The drain report (synapse_cli/update_cmd_drain_report.py) asks whose service home it names.
+        "synapse_cli/gateway_service_owner.py",
         *_UPDATE_PIPELINE,
         *_UPDATE_ENTRY_POINTS,
         *_UPDATE_DEPENDENCIES,
@@ -602,22 +602,22 @@ _E2E_LANES: dict[str, tuple[str, ...]] = {
         "apps/desktop/electron/app-installer-file",
         "scripts/desktop-update/",
         "scripts/install.sh",
-        "hermes_cli/update_",
-        "hermes_cli/main_desktop",  # the entry point and the main_desktop_* siblings it imports
+        "synapse_cli/update_",
+        "synapse_cli/main_desktop",  # the entry point and the main_desktop_* siblings it imports
         *_DESKTOP_BUILD_ENTRY_POINTS,
         *_UPDATE_DEPENDENCIES,
         # Pipeline modules the Desktop build entry points import directly.
-        "hermes_cli/main.py",  # `hermes desktop --build-only`
-        "hermes_cli/venv_sync.py",
-        "hermes_cli/source_stamp.py",
+        "synapse_cli/main.py",  # `synapse desktop --build-only`
+        "synapse_cli/venv_sync.py",
+        "synapse_cli/source_stamp.py",
         # Imported by the Desktop build's scripts (scripts/build/desktop.mjs closure).
         "apps/desktop/product-identity.cjs",
         "scripts/msix-shared.mjs",
         # The launchers the Desktop relaunches through reach the launch-time repair first.
-        "hermes_cli/_launchers.py",
+        "synapse_cli/_launchers.py",
         # The backend's /api/health `commit`, which the Desktop compares to the checkout
         # before attaching to a running backend after an update.
-        "hermes_cli/web_routers/status.py",
+        "synapse_cli/web_routers/status.py",
     ),
 }
 
@@ -680,7 +680,7 @@ def _is_catalog_data(p: str) -> bool:
 def _py_test_only(p: str) -> bool:
     """Is ``p`` inside the test suite (never shipped / imported by the product)?
 
-    Product jobs (Desktop E2E's ``hermes serve`` backend, the Docker image)
+    Product jobs (Desktop E2E's ``synapse serve`` backend, the Docker image)
     run installed code — nothing under ``tests/`` is packaged or importable
     there. scripts/run_tests.sh and scripts/run_tests_parallel.py are deliberately
     NOT test-only: they are runner infrastructure, and a bad edit there can

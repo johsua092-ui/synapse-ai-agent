@@ -5,7 +5,7 @@ name: Install & Update E2E (reusable)
 # it.
 #
 # Reusable so callers can fan out over the combinations that matter --
-# update from the tip vs. from an older release, `hermes update` vs.
+# update from the tip vs. from an older release, `synapse update` vs.
 # re-running the installer -- without duplicating the runner setup. Each leg
 # is independent: its own isolated HOME, its own install, nothing rewound
 # or shared.
@@ -18,7 +18,7 @@ name: Install & Update E2E (reusable)
 # workflow OS-agnostic: the same driver runs on ubuntu and macos runners.
 #
 # Method ids come from scripts/sandbox/generate-e2e-matrix.mjs. Supported
-# today: install via installer-script, update via hermes-update or
+# today: install via installer-script, update via synapse-update or
 # installer-script (re-run the one-liner).
 # Anything else NATIVELY SKIPS (grey check, no runner): capability
 # knowledge lives here, next to the driver, so the caller can dispatch
@@ -31,7 +31,7 @@ name: Install & Update E2E (reusable)
 #       uses: ./.github/workflows/install-e2e-run.yml
 #       with:
 #         install-method: installer-script
-#         update-method: hermes-update
+#         update-method: synapse-update
 #         install-ref: refs/heads/main
 
 on:
@@ -50,7 +50,7 @@ on:
         required: true
         type: string
       update-method:
-        description: 'How the install updates to HEAD. Supported: hermes-update (the updater), installer-script (re-run the one-liner), installer-script+desktop (re-run with --include-desktop), hermes-desktop-app-update (launch via hermes desktop under Playwright, click Update now). open-app-update runs only where an OS entry point exists (see the per-OS run workflows); pairs without one skip.'
+        description: 'How the install updates to HEAD. Supported: synapse-update (the updater), installer-script (re-run the one-liner), installer-script+desktop (re-run with --include-desktop), synapse-desktop-app-update (launch via synapse desktop under Playwright, click Update now). open-app-update runs only where an OS entry point exists (see the per-OS run workflows); pairs without one skip.'
         required: true
         type: string
       install-ref:
@@ -93,13 +93,13 @@ jobs:
     name: install & update
     # The pairs the driver can run today; anything else natively skips.
     # Desktop-surface methods (+desktop installs,
-    # hermes-desktop-app-update) also need the starting tag to ship
+    # synapse-desktop-app-update) also need the starting tag to ship
     # apps/desktop (their flags shipped with it).
     if: >-
       (inputs.install-method == 'installer-script'
         || (inputs.install-method == 'installer-script+desktop' && inputs.tag-has-desktop))
-      && (contains(fromJSON('["hermes-update", "installer-script"]'), inputs.update-method)
-        || (contains(fromJSON('["installer-script+desktop", "hermes-desktop-app-update"]'), inputs.update-method) && inputs.tag-has-desktop))
+      && (contains(fromJSON('["synapse-update", "installer-script"]'), inputs.update-method)
+        || (contains(fromJSON('["installer-script+desktop", "synapse-desktop-app-update"]'), inputs.update-method) && inputs.tag-has-desktop))
     runs-on: ${{ inputs.runner }}
     timeout-minutes: ${{ inputs.timeout-minutes }}
 
@@ -171,23 +171,23 @@ jobs:
           UV_HTTP_RETRIES: '5'
         run: |
           set -euo pipefail
-          uv="$(command -v uv || find "$HERMES_RUNTIME_DIR" -maxdepth 2 -name uv -type f | head -1)"
-          [ -n "$uv" ] || { echo "::error::uv not found under $HERMES_RUNTIME_DIR"; exit 1; }
-          "$uv" pip install --python "$HERMES_PYTHON" --quiet "psutil==7.2.2"
+          uv="$(command -v uv || find "$SYNAPSE_RUNTIME_DIR" -maxdepth 2 -name uv -type f | head -1)"
+          [ -n "$uv" ] || { echo "::error::uv not found under $SYNAPSE_RUNTIME_DIR"; exit 1; }
+          "$uv" pip install --python "$SYNAPSE_PYTHON" --quiet "psutil==7.2.2"
           python3 -c "import psutil; print('leg retry dependency ready: psutil', psutil.__version__)"
 
       # leg_retry.py runs the whole leg once more from a fresh workroot when it fails: it kills
-      # the first pass's process group and the detached gateway its HERMES_HOME records (that
+      # the first pass's process group and the detached gateway its SYNAPSE_HOME records (that
       # gateway would keep the first pass's mock URL), moves the workroot to <workroot>-attempt-1
       # and the logs to attempt-1/, and leaves the running recording and its .state/.ctl in place.
       # The leg passes only when a whole pass does; a pass on the retry is flagged FLAKY.
       - name: Run install + update E2E
         run: |
           set -euo pipefail
-          work="$RUNNER_TEMP/hermes-installer-script-e2e"  # installer-script-e2e.sh's WORK_ROOT
+          work="$RUNNER_TEMP/synapse-installer-script-e2e"  # installer-script-e2e.sh's WORK_ROOT
           python3 tests/install/e2e-assets/leg_retry.py --pass-timeout 900 --budget 1320 --job-deadline "$LEG_JOB_DEADLINE" \
-            --archive "$HERMES_E2E_LOG_DIR=$HERMES_E2E_LOG_DIR/attempt-1" --keep recording.mkv \
-            --gateway-home "$work/home/.hermes" --archive "$work=$work-attempt-1" -- \
+            --archive "$SYNAPSE_E2E_LOG_DIR=$SYNAPSE_E2E_LOG_DIR/attempt-1" --keep recording.mkv \
+            --gateway-home "$work/home/.synapse" --archive "$work=$work-attempt-1" -- \
             tests/install/installer-script-e2e.sh \
             --install-method '${{ inputs.install-method }}' \
             --update-method '${{ inputs.update-method }}' \
@@ -196,7 +196,7 @@ jobs:
         env:
           # Outside the workspace on purpose: logs written into the repo
           # would trip the driver's own dirty-tree guard.
-          HERMES_E2E_LOG_DIR: ${{ runner.temp }}/e2e-logs
+          SYNAPSE_E2E_LOG_DIR: ${{ runner.temp }}/e2e-logs
 
       - name: Stop screen recording
         if: always()

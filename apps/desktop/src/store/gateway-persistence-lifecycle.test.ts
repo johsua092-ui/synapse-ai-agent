@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-import type { HermesConnection } from '@/global'
+import type { SynapseConnection } from '@/global'
 import { TimeoutError } from '@/lib/with-timeout'
 import { deferred } from '@/test/deferred'
 import { FakeWebSocket } from '@/test/fake-gateway-socket'
@@ -30,7 +30,7 @@ const { liveSecondaryConnectionIds } = await import('./gateway-live-secondaries'
 const { startPersistentGateways } = await import('./gateway-persistence')
 const { onKeptRouteOpened } = await import('./gateway-kept-routes')
 
-function descriptor(): HermesConnection {
+function descriptor(): SynapseConnection {
   return {
     connectionId: 'local',
     profile: 'default',
@@ -60,7 +60,7 @@ beforeEach(() => {
   configureGatewayRegistry({ onEvent: vi.fn() })
   setPrimaryGateway({ connectionState: 'open' } as never, 'default')
   setPrimaryGatewayConnection({ connectionId: 'remote-primary', mode: 'remote' })
-  Object.defineProperty(window, 'hermesDesktop', {
+  Object.defineProperty(window, 'synapseDesktop', {
     configurable: true,
     value: {
       probeLocalBackend: vi.fn(async () => ({ bootstrapNeeded: false })),
@@ -87,12 +87,12 @@ afterEach(() => {
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
   vi.useRealTimers()
-  delete (window as unknown as { hermesDesktop?: unknown }).hermesDesktop
+  delete (window as unknown as { synapseDesktop?: unknown }).synapseDesktop
 })
 
 const permanentErrors = [
   'Gateway incompatible (runtime_protocol)',
-  'hermes gateway ensure produced no result (exit 2)',
+  'synapse gateway ensure produced no result (exit 2)',
   'Invalid local gateway endpoint',
   'Unsafe gateway control path'
 ]
@@ -180,7 +180,7 @@ it('keeps retrying a stall-parked gateway slowly, without refilling its budget, 
 })
 
 it('coalesces overlapping maintenance and never resurrects a removed gateway when its dial finishes', async () => {
-  const pending = deferred<HermesConnection>()
+  const pending = deferred<SynapseConnection>()
   getConnectionFor.mockReturnValueOnce(pending.promise)
   stop = startPersistentGateways()
   await vi.advanceTimersByTimeAsync(0)

@@ -144,7 +144,7 @@ def _resolve_matrix_bang_command(name: str) -> str | None:
         return None
     candidates = list(dict.fromkeys((name.lower(), name.lower().replace("_", "-"))))
     try:
-        from hermes_cli.commands import is_command_on_input
+        from synapse_cli.commands import is_command_on_input
         for candidate in candidates:
             if is_command_on_input(candidate):
                 return candidate
@@ -162,7 +162,7 @@ def _resolve_matrix_bang_command(name: str) -> str | None:
 
 
 def _normalize_matrix_bang_command(text: str) -> str:
-    """Convert Matrix ``!command`` aliases to normal Hermes ``/command`` text."""
+    """Convert Matrix ``!command`` aliases to normal Synapse ``/command`` text."""
     if not text or not text.startswith("!"):
         return text
     match = _MATRIX_BANG_COMMAND_RE.match(text)
@@ -319,14 +319,14 @@ def _resolve_max_message_length(config) -> int:
 # the multiplex gateway imports this once and a module constant would collide every profile's Olm
 # identity in one crypto.db.
 # Store directory for E2EE keys and sync state. Mirrors the pairing-store fix (a6397c379). See #89168.
-from hermes_constants import get_hermes_dir as _get_hermes_dir, mkdir_under_hermes_home, named_profile_home
+from synapse_constants import get_synapse_dir as _get_synapse_dir, mkdir_under_synapse_home, named_profile_home
 
 _STARTUP_GRACE_SECONDS = 5  # ignore messages older than this many seconds before startup
 
 _OUTBOUND_MENTION_RE = re.compile(r"(?<![\w/])(@[0-9A-Za-z._=/-]+:[0-9A-Za-z.-]+(?::\d+)?)")
 
-_E2EE_INSTALL_HINT = ("Install with: hermes pm install --extra matrix-e2ee (python-olm builds libolm: needs cmake + a C++ "
-                      "compiler; a venv Hermes does not manage: pip install 'mautrix[encryption]' asyncpg aiosqlite)")
+_E2EE_INSTALL_HINT = ("Install with: synapse pm install --extra matrix-e2ee (python-olm builds libolm: needs cmake + a C++ "
+                      "compiler; a venv Synapse does not manage: pip install 'mautrix[encryption]' asyncpg aiosqlite)")
 
 _MATRIX_IMAGE_FILENAME_EXTS = frozenset({
     ".jpg", ".jpeg", ".png", ".gif", ".webp", ".bmp", ".svg", ".heic", ".heif", ".avif"})
@@ -473,7 +473,7 @@ def _write_matrix_recovery_key_output_file(recovery_key: str) -> Optional[Path]:
     path = _recovery_key_output_path()
     if path is None:
         return None
-    mkdir_under_hermes_home(path.parent) if named_profile_home(path.parent) else path.parent.mkdir(parents=True, exist_ok=True)
+    mkdir_under_synapse_home(path.parent) if named_profile_home(path.parent) else path.parent.mkdir(parents=True, exist_ok=True)
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as fh:
@@ -494,7 +494,7 @@ def _get_matrix_recovery_key_output_target() -> tuple[Optional[Path], str]:
     if path.exists():
         return None, "exists"
     try:
-        mkdir_under_hermes_home(path.parent) if named_profile_home(path.parent) else path.parent.mkdir(parents=True, exist_ok=True)
+        mkdir_under_synapse_home(path.parent) if named_profile_home(path.parent) else path.parent.mkdir(parents=True, exist_ok=True)
     except Exception as exc:
         return None, f"unusable: {exc}"
     return path, ""
@@ -615,7 +615,7 @@ def ensure_matrix_deps() -> bool:
     if extras.missing("matrix") and not extras.ensure_and_bind("matrix", _import, globals()):
         logger.warning(
             "Matrix: required packages not installed or need a restart. "
-            "Run `hermes pm install`, then restart Hermes."
+            "Run `synapse pm install`, then restart Synapse."
         )
         return False
     return True
@@ -626,7 +626,7 @@ class MatrixAdapter(BasePlatformAdapter):
     serial_receive_loop = True  # _sync_loop reads the next sync only after this sync's handlers return
     supports_code_blocks = True  # Matrix renders fenced code blocks (HTML/markdown)
     splits_long_messages = True  # send() chunks via truncate_message(max_message_length)
-    typed_command_prefix = "!"  # clients reserve typed "/" for local commands; "!command" always reaches Hermes
+    typed_command_prefix = "!"  # clients reserve typed "/" for local commands; "!command" always reaches Synapse
     # Class-level defaults keep object.__new__-built test instances working.
     max_message_length = DEFAULT_MAX_MESSAGE_LENGTH
     _SPLIT_THRESHOLD = DEFAULT_MAX_MESSAGE_LENGTH - 100
@@ -639,12 +639,12 @@ class MatrixAdapter(BasePlatformAdapter):
     def _resolve_store_dir(self) -> Path:
         """Pin the crypto-store dir to the active profile (connect() runs inside the profile
         scope); cached so later out-of-scope reads report the store actually in use."""
-        self._store_dir = _get_hermes_dir("platforms/matrix/store", "matrix/store")
+        self._store_dir = _get_synapse_dir("platforms/matrix/store", "matrix/store")
         return self._store_dir
 
     @property
     def _crypto_db_path(self) -> Path:
-        return (self._store_dir or _get_hermes_dir("platforms/matrix/store", "matrix/store")) / "crypto.db"
+        return (self._store_dir or _get_synapse_dir("platforms/matrix/store", "matrix/store")) / "crypto.db"
 
     def __init__(self, config: PlatformConfig):
         super().__init__(config, Platform.MATRIX)
@@ -713,8 +713,8 @@ class MatrixAdapter(BasePlatformAdapter):
             logger.info("Matrix: proxy configured — %s", safe_proxy_url_for_log(self._proxy_url))
         self._max_media_bytes = _env_number("MATRIX_MAX_MEDIA_BYTES", 100 * 1024 * 1024, int)
         # Text batching merges client-side splits (~4000 chars) of one long message.
-        self._text_batch_delay_seconds = float(os.getenv("HERMES_MATRIX_TEXT_BATCH_DELAY_SECONDS", "0.6"))
-        self._text_batch_split_delay_seconds = float(os.getenv("HERMES_MATRIX_TEXT_BATCH_SPLIT_DELAY_SECONDS", "2.0"))
+        self._text_batch_delay_seconds = float(os.getenv("SYNAPSE_MATRIX_TEXT_BATCH_DELAY_SECONDS", "0.6"))
+        self._text_batch_split_delay_seconds = float(os.getenv("SYNAPSE_MATRIX_TEXT_BATCH_SPLIT_DELAY_SECONDS", "2.0"))
         self._approval_reaction_map = {
             "✅": "once", "🌀": "session", "♾️": "always", "♾": "always", "\u267e\ufe0f": "always",
             "\u267e": "always", "❌": "deny", "❎": "deny"}
@@ -992,7 +992,7 @@ class MatrixAdapter(BasePlatformAdapter):
         elif self._password and self._user_id:
             try:
                 resp = await client.login(
-                    identifier=self._user_id, password=self._password, device_name="Hermes Agent",
+                    identifier=self._user_id, password=self._password, device_name="Synapse Agent",
                     device_id=self._device_id or None)
                 if resp and hasattr(resp, "device_id"):
                     client.device_id = resp.device_id
@@ -1031,7 +1031,7 @@ class MatrixAdapter(BasePlatformAdapter):
             from mautrix.util.async_db import Database
             if self._store_dir is None:
                 raise RuntimeError("Matrix E2EE store directory is not configured")
-            mkdir_under_hermes_home(self._store_dir)
+            mkdir_under_synapse_home(self._store_dir)
             phase = "create"
             if (self._store_dir / "crypto_store.pickle").exists():  # pre-SQLite era
                 logger.info("Matrix: removing legacy crypto_store.pickle (migrated to SQLite)")
@@ -1040,7 +1040,7 @@ class MatrixAdapter(BasePlatformAdapter):
                 f"sqlite:///{self._crypto_db_path}", upgrade_table=PgCryptoStore.upgrade_table)
             await crypto_db.start()
             self._crypto_db = crypto_db
-            _acct_id = self._user_id or "hermes"
+            _acct_id = self._user_id or "synapse"
             # Key on the RESOLVED client.device_id (token's real device), not the configured
             # one, or the Olm account is stored under a key that can never be looked up.
             _pickle_key = f"{_acct_id}:{client.device_id or self._device_id or 'default'}"
@@ -1162,7 +1162,7 @@ class MatrixAdapter(BasePlatformAdapter):
             logger.error("Matrix: homeserver URL not configured")
             return False
         # Resolved here, inside the profile scope, so multiplexed profiles never share it.
-        mkdir_under_hermes_home(self._resolve_store_dir())  # a dead profile home is never recreated
+        mkdir_under_synapse_home(self._resolve_store_dir())  # a dead profile home is never recreated
         client_session = _create_matrix_session(self._proxy_url)
         api = HTTPAPI(base_url=self._homeserver, token=self._access_token or "", client_session=client_session)
         state_store = MemoryStateStore()
@@ -1548,11 +1548,11 @@ class MatrixAdapter(BasePlatformAdapter):
             return await self.send(
                 chat_id, t("platform.matrix.picker.no_models"), metadata=metadata)
         try:
-            from hermes_cli.providers import get_label
+            from synapse_cli.providers import get_label
             provider_label = get_label(current_provider)
         except Exception:
             provider_label = current_provider
-        from hermes_cli.model_picker_usage import picker_row_suffix
+        from synapse_cli.model_picker_usage import picker_row_suffix
         rows_by_slug = {str(p.get("slug") or ""): p for p in providers or []}
         plan_lines = [f"⚠️ {p['plan_line']}" for p in providers or [] if p.get("plan_line")]
         unknown = t("platform.shared.unknown")
@@ -2844,7 +2844,7 @@ class MatrixAdapter(BasePlatformAdapter):
 
     def _strip_mention(self, body: str) -> str:
         """Strip explicit ``@user:server`` / ``@localpart`` tokens only — never bare localpart
-        words, or "Hermes Agent" would become "Agent"."""
+        words, or "Synapse Agent" would become "Agent"."""
         if not body:
             return ""
         if self._user_id:
@@ -2994,7 +2994,7 @@ async def _standalone_send(pconfig, chat_id, message, *, thread_id=None, media_f
         # run_coroutine_threadsafe ("Timeout context manager should be used inside a task").
         async with aiohttp.ClientSession() as session:
             async def _do_send(payload):
-                txn_id = f"hermes_{int(time.time() * 1000)}_{os.urandom(4).hex()}"
+                txn_id = f"synapse_{int(time.time() * 1000)}_{os.urandom(4).hex()}"
                 url = f"{homeserver}/_matrix/client/v3/rooms/{quote(chat_id, safe='')}/send/m.room.message/{txn_id}"
                 async with session.put(url, headers=headers, json=payload) as resp:
                     if resp.status not in {200, 201}:
@@ -3037,9 +3037,9 @@ def _standalone_payloads(message: str) -> list[dict[str, Any]]:
 
 def interactive_setup() -> None:
     """Interactive credential setup (setup_fn); CLI helpers are lazy-imported."""
-    from hermes_cli.config import get_env_value, remove_env_value, save_env_value
-    from hermes_cli.cli_output import prompt, prompt_yes_no, print_header, print_info, print_success, print_warning
-    from hermes_cli.setup_platforms import declines_reconfigure
+    from synapse_cli.config import get_env_value, remove_env_value, save_env_value
+    from synapse_cli.cli_output import prompt, prompt_yes_no, print_header, print_info, print_success, print_warning
+    from synapse_cli.setup_platforms import declines_reconfigure
     print_header("Matrix")
     if declines_reconfigure("Matrix", "Reconfigure Matrix?", "MATRIX_ACCESS_TOKEN", "MATRIX_PASSWORD"):
         return
@@ -3072,10 +3072,10 @@ def interactive_setup() -> None:
 
             print_info("Preparing Matrix dependencies...")
             sync_venv(["matrix", "matrix-e2ee"] if want_e2ee else ["matrix"], explicit=True)
-            print_success("Matrix dependencies prepared. Restart Hermes to use them.")
+            print_success("Matrix dependencies prepared. Restart Synapse to use them.")
         except Exception as exc:
             print_warning(f"Matrix dependencies could not be prepared: {exc}")
-            print_info("Run `hermes pm install`, then restart Hermes.")
+            print_info("Run `synapse pm install`, then restart Synapse.")
         print_info("🔒 Security: Restrict who can use your bot")
         print_info("   Matrix user IDs look like @username:server")
         allowed_users = prompt("Allowed user IDs (comma-separated, leave empty for open access)")
@@ -3084,7 +3084,7 @@ def interactive_setup() -> None:
             print_success("Matrix allowlist configured")
         else:
             print_info("⚠️  No allowlist set - anyone who can message the bot can use it!")
-        for line in ("📬 Home Room: where Hermes delivers cron job results and notifications.",
+        for line in ("📬 Home Room: where Synapse delivers cron job results and notifications.",
                      "   Room IDs look like !abc123:server (shown in Element room settings)",
                      "   You can also set this later by typing /sethome in a Matrix room.",
                      "Leave blank to clear a previously saved home room (cron / notifications)."):
@@ -3113,10 +3113,10 @@ def _apply_yaml_config(yaml_cfg: dict, matrix_cfg: dict) -> dict | None:
 
 
 def _is_connected(config) -> bool:
-    """Connected = homeserver + token (or password). Reads via hermes_cli.gateway.get_env_value so
+    """Connected = homeserver + token (or password). Reads via synapse_cli.gateway.get_env_value so
     setup-status callers that patch it see the same value; PlatformConfig extras are honored."""
     extra = getattr(config, "extra", {}) or {}
-    import hermes_cli.gateway as gateway_mod
+    import synapse_cli.gateway as gateway_mod
     homeserver = extra.get("homeserver") or gateway_mod.get_env_value("MATRIX_HOMESERVER") or ""
     token = (getattr(config, "token", None) or gateway_mod.get_env_value("MATRIX_ACCESS_TOKEN")
              or gateway_mod.get_env_value("MATRIX_PASSWORD") or "")
@@ -3133,7 +3133,7 @@ def register(ctx) -> None:
         name="matrix", label="Matrix", adapter_factory=MatrixAdapter, check_fn=matrix_deps_present,
         **DASHBOARD_CARD,
         ensure_deps_fn=ensure_matrix_deps, is_connected=_is_connected,
-        required_env=["MATRIX_HOMESERVER", "MATRIX_ACCESS_TOKEN"], install_hint="hermes pm install --extra matrix",
+        required_env=["MATRIX_HOMESERVER", "MATRIX_ACCESS_TOKEN"], install_hint="synapse pm install --extra matrix",
         extra_names_fn=_extra_names, setup_fn=interactive_setup, apply_yaml_config_fn=_apply_yaml_config,
         cron_deliver_env_var="MATRIX_HOME_ROOM", allow_update_command=True, display_tier="medium",
         standalone_sender_fn=_standalone_send, max_message_length=DEFAULT_MAX_MESSAGE_LENGTH, emoji="🔐",

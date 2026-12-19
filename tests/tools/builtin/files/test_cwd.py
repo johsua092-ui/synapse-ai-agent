@@ -155,7 +155,7 @@ def test_container_paths_use_posix_and_never_follow_host_symlinks(tmp_path, monk
 def test_v4a_delete_and_move_act_on_symlink_entry_not_target(tmp_path, monkeypatch):
     monkeypatch.setenv("TERMINAL_ENV", "local")
     monkeypatch.setenv("TERMINAL_CWD", str(tmp_path))
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / ".synapse"))
 
     real_file = tmp_path / "real.txt"
     real_file.write_text("keep me\n", encoding="utf-8")
@@ -195,9 +195,9 @@ def test_container_config_forwarding_and_plugin_container_cwd_guard(tmp_path, mo
     from tools import terminal_tool
     from tools.builtin.files import tool as file_tools
 
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".synapse"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     monkeypatch.delenv("TERMINAL_ENV", raising=False)
     monkeypatch.delenv("TERMINAL_CWD", raising=False)
     captured: dict = {}

@@ -69,9 +69,9 @@ def _make_tool_defs(*names: str) -> list:
     ]
 
 
-def _make_agent(hermes_home: Path | None = None):
-    hermes_home = hermes_home or Path(tempfile.mkdtemp(prefix="hermes-test-home-"))
-    (hermes_home / "logs").mkdir(parents=True, exist_ok=True)
+def _make_agent(synapse_home: Path | None = None):
+    synapse_home = synapse_home or Path(tempfile.mkdtemp(prefix="synapse-test-home-"))
+    (synapse_home / "logs").mkdir(parents=True, exist_ok=True)
     with (
         patch(
             "tools.schemas.get_tool_definitions",
@@ -79,7 +79,7 @@ def _make_agent(hermes_home: Path | None = None):
         ),
         patch("tools.schemas.check_toolset_requirements", return_value={}),
         patch("agent.process_bootstrap.OpenAI"),
-        patch("run_agent._hermes_home", hermes_home),
+        patch("run_agent._synapse_home", synapse_home),
         patch("agent.model_metadata.fetch_model_metadata", return_value={}),
     ):
         agent = AIAgent(
@@ -534,7 +534,7 @@ def test_middleware_continuation_on_a_worker_thread_still_records_before_entry(t
         with ThreadPoolExecutor(1) as pool:
             return pool.submit(execute, args).result()
 
-    monkeypatch.setattr("hermes_cli.middleware.run_tool_execution_middleware", middleware)
+    monkeypatch.setattr("synapse_cli.middleware.run_tool_execution_middleware", middleware)
     _one_web_search_then_done(agent)
     try:
         agent.run_conversation("Look it up")

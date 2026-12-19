@@ -50,7 +50,7 @@ class TestWriteToSandbox:
     def test_success(self, tmp_path):
         env = MagicMock()
         env.execute.return_value = {"output": "", "returncode": 0}
-        remote = str(tmp_path / "shared" / "hermes-results" / "abc.txt")
+        remote = str(tmp_path / "shared" / "synapse-results" / "abc.txt")
         if sys.platform != "win32":
             # Run the real commands so the owner-only modes are observed, not
             # pattern-matched.
@@ -81,7 +81,7 @@ class TestWriteToSandbox:
         env = MagicMock()
         env.execute.return_value = {"output": "", "returncode": 0}
         big = "x" * 200_000
-        _write_to_sandbox(big, "/tmp/hermes-results/big.txt", env)
+        _write_to_sandbox(big, "/tmp/synapse-results/big.txt", env)
         cmd = env.execute.call_args_list[0][0][0]
         assert len(cmd) < 1_000  # cmd is just `mkdir -p X && cat > Y`
         assert env.execute.call_args_list[0][1]["stdin_data"] == big
@@ -89,21 +89,21 @@ class TestWriteToSandbox:
     def test_path_with_spaces_is_quoted(self):
         env = MagicMock()
         env.execute.return_value = {"output": "", "returncode": 0}
-        remote_path = "/tmp/hermes results/abc file.txt"
+        remote_path = "/tmp/synapse results/abc file.txt"
         _write_to_sandbox("content", remote_path, env)
         cmd = env.execute.call_args_list[0][0][0]
-        assert "'/tmp/hermes results'" in cmd
-        assert "'/tmp/hermes results/abc file.txt'" in cmd
+        assert "'/tmp/synapse results'" in cmd
+        assert "'/tmp/synapse results/abc file.txt'" in cmd
 
     def test_shell_metacharacters_neutralized(self):
         """Paths with shell metacharacters must be quoted to prevent injection."""
         env = MagicMock()
         env.execute.return_value = {"output": "", "returncode": 0}
-        malicious_path = "/tmp/hermes-results/$(whoami).txt"
+        malicious_path = "/tmp/synapse-results/$(whoami).txt"
         _write_to_sandbox("content", malicious_path, env)
         cmd = env.execute.call_args_list[0][0][0]
         # The $() must not appear unquoted — shlex.quote wraps it
-        assert "'/tmp/hermes-results/$(whoami).txt'" in cmd
+        assert "'/tmp/synapse-results/$(whoami).txt'" in cmd
 
     def test_semicolon_injection_neutralized(self):
         env = MagicMock()
@@ -158,10 +158,10 @@ class TestWriteToSandbox:
             {"output": f"{probed}\n", "returncode": 0},  # wc -c
             {"output": "", "returncode": 0},          # rm -f cleanup (mismatch only)
         ]
-        assert _write_to_sandbox(content, "/tmp/hermes-results/p.txt", env) is ok
+        assert _write_to_sandbox(content, "/tmp/synapse-results/p.txt", env) is ok
         if not ok:
             rm_cmd = env.execute.call_args_list[2][0][0]
-            assert rm_cmd.startswith("rm -f ") and "/tmp/hermes-results/p.txt" in rm_cmd
+            assert rm_cmd.startswith("rm -f ") and "/tmp/synapse-results/p.txt" in rm_cmd
         else:
             assert env.execute.call_count == 2
 
@@ -172,7 +172,7 @@ class TestWriteToSandbox:
             {"output": "", "returncode": 0},
             RuntimeError("exec transport gone"),
         ]
-        assert _write_to_sandbox("data", "/tmp/hermes-results/np.txt", env) is True
+        assert _write_to_sandbox("data", "/tmp/synapse-results/np.txt", env) is True
 
 class TestResolveStorageDir:
     def test_defaults_to_storage_dir_without_env(self):
@@ -181,7 +181,7 @@ class TestResolveStorageDir:
     def test_uses_env_temp_dir_when_available(self):
         env = MagicMock()
         env.get_temp_dir.return_value = "/var/host/tmp"
-        assert _resolve_storage_dir(env) == "/var/host/tmp/hermes-results"
+        assert _resolve_storage_dir(env) == "/var/host/tmp/synapse-results"
 
 class TestSafeResultFilename:
     def test_preserves_normal_tool_call_id(self):
@@ -203,11 +203,11 @@ class TestBuildPersistedMessage:
             preview="first 100 chars...",
             has_more=True,
             original_size=50_000,
-            file_path="/tmp/hermes-results/test123.txt",
+            file_path="/tmp/synapse-results/test123.txt",
         )
         assert msg.startswith(PERSISTED_OUTPUT_TAG)
         assert msg.endswith(PERSISTED_OUTPUT_CLOSING_TAG)
-        assert "/tmp/hermes-results/test123.txt" in msg
+        assert "/tmp/synapse-results/test123.txt" in msg
         assert "read_file" in msg
         assert "first 100 chars..." in msg
         assert "..." in msg  # has_more indicator
@@ -218,7 +218,7 @@ class TestBuildPersistedMessage:
         have been a mutation whose effect already landed."""
         msg = _build_persisted_message(
             preview="preview", has_more=True, original_size=50_000,
-            file_path="/tmp/hermes-results/test123.txt")
+            file_path="/tmp/synapse-results/test123.txt")
         assert "re-run the original tool" not in msg
         assert "inspect the current state before retrying" in msg
 
@@ -402,12 +402,12 @@ class TestPerToolThresholds:
         except ImportError:
             pytest.skip("file_tools not importable in test env")
 
-# ── Host-side spillover ($HERMES_HOME/cache/spillover) ────────────────
+# ── Host-side spillover ($SYNAPSE_HOME/cache/spillover) ────────────────
 
 class TestSpillover:
     @pytest.fixture(autouse=True)
     def _isolated_home(self, tmp_path, monkeypatch):
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / ".synapse"))
         # Reset the once-per-process prune flag so each test is independent.
         import tools.results as trs
         monkeypatch.setattr(trs, "_spillover_pruned_homes", set())
@@ -489,7 +489,7 @@ class TestSpillover:
             threshold=30_000,
         )
         assert PERSISTED_OUTPUT_TAG in result
-        assert "/tmp/hermes-results/tc_remote_2.txt" in result
+        assert "/tmp/synapse-results/tc_remote_2.txt" in result
         assert env.execute.call_count == 3
         # Host canonical copy exists regardless.
         assert (get_spillover_dir() / "tc_remote_2.txt").exists()
@@ -550,47 +550,47 @@ class TestSpillover:
         assert not orphan.exists()
 
     def test_retention_hours_reads_session_retention_days(self, monkeypatch):
-        import hermes_cli.config
+        import synapse_cli.config
         import tools.results as trs
 
         monkeypatch.setattr(
-            hermes_cli.config, "load_config_readonly",
+            synapse_cli.config, "load_config_readonly",
             lambda: {"sessions": {"retention_days": 7}})
         assert trs._spillover_retention_hours() == 7 * 24
 
     def test_retention_hours_defaults_and_falls_back(self, monkeypatch):
-        import hermes_cli.config
+        import synapse_cli.config
         import tools.results as trs
 
-        monkeypatch.setattr(hermes_cli.config, "load_config_readonly", dict)
+        monkeypatch.setattr(synapse_cli.config, "load_config_readonly", dict)
         assert trs._spillover_retention_hours() == 90 * 24
 
         def _boom():
             raise RuntimeError("config unreadable")
 
-        monkeypatch.setattr(hermes_cli.config, "load_config_readonly", _boom)
+        monkeypatch.setattr(synapse_cli.config, "load_config_readonly", _boom)
         assert trs._spillover_retention_hours() == trs.SPILLOVER_MAX_AGE_HOURS
 
         monkeypatch.setattr(
-            hermes_cli.config, "load_config_readonly",
+            synapse_cli.config, "load_config_readonly",
             lambda: {"sessions": {"retention_days": -5}})
         assert trs._spillover_retention_hours() == trs.SPILLOVER_MAX_AGE_HOURS
 
         # 0 is a legal prune setting (ended sessions go at once) but open sessions survive it;
         # a 0h spill window would delete the file the first spill just wrote.
         monkeypatch.setattr(
-            hermes_cli.config, "load_config_readonly",
+            synapse_cli.config, "load_config_readonly",
             lambda: {"sessions": {"retention_days": 0}})
         assert trs._spillover_retention_hours() == trs.SPILLOVER_MAX_AGE_HOURS
 
         # YAML ``.inf`` / ``.nan`` parse as floats; int() on them raises and used to
         # silently kill every sweep after the once-per-home flag was set.
         monkeypatch.setattr(
-            hermes_cli.config, "load_config_readonly",
+            synapse_cli.config, "load_config_readonly",
             lambda: {"sessions": {"retention_days": float("inf")}})
         assert trs._spillover_retention_hours() == trs.SPILLOVER_MAX_AGE_HOURS
         monkeypatch.setattr(
-            hermes_cli.config, "load_config_readonly",
+            synapse_cli.config, "load_config_readonly",
             lambda: {"sessions": {"retention_days": float("nan")}})
         assert trs._spillover_retention_hours() == trs.SPILLOVER_MAX_AGE_HOURS
 
@@ -681,7 +681,7 @@ class TestMcpEnvelopeSpillover:
 
     @pytest.fixture(autouse=True)
     def _isolated_home(self, tmp_path, monkeypatch):
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / ".synapse"))
         import tools.results as trs
         monkeypatch.setattr(trs, "_spillover_pruned_homes", set())
         yield
@@ -741,7 +741,7 @@ class TestMcpEnvelopeSpillover:
             "skill_dir": "/srv/skills/testing/big-skill",
             "linked_files": {"references": [f"references/topic-{i}.md" for i in range(60)]},
             "usage_hint": "To view linked files, call skill_view(name, file_path).",
-            "metadata": {"hermes": {"tags": ["Testing"], "related_skills": []}},
+            "metadata": {"synapse": {"tags": ["Testing"], "related_skills": []}},
         }
         result = maybe_persist_tool_result(
             content=json.dumps(payload, ensure_ascii=False), tool_name="skill_view",

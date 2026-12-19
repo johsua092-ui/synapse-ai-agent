@@ -14,7 +14,7 @@ using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Text;
 
-public static class HermesBasicUser {
+public static class SynapseBasicUser {
     [DllImport("advapi32.dll", SetLastError = true)]
     static extern bool SaferCreateLevel(uint scope, uint level, uint flags, out IntPtr handle, IntPtr reserved);
     [DllImport("advapi32.dll", SetLastError = true)]
@@ -87,12 +87,12 @@ public static class HermesBasicUser {
 '@
 
 # The batch starts from this process's environment. The CI driver exports its own PM home
-# (HERMES_HOME, HERMES_RUNTIME_DIR, HERMES_PYTHON); a CLI that inherits them builds on the
+# (SYNAPSE_HOME, SYNAPSE_RUNTIME_DIR, SYNAPSE_PYTHON); a CLI that inherits them builds on the
 # driver's Python instead of the package's, and the bug never shows. Start clean, as a user does.
 function Get-UserEnvironmentReset {
-    $lines = @(Get-ChildItem env: | Where-Object { $_.Name -match '^(HERMES_|UV_|PYTHON|VIRTUAL_ENV|CONDA)' } |
+    $lines = @(Get-ChildItem env: | Where-Object { $_.Name -match '^(SYNAPSE_|UV_|PYTHON|VIRTUAL_ENV|CONDA)' } |
         ForEach-Object { 'set "' + $_.Name + '="' })
-    $driverRoots = @($env:HERMES_HOME, $env:HERMES_RUNTIME_DIR) | Where-Object { $_ }
+    $driverRoots = @($env:SYNAPSE_HOME, $env:SYNAPSE_RUNTIME_DIR) | Where-Object { $_ }
     $path = @($env:PATH -split ';' | Where-Object { $entry = $_; $_ -and -not @($driverRoots | Where-Object {
         $entry.StartsWith($_, [StringComparison]::OrdinalIgnoreCase) }).Count })
     return $lines + @('set "PATH=' + ($path -join ';') + '"')
@@ -101,17 +101,17 @@ function Get-UserEnvironmentReset {
 function Invoke-BasicUserBatch([string]$Name, [string[]]$Lines, [string]$Directory, [int]$TimeoutMinutes) {
     $batch = Join-Path $Directory "$Name.cmd"
     Set-Content -LiteralPath $batch -Encoding ASCII -Value (@('@echo off') + (Get-UserEnvironmentReset) + $Lines)
-    return [HermesBasicUser]::Run("cmd.exe /d /c `"$batch`"", $Directory, [uint32]($TimeoutMinutes * 60000))
+    return [SynapseBasicUser]::Run("cmd.exe /d /c `"$batch`"", $Directory, [uint32]($TimeoutMinutes * 60000))
 }
 
 function Test-BundlePluginInstall([string]$Root, [string]$Out) {
     $manifest = Get-Content -Raw -LiteralPath (Join-Path $Root 'manifest.json') | ConvertFrom-Json
-    $alias = Join-Path $env:LOCALAPPDATA ('Microsoft\WindowsApps\' + (Split-Path -Leaf $manifest.runtime.commands.hermes))
+    $alias = Join-Path $env:LOCALAPPDATA ('Microsoft\WindowsApps\' + (Split-Path -Leaf $manifest.runtime.commands.synapse))
     if (-not (Test-Path -LiteralPath $alias)) { throw "Package CLI execution alias missing: $alias" }
     $python = Join-Path $Root $manifest.runtime.storePython
     # Under the profile, which the basic-user token can write; the runner's temp may be admin-only.
-    # The CLI uses its default home (%LOCALAPPDATA%\hermes), as an installed user's does.
-    $scratch = Join-Path $env:LOCALAPPDATA ('hermes-plugin-smoke-' + [Guid]::NewGuid().ToString('N'))
+    # The CLI uses its default home (%LOCALAPPDATA%\synapse), as an installed user's does.
+    $scratch = Join-Path $env:LOCALAPPDATA ('synapse-plugin-smoke-' + [Guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Path $scratch | Out-Null
     try {
         # The token must reproduce a user's package ACL, or a green below proves nothing.
@@ -144,7 +144,7 @@ function Test-BundlePluginInstall([string]$Root, [string]$Out) {
         $rows = if ($json.Success) { @($json.Value | ConvertFrom-Json) } else { @() }
         $row = @($rows | Where-Object { $_.name -ceq 'msix-smoke-plugin' })
         $installLog = if (Test-Path -LiteralPath (Join-Path $scratch 'install.log')) { Get-Content -Raw -LiteralPath (Join-Path $scratch 'install.log') } else { '' }
-        foreach ($driverRoot in @($env:HERMES_HOME, $env:HERMES_RUNTIME_DIR) | Where-Object { $_ }) {
+        foreach ($driverRoot in @($env:SYNAPSE_HOME, $env:SYNAPSE_RUNTIME_DIR) | Where-Object { $_ }) {
             if ($installLog.IndexOf($driverRoot, [StringComparison]::OrdinalIgnoreCase) -ge 0) {
                 throw "Plugin install used the CI driver's PM home ($driverRoot), not the package's"
             }

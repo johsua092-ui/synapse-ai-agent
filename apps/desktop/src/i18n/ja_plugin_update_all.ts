@@ -13,7 +13,7 @@ export const jaPluginUpdateAll: PluginUpdateAllTranslations = {
   checkingForUpdates: '確認中…',
   updatesAvailable: (count: number) => `${count} 件のプラグイン更新があります`,
   checkFailed: '更新を確認できませんでした',
-  checkUnsupported: 'このバックエンドはプラグインの更新を確認できません。有効にするには Hermes を更新してください',
+  checkUnsupported: 'このバックエンドはプラグインの更新を確認できません。有効にするには Synapse を更新してください',
   autoUpdate: '自動更新',
   autoUpdateTip: (hours: number) =>
     `ゲートウェイの確認時（${hours} 時間ごと）にプラグインの更新を自動で適用します。更新されたコードは新しいセッションで読み込まれます。`,

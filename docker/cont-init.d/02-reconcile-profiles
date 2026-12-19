@@ -2,52 +2,52 @@
 # shellcheck shell=sh
 # Container-boot reconciliation of per-profile gateway s6 services.
 #
-# Runs as root after 01-hermes-setup (the stage2 hook) has chowned
-# the volume and seeded $HERMES_HOME, but before s6-rc starts user
+# Runs as root after 01-synapse-setup (the stage2 hook) has chowned
+# the volume and seeded $SYNAPSE_HOME, but before s6-rc starts user
 # services. /etc/cont-init.d/* scripts run in lexicographic order,
 # so the `02-` prefix guarantees ordering.
 #
 # Service directories live on tmpfs and are wiped on every container
-# restart. Profile directories under $HERMES_HOME/profiles/ live on
+# restart. Profile directories under $SYNAPSE_HOME/profiles/ live on
 # the persistent VOLUME. This script walks the persistent profiles,
 # recreates the s6 service slots, and auto-starts only those whose
-# recorded run intent is `running` — see hermes_cli/container_boot.py.
+# recorded run intent is `running` — see synapse_cli/container_boot.py.
 #
-# Per-profile gateway slots are registered at runtime by the hermes
-# user (profile create/delete hooks, `hermes gateway start`), so they
+# Per-profile gateway slots are registered at runtime by the synapse
+# user (profile create/delete hooks, `synapse gateway start`), so they
 # live in their own scandir, $GATEWAY_SCANDIR, watched by an s6-svscan
-# that itself runs as hermes (the `profile-gateways` s6-rc service).
+# that itself runs as synapse (the `profile-gateways` s6-rc service).
 # The root scandir /run/service and its .s6-svscan control files stay
 # root-owned: every slot in it is supervised by a root s6-supervise,
 # which executes the slot's run/finish/log scripts as root.
 set -e
 
 # Runs as root: resolve commands from system directories only. The reconciler
-# itself gets the inherited PATH with the hermes user's ~/.local/bin back after the venv bin
+# itself gets the inherited PATH with the synapse user's ~/.local/bin back after the venv bin
 # after the drop.
-hermes_path=":${PATH:-/opt/hermes/bin:/opt/hermes/.venv/bin:/usr/local/bin:/usr/bin:/bin}:"
-case "$hermes_path" in
+synapse_path=":${PATH:-/opt/synapse/bin:/opt/synapse/.venv/bin:/usr/local/bin:/usr/bin:/bin}:"
+case "$synapse_path" in
     *:/opt/data/.local/bin:*) ;;
-    *:/opt/hermes/.venv/bin:*)
-        hermes_path="${hermes_path%%:/opt/hermes/.venv/bin:*}:/opt/hermes/.venv/bin:/opt/data/.local/bin:${hermes_path#*:/opt/hermes/.venv/bin:}" ;;
-    *) hermes_path=":/opt/data/.local/bin$hermes_path" ;;
+    *:/opt/synapse/.venv/bin:*)
+        synapse_path="${synapse_path%%:/opt/synapse/.venv/bin:*}:/opt/synapse/.venv/bin:/opt/data/.local/bin:${synapse_path#*:/opt/synapse/.venv/bin:}" ;;
+    *) synapse_path=":/opt/data/.local/bin$synapse_path" ;;
 esac
-hermes_path="${hermes_path#:}"
-hermes_path="${hermes_path%:}"
+synapse_path="${synapse_path#:}"
+synapse_path="${synapse_path%:}"
 PATH=/command:/usr/sbin:/usr/bin:/sbin:/bin
 export PATH
 
-GATEWAY_SCANDIR=/run/hermes-service
+GATEWAY_SCANDIR=/run/synapse-service
 
 if [ -L "$GATEWAY_SCANDIR" ]; then
     echo "[reconcile] refusing symlinked $GATEWAY_SCANDIR" >&2
     exit 1
 fi
 mkdir -p "$GATEWAY_SCANDIR"
-chown hermes:hermes "$GATEWAY_SCANDIR"
+chown synapse:synapse "$GATEWAY_SCANDIR"
 chmod 0755 "$GATEWAY_SCANDIR"
 
 # Skip the drop when already non-root.
-[ "$(/usr/bin/id -u)" = 0 ] || exec /usr/bin/env PATH="$hermes_path" /opt/hermes/.venv/bin/python -m hermes_cli.container_boot
-exec /command/s6-setuidgid hermes /usr/bin/env PATH="$hermes_path" \
-    /opt/hermes/.venv/bin/python -m hermes_cli.container_boot
+[ "$(/usr/bin/id -u)" = 0 ] || exec /usr/bin/env PATH="$synapse_path" /opt/synapse/.venv/bin/python -m synapse_cli.container_boot
+exec /command/s6-setuidgid synapse /usr/bin/env PATH="$synapse_path" \
+    /opt/synapse/.venv/bin/python -m synapse_cli.container_boot

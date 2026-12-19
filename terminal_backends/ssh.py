@@ -14,13 +14,13 @@ import uuid
 from pathlib import Path
 from typing import Iterable
 
-from hermes_constants import socket_safe_tmpdir
+from synapse_constants import socket_safe_tmpdir
 from terminal_backends.environment import BaseEnvironment, EnvironmentConnectionError
 from terminal_backends.environment_output import _popen_bash
 from terminal_backends.file_sync import (
     FileSyncManager, iter_sync_files, quoted_mkdir_command, quoted_rm_command, unique_parent_dirs)
 from terminal_backends.remote_common import (
-    bash_argv, client_env_with, exec_group_kill_script, launch_remote_kill, load_hermes_env_vars, prepend_unset,
+    bash_argv, client_env_with, exec_group_kill_script, launch_remote_kill, load_synapse_env_vars, prepend_unset,
     record_exec_group, resolve_passthrough_env, run_capture, wait_remote_kills)
 from utils.spill_safety import ensure_owned_private_dir
 
@@ -54,7 +54,7 @@ _SHORT_TMP_ROOT = "/tmp"  # no-tmp: ok — AF_UNIX sun_path budget; every dir un
 def _is_private_runtime_dir(path: str) -> bool:
     """``$XDG_RUNTIME_DIR`` as the spec promises it (a real dir we own, no group/other access), the same
     test the gateway's control socket applies: an inherited or mis-set value naming a shared dir must
-    not host a ``hermes-ssh`` leaf another user could create first."""
+    not host a ``synapse-ssh`` leaf another user could create first."""
     try:
         # Path drops trailing / and /. before lstat (which would otherwise follow a symlink),
         # while retaining .. components so lstat checks the actual traversed directory.
@@ -74,13 +74,13 @@ def _open_control_dir() -> tuple[Path, bool]:
     when every one is squatted, a fresh ``mkdtemp`` dir keeps the backend up. The flag is True
     only for that fallback: it belongs to this instance alone and goes when the instance does."""
     if not _SSH_MULTIPLEX:  # no Unix-socket ControlMaster; %TEMP% is per-user
-        return Path(ensure_owned_private_dir(Path(tempfile.gettempdir()) / "hermes-ssh")), False
-    per_user = f"hermes-ssh-{os.getuid()}"  # windows-footgun: ok — POSIX only (_SSH_MULTIPLEX)
+        return Path(ensure_owned_private_dir(Path(tempfile.gettempdir()) / "synapse-ssh")), False
+    per_user = f"synapse-ssh-{os.getuid()}"  # windows-footgun: ok — POSIX only (_SSH_MULTIPLEX)
     roots = list(dict.fromkeys(r for r in (socket_safe_tmpdir(), _SHORT_TMP_ROOT) if os.path.isdir(r)))
     candidates = [Path(root) / per_user for root in roots]
     xdg = os.environ.get("XDG_RUNTIME_DIR", "")
     if os.path.isabs(xdg) and _is_private_runtime_dir(xdg):
-        candidates.insert(0, Path(xdg) / "hermes-ssh")
+        candidates.insert(0, Path(xdg) / "synapse-ssh")
     for candidate in candidates:
         if len(os.fsencode(candidate)) > _CONTROL_DIR_MAX_BYTES:
             continue
@@ -136,7 +136,7 @@ class SSHEnvironment(BaseEnvironment):
                  passthrough_env: bool = True):
         from terminal_backends.config import coerce_ssh_remote_cwd
 
-        # cwd may be a raw terminal.cwd naming a directory on the machine running Hermes; coercion is
+        # cwd may be a raw terminal.cwd naming a directory on the machine running Synapse; coercion is
         # idempotent, so callers that already coerced are unaffected.
         super().__init__(cwd=coerce_ssh_remote_cwd(cwd, "ssh"), timeout=timeout, persist_env=persistent)
         self._passthrough_env = passthrough_env
@@ -174,7 +174,7 @@ class SSHEnvironment(BaseEnvironment):
         if sync_files:
             self._ensure_remote_dirs()
             self._sync_manager = FileSyncManager(
-                get_files_fn=lambda: iter_sync_files(f"{self._remote_home}/.hermes"),
+                get_files_fn=lambda: iter_sync_files(f"{self._remote_home}/.synapse"),
                 upload_fn=self._scp_upload, delete_fn=self._ssh_delete,
                 bulk_upload_fn=self._ssh_bulk_upload, bulk_download_fn=self._ssh_bulk_download)
             self._sync_manager.sync(force=True)
@@ -264,8 +264,8 @@ class SSHEnvironment(BaseEnvironment):
         return f"/home/{self.user}" if self.user else "~"
 
     def _ensure_remote_dirs(self) -> None:
-        """Create base ~/.hermes directory tree on remote in one SSH call."""
-        base = f"{self._remote_home}/.hermes"
+        """Create base ~/.synapse directory tree on remote in one SSH call."""
+        base = f"{self._remote_home}/.synapse"
         self._run_ssh(quoted_mkdir_command([base, f"{base}/skills", f"{base}/credentials", f"{base}/cache"]),
                       timeout=10)
 
@@ -283,7 +283,7 @@ class SSHEnvironment(BaseEnvironment):
         connection to remote ``tar x``, after a single batched ``mkdir -p``."""
         if not files:
             return
-        base = f"{self._remote_home}/.hermes"
+        base = f"{self._remote_home}/.synapse"
         parents = unique_parent_dirs(files)
         if parents:
             self._run_ssh_checked(quoted_mkdir_command(parents), 30, "remote mkdir failed",
@@ -292,7 +292,7 @@ class SSHEnvironment(BaseEnvironment):
         # Symlink staging avoids fragile GNU tar --transform rules. On Windows
         # without Developer Mode symlink creation raises OSError winerror 1314;
         # only that case falls back to a plain copy, other OSErrors re-raise.
-        with tempfile.TemporaryDirectory(prefix="hermes-ssh-bulk-") as staging:
+        with tempfile.TemporaryDirectory(prefix="synapse-ssh-bulk-") as staging:
             for host_path, remote_path in files:
                 try:
                     rel_remote = os.path.relpath(remote_path, base)
@@ -347,11 +347,11 @@ class SSHEnvironment(BaseEnvironment):
         logger.debug("SSH: bulk-uploaded %d file(s) via tar pipe", len(files))
 
     def _ssh_bulk_download(self, dest: Path) -> None:
-        """Download remote .hermes/ as a tar archive."""
+        """Download remote .synapse/ as a tar archive."""
         # Tar from / with the full path so archive entries keep absolute paths
-        # (home/user/.hermes/skills/f.py), matching _pushed_hashes keys.
-        rel_base = f"{self._remote_home}/.hermes".lstrip("/")
-        # Live sockets inside .hermes (gateway.sock and friends) cannot be archived: tar prints
+        # (home/user/.synapse/skills/f.py), matching _pushed_hashes keys.
+        rel_base = f"{self._remote_home}/.synapse".lstrip("/")
+        # Live sockets inside .synapse (gateway.sock and friends) cannot be archived: tar prints
         # "socket ignored" and some builds exit 2, which failed every sync-back and left a
         # multi-GB temp tar behind on each retry. Exclude them up front.
         ssh_cmd = self._build_ssh_command() + [
@@ -386,15 +386,15 @@ class SSHEnvironment(BaseEnvironment):
         remote sshd must ``AcceptEnv`` them (#14091). Profile-scoped names missing from the active
         scope are unset remotely so a shared host cannot serve another profile's value."""
         values, unset_names = (
-            resolve_passthrough_env(hermes_env_loader=load_hermes_env_vars)
+            resolve_passthrough_env(synapse_env_loader=load_synapse_env_vars)
             if getattr(self, "_passthrough_env", True) else ({}, set())
         )
-        pidfile = f"{self.get_temp_dir().rstrip('/')}/.hermes-exec-{uuid.uuid4().hex}.pid"
+        pidfile = f"{self.get_temp_dir().rstrip('/')}/.synapse-exec-{uuid.uuid4().hex}.pid"
         script = record_exec_group(prepend_unset(cmd_string, unset_names), pidfile)
         cmd = self._build_ssh_command(send_env=values) + bash_argv(shlex.quote(script), login)
         client_env = client_env_with(values)
         proc = _popen_bash(cmd, stdin_data, env=client_env) if client_env is not None else _popen_bash(cmd, stdin_data)
-        proc._hermes_exec_pidfile = pidfile  # ty: ignore[missing-attribute]  # kill metadata, not a pipe
+        proc._synapse_exec_pidfile = pidfile  # ty: ignore[missing-attribute]  # kill metadata, not a pipe
         return proc
 
     def _kill_process(self, proc):
@@ -402,7 +402,7 @@ class SSHEnvironment(BaseEnvironment):
         then the local client. Killing only the client closes the channel: sshd does not signal a
         session without a pty, so the command kept running on the host. Never waits for the round
         trip (``launch_remote_kill``); the base ``_force_kill_process`` (hard exit) lands here too."""
-        pidfile = getattr(proc, "_hermes_exec_pidfile", None)
+        pidfile = getattr(proc, "_synapse_exec_pidfile", None)
         if pidfile:
             argv = self._build_ssh_command() + [shlex.join(bash_argv(exec_group_kill_script(pidfile)))]
             killer = launch_remote_kill(argv, label="ssh-remote-kill")

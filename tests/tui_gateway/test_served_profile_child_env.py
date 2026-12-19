@@ -1,7 +1,7 @@
 """A child spawned FOR a served profile carries that profile's env, never the launch profile's.
 
 Under ``gateway.multiplex_profiles`` one process serves several profiles and ``os.environ`` holds the
-LAUNCH profile's ``.env``. Every ``hermes -p X`` / helper child (slash worker, relay delivery, A2A
+LAUNCH profile's ``.env``. Every ``synapse -p X`` / helper child (slash worker, relay delivery, A2A
 forward, ``key_cmd`` helper, browser driver) must start from X's env: X's home pinned, X's own
 secrets, and none of the launch profile's residue. The same build reaches every site through
 ``served_profile_child_env``; the slash worker is spawned through its production class here.
@@ -16,24 +16,24 @@ from pathlib import Path
 import pytest
 
 from agent.secret_scope import set_multiplex_active
-from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+from synapse_constants import reset_synapse_home_override, set_synapse_home_override
 
 _PROBE = ("import json,os;print(json.dumps({k:os.environ.get(k) for k in "
-          "('HERMES_HOME','A_MARKER','B_MARKER','TERMINAL_ENV','HERMES_MODEL','FIRECRAWL_API_KEY',"
+          "('SYNAPSE_HOME','A_MARKER','B_MARKER','TERMINAL_ENV','SYNAPSE_MODEL','FIRECRAWL_API_KEY',"
           "'BROWSER_USE_API_KEY')}))")
 
 
 @pytest.fixture
 def mux_homes(tmp_path, monkeypatch):
     """Launch home A (its .env mirrored into os.environ, as the multiplexer loads it) and served home B."""
-    a = tmp_path / ".hermes"
+    a = tmp_path / ".synapse"
     b = a / "profiles" / "b"
     b.mkdir(parents=True)
-    (a / ".env").write_text("A_MARKER=a\nHERMES_MODEL=a-model\nTERMINAL_ENV=docker\nFIRECRAWL_API_KEY=a-fc\n"
+    (a / ".env").write_text("A_MARKER=a\nSYNAPSE_MODEL=a-model\nTERMINAL_ENV=docker\nFIRECRAWL_API_KEY=a-fc\n"
                             "BROWSER_USE_API_KEY=a-bu\n", encoding="utf-8")
     (b / ".env").write_text("B_MARKER=b\nFIRECRAWL_API_KEY=b-fc\nBROWSER_USE_API_KEY=b-bu\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(a))
-    for key, val in (("A_MARKER", "a"), ("HERMES_MODEL", "a-model"), ("TERMINAL_ENV", "docker"),
+    monkeypatch.setenv("SYNAPSE_HOME", str(a))
+    for key, val in (("A_MARKER", "a"), ("SYNAPSE_MODEL", "a-model"), ("TERMINAL_ENV", "docker"),
                      ("FIRECRAWL_API_KEY", "a-fc"), ("BROWSER_USE_API_KEY", "a-bu")):
         monkeypatch.setenv(key, val)
     monkeypatch.delenv("B_MARKER", raising=False)
@@ -50,8 +50,8 @@ def _child_view(env: dict) -> dict:
 
 
 def _assert_is_b_env(seen: dict, b: Path, *, with_secrets: bool):
-    assert seen["HERMES_HOME"] == str(b)
-    assert seen["A_MARKER"] is None and seen["TERMINAL_ENV"] is None and seen["HERMES_MODEL"] is None
+    assert seen["SYNAPSE_HOME"] == str(b)
+    assert seen["A_MARKER"] is None and seen["TERMINAL_ENV"] is None and seen["SYNAPSE_MODEL"] is None
     assert seen["B_MARKER"] == ("b" if with_secrets else None)
 
 
@@ -73,16 +73,16 @@ def test_slash_worker_child_runs_in_the_served_profiles_env(mux_homes, monkeypat
 
     with monkeypatch.context() as m:  # restored before the probe child spawns through the real Popen
         m.setattr(server, "spawn_owned", lambda argv, purpose, **kw: _Popen(argv, **kw))
-        token = set_hermes_home_override(str(b))
+        token = set_synapse_home_override(str(b))
         try:
             server._SlashWorker("sess", "", profile_home=str(b))
         finally:
-            reset_hermes_home_override(token)
+            reset_synapse_home_override(token)
         served_env = captured["env"]
         # Outside multiplex the launch profile's own worker keeps its env untouched.
         set_multiplex_active(False)
         server._SlashWorker("sess", "", profile_home=None)
-        assert captured["env"]["A_MARKER"] == "a" and captured["env"]["HERMES_HOME"] == str(a)
+        assert captured["env"]["A_MARKER"] == "a" and captured["env"]["SYNAPSE_HOME"] == str(a)
     _assert_is_b_env(_child_view(served_env), b, with_secrets=True)
 
 
@@ -94,7 +94,7 @@ def test_launch_profile_worker_spawns_with_own_home_after_multiplex_flip(mux_hom
     from tui_gateway import server
 
     a, _b = mux_homes
-    monkeypatch.setattr(server, "_hermes_home", str(a))  # launch profile home, captured at import
+    monkeypatch.setattr(server, "_synapse_home", str(a))  # launch profile home, captured at import
     captured = {}
 
     class _Popen:
@@ -112,7 +112,7 @@ def test_launch_profile_worker_spawns_with_own_home_after_multiplex_flip(mux_hom
         server._SlashWorker("sess", "", profile_home=None)
     # No UnscopedSecretError: the worker is launched under the launch profile's own home, not routed.
     env = captured["env"]
-    assert env["HERMES_HOME"] == str(a)
+    assert env["SYNAPSE_HOME"] == str(a)
     assert env["A_MARKER"] == "a"  # launch residual retained (target is not a routed/foreign home)
 
 
@@ -125,7 +125,7 @@ def test_helper_children_resolve_secrets_through_the_served_profile(mux_homes):
 
     _a, b = mux_homes
     helper = (f"{sys.executable} -c \"import os;print(os.environ.get('B_MARKER','-')+'|'"
-              f"+os.environ.get('A_MARKER','-')+'|'+os.environ.get('HERMES_HOME',''))\"")
+              f"+os.environ.get('A_MARKER','-')+'|'+os.environ.get('SYNAPSE_HOME',''))\"")
     with _profile_runtime_scope(b, hydrate_secrets=False):
         token, _ttl = _mint(helper, "b-provider")
         browser_env = build_browser_env()
@@ -169,12 +169,12 @@ def test_model_driving_children_carry_the_served_profiles_provider_key(mux_homes
 
 
 def test_a_dashboard_chat_for_another_profile_starts_with_none_of_the_launch_profiles_residue(mux_homes, monkeypatch):
-    # The chat is Hermes for that profile: it loads the profile's own .env and sources itself. A passthrough
+    # The chat is Synapse for that profile: it loads the profile's own .env and sources itself. A passthrough
     # name a skill registered must not make it read a secret while no profile scope is bound.
-    import hermes_cli.main_tui_launch as tui_launch
-    import hermes_cli.web_server_profiles as web_profiles
-    from hermes_cli.web_server_chat import _resolve_chat_argv
-    from hermes_constants import get_scratch_dir
+    import synapse_cli.main_tui_launch as tui_launch
+    import synapse_cli.web_server_profiles as web_profiles
+    from synapse_cli.web_server_chat import _resolve_chat_argv
+    from synapse_constants import get_scratch_dir
     from terminal_backends.env_passthrough import clear_env_passthrough, register_env_passthrough
 
     a, b = mux_homes
@@ -190,7 +190,7 @@ def test_a_dashboard_chat_for_another_profile_starts_with_none_of_the_launch_pro
         (home / "home").mkdir(exist_ok=True)
         (home / "config.yaml").write_text("terminal:\n  home_mode: profile\n", encoding="utf-8")
     launch_scratch = str(get_scratch_dir(a))
-    for name in ("TMPDIR", "HERMES_SCRATCH_DIR"):  # what Hermes exports for the launch home
+    for name in ("TMPDIR", "SYNAPSE_SCRATCH_DIR"):  # what Synapse exports for the launch home
         monkeypatch.setenv(name, launch_scratch)
     for name in ("TMP", "TEMP"):
         monkeypatch.delenv(name, raising=False)
@@ -200,8 +200,8 @@ def test_a_dashboard_chat_for_another_profile_starts_with_none_of_the_launch_pro
     finally:
         clear_env_passthrough()
 
-    assert env["HERMES_HOME"] == str(b) and env.get("TERMINAL_SSH_USER") == "operator-user"
-    assert [env.get(n) for n in ("FIRECRAWL_API_KEY", "MY_PRIVATE", "A_MARKER", "HERMES_MODEL",
+    assert env["SYNAPSE_HOME"] == str(b) and env.get("TERMINAL_SSH_USER") == "operator-user"
+    assert [env.get(n) for n in ("FIRECRAWL_API_KEY", "MY_PRIVATE", "A_MARKER", "SYNAPSE_MODEL",
                                  "TERMINAL_CUSTOM_SECRET")] == [None] * 5
     assert "a-key" not in env.get("TERMINAL_DOCKER_ENV", "")  # B's own bridged value, if any
     assert env["TMPDIR"] == str(get_scratch_dir(b)) != launch_scratch
@@ -215,7 +215,7 @@ def test_a_model_driving_child_of_the_launch_profile_keeps_its_keys_and_no_vault
     from agent.secret_scope import reset_secret_scope, set_secret_scope
     from terminal_backends.local import served_model_cli_env
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     monkeypatch.setenv("OPENAI_API_KEY", "from-systemd")
     monkeypatch.setenv("OP_SERVICE_ACCOUNT_TOKEN", "ops-token")
     token = set_secret_scope({"OPENAI_API_KEY": "from-systemd"}) if bound else None
@@ -239,7 +239,7 @@ def test_an_unscoped_model_driving_child_under_multiplex_is_the_launch_profiles(
 def test_a_scope_stamped_for_another_profile_names_the_home_and_its_scrub_policy(mux_homes, override):
     # B renames its vault token: B's policy, not the launch profile's, decides what is Tier-1.
     from agent.secret_scope import build_profile_secret_scope, reset_secret_scope, set_secret_scope
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from synapse_constants import reset_synapse_home_override, set_synapse_home_override
     from terminal_backends.local import served_model_cli_env
 
     _a, b = mux_homes
@@ -247,16 +247,16 @@ def test_a_scope_stamped_for_another_profile_names_the_home_and_its_scrub_policy
                                    encoding="utf-8")
     with (b / ".env").open("a", encoding="utf-8") as f:
         f.write("CUSTOM_VAULT_TOKEN=b-vault\n")
-    home = set_hermes_home_override(str(b)) if override else None
+    home = set_synapse_home_override(str(b)) if override else None
     token = set_secret_scope(build_profile_secret_scope(b), profile_home=str(b))
     try:
         env = served_model_cli_env()
     finally:
         reset_secret_scope(token)
         if home is not None:
-            reset_hermes_home_override(home)
+            reset_synapse_home_override(home)
 
-    assert (env["HERMES_HOME"], env.get("FIRECRAWL_API_KEY"), env.get("A_MARKER")) == (str(b), "b-fc", None)
+    assert (env["SYNAPSE_HOME"], env.get("FIRECRAWL_API_KEY"), env.get("A_MARKER")) == (str(b), "b-fc", None)
     assert env.get("CUSTOM_VAULT_TOKEN") is None
 
 

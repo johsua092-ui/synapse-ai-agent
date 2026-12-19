@@ -10,9 +10,9 @@ import { listWindowsRemoteProfiles, readWindowsRemoteInstallId } from './windows
 import { atomicWindowsSpawn, atomicWindowsSpawnCommand, compressedPowerShellCommand, decodePowerShellCommand, encodedPowerShell, probeWindowsFiles, probeWindowsRemote } from './windows-remote-lifecycle'
 import { WINDOWS_NO_REPARSE_PS } from './windows-runtime-command'
 
-const python = process.env.HERMES_TEST_PYTHON || process.env.HERMES_PYTHON || 'python'
-const runtime = { os: 'Windows', arch: 'AMD64', hermesHome: 'C:\\hermes', hermesPath: 'C:\\hermes\\bin\\hermes.exe', python: 'C:\\runtime\\python.exe' }
-const bootstrap = "import os, sys, runpy; runpy.run_module('hermes_cli.main', run_name='__main__', alter_sys=True)"
+const python = process.env.SYNAPSE_TEST_PYTHON || process.env.SYNAPSE_PYTHON || 'python'
+const runtime = { os: 'Windows', arch: 'AMD64', synapseHome: 'C:\\synapse', synapsePath: 'C:\\synapse\\bin\\synapse.exe', python: 'C:\\runtime\\python.exe' }
+const bootstrap = "import os, sys, runpy; runpy.run_module('synapse_cli.main', run_name='__main__', alter_sys=True)"
 
 function streamed(command: string) {
   return decodePowerShellCommand(command)
@@ -25,11 +25,11 @@ test('PATH bin launcher is resolved independently of its absent sibling Python, 
     const script = streamed(command)
     calls.push(script)
 
-    if (script.includes('Get-Command hermes -CommandType Application')) {
-      return JSON.stringify({ ...runtime, python: '', launcherPath: runtime.hermesPath })
+    if (script.includes('Get-Command synapse -CommandType Application')) {
+      return JSON.stringify({ ...runtime, python: '', launcherPath: runtime.synapsePath })
     }
 
-    if (script.includes('.hermes-update-in-progress')) {
+    if (script.includes('.synapse-update-in-progress')) {
       return 'CLEAR'
     }
 
@@ -40,10 +40,10 @@ test('PATH bin launcher is resolved independently of its absent sibling Python, 
 
   const result = await probeWindowsRemote(ssh)
 
-  assert.equal(result.hermesPath, runtime.hermesPath)
+  assert.equal(result.synapsePath, runtime.synapsePath)
   assert.equal(result.python, runtime.python)
   assert.ok(calls[0].includes('Test-Path -LiteralPath $candidatePython -PathType Leaf'))
-  assert.ok(calls[1].includes('.hermes-update-in-progress'))
+  assert.ok(calls[1].includes('.synapse-update-in-progress'))
   assert.ok(calls[2].includes('Assert-NoReparse ([string]$command[0]) $false'))
 })
 
@@ -53,9 +53,9 @@ test('held marker stops launcher imports and unrecognized runtime capabilities f
   const blocked = { exec: async (command: string) => {
     const script = streamed(command)
 
-    if (script.includes('Get-Command hermes -CommandType Application')) {return JSON.stringify({ ...runtime, launcherPath: runtime.hermesPath })}
+    if (script.includes('Get-Command synapse -CommandType Application')) {return JSON.stringify({ ...runtime, launcherPath: runtime.synapsePath })}
 
-    if (script.includes('.hermes-update-in-progress')) {return 'HELD'}
+    if (script.includes('.synapse-update-in-progress')) {return 'HELD'}
     imported = true
 
     throw new Error('must not import')
@@ -67,9 +67,9 @@ test('held marker stops launcher imports and unrecognized runtime capabilities f
   const invalid = { exec: async (command: string) => {
     const script = streamed(command)
 
-    if (script.includes('Get-Command hermes -CommandType Application')) {return JSON.stringify({ ...runtime, launcherPath: runtime.hermesPath })}
+    if (script.includes('Get-Command synapse -CommandType Application')) {return JSON.stringify({ ...runtime, launcherPath: runtime.synapsePath })}
 
-    if (script.includes('.hermes-update-in-progress')) {return 'CLEAR'}
+    if (script.includes('.synapse-update-in-progress')) {return 'CLEAR'}
 
     return '{}'
   } }
@@ -78,7 +78,7 @@ test('held marker stops launcher imports and unrecognized runtime capabilities f
 })
 
 test('atomic spawn streams its whole script and explicitly pipes Unicode caller JSON after draining stdin', async () => {
-  const payload = JSON.stringify({ ownershipId: 'a'.repeat(32), spawnNonce: 'b'.repeat(16), profile: 'bob', hermesPath: 'C:\\用户\\hermes.exe' })
+  const payload = JSON.stringify({ ownershipId: 'a'.repeat(32), spawnNonce: 'b'.repeat(16), profile: 'bob', synapsePath: 'C:\\用户\\synapse.exe' })
   let observed = ''
 
   const ssh = { exec: async (command: string, options: { stdinData?: string } = {}) => {
@@ -106,13 +106,13 @@ test('Connect refuses an older helper before token upload or backend spawn on a 
   const ssh = { exec: async (command: string) => {
     const script = streamed(command)
 
-    if (script.includes('Get-Command hermes -CommandType Application')) {return JSON.stringify({ ...runtime, launcherPath: runtime.hermesPath })}
+    if (script.includes('Get-Command synapse -CommandType Application')) {return JSON.stringify({ ...runtime, launcherPath: runtime.synapsePath })}
 
-    if (script.includes('.hermes-update-in-progress')) {return 'CLEAR'}
+    if (script.includes('.synapse-update-in-progress')) {return 'CLEAR'}
 
     if (script.includes('--print-runtime-command')) {return JSON.stringify({ python: runtime.python, runtimeCommand: [runtime.python, '-I', '-c', bootstrap] })}
 
-    if (script.includes("'inspect'")) {return JSON.stringify({ supported: true, path: runtime.hermesPath })}
+    if (script.includes("'inspect'")) {return JSON.stringify({ supported: true, path: runtime.synapsePath })}
     writes += 1
 
     throw new Error('write must not be reached')
@@ -120,7 +120,7 @@ test('Connect refuses an older helper before token upload or backend spawn on a 
 
   await assert.rejects(() => connectWindowsRemote({
     ssh, ownershipId: 'a'.repeat(32), pickLocalPort: async () => 4444, forward: async () => {},
-    cancelForward: async () => {}, waitForHermes: async () => {}, probeReuseProof: async () => 'authenticated-ok'
+    cancelForward: async () => {}, waitForSynapse: async () => {}, probeReuseProof: async () => 'authenticated-ok'
   }), (error: any) => error.kind === 'update-required')
   assert.equal(writes, 0)
 })
@@ -133,19 +133,19 @@ test('inventory reads profiles and install identity through the runtime helper a
     const script = streamed(command)
     calls.push(script)
 
-    if (script.includes('.hermes-update-in-progress')) {return 'CLEAR'}
-    assert.match(script, /'--run-module' 'hermes_cli\.windows_ssh_runtime' 'inventory'/)
+    if (script.includes('.synapse-update-in-progress')) {return 'CLEAR'}
+    assert.match(script, /'--run-module' 'synapse_cli\.windows_ssh_runtime' 'inventory'/)
 
     return JSON.stringify({ profiles: ['default', 'bob'], installId: 'A'.repeat(32) })
   } }
 
   assert.deepEqual(await listWindowsRemoteProfiles(ssh, runtime), ['default', 'bob'])
   assert.equal(await readWindowsRemoteInstallId(ssh, runtime), 'a'.repeat(32))
-  assert.deepEqual(calls.map(script => script.includes('.hermes-update-in-progress')), [true, false, true, false])
+  assert.deepEqual(calls.map(script => script.includes('.synapse-update-in-progress')), [true, false, true, false])
 })
 
-test.runIf(Boolean(process.env.HERMES_TEST_PWSH))('real local PowerShell runs a long compressed script, preserving Unicode and piped JSON', () => {
-  const pwsh = String(process.env.HERMES_TEST_PWSH)
+test.runIf(Boolean(process.env.SYNAPSE_TEST_PWSH))('real local PowerShell runs a long compressed script, preserving Unicode and piped JSON', () => {
+  const pwsh = String(process.env.SYNAPSE_TEST_PWSH)
   const payload = JSON.stringify({ marker: '用户/한글', length: 12000 })
   const script = `$OutputEncoding=[Text.UTF8Encoding]::new($false);${"# padding\r\n".repeat(1500)}'${payload}' | & '${python}' -c 'import json,sys; print(json.dumps(json.load(sys.stdin),ensure_ascii=False))'`
   const command = compressedPowerShellCommand(script)
@@ -159,10 +159,10 @@ test.runIf(Boolean(process.env.HERMES_TEST_PWSH))('real local PowerShell runs a 
   assert.deepEqual(JSON.parse(result.stdout.trim()), JSON.parse(payload))
 })
 
-test.runIf(Boolean(process.env.HERMES_TEST_PWSH))('real outer PowerShell rejects the old Invoke wrapper and accepts the compressed command', () => {
-  const pwsh = String(process.env.HERMES_TEST_PWSH)
-  const tools = fs.mkdtempSync(path.join(os.tmpdir(), 'hermes-outer-powershell-'))
-  const marker = 'HERMES_LOCAL_OUTER_SHELL_OK_用户'
+test.runIf(Boolean(process.env.SYNAPSE_TEST_PWSH))('real outer PowerShell rejects the old Invoke wrapper and accepts the compressed command', () => {
+  const pwsh = String(process.env.SYNAPSE_TEST_PWSH)
+  const tools = fs.mkdtempSync(path.join(os.tmpdir(), 'synapse-outer-powershell-'))
+  const marker = 'SYNAPSE_LOCAL_OUTER_SHELL_OK_用户'
   const payload = encodedPowerShell(`Write-Output '${marker}'`)
   const old = 'powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command [ScriptBlock]::Create([Text.Encoding]::Unicode.GetString([Convert]::FromBase64String([Console]::In.ReadToEnd()))).Invoke()'
   fs.symlinkSync(pwsh, path.join(tools, 'powershell.exe'))
@@ -184,8 +184,8 @@ test.runIf(Boolean(process.env.HERMES_TEST_PWSH))('real outer PowerShell rejects
   }
 })
 
-test.runIf(Boolean(process.env.HERMES_TEST_PWSH))('real PowerShell parser accepts emitted probe and spawn programs', async () => {
-  const pwsh = String(process.env.HERMES_TEST_PWSH)
+test.runIf(Boolean(process.env.SYNAPSE_TEST_PWSH))('real PowerShell parser accepts emitted probe and spawn programs', async () => {
+  const pwsh = String(process.env.SYNAPSE_TEST_PWSH)
   const scripts = [streamed(atomicWindowsSpawnCommand(runtime))]
   await probeWindowsFiles({ exec: async (command: string) => {
     scripts.push(streamed(command))
@@ -193,9 +193,9 @@ test.runIf(Boolean(process.env.HERMES_TEST_PWSH))('real PowerShell parser accept
     return JSON.stringify(runtime)
   } })
   const list = scripts.map(script => `'${encodedPowerShell(script)}'`).join(',')
-  const program = `$errorsFound=@();foreach($b in @(${list})){$text=[Text.Encoding]::Unicode.GetString([Convert]::FromBase64String($b));$tokens=$null;$parseErrors=$null;[Management.Automation.Language.Parser]::ParseInput($text,[ref]$tokens,[ref]$parseErrors)|Out-Null;$errorsFound+=@($parseErrors)};if($errorsFound.Count){$errorsFound|ForEach-Object {$_.Message};exit 1};'HERMES_PS_PROGRAMS_PARSE_OK'`
+  const program = `$errorsFound=@();foreach($b in @(${list})){$text=[Text.Encoding]::Unicode.GetString([Convert]::FromBase64String($b));$tokens=$null;$parseErrors=$null;[Management.Automation.Language.Parser]::ParseInput($text,[ref]$tokens,[ref]$parseErrors)|Out-Null;$errorsFound+=@($parseErrors)};if($errorsFound.Count){$errorsFound|ForEach-Object {$_.Message};exit 1};'SYNAPSE_PS_PROGRAMS_PARSE_OK'`
 
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hermes-ps-parse-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'synapse-ps-parse-'))
   const file = path.join(dir, 'parse.ps1')
   fs.writeFileSync(file, `\uFEFF${program}`, 'utf8')
 
@@ -203,15 +203,15 @@ test.runIf(Boolean(process.env.HERMES_TEST_PWSH))('real PowerShell parser accept
     const result = spawnSync(pwsh, ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', file], { encoding: 'utf8', timeout: 20000 })
 
     assert.equal(result.status, 0, result.stderr + result.stdout)
-    assert.equal(result.stdout.trim(), 'HERMES_PS_PROGRAMS_PARSE_OK')
+    assert.equal(result.stdout.trim(), 'SYNAPSE_PS_PROGRAMS_PARSE_OK')
   } finally {
     fs.rmSync(dir, { recursive: true, force: true })
   }
 })
 
-test.runIf(Boolean(process.env.HERMES_TEST_PWSH))('no-reparse guard checks a leaf file and every ancestor, not FileInfo.Parent', () => {
-  const pwsh = String(process.env.HERMES_TEST_PWSH)
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hermes-no-reparse-'))
+test.runIf(Boolean(process.env.SYNAPSE_TEST_PWSH))('no-reparse guard checks a leaf file and every ancestor, not FileInfo.Parent', () => {
+  const pwsh = String(process.env.SYNAPSE_TEST_PWSH)
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'synapse-no-reparse-'))
   fs.mkdirSync(path.join(root, 'real'))
   fs.writeFileSync(path.join(root, 'real', 'leaf'), 'fixture')
   fs.symlinkSync(path.join(root, 'real'), path.join(root, 'linked'))

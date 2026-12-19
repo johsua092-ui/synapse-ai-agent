@@ -4,7 +4,7 @@ export const jaNotifications = {
   intro: 'アプリ内トーストとは別の、ネイティブのデスクトップ通知です。設定は端末ごとに保存されます。',
   enableAll: '通知を有効にする',
   enableAllDesc: 'オフで以下の通知をすべて無効にします。',
-  focusedHint: '完了通知は Hermes がバックグラウンドにあるときのみ表示されます。',
+  focusedHint: '完了通知は Synapse がバックグラウンドにあるときのみ表示されます。',
   kinds: {
     approval: {
       label: '承認が必要',
@@ -12,11 +12,11 @@ export const jaNotifications = {
     },
     input: {
       label: '入力が必要',
-      description: 'Hermes が質問したか、パスワードやシークレットを必要としています。'
+      description: 'Synapse が質問したか、パスワードやシークレットを必要としています。'
     },
     turnDone: {
       label: '応答完了',
-      description: 'Hermes がバックグラウンドのときにターンが完了しました。'
+      description: 'Synapse がバックグラウンドのときにターンが完了しました。'
     },
     turnError: {
       label: 'ターン失敗',
@@ -36,7 +36,7 @@ export const jaNotifications = {
     },
     plugin: {
       label: 'プラグイン通知',
-      description: 'Hermes がバックグラウンドの間に、デスクトッププラグインが通知を送信しました。'
+      description: 'Synapse がバックグラウンドの間に、デスクトッププラグインが通知を送信しました。'
     }
   },
   browserPermission: {
@@ -53,15 +53,15 @@ export const jaNotifications = {
   },
   phonePresence: {
     title: 'スマートフォン通知でのこのコンピューター',
-    description: 'このウィンドウがあなたの在席について Hermes に伝える内容です。どう扱うかはスマートフォン通知プラグインが決めます。',
+    description: 'このウィンドウがあなたの在席について Synapse に伝える内容です。どう扱うかはスマートフォン通知プラグインが決めます。',
     unsupported: 'このバックエンドでは、スマートフォン通知はアクティビティの影響を受けません。',
     disconnected: '接続されていません。',
-    watchingComputer: (time: string) => `このウィンドウで会話を開いている間、このコンピューターを最後に使った時刻が Hermes に伝えられます。最後の入力は${time}前です。`,
-    watchingWindow: (time: string) => `このウィンドウで会話を開いている間、このウィンドウを最後に使った時刻が Hermes に伝えられます。最後の入力は${time}前です。`,
-    watchingWindowNoInput: 'このウィンドウで会話を開いている間、このウィンドウを最後に使った時刻が Hermes に伝えられます。まだ入力はありません。'
+    watchingComputer: (time: string) => `このウィンドウで会話を開いている間、このコンピューターを最後に使った時刻が Synapse に伝えられます。最後の入力は${time}前です。`,
+    watchingWindow: (time: string) => `このウィンドウで会話を開いている間、このウィンドウを最後に使った時刻が Synapse に伝えられます。最後の入力は${time}前です。`,
+    watchingWindowNoInput: 'このウィンドウで会話を開いている間、このウィンドウを最後に使った時刻が Synapse に伝えられます。まだ入力はありません。'
   },
   test: 'テスト通知を送信',
-  testTitle: 'Hermes',
+  testTitle: 'Synapse',
   testBody: '通知は正常に動作しています。',
   testSent: 'テストを送信しました。表示されない場合は、OS の通知許可と集中モード／おやすみモードを確認してください。',
   testUnsupported: 'このシステムはネイティブ通知に対応していません。',

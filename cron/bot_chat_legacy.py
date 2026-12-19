@@ -13,9 +13,9 @@ from __future__ import annotations
 import json
 import logging
 from pathlib import Path
-from hermes_dir_acl import make_user_dir
+from synapse_dir_acl import make_user_dir
 
-from hermes_constants import get_hermes_home
+from synapse_constants import get_synapse_home
 from utils import atomic_json_write
 
 logger = logging.getLogger(__name__)
@@ -25,7 +25,7 @@ _warned: set[Path] = set()
 def defer(key: str, job: dict, content: str, home: Path, *, for_failure: bool) -> None:
     """Park one never-admitted output under its delivery id; a later tick hands it to the owner."""
     import time
-    root = get_hermes_home().resolve() / "cron" / "bot_chat_pending"
+    root = get_synapse_home().resolve() / "cron" / "bot_chat_pending"
     make_user_dir(root, parents=True, exist_ok=True, mode=0o700)
     path = root / f"{key}.json"
     if not path.exists():  # an existing record (queued or already transferred) keeps its status
@@ -54,7 +54,7 @@ def _queued(root: Path) -> list[tuple[Path, dict]]:
 def parked_execution(execution_id: str) -> bool:
     """True while a run's Bot Chat output still waits here: its delivery reached nobody yet, so the
     run must not settle as delivered (``cron.delivery_outcome``)."""
-    root = get_hermes_home().resolve() / "cron" / "bot_chat_pending"
+    root = get_synapse_home().resolve() / "cron" / "bot_chat_pending"
     return root.is_dir() and any(
         (record.get("job") or {}).get("execution_id") == execution_id for _, record in _queued(root))
 
@@ -67,7 +67,7 @@ def deferrable_failure(exc: Exception) -> str | None:
     and a ``PreDialError`` never reached it. The door is idempotent per id, so the defer lane's
     later resend admits at most once (#141890). A failure after the dial and every other refusal
     keep the unverified outcome."""
-    from hermes_cli.gateway_client import GatewayRPCError
+    from synapse_cli.gateway_client import GatewayRPCError
     from bots.failure_reasons import OWNER_STATE_REFUSALS
     from bots.live_delivery import PreDialError
     if isinstance(exc, PreDialError):
@@ -99,7 +99,7 @@ def _dispose(path: Path, record: dict) -> bool:
     """Decide one queued record in place; False leaves it queued for a later tick."""
     from cron.scheduler_delivery import BOT_CHAT_POLICY_PLATFORM, bot_chat_message
     from gateway.warning_notifications import warning_notifications_enabled
-    from hermes_cli.config_effective import load_user_config_effective
+    from synapse_cli.config_effective import load_user_config_effective
     from bots.live_delivery import deliver_to_live_owner, find_canonical_live_owner
 
     if reason := _malformed(record):
@@ -141,7 +141,7 @@ def drain_legacy_pending() -> None:
     Each record is isolated: a malformed one is kept as ``ambiguous`` evidence and an
     unexpected failure leaves only that record queued, so one bad file never stops cron.
     """
-    root = get_hermes_home().resolve() / "cron" / "bot_chat_pending"
+    root = get_synapse_home().resolve() / "cron" / "bot_chat_pending"
     if not root.is_dir():
         return
     for path, record in _queued(root):

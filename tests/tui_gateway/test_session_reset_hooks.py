@@ -12,8 +12,8 @@ from tui_gateway import server
 @pytest.fixture
 def lifecycle(monkeypatch):
     hook = Mock(return_value=[])
-    monkeypatch.setattr("hermes_cli.lifecycle.invoke_hook", hook)
-    monkeypatch.setattr("hermes_cli.lifecycle._plugin_hooks", hook)
+    monkeypatch.setattr("synapse_cli.lifecycle.invoke_hook", hook)
+    monkeypatch.setattr("synapse_cli.lifecycle._plugin_hooks", hook)
     for name in ("_wire_session_agent", "_register_session_cwd", "_hydrate_session_cwd",
                  "_session_todo_state", "_emit", "_schedule_mcp_late_refresh",
                  "_schedule_agent_build", "_schedule_session_cap_enforcement"):
@@ -103,7 +103,7 @@ def test_ordinary_initial_open_and_close_are_not_reset(lifecycle):
 
 
 def test_reset_hook_runs_in_predecessor_profile_scope(lifecycle, tmp_path):
-    from hermes_constants import get_hermes_home
+    from synapse_constants import get_synapse_home
 
     home = tmp_path / "profile"
     home.mkdir()
@@ -115,7 +115,7 @@ def test_reset_hook_runs_in_predecessor_profile_scope(lifecycle, tmp_path):
 
     def observe(event, **kwargs):
         if event == "on_session_reset":
-            observed.append(get_hermes_home())
+            observed.append(get_synapse_home())
         return []
 
     lifecycle.side_effect = observe

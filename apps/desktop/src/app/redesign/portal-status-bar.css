@@ -175,7 +175,7 @@
    gap follows the taller bar (its height, its 12px floor and the 8px the frame leaves) so its chips
    never ride over the frame. Native Desktop keeps its pointer rhythm, as classic does. */
 @media (hover: none), (pointer: coarse) {
-  html[data-hermes-desktop-host='browser'][data-shell='portal'] {
+  html[data-synapse-desktop-host='browser'][data-shell='portal'] {
     --portal-status-bar-height: var(--portal-touch-target);
     --portal-status-bar-open-inset: calc(
       var(--portal-status-bar-height) + var(--portal-status-bar-floor) + var(--portal-space-tight)

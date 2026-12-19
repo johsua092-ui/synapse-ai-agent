@@ -244,7 +244,7 @@ def test_legacy_cli_gateway_entry_bounds_exit_when_a_worker_outlives_teardown(mo
     """Legacy `cli.py --gateway` must also wrap start_gateway with exit_after_teardown (#165416)."""
     import cli as root_cli
     import gateway.run_exit_backstop as backstop
-    import hermes_startup_watchdog as startup_watchdog
+    import synapse_startup_watchdog as startup_watchdog
 
     release, codes = threading.Event(), []
     monkeypatch.setattr(backstop, "POST_TEARDOWN_EXIT_GRACE_S", 0.0)

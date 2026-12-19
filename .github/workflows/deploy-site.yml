@@ -42,7 +42,7 @@ concurrency:
 
 jobs:
   publish-search:
-    if: github.repository == 'NousResearch/hermes-agent' && github.event_name == 'push'
+    if: github.repository == 'NousResearch/synapse-agent' && github.event_name == 'push'
     permissions:
       contents: read
     runs-on: blacksmith-2vcpu-ubuntu-2404
@@ -93,7 +93,7 @@ jobs:
         run: curl -fsS --retry 3 --retry-delay 10 -X POST "$VERCEL_DEPLOY_HOOK"
 
   deploy-docs:
-    if: github.repository == 'NousResearch/hermes-agent'
+    if: github.repository == 'NousResearch/synapse-agent'
     runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 30
     environment:
@@ -205,7 +205,7 @@ jobs:
                 # Use the mirror only as a freshness floor, never as input to Pages.
                 mirror="$tmpdir/mirror.json"
                 if curl -fsSL --compressed --max-time 45 \
-                  "https://hermes-assets.nousresearch.com/api/skills-index.json" -o "$mirror" && \
+                  "https://synapse-assets.nousresearch.com/api/skills-index.json" -o "$mirror" && \
                   INDEX_PATH="$mirror" validate_index; then
                   min_generated_at="$(jq -r .generated_at "$mirror")"
                 fi
@@ -220,7 +220,7 @@ jobs:
 
           echo "Downloading currently live skills index"
           if curl -fsSL --retry 3 --retry-delay 5 \
-            "https://hermes-agent.nousresearch.com/docs/api/skills-index.json" \
+            "https://synapse-agent.nousresearch.com/docs/api/skills-index.json" \
             -o "$INDEX_PATH" && validate_index; then
             exit 0
           fi
@@ -268,7 +268,7 @@ jobs:
           mkdir -p _site/docs
           cp -r apps/docs/out/* _site/docs/
           # llms.txt / llms-full.txt are also published at the site root
-          # (https://hermes-agent.nousresearch.com/llms.txt) because some
+          # (https://synapse-agent.nousresearch.com/llms.txt) because some
           # agents and IDE plugins probe the classic root-level path rather
           # than /docs/llms.txt. Same file, two URLs, one source of truth.
           if [ -f apps/docs/out/llms.txt ]; then
@@ -392,12 +392,12 @@ jobs:
           retention-days: 7
 
   # Mirrors the catalog feeds (scripts/releases/catalog_feeds.py FEEDS) to the public assets bucket
-  # (hermes-assets: api/<name>) and purges their CDN77 copies. Pushes and dispatches on main: the
+  # (synapse-assets: api/<name>) and purges their CDN77 copies. Pushes and dispatches on main: the
   # twice-daily skills-index.yml refresh arrives as a dispatch, and clients read the mirror first.
   # A release deploys its tag, which may be older than main, so it must not move the mirror.
   publish-catalog-feeds:
     needs: deploy-docs
-    if: github.repository == 'NousResearch/hermes-agent' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+    if: github.repository == 'NousResearch/synapse-agent' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     runs-on: blacksmith-2vcpu-ubuntu-2404
     environment: release-signing
     permissions:

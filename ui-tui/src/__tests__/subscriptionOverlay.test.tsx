@@ -1,8 +1,8 @@
 import { PassThrough } from 'stream'
 
-import type * as HermesInk from '@hermes/ink'
-import { renderSync } from '@hermes/ink'
-import { stripAnsi } from '@hermes/shared/ansi'
+import type * as SynapseInk from '@synapse/ink'
+import { renderSync } from '@synapse/ink'
+import { stripAnsi } from '@synapse/shared/ansi'
 import React from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -12,8 +12,8 @@ const inputHarness = vi.hoisted(() => ({
 
 // Stub useInput so the overlay doesn't try to enter raw mode under renderSync
 // (PassThrough stdin doesn't support it). Box/Text pass through to real Ink.
-vi.mock('@hermes/ink', async importOriginal => {
-  const mod = await importOriginal<typeof HermesInk>()
+vi.mock('@synapse/ink', async importOriginal => {
+  const mod = await importOriginal<typeof SynapseInk>()
 
   return {
     ...mod,
@@ -23,7 +23,7 @@ vi.mock('@hermes/ink', async importOriginal => {
   }
 })
 
-import type { SubscriptionStateResponse } from '@hermes/shared/gateway-types'
+import type { SubscriptionStateResponse } from '@synapse/shared/gateway-types'
 
 import type { SubscriptionOverlayState } from '../app/interfaces.js'
 import { SubscriptionOverlay } from '../components/subscriptionOverlay.js'

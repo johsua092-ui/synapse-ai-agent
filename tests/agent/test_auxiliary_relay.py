@@ -7,14 +7,14 @@ import pytest
 pytest.importorskip("nemo_relay")
 
 from agent import auxiliary_client, relay_llm, relay_runtime
-from hermes_cli.observability.shared_metrics import SharedMetricsStore
-from hermes_cli.observability.shared_metrics_contract import MODEL_ROUTE_METRIC
-from hermes_cli.observability.shared_metrics_subscriber import SharedMetricsSubscriber
+from synapse_cli.observability.shared_metrics import SharedMetricsStore
+from synapse_cli.observability.shared_metrics_contract import MODEL_ROUTE_METRIC
+from synapse_cli.observability.shared_metrics_subscriber import SharedMetricsSubscriber
 
 
 @pytest.fixture()
 def relay_turn(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "profile"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / "profile"))
     relay_runtime._reset_for_tests()
     lease = relay_runtime.SESSION_COORDINATOR.acquire_conversation(
         profile_key=relay_runtime.current_profile_key(),
@@ -257,7 +257,7 @@ def test_auxiliary_provider_fallback_records_one_terminal_model_route(
     snapshot = store.counter_snapshot()
     assert len(snapshot) == 1
     assert snapshot[0]["metric_name"] == MODEL_ROUTE_METRIC
-    assert snapshot[0]["resource"]["hermes_version"] == "test-version"
+    assert snapshot[0]["resource"]["synapse_version"] == "test-version"
     assert snapshot[0]["dimensions"] == {
         "call_role": "auxiliary",
         # The success keeps the error it recovered from; an invalid shape is an incomplete response.
@@ -342,7 +342,7 @@ def test_auxiliary_model_routes_carry_classified_error_class(relay_turn, tmp_pat
     auxiliary_client.AuxiliaryExplicitCancellation(), InterruptedError("aux stream interrupted"), KeyboardInterrupt(),
 ])
 def test_aborted_auxiliary_call_is_cancelled_not_failed(relay_turn, tmp_path, abort):
-    """A Hermes abort (/stop, interrupt, Ctrl+C) mid aux call is not a provider failure."""
+    """A Synapse abort (/stop, interrupt, Ctrl+C) mid aux call is not a provider failure."""
     def run():
         with pytest.raises(type(abort)):
             _aux_call("compression", _aux_attempts(abort), 1)

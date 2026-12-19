@@ -176,7 +176,7 @@ def test_abandoned_cleanup_does_not_clobber_an_unproven_or_live_owner(status, mo
     assert cli.names() == ["msstore submission get 9NTEST"]
 
 
-STORE_FILE = "Store-HermesBundled-2026.6864.2132.0-win.msixbundle"
+STORE_FILE = "Store-SynapseBundled-2026.6864.2132.0-win.msixbundle"
 
 
 class _Api:
@@ -306,7 +306,7 @@ def test_release_is_safe_to_rerun():
 
 
 def test_release_leaves_a_submission_from_another_green_run_alone(capsys):
-    api = _Api(files=["Store-HermesBundled-2026.7000.1.0-win.msixbundle"])
+    api = _Api(files=["Store-SynapseBundled-2026.7000.1.0-win.msixbundle"])
     assert _release(api) == "superseded"
     assert api.writes() == [] and "::warning" in capsys.readouterr().out
 
@@ -395,7 +395,7 @@ def test_release_from_env_releases_the_manifests_store_bundle_with_the_configure
         "MS_STORE_CLIENT_ID": "CLIENT",
         "MS_STORE_CLIENT_SECRET": "SECRET",
     }
-    manifest = {"files": [{"path": "HermesBundled-0.22.0-win.msixbundle"}, {"path": STORE_FILE}]}
+    manifest = {"files": [{"path": "SynapseBundled-0.22.0-win.msixbundle"}, {"path": STORE_FILE}]}
     assert release_from_env(env, manifest, run=api) == "immediate"
     token = next(r for r in api.requests if r["url"].endswith("/token"))
     assert token["form"]["client_id"] == "CLIENT"
@@ -741,13 +741,13 @@ def test_reconcile_session_reuses_reads_invalidates_after_write_and_isolates_run
     from scripts.releases.store import reconcile_session
 
     api_a = _Api(status="PendingCommit", files=[STORE_FILE], claim_tag="rc.1-v0.21.5")
-    api_b = _Api(status="PendingCommit", files=["Store-HermesBundled-2026.7000.1.0-win.msixbundle"],
+    api_b = _Api(status="PendingCommit", files=["Store-SynapseBundled-2026.7000.1.0-win.msixbundle"],
                  claim_tag="rc.1-v0.21.6")
 
     with reconcile_session() as session:
-        assert _release(api_a, store_file="Store-HermesBundled-2026.7000.1.0-win.msixbundle") == "superseded"
+        assert _release(api_a, store_file="Store-SynapseBundled-2026.7000.1.0-win.msixbundle") == "superseded"
         assert session.pending_claim_tag() == "rc.1-v0.21.5"
-        assert _release(api_a, store_file="Store-HermesBundled-2026.6999.1.0-win.msixbundle") == "superseded"
+        assert _release(api_a, store_file="Store-SynapseBundled-2026.6999.1.0-win.msixbundle") == "superseded"
         assert sum(1 for r in api_a.requests if r["url"].endswith("/token")) == 1
         assert sum(1 for r in api_a.requests if r["method"] == "GET" and r["url"].endswith("/applications/9NTEST")) == 1
 
@@ -758,7 +758,7 @@ def test_reconcile_session_reuses_reads_invalidates_after_write_and_isolates_run
         assert api_a.commits == 1
         assert sum(1 for r in api_a.requests if r["method"] == "GET" and r["url"].endswith("/applications/9NTEST")) == 2
 
-        assert _release(api_b, store_file="Store-HermesBundled-2026.6999.1.0-win.msixbundle") == "superseded"
+        assert _release(api_b, store_file="Store-SynapseBundled-2026.6999.1.0-win.msixbundle") == "superseded"
         assert session.pending_claim_tag() == "rc.1-v0.21.6"
         assert sum(1 for r in api_b.requests if r["url"].endswith("/token")) == 1
         assert sum(1 for r in api_b.requests if r["method"] == "GET" and r["url"].endswith("/applications/9NTEST")) == 1

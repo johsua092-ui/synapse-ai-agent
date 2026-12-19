@@ -16,7 +16,7 @@ from tools.results import tool_may_have_side_effect
 from session_rules.recovery import DANGLING_NOTICES
 from session_rules.tool_outcomes import is_interrupted_tool_result
 from session_rules.turns import drop_stale_api_content, drop_typed_ask
-from hermes_cli.timefmt import coerce_epoch
+from synapse_cli.timefmt import coerce_epoch
 
 logger = logging.getLogger(__name__)
 

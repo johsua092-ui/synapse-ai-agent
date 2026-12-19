@@ -26,7 +26,7 @@ export function useGatewayAutostartOffer(connectionId?: null | string) {
   const offered = local && shouldOfferGatewayAutostart(status)
 
   useEffect(() => {
-    const bridge = window.hermesDesktop?.gatewayService
+    const bridge = window.synapseDesktop?.gatewayService
 
     if (!local || !bridge) {
       return
@@ -38,7 +38,7 @@ export function useGatewayAutostartOffer(connectionId?: null | string) {
   // Bound to this render: a click applies what that click saw, even when the panel runs it after an exit
   // animation. A click before the switch rendered carries offered=false and installs nothing.
   const apply = useCallback(async () => {
-    const bridge = window.hermesDesktop?.gatewayService
+    const bridge = window.synapseDesktop?.gatewayService
 
     if (local && bridge) {
       await applyGatewayAutostart(bridge, failedCopy, { keepRunning, offered })

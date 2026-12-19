@@ -9,7 +9,7 @@ import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from '@/component
 import { KbdCombo } from '@/components/ui/kbd'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator } from '@/components/ui/select'
 import { Tip } from '@/components/ui/tooltip'
-import type { SessionInfo } from '@/hermes'
+import type { SessionInfo } from '@/synapse'
 import { useResizeObserver } from '@/hooks/use-resize-observer'
 import { useI18n } from '@/i18n'
 import { ChevronDown, Message as IconMessage } from '@/lib/icons'

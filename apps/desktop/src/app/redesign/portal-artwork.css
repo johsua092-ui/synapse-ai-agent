@@ -402,14 +402,14 @@
    opaque. Classic's rule holds here too (styles.css, "ONE PAINTER"): <body> paints the tint, so the
    canvas painters stand down and the rail and the chat sidebar show the material (HADESK-698).
    Unlayered, like the painters. */
-:root[data-shell='portal'][data-hermes-glass]
+:root[data-shell='portal'][data-synapse-glass]
   :is([data-contrib-shell], [data-overlay-surface][data-page-surface], [data-slot='page-toolbar']) {
   background: none;
 }
 
 /* The chat sidebar is field, not a card: its veil goes and the tint shows, as classic's sidebar
    does. Only the docked one: as a narrow overlay it covers the chat and keeps its fill. */
-:root[data-shell='portal'][data-hermes-glass] [data-tree-group] .portal-sidebar {
+:root[data-shell='portal'][data-synapse-glass] [data-tree-group] .portal-sidebar {
   background: var(--artwork-panel-noise);
 }
 
@@ -425,7 +425,7 @@
      a transform) with a plain opaque ground, and its art is painted by a pseudo-element behind its
      content (isolation keeps that pseudo above the ground). A scroller inside a panel is a layer of
      its own and counts on that plain ground too. */
-:root[data-shell='portal'][data-hermes-glass][data-hermes-glass-scope='sidebar']
+:root[data-shell='portal'][data-synapse-glass][data-synapse-glass-scope='sidebar']
   :is(
     [data-tree-group]:not([data-pane-host], [data-composer-owner], [data-zone-pane='sessions']),
     [data-overlay-surface][data-page-surface]
@@ -437,7 +437,7 @@
   isolation: isolate;
 }
 
-:root[data-shell='portal'][data-hermes-glass][data-hermes-glass-scope='sidebar']
+:root[data-shell='portal'][data-synapse-glass][data-synapse-glass-scope='sidebar']
   :is(
     [data-tree-group]:not([data-pane-host], [data-composer-owner], [data-zone-pane='sessions']),
     [data-overlay-surface][data-page-surface]
@@ -453,7 +453,7 @@
 }
 
 /* Side tool panes wear the sidebar's veil, a route page none of its own (its parts carry theirs). */
-:root[data-shell='portal'][data-hermes-glass][data-hermes-glass-scope='sidebar']
+:root[data-shell='portal'][data-synapse-glass][data-synapse-glass-scope='sidebar']
   [data-tree-group]:not([data-pane-host], [data-composer-owner]):is(
     [data-zone-pane='files'],
     [data-zone-pane='review'],
@@ -464,7 +464,7 @@
   background-blend-mode: normal, normal, var(--artwork-blend);
 }
 
-:root[data-shell='portal'][data-hermes-glass][data-hermes-glass-scope='sidebar']
+:root[data-shell='portal'][data-synapse-glass][data-synapse-glass-scope='sidebar']
   [data-overlay-surface][data-page-surface]::after {
   background: var(--artwork-paint);
   background-color: var(--portal-surface-canvas);
@@ -474,7 +474,7 @@
 /* Classic's Glass rule re-tokens a raised card near-opaque (styles.css, [data-glass-raised]): over a
    glass field that keeps the card solid. A redesign page's card sits in the column, so under Glass
    it and its nav keep the page's own tokens and look as they do without Glass: art under the veil. */
-:root[data-shell='portal'][data-hermes-glass] [data-overlay-surface][data-page-surface] [data-glass-raised] {
+:root[data-shell='portal'][data-synapse-glass] [data-overlay-surface][data-page-surface] [data-glass-raised] {
   --ui-chat-surface-background: var(--portal-page-background);
   --ui-editor-surface-background: var(--portal-page-background);
   --ui-sidebar-surface-background: var(--portal-page-sidebar-background);
@@ -482,14 +482,14 @@
 
 /* A page's nav panel and raised card lay their veils over the page's art rather than blending a
    copy of their own (their pseudo-elements are taken by the frame's sheen and highlight). */
-:root[data-shell='portal'][data-hermes-glass][data-hermes-glass-scope='sidebar']
+:root[data-shell='portal'][data-synapse-glass][data-synapse-glass-scope='sidebar']
   [data-page-surface]
   .page-sidebar-panel {
   background: var(--artwork-panel-noise), linear-gradient(var(--portal-sidebar-panel-background));
   background-blend-mode: normal;
 }
 
-:root[data-shell='portal'][data-hermes-glass][data-hermes-glass-scope='sidebar']
+:root[data-shell='portal'][data-synapse-glass][data-synapse-glass-scope='sidebar']
   [data-overlay-surface][data-page-surface]
   [data-glass-raised] {
   background: var(--artwork-stage-noise), linear-gradient(var(--artwork-veil));
@@ -501,25 +501,25 @@
    paint their veils alone, the same field as the column around them, and the bridge's surface
    roles paint nothing, so <body>'s tint shows through. The composer keeps its own fill. The floor
    and the edge would be opaque bands across it. */
-:root[data-shell='portal'][data-hermes-glass]:not([data-hermes-glass-scope='sidebar']) {
+:root[data-shell='portal'][data-synapse-glass]:not([data-synapse-glass-scope='sidebar']) {
   --ui-chat-surface-background: transparent;
   --ui-editor-surface-background: transparent;
 }
 
-:root[data-shell='portal'][data-hermes-glass]:not([data-hermes-glass-scope='sidebar']) [data-tree-group],
-:root[data-shell='portal'][data-hermes-glass]:not([data-hermes-glass-scope='sidebar'])
+:root[data-shell='portal'][data-synapse-glass]:not([data-synapse-glass-scope='sidebar']) [data-tree-group],
+:root[data-shell='portal'][data-synapse-glass]:not([data-synapse-glass-scope='sidebar'])
   [data-slot='composer-dock'][data-redesigned-composer]:not([data-popped-out])::before,
-:root[data-shell='portal'][data-hermes-glass]:not([data-hermes-glass-scope='sidebar']) [data-slot='aui_sticky-prompt-edge'] {
+:root[data-shell='portal'][data-synapse-glass]:not([data-synapse-glass-scope='sidebar']) [data-slot='aui_sticky-prompt-edge'] {
   background: none;
 }
 
-:root[data-shell='portal'][data-hermes-glass]:not([data-hermes-glass-scope='sidebar'])
+:root[data-shell='portal'][data-synapse-glass]:not([data-synapse-glass-scope='sidebar'])
   [data-page-surface]
   .page-sidebar-panel {
   background: var(--artwork-panel-noise), linear-gradient(var(--portal-sidebar-panel-background));
 }
 
-:root[data-shell='portal'][data-hermes-glass]:not([data-hermes-glass-scope='sidebar'])
+:root[data-shell='portal'][data-synapse-glass]:not([data-synapse-glass-scope='sidebar'])
   [data-overlay-surface][data-page-surface]
   [data-glass-raised] {
   background: var(--artwork-stage-noise), linear-gradient(var(--artwork-veil));

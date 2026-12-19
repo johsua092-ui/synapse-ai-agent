@@ -6,10 +6,10 @@ import { navigation } from '../src/lib/navigation.ts';
 import { indexCardSections, pageCardHref, pageCardSlug } from '../src/lib/og-card.ts';
 
 test('English pages get a card under /docs/og; Chinese pages and the docs home do not', () => {
-  assert.equal(pageCardHref('/user-guide/desktop', 'Hermes Desktop'), '/docs/og/user-guide/desktop/image.png');
+  assert.equal(pageCardHref('/user-guide/desktop', 'Synapse Desktop'), '/docs/og/user-guide/desktop/image.png');
   assert.deepEqual(pageCardSlug('/integrations/', 'Integrations'), ['integrations', 'image.png']);
-  assert.equal(pageCardHref('/zh-Hans/user-guide/desktop', 'Hermes Desktop'), undefined);
-  assert.equal(pageCardHref('/', 'Hermes Agent Documentation'), undefined);
+  assert.equal(pageCardHref('/zh-Hans/user-guide/desktop', 'Synapse Desktop'), undefined);
+  assert.equal(pageCardHref('/', 'Synapse Agent Documentation'), undefined);
 });
 
 test('a title the card fonts cannot draw keeps the site-wide card', () => {
@@ -27,7 +27,7 @@ test("a page's section is its top-level sidebar category, including for a catego
   const topSection = indexCardSections(source.getPageTree());
   assert.equal(topSection('reference/skills-catalog'), 'Features');
   assert.equal(topSection('developer-guide/plugins'), 'Developer Guide');
-  assert.equal(topSection('user-guide/desktop'), 'Using Hermes');
+  assert.equal(topSection('user-guide/desktop'), 'Using Synapse');
   assert.equal(topSection('getting-started/quickstart'), 'Getting Started');
   assert.equal(topSection('integrations'), 'Integrations');
   assert.equal(topSection('user-guide/features/mcp'), 'Integrations');

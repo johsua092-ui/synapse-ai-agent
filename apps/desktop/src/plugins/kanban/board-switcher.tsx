@@ -36,7 +36,7 @@ import {
   useQuery,
   useQueryClient,
   useValue
-} from '@hermes/plugin-sdk'
+} from '@synapse/plugin-sdk'
 import { type ReactNode, useEffect, useState } from 'react'
 
 import {
@@ -113,7 +113,7 @@ function useAgentProjects(): KanbanAgentProject[] {
   return data?.projects ?? NO_PROJECTS
 }
 
-/** Board scope = a first-class Hermes project, from ANY agent (boards are shared by every
+/** Board scope = a first-class Synapse project, from ANY agent (boards are shared by every
  *  agent; each agent keeps its own projects). Its primary repo becomes the board's default
  *  workspace root; new tasks inherit it as a worktree with a deterministic branch, resolved in
  *  the owning agent whichever agent adds them. "No project" falls back to scratch sandboxes. */

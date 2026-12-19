@@ -30,13 +30,13 @@ from pathlib import Path
 
 
 def build(out: Path, repo: Path, stress: int) -> None:
-    out, repo = out.resolve(), repo.resolve()  # Hermes resolves relative external_dirs under HERMES_HOME
-    hermes = out / ".hermes"
+    out, repo = out.resolve(), repo.resolve()  # Synapse resolves relative external_dirs under SYNAPSE_HOME
+    synapse = out / ".synapse"
     out.mkdir(parents=True, exist_ok=False)
-    shutil.copytree(repo / "skills", hermes / "skills", ignore=shutil.ignore_patterns("index-cache"))
+    shutil.copytree(repo / "skills", synapse / "skills", ignore=shutil.ignore_patterns("index-cache"))
     ext = out / "ext"
     shutil.copytree(repo / "optional-skills", ext / "optional")
-    ext_dirs = [str(ext / "optional"), str(hermes / "skills" / "research")]  # overlap on purpose
+    ext_dirs = [str(ext / "optional"), str(synapse / "skills" / "research")]  # overlap on purpose
     if stress:
         root = ext / "stress"
         for i in range(stress):
@@ -48,7 +48,7 @@ def build(out: Path, repo: Path, stress: int) -> None:
                 f"name: stress-{i}-declared\n"
                 f"description: Synthetic stress skill number {i} for lookup benchmarks.\n"
                 "version: 1.0.0\n"
-                "metadata:\n  hermes:\n    tags: [stress, benchmark, synthetic]\n"
+                "metadata:\n  synapse:\n    tags: [stress, benchmark, synthetic]\n"
                 "    related_skills: [arxiv]\n"
                 "---\n\n# Stress\n\n" + ("Body line for stress testing.\n" * 40),
                 encoding="utf-8")
@@ -57,13 +57,13 @@ def build(out: Path, repo: Path, stress: int) -> None:
             for j in range(10):
                 (d / "assets" / f"a{j}.bin").write_bytes(b"x" * 64)
         ext_dirs.append(str(root))
-    hermes.joinpath("config.yaml").write_text(
+    synapse.joinpath("config.yaml").write_text(
         "skills:\n  external_dirs:\n" + "".join(f"    - {p}\n" for p in ext_dirs), encoding="utf-8")
 
 
 def worker(home: str, op: str, name: str, reps: int) -> None:
     os.environ["HOME"] = home
-    os.environ["HERMES_HOME"] = str(Path(home) / ".hermes")
+    os.environ["SYNAPSE_HOME"] = str(Path(home) / ".synapse")
     sys.path.insert(0, os.getcwd())  # the tree under test (cwd), never an installed copy
     from tools import skills_tool as st
     from tools.registry import registry

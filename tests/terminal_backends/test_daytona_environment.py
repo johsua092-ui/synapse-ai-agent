@@ -121,7 +121,7 @@ def served_profile(tmp_path, monkeypatch):
     """A served profile home beside the launch home, whose os.environ holds the launch key."""
     launch = tmp_path / "launch"
     launch.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("SYNAPSE_HOME", str(launch))
     monkeypatch.setenv("DAYTONA_API_KEY", "dtn-launch-key")
     home = tmp_path / "profiles" / "served"
     home.mkdir(parents=True)
@@ -190,7 +190,7 @@ class TestPersistence:
         env = make_env(get_side_effect=lambda name: existing, persistent=True,
                        task_id="mytask")
         existing.start.assert_called_once()
-        env._mock_client.get.assert_called_once_with("hermes-mytask")
+        env._mock_client.get.assert_called_once_with("synapse-mytask")
         env._mock_client.create.assert_not_called()
 
 
@@ -350,7 +350,7 @@ class TestSyncSafety:
 
         host_file = tmp_path / "token.txt"
         host_file.write_text("secret", encoding="utf-8")
-        remote_path = "/root/.hermes/skills/evil; touch /tmp/daytona-owned/file.txt"
+        remote_path = "/root/.synapse/skills/evil; touch /tmp/daytona-owned/file.txt"
 
         env._daytona_upload(str(host_file), remote_path)
 
@@ -358,8 +358,8 @@ class TestSyncSafety:
         # The whole parent dir is a single quoted argument — the ';' cannot
         # break out into a second command.
         assert mkdir_cmd == (
-            "mkdir -p '/root/.hermes/skills/evil; touch /tmp/daytona-owned'"
+            "mkdir -p '/root/.synapse/skills/evil; touch /tmp/daytona-owned'"
         )
         assert "; touch" not in mkdir_cmd.replace(
-            "'/root/.hermes/skills/evil; touch /tmp/daytona-owned'", ""
+            "'/root/.synapse/skills/evil; touch /tmp/daytona-owned'", ""
         )

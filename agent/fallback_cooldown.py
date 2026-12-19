@@ -3,7 +3,7 @@ fallback walk (chat_completion_helpers) and restore_primary_runtime (agent_runti
 import logging
 import math
 import time
-import hermes_time
+import synapse_time
 
 from agent.error_classifier import FailoverReason
 
@@ -25,7 +25,7 @@ def _fallback_chain_exhausted(agent, reason: FailoverReason | None) -> bool:
     context across every provider again."""
     if agent._fallback_chain and reason not in _RATE_LIMIT_FAILOVER_REASONS:
         agent._rate_limited_until = max(
-            getattr(agent, "_rate_limited_until", 0) or 0, hermes_time.deadline_clock() + _FALLBACK_EXHAUSTED_COOLDOWN_S)
+            getattr(agent, "_rate_limited_until", 0) or 0, synapse_time.deadline_clock() + _FALLBACK_EXHAUSTED_COOLDOWN_S)
     return False
 
 
@@ -47,8 +47,8 @@ def switch_deferred_by_reset(agent, reason: FailoverReason | None, reset_at) -> 
     if reason not in _RATE_LIMIT_FAILOVER_REASONS or getattr(agent, "_fallback_activated", False):
         return False
     try:
-        from hermes_cli.config import load_config
-        from hermes_cli.config_schema import FallbackSection
+        from synapse_cli.config import load_config
+        from synapse_cli.config_schema import FallbackSection
 
         threshold = FallbackSection.from_config(load_config()).min_switch_reset_seconds
     except Exception:
@@ -66,7 +66,7 @@ def _on_primary_route(agent) -> bool:
     """True when the agent's live route IS the ``_primary_runtime`` snapshot: provider, model and
     endpoint, the triple that keys a fallback entry (``_fallback_entry_key``). A provider name
     alone is not an identity: two ``custom`` endpoints (or one provider's other model) share it."""
-    from hermes_cli.route_identity import normalize_route_base_url
+    from synapse_cli.route_identity import normalize_route_base_url
     rt = getattr(agent, "_primary_runtime", None) or {}
     if not str(rt.get("provider") or "").strip():
         return False
@@ -102,7 +102,7 @@ def _arm_rate_limit_cooldown(
     else:
         backoff_seconds = min(60 * (2 ** backoff_count), 14400)
         source = "exponential fallback"
-    agent._rate_limited_until = hermes_time.deadline_clock() + backoff_seconds
+    agent._rate_limited_until = synapse_time.deadline_clock() + backoff_seconds
     logging.info(
         "Rate-limit backoff level %d: cooldown %d s (%.1f min, backoff#%d, %s)",
         backoff_count, backoff_seconds, backoff_seconds / 60, backoff_count + 1, source,
@@ -146,7 +146,7 @@ def _mark_entitlement_rejected_model(agent, api_error) -> bool:
     )
     agent._buffer_diagnostic_status(
         f"🚫 This account is not entitled to {model} via {provider}; it will be skipped "
-        "until restart. Switch to an entitled model via /model or `hermes model`."
+        "until restart. Switch to an entitled model via /model or `synapse model`."
     )
     return True
 
@@ -160,10 +160,10 @@ def primary_still_benched(agent) -> bool:
     rt = getattr(agent, "_primary_runtime", None)
     if getattr(agent, "_fallback_activated", False) is not True or not isinstance(rt, dict):
         return False
-    if (getattr(agent, "_rate_limited_until", 0) or 0) > hermes_time.deadline_clock():
+    if (getattr(agent, "_rate_limited_until", 0) or 0) > synapse_time.deadline_clock():
         return True
     provider, model = str(rt.get("provider") or "").strip().lower(), str(rt.get("model") or "").strip()
-    from hermes_cli.chat_catalog import is_known_non_chat_model
+    from synapse_cli.chat_catalog import is_known_non_chat_model
     return bool(model) and (_is_entitlement_rejected(agent, provider, model) or is_known_non_chat_model(model))
 
 
@@ -175,5 +175,5 @@ def _is_entitlement_rejected(agent, provider: str, model: str) -> bool:
         return False
     if (provider, model) in rejected:
         return True
-    from hermes_cli.model_normalize import normalize_model_for_provider
+    from synapse_cli.model_normalize import normalize_model_for_provider
     return (provider, normalize_model_for_provider(model, provider)) in rejected

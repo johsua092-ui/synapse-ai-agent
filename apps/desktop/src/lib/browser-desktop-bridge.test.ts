@@ -13,10 +13,10 @@ import { resolveDesktopGatewayWsUrl } from './gateway-ws-url'
 import { downloadGatewayMediaFile, resolveMediaPlaybackSrc } from './media'
 
 type MutableWindow = Window & {
-  __HERMES_AUTH_REQUIRED__?: boolean
-  __HERMES_BASE_PATH__?: string
-  __HERMES_DASHBOARD_PROFILE__?: string
-  hermesDesktop?: Window['hermesDesktop']
+  __SYNAPSE_AUTH_REQUIRED__?: boolean
+  __SYNAPSE_BASE_PATH__?: string
+  __SYNAPSE_DASHBOARD_PROFILE__?: string
+  synapseDesktop?: Window['synapseDesktop']
 }
 
 const mutableWindow = () => window as unknown as MutableWindow
@@ -24,12 +24,12 @@ const mutableWindow = () => window as unknown as MutableWindow
 afterEach(() => {
   const win = mutableWindow()
   disposeActiveBrowserClientLogs()
-  delete win.__HERMES_AUTH_REQUIRED__
-  delete win.__HERMES_BASE_PATH__
-  delete win.__HERMES_DASHBOARD_PROFILE__
+  delete win.__SYNAPSE_AUTH_REQUIRED__
+  delete win.__SYNAPSE_BASE_PATH__
+  delete win.__SYNAPSE_DASHBOARD_PROFILE__
   clearWebappSession()
-  Reflect.deleteProperty(win, 'hermesDesktop')
-  document.documentElement.removeAttribute('data-hermes-desktop-host')
+  Reflect.deleteProperty(win, 'synapseDesktop')
+  document.documentElement.removeAttribute('data-synapse-desktop-host')
   Reflect.deleteProperty(navigator, 'clipboard')
   window.history.replaceState(null, '', '/#/')
   $connection.set(null)
@@ -44,29 +44,29 @@ describe('browser-hosted Desktop bridge', () => {
     vi.stubGlobal('fetch', fetchMock)
     expect(installBrowserDesktopBridge()).toBe(true)
 
-    await expect(mutableWindow().hermesDesktop!.fetchLinkTitle('https://example.com/some-article')).resolves.toBe('')
+    await expect(mutableWindow().synapseDesktop!.fetchLinkTitle('https://example.com/some-article')).resolves.toBe('')
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
   it('does not replace the Electron preload bridge', () => {
     const win = mutableWindow()
-    const existing = { api: vi.fn() } as unknown as Window['hermesDesktop']
+    const existing = { api: vi.fn() } as unknown as Window['synapseDesktop']
     seedWebappSession('served-token')
-    win.hermesDesktop = existing
+    win.synapseDesktop = existing
 
     expect(installBrowserDesktopBridge()).toBe(false)
-    expect(win.hermesDesktop).toBe(existing)
+    expect(win.synapseDesktop).toBe(existing)
   })
 
   it('requires the server-injected session token', () => {
     expect(installBrowserDesktopBridge()).toBe(false)
-    expect(mutableWindow().hermesDesktop).toBeUndefined()
+    expect(mutableWindow().synapseDesktop).toBeUndefined()
   })
 
   it('installs behind the authenticated non-loopback server gate without exposing a token', async () => {
     const win = mutableWindow()
-    win.__HERMES_AUTH_REQUIRED__ = true
-    win.__HERMES_BASE_PATH__ = '/hermes'
+    win.__SYNAPSE_AUTH_REQUIRED__ = true
+    win.__SYNAPSE_BASE_PATH__ = '/synapse'
 
     const fetchMock = vi.fn().mockResolvedValue(
       new Response(JSON.stringify({ ok: true }), {
@@ -78,14 +78,14 @@ describe('browser-hosted Desktop bridge', () => {
     vi.stubGlobal('fetch', fetchMock)
 
     expect(installBrowserDesktopBridge()).toBe(true)
-    await win.hermesDesktop!.api({ path: '/api/status' })
+    await win.synapseDesktop!.api({ path: '/api/status' })
 
     const [requestUrl, init] = fetchMock.mock.calls[0] as [URL, RequestInit]
-    expect(requestUrl.pathname).toBe('/hermes/api/status')
+    expect(requestUrl.pathname).toBe('/synapse/api/status')
     expect(init.credentials).toBe('same-origin')
-    expect(new Headers(init.headers).has('X-Hermes-Session-Token')).toBe(false)
+    expect(new Headers(init.headers).has('X-Synapse-Session-Token')).toBe(false)
 
-    const connection = await win.hermesDesktop!.getConnection()
+    const connection = await win.synapseDesktop!.getConnection()
     // The gateway store routes this connection's requests onto the window's socket by its id.
     expect(connection.connectionId).toBe('local')
     expect(connection.authMode).toBe('oauth')
@@ -93,7 +93,7 @@ describe('browser-hosted Desktop bridge', () => {
     expect(connection.token).toBe('')
     // The serving gateway's canonical socket: no credential in the descriptor.
     const ws = new URL(connection.wsUrl)
-    expect(ws.pathname).toBe('/hermes/api/ws')
+    expect(ws.pathname).toBe('/synapse/api/ws')
     expect(ws.searchParams.get('native_dial')).toBe('browser')
     expect(ws.searchParams.has('ticket') || ws.searchParams.has('token')).toBe(false)
   })
@@ -102,8 +102,8 @@ describe('browser-hosted Desktop bridge', () => {
   // serving host's release, never a host-kind label.
   it('reports the serving host version, unknown when the host cannot say', async () => {
     const win = mutableWindow()
-    win.__HERMES_AUTH_REQUIRED__ = true
-    win.__HERMES_BASE_PATH__ = '/hermes'
+    win.__SYNAPSE_AUTH_REQUIRED__ = true
+    win.__SYNAPSE_BASE_PATH__ = '/synapse'
 
     const fetchMock = vi
       .fn()
@@ -113,16 +113,16 @@ describe('browser-hosted Desktop bridge', () => {
     vi.stubGlobal('fetch', fetchMock)
     expect(installBrowserDesktopBridge()).toBe(true)
 
-    await expect(win.hermesDesktop!.getVersion()).resolves.toMatchObject({ appVersion: '0.21.5+1913', backendVersion: '0.21.5+1913' })
-    expect((fetchMock.mock.calls[0] as [URL])[0].pathname).toBe('/hermes/api/health')
+    await expect(win.synapseDesktop!.getVersion()).resolves.toMatchObject({ appVersion: '0.21.5+1913', backendVersion: '0.21.5+1913' })
+    expect((fetchMock.mock.calls[0] as [URL])[0].pathname).toBe('/synapse/api/health')
     // '' is About's "version unavailable" state.
-    await expect(win.hermesDesktop!.getVersion()).resolves.toMatchObject({ appVersion: '' })
+    await expect(win.synapseDesktop!.getVersion()).resolves.toMatchObject({ appVersion: '' })
   })
 
   it('mints a fresh gateway ticket for each WebSocket dial', async () => {
     const win = mutableWindow()
-    win.__HERMES_AUTH_REQUIRED__ = true
-    win.__HERMES_BASE_PATH__ = '/hermes'
+    win.__SYNAPSE_AUTH_REQUIRED__ = true
+    win.__SYNAPSE_BASE_PATH__ = '/synapse'
 
     const fetchMock = vi
       .fn()
@@ -133,15 +133,15 @@ describe('browser-hosted Desktop bridge', () => {
 
     expect(installBrowserDesktopBridge()).toBe(true)
 
-    const first = await win.hermesDesktop!.getGatewayWsUrl('worker-a')
-    const second = await win.hermesDesktop!.getGatewayWsUrlFor!({ connectionId: 'local', profile: 'worker-a' })
+    const first = await win.synapseDesktop!.getGatewayWsUrl('worker-a')
+    const second = await win.synapseDesktop!.getGatewayWsUrlFor!({ connectionId: 'local', profile: 'worker-a' })
 
     const wsUrl = (result: typeof first) =>
       typeof result === 'string' ? result : result.ok ? result.wsUrl : ''
 
     const firstUrl = new URL(wsUrl(first))
     const secondUrl = new URL(wsUrl(second))
-    expect(firstUrl.pathname).toBe('/hermes/api/ws')
+    expect(firstUrl.pathname).toBe('/synapse/api/ws')
     // native_dial: the client speaks the gateway's canonical contract and moves the ticket into
     // the socket's subprotocol.
     expect(firstUrl.searchParams.get('native_dial')).toBe('browser')
@@ -151,7 +151,7 @@ describe('browser-hosted Desktop bridge', () => {
     expect(secondUrl.searchParams.get('ticket')).toBe('ticket-two')
     expect(fetchMock).toHaveBeenCalledTimes(2)
     const minted = fetchMock.mock.calls.map(([url]) => url as URL)
-    expect(minted.every(url => url.pathname === '/hermes/api/webapp/socket-ticket')).toBe(true)
+    expect(minted.every(url => url.pathname === '/synapse/api/webapp/socket-ticket')).toBe(true)
     expect(minted.every(url => url.searchParams.get('socket') === 'gateway')).toBe(true)
     expect(minted.every(url => url.searchParams.get('profile') === 'worker-a')).toBe(true)
     expect(fetchMock.mock.calls.every(([, init]) => init?.method === 'POST')).toBe(true)
@@ -160,11 +160,11 @@ describe('browser-hosted Desktop bridge', () => {
 
   it('returns an actionable reauth result when the gated cookie expires', async () => {
     const win = mutableWindow()
-    win.__HERMES_AUTH_REQUIRED__ = true
-    win.__HERMES_BASE_PATH__ = '/hermes'
+    win.__SYNAPSE_AUTH_REQUIRED__ = true
+    win.__SYNAPSE_BASE_PATH__ = '/synapse'
     let loginUrl = ''
     window.addEventListener(
-      'hermes:browser-reauth-required',
+      'synapse:browser-reauth-required',
       event => {
         event.preventDefault()
         loginUrl = String((event as CustomEvent<{ loginUrl?: string }>).detail.loginUrl || '')
@@ -177,7 +177,7 @@ describe('browser-hosted Desktop bridge', () => {
         new Response(
           JSON.stringify({
             error: 'session_expired',
-            login_url: '/hermes/login?next=%2Fapi%2Fauth%2Fws-ticket'
+            login_url: '/synapse/login?next=%2Fapi%2Fauth%2Fws-ticket'
           }),
           { status: 401 }
         )
@@ -186,21 +186,21 @@ describe('browser-hosted Desktop bridge', () => {
 
     expect(installBrowserDesktopBridge()).toBe(true)
 
-    await expect(win.hermesDesktop!.getGatewayWsUrl('worker-a')).resolves.toMatchObject({
+    await expect(win.synapseDesktop!.getGatewayWsUrl('worker-a')).resolves.toMatchObject({
       error: expect.stringContaining('session_expired'),
       needsOauthLogin: true,
       ok: false
     })
-    expect(new URL(loginUrl).pathname).toBe('/hermes/login')
+    expect(new URL(loginUrl).pathname).toBe('/synapse/login')
   })
 
   it('signs out through the server before navigating to the gated login page', async () => {
     const win = mutableWindow()
-    win.__HERMES_AUTH_REQUIRED__ = true
-    win.__HERMES_BASE_PATH__ = '/hermes'
+    win.__SYNAPSE_AUTH_REQUIRED__ = true
+    win.__SYNAPSE_BASE_PATH__ = '/synapse'
     let loginUrl = ''
     window.addEventListener(
-      'hermes:browser-reauth-required',
+      'synapse:browser-reauth-required',
       event => {
         event.preventDefault()
         loginUrl = String((event as CustomEvent<{ loginUrl?: string }>).detail.loginUrl || '')
@@ -211,16 +211,16 @@ describe('browser-hosted Desktop bridge', () => {
     vi.stubGlobal('fetch', fetchMock)
 
     expect(installBrowserDesktopBridge()).toBe(true)
-    await expect(win.hermesDesktop!.oauthLogoutConnectionConfig(window.location.origin)).resolves.toEqual({
+    await expect(win.synapseDesktop!.oauthLogoutConnectionConfig(window.location.origin)).resolves.toEqual({
       connected: false,
       ok: true
     })
 
     const [requestUrl, init] = fetchMock.mock.calls[0] as [URL, RequestInit]
-    expect(requestUrl.pathname).toBe('/hermes/auth/logout')
+    expect(requestUrl.pathname).toBe('/synapse/auth/logout')
     expect(init.method).toBe('POST')
     expect(init.credentials).toBe('same-origin')
-    expect(new URL(loginUrl).pathname).toBe('/hermes/login')
+    expect(new URL(loginUrl).pathname).toBe('/synapse/login')
   })
 
   it('does not advertise Electron-only capabilities in browser-host mode', () => {
@@ -228,14 +228,14 @@ describe('browser-hosted Desktop bridge', () => {
     seedWebappSession('served-token')
 
     expect(installBrowserDesktopBridge()).toBe(true)
-    expect(win.hermesDesktop?.openBrowserWindow).toBeUndefined()
-    expect(win.hermesDesktop?.onBrowserPopoutClosed).toBeUndefined()
-    expect(win.hermesDesktop?.getSecretStorageEncryption).toBeUndefined()
-    expect(win.hermesDesktop?.setSecretStorageEncryption).toBeUndefined()
-    expect(win.hermesDesktop?.openSessionInTerminal).toBeUndefined()
-    expect(win.hermesDesktop?.onOpenFindBarRequested).toBeUndefined()
-    expect(win.hermesDesktop?.petOverlay).toBeUndefined()
-    expect(win.hermesDesktop?.quickEntry).toBeUndefined()
+    expect(win.synapseDesktop?.openBrowserWindow).toBeUndefined()
+    expect(win.synapseDesktop?.onBrowserPopoutClosed).toBeUndefined()
+    expect(win.synapseDesktop?.getSecretStorageEncryption).toBeUndefined()
+    expect(win.synapseDesktop?.setSecretStorageEncryption).toBeUndefined()
+    expect(win.synapseDesktop?.openSessionInTerminal).toBeUndefined()
+    expect(win.synapseDesktop?.onOpenFindBarRequested).toBeUndefined()
+    expect(win.synapseDesktop?.petOverlay).toBeUndefined()
+    expect(win.synapseDesktop?.quickEntry).toBeUndefined()
   })
 
   it('disables native window controls and rejects their operations without side effects', () => {
@@ -246,7 +246,7 @@ describe('browser-hosted Desktop bridge', () => {
     vi.stubGlobal('fetch', fetchMock)
 
     expect(installBrowserDesktopBridge()).toBe(true)
-    const controls = win.hermesDesktop!.windowControls
+    const controls = win.synapseDesktop!.windowControls
     expect(controls.custom).toBe(false)
 
     for (const operation of [controls.minimize, controls.toggleMaximize, controls.close]) {
@@ -273,7 +273,7 @@ describe('browser-hosted Desktop bridge', () => {
       value: laterShim
     })
 
-    await expect(win.hermesDesktop!.writeClipboard('payload')).resolves.toBe(true)
+    await expect(win.synapseDesktop!.writeClipboard('payload')).resolves.toBe(true)
     expect(nativeWriteText).toHaveBeenCalledWith('payload')
     expect(laterShim).not.toHaveBeenCalled()
   })
@@ -281,37 +281,37 @@ describe('browser-hosted Desktop bridge', () => {
   it('remembers the selected browser profile in the launch URL without losing its route', async () => {
     const win = mutableWindow()
     seedWebappSession('served-token')
-    window.history.replaceState(null, '', '/hermes?view=chat#/session-1')
+    window.history.replaceState(null, '', '/synapse?view=chat#/session-1')
 
     expect(installBrowserDesktopBridge()).toBe(true)
-    await expect(win.hermesDesktop!.profile.remember(' research ')).resolves.toEqual({ profile: 'research' })
+    await expect(win.synapseDesktop!.profile.remember(' research ')).resolves.toEqual({ profile: 'research' })
 
     let url = new URL(window.location.href)
-    expect(url.pathname).toBe('/hermes')
+    expect(url.pathname).toBe('/synapse')
     expect(url.searchParams.get('view')).toBe('chat')
     expect(url.searchParams.get('profile')).toBe('research')
     expect(url.hash).toBe('#/session-1')
 
     // Default is written out: a bare URL boots on the origin's saved default.
-    await expect(win.hermesDesktop!.profile.remember('default')).resolves.toEqual({ profile: 'default' })
+    await expect(win.synapseDesktop!.profile.remember('default')).resolves.toEqual({ profile: 'default' })
     url = new URL(window.location.href)
     expect(url.searchParams.get('profile')).toBe('default')
     expect(url.hash).toBe('#/session-1')
 
-    await win.hermesDesktop!.profile.remember(null)
+    await win.synapseDesktop!.profile.remember(null)
     expect(new URL(window.location.href).searchParams.has('profile')).toBe(false)
   })
 
   it('opens session windows on the owning profile HashRouter route with spectator flags before the hash', async () => {
     const win = mutableWindow()
     // A gated host opens the window directly; a launch-link tab hands it a session first.
-    win.__HERMES_AUTH_REQUIRED__ = true
+    win.__SYNAPSE_AUTH_REQUIRED__ = true
     window.history.replaceState(null, '', '/?profile=work#/existing')
     const { open } = browserOpensWebappWindows()
 
     expect(installBrowserDesktopBridge()).toBe(true)
     await expect(
-      win.hermesDesktop!.openSessionWindow('session / 1', { profile: 'research', watch: true })
+      win.synapseDesktop!.openSessionWindow('session / 1', { profile: 'research', watch: true })
     ).resolves.toEqual({ ok: true })
 
     const [rawUrl, target, features] = open.mock.calls[0]
@@ -329,7 +329,7 @@ describe('browser-hosted Desktop bridge', () => {
     const open = vi.spyOn(window, 'open').mockImplementation(() => null)
 
     expect(installBrowserDesktopBridge()).toBe(true)
-    const desktop = mutableWindow().hermesDesktop!
+    const desktop = mutableWindow().synapseDesktop!
     const openers = [desktop.openExternal, desktop.openPreviewInBrowser!]
 
     // Chat links reach the bridge through the same handoff as a user's click.
@@ -340,7 +340,7 @@ describe('browser-hosted Desktop bridge', () => {
       ' JavaScript:alert(1)',
       'data:text/html,<script>alert(1)</script>',
       'vbscript:msgbox(1)',
-      'hermes-media://stream/%2Fetc%2Fpasswd',
+      'synapse-media://stream/%2Fetc%2Fpasswd',
       'file:///etc/passwd',
       'not a url'
     ]) {
@@ -371,12 +371,12 @@ describe('browser-hosted Desktop bridge', () => {
   ])('resolves a $name session-window profile against the ambient launch URL', async ({ expectedProfile, opts }) => {
     const win = mutableWindow()
     // A gated host opens the window directly; a launch-link tab hands it a session first.
-    win.__HERMES_AUTH_REQUIRED__ = true
+    win.__SYNAPSE_AUTH_REQUIRED__ = true
     window.history.replaceState(null, '', '/?profile=work#/existing')
     const { open } = browserOpensWebappWindows()
 
     expect(installBrowserDesktopBridge()).toBe(true)
-    await expect(win.hermesDesktop!.openSessionWindow('session-1', opts)).resolves.toEqual({ ok: true })
+    await expect(win.synapseDesktop!.openSessionWindow('session-1', opts)).resolves.toEqual({ ok: true })
 
     const [rawUrl] = open.mock.calls[0]
     expect(new URL(String(rawUrl)).searchParams.get('profile')).toBe(expectedProfile)
@@ -384,7 +384,7 @@ describe('browser-hosted Desktop bridge', () => {
 
   it('exposes one same-origin registry source for Bot profile routing', async () => {
     const win = mutableWindow()
-    win.__HERMES_BASE_PATH__ = '/hermes'
+    win.__SYNAPSE_BASE_PATH__ = '/synapse'
     seedWebappSession('served-token')
     vi.stubGlobal(
       'fetch',
@@ -402,20 +402,20 @@ describe('browser-hosted Desktop bridge', () => {
 
     expect(installBrowserDesktopBridge()).toBe(true)
 
-    await expect(win.hermesDesktop!.getProfileRoutes?.(['default', 'research', 'deleted'])).resolves.toEqual([
+    await expect(win.synapseDesktop!.getProfileRoutes?.(['default', 'research', 'deleted'])).resolves.toEqual([
       { connectionId: 'local', mode: 'local', profile: 'default', targetProfile: 'default' },
       { connectionId: 'local', mode: 'local', profile: 'research', targetProfile: 'research' }
     ])
-    await expect(win.hermesDesktop!.getAgentRoster?.()).resolves.toMatchObject({
+    await expect(win.synapseDesktop!.getAgentRoster?.()).resolves.toMatchObject({
       agents: [
-        { connectionId: 'local', connectionKind: 'local', handle: 'hermes', profile: 'default' },
+        { connectionId: 'local', connectionKind: 'local', handle: 'synapse', profile: 'default' },
         { connectionId: 'local', connectionKind: 'local', handle: 'research', profile: 'research' }
       ],
       primaryConnectionId: 'local',
       sources: [{ connectionId: 'local', kind: 'local', reachable: true }]
     })
 
-    const connection = await win.hermesDesktop!.getConnectionFor?.({ connectionId: 'local', profile: 'research' })
+    const connection = await win.synapseDesktop!.getConnectionFor?.({ connectionId: 'local', profile: 'research' })
     expect(connection).toMatchObject({
       connectionId: 'local',
       mode: 'remote',
@@ -424,17 +424,17 @@ describe('browser-hosted Desktop bridge', () => {
       sharedRemote: true
     })
 
-    const result = await win.hermesDesktop!.getGatewayWsUrlFor?.({ connectionId: 'local', profile: 'research' })
+    const result = await win.synapseDesktop!.getGatewayWsUrlFor?.({ connectionId: 'local', profile: 'research' })
     const wsUrl = typeof result === 'string' ? result : result?.ok ? result.wsUrl : ''
     expect(new URL(wsUrl).searchParams.get('profile')).toBe('research')
     await expect(
-      win.hermesDesktop!.getConnectionFor?.({ connectionId: 'another-host', profile: 'research' })
+      win.synapseDesktop!.getConnectionFor?.({ connectionId: 'another-host', profile: 'research' })
     ).rejects.toThrow('No connection with id "another-host"')
   })
 
   it('maps REST requests to the loopback API with token and profile scoping', async () => {
     const win = mutableWindow()
-    win.__HERMES_BASE_PATH__ = '/hermes'
+    win.__SYNAPSE_BASE_PATH__ = '/synapse'
     seedWebappSession('served-token')
 
     const fetchMock = vi.fn().mockResolvedValue(
@@ -448,21 +448,21 @@ describe('browser-hosted Desktop bridge', () => {
 
     expect(installBrowserDesktopBridge()).toBe(true)
 
-    await win.hermesDesktop!.api({
+    await win.synapseDesktop!.api({
       path: '/api/config?view=desktop',
       profile: 'worker-a'
     })
 
     const [requestUrl, init] = fetchMock.mock.calls[0] as [URL, RequestInit]
-    expect(requestUrl.pathname).toBe('/hermes/api/config')
+    expect(requestUrl.pathname).toBe('/synapse/api/config')
     expect(requestUrl.searchParams.get('view')).toBe('desktop')
     expect(requestUrl.searchParams.get('profile')).toBe('worker-a')
-    expect(new Headers(init.headers).get('X-Hermes-Session-Token')).toBe('served-token')
+    expect(new Headers(init.headers).get('X-Synapse-Session-Token')).toBe('served-token')
   })
 
   it('routes Git through the browser transport and resolves the profile at call time', async () => {
     const win = mutableWindow()
-    win.__HERMES_BASE_PATH__ = '/hermes'
+    win.__SYNAPSE_BASE_PATH__ = '/synapse'
     seedWebappSession('served-token')
     $connection.set({ profile: 'launch-profile' } as never)
 
@@ -503,10 +503,10 @@ describe('browser-hosted Desktop bridge', () => {
 
     await expect(git.worktreeList('/srv/my repo')).resolves.toEqual(worktrees)
     const [listUrl, listInit] = fetchMock.mock.calls[0] as [URL, RequestInit]
-    expect(listUrl.pathname).toBe('/hermes/api/git/worktrees')
+    expect(listUrl.pathname).toBe('/synapse/api/git/worktrees')
     expect(listUrl.searchParams.get('path')).toBe('/srv/my repo')
     expect(listUrl.searchParams.get('profile')).toBe('launch-profile')
-    expect(new Headers(listInit.headers).get('X-Hermes-Session-Token')).toBe('served-token')
+    expect(new Headers(listInit.headers).get('X-Synapse-Session-Token')).toBe('served-token')
 
     $connection.set({ profile: 'active-profile' } as never)
     await expect(git.review.diff('/srv/my repo', 'a b.txt', 'uncommitted', null, false)).resolves.toBe(
@@ -520,7 +520,7 @@ describe('browser-hosted Desktop bridge', () => {
 
     await git.review.stage('/srv/my repo', '')
     const [stageUrl, stageInit] = fetchMock.mock.calls[2] as [URL, RequestInit]
-    expect(stageUrl.pathname).toBe('/hermes/api/git/review/stage')
+    expect(stageUrl.pathname).toBe('/synapse/api/git/review/stage')
     expect(stageUrl.searchParams.get('profile')).toBe('active-profile')
     expect(stageInit.method).toBe('POST')
     expect(JSON.parse(String(stageInit.body))).toEqual({ file: null, path: '/srv/my repo' })
@@ -530,10 +530,10 @@ describe('browser-hosted Desktop bridge', () => {
       { label: 'from-session', root: '/srv/from-session' }
     ])
     const [scanUrl, scanInit] = fetchMock.mock.calls[3] as [URL, RequestInit]
-    expect(scanUrl.pathname).toBe('/hermes/api/chat/workspaces')
+    expect(scanUrl.pathname).toBe('/synapse/api/chat/workspaces')
     expect(scanUrl.searchParams.get('scan')).toBe('1')
     expect(scanUrl.searchParams.get('profile')).toBe('active-profile')
-    expect(new Headers(scanInit.headers).get('X-Hermes-Session-Token')).toBe('served-token')
+    expect(new Headers(scanInit.headers).get('X-Synapse-Session-Token')).toBe('served-token')
 
     // Host discovery disabled or older gateway lacking /api/chat/workspaces degrades cleanly to [].
     await expect(git.scanRepos(['/srv'])).resolves.toEqual([])
@@ -553,15 +553,15 @@ describe('browser-hosted Desktop bridge', () => {
 
     expect(installBrowserDesktopBridge()).toBe(true)
 
-    expect(await win.hermesDesktop!.getRecentLogs()).toEqual({ lines: [], path: '' })
-    expect((await win.hermesDesktop!.revealLogs()).ok).toBe(false)
-    expect(await win.hermesDesktop!.readFileText('/tmp/example.txt')).toMatchObject({ text: 'hello' })
+    expect(await win.synapseDesktop!.getRecentLogs()).toEqual({ lines: [], path: '' })
+    expect((await win.synapseDesktop!.revealLogs()).ok).toBe(false)
+    expect(await win.synapseDesktop!.readFileText('/tmp/example.txt')).toMatchObject({ text: 'hello' })
 
     const [requestUrl, init] = fetchMock.mock.calls[0] as [URL, RequestInit]
     expect(requestUrl.pathname).toBe('/api/fs/read-text')
     expect(requestUrl.searchParams.get('path')).toBe('/tmp/example.txt')
     expect(requestUrl.searchParams.get('profile')).toBe('active-files')
-    expect(new Headers(init.headers).get('X-Hermes-Session-Token')).toBe('served-token')
+    expect(new Headers(init.headers).get('X-Synapse-Session-Token')).toBe('served-token')
   })
 
   it('captures redacted browser warnings, errors, and structured client logs in getRecentLogs while keeping revealLogs disabled', async () => {
@@ -575,8 +575,8 @@ describe('browser-hosted Desktop bridge', () => {
     const warnPayload = { detail: 'keep-original-ref' }
     console.warn('gateway warning Bearer tok_secret_warn_12345678', warnPayload)
     console.error('failed GET /api/ws?ticket=ws_secret_999&profile=work sk-ant-secret1234567890')
-    win.hermesDesktop!.logLine?.('[boot] renderer.ready +42ms (120ms)')
-    win.hermesDesktop!.reportRendererError?.({
+    win.synapseDesktop!.logLine?.('[boot] renderer.ready +42ms (120ms)')
+    win.synapseDesktop!.reportRendererError?.({
       boundary: 'chat',
       componentStack: 'at ChatView\n  at App',
       label: 'main',
@@ -587,7 +587,7 @@ describe('browser-hosted Desktop bridge', () => {
     expect(warnSpy).toHaveBeenCalledWith('gateway warning Bearer tok_secret_warn_12345678', warnPayload)
     expect(errorSpy).toHaveBeenCalledWith('failed GET /api/ws?ticket=ws_secret_999&profile=work sk-ant-secret1234567890')
 
-    const recent = await win.hermesDesktop!.getRecentLogs()
+    const recent = await win.synapseDesktop!.getRecentLogs()
     expect(recent.path).toBe('')
     const joined = recent.lines.join('\n')
     expect(joined).toContain('gateway warning')
@@ -599,13 +599,13 @@ describe('browser-hosted Desktop bridge', () => {
     expect(joined).not.toContain('sk-ant-secret1234567890')
     expect(joined).not.toContain('boundary_secret_777')
 
-    expect((await win.hermesDesktop!.revealLogs()).ok).toBe(false)
+    expect((await win.synapseDesktop!.revealLogs()).ok).toBe(false)
 
     // Canceled navigation / bfcache restore fires beforeunload while keeping the tab alive:
     // client log capture must continue recording afterwards.
     window.dispatchEvent(new Event('beforeunload'))
     console.warn('post-beforeunload warning')
-    const afterUnload = await win.hermesDesktop!.getRecentLogs()
+    const afterUnload = await win.synapseDesktop!.getRecentLogs()
     expect(afterUnload.lines.join('\n')).toContain('post-beforeunload warning')
   })
 
@@ -640,10 +640,10 @@ describe('browser-hosted Desktop bridge', () => {
   it.each(['token', 'cookie'])('downloads browser files with %s auth on the original profile', async auth => {
     const win = mutableWindow()
     const token = auth === 'token' ? 'served / token' : ''
-    win.__HERMES_BASE_PATH__ = '/hermes'
+    win.__SYNAPSE_BASE_PATH__ = '/synapse'
 
     if (auth === 'cookie') {
-      win.__HERMES_AUTH_REQUIRED__ = true
+      win.__SYNAPSE_AUTH_REQUIRED__ = true
     } else {
       seedWebappSession(token)
     }
@@ -656,7 +656,7 @@ describe('browser-hosted Desktop bridge', () => {
     })
 
     expect(installBrowserDesktopBridge()).toBe(true)
-    $connection.set(await win.hermesDesktop!.getConnectionFor!({ connectionId: 'local', profile: 'research' }))
+    $connection.set(await win.synapseDesktop!.getConnectionFor!({ connectionId: 'local', profile: 'research' }))
 
     const pending = downloadGatewayMediaFile('file:///srv/reports/a%20b.pdf', {
       sessionId: 'origin-session', profile: 'research'
@@ -668,13 +668,13 @@ describe('browser-hosted Desktop bridge', () => {
     const [requestUrl, init] = fetchMock.mock.calls[0] as [URL, RequestInit]
     // The workspace download route native Desktop uses: it reads an SSH-backed profile's files on
     // that machine, like the file tree that listed them, not a same-named file on the gateway host.
-    expect(requestUrl.pathname).toBe('/hermes/api/fs/download')
+    expect(requestUrl.pathname).toBe('/synapse/api/fs/download')
     expect(requestUrl.searchParams.get('path')).toBe('file:///srv/reports/a%20b.pdf')
     expect(requestUrl.searchParams.get('profile')).toBe('research')
     expect(requestUrl.searchParams.get('session_id')).toBe('origin-session')
     expect(init.method).toBe('HEAD')
     expect(init.credentials).toBe('same-origin')
-    expect(new Headers(init.headers).get('X-Hermes-Session-Token')).toBe(token || null)
+    expect(new Headers(init.headers).get('X-Synapse-Session-Token')).toBe(token || null)
     expect(downloads).toHaveLength(1)
     const url = new URL(downloads[0].href)
     expect(url.origin).toBe(window.location.origin)
@@ -689,7 +689,7 @@ describe('browser-hosted Desktop bridge', () => {
 
     fetchMock.mockImplementation(async () => new Response(null, { status: 404 }))
     await expect(downloadGatewayMediaFile('/srv/missing.pdf')).rejects.toThrow('404')
-    await expect(win.hermesDesktop!.saveGatewayFile!({
+    await expect(win.synapseDesktop!.saveGatewayFile!({
       connectionId: 'another-host', path: '/srv/reports/a b.pdf'
     })).rejects.toThrow('No connection with id "another-host"')
     expect(downloads).toHaveLength(1)
@@ -698,10 +698,10 @@ describe('browser-hosted Desktop bridge', () => {
   it.each(['token', 'cookie'])('streams browser audio/video over HTTP with %s auth', async auth => {
     const win = mutableWindow()
     const token = auth === 'token' ? 'served / token' : ''
-    win.__HERMES_BASE_PATH__ = '/hermes'
+    win.__SYNAPSE_BASE_PATH__ = '/synapse'
 
     if (auth === 'cookie') {
-      win.__HERMES_AUTH_REQUIRED__ = true
+      win.__SYNAPSE_AUTH_REQUIRED__ = true
     } else {
       seedWebappSession(token)
     }
@@ -710,7 +710,7 @@ describe('browser-hosted Desktop bridge', () => {
     vi.stubGlobal('fetch', fetchMock)
 
     expect(installBrowserDesktopBridge()).toBe(true)
-    $connection.set(await win.hermesDesktop!.getConnectionFor!({ connectionId: 'local', profile: 'research' }))
+    $connection.set(await win.synapseDesktop!.getConnectionFor!({ connectionId: 'local', profile: 'research' }))
 
     for (const path of [
       '/srv/a b.mp4',
@@ -721,7 +721,7 @@ describe('browser-hosted Desktop bridge', () => {
     ]) {
       const url = new URL(await resolveMediaPlaybackSrc(path))
       expect(url.origin).toBe(window.location.origin)
-      expect(url.pathname).toBe('/hermes/api/files/stream')
+      expect(url.pathname).toBe('/synapse/api/files/stream')
       expect.soft(url.searchParams.get('path'), path).toBe(path)
       expect(url.searchParams.get('profile')).toBe('research')
       expect(carriesToken(url, token)).toBe(false)
@@ -733,8 +733,8 @@ describe('browser-hosted Desktop bridge', () => {
     )
 
     for (const [input, init] of fetchMock.mock.calls as [URL, RequestInit][]) {
-      expect(input.pathname).toBe('/hermes/api/files/ticket')
-      expect(new Headers(init.headers).get('X-Hermes-Session-Token')).toBe(token)
+      expect(input.pathname).toBe('/synapse/api/files/ticket')
+      expect(new Headers(init.headers).get('X-Synapse-Session-Token')).toBe(token)
     }
 
     expect(fetchMock).toHaveBeenCalledTimes(token ? 5 : 0)
@@ -746,7 +746,7 @@ describe('browser-hosted Desktop bridge', () => {
     $connection.set({ profile: 'active-images' } as never)
 
     const fetchMock = vi.fn().mockResolvedValue(
-      new Response(JSON.stringify({ path: '/srv/hermes/images/upload.png' }), {
+      new Response(JSON.stringify({ path: '/srv/synapse/images/upload.png' }), {
         status: 200
       })
     )
@@ -755,12 +755,12 @@ describe('browser-hosted Desktop bridge', () => {
 
     expect(installBrowserDesktopBridge()).toBe(true)
 
-    const path = await win.hermesDesktop!.saveImageBuffer(
+    const path = await win.synapseDesktop!.saveImageBuffer(
       new Uint8Array([0x89, 0x50, 0x4e, 0x47]),
       '.png'
     )
 
-    expect(path).toBe('/srv/hermes/images/upload.png')
+    expect(path).toBe('/srv/synapse/images/upload.png')
     const [requestUrl, init] = fetchMock.mock.calls[0] as [URL, RequestInit]
     expect(requestUrl.pathname).toBe('/api/chat/image-upload')
     expect(requestUrl.searchParams.get('profile')).toBe('active-images')
@@ -775,7 +775,7 @@ describe('browser-hosted Desktop bridge', () => {
     $connection.set({ profile: 'active-profile' } as never)
 
     const fetchMock = vi.fn().mockResolvedValue(
-      new Response(JSON.stringify({ path: '/srv/hermes/uploads/notes.txt' }), {
+      new Response(JSON.stringify({ path: '/srv/synapse/uploads/notes.txt' }), {
         headers: { 'content-type': 'application/json' },
         status: 200
       })
@@ -792,19 +792,19 @@ describe('browser-hosted Desktop bridge', () => {
 
     expect(installBrowserDesktopBridge()).toBe(true)
 
-    const paths = await win.hermesDesktop!.selectPaths({
+    const paths = await win.synapseDesktop!.selectPaths({
       filters: [{ extensions: ['txt'], name: 'Text' }],
       multiple: true,
       profile: 'explicit-file-profile'
     })
 
-    expect(paths).toEqual(['/srv/hermes/uploads/notes.txt'])
+    expect(paths).toEqual(['/srv/synapse/uploads/notes.txt'])
     const [requestUrl, init] = fetchMock.mock.calls[0] as [URL, RequestInit]
     expect(requestUrl.pathname).toBe('/api/chat/file-upload')
     expect(requestUrl.searchParams.get('profile')).toBe('explicit-file-profile')
     expect(init.method).toBe('POST')
     expect(init.credentials).toBe('same-origin')
-    expect(new Headers(init.headers).get('X-Hermes-Session-Token')).toBe('served-token')
+    expect(new Headers(init.headers).get('X-Synapse-Session-Token')).toBe('served-token')
     expect((init.body as FormData).get('file')).toBeInstanceOf(File)
     expect(document.querySelector('input[type="file"]')).toBeNull()
   })
@@ -815,7 +815,7 @@ describe('browser-hosted Desktop bridge', () => {
     $connection.set({ profile: 'drop-profile' } as never)
 
     const fetchMock = vi.fn().mockResolvedValue(
-      new Response(JSON.stringify({ path: '/srv/hermes/uploads/drop.txt' }), { status: 200 })
+      new Response(JSON.stringify({ path: '/srv/synapse/uploads/drop.txt' }), { status: 200 })
     )
 
     vi.stubGlobal('fetch', fetchMock)
@@ -823,7 +823,7 @@ describe('browser-hosted Desktop bridge', () => {
     expect(installBrowserDesktopBridge()).toBe(true)
     const file = new File(['dropped'], 'drop.txt', { type: 'text/plain' })
 
-    await expect(win.hermesDesktop!.stageFileForAttach?.(file)).resolves.toBe('/srv/hermes/uploads/drop.txt')
+    await expect(win.synapseDesktop!.stageFileForAttach?.(file)).resolves.toBe('/srv/synapse/uploads/drop.txt')
     const [requestUrl, init] = fetchMock.mock.calls[0] as [URL, RequestInit]
     expect(requestUrl.pathname).toBe('/api/chat/file-upload')
     expect(requestUrl.searchParams.get('profile')).toBe('drop-profile')
@@ -848,7 +848,7 @@ describe('browser-hosted Desktop bridge', () => {
     expect(installBrowserDesktopBridge()).toBe(true)
     // Chromium will not navigate a frame to a URL over 2 MiB: the old data: carrier left this blank.
     const page = `<!doctype html><p title="a&amp;b">"q" &lt;x&gt;</p><!-- "></iframe><script>parent.x=1</script> --><script>/*${'x'.repeat(2_000_000)}*/</script>`
-    await win.hermesDesktop!.saveImageBuffer(new TextEncoder().encode(page), '.html')
+    await win.synapseDesktop!.saveImageBuffer(new TextEncoder().encode(page), '.html')
     const wrapper = new DOMParser().parseFromString(await blobs[0]!.text(), 'text/html')
     const frame = wrapper.querySelector('iframe')!
 
@@ -876,7 +876,7 @@ describe('browser-hosted Desktop bridge', () => {
     expect(installBrowserDesktopBridge()).toBe(true)
 
     const srcdocOf = async (page: string) => {
-      await win.hermesDesktop!.saveImageBuffer(new TextEncoder().encode(page), '.html')
+      await win.synapseDesktop!.saveImageBuffer(new TextEncoder().encode(page), '.html')
       const wrapper = new DOMParser().parseFromString(await blobs.at(-1)!.text(), 'text/html')
 
       return wrapper.querySelector('iframe')!.getAttribute('data-preview-html')!
@@ -913,7 +913,7 @@ describe('browser-hosted Desktop bridge', () => {
     expect(installBrowserDesktopBridge()).toBe(true)
 
     const parsedSrcdocOf = async (page: string) => {
-      await win.hermesDesktop!.saveImageBuffer(new TextEncoder().encode(page), '.html')
+      await win.synapseDesktop!.saveImageBuffer(new TextEncoder().encode(page), '.html')
       const wrapper = new DOMParser().parseFromString(await blobs.at(-1)!.text(), 'text/html')
       const srcdoc = wrapper.querySelector('iframe')!.getAttribute('data-preview-html')!
 
@@ -958,7 +958,7 @@ describe('browser-hosted Desktop bridge', () => {
 
     expect(installBrowserDesktopBridge()).toBe(true)
 
-    const staged = await win.hermesDesktop!.saveImageBuffer(
+    const staged = await win.synapseDesktop!.saveImageBuffer(
       new TextEncoder().encode('<h1>preview</h1>'),
       '.html'
     )
@@ -975,15 +975,15 @@ describe('browser-hosted Desktop bridge', () => {
     expect(wrapper).toContain('data-preview-html="&lt;base href=&quot;about:srcdoc&quot;&gt;&lt;h1&gt;preview&lt;/h1&gt;"')
     expect(wrapper).not.toMatch(/\ssrc="data:/)
 
-    await win.hermesDesktop!.openPreviewInBrowser!(staged)
+    await win.synapseDesktop!.openPreviewInBrowser!(staged)
     expect(open).toHaveBeenCalledExactlyOnceWith(staged, '_blank', 'noopener,noreferrer')
     open.mockClear()
-    await win.hermesDesktop!.openPreviewInBrowser!('blob:http://127.0.0.1:9119/unowned')
-    await win.hermesDesktop!.openExternal(staged)
+    await win.synapseDesktop!.openPreviewInBrowser!('blob:http://127.0.0.1:9119/unowned')
+    await win.synapseDesktop!.openExternal(staged)
     expect(open).not.toHaveBeenCalled()
     window.dispatchEvent(new Event('beforeunload'))
     expect(revoke).toHaveBeenCalledWith(staged)
-    await win.hermesDesktop!.openPreviewInBrowser!(staged)
+    await win.synapseDesktop!.openPreviewInBrowser!(staged)
     expect(open).not.toHaveBeenCalled()
   })
 
@@ -995,7 +995,7 @@ describe('browser-hosted Desktop bridge', () => {
 
     expect(installBrowserDesktopBridge()).toBe(true)
 
-    await expect(win.hermesDesktop!.api?.({ path: '//attacker.example/collect' })).rejects.toThrow(
+    await expect(win.synapseDesktop!.api?.({ path: '//attacker.example/collect' })).rejects.toThrow(
       'must remain on the Webapp origin'
     )
     expect(fetchMock).not.toHaveBeenCalled()
@@ -1003,14 +1003,14 @@ describe('browser-hosted Desktop bridge', () => {
 
   it('rejects API paths that escape the configured base path', async () => {
     const win = mutableWindow()
-    win.__HERMES_BASE_PATH__ = '/hermes'
+    win.__SYNAPSE_BASE_PATH__ = '/synapse'
     seedWebappSession('served-token')
     const fetchMock = vi.fn()
     vi.stubGlobal('fetch', fetchMock)
 
     expect(installBrowserDesktopBridge()).toBe(true)
 
-    await expect(win.hermesDesktop!.api?.({ path: '/../collect' })).rejects.toThrow(
+    await expect(win.synapseDesktop!.api?.({ path: '/../collect' })).rejects.toThrow(
       'must remain inside the configured base path'
     )
     expect(fetchMock).not.toHaveBeenCalled()
@@ -1018,7 +1018,7 @@ describe('browser-hosted Desktop bridge', () => {
 
   it('maps the browser-hosted terminal rail onto an authenticated host-shell PTY socket', async () => {
     const win = mutableWindow()
-    win.__HERMES_BASE_PATH__ = '/hermes'
+    win.__SYNAPSE_BASE_PATH__ = '/synapse'
     seedWebappSession('served-token')
     $connection.set({ profile: 'active-terminal' } as never)
 
@@ -1047,7 +1047,7 @@ describe('browser-hosted Desktop bridge', () => {
           this.readyState = FakeWebSocket.OPEN
           this.onopen?.()
           this.onmessage?.({
-            data: '\u0000HERMES_TERMINAL_META:{"shell":"powershell.exe"}'
+            data: '\u0000SYNAPSE_TERMINAL_META:{"shell":"powershell.exe"}'
           } as MessageEvent)
         })
       }
@@ -1073,16 +1073,16 @@ describe('browser-hosted Desktop bridge', () => {
     vi.stubGlobal('WebSocket', FakeWebSocket)
     expect(installBrowserDesktopBridge()).toBe(true)
 
-    const session = await win.hermesDesktop!.terminal.start({ cols: 42, cwd: '/work', rows: 13 })
+    const session = await win.synapseDesktop!.terminal.start({ cols: 42, cwd: '/work', rows: 13 })
     const socket = FakeWebSocket.instances[0]!
     const url = new URL(socket.url)
     expect(session).toMatchObject({ cwd: '/work', shell: 'powershell.exe' })
-    await expect(win.hermesDesktop!.terminal.attach(session.id)).resolves.toBe(true)
-    await expect(win.hermesDesktop!.terminal.attach('missing-terminal')).resolves.toBe(false)
-    expect(url.pathname).toBe('/hermes/api/host-terminal')
+    await expect(win.synapseDesktop!.terminal.attach(session.id)).resolves.toBe(true)
+    await expect(win.synapseDesktop!.terminal.attach('missing-terminal')).resolves.toBe(false)
+    expect(url.pathname).toBe('/synapse/api/host-terminal')
     expect(url.searchParams.get('ticket')).toBe('shell-ticket')
     expect(socket.url).not.toContain('served-token')
-    expect((fetchMock.mock.calls[0][0] as URL).pathname).toBe('/hermes/api/webapp/socket-ticket')
+    expect((fetchMock.mock.calls[0][0] as URL).pathname).toBe('/synapse/api/webapp/socket-ticket')
     expect((fetchMock.mock.calls[0][0] as URL).searchParams.get('socket')).toBe('host-terminal')
     expect(url.searchParams.get('profile')).toBe('active-terminal')
     expect(url.searchParams.get('cwd')).toBe('/work')
@@ -1091,8 +1091,8 @@ describe('browser-hosted Desktop bridge', () => {
 
     const output = vi.fn()
     const exited = vi.fn()
-    const stopData = win.hermesDesktop!.terminal.onData(session.id, output)
-    const stopExit = win.hermesDesktop!.terminal.onExit(session.id, exited)
+    const stopData = win.synapseDesktop!.terminal.onData(session.id, output)
+    const stopExit = win.synapseDesktop!.terminal.onExit(session.id, exited)
     socket.emitBytes('hello from host shell')
     await Promise.resolve()
     expect(output).toHaveBeenCalledWith('hello from host shell')
@@ -1103,21 +1103,21 @@ describe('browser-hosted Desktop bridge', () => {
     expect(output).toHaveBeenCalledWith('😀')
     expect(output).not.toHaveBeenCalledWith(expect.stringContaining('�'))
 
-    await expect(win.hermesDesktop!.terminal.write(session.id, 'hello\r')).resolves.toBe(true)
-    await expect(win.hermesDesktop!.terminal.resize(session.id, { cols: 80, rows: 24 })).resolves.toBe(true)
+    await expect(win.synapseDesktop!.terminal.write(session.id, 'hello\r')).resolves.toBe(true)
+    await expect(win.synapseDesktop!.terminal.resize(session.id, { cols: 80, rows: 24 })).resolves.toBe(true)
     expect(socket.sent).toEqual(['hello\r', '\u001b[RESIZE:80;24]'])
-    await expect(win.hermesDesktop!.terminal.cwd(session.id)).resolves.toBeNull()
+    await expect(win.synapseDesktop!.terminal.cwd(session.id)).resolves.toBeNull()
 
     socket.close(4410, 'shell exited')
     expect(exited).toHaveBeenCalledWith({ code: null, signal: null })
     stopData()
     stopExit()
-    await expect(win.hermesDesktop!.terminal.dispose(session.id)).resolves.toBe(true)
+    await expect(win.synapseDesktop!.terminal.dispose(session.id)).resolves.toBe(true)
   })
 
   it('opens the host shell of a signed-in browser with a terminal ticket from its cookie session', async () => {
     const win = mutableWindow()
-    win.__HERMES_AUTH_REQUIRED__ = true
+    win.__SYNAPSE_AUTH_REQUIRED__ = true
     const fetchMock = vi.fn().mockImplementation(async () => new Response(JSON.stringify({ ticket: 'shell-ticket' })))
     vi.stubGlobal('fetch', fetchMock)
     const dialed: string[] = []
@@ -1135,7 +1135,7 @@ describe('browser-hosted Desktop bridge', () => {
         queueMicrotask(() => {
           this.readyState = 1
           this.onopen?.()
-          this.onmessage?.({ data: '\u0000HERMES_TERMINAL_META:{"shell":"sh"}' } as MessageEvent)
+          this.onmessage?.({ data: '\u0000SYNAPSE_TERMINAL_META:{"shell":"sh"}' } as MessageEvent)
         })
       }
 
@@ -1145,14 +1145,14 @@ describe('browser-hosted Desktop bridge', () => {
 
     vi.stubGlobal('WebSocket', SignedInSocket)
     expect(installBrowserDesktopBridge()).toBe(true)
-    await win.hermesDesktop!.terminal.start({ cwd: '/work' })
+    await win.synapseDesktop!.terminal.start({ cwd: '/work' })
 
     const [mint, init] = fetchMock.mock.calls[0] as [URL, RequestInit]
     expect(mint.pathname).toBe('/api/webapp/socket-ticket')
     expect(mint.searchParams.get('socket')).toBe('host-terminal')
     expect(init.method).toBe('POST')
     expect(init.credentials).toBe('same-origin')
-    expect(new Headers(init.headers).has('X-Hermes-Session-Token')).toBe(false)
+    expect(new Headers(init.headers).has('X-Synapse-Session-Token')).toBe(false)
     expect(new URL(dialed[0]).searchParams.get('ticket')).toBe('shell-ticket')
   })
 
@@ -1175,7 +1175,7 @@ describe('browser-hosted Desktop bridge', () => {
           this.readyState = PromptWebSocket.OPEN
           this.onopen?.()
           this.onmessage?.({
-            data: '\u0000HERMES_TERMINAL_META:{"shell":"fish"}'
+            data: '\u0000SYNAPSE_TERMINAL_META:{"shell":"fish"}'
           } as MessageEvent)
           const bytes = new TextEncoder().encode('host shell ready')
           this.onmessage?.({ data: bytes.buffer } as MessageEvent)
@@ -1191,10 +1191,10 @@ describe('browser-hosted Desktop bridge', () => {
 
     vi.stubGlobal('WebSocket', PromptWebSocket)
     expect(installBrowserDesktopBridge()).toBe(true)
-    const session = await win.hermesDesktop!.terminal.start({ cwd: '/home' })
+    const session = await win.synapseDesktop!.terminal.start({ cwd: '/home' })
     expect(session.shell).toBe('fish')
     const output = vi.fn()
-    win.hermesDesktop!.terminal.onData(session.id, output)
+    win.synapseDesktop!.terminal.onData(session.id, output)
     await Promise.resolve()
     expect(output).toHaveBeenCalledWith('host shell ready')
   })
@@ -1205,7 +1205,7 @@ describe('browser-hosted Desktop bridge', () => {
 
     expect(installBrowserDesktopBridge()).toBe(true)
 
-    const connection = await win.hermesDesktop!.getConnection('worker-a')
+    const connection = await win.synapseDesktop!.getConnection('worker-a')
     const ws = new URL(connection.wsUrl)
     expect(connection.mode).toBe('remote')
     expect(connection.profile).toBe('worker-a')
@@ -1225,14 +1225,14 @@ describe('browser-hosted Desktop bridge', () => {
     { launch: 'work', other: 'default' }
   ])("keeps the $launch launch profile as the tab's own connection on ?profile=$other", async ({ launch, other }) => {
     const win = mutableWindow()
-    win.__HERMES_DASHBOARD_PROFILE__ = launch
+    win.__SYNAPSE_DASHBOARD_PROFILE__ = launch
     seedWebappSession('served-token')
     window.history.replaceState(null, '', `/?profile=${other}#/`)
     const fetchMock = vi.fn(async (_url: URL) => new Response(JSON.stringify({ ticket: 'one-use' }), { status: 200 }))
     vi.stubGlobal('fetch', fetchMock)
 
     expect(installBrowserDesktopBridge()).toBe(true)
-    const desktop = win.hermesDesktop!
+    const desktop = win.synapseDesktop!
 
     const own = await desktop.getConnection()
     expect(own.profile).toBeUndefined()
@@ -1260,7 +1260,7 @@ describe('browser-hosted Desktop bridge', () => {
 
     expect(installBrowserDesktopBridge()).toBe(true)
 
-    await expect(win.hermesDesktop!.getGatewayWsUrl('worker-a')).rejects.toThrow(
+    await expect(win.synapseDesktop!.getGatewayWsUrl('worker-a')).rejects.toThrow(
       '503: {"detail":"gateway unavailable"}'
     )
   })
@@ -1273,7 +1273,7 @@ describe('browser-hosted Desktop bridge', () => {
       vi.fn().mockResolvedValue(new Response('{"detail":"gateway unavailable"}', { status: 503 }))
     )
     expect(installBrowserDesktopBridge()).toBe(true)
-    const desktop = win.hermesDesktop!
+    const desktop = win.synapseDesktop!
     const connection = await desktop.getConnection('worker-a')
 
     await expect(resolveDesktopGatewayWsUrl(desktop, connection)).rejects.toThrow('503')
@@ -1297,7 +1297,7 @@ describe('browser-hosted Desktop bridge', () => {
 
       expect(installBrowserDesktopBridge()).toBe(true)
 
-      const minted = win.hermesDesktop!.getGatewayWsUrl('worker-a')
+      const minted = win.synapseDesktop!.getGatewayWsUrl('worker-a')
       const settled = expect(minted).rejects.toThrow('Request timed out after 20000ms')
       await vi.advanceTimersByTimeAsync(20_000)
       await settled
@@ -1313,15 +1313,15 @@ describe('browser-hosted Desktop bridge', () => {
 
     try {
       const win = mutableWindow()
-      win.__HERMES_BASE_PATH__ = '/hermes'
+      win.__SYNAPSE_BASE_PATH__ = '/synapse'
       seedWebappSession('served-token')
       expect(installBrowserDesktopBridge()).toBe(true)
-      const tabA = win.hermesDesktop!.claimAmbientCue
+      const tabA = win.synapseDesktop!.claimAmbientCue
 
       // Simulate a second browser tab booting the same bridge on the same origin/base path.
-      Reflect.deleteProperty(win, 'hermesDesktop')
+      Reflect.deleteProperty(win, 'synapseDesktop')
       expect(installBrowserDesktopBridge()).toBe(true)
-      const tabB = win.hermesDesktop!.claimAmbientCue
+      const tabB = win.synapseDesktop!.claimAmbientCue
 
       const claimSettled = async <T>(pending: Promise<T>): Promise<T> => {
         await vi.advanceTimersByTimeAsync(50)

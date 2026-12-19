@@ -13,7 +13,7 @@ The fix classifies the mismatch instead of assuming an edit: an instant whose
 own wall clock is a legal occurrence, and which only left the lattice because
 normalization changed its offset, is a representation migration and fires.
 
-These exercise the real store against a temp ``HERMES_HOME`` (no mocks) per
+These exercise the real store against a temp ``SYNAPSE_HOME`` (no mocks) per
 the E2E-over-mocks discipline for file-touching code.
 """
 
@@ -25,10 +25,10 @@ import pytest
 
 
 @pytest.fixture
-def brussels_home(hermes_home):
-    """Isolated HERMES_HOME configured for Europe/Brussels."""
-    hermes_home.set_timezone("Europe/Brussels")
-    return hermes_home
+def brussels_home(synapse_home):
+    """Isolated SYNAPSE_HOME configured for Europe/Brussels."""
+    synapse_home.set_timezone("Europe/Brussels")
+    return synapse_home
 
 
 @pytest.fixture(autouse=True)

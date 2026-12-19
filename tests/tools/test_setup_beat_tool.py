@@ -22,7 +22,7 @@ FACTS = Facts(os="macos", arch="arm64", machine_kind="Mac", plugins=("blender",)
 @pytest.fixture
 def db(tmp_path, monkeypatch):
     # The run's start and end write the install flag in the root config; that is not under test here.
-    monkeypatch.setattr("hermes_cli.onboarding_run.set_run", lambda *a, **k: None)
+    monkeypatch.setattr("synapse_cli.onboarding_run.set_run", lambda *a, **k: None)
     store = open_persistence(profile_scope(home=tmp_path))
     seed_session(store, SID, "desktop")
     yield store
@@ -182,7 +182,7 @@ def test_done_ends_the_run_only_after_the_build_card(db, desktop):
     assert "notes" in no_picks["error"] and desktop.shown == []
     desktop.replies.append({"answer": {"build": "notes"}})
     build = call(db, desktop, beat="build", options=[{"id": "notes", "label": "Notes to wiki"}])
-    assert desktop.shown[-1]["card"]["options"][-1] == {"id": "hermes", "label": "Explain how Hermes works"}
+    assert desktop.shown[-1]["card"]["options"][-1] == {"id": "synapse", "label": "Explain how Synapse works"}
     done = call(db, desktop, beat="done")
 
     assert "error" in refused

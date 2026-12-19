@@ -4,8 +4,8 @@ import { useMemo } from 'react'
 
 import { type NewSessionSplitHandler, startNewSessionDrag } from '@/app/chat/new-session-drag'
 import { Codicon } from '@/components/ui/codicon'
-import type { HermesGitWorktree } from '@/global'
-import type { SessionInfo } from '@/hermes'
+import type { SynapseGitWorktree } from '@/global'
+import type { SessionInfo } from '@/synapse'
 import { useI18n } from '@/i18n'
 import { displayPath } from '@/lib/display-path'
 import { confirm } from '@/store/confirm'
@@ -55,7 +55,7 @@ export function EnteredProjectContent({
   /** `owner` is set for a project another gateway owns: the session starts there. */
   onNewSession?: (path: null | string, owner?: AgentProfileRoute) => void
   onNewSessionSplit?: NewSessionSplitHandler
-  repoWorktrees?: Record<string, HermesGitWorktree[]>
+  repoWorktrees?: Record<string, SynapseGitWorktree[]>
   liveSessions?: SessionInfo[]
   removedSessionIds?: ReadonlySet<string>
   paging?: { hasMore: boolean; loadingMore: boolean; loadOlder: () => void }
@@ -179,7 +179,7 @@ function RepoFlatSection({
   renderRows: (sessions: SessionInfo[]) => React.ReactNode
   onNewSession?: (path: null | string) => void
   onNewSessionSplit?: NewSessionSplitHandler
-  discoveredWorktrees?: HermesGitWorktree[]
+  discoveredWorktrees?: SynapseGitWorktree[]
   hasMore?: boolean
   knownSnapshotIds?: ReadonlySet<string>
   liveSessions?: SessionInfo[]

@@ -10,7 +10,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
-import hermes_yaml as yaml
+import synapse_yaml as yaml
 
 
 class TestAtomicRoundtripYamlSave:
@@ -272,13 +272,13 @@ class TestAtomicRoundtripYamlSave:
     def test_refuses_a_write_that_would_not_read_back(self, config_path, monkeypatch):
         """The last line of defence: whatever the emitter gets wrong, config.yaml is only replaced
         by text that reloads as the data being saved. Re-create the stock ruamel ``{}`` defect
-        that hermes_yaml patches and check the save refuses, leaving the file untouched."""
+        that synapse_yaml patches and check the save refuses, leaving the file untouched."""
         from ruamel.yaml.emitter import RoundTripEmitter
-        import hermes_yaml
+        import synapse_yaml
 
         original = "a:   # note\n  - {}\n  - false\n  - 1\nmodel: old\n"
         config_path.write_text(original, encoding="utf-8")
-        monkeypatch.setattr(hermes_yaml._RoundTripEmitter, "expect_first_flow_mapping_key",
+        monkeypatch.setattr(synapse_yaml._RoundTripEmitter, "expect_first_flow_mapping_key",
                             RoundTripEmitter.expect_first_flow_mapping_key)
 
         from utils import atomic_roundtrip_yaml_save
@@ -353,7 +353,7 @@ class TestAtomicRoundtripYamlSave:
         return fake_open
 
     def test_refuses_to_overwrite_unreadable_existing_config(self, config_path):
-        """Shares the fail-closed contract with hermes_cli.config.atomic_config_write:
+        """Shares the fail-closed contract with synapse_cli.config.atomic_config_write:
         an existing-but-unreadable config.yaml (permission error, broken mount)
         must raise rather than being silently replaced with only new_state."""
         original = "model:\n  default: test-model\n"

@@ -718,7 +718,7 @@
 
 /* Keycaps (U9, 1038:7401): ink 4 under a 1px ink 14 rim, r3, at the 11px keycap size. */
 :root[data-shell='portal']
-  :is([data-page-surface], .hermes-floating-surface, [data-slot='dialog-content'])
+  :is([data-page-surface], .synapse-floating-surface, [data-slot='dialog-content'])
   [data-slot='kbd'] {
   border-color: var(--portal-stroke-keycap);
   border-radius: var(--portal-radius-control);
@@ -851,7 +851,7 @@
 @media (hover: none), (pointer: coarse) {
   /* The id step: the page and dialog scales above are built from long attribute chains, and the
      touch target must win over all of them, in the app and in body-portalled dialogs alike. */
-  html[data-hermes-desktop-host='browser'][data-shell='portal']
+  html[data-synapse-desktop-host='browser'][data-shell='portal']
     :is(#root, body > :not(#root))
     :is(
       :is(button, a)[data-size][data-variant]:not([data-variant='link'], [data-variant='grip']),
@@ -861,7 +861,7 @@
     min-height: var(--portal-touch-target);
   }
 
-  html[data-hermes-desktop-host='browser'][data-shell='portal']
+  html[data-synapse-desktop-host='browser'][data-shell='portal']
     :is(button, a)[data-size^='icon'][data-variant]:not([data-variant='grip']) {
     min-width: var(--portal-touch-target);
   }
@@ -870,20 +870,20 @@
      every button in a page, a workspace page or the conversation header is at least the target tall.
      Not the ones that keep their visual and extend their hit area instead (below): a carousel dot
      grown to the target is a 44px bar. */
-  html[data-hermes-desktop-host='browser'][data-shell='portal']
+  html[data-synapse-desktop-host='browser'][data-shell='portal']
     #root
     :is([data-page-surface], [data-zone-page], [data-slot='portal-conversation-header'])
     button:not([data-slot='switch'], [data-slot='checkbox'], .catalog-featured-dot) {
     min-height: var(--portal-touch-target);
   }
 
-  html[data-hermes-desktop-host='browser'][data-shell='portal'] [data-slot='portal-conversation-header'] button {
+  html[data-synapse-desktop-host='browser'][data-shell='portal'] [data-slot='portal-conversation-header'] button {
     min-width: var(--portal-touch-target);
   }
 
   /* Controls whose visual is smaller than the target on either axis: a tool run's summary row, the
      sidebar's agent rows and machine status chip, the catalog carousel's dots. */
-  html[data-hermes-desktop-host='browser'][data-shell='portal']
+  html[data-synapse-desktop-host='browser'][data-shell='portal']
     :is(
       [data-slot='switch'],
       [data-slot='checkbox'],
@@ -895,7 +895,7 @@
     position: relative;
   }
 
-  html[data-hermes-desktop-host='browser'][data-shell='portal']
+  html[data-synapse-desktop-host='browser'][data-shell='portal']
     :is(
       [data-slot='switch'],
       [data-slot='checkbox'],
@@ -910,11 +910,11 @@
   }
 
   /* The status chip clips its label, which would clip its hit area too: the label truncates itself. */
-  html[data-hermes-desktop-host='browser'][data-shell='portal'] .portal-machine-status {
+  html[data-synapse-desktop-host='browser'][data-shell='portal'] .portal-machine-status {
     overflow: visible;
   }
 
-  html[data-hermes-desktop-host='browser'][data-shell='portal'] .portal-machine-status .portal-status-value {
+  html[data-synapse-desktop-host='browser'][data-shell='portal'] .portal-machine-status .portal-status-value {
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -925,17 +925,17 @@
      fields; the redesign's own field sizes (13–14px) out-specify that floor, so it is re-asserted here
      above them: the id step outranks any class-built field rule, in the app and in body-portalled
      dialogs alike. */
-  html[data-hermes-desktop-host='browser'][data-shell='portal']
+  html[data-synapse-desktop-host='browser'][data-shell='portal']
     :is(#root, body > :not(#root))
     :is(input, textarea, select) {
     font-size: max(var(--portal-type-field-touch-min), 1em);
   }
 
-  html[data-hermes-desktop-host='browser'][data-shell='portal'] #root [data-slot='composer-rich-input'] {
+  html[data-synapse-desktop-host='browser'][data-shell='portal'] #root [data-slot='composer-rich-input'] {
     font-size: max(var(--portal-type-field-touch-min), var(--conversation-text-font-size));
   }
 
-  html[data-hermes-desktop-host='browser'][data-shell='portal']
+  html[data-synapse-desktop-host='browser'][data-shell='portal']
     :is(#root, body > :not(#root))
     [data-portal-composer]
     [data-slot='composer-rich-input'] {

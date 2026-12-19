@@ -44,7 +44,7 @@ function harness() {
     callback.resolve({ code: 'code-1', state: 'expected', error: null })
   })
 
-  Object.defineProperty(window, 'hermesDesktop', { configurable: true, value: { mcpOauth: bridge, api, openExternal } })
+  Object.defineProperty(window, 'synapseDesktop', { configurable: true, value: { mcpOauth: bridge, api, openExternal } })
   let relayed = false
   const rpc = vi.mocked(requestGatewayForAgent)
   rpc.mockImplementation(async (_connection, _profile, method) => {
@@ -132,7 +132,7 @@ describe('Desktop MCP client callback lifecycle', () => {
     if (outcome === 'cancel') {
       await expect(action).rejects.toBeInstanceOf(McpOAuthCancelled)
     } else {
-      await expect(action).rejects.toThrow('Update the Hermes backend')
+      await expect(action).rejects.toThrow('Update the Synapse backend')
     }
 
     expect(openExternal).not.toHaveBeenCalled()
@@ -217,7 +217,7 @@ describe('Desktop MCP client callback lifecycle', () => {
     async (connectionId, profileMode) => {
       const { bridge, openExternal, rpc } = harness()
       const getConnectionConfig = vi.fn(async () => ({ mode: profileMode ?? 'local' }))
-      Object.assign(window.hermesDesktop, { getConnectionConfig })
+      Object.assign(window.synapseDesktop, { getConnectionConfig })
       setApiRequestConnection(connectionId)
       setApiRequestProfile('research')
       rpc.mockImplementation(async (_connection, _profile, method) => {
@@ -230,7 +230,7 @@ describe('Desktop MCP client callback lifecycle', () => {
 
       const action = completeMcpDesktopOAuth({ serverName: 'reports', sleep: async () => {} })
 
-      await expect(action).rejects.toThrow('Run `hermes --profile research mcp login reports` on that machine')
+      await expect(action).rejects.toThrow('Run `synapse --profile research mcp login reports` on that machine')
       expect(openExternal).not.toHaveBeenCalled()
       expect(bridge.cancel).toHaveBeenCalledWith('listener-1')
       expect(rpc).toHaveBeenCalledWith(
@@ -244,21 +244,21 @@ describe('Desktop MCP client callback lifecycle', () => {
   )
 
   it('HADESK-136: reports browser-accurate copy in Webapp mode and keeps Desktop copy natively when mcpOauth is absent', async () => {
-    Object.defineProperty(window, 'hermesDesktop', { configurable: true, value: {} })
+    Object.defineProperty(window, 'synapseDesktop', { configurable: true, value: {} })
     setApiRequestConnection('remote-gateway')
 
     await expect(completeMcpDesktopOAuth({ serverName: 'reports', sleep: async () => {} })).rejects.toThrow(
-      'Update Hermes Desktop to support MCP OAuth callbacks.'
+      'Update Synapse Desktop to support MCP OAuth callbacks.'
     )
 
-    document.documentElement.dataset.hermesDesktopHost = 'browser'
+    document.documentElement.dataset.synapseDesktopHost = 'browser'
 
     try {
       await expect(completeMcpDesktopOAuth({ serverName: 'reports', sleep: async () => {} })).rejects.toThrow(
         'MCP sign-in from a browser on another device is not supported yet.'
       )
     } finally {
-      delete document.documentElement.dataset.hermesDesktopHost
+      delete document.documentElement.dataset.synapseDesktopHost
     }
   })
 })

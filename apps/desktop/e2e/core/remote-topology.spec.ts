@@ -1,6 +1,6 @@
 /**
  * Remote-backend topology: the Desktop attached by URL + token to a real
- * `hermes serve` it did NOT spawn, running under a different HOME and
+ * `synapse serve` it did NOT spawn, running under a different HOME and
  * filesystem root (./remote-helpers.ts). Only the LLM is faked.
  *
  *  - first chat over the remote route: the turn persists in the BACKEND's
@@ -84,10 +84,10 @@ test('remote backend: first chat, image bytes not client paths, rename across a 
   const provider = await startScriptedProvider()
   const backendBox = createCoreSandbox('remote-backend')
   const clientBox = createCoreSandbox('remote-client')
-  writeProviderHome(backendBox.hermesHome, provider.url, 'agent:\n  image_input_mode: native\n')
+  writeProviderHome(backendBox.synapseHome, provider.url, 'agent:\n  image_input_mode: native\n')
   // Desktop reads ui-preferences.json from its own machine's home, never the remote backend's, so the
   // client needs the seen splash marks too (and no local provider).
-  seedUiPreferences(clientBox.hermesHome, DISCOVERY_SPLASHES_SEEN, { overwrite: false })
+  seedUiPreferences(clientBox.synapseHome, DISCOVERY_SPLASHES_SEEN, { overwrite: false })
   // The client-only folder is hidden from the backend (private mount
   // namespace), so a path attach would really miss like on another machine.
   const picturesDir = path.join(clientBox.root, 'client-only-pictures')
@@ -184,7 +184,7 @@ test('remote backend: first chat, image bytes not client paths, rename across a 
       } else {
         expect(canonicalAttachments, 'canonical prompt.submit carries the backend-staged image').toHaveLength(1)
         const stagedUpload = String(canonicalAttachments[0]?.path ?? '')
-        expect(stagedUpload.startsWith(backendBox.hermesHome), `staged under backend home: ${stagedUpload}`).toBe(true)
+        expect(stagedUpload.startsWith(backendBox.synapseHome), `staged under backend home: ${stagedUpload}`).toBe(true)
         expect(canonicalAttachments[0]?.mime).toBe('image/png')
         expect(fs.readFileSync(stagedUpload).equals(png), 'backend-staged upload is byte-identical').toBe(true)
       }
@@ -193,7 +193,7 @@ test('remote backend: first chat, image bytes not client paths, rename across a 
       const turn = provider.completions.find(c => c.marker === U(2))!
       const user = imageTurnUser(turn.body)
       const userText = typeof user?.content === 'string' ? user.content : JSON.stringify(user?.content ?? '')
-      const at = userText.indexOf(backendBox.hermesHome)
+      const at = userText.indexOf(backendBox.synapseHome)
       const staged =
         (at >= 0 ? /^\S+?\.png/.exec(userText.slice(at))?.[0] : undefined) ??
         (canonicalAttachments[0]?.path ? String(canonicalAttachments[0].path) : undefined)

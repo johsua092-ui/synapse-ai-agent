@@ -4,16 +4,16 @@ import { BrowserWindow, ipcMain } from 'electron'
 
 import { registerUiPreferencesIpc, type UiPreferencesSnapshot } from './ui-preferences'
 
-/** `hermesHome` is main's resolved ROOT home (never a profile's), the one the
+/** `synapseHome` is main's resolved ROOT home (never a profile's), the one the
  *  Webapp's Python server resolves too. `onChange` lets main follow the
  *  preferences it acts on itself (the shell's titlebar band). */
 export function registerMachineUiPreferences(
-  hermesHome: string,
+  synapseHome: string,
   onChange: (snapshot: UiPreferencesSnapshot) => void
 ): () => void {
   return registerUiPreferencesIpc({
     ipcMain,
-    hermesHome,
+    synapseHome,
     broadcast: snapshot => {
       onChange(snapshot)
 
@@ -22,7 +22,7 @@ export function registerMachineUiPreferences(
           continue
         }
 
-        window.webContents.send('hermes:ui-preferences:changed', snapshot)
+        window.webContents.send('synapse:ui-preferences:changed', snapshot)
       }
     }
   })

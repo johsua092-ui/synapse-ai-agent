@@ -10,12 +10,12 @@ import { useI18n } from '@/i18n'
 import { connectionMachineName } from '@/lib/machine-label'
 import { isBrowserHostedDesktop } from '@/lib/platform'
 import { cn } from '@/lib/utils'
-import { $botMeta, type BotMetaSnapshot } from '@/plugins/hermes-bots/data'
+import { $botMeta, type BotMetaSnapshot } from '@/plugins/synapse-bots/data'
 import { $connectionsRegistry } from '@/store/connection-registry-state'
 import { $activeConnectionId } from '@/store/connections'
 import { $fleetRoster } from '@/store/fleet-roster'
 import { $activeProfile, $profiles, defaultAgentDisplayName, profileLabel } from '@/store/profile'
-import type { ProfileInfo } from '@/types/hermes'
+import type { ProfileInfo } from '@/types/synapse'
 
 import { GHOST_ICON_BTN } from '../control-classes'
 import type { ConversationStatus } from '../hooks/use-voice-conversation'
@@ -129,7 +129,7 @@ export function PortalVoiceGlow({
   const level = useStore(levelStore)
   const live = active && !muted
   const speaking = status === 'speaking'
-  // The meter follows the INPUT, so it rests at zero while Hermes speaks. Give the glow a gentle
+  // The meter follows the INPUT, so it rests at zero while Synapse speaks. Give the glow a gentle
   // floor then (the CSS pulse carries the motion) instead of pinning it at the minimum.
   const normalized = live ? Math.min(1, Math.max(speaking ? 0.3 : 0, level)) : 0
 
@@ -150,15 +150,15 @@ export function PortalVoiceGlow({
 
 type VoiceStripCopy = Pick<
   ReturnType<typeof useI18n>['t']['composer'],
-  'hermesListening' | 'hermesTalking' | 'thinking' | 'transcribing'
+  'synapseListening' | 'synapseTalking' | 'thinking' | 'transcribing'
 >
 
 /** The spoken state after the mic: the reply plays, your words are transcribed, or the agent
  *  works on its answer (the same states the classic conversation pill names). */
 const VOICE_STRIP_LABEL: Record<ConversationStatus, (agent: string, c: VoiceStripCopy) => string> = {
-  idle: (agent, c) => c.hermesListening(agent),
-  listening: (agent, c) => c.hermesListening(agent),
-  speaking: (agent, c) => c.hermesTalking(agent),
+  idle: (agent, c) => c.synapseListening(agent),
+  listening: (agent, c) => c.synapseListening(agent),
+  speaking: (agent, c) => c.synapseTalking(agent),
   thinking: (_agent, c) => c.thinking,
   transcribing: (_agent, c) => c.transcribing
 }
@@ -174,13 +174,13 @@ interface PortalVoiceStripProps {
   profile?: null | string
 }
 
-/** Talk to Hermes while it runs: avatar, spoken state, the mic's waveform, Mute, End. */
+/** Talk to Synapse while it runs: avatar, spoken state, the mic's waveform, Mute, End. */
 export function PortalVoiceStrip({ connectionId, conversation, disabled, profile }: PortalVoiceStripProps) {
   const { t } = useI18n()
   const c = t.composer
   const agent = useAgentName(profile, connectionId)
   const speaking = conversation.status === 'speaking'
-  const label = conversation.muted ? c.hermesMuted(agent) : voiceStripLabel(conversation.status, agent, c)
+  const label = conversation.muted ? c.synapseMuted(agent) : voiceStripLabel(conversation.status, agent, c)
 
   return (
     <div

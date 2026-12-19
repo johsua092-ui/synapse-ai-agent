@@ -51,7 +51,7 @@ def test_observed_group_command_resets_shared_session_and_tools_see_the_sender(t
     try:
         gw.start()
         director.script("t1", Text("ONE"))
-        director.script("t2", ToolCall("terminal", {"command": "echo ACTOR=$HERMES_SESSION_ACTOR_ID ROUTE=$HERMES_SESSION_USER_ID."}), Text("TWO"))
+        director.script("t2", ToolCall("terminal", {"command": "echo ACTOR=$SYNAPSE_SESSION_ACTOR_ID ROUTE=$SYNAPSE_SESSION_USER_ID."}), Text("TWO"))
         drv.group("hello [in:t1]", mention=True)
         # A model request is not a completed turn; /new during it tests an interrupt instead.
         wait_until(lambda: any("ONE" in msg.text for msg in drv.visible(gid)), "the first group reply was delivered",

@@ -2,7 +2,7 @@
  * The plugin contract in the real app: the contract probe (src/contrib/__fixtures__/contract-probe,
  * one contribution in every SDK area) is dropped into the sandbox's `desktop-plugins/` folder the
  * way a user or agent installs a disk plugin, and each shell × interface mode is checked for where
- * its contributions land. Real Electron and real `hermes serve`; the probe needs no backend.
+ * its contributions land. Real Electron and real `synapse serve`; the probe needs no backend.
  *
  * Status-bar contributions are asserted as they CURRENTLY behave (the redesign has no strip; its
  * items sit in the rail's System popover) — their home in the redesign is an open decision.
@@ -14,14 +14,14 @@ import { type MockBackendFixture, setupMockBackend, waitForAppReady } from './fi
 import { expect, test } from './test'
 
 const PROBE_SOURCE = path.join(__dirname, '..', 'src', 'contrib', '__fixtures__', 'contract-probe', 'plugin.js')
-const SHELL_KEY = 'hermes.desktop.agentShell.v1'
-const MODE_KEY = 'hermes.desktop.interfaceMode.v1'
+const SHELL_KEY = 'synapse.desktop.agentShell.v1'
+const MODE_KEY = 'synapse.desktop.interfaceMode.v1'
 
 let fixture: MockBackendFixture | null = null
 
 test.beforeAll(async () => {
   fixture = await setupMockBackend()
-  const folder = path.join(fixture.sandbox.hermesHome, 'desktop-plugins', 'contract-probe')
+  const folder = path.join(fixture.sandbox.synapseHome, 'desktop-plugins', 'contract-probe')
   fs.mkdirSync(folder, { recursive: true })
   fs.copyFileSync(PROBE_SOURCE, path.join(folder, 'plugin.js'))
 })
@@ -49,9 +49,9 @@ for (const shell of ['classic', 'redesign'] as const) {
 
           const { uiPreferences } = (
             window as unknown as {
-              hermesDesktop: { uiPreferences: { write: (payload: { values: typeof values }) => Promise<unknown> } }
+              synapseDesktop: { uiPreferences: { write: (payload: { values: typeof values }) => Promise<unknown> } }
             }
-          ).hermesDesktop
+          ).synapseDesktop
 
           await uiPreferences.write({ values })
 

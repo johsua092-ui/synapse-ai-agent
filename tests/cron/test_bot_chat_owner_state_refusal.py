@@ -19,7 +19,7 @@ async def wired(bot, monkeypatch):
     """Route cron's ``bot_relay.deliver`` into the fixture authority through its RPC dispatch."""
     from cron import jobs, scheduler_delivery
     from gateway import config
-    from hermes_cli.gateway_client import rpc_error
+    from synapse_cli.gateway_client import rpc_error
     from bots import live_delivery as mailbox
 
     loop = asyncio.get_running_loop()
@@ -36,7 +36,7 @@ async def wired(bot, monkeypatch):
     monkeypatch.setattr(mailbox, 'authority_delivery', authority_delivery)
     monkeypatch.setattr(mailbox, 'find_canonical_live_owner', lambda home: dict(
         profile_home=str(bot.home.resolve()), session_id='', lease_id='fixture', live_session_id=''))
-    monkeypatch.delenv('_HERMES_CRON_EXTERNAL_WORKER', raising=False)
+    monkeypatch.delenv('_SYNAPSE_CRON_EXTERNAL_WORKER', raising=False)
     monkeypatch.setattr(scheduler_delivery._sched, 'load_config', dict)
     monkeypatch.setattr(config, 'load_gateway_config', lambda: None)
     monkeypatch.setattr(jobs, 'update_job', lambda key, values: None)

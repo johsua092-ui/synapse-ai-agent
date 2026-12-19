@@ -60,7 +60,7 @@ it('offers a persisted mute that silences automatic completion, wake and thinkin
   vi.mocked(getAudioContext).mockClear()
   fireEvent.click(toggle)
   expect($hapticsMuted.get()).toBe(true)
-  expect(localStorage.getItem('hermes.desktop.hapticsMuted')).toBe('true')
+  expect(localStorage.getItem('synapse.desktop.hapticsMuted')).toBe('true')
 
   playCompletionSound()
   playWakeSound()
@@ -82,14 +82,14 @@ it('offers a persisted mute that silences automatic completion, wake and thinkin
   const restoredToggle = screen.getByRole('switch', { name: 'Mute interface sounds' })
   expect(restoredToggle.getAttribute('aria-checked')).toBe('true')
   fireEvent.click(restoredToggle)
-  expect(localStorage.getItem('hermes.desktop.hapticsMuted')).toBe('false')
+  expect(localStorage.getItem('synapse.desktop.hapticsMuted')).toBe('false')
   previewCompletionSound()
   expect(getAudioContext).toHaveBeenCalledTimes(1)
 })
 
 it('silences cues in this window when a peer window saves mute', () => {
-  localStorage.setItem('hermes.desktop.hapticsMuted', 'true')
-  window.dispatchEvent(new StorageEvent('storage', { key: 'hermes.desktop.hapticsMuted' }))
+  localStorage.setItem('synapse.desktop.hapticsMuted', 'true')
+  window.dispatchEvent(new StorageEvent('storage', { key: 'synapse.desktop.hapticsMuted' }))
   playCompletionSound()
   playWakeSound()
   startThinkingSound()
@@ -99,15 +99,15 @@ it('silences cues in this window when a peer window saves mute', () => {
 
   window.dispatchEvent(new StorageEvent('storage', { key: 'unrelated' }))
   expect($hapticsMuted.get()).toBe(true)
-  localStorage.setItem('hermes.desktop.hapticsMuted', 'false')
-  window.dispatchEvent(new StorageEvent('storage', { key: 'hermes.desktop.hapticsMuted' }))
+  localStorage.setItem('synapse.desktop.hapticsMuted', 'false')
+  window.dispatchEvent(new StorageEvent('storage', { key: 'synapse.desktop.hapticsMuted' }))
   expect($hapticsMuted.get()).toBe(false)
   playCompletionSound()
   expect(getAudioContext).toHaveBeenCalledTimes(1)
 
   setHapticsMuted(true)
-  localStorage.removeItem('hermes.desktop.hapticsMuted')
-  window.dispatchEvent(new StorageEvent('storage', { key: 'hermes.desktop.hapticsMuted' }))
+  localStorage.removeItem('synapse.desktop.hapticsMuted')
+  window.dispatchEvent(new StorageEvent('storage', { key: 'synapse.desktop.hapticsMuted' }))
   expect($hapticsMuted.get()).toBe(false)
 })
 
@@ -126,7 +126,7 @@ it('persists completion sound volume, maps gain cleanly, and silences playback a
 
   fireEvent.change(slider, { target: { value: '100' } })
   expect($completionSoundVolume.get()).toBe(100)
-  expect(localStorage.getItem('hermes.desktop.completionSoundVolume')).toBe('100')
+  expect(localStorage.getItem('synapse.desktop.completionSoundVolume')).toBe('100')
 
   fireEvent.change(slider, { target: { value: '0' } })
   expect($completionSoundVolume.get()).toBe(0)
@@ -140,12 +140,12 @@ it('adopts a completion sound volume saved by a peer window', () => {
   // Turning the volume down in one window must silence the cue in every other one (shared preference).
   $completionSoundVolume.set(DEFAULT_COMPLETION_SOUND_VOLUME)
 
-  localStorage.setItem('hermes.desktop.completionSoundVolume', '20')
-  window.dispatchEvent(new StorageEvent('storage', { key: 'hermes.desktop.completionSoundVolume' }))
+  localStorage.setItem('synapse.desktop.completionSoundVolume', '20')
+  window.dispatchEvent(new StorageEvent('storage', { key: 'synapse.desktop.completionSoundVolume' }))
 
   expect($completionSoundVolume.get()).toBe(20)
   // Adopted, not echoed back: the peer's value stays exactly what it wrote.
-  expect(localStorage.getItem('hermes.desktop.completionSoundVolume')).toBe('20')
+  expect(localStorage.getItem('synapse.desktop.completionSoundVolume')).toBe('20')
 })
 
 it('previews the volume only for keys that actually moved the slider', () => {

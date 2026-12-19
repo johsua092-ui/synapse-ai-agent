@@ -2,11 +2,11 @@
 name: pinggy-tunnel
 description: Zero-install localhost tunnels over SSH via Pinggy.
 version: 0.1.0
-author: Teknium (teknium1), Hermes Agent
+author: Teknium (teknium1), Synapse Agent
 license: MIT
 platforms: [linux, macos, windows]
 metadata:
-  hermes:
+  synapse:
     tags: [Pinggy, Tunnel, Networking, SSH, Webhook, Localhost]
     related_skills: []
 ---
@@ -86,7 +86,7 @@ If nothing is listening yet, start it first (e.g. `python -m http.server 8000 --
 Use `terminal(background=True)` and capture output to a logfile (Pinggy prints the URLs on stdout, then keeps the connection open):
 
 ```bash
-LOG=~/.hermes/cache/scratch/pinggy-8000.log
+LOG=~/.synapse/cache/scratch/pinggy-8000.log
 nohup ssh -p 443 \
     -o StrictHostKeyChecking=no \
     -o UserKnownHostsFile=/dev/null \
@@ -94,14 +94,14 @@ nohup ssh -p 443 \
     -o ServerAliveCountMax=3 \
     -R0:localhost:8000 free@a.pinggy.io \
     > "$LOG" 2>&1 &
-echo $! > ~/.hermes/cache/scratch/pinggy-8000.pid
+echo $! > ~/.synapse/cache/scratch/pinggy-8000.pid
 ```
 
 `StrictHostKeyChecking=no` + `UserKnownHostsFile=/dev/null` skips the first-run host-key prompt. `ServerAliveInterval=30` keeps the SSH session from getting torn down by an idle NAT.
 
 ### 3. Parse the URL out of the log
 
-Wait ~4 seconds, then `search_files` for `https://[a-z0-9-]+\.[a-z]+\.pinggy\.link` in `~/.hermes/cache/scratch/pinggy-8000.log`.
+Wait ~4 seconds, then `search_files` for `https://[a-z0-9-]+\.[a-z]+\.pinggy\.link` in `~/.synapse/cache/scratch/pinggy-8000.log`.
 
 Expected output looks like:
 
@@ -126,7 +126,7 @@ If you get `502 Bad Gateway`, the SSH session is up but the local origin isn't l
 ### 5. Teardown
 
 ```bash
-kill "$(cat ~/.hermes/cache/scratch/pinggy-8000.pid)"
+kill "$(cat ~/.synapse/cache/scratch/pinggy-8000.pid)"
 # or, if the pid file got lost:
 pkill -f 'ssh -p 443 .* free@a\.pinggy\.io'
 ```
@@ -182,10 +182,10 @@ Composite patterns combining a local origin with a Pinggy tunnel. Each recipe is
 Use this when an external service (Stripe, GitHub, Discord, AgentMail, etc.) needs to POST to a publicly reachable URL during a local task.
 
 ```python
-# 1. Tiny capturing server: write_file ~/.hermes/cache/scratch/webhook-server.py with this,
-#    so every request gets appended to ~/.hermes/cache/scratch/webhook-hits.log
+# 1. Tiny capturing server: write_file ~/.synapse/cache/scratch/webhook-server.py with this,
+#    so every request gets appended to ~/.synapse/cache/scratch/webhook-hits.log
 import http.server, json, datetime, pathlib
-LOG = pathlib.Path("~/.hermes/cache/scratch/webhook-hits.log").expanduser()
+LOG = pathlib.Path("~/.synapse/cache/scratch/webhook-hits.log").expanduser()
 class H(http.server.BaseHTTPRequestHandler):
     def _capture(self):
         n = int(self.headers.get("content-length") or 0)
@@ -202,24 +202,24 @@ http.server.HTTPServer(("127.0.0.1", 18080), H).serve_forever()
 ```
 
 ```bash
-nohup python ~/.hermes/cache/scratch/webhook-server.py >~/.hermes/cache/scratch/webhook-server.log 2>&1 &
-echo $! >~/.hermes/cache/scratch/webhook-server.pid
+nohup python ~/.synapse/cache/scratch/webhook-server.py >~/.synapse/cache/scratch/webhook-server.log 2>&1 &
+echo $! >~/.synapse/cache/scratch/webhook-server.pid
 
 # 2. Tunnel — bearer-token-gate so randos can't pollute the capture log
 nohup ssh -p 443 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
     -o ServerAliveInterval=30 \
     -R0:localhost:18080 "k:$(openssl rand -hex 12)+free@a.pinggy.io" \
-    >~/.hermes/cache/scratch/webhook-pinggy.log 2>&1 &
-echo $! >~/.hermes/cache/scratch/webhook-pinggy.pid
+    >~/.synapse/cache/scratch/webhook-pinggy.log 2>&1 &
+echo $! >~/.synapse/cache/scratch/webhook-pinggy.pid
 sleep 5
-URL=$(grep -oE 'https://[a-z0-9-]+\.[a-z]+\.pinggy\.link' ~/.hermes/cache/scratch/webhook-pinggy.log | head -1)
+URL=$(grep -oE 'https://[a-z0-9-]+\.[a-z]+\.pinggy\.link' ~/.synapse/cache/scratch/webhook-pinggy.log | head -1)
 echo "Webhook URL: $URL"
 
 # 3. While the agent works, watch hits land
-tail -f ~/.hermes/cache/scratch/webhook-hits.log
+tail -f ~/.synapse/cache/scratch/webhook-hits.log
 ```
 
-Hand `$URL` to the service that needs to call you. Teardown: `kill $(cat ~/.hermes/cache/scratch/webhook-server.pid) $(cat ~/.hermes/cache/scratch/webhook-pinggy.pid)`.
+Hand `$URL` to the service that needs to call you. Teardown: `kill $(cat ~/.synapse/cache/scratch/webhook-server.pid) $(cat ~/.synapse/cache/scratch/webhook-pinggy.pid)`.
 
 ### Recipe 2 — Expose an MCP server over HTTP/SSE
 
@@ -228,23 +228,23 @@ Use when a remote MCP client (Claude Desktop on another machine, a teammate's ed
 ```bash
 # 1. Start the MCP server in HTTP mode (example: a FastMCP server on port 8765)
 nohup python my_mcp_server.py --transport http --port 8765 \
-    >~/.hermes/cache/scratch/mcp-server.log 2>&1 &
-echo $! >~/.hermes/cache/scratch/mcp-server.pid
+    >~/.synapse/cache/scratch/mcp-server.log 2>&1 &
+echo $! >~/.synapse/cache/scratch/mcp-server.pid
 
 # 2. Tunnel with a bearer token — MCP traffic should not be open to the internet
 TOKEN=$(openssl rand -hex 16)
 nohup ssh -p 443 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
     -o ServerAliveInterval=30 \
     -R0:localhost:8765 "k:$TOKEN+free@a.pinggy.io" \
-    >~/.hermes/cache/scratch/mcp-pinggy.log 2>&1 &
-echo $! >~/.hermes/cache/scratch/mcp-pinggy.pid
+    >~/.synapse/cache/scratch/mcp-pinggy.log 2>&1 &
+echo $! >~/.synapse/cache/scratch/mcp-pinggy.pid
 sleep 5
-URL=$(grep -oE 'https://[a-z0-9-]+\.[a-z]+\.pinggy\.link' ~/.hermes/cache/scratch/mcp-pinggy.log | head -1)
+URL=$(grep -oE 'https://[a-z0-9-]+\.[a-z]+\.pinggy\.link' ~/.synapse/cache/scratch/mcp-pinggy.log | head -1)
 echo "MCP URL: $URL"
 echo "Bearer token: $TOKEN"
 ```
 
-The remote client connects to `$URL` with `Authorization: Bearer $TOKEN`. Hermes' own native MCP client config: `{"transport": "http", "url": "<URL>", "headers": {"Authorization": "Bearer <TOKEN>"}}`.
+The remote client connects to `$URL` with `Authorization: Bearer $TOKEN`. Synapse' own native MCP client config: `{"transport": "http", "url": "<URL>", "headers": {"Authorization": "Bearer <TOKEN>"}}`.
 
 ### Recipe 3 — Expose a local LLM endpoint (Ollama / vLLM / llama.cpp)
 
@@ -256,10 +256,10 @@ TOKEN=$(openssl rand -hex 16)
 nohup ssh -p 443 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
     -o ServerAliveInterval=30 \
     -R0:localhost:11434 "k:$TOKEN+co+free@a.pinggy.io" \
-    >~/.hermes/cache/scratch/llm-pinggy.log 2>&1 &
-echo $! >~/.hermes/cache/scratch/llm-pinggy.pid
+    >~/.synapse/cache/scratch/llm-pinggy.log 2>&1 &
+echo $! >~/.synapse/cache/scratch/llm-pinggy.pid
 sleep 5
-URL=$(grep -oE 'https://[a-z0-9-]+\.[a-z]+\.pinggy\.link' ~/.hermes/cache/scratch/llm-pinggy.log | head -1)
+URL=$(grep -oE 'https://[a-z0-9-]+\.[a-z]+\.pinggy\.link' ~/.synapse/cache/scratch/llm-pinggy.log | head -1)
 echo "Endpoint: $URL"
 echo "Token:    $TOKEN"
 
@@ -288,17 +288,17 @@ ssh -p 443 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
 
 ```bash
 # End-to-end: spin up a trivial origin, tunnel it, hit it, tear down
-python -m http.server 18000 --bind 127.0.0.1 >~/.hermes/cache/scratch/origin.log 2>&1 &
+python -m http.server 18000 --bind 127.0.0.1 >~/.synapse/cache/scratch/origin.log 2>&1 &
 ORIGIN_PID=$!
 
 nohup ssh -p 443 \
     -o StrictHostKeyChecking=no \
     -o UserKnownHostsFile=/dev/null \
-    -R0:localhost:18000 free@a.pinggy.io >~/.hermes/cache/scratch/pinggy-verify.log 2>&1 &
+    -R0:localhost:18000 free@a.pinggy.io >~/.synapse/cache/scratch/pinggy-verify.log 2>&1 &
 SSH_PID=$!
 
 sleep 5
-URL=$(grep -oE 'https://[a-z0-9-]+\.[a-z]+\.pinggy\.link' ~/.hermes/cache/scratch/pinggy-verify.log | head -1)
+URL=$(grep -oE 'https://[a-z0-9-]+\.[a-z]+\.pinggy\.link' ~/.synapse/cache/scratch/pinggy-verify.log | head -1)
 echo "URL: $URL"
 curl -sI "$URL/" | head -1
 

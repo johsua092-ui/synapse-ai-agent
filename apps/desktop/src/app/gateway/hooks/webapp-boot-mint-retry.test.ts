@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { GatewayReauthRequiredError } from '@hermes/shared'
+import { GatewayReauthRequiredError } from '@synapse/shared'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { webappSignInRequired } from '@/lib/browser-launch-session'
@@ -20,10 +20,10 @@ import {
 } from './webapp-boot-mint-retry'
 
 afterEach(() => {
-  document.documentElement.removeAttribute('data-hermes-desktop-host')
-  delete (window as Window & { __HERMES_AUTH_REQUIRED__?: boolean; __HERMES_UI_SURFACE__?: string })
-    .__HERMES_AUTH_REQUIRED__
-  delete (window as Window & { __HERMES_UI_SURFACE__?: string }).__HERMES_UI_SURFACE__
+  document.documentElement.removeAttribute('data-synapse-desktop-host')
+  delete (window as Window & { __SYNAPSE_AUTH_REQUIRED__?: boolean; __SYNAPSE_UI_SURFACE__?: string })
+    .__SYNAPSE_AUTH_REQUIRED__
+  delete (window as Window & { __SYNAPSE_UI_SURFACE__?: string }).__SYNAPSE_UI_SURFACE__
   vi.restoreAllMocks()
 })
 
@@ -62,7 +62,7 @@ describe('isRetryableWebappMintError', () => {
 
 describe('decideBootRetry', () => {
   it('uses faster Webapp backoff with full jitter and bounds total elapsed budget', async () => {
-    document.documentElement.dataset.hermesDesktopHost = 'browser'
+    document.documentElement.dataset.synapseDesktopHost = 'browser'
     vi.spyOn(Math, 'random').mockReturnValue(0.5)
 
     const decision0 = await decideBootRetry({
@@ -122,7 +122,7 @@ describe('decideBootRetry', () => {
 
     expect(nativeDecision).toEqual({ retry: false })
 
-    document.documentElement.dataset.hermesDesktopHost = 'browser'
+    document.documentElement.dataset.synapseDesktopHost = 'browser'
 
     const relayedDecision = await decideBootRetry({
       attempt: 0,

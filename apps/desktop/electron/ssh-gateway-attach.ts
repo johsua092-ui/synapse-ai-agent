@@ -5,12 +5,12 @@ export { sshGatewayAttachErrorKind, withSshGatewayAttachKind } from '../../share
 
 import { GATEWAY_TICKET_PURPOSES, type GatewayEndpoint, type GatewayTicketPurpose } from './local-gateway'
 /**
- * Desktop's SSH connection to the remote host's own Hermes gateway: the host commands
- * `hermes gateway tickets --probe|--serve --json` and `hermes gateway attach [--start] --json`
- * (hermes_cli/gateway_runtime_tickets.py, hermes_cli/gateway_runtime_cli.py).
+ * Desktop's SSH connection to the remote host's own Synapse gateway: the host commands
+ * `synapse gateway tickets --probe|--serve --json` and `synapse gateway attach [--start] --json`
+ * (synapse_cli/gateway_runtime_tickets.py, synapse_cli/gateway_runtime_cli.py).
  *
  * - The probe runs once per connect. Only a definite answer that the host lacks it (the command
- *   ran and exited non-zero, as an older Hermes without `tickets` does, or answered without
+ *   ran and exited non-zero, as an older Synapse without `tickets` does, or answered without
  *   protocol 1 and every ticket purpose Desktop mints) gets null, and the caller keeps today's
  *   private `serve --isolated` path. A probe that ends without an answer is retried, then fails
  *   the connect: it never selects the private serve.
@@ -26,9 +26,9 @@ import { backendProfileArg } from './profile-id-guard'
 import {
   assertRemoteInstallUpdateClear,
   expandRemotePath,
-  locateHermes,
-  probeHermesVersion,
-  probeRemoteHermesHome
+  locateSynapse,
+  probeSynapseVersion,
+  probeRemoteSynapseHome
 } from './remote-lifecycle'
 import { withRemoteTimeout } from './ssh-connection'
 import { createSshLineChannel, type RemoteLineStream, type SshLineChannel } from './ssh-line-channel'
@@ -37,7 +37,7 @@ export const GATEWAY_TICKETS_PROTOCOL = 1
 /** What Desktop needs from `tickets --serve`: every purpose it mints (REST grants, the profile
  *  create/rename/delete grants and the host-scoped socket ticket), from the one list. */
 export const REQUIRED_TICKET_PURPOSES = GATEWAY_TICKET_PURPOSES
-// Probe budget. The first `hermes` call after an update prepares the install and has been seen to
+// Probe budget. The first `synapse` call after an update prepares the install and has been seen to
 // take about 50-60 s, so one attempt gets 75 s. Every attempt shares the connect deadline below.
 export const PROBE_TIMEOUT_MS = 75_000
 export const PROBE_ATTEMPTS = 2
@@ -64,7 +64,7 @@ export function probeAttemptBoundMs(timeoutMs: number): number {
   return timeoutMs + PROBE_LOCAL_MARGIN_MS
 }
 
-/** `attach --start` may prepare Hermes after an update before its gateway answers. */
+/** `attach --start` may prepare Synapse after an update before its gateway answers. */
 export const ATTACH_TIMEOUT_MS = 90_000
 /** The remote `--timeout` is the local bound less this, so the verdict arrives before it. */
 const ATTACH_REMOTE_MARGIN_MS = 15_000
@@ -73,10 +73,10 @@ const ATTACH_MIN_MS = ATTACH_REMOTE_MARGIN_MS + 5_000
 /** What the flow keeps after attach: the forward (DEFAULT_FORWARD_TIMEOUT_MS, 15 s) and the ticket
  *  command's hello (20 s). */
 export const ATTACH_FOLLOW_UP_RESERVE_MS = 35_000
-const EXIT_MARKER = '__HERMES_DESKTOP_EXIT='
+const EXIT_MARKER = '__SYNAPSE_DESKTOP_EXIT='
 
 export const SERVICE_SESSION_NOT_RUNNING =
-  "Hermes gateway is not running on that machine. Start Hermes from a normal (non-administrator) window on that machine's desktop."
+  "Synapse gateway is not running on that machine. Start Synapse from a normal (non-administrator) window on that machine's desktop."
 
 export interface GatewayTicketsProbe {
   protocol: number
@@ -89,8 +89,8 @@ export interface SshGatewayExec {
   openLines(command: string): RemoteLineStream
 }
 
-/** The remote `hermes` argv prefix, already shell-safe (`expandRemotePath` output). */
-export type RemoteHermesCommand = string
+/** The remote `synapse` argv prefix, already shell-safe (`expandRemotePath` output). */
+export type RemoteSynapseCommand = string
 
 function lastJsonLine(stdout: string): any {
   const lines = String(stdout || '')
@@ -137,7 +137,7 @@ function profileArgs(profile: string): string {
 
   // Leaving `--profile` off would also follow the saved active_profile: refuse a name that is not one.
   if (!pinned) {
-    throw attachError(`The remote Hermes profile '${String(profile).trim()}' is not a valid profile name. Select an existing remote profile.`, 'gateway-attach-refused', {}, { optOut: false })
+    throw attachError(`The remote Synapse profile '${String(profile).trim()}' is not a valid profile name. Select an existing remote profile.`, 'gateway-attach-refused', {}, { optOut: false })
   }
 
   // backendProfileArg only passes a profile slug, so it needs no quoting.
@@ -157,13 +157,13 @@ export type ProbeOutcome =
  * hung CLI) is indeterminate.
  */
 export function classifyProbeOutput(stdout: string): ProbeOutcome {
-  const probe = parseTicketsProbe(String(stdout || '').replace(/__HERMES_DESKTOP_EXIT=\d+/g, ''))
+  const probe = parseTicketsProbe(String(stdout || '').replace(/__SYNAPSE_DESKTOP_EXIT=\d+/g, ''))
 
   if (probe) {
     return { kind: 'supported', probe }
   }
 
-  const exit = /__HERMES_DESKTOP_EXIT=(\d+)/.exec(String(stdout || ''))
+  const exit = /__SYNAPSE_DESKTOP_EXIT=(\d+)/.exec(String(stdout || ''))
 
   if (!exit) {
     return { kind: 'indeterminate', reason: 'the probe reported no exit status' }
@@ -181,23 +181,23 @@ export function classifyProbeOutput(stdout: string): ProbeOutcome {
   }
 }
 
-export function probeCommand(hermes: RemoteHermesCommand, timeoutMs = PROBE_TIMEOUT_MS): string {
+export function probeCommand(synapse: RemoteSynapseCommand, timeoutMs = PROBE_TIMEOUT_MS): string {
   // The remote watchdog outlives the budget slightly, so a hung CLI never orphans there; the
   // subshell keeps its `exit` from skipping the exit-status line.
   const remoteSecs = Math.ceil((timeoutMs + PROBE_REMOTE_MARGIN_MS) / 1000)
 
-  return `(${withRemoteTimeout(`${hermes} gateway tickets --probe --json 2>/dev/null`, remoteSecs)}); echo "${EXIT_MARKER}$?"`
+  return `(${withRemoteTimeout(`${synapse} gateway tickets --probe --json 2>/dev/null`, remoteSecs)}); echo "${EXIT_MARKER}$?"`
 }
 
 /**
- * `hermes gateway tickets --probe --json`: the probe for a usable host, null for a host whose
- * Hermes definitely lacks it. A run that ends without an answer (timeout, dropped transport,
+ * `synapse gateway tickets --probe --json`: the probe for a usable host, null for a host whose
+ * Synapse definitely lacks it. A run that ends without an answer (timeout, dropped transport,
  * killed CLI) is retried; if every attempt is indeterminate this throws
  * `gateway-probe-indeterminate`, so a slow host never gets a private serve beside its gateway.
  */
 export async function probeSshGateway(
   ssh: SshGatewayExec,
-  hermes: RemoteHermesCommand,
+  synapse: RemoteSynapseCommand,
   {
     timeoutMs = PROBE_TIMEOUT_MS,
     attempts = PROBE_ATTEMPTS,
@@ -222,7 +222,7 @@ export async function probeSshGateway(
     let outcome: ProbeOutcome
 
     try {
-      outcome = classifyProbeOutput(await ssh.exec(probeCommand(hermes, budget), { timeoutMs: probeAttemptBoundMs(budget) }))
+      outcome = classifyProbeOutput(await ssh.exec(probeCommand(synapse, budget), { timeoutMs: probeAttemptBoundMs(budget) }))
     } catch (error: any) {
       if (error?.kind === 'superseded') {
         throw error
@@ -243,25 +243,25 @@ export async function probeSshGateway(
   }
 
   throw attachError(
-    `Could not tell whether Hermes on this host can attach Desktop to its gateway (${reason}). ` +
+    `Could not tell whether Synapse on this host can attach Desktop to its gateway (${reason}). ` +
       'Desktop did not start a private session instead. Check the SSH connection and retry.',
     'gateway-probe-indeterminate'
   )
 }
 
-export function attachCommand(hermes: RemoteHermesCommand, profile: string, start: boolean, timeoutMs = ATTACH_TIMEOUT_MS): string {
+export function attachCommand(synapse: RemoteSynapseCommand, profile: string, start: boolean, timeoutMs = ATTACH_TIMEOUT_MS): string {
   const waitSeconds = Math.max(1, Math.floor((timeoutMs - ATTACH_REMOTE_MARGIN_MS) / 1000))
 
   // stdout carries the verdict even when attach exits non-zero; the marker keeps that code
   // without turning a refusal into a transport failure.
   return (
-    `${hermes}${profileArgs(profile)} gateway attach${start ? ' --start' : ''} --json --timeout ${waitSeconds} 2>/dev/null; ` +
+    `${synapse}${profileArgs(profile)} gateway attach${start ? ' --start' : ''} --json --timeout ${waitSeconds} 2>/dev/null; ` +
     `echo "${EXIT_MARKER}$?"`
   )
 }
 
-export function ticketsServeCommand(hermes: RemoteHermesCommand, profile: string): string {
-  return `${hermes}${profileArgs(profile)} gateway tickets --serve --json`
+export function ticketsServeCommand(synapse: RemoteSynapseCommand, profile: string): string {
+  return `${synapse}${profileArgs(profile)} gateway tickets --serve --json`
 }
 
 /** The way out of an attach failure on a host the private `serve --isolated` path would serve. */
@@ -317,30 +317,30 @@ function attachable(payload: any): boolean {
 }
 
 /**
- * `hermes gateway attach [--start] --json`. Resolves the endpoint it attached to; rejects with the
+ * `synapse gateway attach [--start] --json`. Resolves the endpoint it attached to; rejects with the
  * gateway's own message. `kind`: `gateway-not-running` (service session, nothing running),
  * `gateway-attach-retry` (still starting, going away, command could not finish: try again as a lost
  * connection), `gateway-attach-refused` (any other refusal: shown as is).
  */
 export async function attachSshGateway(
   ssh: SshGatewayExec,
-  hermes: RemoteHermesCommand,
+  synapse: RemoteSynapseCommand,
   { profile = '', start = true, timeoutMs = ATTACH_TIMEOUT_MS }: { profile?: string; start?: boolean; timeoutMs?: number } = {}
 ): Promise<{ endpoint: GatewayEndpoint; payload: any }> {
-  const command = attachCommand(hermes, profile, start, timeoutMs)
+  const command = attachCommand(synapse, profile, start, timeoutMs)
   let stdout: string
 
   try {
     stdout = await ssh.exec(command, { timeoutMs })
   } catch (cause: any) {
-    throw attachError(`Could not run hermes gateway attach: ${cause?.message || cause}`, 'gateway-attach-retry', { cause })
+    throw attachError(`Could not run synapse gateway attach: ${cause?.message || cause}`, 'gateway-attach-retry', { cause })
   }
 
-  const code = Number(/__HERMES_DESKTOP_EXIT=(\d+)/.exec(stdout)?.[1] ?? NaN)
-  const payload = lastJsonLine(stdout.replace(/__HERMES_DESKTOP_EXIT=\d+/, ''))
+  const code = Number(/__SYNAPSE_DESKTOP_EXIT=(\d+)/.exec(stdout)?.[1] ?? NaN)
+  const payload = lastJsonLine(stdout.replace(/__SYNAPSE_DESKTOP_EXIT=\d+/, ''))
 
   if (!payload) {
-    throw attachError(`hermes gateway attach gave no answer (exit ${Number.isNaN(code) ? 'unknown' : code}).`, 'gateway-attach-retry')
+    throw attachError(`synapse gateway attach gave no answer (exit ${Number.isNaN(code) ? 'unknown' : code}).`, 'gateway-attach-retry')
   }
 
   if (code === 0 && attachable(payload) && payload.endpoint) {
@@ -370,12 +370,12 @@ export interface SshGatewayTickets {
  */
 export function createSshGatewayTickets(
   ssh: SshGatewayExec,
-  hermes: RemoteHermesCommand,
+  synapse: RemoteSynapseCommand,
   endpoint: GatewayEndpoint,
   { profile = '', requestTimeoutMs, helloTimeoutMs }: { profile?: string; requestTimeoutMs?: number; helloTimeoutMs?: number } = {}
 ): SshGatewayTickets & { channel: SshLineChannel } {
   const channel = createSshLineChannel({
-    open: () => ssh.openLines(ticketsServeCommand(hermes, profile)),
+    open: () => ssh.openLines(ticketsServeCommand(synapse, profile)),
     helloTimeoutMs,
     requestTimeoutMs,
     onHello: hello => {
@@ -448,7 +448,7 @@ export interface SshGatewayConnection {
 
 export interface ConnectSshGatewayDeps {
   ssh: SshGatewayExec
-  hermes: RemoteHermesCommand
+  synapse: RemoteSynapseCommand
   profile?: string
   probe?: GatewayTicketsProbe | null
   openForward: (remotePort: number, remoteHost: string) => Promise<number>
@@ -474,10 +474,10 @@ export async function connectSshGateway(deps: ConnectSshGatewayDeps): Promise<nu
   const deadlineAt = deps.deadlineAt ?? now() + SSH_GATEWAY_CONNECT_DEADLINE_MS
 
   const probe =
-    deps.probe === undefined ? await probeSshGateway(deps.ssh, deps.hermes, { assertCurrent: deps.assertCurrent, deadlineAt, now }) : deps.probe
+    deps.probe === undefined ? await probeSshGateway(deps.ssh, deps.synapse, { assertCurrent: deps.assertCurrent, deadlineAt, now }) : deps.probe
 
   if (!probe) {
-    log('host has no usable hermes gateway tickets; keeping the private serve path')
+    log('host has no usable synapse gateway tickets; keeping the private serve path')
 
     return null
   }
@@ -493,10 +493,10 @@ export async function connectSshGateway(deps: ConnectSshGatewayDeps): Promise<nu
   const attachTimeoutMs = Math.min(deps.attachTimeoutMs ?? ATTACH_TIMEOUT_MS, deadlineAt - now() - ATTACH_FOLLOW_UP_RESERVE_MS)
 
   if (attachTimeoutMs < ATTACH_MIN_MS) {
-    throw attachError('Hermes on this host took too long to answer before Desktop could attach. Retry the connection.', 'gateway-attach-retry')
+    throw attachError('Synapse on this host took too long to answer before Desktop could attach. Retry the connection.', 'gateway-attach-retry')
   }
 
-  const { endpoint } = await attachSshGateway(deps.ssh, deps.hermes, { profile: deps.profile, start, timeoutMs: attachTimeoutMs })
+  const { endpoint } = await attachSshGateway(deps.ssh, deps.synapse, { profile: deps.profile, start, timeoutMs: attachTimeoutMs })
   deps.assertCurrent?.()
   // The forward targets the address the gateway listens on: an IPv6 loopback (`[::1]`, already
   // bracketed as `ssh -L` takes it) is not reachable through 127.0.0.1.
@@ -504,7 +504,7 @@ export async function connectSshGateway(deps: ConnectSshGatewayDeps): Promise<nu
   const remotePort = Number(origin.port)
   const remoteHost = origin.hostname
   const localPort = await deps.openForward(remotePort, remoteHost)
-  const tickets = createSshGatewayTickets(deps.ssh, deps.hermes, endpoint, { profile: deps.profile })
+  const tickets = createSshGatewayTickets(deps.ssh, deps.synapse, endpoint, { profile: deps.profile })
 
   const detach = async () => {
     await tickets.close().catch(() => undefined)
@@ -536,34 +536,34 @@ export async function connectSshGateway(deps: ConnectSshGatewayDeps): Promise<nu
 
 export interface PosixSshGatewayResult {
   gateway: SshGatewayConnection
-  hermesPath: string
-  hermesHome: string
-  hermesVersion: string
+  synapsePath: string
+  synapseHome: string
+  synapseVersion: string
 }
 
 /**
- * The gateway path of a Linux/macOS SSH connect: the same update-marker gate and `hermes` lookup
+ * The gateway path of a Linux/macOS SSH connect: the same update-marker gate and `synapse` lookup
  * as the private serve path, then `connectSshGateway`. Null: keep the private serve path.
  */
 export async function connectPosixSshGateway(
-  deps: Omit<ConnectSshGatewayDeps, 'hermes' | 'ssh'> & { ssh: any; remoteHermesPath?: string }
+  deps: Omit<ConnectSshGatewayDeps, 'synapse' | 'ssh'> & { ssh: any; remoteSynapsePath?: string }
 ): Promise<null | PosixSshGatewayResult> {
   const { ssh } = deps
   // The deadline covers the lookups below too.
   const deadlineAt = deps.deadlineAt ?? (deps.now ?? Date.now)() + SSH_GATEWAY_CONNECT_DEADLINE_MS
-  const hermesHome = await probeRemoteHermesHome(ssh)
-  await assertRemoteInstallUpdateClear(ssh, hermesHome)
-  const hermesPath = await locateHermes(ssh, deps.remoteHermesPath || '')
-  await assertRemoteInstallUpdateClear(ssh, hermesHome, hermesPath)
-  const gateway = await connectSshGateway({ ...deps, ssh, hermes: expandRemotePath(hermesPath), deadlineAt })
+  const synapseHome = await probeRemoteSynapseHome(ssh)
+  await assertRemoteInstallUpdateClear(ssh, synapseHome)
+  const synapsePath = await locateSynapse(ssh, deps.remoteSynapsePath || '')
+  await assertRemoteInstallUpdateClear(ssh, synapseHome, synapsePath)
+  const gateway = await connectSshGateway({ ...deps, ssh, synapse: expandRemotePath(synapsePath), deadlineAt })
 
   if (!gateway) {
     return null
   }
 
-  const hermesVersion = (await probeHermesVersion(ssh, hermesPath).catch(() => '')) || ''
+  const synapseVersion = (await probeSynapseVersion(ssh, synapsePath).catch(() => '')) || ''
 
-  return { gateway, hermesPath, hermesHome, hermesVersion }
+  return { gateway, synapsePath, synapseHome, synapseVersion }
 }
 
 /** The bootstrap result main publishes for an attached connection: no owned process, no token. */
@@ -575,9 +575,9 @@ export function sshGatewayBootstrapResult(attached: PosixSshGatewayResult, platf
     remotePort: attached.gateway.remotePort,
     remoteHost: attached.gateway.remoteHost,
     platform,
-    hermesPath: attached.hermesPath,
-    hermesHome: attached.hermesHome,
-    hermesVersion: attached.hermesVersion,
+    synapsePath: attached.synapsePath,
+    synapseHome: attached.synapseHome,
+    synapseVersion: attached.synapseVersion,
     ownershipId,
     reused: false
   }

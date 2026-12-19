@@ -7,7 +7,7 @@ import { $newVersionReady, applyNewVersionOnNewChat, checkForNewVersion, watchFo
 import { $voiceStreamPaintOwners } from './voice-stream-paint'
 
 const index = (entry: string) =>
-  `<!doctype html><html><head><script>window.__HERMES_BASE_PATH__="";</script>` +
+  `<!doctype html><html><head><script>window.__SYNAPSE_BASE_PATH__="";</script>` +
   `<script type="module" crossorigin src="${entry}"></script>` +
   `<link rel="stylesheet" crossorigin href="./assets/index-aaa.css"></head><body></body></html>`
 
@@ -22,7 +22,7 @@ describe('telling a newer build apart', () => {
   it('reads the entry module a served index loads, whatever the host injected around it', () => {
     expect(entryModuleOf(index('./assets/index-B1.js'))).toBe('./assets/index-B1.js')
     expect(entryModuleOf('<script src="./legacy.js"></script>')).toBeNull()
-    expect(entryModuleOf('<html><body>Hermes is unavailable</body></html>')).toBeNull()
+    expect(entryModuleOf('<html><body>Synapse is unavailable</body></html>')).toBeNull()
   })
 
   it('counts only a different entry in the same place as a new build', () => {

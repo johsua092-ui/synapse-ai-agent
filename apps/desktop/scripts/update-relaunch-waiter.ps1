@@ -8,7 +8,7 @@ param(
   [int]$PollMillis = 500,
   [string]$StagedPackageFullName = '',
   [string]$FallbackInstallerFile = '',
-  # Written by hermes_cli.windows_package_update_gateways while the app quits: the gateways from
+  # Written by synapse_cli.windows_package_update_gateways while the app quits: the gateways from
   # this package that accepted the update pause and are draining their work.
   [string]$GatewayPauseRecord = '',
   # How long a paused gateway may keep finishing its work before the swap stops it.
@@ -25,7 +25,7 @@ param(
 # The parent runs this detached with no stdio, so this file is the only record of why it gave up.
 # It is shared across attempts: lines carry the stage dir name so the parent can pick out its own,
 # and it restarts when it passes 64KB so it cannot grow without bound.
-$LogFile = Join-Path $env:TEMP 'hermes-relaunch-waiter.log'
+$LogFile = Join-Path $env:TEMP 'synapse-relaunch-waiter.log'
 $Attempt = Split-Path -Leaf (Split-Path -Parent $ReadyFile)
 $Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 try { if ((Test-Path -LiteralPath $LogFile) -and (Get-Item -LiteralPath $LogFile).Length -gt 65536) { Remove-Item -LiteralPath $LogFile -Force } } catch {}
@@ -40,21 +40,21 @@ function Write-WaiterLog([string]$Message) {
   } catch {}
 }
 
-# Hermes has quit and its gateway was drained or stopped, but the update did not install: start the
+# Synapse has quit and its gateway was drained or stopped, but the update did not install: start the
 # installed app again so its normal startup brings the gateway back (gateway ensure). Best effort.
-function Start-HermesAgain {
-  Write-WaiterLog 'the update did not install; starting Hermes again so its gateway returns'
+function Start-SynapseAgain {
+  Write-WaiterLog 'the update did not install; starting Synapse again so its gateway returns'
   try { Start-Process "shell:AppsFolder\$($script:familyName)!$($script:appId)" }
-  catch { Write-WaiterLog ('could not start Hermes again: ' + ($_ | Out-String).Trim()) }
+  catch { Write-WaiterLog ('could not start Synapse again: ' + ($_ | Out-String).Trim()) }
 }
 
 # The waiter is started by the packaged app, so Windows runs it inside the old package's Desktop AppX
 # container, with the package's identity. Windows counts it as the app still running: registration of
 # the new version answers 0x80073D02 and its ForceTargetApplicationShutdown retry terminates this
-# waiter with the rest of the package, after which nothing reopens Hermes. So once the app has quit,
+# waiter with the rest of the package, after which nothing reopens Synapse. So once the app has quit,
 # the swap and the relaunch move to a copy that Task Scheduler starts: the service creates that
 # process from the user's own sign-in token, outside the container and outside every job of ours.
-function Get-SwapTaskName([string]$StageName) { return "HermesUpdateRelaunch-$StageName" }
+function Get-SwapTaskName([string]$StageName) { return "SynapseUpdateRelaunch-$StageName" }
 
 # Quote one argument the way CommandLineToArgvW reads it back.
 function ConvertTo-CommandLineArgument([string]$Value) {
@@ -66,7 +66,7 @@ function Start-OutsideTask([string]$Name, [string]$Executable, [string]$Argument
   $service = New-Object -ComObject Schedule.Service
   $service.Connect()
   $definition = $service.NewTask(0)
-  $definition.RegistrationInfo.Description = 'Finishes a Hermes update outside the old package and reopens Hermes. Removes itself.'
+  $definition.RegistrationInfo.Description = 'Finishes a Synapse update outside the old package and reopens Synapse. Removes itself.'
   $definition.Principal.LogonType = 3  # TASK_LOGON_INTERACTIVE_TOKEN: the signed-in user, on their desktop
   $definition.Principal.RunLevel = 0   # TASK_RUNLEVEL_LUA
   $settings = $definition.Settings
@@ -105,7 +105,7 @@ function Remove-OutsideTask([string]$Name, [switch]$Stop) {
 # Hand the swap and the relaunch to a copy outside the package. $true once that copy reported ready;
 # $false (after stopping it) when it cannot be started, so this waiter finishes the swap as before.
 function Start-SwapOutsidePackage {
-  $stage = 'hermes-relaunch-' + [guid]::NewGuid().ToString('N').Substring(0, 12)
+  $stage = 'synapse-relaunch-' + [guid]::NewGuid().ToString('N').Substring(0, 12)
   $dir = Join-Path $env:TEMP $stage
   $taskName = Get-SwapTaskName $stage
   $started = $false
@@ -240,7 +240,7 @@ function Stop-CapturedProcess($Captured, [string]$Why) {
 
 # Windows replaces a package only once nothing runs from it: registering the new version fails with
 # ERROR_PACKAGES_IN_USE (0x80073D02, "Running apps: {...}") and App Installer cannot finish either.
-# Hermes has quit by now, but the local gateway it started runs from the payload inside this package
+# Synapse has quit by now, but the local gateway it started runs from the payload inside this package
 # and outlives the app by design. The app asked that gateway to drain and exit (pause-for-update:
 # restart when idle), so a paused gateway gets its drain window to finish in-flight turns, cron runs
 # and messaging; anything else from the package gets a short grace. Only what still runs from the
@@ -324,7 +324,7 @@ try {
     if ([Math]::Abs($birthMs - $ProcessStartTimeMs) -gt 3000) { break }
     if ((Get-Date) -gt $deadline) {
       Write-WaiterLog 'timed out waiting for the parent to exit'
-      if ($Swap) { Start-HermesAgain }
+      if ($Swap) { Start-SynapseAgain }
       exit 3
     }
     Start-Sleep -Milliseconds $PollMillis
@@ -340,7 +340,7 @@ try {
   }
 
   if ($StagedPackageFullName) {
-    # Hermes has already quit: a registration that throws must still reach the descriptor fallback.
+    # Synapse has already quit: a registration that throws must still reach the descriptor fallback.
     try { $registered = Register-StagedPackage $StagedPackageFullName }
     catch { Write-WaiterLog ('staged registration threw: ' + ($_ | Out-String).Trim()); $registered = $false }
     if (-not $registered) {
@@ -349,7 +349,7 @@ try {
         Start-Process -FilePath $FallbackInstallerFile
       } else {
         Write-WaiterLog 'staged registration failed and no fallback descriptor is available'
-        Start-HermesAgain
+        Start-SynapseAgain
         exit 5
       }
     }
@@ -367,18 +367,18 @@ try {
   }
   # Only at the deadline: a running app would block an App Installer window the user may still be using.
   Write-WaiterLog "timed out waiting for the package version to change from $fromVersion"
-  Start-HermesAgain
+  Start-SynapseAgain
   exit 4
 } catch {
   Write-WaiterLog ('failed: ' + ($_ | Out-String).Trim())
   # Before the app quit it is still running, so there is nothing to start again.
-  if ($appQuit) { Start-HermesAgain }
+  if ($appQuit) { Start-SynapseAgain }
   exit 1
 } finally {
   Set-Location $env:TEMP
   if ($Swap) { Remove-OutsideTask (Get-SwapTaskName $Attempt) }
   Remove-Item -LiteralPath $ReadyFile -Force -ErrorAction SilentlyContinue
-  if ([IO.Path]::GetFileName($PSScriptRoot).StartsWith('hermes-relaunch-')) {
+  if ([IO.Path]::GetFileName($PSScriptRoot).StartsWith('synapse-relaunch-')) {
     Remove-Item -LiteralPath $PSScriptRoot -Recurse -Force -ErrorAction SilentlyContinue
   }
 }

@@ -4,7 +4,7 @@ import { beforeEach, expect, test, vi } from 'vitest'
 const getTerminalBackends = vi.fn()
 const selectTerminalBackend = vi.fn()
 
-vi.mock('@/hermes', async original => ({
+vi.mock('@/synapse', async original => ({
   ...(await original<object>()),
   getTerminalBackends: (...args: unknown[]) => getTerminalBackends(...args),
   selectTerminalBackend: (...args: unknown[]) => selectTerminalBackend(...args)

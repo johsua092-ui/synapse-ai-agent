@@ -1,6 +1,6 @@
 """``browser.*`` reads go through the effective user config: the managed overlay wins over the profile's
-file and ``${VAR}`` references expand, as for every other runtime reader (hermes_cli/AGENTS.md, Three
-loaders). A raw read would launch Chromium on a literal ``${HOME}/...`` dir under HERMES_HOME, or ignore
+file and ``${VAR}`` references expand, as for every other runtime reader (synapse_cli/AGENTS.md, Three
+loaders). A raw read would launch Chromium on a literal ``${HOME}/...`` dir under SYNAPSE_HOME, or ignore
 an administrator's pinned profile and flags."""
 
 import textwrap
@@ -14,8 +14,8 @@ def homes(tmp_path, monkeypatch):
     home.mkdir()
     managed = tmp_path / "managed"
     managed.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
-    monkeypatch.setenv("HERMES_MANAGED_DIR", str(managed))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_MANAGED_DIR", str(managed))
     for name in ("BROWSER_USE_API_KEY", "BROWSERBASE_API_KEY", "BROWSERBASE_PROJECT_ID"):
         monkeypatch.delenv(name, raising=False)
     _reset()
@@ -24,8 +24,8 @@ def homes(tmp_path, monkeypatch):
 
 
 def _reset():
-    import hermes_cli.config as cfg
-    from hermes_cli import config_effective, managed_scope
+    import synapse_cli.config as cfg
+    from synapse_cli import config_effective, managed_scope
     from browser import session_cloud as browser_session_cloud
 
     cfg._LOAD_CONFIG_CACHE.clear()
@@ -113,7 +113,7 @@ def test_browser_exec_cloud_routing_reads_the_managed_gateway_selection(homes):
 def test_real_profile_pin_follows_the_managed_overlay(homes):
     """The real-profile copy's source pin is a ``browser.*`` read too: a managed pin decides which identity
     the agent gets."""
-    from hermes_cli.browser_connect import _real_profile_pin
+    from synapse_cli.browser_connect import _real_profile_pin
 
     home, managed = homes
     _write(home / "config.yaml", """

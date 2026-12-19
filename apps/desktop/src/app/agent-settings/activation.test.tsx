@@ -4,8 +4,8 @@ import { MemoryRouter, useLocation, useNavigate } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import { $apiRequestScope } from '@/api/client'
-import { renameProfile } from '@/hermes'
-import type * as HermesApi from '@/hermes'
+import { renameProfile } from '@/synapse'
+import type * as SynapseApi from '@/synapse'
 import { $connectionsRegistry } from '@/store/connection-registry-state'
 import { selectConnection } from '@/store/connections'
 import type * as ConnectionsStore from '@/store/connections'
@@ -36,7 +36,7 @@ vi.mock('@tanstack/react-query', async importOriginal => ({
         }
       : {}
 }))
-vi.mock('../hooks/use-config-record', () => ({ useHermesConfigRecord: () => ({}) }))
+vi.mock('../hooks/use-config-record', () => ({ useSynapseConfigRecord: () => ({}) }))
 vi.mock('../capabilities/skills/skills-data', () => ({ useSkillsQuery: () => ({}) }))
 vi.mock('../capabilities/toolsets/toolsets-data', () => ({ useToolsetsQuery: () => ({}) }))
 vi.mock('@/store/connections', async importOriginal => ({
@@ -57,8 +57,8 @@ vi.mock('@/store/profile', async importOriginal => ({
   ...(await importOriginal<typeof ProfileStore>()),
   refreshProfiles: vi.fn(async () => undefined)
 }))
-vi.mock('@/hermes', async importOriginal => ({
-  ...(await importOriginal<typeof HermesApi>()),
+vi.mock('@/synapse', async importOriginal => ({
+  ...(await importOriginal<typeof SynapseApi>()),
   renameProfile: vi.fn()
 }))
 
@@ -230,14 +230,14 @@ it('follows a renamed agent the window was only viewing without activating it', 
   await renameSettled()
 })
 
-// Every machine's default agent is "Hermes": another machine's agent page names it the
+// Every machine's default agent is "Synapse": another machine's agent page names it the
 // way the Agents list does and says which machine it is on, before the user opens it.
 it("names another machine's agent and its machine before it is opened", () => {
   mount('/settings?agentProfile=default&connection=remote')
   const state = screen.getByRole('button', { name: 'Open agent' }).closest('[data-slot="empty-state"]')
   const title = state?.querySelector('[data-slot="empty-state-title"]')
 
-  expect(title?.textContent).toBe('HermesRemote')
+  expect(title?.textContent).toBe('SynapseRemote')
   expect(title?.querySelector('.agent-management-machine')?.textContent).toBe('Remote')
 })
 

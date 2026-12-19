@@ -1,5 +1,5 @@
-"""Cron job scheduling for Hermes Agent: scheduled tasks (cron expressions, intervals, one-shot),
-self-scheduled reminders, isolated sessions. The gateway daemon (``hermes gateway [install]``) ticks
+"""Cron job scheduling for Synapse Agent: scheduled tasks (cron expressions, intervals, one-shot),
+self-scheduled reminders, isolated sessions. The gateway daemon (``synapse gateway [install]``) ticks
 the scheduler every 60 seconds; a file lock prevents duplicate execution across processes.
 """
 
@@ -26,7 +26,7 @@ from cron.scheduler import tick
 
 # Everything a run does after its body (status + next run, execution ledger, incidents, failure
 # copy, response/media repair, the worker's delivery queue) runs minutes after the job started. A
-# process spanning an in-place `hermes update` would resolve a first-time import there against the
+# process spanning an in-place `synapse update` would resolve a first-time import there against the
 # NEW file on disk while its cached siblings are OLD (`cannot import name ...`), after the output
 # was written and before it was recorded or delivered. Load that tail with the package so it stays
 # on the generation this process booted on (tests/cron/test_completion_tail_imports.py).
@@ -36,7 +36,7 @@ from cron import (
 )
 from gateway import media_policy, media_repair, response_filters
 from gateway.outbound import send  # explicit `deliver: <platform>:<chat>` targets resolve and send here
-from hermes_cli import sqlite_util
+from synapse_cli import sqlite_util
 
 __all__ = [
     "JOBS_FILE",

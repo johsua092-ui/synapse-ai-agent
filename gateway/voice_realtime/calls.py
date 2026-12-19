@@ -32,7 +32,7 @@ from dataclasses import replace
 from typing import Any, Callable, Optional
 
 from agent.i18n import t
-from hermes_cli.config import load_config_readonly
+from synapse_cli.config import load_config_readonly
 from speech.voice.grok_live_client import GrokVoiceSession, GrokVoiceSurfaceConfig, load_surface_config
 from speech.voice.live_delegation import ASK_TOOL
 from speech.voice.wake_gate import apply_wake_gate, default_wake_names, wake_gate_active
@@ -72,7 +72,7 @@ class GrokVoiceCalls:
         self._utterance_speaker: dict[int, int] = {}
         self._dispatch_speaker: dict[int, int] = {}  # guild -> speaker of the hand-off being dispatched
         # Wake-name decisions and held asks belong to ONE utterance (guild, server item id): a
-        # transcript arrives on the loop, out of order, and one speaker's late "Hermes, hello" must
+        # transcript arrives on the loop, out of order, and one speaker's late "Synapse, hello" must
         # never decide another speaker's hand-off.
         self._wake_decisions: dict[tuple[int, str], tuple[bool, float]] = {}  # -> (accepted, when)
         self._pending_asks: dict[tuple[int, str], tuple[str, str, str, int]] = {}  # -> (name, call_id, args, speaker)

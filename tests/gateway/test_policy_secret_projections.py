@@ -7,7 +7,7 @@ def test_terminal_and_config_secret_projections_recover_without_durable_values(t
     from gateway.session_policy import build_policy, bind_launch_key, policy_scope
     from persistence_assembly import profile_scope
     from terminal_backends.terminal_scope import terminal_env
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SYNAPSE_HOME', str(tmp_path))
     secret = 'opaque-terminal-header-secret'
     cfg = {'terminal': {'docker_env': {'UNCLASSIFIED': secret}},
            'providers': {'fixture': {'extra_headers': {'X-Custom-Auth': secret}}}}

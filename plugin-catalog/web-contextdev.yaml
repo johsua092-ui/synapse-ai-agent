@@ -1,8 +1,8 @@
 name: web-contextdev
-repo: https://github.com/coldstack-dev/hermes-plugin-contextdev
+repo: https://github.com/coldstack-dev/synapse-plugin-contextdev
 sha: 534ef1e9a57f15e62a57934fcabc7d26ab540206
 description: >-
-  Context.dev web search and clean Markdown extraction backend for Hermes Agent
+  Context.dev web search and clean Markdown extraction backend for Synapse Agent
   (provides web provider contextdev). Supports keyless /web/search and
   /web/scrape once selected, or set CONTEXT_DEV_API_KEY for higher quotas.
   Zero mandatory runtime dependencies (Python stdlib only). Disclosure — web
@@ -12,8 +12,8 @@ description: >-
 maintainer: TayHCode
 tier: community
 category: web
-requires_hermes: ">=1.0.0"
-docs_url: https://github.com/coldstack-dev/hermes-plugin-contextdev#readme
+requires_synapse: ">=1.0.0"
+docs_url: https://github.com/coldstack-dev/synapse-plugin-contextdev#readme
 version: "0.1.0"
 platforms: []
 capabilities:

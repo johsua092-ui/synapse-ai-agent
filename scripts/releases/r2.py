@@ -709,7 +709,7 @@ def channel_for_tag(tag: str) -> str:
     """Return the release channel encoded by a canonical tag.
 
     A commit build publishes to no channel; asking for its channel is a bug, never ``stable``."""
-    from hermes_cli.update_channel import is_canary_tag, is_commit_tag
+    from synapse_cli.update_channel import is_canary_tag, is_commit_tag
 
     if is_commit_tag(tag):
         raise ValueError(f"Commit builds publish to no release channel: {tag!r}")
@@ -776,7 +776,7 @@ def commit_prefix_for(commit: str) -> str:
 # Public download origin for object keys. CI supplies the authoritative
 # value as CLOUDFLARE_R2_PUBLIC_URL; the documented production origin is the
 # fallback so a local command can still name a page it is about to publish.
-DEFAULT_PUBLIC_URL = "https://hermes-assets.nousresearch.com"
+DEFAULT_PUBLIC_URL = "https://synapse-assets.nousresearch.com"
 
 
 def public_base_url(explicit: str | None = None) -> str:
@@ -806,14 +806,14 @@ def feed_dir_for(platform: str, channel: str) -> str:
 
 def channel_dmg_key_for(channel: str, arch: str = "arm64") -> str:
     """The mutable unversioned macOS DMG alias for a release channel."""
-    return f"{feed_dir_for('darwin', channel)}/HermesBundled-mac-{arch}.dmg"
+    return f"{feed_dir_for('darwin', channel)}/SynapseBundled-mac-{arch}.dmg"
 
 
 def channel_msixbundle_key_for(channel: str, arch: str) -> str:
     """The mutable unversioned single-arch Windows .msixbundle alias for a release channel."""
     if arch not in ("x64", "arm64"):
         raise ValueError(f"Unsupported Windows architecture for channel alias: {arch!r}")
-    return f"{feed_dir_for('win32', channel)}/HermesBundled-win-{arch}.msixbundle"
+    return f"{feed_dir_for('win32', channel)}/SynapseBundled-win-{arch}.msixbundle"
 
 
 _MUTABLE_WIN_ALIAS_KEYS = frozenset({
@@ -1560,7 +1560,7 @@ def prune(
     # The live canary's own objects (its archive, which its upgrade baseline points into, and its
     # Termux pool) stay while it is live however old it is: releases/canary/release-candidates.json
     # names its archive ref, which is in every one of those keys.
-    from hermes_cli.update_channel import is_canary_tag
+    from synapse_cli.update_channel import is_canary_tag
 
     pointer_key = "releases/canary/release-candidates.json"
 
@@ -1666,7 +1666,7 @@ def main(argv: list[str] | None = None) -> None:
         i += 1
 
     if cmd == "put":
-        tag = args.get("tag") or os.environ.get("HERMES_PAYLOAD_TAG")
+        tag = args.get("tag") or os.environ.get("SYNAPSE_PAYLOAD_TAG")
         key, file = args.get("key"), args.get("file")
         if not tag or not key or not file:
             print(USAGE, file=sys.stderr)

@@ -78,14 +78,14 @@ function extractLastJsonObject(stdout: string): unknown {
 }
 
 /**
- * Execute `python -m hermes_cli.bundle_migration <args>` inside the bundled payload's
+ * Execute `python -m synapse_cli.bundle_migration <args>` inside the bundled payload's
  * own Python runtime (read-only cache safe on macOS code-signed bundles).
  */
 export async function runBundledSourceMigrationCli(
   payload: PayloadInfo,
   args: string[],
   opts: {
-    hermesHome: string
+    synapseHome: string
     timeoutMs: number
     env?: NodeJS.ProcessEnv
     platform?: NodeJS.Platform
@@ -96,14 +96,14 @@ export async function runBundledSourceMigrationCli(
   const platform = opts.platform ?? process.platform
   const childEnv: NodeJS.ProcessEnv = {
     ...env,
-    HERMES_HOME: opts.hermesHome,
-    HERMES_RUNTIME_DIR: payload.toolsDir,
+    SYNAPSE_HOME: opts.synapseHome,
+    SYNAPSE_RUNTIME_DIR: payload.toolsDir,
     PYTHONPATH: payloadPythonPath(payload),
     ...payloadPycacheEnv(env, platform)
   }
 
   try {
-    const { stdout } = await execFileAsync(payload.storePython, ['-P', '-m', 'hermes_cli.bundle_migration', ...args], {
+    const { stdout } = await execFileAsync(payload.storePython, ['-P', '-m', 'synapse_cli.bundle_migration', ...args], {
       cwd: payload.root,
       env: childEnv,
       timeout: opts.timeoutMs,
@@ -333,7 +333,7 @@ function replaceUnquotedSystemdLine(line: string, newPayloadRoot: string, prevTr
 
 function extractReferencedBundlePayloadRoots(unitText: string): string[] {
   const roots = new Set<string>()
-  const re = /(?:^|(?<=[=:"']))(\/[^"'\r\n]*?\/hermes\/bundles\/[^/"'\r\n]+\/agent-payload)/gm
+  const re = /(?:^|(?<=[=:"']))(\/[^"'\r\n]*?\/synapse\/bundles\/[^/"'\r\n]+\/agent-payload)/gm
 
   for (const match of unitText.matchAll(re)) {
     const candidate = match[1]?.replace(/\\"/g, '"').replace(/\\\\/g, '\\').replace(/\/+$/, '')
@@ -384,10 +384,10 @@ export function rewriteSystemdBundlePayloadPaths(
     .join('\n')
 }
 
-/** The private launcher `hermes gateway install` generates inside a Linux payload's checkout; never shipped. */
-const PRIVATE_LAUNCHER_REL = 'hermes-agent/.hermes/bin/hermes'
+/** The private launcher `synapse gateway install` generates inside a Linux payload's checkout; never shipped. */
+const PRIVATE_LAUNCHER_REL = 'synapse-agent/.synapse/bin/synapse'
 const SYSTEMD_EXEC_LINE = /^\s*(?:ExecStart|ExecStartPre|ExecStartPost|ExecStop|ExecStopPost|ExecReload)=/
-/** The switch scripts/build/launchers.py's posix_launcher ships in `<payload>/bin/hermes`. */
+/** The switch scripts/build/launchers.py's posix_launcher ships in `<payload>/bin/synapse`. */
 const SHIPPED_RUN_MODULE_SWITCH = /=[ \t]+(['"]?)--run-module\1[ \t]+\]/
 
 function escapeRegExp(value: string): string {
@@ -396,14 +396,14 @@ function escapeRegExp(value: string): string {
 
 /**
  * Point Exec lines naming `<payloadRoot>`'s generated private launcher at the payload's shipped
- * `bin/hermes`, but only when that private launcher is absent (a fresh unpack never has it). Flags,
+ * `bin/synapse`, but only when that private launcher is absent (a fresh unpack never has it). Flags,
  * arguments and the other lines stay byte-for-byte. Fails, leaving the caller to keep the unit, when
  * the shipped launcher is missing or cannot run the unit's `--run-module` hooks.
  */
 function retargetMissingPrivateLauncher(unitText: string, payloadRoot: string): { text: string } | { error: string } {
   const root = payloadRoot.replace(/\/+$/, '')
   const privateExe = `${root}/${PRIVATE_LAUNCHER_REL}`
-  const publicExe = `${root}/bin/hermes`
+  const publicExe = `${root}/bin/synapse`
   // Only the executable field: right after `Exec*=` and systemd's `-@:+!` prefixes, quoted or bare.
   // Arguments (e.g. `ExecStartPre=/usr/bin/test ! -e "<private>"`) are never touched.
   const exeField = new RegExp(
@@ -457,7 +457,7 @@ type UnitRewrite = { unitPath: string; name: string; before: string; after: stri
 // Unlike an in-place save, a failed write must never expose a partial unit to systemd.
 async function replaceUnit(unitPath: string, expected: string, replacement: string): Promise<void> {
   const { mode } = await fs.promises.stat(unitPath)
-  const temp = path.join(path.dirname(unitPath), `.hermes-unit-${randomUUID()}.tmp`)
+  const temp = path.join(path.dirname(unitPath), `.synapse-unit-${randomUUID()}.tmp`)
   const handle = await fs.promises.open(temp, 'wx', 0o600)
 
   try {
@@ -566,7 +566,7 @@ export async function refreshLinuxBundledGatewayService(
   const written: UnitRewrite[] = []
 
   for (const entry of entries) {
-    if (!entry.isFile() || !entry.name.startsWith('hermes-gateway') || !entry.name.endsWith('.service')) {
+    if (!entry.isFile() || !entry.name.startsWith('synapse-gateway') || !entry.name.endsWith('.service')) {
       continue
     }
 

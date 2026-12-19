@@ -6,7 +6,7 @@ from dataclasses import asdict, replace
 from typing import NamedTuple
 
 from gateway.session_route_identity import ROUTE_BOUND_KEYS
-from hermes_cli.runtime_provider_missing_key import switch_probe_key
+from synapse_cli.runtime_provider_missing_key import switch_probe_key
 from persistence.core.errors import AuthorityRefusal
 
 logger = logging.getLogger(__name__)
@@ -23,7 +23,7 @@ class _Route(NamedTuple):
 def refuse_persistent(effort, provider, model, base_url, api_mode, field):
     """GPT-6.3 Astra's ``persistent`` level is refused (before anything is pinned) on a route that
     does not offer it, as typed ``/reasoning`` and ``/model --reasoning`` refuse it."""
-    from hermes_cli.reasoning_persistent import persistent_rejection
+    from synapse_cli.reasoning_persistent import persistent_rejection
     refusal = persistent_rejection(effort, provider, model, base_url, api_mode)
     if refusal is not None:
         raise AuthorityRefusal('invalid_params', field=field, detail=refusal)
@@ -42,7 +42,7 @@ def _current_route(authority, live, old):
     pick then switches from the configured provider alone and resolves its own target.
     """
     from gateway.session_policy import profile_read_scope
-    from hermes_cli.auth import AuthError
+    from synapse_cli.auth import AuthError
     with profile_read_scope(old, authority):
         config = old.config(authority)
         block = config.get('model') or {}
@@ -66,9 +66,9 @@ def resolve_model_pick(**kwargs):
 
     Judged by the resolved route's own credential: an ``anthropic`` route on Azure Foundry that
     resolved ``model.api_key``/``key_env`` works beside a dead Anthropic OAuth row."""
-    from hermes_cli.model_switch import switch_model
-    from hermes_cli.model_switch_providers import expired_oauth_pools
-    from hermes_cli.providers import normalize_provider, overlay_profile_id
+    from synapse_cli.model_switch import switch_model
+    from synapse_cli.model_switch_providers import expired_oauth_pools
+    from synapse_cli.providers import normalize_provider, overlay_profile_id
 
     result = switch_model(**kwargs)
     slug = result.target_provider or overlay_profile_id(normalize_provider(kwargs['explicit_provider']))
@@ -83,8 +83,8 @@ def resolve_model_pick(**kwargs):
 async def prepare_model(authority, live, payload, prepared):
     from gateway.session_policy import restore_policy, bind_launch_key, bound_route_holds, route_launch_key
     from gateway.session_policy_credentials import recover_config_secrets
-    from hermes_cli.model_switch import apply_model_selection
-    from hermes_cli.config import get_compatible_custom_providers
+    from synapse_cli.model_switch import apply_model_selection
+    from synapse_cli.config import get_compatible_custom_providers
     old = restore_policy(prepared['snapshot']['receipt']['policy'])
     config, current = _current_route(authority, live, old)
     reset = is_model_reset(payload)
@@ -196,7 +196,7 @@ async def prepare_model(authority, live, payload, prepared):
 def is_model_reset(payload):
     """``/model reset`` as a ``model`` mutation; with any other selection field it is refused, as on
     every surface (``parse_model_switch_args``)."""
-    from hermes_cli.model_switch import (
+    from synapse_cli.model_switch import (
         MODEL_SWITCH_ERR_RESET_WITH_FLAGS, MODEL_SWITCH_ERROR_TEXT, MODEL_SWITCH_RESET_TOKEN)
     if payload['model'].strip().lower() != MODEL_SWITCH_RESET_TOKEN:
         return False
@@ -268,7 +268,7 @@ def _provider_resolution_config(authority, config, bypass=False):
 
 def _custom_provider_name(entry):
     """The runtime's canonical identity: ``My Provider`` and ``my-provider`` are one provider."""
-    from hermes_cli.providers import custom_provider_slug
+    from synapse_cli.providers import custom_provider_slug
     return custom_provider_slug(str(entry.get('name') or ''), str(entry.get('provider_key') or ''))
 
 
@@ -293,7 +293,7 @@ def _freeze_selected_provider(config, frozen, provider):
     """
     from copy import deepcopy
     from gateway.session_policy import _extract_config_secrets
-    from hermes_cli.runtime_provider_custom import named_custom_provider_config_path
+    from synapse_cli.runtime_provider_custom import named_custom_provider_config_path
     path = named_custom_provider_config_path(provider, config)
     if path is None:
         return {}, (), {}
@@ -332,7 +332,7 @@ def _freeze_selected_provider(config, frozen, provider):
 
 def _provider_key_slug(key):
     """A ``providers:`` key's canonical identity: ``Review Prov`` and ``review-prov`` are one."""
-    from hermes_cli.providers import custom_provider_slug
+    from synapse_cli.providers import custom_provider_slug
     return custom_provider_slug('', str(key))
 
 
@@ -343,7 +343,7 @@ def _alias_credential(authority, result):
     ``api_key: "${VAR}"`` is the pointer ``VAR``; ``(None, None, None)`` when it declares none."""
     from gateway.run import _load_gateway_config
     from gateway.session_persistence import authority_persistence
-    from hermes_cli.config import _env_ref_var_name, read_user_config_raw
+    from synapse_cli.config import _env_ref_var_name, read_user_config_raw
     name = result.resolved_via_alias if result.success else ''
     path = authority_persistence(authority).scope.profile_dir / 'config.yaml'
     raw = read_user_config_raw(path) if name else {}
@@ -371,7 +371,7 @@ def _alias_credential(authority, result):
 def _persisted_selection_context(authority, snapshot, current):
     from agent.usage_anchor import persisted_anchor_tokens
     from gateway.session_persistence import authority_persistence
-    from hermes_cli.model_selection_guards import SelectionContext
+    from synapse_cli.model_selection_guards import SelectionContext
     target = snapshot.get('target') or snapshot['receipt']['session_id']
     store = authority_persistence(authority)
     history = [m.as_openai_message() for m in store.messages.read_conversation(target)]
@@ -387,8 +387,8 @@ async def _selection_guard_refusal(authority, live, payload, snapshot, current, 
     token (target re-resolved elsewhere, another switch landed, a turn settled) gets a fresh
     refusal, never a silent apply."""
     import hashlib
-    from hermes_cli.model_selection_guards import combined_message, selection_context_for_agent, selection_warnings
-    from hermes_cli.route_identity import normalize_route_base_url
+    from synapse_cli.model_selection_guards import combined_message, selection_context_for_agent, selection_warnings
+    from synapse_cli.route_identity import normalize_route_base_url
     lookup = (getattr(authority.runner, '_resident_agent_for', None)
               or getattr(authority.runner, '_cached_agent_for', None))
     agent = lookup(live.route) if live is not None and callable(lookup) else None

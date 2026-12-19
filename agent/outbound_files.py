@@ -2,7 +2,7 @@
 
 The caller applies its own filesystem policy first (media delivery roots, task cwd). The rules here hold
 under every root, operator-allowed ones included: credential names and stores, VCS and dependency trees,
-``.gitignore`` / ``.hermesignore`` inside the chosen root, symlink containment, executable and
+``.gitignore`` / ``.synapseignore`` inside the chosen root, symlink containment, executable and
 type-mismatch refusal, a high-confidence secret scan of small text files, and size caps. Each accepted
 file is hashed in one bounded streaming pass; ``UploadFile.open`` reopens it only if it is still the
 same inode with the same size and timestamps.
@@ -31,9 +31,9 @@ _SECRET_SCAN_BYTES = 1024 * 1024
 _CHUNK_BYTES = 1024 * 1024
 _SNIFF_BYTES = 512
 
-_IGNORE_FILES = (".gitignore", ".hermesignore")  # later file wins on conflict
+_IGNORE_FILES = (".gitignore", ".synapseignore")  # later file wins on conflict
 _VCS_DIRS = frozenset({".git", ".hg", ".svn"})
-_SKIP_DIRS = _VCS_DIRS | {"node_modules", "__pycache__", ".venv", "venv", ".hermes"}
+_SKIP_DIRS = _VCS_DIRS | {"node_modules", "__pycache__", ".venv", "venv", ".synapse"}
 _SKIP_FILES = frozenset({".ds_store", "thumbs.db"})
 _CREDENTIAL_DIRS = tuple(tuple(d.split("/")) for d in HOME_CREDENTIAL_DIRS)
 _OPEN_FLAGS = os.O_RDONLY | sum(getattr(os, f, 0) for f in ("O_NOFOLLOW", "O_NONBLOCK", "O_CLOEXEC", "O_BINARY"))
@@ -45,7 +45,7 @@ _MESSAGES = {
     "FILE_TOO_LARGE": "over the per-file size limit",
     "TREE_TOO_LARGE": "over the file-count or total-size limit",
     "FILE_TYPE_NOT_ALLOWED": "an executable, or content that does not match its extension",
-    "FILE_SECRET_DETECTED": "contains a credential; remove it or list the file in .hermesignore",
+    "FILE_SECRET_DETECTED": "contains a credential; remove it or list the file in .synapseignore",
     "FILE_CHANGED": "changed after it was scanned; scan it again",
 }
 
@@ -154,7 +154,7 @@ class UploadScan:
 
 def validate_outbound_upload_path(path: str | os.PathLike[str]) -> Path:
     """Resolved form of a local path the caller wants to send, else ``OutboundFileError``. Refuses NT-namespace
-    spellings, credential names and VCS metadata (as given and as resolved), credential stores and Hermes
+    spellings, credential names and VCS metadata (as given and as resolved), credential stores and Synapse
     read-denied paths. The caller's own root policy is not applied here."""
     raw = os.fspath(path)
     if not raw or "\0" in raw or is_nt_namespace_path(raw):

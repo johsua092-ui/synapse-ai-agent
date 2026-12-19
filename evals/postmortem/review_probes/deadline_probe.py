@@ -9,11 +9,11 @@ from types import SimpleNamespace as NS
 root = pathlib.Path(sys.argv[1]).resolve()
 sys.path.insert(0, str(root)); os.chdir(root)
 for k in list(os.environ):
-    if k.startswith('HERMES_') or k.endswith(('_API_KEY', '_TOKEN')):
+    if k.startswith('SYNAPSE_') or k.endswith(('_API_KEY', '_TOKEN')):
         os.environ.pop(k, None)
 home = tempfile.TemporaryDirectory(prefix='deadline-probe-')
-os.environ['HERMES_HOME'] = home.name
-os.environ['HERMES_DISABLE_TELEMETRY'] = '1'
+os.environ['SYNAPSE_HOME'] = home.name
+os.environ['SYNAPSE_DISABLE_TELEMETRY'] = '1'
 pathlib.Path(home.name, 'config.yaml').write_text('timeouts:\n  tools:\n    sequential_call: 0.3\ndelegation:\n  max_summary_chars: 24000\n', encoding='utf-8')
 # Any accidental provider, metadata, or telemetry request fails closed.
 def no_connect(*args, **kwargs):

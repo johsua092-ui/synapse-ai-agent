@@ -9,7 +9,7 @@ from agent.manual_compression_feedback import compression_aborted_warning, summa
 from run_agent import AIAgent
 
 # Long enough that the error code sits past the 220-character cap on the stored error text.
-MODEL = "nousresearch/hermes-4-405b-instruct-reasoning-preview-2026-11"
+MODEL = "nousresearch/synapse-4-405b-instruct-reasoning-preview-2026-11"
 
 
 def _data_policy_denied(model: str) -> openai.PermissionDeniedError:

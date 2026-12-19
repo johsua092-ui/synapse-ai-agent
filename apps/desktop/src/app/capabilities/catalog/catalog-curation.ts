@@ -1,4 +1,4 @@
-import { isOfficialSkillSource } from '@hermes/shared'
+import { isOfficialSkillSource } from '@synapse/shared'
 
 import curation from '../../../../../shared/src/catalog-curation.json'
 

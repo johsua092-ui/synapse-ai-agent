@@ -13,7 +13,7 @@ from gateway import session_detached_workers as detached
 from gateway.session_authority import admission_row
 from gateway.session_managed_worker import _automation_kind
 from gateway.session_queue_batch import compile_claim
-from hermes_cli.process_identity import worker_birth
+from synapse_cli.process_identity import worker_birth
 from persistence.core.errors import AuthorityRefusal
 from persistence_assembly import open_persistence, profile_scope
 from tests.fixtures.storage_seed import seed_session
@@ -76,7 +76,7 @@ def test_recover_spares_only_a_live_matching_process(reserved, identity, tmp_pat
         child.wait(timeout=5)
     if identity == 'earlier-boot':
         # Linux births are boot-relative ticks: after a reboot a reused pid can carry the same one.
-        monkeypatch.setattr('hermes_cli.process_identity._live_boot_id', lambda: 'a-later-boot')
+        monkeypatch.setattr('synapse_cli.process_identity._live_boot_id', lambda: 'a-later-boot')
     new = store.runtime.begin_epoch(instance_id='new')
     store.admissions.recover(epoch=new)
     store.admissions.recover(epoch=new)  # a repeat must not undo an already transferred row
@@ -301,10 +301,10 @@ def test_an_unreadable_boot_id_holds_a_matching_worker(reserved, monkeypatch, un
     store, old, claimed, child = reserved
     with monkeypatch.context() as boot:
         if unreadable != 'at-recovery':
-            boot.setattr('hermes_cli.process_identity._live_boot_id', lambda: None)
+            boot.setattr('synapse_cli.process_identity._live_boot_id', lambda: None)
         _reserve(store, old, claimed, child)
     if unreadable != 'at-reservation':
-        monkeypatch.setattr('hermes_cli.process_identity._live_boot_id', lambda: None)
+        monkeypatch.setattr('synapse_cli.process_identity._live_boot_id', lambda: None)
     if unreadable == 'both-exited':
         child.stdin.close()
         child.wait(timeout=5)

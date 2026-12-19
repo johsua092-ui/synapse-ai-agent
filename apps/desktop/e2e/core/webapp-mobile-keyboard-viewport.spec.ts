@@ -98,10 +98,10 @@ test('tall resizes-content phone keyboard keeps Portal draft and compact dialog 
   test.setTimeout(180_000)
 
   await withWebapp('webapp-mobile-keyboard-viewport', async (sandbox, _provider, browser) => {
-    seedUiPreferences(sandbox.hermesHome, {
-      'hermes.desktop.agentShell.v1': 'true',
-      'hermes.desktop.guidance.v1': JSON.stringify(GUIDANCE_SEEN),
-      'hermes.desktop.interfaceMode.v1': 'advanced'
+    seedUiPreferences(sandbox.synapseHome, {
+      'synapse.desktop.agentShell.v1': 'true',
+      'synapse.desktop.guidance.v1': JSON.stringify(GUIDANCE_SEEN),
+      'synapse.desktop.interfaceMode.v1': 'advanced'
     })
 
     const context = await browser.newContext({
@@ -112,7 +112,7 @@ test('tall resizes-content phone keyboard keeps Portal draft and compact dialog 
     })
 
     await context.addInitScript(() => {
-      localStorage.setItem('hermes:update-toast-snooze-until', String(Date.now() + 86_400_000))
+      localStorage.setItem('synapse:update-toast-snooze-until', String(Date.now() + 86_400_000))
     })
 
     const page = await context.newPage()
@@ -207,7 +207,7 @@ test('tall resizes-content phone keyboard keeps Portal draft and compact dialog 
     })
 
     await desktopCtx.addInitScript(() => {
-      localStorage.setItem('hermes:update-toast-snooze-until', String(Date.now() + 86_400_000))
+      localStorage.setItem('synapse:update-toast-snooze-until', String(Date.now() + 86_400_000))
     })
 
     const desktopPage = await desktopCtx.newPage()
@@ -244,7 +244,7 @@ test('tall resizes-content phone keyboard keeps Portal draft and compact dialog 
     })
 
     await tabletCtx.addInitScript(() => {
-      localStorage.setItem('hermes:update-toast-snooze-until', String(Date.now() + 86_400_000))
+      localStorage.setItem('synapse:update-toast-snooze-until', String(Date.now() + 86_400_000))
     })
 
     const tabletPage = await tabletCtx.newPage()
@@ -289,7 +289,7 @@ test('tall resizes-content phone keyboard keeps Portal draft and compact dialog 
     })
 
     await notchCtx.addInitScript(() => {
-      localStorage.setItem('hermes:update-toast-snooze-until', String(Date.now() + 86_400_000))
+      localStorage.setItem('synapse:update-toast-snooze-until', String(Date.now() + 86_400_000))
     })
 
     const notchPage = await notchCtx.newPage()

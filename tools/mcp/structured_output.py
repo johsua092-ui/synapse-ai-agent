@@ -25,7 +25,7 @@ from typing import Any
 
 logger = logging.getLogger("tools.mcp.client")
 
-_HOOK_MARKER = "_hermes_lenient_output_validation"
+_HOOK_MARKER = "_synapse_lenient_output_validation"
 # (server, tool) pairs already warned about: one WARNING per pair, DEBUG afterwards.
 _warned: set[tuple[str, str]] = set()
 

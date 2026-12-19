@@ -6,7 +6,7 @@ from gateway.session_authority import LiveSession, SessionAuthority
 from gateway.session_automation import GOAL_WAKE, queued_goal_wakes
 from gateway.session_contract import SessionRef
 from gateway.session_control_actions import _pause_current_goal, has_running_goal
-from hermes_cli.goals import GoalState
+from synapse_cli.goals import GoalState
 from persistence_assembly import open_persistence, profile_scope
 from tests.fixtures.storage_seed import seed_session
 

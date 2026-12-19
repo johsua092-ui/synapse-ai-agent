@@ -1,7 +1,7 @@
 import { isTimeoutError } from '@/lib/with-timeout'
 
 /**
- * Whether a failed dial of a Hermes Cloud machine is its cold start: the machine (asleep, or still
+ * Whether a failed dial of a Synapse Cloud machine is its cold start: the machine (asleep, or still
  * starting) did not answer in time, or answered "not yet" (503). Only that is the "available,
  * waking" state the app parks and retries quietly. Anything else (stopped, access lost, an update
  * required, a local gateway that will not start) is a real failure the user sees with its reason.
@@ -11,8 +11,8 @@ import { isTimeoutError } from '@/lib/with-timeout'
  * unreachable-host answer. A refused connection (nothing listening) is not a cold start.
  */
 const COLD_START_MARKERS = [
-  'Timed out connecting to Hermes backend',
-  'Timed out reconnecting to Hermes backend',
+  'Timed out connecting to Synapse backend',
+  'Timed out reconnecting to Synapse backend',
   'Timed out re-minting the gateway WebSocket URL',
   'the connection timed out or the host could not be resolved',
   'while refreshing its WebSocket ticket. Try reconnecting.'
@@ -32,15 +32,15 @@ export function isCloudColdStart(error: unknown): boolean {
 }
 
 /**
- * The REAL failures of a Hermes Cloud machine, by main's own wording (an IPC rejection keeps only the
+ * The REAL failures of a Synapse Cloud machine, by main's own wording (an IPC rejection keeps only the
  * message): stopped or failed (the listing's lifecycle; no dial wakes it) and lost access. Only these
  * make the machine read as failed. Everything else a dial can meet means it is available: asleep,
  * waking (a cold start), waiting on a sign-in, a profile this gateway does not serve, a transport
  * hiccup. An allowlist, so a new waiting state can never read as broken.
  */
 const REAL_FAILURES = [
-  /This Hermes Cloud machine is [a-z]+\. Start it in Hermes Cloud, then try again\./,
-  /You no longer have access to this Hermes Cloud agent\.[^\n]*/
+  /This Synapse Cloud machine is [a-z]+\. Start it in Synapse Cloud, then try again\./,
+  /You no longer have access to this Synapse Cloud agent\.[^\n]*/
 ] as const
 
 export function cloudRealFailureReason(error: unknown): null | string {

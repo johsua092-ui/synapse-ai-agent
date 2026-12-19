@@ -1,7 +1,7 @@
 import { createContext, type RefObject } from 'react'
 
-import { type ProfileScope, saveHermesConfig } from '@/hermes'
-import type { HermesConfigRecord } from '@/types/hermes'
+import { type ProfileScope, saveSynapseConfig } from '@/synapse'
+import type { SynapseConfigRecord } from '@/types/synapse'
 
 import { diffConfig } from './helpers'
 
@@ -12,8 +12,8 @@ export interface DraftRemoval {
 }
 
 export interface ConfigSettingsDraft {
-  config: HermesConfigRecord
-  baseline: HermesConfigRecord
+  config: SynapseConfigRecord
+  baseline: SynapseConfigRecord
   writeScope: ProfileScope | undefined
   version: number
   savedVersion: number
@@ -43,10 +43,10 @@ export function isOwnedPath(ownedKeys: readonly string[], path: readonly string[
 
 /** *config* with every owned key taken from *source* (removed where *source* lacks it). */
 export function withOwnedFrom(
-  config: HermesConfigRecord,
-  source: HermesConfigRecord,
+  config: SynapseConfigRecord,
+  source: SynapseConfigRecord,
   ownedKeys: readonly string[]
-): HermesConfigRecord {
+): SynapseConfigRecord {
   return ownedKeys.reduce((next, key) => {
     const path = key.split('.')
     const entry = entryAt(source, path)
@@ -61,7 +61,7 @@ export function withOwnedFrom(
  *  import's choice lands after it (last intent wins; a refused pick cannot swallow it). */
 export function importedOwnedWrites(
   pending: ConfigSettingsDraft,
-  imported: HermesConfigRecord
+  imported: SynapseConfigRecord
 ): Record<string, unknown> {
   return Object.fromEntries(
     pending.ownedKeys.flatMap(key => {
@@ -81,7 +81,7 @@ export function importedOwnedWrites(
 }
 
 /** *config* with the entries the backend reported writing (dotted key -> value; null: removed). */
-export function withWritten(config: HermesConfigRecord, written: Record<string, unknown>): HermesConfigRecord {
+export function withWritten(config: SynapseConfigRecord, written: Record<string, unknown>): SynapseConfigRecord {
   return Object.entries(written).reduce(
     (next, [key, value]) =>
       value === null || value === undefined
@@ -92,7 +92,7 @@ export function withWritten(config: HermesConfigRecord, written: Record<string, 
 }
 
 /** A fresh draft seeded from *config*, writing to *writeScope*. */
-export function newConfigDraft(config: HermesConfigRecord, writeScope: ProfileScope | undefined): ConfigSettingsDraft {
+export function newConfigDraft(config: SynapseConfigRecord, writeScope: ProfileScope | undefined): ConfigSettingsDraft {
   return {
     config,
     baseline: config,
@@ -110,7 +110,7 @@ export function newConfigDraft(config: HermesConfigRecord, writeScope: ProfileSc
 export const ConfigSettingsDraftContext = createContext<RefObject<ConfigSettingsDraft | null> | null>(null)
 
 /** The entry at *path* in *config*, read by segment (a name like `constructor` is data). */
-function entryAt(config: HermesConfigRecord, path: readonly string[]): { value: unknown } | undefined {
+function entryAt(config: SynapseConfigRecord, path: readonly string[]): { value: unknown } | undefined {
   let node: unknown = config
 
   for (const key of path) {
@@ -125,16 +125,16 @@ function entryAt(config: HermesConfigRecord, path: readonly string[]): { value: 
 }
 
 /** *patch* with *value* at *path*, copying each object on the way. */
-function withEntry(patch: HermesConfigRecord, path: readonly string[], value: unknown): HermesConfigRecord {
+function withEntry(patch: SynapseConfigRecord, path: readonly string[], value: unknown): SynapseConfigRecord {
   const [key, ...rest] = path
   const child = patch[key]
   const nested = typeof child === 'object' && child !== null && !Array.isArray(child) ? child : {}
 
-  return { ...patch, [key]: rest.length === 0 ? value : withEntry(nested as HermesConfigRecord, rest, value) }
+  return { ...patch, [key]: rest.length === 0 ? value : withEntry(nested as SynapseConfigRecord, rest, value) }
 }
 
 /** *patch* without the entry at *path* (objects on the way copied; a missing path is a no-op). */
-function withoutEntry(patch: HermesConfigRecord, path: readonly string[]): HermesConfigRecord {
+function withoutEntry(patch: SynapseConfigRecord, path: readonly string[]): SynapseConfigRecord {
   const [key, ...rest] = path
 
   if (!Object.prototype.hasOwnProperty.call(patch, key)) {
@@ -150,7 +150,7 @@ function withoutEntry(patch: HermesConfigRecord, path: readonly string[]): Herme
   const child = patch[key]
 
   return typeof child === 'object' && child !== null && !Array.isArray(child)
-    ? { ...patch, [key]: withoutEntry(child as HermesConfigRecord, rest) }
+    ? { ...patch, [key]: withoutEntry(child as SynapseConfigRecord, rest) }
     : patch
 }
 
@@ -167,9 +167,9 @@ function withoutEntry(patch: HermesConfigRecord, path: readonly string[]): Herme
 export async function saveDraftSnapshot(
   pending: ConfigSettingsDraft,
   v: number,
-  snapshot: HermesConfigRecord,
+  snapshot: SynapseConfigRecord,
   failedMessage: string
-): Promise<HermesConfigRecord> {
+): Promise<SynapseConfigRecord> {
   const asked = pending.removals.filter(
     removal => removal.version <= v && !isOwnedPath(pending.ownedKeys, removal.path)
   )
@@ -187,7 +187,7 @@ export async function saveDraftSnapshot(
     diffConfig(pending.baseline, plain)
   )
 
-  const result = await saveHermesConfig(patch, pending.writeScope, { unset })
+  const result = await saveSynapseConfig(patch, pending.writeScope, { unset })
 
   if (!result.ok) {
     throw new Error(failedMessage)

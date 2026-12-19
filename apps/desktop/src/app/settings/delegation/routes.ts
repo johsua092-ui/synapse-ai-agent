@@ -1,6 +1,6 @@
-import type { ModelOptionProvider } from '@hermes/shared'
+import type { ModelOptionProvider } from '@synapse/shared'
 
-import type { DelegationModelMap, DelegationModelRoute, DelegationProfileRoutes } from '@/hermes'
+import type { DelegationModelMap, DelegationModelRoute, DelegationProfileRoutes } from '@/synapse'
 import { CONTEXT_VARIANT_SUFFIX, contextBudgetLabel } from '@/lib/context-variant'
 
 /** The fields the route dialog edits; every other key of a stored route round-trips untouched. */

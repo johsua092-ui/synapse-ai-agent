@@ -14,7 +14,7 @@ async def test_each_claimed_turn_binds_its_admission_fence(monkeypatch):
     from gateway.platforms.event import MessageEvent
     from gateway.session_authority import initialize_session_authority
     from gateway.session_results import execution_result
-    from hermes_scope import LOCAL_OWNER, Fence, TurnScope, current_scope
+    from synapse_scope import LOCAL_OWNER, Fence, TurnScope, current_scope
 
     runner, adapter, _sent = _owner(monkeypatch)
     authority = await initialize_session_authority(runner, profile_id='default', instance_id='owner')

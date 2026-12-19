@@ -1,4 +1,4 @@
-import type { CanonicalClientIdentity } from '@hermes/shared'
+import type { CanonicalClientIdentity } from '@synapse/shared'
 
 import { isBrowserHostedDesktop } from '@/lib/platform'
 
@@ -21,15 +21,15 @@ function usable(candidate: unknown): candidate is string {
 
 function baseClientIdentity(): CanonicalClientIdentity {
   return isBrowserHostedDesktop()
-    ? { kind: 'webapp', name: 'hermes-webapp' }
-    : { kind: 'desktop', name: 'hermes-desktop' }
+    ? { kind: 'webapp', name: 'synapse-webapp' }
+    : { kind: 'desktop', name: 'synapse-desktop' }
 }
 
 function readVersion(): Promise<string> {
   // Read once per window. This machine's own build comes first: `appVersion` is a display string that can
   // hold spaces a label may not, and on a source install it names the backend. Behind the browser bridge it
   // is the only one, and it is the serving checkout's version.
-  reading ??= Promise.resolve(window.hermesDesktop?.getVersion?.())
+  reading ??= Promise.resolve(window.synapseDesktop?.getVersion?.())
     .then(info => {
       const version = [info?.clientVersion, info?.baseVersion, info?.appVersion].find(usable) ?? ''
       cachedVersion = version

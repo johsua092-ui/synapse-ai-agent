@@ -235,7 +235,7 @@ def prepare_audio_for_route(agent: Any, api_messages: list) -> list:
 
 def _prepare_audio_for_route(agent: Any, api_messages: list) -> list:
     from agent.media_input import decide_media_input_mode
-    from hermes_cli.config import load_config
+    from synapse_cli.config import load_config
 
     cfg = load_config()
     route = dict(provider=(getattr(agent, "provider", "") or "").strip(), model=(getattr(agent, "model", "") or "").strip())

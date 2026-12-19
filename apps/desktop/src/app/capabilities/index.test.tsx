@@ -6,7 +6,7 @@ import { MemoryRouter } from 'react-router'
 import type * as ReactRouterDom from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type * as HermesApi from '@/hermes'
+import type * as SynapseApi from '@/synapse'
 import { TRANSLATIONS } from '@/i18n'
 import { queryClient } from '@/lib/query-client'
 import type * as AgentPlugins from '@/store/agent-plugins'
@@ -25,15 +25,15 @@ const getUsageAnalytics = vi.fn()
 const getProfiles = vi.fn()
 const getSkillContent = vi.fn()
 const getOfficialSkills = vi.fn()
-const getHermesConfigRecord = vi.fn()
+const getSynapseConfigRecord = vi.fn()
 const loadAgentPlugins = vi.fn()
 
 // Partial mock: keep the real module (CapabilitiesView pulls in @/store/profile,
 // whose import-time subscription calls setApiRequestProfile) and stub only the
 // calls we assert on. Args are forwarded so the per-profile scope arg is
 // observable.
-vi.mock('@/hermes', async importOriginal => ({
-  ...(await importOriginal<typeof HermesApi>()),
+vi.mock('@/synapse', async importOriginal => ({
+  ...(await importOriginal<typeof SynapseApi>()),
   getSkills: (profile?: null | string) => getSkills(profile),
   getToolsets: (profile?: null | string) => getToolsets(profile),
   setSkillEnabled: (name: string, enabled: boolean, profile?: null | string) => setSkillEnabled(name, enabled, profile),
@@ -45,7 +45,7 @@ vi.mock('@/hermes', async importOriginal => ({
   getProfiles: () => getProfiles(),
   getSkillContent: (name: string, profile?: null | string) => getSkillContent(name, profile),
   getOfficialSkills: (profile?: null | string) => getOfficialSkills(profile),
-  getHermesConfigRecord: (profile?: unknown) => getHermesConfigRecord(profile)
+  getSynapseConfigRecord: (profile?: unknown) => getSynapseConfigRecord(profile)
 }))
 
 // The plugin list load is the observable edge of the Plugins tab and its count.
@@ -159,7 +159,7 @@ beforeEach(() => {
   getToolsetConfig.mockResolvedValue({ has_category: true, active_provider: null, providers: [] })
   getUsageAnalytics.mockResolvedValue({ tools: [] })
   getOfficialSkills.mockResolvedValue({ skills: [] })
-  getHermesConfigRecord.mockResolvedValue({})
+  getSynapseConfigRecord.mockResolvedValue({})
   loadAgentPlugins.mockResolvedValue(true)
   getSkillContent.mockResolvedValue({
     name: 'web-research',
@@ -207,12 +207,12 @@ describe('CapabilitiesView tabs', { timeout: 60_000 }, () => {
     }
   }
 
-  it('gives the redesign two destinations: Hermes Market opens Plugins · Skills', async () => {
+  it('gives the redesign two destinations: Synapse Market opens Plugins · Skills', async () => {
     expect(await tabsAt('/capabilities')).toEqual({
       order: ['Plugins', 'Skills'],
       selected: 'Plugins'
     })
-    expect(screen.getByRole('heading', { name: 'Hermes Market' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Synapse Market' })).toBeTruthy()
   })
 
   it('gives Apps · Messaging to Connections, in that order (HADESK-236)', async () => {
@@ -339,7 +339,7 @@ describe('CapabilitiesView tabs', { timeout: 60_000 }, () => {
   })
 
   it('holds the Connectors controls until another machine\'s roster says which profile serves the agent', async () => {
-    ;(window as { hermesDesktop?: unknown }).hermesDesktop = {
+    ;(window as { synapseDesktop?: unknown }).synapseDesktop = {
       connections: {
         list: vi.fn().mockResolvedValue({
           version: 2,
@@ -367,12 +367,12 @@ describe('CapabilitiesView tabs', { timeout: 60_000 }, () => {
 
       expect((await screen.findByTestId('connectors-tab')).dataset.controls).toBe('false')
     } finally {
-      delete (window as { hermesDesktop?: unknown }).hermesDesktop
+      delete (window as { synapseDesktop?: unknown }).synapseDesktop
     }
   })
 
   it('releases the Connectors controls once the roster answers', async () => {
-    ;(window as { hermesDesktop?: unknown }).hermesDesktop = {
+    ;(window as { synapseDesktop?: unknown }).synapseDesktop = {
       connections: {
         list: vi.fn().mockResolvedValue({
           version: 2,
@@ -402,12 +402,12 @@ describe('CapabilitiesView tabs', { timeout: 60_000 }, () => {
 
       await waitFor(() => expect(screen.getByTestId('connectors-tab').dataset.controls).toBe('true'))
     } finally {
-      delete (window as { hermesDesktop?: unknown }).hermesDesktop
+      delete (window as { synapseDesktop?: unknown }).synapseDesktop
     }
   })
 
   it('does not hold the Connectors controls when only one connection is registered', async () => {
-    ;(window as { hermesDesktop?: unknown }).hermesDesktop = {
+    ;(window as { synapseDesktop?: unknown }).synapseDesktop = {
       connections: {
         list: vi.fn().mockResolvedValue({
           version: 2,
@@ -434,7 +434,7 @@ describe('CapabilitiesView tabs', { timeout: 60_000 }, () => {
 
       await waitFor(() => expect(screen.getByTestId('connectors-tab').dataset.controls).toBe('true'))
     } finally {
-      delete (window as { hermesDesktop?: unknown }).hermesDesktop
+      delete (window as { synapseDesktop?: unknown }).synapseDesktop
     }
   })
 
@@ -821,7 +821,7 @@ describe('CapabilitiesView toolset management', { timeout: 60_000 }, () => {
       sources: []
     })
 
-    ;(window as { hermesDesktop?: unknown }).hermesDesktop = { connections, getAgentRoster }
+    ;(window as { synapseDesktop?: unknown }).synapseDesktop = { connections, getAgentRoster }
 
     try {
       await renderSkills(undefined, undefined, '/connections?tab=connectors', ConnectionsView)
@@ -841,7 +841,7 @@ describe('CapabilitiesView toolset management', { timeout: 60_000 }, () => {
       // Connectors are managed on this page, so its tab offers no hand-off to the agent's settings.
       expect(screen.queryByRole('button', { name: TRANSLATIONS.en.skills.openAgentSettings })).toBeNull()
     } finally {
-      delete (window as { hermesDesktop?: unknown }).hermesDesktop
+      delete (window as { synapseDesktop?: unknown }).synapseDesktop
     }
   })
 
@@ -986,7 +986,7 @@ describe('CapabilitiesView toolset management', { timeout: 60_000 }, () => {
       throw new Error(`unexpected ${path}`)
     })
 
-    ;(window as { hermesDesktop?: unknown }).hermesDesktop = { api }
+    ;(window as { synapseDesktop?: unknown }).synapseDesktop = { api }
     getSkills.mockResolvedValue(
       ['agent-git-oracle', 'pdf'].map(name => ({ name, description: name, enabled: true, usage: 0, provenance: 'hub' }))
     )
@@ -1015,7 +1015,7 @@ describe('CapabilitiesView toolset management', { timeout: 60_000 }, () => {
       expect(screen.queryByRole('button', { name: /^Add (Agent Git Oracle|My Pdf)$/ })).toBeNull()
       expect(installHubSkill).not.toHaveBeenCalled()
     } finally {
-      delete (window as { hermesDesktop?: unknown }).hermesDesktop
+      delete (window as { synapseDesktop?: unknown }).synapseDesktop
     }
   })
 })
@@ -1089,18 +1089,18 @@ describe('CapabilitiesView plugins and tab counts', { timeout: 60_000 }, () => {
     await screen.findByRole('switch', { name: 'Turn Web Search toolset off' })
 
     expect(loadAgentPlugins).not.toHaveBeenCalled()
-    expect(getHermesConfigRecord).not.toHaveBeenCalled()
+    expect(getSynapseConfigRecord).not.toHaveBeenCalled()
 
     // The redesigned page does count them.
     cleanup()
     await renderAt({ tab: 'toolsets' })
     await waitFor(() => expect(loadAgentPlugins).toHaveBeenCalled())
-    expect(getHermesConfigRecord).toHaveBeenCalled()
+    expect(getSynapseConfigRecord).toHaveBeenCalled()
   })
 
   it("the redesigned page does not count another machine's plugins through this window's gateway", async () => {
     await renderAt({ tab: 'toolsets', fixedConnection: 'homelab', fixedProfile: 'researcher' })
-    await waitFor(() => expect(getHermesConfigRecord).toHaveBeenCalled())
+    await waitFor(() => expect(getSynapseConfigRecord).toHaveBeenCalled())
 
     expect(loadAgentPlugins).not.toHaveBeenCalled()
   })
@@ -1169,7 +1169,7 @@ describe('CapabilitiesView plugins and tab counts', { timeout: 60_000 }, () => {
       sources: []
     })
 
-    ;(window as { hermesDesktop?: unknown }).hermesDesktop = { connections, getAgentRoster }
+    ;(window as { synapseDesktop?: unknown }).synapseDesktop = { connections, getAgentRoster }
 
     try {
       await renderAt({ tab: 'toolsets' })
@@ -1179,14 +1179,14 @@ describe('CapabilitiesView plugins and tab counts', { timeout: 60_000 }, () => {
       await waitFor(() => expect(getToolsets).toHaveBeenCalledWith({ connectionId: 'homelab', profile: served }))
       expect(within(screen.getByRole('combobox')).getByText('inbox-bot — Homelab')).toBeTruthy()
     } finally {
-      delete (window as { hermesDesktop?: unknown }).hermesDesktop
+      delete (window as { synapseDesktop?: unknown }).synapseDesktop
     }
   })
 })
 
-// HADESK-336: Hermes Market keeps the tab row page-level (tabs + view toggle) and gives each tab
+// HADESK-336: Synapse Market keeps the tab row page-level (tabs + view toggle) and gives each tab
 // its own tools row directly below it.
-describe('Hermes Market two-row header (HADESK-336)', { timeout: 60_000 }, () => {
+describe('Synapse Market two-row header (HADESK-336)', { timeout: 60_000 }, () => {
   const slot = (name: string) => document.querySelector<HTMLElement>(`[data-slot="${name}"]`)
 
   beforeEach(() => {

@@ -1,4 +1,4 @@
-"""Live-voice hand-offs to Hermes turns (``speech.voice.live_delegation``): the contract a CLI or
+"""Live-voice hand-offs to Synapse turns (``speech.voice.live_delegation``): the contract a CLI or
 Discord Grok Voice call depends on, driven through the controller with a recording session and
 turn runner."""
 
@@ -69,7 +69,7 @@ def call():
 
 def test_ask_runs_a_turn_and_its_answer_is_spoken_verbatim(call):
     ctrl, session, runner, tool = call
-    tool("ask_hermes", "c1", request="list the files here")
+    tool("ask_synapse", "c1", request="list the files here")
     assert runner.submitted == ["list the files here"]
     # Handed off without a word: the voice gets a turn to restate the task.
     assert session.outputs == [("c1", {"status": "working"}, True)]
@@ -82,13 +82,13 @@ def test_ask_runs_a_turn_and_its_answer_is_spoken_verbatim(call):
 
 def test_second_ask_while_working_is_refused_and_a_steer_redirects_the_same_task(call):
     ctrl, session, runner, tool = call
-    tool("ask_hermes", "c1", request="book a table for two on Friday")
+    tool("ask_synapse", "c1", request="book a table for two on Friday")
     assert ctrl.claim_turn("book a table for two on Friday")  # the surface starts its turn
-    tool("ask_hermes", "c2", request="what's the weather")
+    tool("ask_synapse", "c2", request="what's the weather")
     assert runner.submitted == ["book a table for two on Friday"]
     assert session.outputs[-1][1]["status"] == "busy"
 
-    tool("steer_hermes", "c3", message="make it Thursday")
+    tool("steer_synapse", "c3", message="make it Thursday")
     assert runner.interrupts == 1 and runner.submitted[-1] == "make it Thursday"
     assert session.outputs[-1] == ("c3", {"status": "steered"}, True)
     # The interrupted predecessor is never the result; the steered turn is, under either text.
@@ -100,9 +100,9 @@ def test_second_ask_while_working_is_refused_and_a_steer_redirects_the_same_task
 
 def test_cancelled_task_is_swallowed_silently(call):
     ctrl, session, runner, tool = call
-    tool("ask_hermes", "c1", request="research e-bikes")
+    tool("ask_synapse", "c1", request="research e-bikes")
     assert ctrl.claim_turn("research e-bikes")
-    tool("cancel_hermes", "c2")
+    tool("cancel_synapse", "c2")
     assert runner.interrupts == 1
     assert session.outputs[-1] == ("c2", {"status": "cancelled"}, True)
     assert not ctrl.consult_active
@@ -113,7 +113,7 @@ def test_cancelled_task_is_swallowed_silently(call):
 def test_long_answer_is_cut_for_speech_but_keeps_the_question_it_asks():
     session, runner = _Session(), _Runner()
     ctrl = LiveDelegationController(session, runner)
-    ctrl.on_function_call("ask_hermes", "c1", json.dumps({"request": "compare five e-bikes"}))
+    ctrl.on_function_call("ask_synapse", "c1", json.dumps({"request": "compare five e-bikes"}))
     body = " ".join(f"Bike {i} has a range of {i}0 miles and weighs {i}5 pounds." for i in range(1, 15))
     assert ctrl.on_turn_complete("compare five e-bikes", f"{body} Which one would you like?")
     spoken = session.spoken[0]
@@ -124,16 +124,16 @@ def test_long_answer_is_cut_for_speech_but_keeps_the_question_it_asks():
 def test_cancelling_a_task_still_queued_withdraws_it_and_interrupts_nothing(call):
     """Queued behind a typed turn: the typed turn runs on; the hand-off never starts."""
     ctrl, _session, runner, tool = call
-    tool("ask_hermes", "c1", request="research e-bikes")
-    tool("cancel_hermes", "c2")
+    tool("ask_synapse", "c1", request="research e-bikes")
+    tool("cancel_synapse", "c2")
     assert runner.withdrawn == ["research e-bikes"] and runner.interrupts == 0
     assert not ctrl.consult_active and not ctrl.owns_turn("research e-bikes")
-    tool("ask_hermes", "c3", request="what's the weather")  # free for the next task at once
+    tool("ask_synapse", "c3", request="what's the weather")  # free for the next task at once
     assert runner.submitted[-1] == "what's the weather"
 
 
 def test_an_answer_the_ended_session_cannot_say_goes_back_to_the_surface(call):
     ctrl, session, _runner, tool = call
-    tool("ask_hermes", "c1", request="list the files here")
-    session.speak_verbatim = lambda text: False  # the call ended while Hermes worked
+    tool("ask_synapse", "c1", request="list the files here")
+    session.speak_verbatim = lambda text: False  # the call ended while Synapse worked
     assert not ctrl.on_turn_complete("list the files here", "Two files.")  # the surface delivers it

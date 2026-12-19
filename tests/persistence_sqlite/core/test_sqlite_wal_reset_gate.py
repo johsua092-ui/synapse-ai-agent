@@ -1,6 +1,6 @@
 """SQLite WAL-reset vulnerability gate (issue #69784).
 
-Hermes must not *enable* multi-process WAL on SQLite builds that still contain
+Synapse must not *enable* multi-process WAL on SQLite builds that still contain
 the upstream WAL-reset corruption bug:
 https://sqlite.org/wal.html#walresetbug
 
@@ -55,7 +55,7 @@ class TestApplyWalWalResetGate:
             sqlite_support, "is_sqlite_wal_reset_vulnerable", lambda version_info=None: True
         )
         conn = sqlite3.connect(str(tmp_path / "fresh.db"))
-        with caplog.at_level("WARNING", logger="hermes_state"):
+        with caplog.at_level("WARNING", logger="synapse_state"):
             mode = apply_wal_with_fallback(conn, db_label="fresh.db")
         assert mode == "delete"
         assert conn.execute("PRAGMA journal_mode").fetchone()[0].lower() == "delete"
@@ -81,7 +81,7 @@ class TestApplyWalWalResetGate:
 
         conn = sqlite3.connect(str(path), timeout=30.0)
         try:
-            with caplog.at_level("WARNING", logger="hermes_state"):
+            with caplog.at_level("WARNING", logger="synapse_state"):
                 mode = apply_wal_with_fallback(conn, db_label="prior_wal.db")
             assert mode == "wal"
             assert conn.execute("PRAGMA journal_mode").fetchone()[0].lower() == "wal"
@@ -144,7 +144,7 @@ class TestNoDowngradeUnderConcurrentOpeners:
 
             conn = sqlite3.connect(str(db), timeout=30.0)
             try:
-                with caplog.at_level("WARNING", logger="hermes_state"):
+                with caplog.at_level("WARNING", logger="synapse_state"):
                     mode = apply_wal_with_fallback(conn, db_label="live_wal.db")
                 # Asserted while the second opener still holds the DB:
                 assert holder.poll() is None, "holder must still be alive here"
@@ -206,7 +206,7 @@ class TestNoDowngradeUnderConcurrentOpeners:
                 # Sanity: the probe really is blocked right now.
                 with pytest.raises(sqlite3.OperationalError):
                     conn.execute("PRAGMA journal_mode").fetchone()
-                with caplog.at_level("WARNING", logger="hermes_state"):
+                with caplog.at_level("WARNING", logger="synapse_state"):
                     mode = apply_wal_with_fallback(conn, db_label="locked_wal.db")
                 assert mode == "wal"
                 assert any(
@@ -238,7 +238,7 @@ class TestNoDowngradeUnderConcurrentOpeners:
         )
         conn = sqlite3.connect(str(tmp_path / "exclusive.db"))
         try:
-            with caplog.at_level("WARNING", logger="hermes_state"):
+            with caplog.at_level("WARNING", logger="synapse_state"):
                 mode = apply_wal_with_fallback(conn, db_label="exclusive.db")
             assert mode == "delete"
             assert (
@@ -268,7 +268,7 @@ class TestNoDowngradeUnderConcurrentOpeners:
             str(tmp_path / "race.db"), factory=_FlipLockedConnection
         )
         try:
-            with caplog.at_level("WARNING", logger="hermes_state"):
+            with caplog.at_level("WARNING", logger="synapse_state"):
                 mode = apply_wal_with_fallback(conn, db_label="race.db")
             assert mode == "delete"  # observed pre-flip mode, not a forced flip
             assert any(

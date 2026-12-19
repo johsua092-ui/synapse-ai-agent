@@ -87,7 +87,7 @@ def test_registered_bionic_stage_preserves_host_facts(tmp_path, monkeypatch, loc
 
     target = "linux-arm64-bionic"
     payload = elf_with_runpath(get_package("python")._BIONIC_RUNPATH)
-    monkeypatch.setenv("HERMES_RUNTIME_DIR", str(tmp_path / "runtime"))
+    monkeypatch.setenv("SYNAPSE_RUNTIME_DIR", str(tmp_path / "runtime"))
     monkeypatch.setattr(paths, "lockfile_path", lambda: tmp_path / "lock.json")
     facts = paths.facts_path()
     facts.parent.mkdir(parents=True, exist_ok=True)

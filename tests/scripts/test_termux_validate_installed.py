@@ -101,7 +101,7 @@ def _write_tui_launcher(base: Path, *, ready_file: Path, emit_ready: bool) -> Pa
         "import os, select, subprocess, sys\n"
         "from pathlib import Path\n"
         "daemon_script, ready_file = sys.argv[1], Path(sys.argv[2])\n"
-        "logs_dir = Path(os.environ['HERMES_HOME']) / 'logs'\n"
+        "logs_dir = Path(os.environ['SYNAPSE_HOME']) / 'logs'\n"
         "logs_dir.mkdir(parents=True, exist_ok=True)\n"
         "with (logs_dir / 'gateway-stdio.log').open('ab', buffering=0) as log:\n"
         "    subprocess.Popen(\n"
@@ -126,7 +126,7 @@ def _write_tui_launcher(base: Path, *, ready_file: Path, emit_ready: bool) -> Pa
         + tail,
         encoding="utf-8",
     )
-    launcher = base / "hermes"
+    launcher = base / "synapse"
     launcher.write_text(
         "#!/bin/sh\n"
         f"exec {shlex.quote(sys.executable)} {shlex.quote(str(launcher_py))} \"$@\"\n",
@@ -148,7 +148,7 @@ def test_tui_smoke_reaps_reparented_detached_log_writer_before_return(tmp_path):
     env = {
         **os.environ,
         "HOME": str(proof_home),
-        "HERMES_HOME": str(proof_home / "state"),
+        "SYNAPSE_HOME": str(proof_home / "state"),
         "PYTHONPYCACHEPREFIX": str(proof_home / "pycache"),
     }
     record: dict | None = None
@@ -179,7 +179,7 @@ def test_tui_smoke_reaps_reparented_log_writer_even_when_tui_exits_before_ready(
     env = {
         **os.environ,
         "HOME": str(proof_home),
-        "HERMES_HOME": str(proof_home / "state"),
+        "SYNAPSE_HOME": str(proof_home / "state"),
         "PYTHONPYCACHEPREFIX": str(proof_home / "pycache"),
     }
     record: dict | None = None
@@ -211,7 +211,7 @@ def test_tui_smoke_reaps_reparented_writer_behind_symlinked_home(tmp_path):
     env = {
         **os.environ,
         "HOME": str(linked_home),
-        "HERMES_HOME": str(linked_home / "state"),
+        "SYNAPSE_HOME": str(linked_home / "state"),
         "PYTHONPYCACHEPREFIX": str(linked_home / "pycache"),
     }
     record: dict | None = None
@@ -238,7 +238,7 @@ def test_stop_home_processes_reaps_open_log_writer_and_leaves_unrelated_sibling_
     unrelated_env = {
         **os.environ,
         "HOME": str(unrelated_home),
-        "HERMES_HOME": str(unrelated_home / "state"),
+        "SYNAPSE_HOME": str(unrelated_home / "state"),
         "PYTHONPYCACHEPREFIX": str(unrelated_home / "pycache"),
     }
     writer_record = _spawn_reparented_writer(
@@ -276,7 +276,7 @@ def test_stop_home_processes_accepts_single_use_generator(tmp_path):
     env = {
         **os.environ,
         "HOME": str(proof_home),
-        "HERMES_HOME": str(proof_home / "state"),
+        "SYNAPSE_HOME": str(proof_home / "state"),
         "PYTHONPYCACHEPREFIX": str(proof_home / "pycache"),
     }
     record = _spawn_reparented_writer(
@@ -306,7 +306,7 @@ def test_stop_home_processes_reaps_gateway_pid_record_fallback(tmp_path, monkeyp
     unrelated_env = {
         **os.environ,
         "HOME": str(unrelated_home),
-        "HERMES_HOME": str(unrelated_home / "state"),
+        "SYNAPSE_HOME": str(unrelated_home / "state"),
         "PYTHONPYCACHEPREFIX": str(unrelated_home / "pycache"),
     }
     daemon = subprocess.Popen(
@@ -378,7 +378,7 @@ def test_proof_home_dir_cleans_up_reparented_writer_and_never_masks_validation_f
             env = {
                 **os.environ,
                 "HOME": str(home),
-                "HERMES_HOME": str(home / "state"),
+                "SYNAPSE_HOME": str(home / "state"),
                 "PYTHONPYCACHEPREFIX": str(home / "pycache"),
             }
             record = _spawn_reparented_writer(
@@ -417,11 +417,11 @@ def test_proof_home_dir_cleans_up_reparented_writer_and_never_masks_validation_f
 @pytest.mark.platforms("posix")
 def test_build_validation_env_disables_lazy_installs_and_isolates_home(tmp_path):
     prefix = tmp_path / "data" / "data" / "com.termux" / "files" / "usr"
-    root = prefix / "lib" / "hermes-agent"
-    home = prefix / "tmp" / "hermes-install-proof-test"
+    root = prefix / "lib" / "synapse-agent"
+    home = prefix / "tmp" / "synapse-install-proof-test"
     env = validate_installed.build_validation_env(prefix, root, home)
-    assert env["HERMES_DISABLE_LAZY_INSTALLS"] == "1"
+    assert env["SYNAPSE_DISABLE_LAZY_INSTALLS"] == "1"
     assert env["HOME"] == str(home)
-    assert env["HERMES_HOME"] == str(home / "state")
+    assert env["SYNAPSE_HOME"] == str(home / "state")
     assert env["PYTHONPYCACHEPREFIX"] == str(home / "pycache")
-    assert env["HERMES_RUNTIME_DIR"] == str(root / "tools")
+    assert env["SYNAPSE_RUNTIME_DIR"] == str(root / "tools")

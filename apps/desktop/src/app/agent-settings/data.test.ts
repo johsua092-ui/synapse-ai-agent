@@ -7,7 +7,7 @@ import { getAgentMessaging, getAgentRoutines, saveAgentRoutine } from './data'
 afterEach(() => vi.restoreAllMocks())
 
 it('pins every read and routine write to the named gateway and profile', async () => {
-  const request = vi.spyOn(client, 'hermesApi').mockResolvedValue({})
+  const request = vi.spyOn(client, 'synapseApi').mockResolvedValue({})
 
   for (const connectionId of ['alpha', 'beta']) {
     const owner = { connectionId, profile: 'research' }

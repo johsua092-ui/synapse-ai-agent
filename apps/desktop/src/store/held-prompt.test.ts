@@ -89,7 +89,7 @@ describe('a message held until sign up', () => {
 
     store.takeHeldPromptOnce(run)
 
-    expect(request).toHaveBeenCalledWith('hermes.desktop.heldPrompt.claim', expect.any(Function))
+    expect(request).toHaveBeenCalledWith('synapse.desktop.heldPrompt.claim', expect.any(Function))
     expect(run).toHaveBeenCalledWith('one holder')
     expect(window.localStorage.getItem(HELD_PROMPT_KEY)).toBeNull()
   })

@@ -12,7 +12,7 @@ import { activeGatewayConnectionId, isActivePrimary } from '@/store/gateway'
 import { $activeGatewayProfile, normalizeProfileKey } from '@/store/profile'
 import { isSessionOwnerRoute, type SessionOwnerRoute, type SessionOwnerScope } from '@/store/session-request-router'
 import { knownOwnerForSession } from '@/store/session-states'
-import type { SessionRuntimeInfo } from '@/types/hermes'
+import type { SessionRuntimeInfo } from '@/types/synapse'
 
 // A bare profile dials the profile door (the primary, or a connection-less pool
 // socket), so it is the active gateway only while that door is active, never

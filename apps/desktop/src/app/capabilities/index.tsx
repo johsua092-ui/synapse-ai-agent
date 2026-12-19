@@ -7,7 +7,7 @@ import { Link, useNavigate } from 'react-router'
 
 import { PageLoader } from '@/components/page-loader'
 import { Button } from '@/components/ui/button'
-import type { ProfileScope } from '@/hermes'
+import type { ProfileScope } from '@/synapse'
 import { type Translations, useI18n } from '@/i18n'
 import { queryClient } from '@/lib/query-client'
 import { invalidateSlashCompletions } from '@/lib/slash-completion-cache'
@@ -619,11 +619,11 @@ function capabilitiesShellMeta({
   }
 
   return {
-    // Hermes Market's category page draws the HADESK-387 breadcrumb/H1 itself, like Connections'
+    // Synapse Market's category page draws the HADESK-387 breadcrumb/H1 itself, like Connections'
     // category page; the shell hides its header and tabs while it is open.
     hideHeader: catalogDrilldown,
     pageDescription: presentation.pageTitle && !catalogDrilldown ? description : undefined,
-    pageTitle: presentation.pageTitle && !catalogDrilldown ? 'Hermes Market' : undefined,
+    pageTitle: presentation.pageTitle && !catalogDrilldown ? 'Synapse Market' : undefined,
     tabs
   }
 }

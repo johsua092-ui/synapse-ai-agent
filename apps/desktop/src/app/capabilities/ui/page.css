@@ -23,7 +23,7 @@
 }
 
 /* Bot Mode's Advanced section embeds the whole Capabilities view in the dialog's bordered,
-   scrolling frame (plugins/hermes-bots/dialog-parts.tsx, data-slot="capabilities-frame").
+   scrolling frame (plugins/synapse-bots/dialog-parts.tsx, data-slot="capabilities-frame").
    The Portal card primitive bleeds --portal-settings-inset outward and pads it straight back,
    which assumes a page text edge; the frame has none, so bleed and padding cancelled and every
    section head, row and switch landed on the frame border. Give the frame the page inset (and one

@@ -16,7 +16,7 @@ import {
   setNewChatWorkspaceTarget
 } from '@/store/session'
 import { $sessionStates, $sessionTiles } from '@/store/session-states'
-import type { SessionRuntimeInfo } from '@/types/hermes'
+import type { SessionRuntimeInfo } from '@/types/synapse'
 
 interface CwdActionsOptions {
   activeSessionIdRef: MutableRefObject<string | null>

@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import type { ProfileScope } from '@/api/client'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { PathText } from '@/components/ui/path-text'
-import { deleteProfile } from '@/hermes'
+import { deleteProfile } from '@/synapse'
 import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { activeGatewayConnectionId, retireLocalProfileGateways } from '@/store/gateway'
@@ -105,8 +105,8 @@ export function DeleteProfileDialog({
 
         // The profile is gone. Drop its persisted tiles now — a leftover
         // session/Bot tile restores on relaunch and dials the deleted
-        // profile's backend, whose ensure_hermes_home() re-creates the
-        // directory the delete just removed (hermes-agent#94235). Only a
+        // profile's backend, whose ensure_synapse_home() re-creates the
+        // directory the delete just removed (synapse-agent#94235). Only a
         // route-less drop reaches id-less Bot tiles, `url:` buckets and
         // target-matched tiles, so a delete with no owner stays route-less.
         if (route) {

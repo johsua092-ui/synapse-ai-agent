@@ -188,7 +188,7 @@ def test_cold_refine_prepares_before_spawning_and_refuses_on_skip(tmp_path, monk
     monkeypatch.setattr(cold, "cold_review_parent", fake_parent)
     import sys
     import types
-    fake_run = types.ModuleType("gateway.run")  # the real module's import touches the live hermes home
+    fake_run = types.ModuleType("gateway.run")  # the real module's import touches the live synapse home
     fake_run._interim_metadata = lambda m: m
     fake_run._non_conversational_metadata = lambda m, platform=None: m
     monkeypatch.setitem(sys.modules, "gateway.run", fake_run)

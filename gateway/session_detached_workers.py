@@ -93,7 +93,7 @@ def socket_path(home, execution_id):
 
 def _worker_alive(record, *, numeric_uid=False):
     import psutil
-    from hermes_cli.process_identity import worker_birth
+    from synapse_cli.process_identity import worker_birth
     try:
         proc = psutil.Process(record['pid'])
         if worker_birth(proc) != record['birth'] or proc.status() == psutil.STATUS_ZOMBIE:
@@ -314,7 +314,7 @@ class AdoptedProcess:
 
     def _proc(self):
         import psutil
-        from hermes_cli.process_identity import worker_birth
+        from synapse_cli.process_identity import worker_birth
         try:
             proc = psutil.Process(self.pid)
             return proc if worker_birth(proc) == self.birth else None

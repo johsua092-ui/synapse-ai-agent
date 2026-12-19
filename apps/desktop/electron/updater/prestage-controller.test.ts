@@ -17,7 +17,7 @@ import type { UpdaterStatusWire, UpdaterStrategy } from './index'
 const tempDirs: string[] = []
 
 function makeConfigPath(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hermes-prestage-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'synapse-prestage-'))
   tempDirs.push(dir)
 
   return path.join(dir, 'updates.json')
@@ -242,8 +242,8 @@ describe('PrestageController', () => {
     const strategy = makeStrategy()
     registerPrestageIpc(ipc, controller, async () => strategy)
 
-    expect(await handlers.get('hermes:updates:prestage:get')!(null)).toEqual({ enabled: true, supported: true })
-    expect(await handlers.get('hermes:updates:prestage:set')!(null, false)).toEqual({
+    expect(await handlers.get('synapse:updates:prestage:get')!(null)).toEqual({ enabled: true, supported: true })
+    expect(await handlers.get('synapse:updates:prestage:set')!(null, false)).toEqual({
       enabled: false,
       supported: true
     })

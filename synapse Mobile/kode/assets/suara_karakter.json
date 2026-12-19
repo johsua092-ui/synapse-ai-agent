@@ -1,0 +1,436 @@
+{
+ "suara": {
+  "Hiyori": {
+   "suara": "ja-JP-NanamiNeural",
+   "label": "Nanami — Jepang, cewek ceria",
+   "opsi": [
+    {
+     "id": "ja-JP-NanamiNeural",
+     "nama": "Jepang, cewek ceria (asli karakter)"
+    },
+    {
+     "id": "ja-JP-KeitaNeural",
+     "nama": "Keita (Jepang, cowok santai)"
+    },
+    {
+     "id": "zh-CN-XiaoxiaoNeural",
+     "nama": "Xiaoxiao (Cina, cewek lembut)"
+    },
+    {
+     "id": "zh-CN-XiaoyiNeural",
+     "nama": "Xiaoyi (Cina, cewek manis)"
+    },
+    {
+     "id": "zh-CN-liaoning-XiaobeiNeural",
+     "nama": "Xiaobei (Cina, cewek anak)"
+    },
+    {
+     "id": "zh-CN-shaanxi-XiaoniNeural",
+     "nama": "Xiaoni (Cina, suara anak)"
+    },
+    {
+     "id": "zh-TW-HsiaoChenNeural",
+     "nama": "HsiaoChen (Taiwan, cewek kalem)"
+    },
+    {
+     "id": "zh-TW-HsiaoYuNeural",
+     "nama": "HsiaoYu (Taiwan, cewek muda)"
+    },
+    {
+     "id": "zh-HK-HiuGaaiNeural",
+     "nama": "HiuGaai (Hongkong, cewek)"
+    },
+    {
+     "id": "zh-HK-HiuMaanNeural",
+     "nama": "HiuMaan (Hongkong, cewek)"
+    },
+    {
+     "id": "ko-KR-SunHiNeural",
+     "nama": "SunHi (Korea, cewek)"
+    },
+    {
+     "id": "id-ID-GadisNeural",
+     "nama": "Gadis (Indonesia, cewek)"
+    }
+   ]
+  },
+  "Haru": {
+   "suara": "zh-CN-XiaoyiNeural",
+   "label": "Xiaoyi — Cina, cewek manis",
+   "opsi": [
+    {
+     "id": "zh-CN-XiaoyiNeural",
+     "nama": "Cina, cewek manis (asli karakter)"
+    },
+    {
+     "id": "ja-JP-NanamiNeural",
+     "nama": "Nanami (Jepang, cewek ceria)"
+    },
+    {
+     "id": "ja-JP-KeitaNeural",
+     "nama": "Keita (Jepang, cowok santai)"
+    },
+    {
+     "id": "zh-CN-XiaoxiaoNeural",
+     "nama": "Xiaoxiao (Cina, cewek lembut)"
+    },
+    {
+     "id": "zh-CN-liaoning-XiaobeiNeural",
+     "nama": "Xiaobei (Cina, cewek anak)"
+    },
+    {
+     "id": "zh-CN-shaanxi-XiaoniNeural",
+     "nama": "Xiaoni (Cina, suara anak)"
+    },
+    {
+     "id": "zh-TW-HsiaoChenNeural",
+     "nama": "HsiaoChen (Taiwan, cewek kalem)"
+    },
+    {
+     "id": "zh-TW-HsiaoYuNeural",
+     "nama": "HsiaoYu (Taiwan, cewek muda)"
+    },
+    {
+     "id": "zh-HK-HiuGaaiNeural",
+     "nama": "HiuGaai (Hongkong, cewek)"
+    },
+    {
+     "id": "zh-HK-HiuMaanNeural",
+     "nama": "HiuMaan (Hongkong, cewek)"
+    },
+    {
+     "id": "ko-KR-SunHiNeural",
+     "nama": "SunHi (Korea, cewek)"
+    },
+    {
+     "id": "id-ID-GadisNeural",
+     "nama": "Gadis (Indonesia, cewek)"
+    }
+   ]
+  },
+  "Mao": {
+   "suara": "zh-CN-XiaoxiaoNeural",
+   "label": "Xiaoxiao — Cina, cewek lembut",
+   "opsi": [
+    {
+     "id": "zh-CN-XiaoxiaoNeural",
+     "nama": "Cina, cewek lembut (asli karakter)"
+    },
+    {
+     "id": "ja-JP-NanamiNeural",
+     "nama": "Nanami (Jepang, cewek ceria)"
+    },
+    {
+     "id": "ja-JP-KeitaNeural",
+     "nama": "Keita (Jepang, cowok santai)"
+    },
+    {
+     "id": "zh-CN-XiaoyiNeural",
+     "nama": "Xiaoyi (Cina, cewek manis)"
+    },
+    {
+     "id": "zh-CN-liaoning-XiaobeiNeural",
+     "nama": "Xiaobei (Cina, cewek anak)"
+    },
+    {
+     "id": "zh-CN-shaanxi-XiaoniNeural",
+     "nama": "Xiaoni (Cina, suara anak)"
+    },
+    {
+     "id": "zh-TW-HsiaoChenNeural",
+     "nama": "HsiaoChen (Taiwan, cewek kalem)"
+    },
+    {
+     "id": "zh-TW-HsiaoYuNeural",
+     "nama": "HsiaoYu (Taiwan, cewek muda)"
+    },
+    {
+     "id": "zh-HK-HiuGaaiNeural",
+     "nama": "HiuGaai (Hongkong, cewek)"
+    },
+    {
+     "id": "zh-HK-HiuMaanNeural",
+     "nama": "HiuMaan (Hongkong, cewek)"
+    },
+    {
+     "id": "ko-KR-SunHiNeural",
+     "nama": "SunHi (Korea, cewek)"
+    },
+    {
+     "id": "id-ID-GadisNeural",
+     "nama": "Gadis (Indonesia, cewek)"
+    }
+   ]
+  },
+  "Natori": {
+   "suara": "zh-TW-HsiaoChenNeural",
+   "label": "HsiaoChen — Taiwan, cewek kalem",
+   "opsi": [
+    {
+     "id": "zh-TW-HsiaoChenNeural",
+     "nama": "Taiwan, cewek kalem (asli karakter)"
+    },
+    {
+     "id": "ja-JP-NanamiNeural",
+     "nama": "Nanami (Jepang, cewek ceria)"
+    },
+    {
+     "id": "ja-JP-KeitaNeural",
+     "nama": "Keita (Jepang, cowok santai)"
+    },
+    {
+     "id": "zh-CN-XiaoxiaoNeural",
+     "nama": "Xiaoxiao (Cina, cewek lembut)"
+    },
+    {
+     "id": "zh-CN-XiaoyiNeural",
+     "nama": "Xiaoyi (Cina, cewek manis)"
+    },
+    {
+     "id": "zh-CN-liaoning-XiaobeiNeural",
+     "nama": "Xiaobei (Cina, cewek anak)"
+    },
+    {
+     "id": "zh-CN-shaanxi-XiaoniNeural",
+     "nama": "Xiaoni (Cina, suara anak)"
+    },
+    {
+     "id": "zh-TW-HsiaoYuNeural",
+     "nama": "HsiaoYu (Taiwan, cewek muda)"
+    },
+    {
+     "id": "zh-HK-HiuGaaiNeural",
+     "nama": "HiuGaai (Hongkong, cewek)"
+    },
+    {
+     "id": "zh-HK-HiuMaanNeural",
+     "nama": "HiuMaan (Hongkong, cewek)"
+    },
+    {
+     "id": "ko-KR-SunHiNeural",
+     "nama": "SunHi (Korea, cewek)"
+    },
+    {
+     "id": "id-ID-GadisNeural",
+     "nama": "Gadis (Indonesia, cewek)"
+    }
+   ]
+  },
+  "Rice": {
+   "suara": "zh-CN-shaanxi-XiaoniNeural",
+   "label": "Xiaoni — Cina, suara anak kecil",
+   "opsi": [
+    {
+     "id": "zh-CN-shaanxi-XiaoniNeural",
+     "nama": "Cina, suara anak kecil (asli karakter)"
+    },
+    {
+     "id": "ja-JP-NanamiNeural",
+     "nama": "Nanami (Jepang, cewek ceria)"
+    },
+    {
+     "id": "ja-JP-KeitaNeural",
+     "nama": "Keita (Jepang, cowok santai)"
+    },
+    {
+     "id": "zh-CN-XiaoxiaoNeural",
+     "nama": "Xiaoxiao (Cina, cewek lembut)"
+    },
+    {
+     "id": "zh-CN-XiaoyiNeural",
+     "nama": "Xiaoyi (Cina, cewek manis)"
+    },
+    {
+     "id": "zh-CN-liaoning-XiaobeiNeural",
+     "nama": "Xiaobei (Cina, cewek anak)"
+    },
+    {
+     "id": "zh-TW-HsiaoChenNeural",
+     "nama": "HsiaoChen (Taiwan, cewek kalem)"
+    },
+    {
+     "id": "zh-TW-HsiaoYuNeural",
+     "nama": "HsiaoYu (Taiwan, cewek muda)"
+    },
+    {
+     "id": "zh-HK-HiuGaaiNeural",
+     "nama": "HiuGaai (Hongkong, cewek)"
+    },
+    {
+     "id": "zh-HK-HiuMaanNeural",
+     "nama": "HiuMaan (Hongkong, cewek)"
+    },
+    {
+     "id": "ko-KR-SunHiNeural",
+     "nama": "SunHi (Korea, cewek)"
+    },
+    {
+     "id": "id-ID-GadisNeural",
+     "nama": "Gadis (Indonesia, cewek)"
+    }
+   ]
+  },
+  "Mark": {
+   "suara": "ja-JP-KeitaNeural",
+   "label": "Keita — Jepang, cowok santai",
+   "opsi": [
+    {
+     "id": "ja-JP-KeitaNeural",
+     "nama": "Jepang, cowok santai (asli karakter)"
+    },
+    {
+     "id": "zh-CN-YunxiNeural",
+     "nama": "Yunxi (Cina, cowok muda)"
+    },
+    {
+     "id": "zh-CN-YunjianNeural",
+     "nama": "Yunjian (Cina, cowok tegas)"
+    },
+    {
+     "id": "zh-CN-YunyangNeural",
+     "nama": "Yunyang (Cina, suara berita)"
+    },
+    {
+     "id": "zh-TW-YunJheNeural",
+     "nama": "YunJhe (Taiwan, cowok)"
+    },
+    {
+     "id": "zh-HK-WanLungNeural",
+     "nama": "WanLung (Hongkong, cowok)"
+    },
+    {
+     "id": "ko-KR-InJoonNeural",
+     "nama": "InJoon (Korea, cowok)"
+    },
+    {
+     "id": "ko-KR-HyunsuMultilingualNeural",
+     "nama": "Hyunsu (Korea, maskot ceria)"
+    },
+    {
+     "id": "id-ID-ArdiNeural",
+     "nama": "Ardi (Indonesia, cowok)"
+    },
+    {
+     "id": "en-US-BrianNeural",
+     "nama": "Brian (Inggris, cowok)"
+    },
+    {
+     "id": "en-GB-RyanNeural",
+     "nama": "Ryan (Inggris-UK, cowok)"
+    },
+    {
+     "id": "th-TH-NiwatNeural",
+     "nama": "Niwat (Thailand, cowok)"
+    }
+   ]
+  },
+  "Ren": {
+   "suara": "zh-CN-YunjianNeural",
+   "label": "Yunjian — Cina, cowok tegas",
+   "opsi": [
+    {
+     "id": "zh-CN-YunjianNeural",
+     "nama": "Cina, cowok tegas (asli karakter)"
+    },
+    {
+     "id": "zh-CN-YunxiNeural",
+     "nama": "Yunxi (Cina, cowok muda)"
+    },
+    {
+     "id": "zh-CN-YunyangNeural",
+     "nama": "Yunyang (Cina, suara berita)"
+    },
+    {
+     "id": "zh-TW-YunJheNeural",
+     "nama": "YunJhe (Taiwan, cowok)"
+    },
+    {
+     "id": "zh-HK-WanLungNeural",
+     "nama": "WanLung (Hongkong, cowok)"
+    },
+    {
+     "id": "ko-KR-InJoonNeural",
+     "nama": "InJoon (Korea, cowok)"
+    },
+    {
+     "id": "ko-KR-HyunsuMultilingualNeural",
+     "nama": "Hyunsu (Korea, maskot ceria)"
+    },
+    {
+     "id": "id-ID-ArdiNeural",
+     "nama": "Ardi (Indonesia, cowok)"
+    },
+    {
+     "id": "en-US-BrianNeural",
+     "nama": "Brian (Inggris, cowok)"
+    },
+    {
+     "id": "en-GB-RyanNeural",
+     "nama": "Ryan (Inggris-UK, cowok)"
+    },
+    {
+     "id": "th-TH-NiwatNeural",
+     "nama": "Niwat (Thailand, cowok)"
+    },
+    {
+     "id": "ja-JP-NanamiNeural",
+     "nama": "Nanami (Jepang, cewek ceria)"
+    }
+   ]
+  },
+  "Wanko": {
+   "suara": "ko-KR-HyunsuMultilingualNeural",
+   "label": "Hyunsu — Korea, maskot ceria",
+   "opsi": [
+    {
+     "id": "ko-KR-HyunsuMultilingualNeural",
+     "nama": "Korea, maskot ceria (asli karakter)"
+    },
+    {
+     "id": "ja-JP-NanamiNeural",
+     "nama": "Nanami (Jepang, cewek ceria)"
+    },
+    {
+     "id": "ja-JP-KeitaNeural",
+     "nama": "Keita (Jepang, cowok santai)"
+    },
+    {
+     "id": "zh-CN-XiaoxiaoNeural",
+     "nama": "Xiaoxiao (Cina, cewek lembut)"
+    },
+    {
+     "id": "zh-CN-XiaoyiNeural",
+     "nama": "Xiaoyi (Cina, cewek manis)"
+    },
+    {
+     "id": "zh-CN-liaoning-XiaobeiNeural",
+     "nama": "Xiaobei (Cina, cewek anak)"
+    },
+    {
+     "id": "zh-CN-shaanxi-XiaoniNeural",
+     "nama": "Xiaoni (Cina, suara anak)"
+    },
+    {
+     "id": "zh-TW-HsiaoChenNeural",
+     "nama": "HsiaoChen (Taiwan, cewek kalem)"
+    },
+    {
+     "id": "zh-TW-HsiaoYuNeural",
+     "nama": "HsiaoYu (Taiwan, cewek muda)"
+    },
+    {
+     "id": "zh-HK-HiuGaaiNeural",
+     "nama": "HiuGaai (Hongkong, cewek)"
+    },
+    {
+     "id": "zh-HK-HiuMaanNeural",
+     "nama": "HiuMaan (Hongkong, cewek)"
+    },
+    {
+     "id": "ko-KR-SunHiNeural",
+     "nama": "SunHi (Korea, cewek)"
+    }
+   ]
+  }
+ }
+}

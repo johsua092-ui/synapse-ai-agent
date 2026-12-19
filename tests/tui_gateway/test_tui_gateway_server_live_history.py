@@ -104,7 +104,7 @@ def test_reconcile_display_with_live_trusts_db_when_tail_absent():
 
 def test_warm_resume_and_branch_keep_carried_prompt_before_progress(tmp_path, monkeypatch):
     """Rotation keeps the prompt in model history, but the progress row ends the display."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     monkeypatch.setattr(server, "_schedule_agent_build", lambda sid: None)
     monkeypatch.setattr(server, "_maybe_schedule_auto_continue", lambda *a, **kw: None)
     monkeypatch.setattr(server, "_schedule_session_cap_enforcement", lambda: None)

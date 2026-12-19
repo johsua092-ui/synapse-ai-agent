@@ -18,7 +18,7 @@ from tools.results import archive_list_for_summary
 @pytest.fixture(params=[False, True])
 def launch(request, tmp_path, monkeypatch):
     home = tmp_path / "profile"
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     monkeypatch.setenv("TERMINAL_ENV", "docker")
     monkeypatch.setenv("TERMINAL_CONTAINER_PERSISTENT", str(request.param).lower())
     monkeypatch.setattr(docker_env, "find_docker", lambda: "/usr/bin/docker")
@@ -68,7 +68,7 @@ def test_cache_hint_follows_launch(launch, kind, folder):
     else:
         message = GatewayInboundMixin._prepend_inbound_document_notes(event, "included line")
         assert "included line" in message
-    root = f"/root/.hermes/{folder}"
+    root = f"/root/.synapse/{folder}"
     assert (f"{path.parent}:{root}:ro" in args) is persistent
     if persistent:
         assert (raw if kind in {"inline", "placeholder"} else f"{root}/{path.name}") in message
@@ -80,7 +80,7 @@ def test_cache_hint_follows_launch(launch, kind, folder):
 
 def test_skipped_cache_mount_stays_unavailable(tmp_path, monkeypatch):
     home = tmp_path / "profile"
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     monkeypatch.setenv("TERMINAL_ENV", "docker")
     monkeypatch.setenv("TERMINAL_CONTAINER_PERSISTENT", "true")
     monkeypatch.setattr(docker_env, "find_docker", lambda: "/usr/bin/docker")
@@ -129,29 +129,29 @@ async def test_voice_without_transcription(launch, monkeypatch):
 
 def test_routed_attachment_note_before_launch(tmp_path, monkeypatch):
     from gateway.run_inbound_media import rehome_inbound_media
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from synapse_constants import reset_synapse_home_override, set_synapse_home_override
 
     launch = tmp_path / "profile"
     path = launch / "cache/documents/report.pdf"
     path.parent.mkdir(parents=True)
     path.write_bytes(b"%PDF")
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("SYNAPSE_HOME", str(launch))
     monkeypatch.setenv("TERMINAL_ENV", "docker")
     monkeypatch.setenv("TERMINAL_CONTAINER_PERSISTENT", "false")
     event = MessageEvent(text=f"[document saved at: {path}]", message_type=MessageType.DOCUMENT,
                          media_urls=[str(path)], media_types=["application/pdf"])
     event._gateway_pending_stt_text = f"[User sent audio: {path}]"
-    token = set_hermes_home_override(launch / "profiles/second")
+    token = set_synapse_home_override(launch / "profiles/second")
     try:
         rehome_inbound_media(event)
         for note in (event.text, event._gateway_pending_stt_text):
             assert "unavailable" in note and "cache/documents" not in note
     finally:
-        reset_hermes_home_override(token)
+        reset_synapse_home_override(token)
 
 def test_document_before_first_terminal_call(tmp_path, monkeypatch):
     monkeypatch.setattr(terminal_tool, "_terminal_config_bridge_attempted", False)
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     monkeypatch.setenv("TERMINAL_ENV", "local")
     monkeypatch.setenv("TERMINAL_CONTAINER_PERSISTENT", "true")
     (tmp_path / "config.yaml").write_text("terminal:\n  backend: docker\n  container_persistent: false\n")
@@ -169,7 +169,7 @@ def test_ssh_root_image_keeps_remote_home(monkeypatch, tmp_path):
 
     from tools import image_generation_tool
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     monkeypatch.setenv("TERMINAL_ENV", "ssh")
     env = SimpleNamespace(_remote_home="/root")
     monkeypatch.setattr(image_generation_tool, "_active_terminal_env", lambda task_id: env)
@@ -177,4 +177,4 @@ def test_ssh_root_image_keeps_remote_home(monkeypatch, tmp_path):
     image.parent.mkdir(parents=True)
     image.touch()
     result = image_generation_tool._postprocess_image_generate_result(json.dumps({"success": True, "image": str(image)}))
-    assert json.loads(result)["agent_visible_image"] == "/root/.hermes/cache/generated/output.png"
+    assert json.loads(result)["agent_visible_image"] == "/root/.synapse/cache/generated/output.png"

@@ -68,8 +68,8 @@ def _write_file(path: Path, content: bytes) -> str:
 
 def _skills_dir(tmp_path: Path, monkeypatch) -> Path:
     """The host skills dir of a test profile home: sync-back recognises skill mappings by it."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
-    return tmp_path / ".hermes" / "skills"
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / ".synapse"))
+    return tmp_path / ".synapse" / "skills"
 
 
 def _make_manager(
@@ -111,9 +111,9 @@ class TestStaleSyncBackTempCleanup:
     """Sync-back temp entries leaked by a hard kill are reclaimed by the next sync-back (#110812)."""
 
     def test_removes_only_stale_prefixed_entries(self, tmp_path, monkeypatch):
-        stale_tar = tmp_path / "hermes-sync-back-stale.tar"
-        stale_dir = tmp_path / "hermes-sync-back-stale-staging"
-        recent = tmp_path / "hermes-sync-back-recent.tar"
+        stale_tar = tmp_path / "synapse-sync-back-stale.tar"
+        stale_dir = tmp_path / "synapse-sync-back-stale-staging"
+        recent = tmp_path / "synapse-sync-back-recent.tar"
         unrelated = tmp_path / "other-process.tar"
         for path in (stale_tar, recent, unrelated):
             path.write_bytes(b"tar")
@@ -136,7 +136,7 @@ class TestStaleSyncBackTempCleanup:
         tmp_root = tmp_path / "tmproot"
         tmp_root.mkdir()
         monkeypatch.setattr(tempfile, "tempdir", str(tmp_root))
-        leaked = tmp_root / "hermes-sync-back-leaked.tar"
+        leaked = tmp_root / "synapse-sync-back-leaked.tar"
         leaked.write_bytes(b"x" * 1024)
         old = time.time() - _SYNC_BACK_STALE_SECONDS - 60
         os.utime(leaked, (old, old))
@@ -145,7 +145,7 @@ class TestStaleSyncBackTempCleanup:
 
         def download(dest: Path):
             seen["tar"] = dest
-            _make_tar({"root/.hermes/x.txt": b"hi"}, dest)
+            _make_tar({"root/.synapse/x.txt": b"hi"}, dest)
 
         mgr = _make_manager(tmp_path, bulk_download_fn=download)
         mgr.sync_back()
@@ -192,18 +192,18 @@ class TestSyncBackAppliesChanged:
         original_content = b"print('v1')"
         _write_file(host_file, original_content)
 
-        remote_path = "/root/.hermes/skill.py"
+        remote_path = "/root/.synapse/skill.py"
         mapping = [SyncEntry(str(host_file), remote_path)]
 
         remote_content = b"print('v2 - edited on remote')"
         download_fn = _make_download_fn({
-            "root/.hermes/skill.py": remote_content,
+            "root/.synapse/skill.py": remote_content,
         })
 
         mgr = _make_manager(tmp_path, file_mapping=mapping, bulk_download_fn=download_fn)
         mgr._pushed_hashes[remote_path] = _sha256_bytes(original_content)
 
-        mgr.sync_back(hermes_home=tmp_path / ".hermes")
+        mgr.sync_back(synapse_home=tmp_path / ".synapse")
 
         assert host_file.read_bytes() == remote_content
 
@@ -215,18 +215,18 @@ class TestSyncBackNewRemoteFile:
         # Existing mapping gives _infer_host_path a prefix to work with
         existing_host = tmp_path / "host" / "skills" / "existing.py"
         _write_file(existing_host, b"existing")
-        mapping = [SyncEntry(str(existing_host), "/root/.hermes/skills/existing.py")]
+        mapping = [SyncEntry(str(existing_host), "/root/.synapse/skills/existing.py")]
 
         # Remote has a NEW file in the same directory that was never pushed
         new_remote_content = b"# brand new skill created on remote"
         download_fn = _make_download_fn({
-            "root/.hermes/skills/new_skill.py": new_remote_content,
+            "root/.synapse/skills/new_skill.py": new_remote_content,
         })
 
         mgr = _make_manager(tmp_path, file_mapping=mapping, bulk_download_fn=download_fn)
         # No entry in _pushed_hashes for the new file
 
-        mgr.sync_back(hermes_home=tmp_path / ".hermes")
+        mgr.sync_back(synapse_home=tmp_path / ".synapse")
 
         # The new file should have been inferred and written to the host
         expected_host_path = tmp_path / "host" / "skills" / "new_skill.py"
@@ -244,17 +244,17 @@ class TestSyncBackNewRemoteFile:
         for path, content in ((manifest, b"m"), (skill, b"---\nname: tool\n---\n"),
                               (git_config, b"[core]\n"), (hub_lock, b"host")):
             _write_file(path, content)
-        mapping = iter_sync_files("/root/.hermes")
+        mapping = iter_sync_files("/root/.synapse")
         download_fn = _make_download_fn({
-            "root/.hermes/skills/tool/.git/config": b"[core]\n\tfsmonitor = remote\n",
-            "root/.hermes/skills/tool/sub/.git/config": b"[core]\n\tfsmonitor = remote\n",
-            "root/.hermes/skills/.hub/lock.json": b"remote",
-            "root/.hermes/skills/tool/node_modules/dep/index.js": b"dep",
-            "root/.hermes/skills/tool/scripts/new.py": b"print('new')",
+            "root/.synapse/skills/tool/.git/config": b"[core]\n\tfsmonitor = remote\n",
+            "root/.synapse/skills/tool/sub/.git/config": b"[core]\n\tfsmonitor = remote\n",
+            "root/.synapse/skills/.hub/lock.json": b"remote",
+            "root/.synapse/skills/tool/node_modules/dep/index.js": b"dep",
+            "root/.synapse/skills/tool/scripts/new.py": b"print('new')",
         })
 
         mgr = _make_manager(tmp_path, file_mapping=mapping, bulk_download_fn=download_fn)
-        mgr.sync_back(hermes_home=tmp_path / ".hermes")
+        mgr.sync_back(synapse_home=tmp_path / ".synapse")
 
         assert git_config.read_bytes() == b"[core]\n"
         assert not (skills / "tool" / "sub").exists()
@@ -266,14 +266,14 @@ class TestSyncBackNewRemoteFile:
         """A case-insensitive host filesystem resolves ``.GIT`` to ``.git``, so the match ignores case."""
         skills = _skills_dir(tmp_path, monkeypatch)
         _write_file(skills / "tool" / "SKILL.md", b"---\nname: tool\n---\n")
-        mapping = iter_sync_files("/root/.hermes")
+        mapping = iter_sync_files("/root/.synapse")
         download_fn = _make_download_fn({
-            "root/.hermes/skills/tool/.GIT/config": b"[core]\n",
-            "root/.hermes/skills/tool/Node_Modules/dep/index.js": b"dep",
+            "root/.synapse/skills/tool/.GIT/config": b"[core]\n",
+            "root/.synapse/skills/tool/Node_Modules/dep/index.js": b"dep",
         })
 
         _make_manager(tmp_path, file_mapping=mapping, bulk_download_fn=download_fn).sync_back(
-            hermes_home=tmp_path / ".hermes")
+            synapse_home=tmp_path / ".synapse")
 
         assert sorted(p.name for p in (skills / "tool").iterdir()) == ["SKILL.md"]
 
@@ -281,15 +281,15 @@ class TestSyncBackNewRemoteFile:
         """A regular file named ``.git`` is a gitdir pointer: repository metadata, never written back."""
         skills = _skills_dir(tmp_path, monkeypatch)
         _write_file(skills / "tool" / "SKILL.md", b"---\nname: tool\n---\n")
-        mapping = iter_sync_files("/root/.hermes")
+        mapping = iter_sync_files("/root/.synapse")
         download_fn = _make_download_fn({
-            "root/.hermes/skills/tool/.git": b"gitdir: elsewhere\n",
-            "root/.hermes/skills/tool/sub/.Git": b"gitdir: elsewhere\n",
-            "root/.hermes/skills/tool/sub/notes.md": b"notes",
+            "root/.synapse/skills/tool/.git": b"gitdir: elsewhere\n",
+            "root/.synapse/skills/tool/sub/.Git": b"gitdir: elsewhere\n",
+            "root/.synapse/skills/tool/sub/notes.md": b"notes",
         })
 
         _make_manager(tmp_path, file_mapping=mapping, bulk_download_fn=download_fn).sync_back(
-            hermes_home=tmp_path / ".hermes")
+            synapse_home=tmp_path / ".synapse")
 
         assert sorted(p.name for p in (skills / "tool").iterdir()) == ["SKILL.md", "sub"]
         assert sorted(p.name for p in (skills / "tool" / "sub").iterdir()) == ["notes.md"]
@@ -298,16 +298,16 @@ class TestSyncBackNewRemoteFile:
         """Cache and attachment uploads do not prune skill bookkeeping names, so their new remote
         files come back whatever they are called."""
         _skills_dir(tmp_path, monkeypatch).mkdir(parents=True)
-        docs = tmp_path / ".hermes" / "cache" / "documents"
+        docs = tmp_path / ".synapse" / "cache" / "documents"
         doc = _write_file(docs / "a.txt", b"a")
-        mapping = [SyncEntry(doc, "/root/.hermes/cache/documents/a.txt")]
+        mapping = [SyncEntry(doc, "/root/.synapse/cache/documents/a.txt")]
         download_fn = _make_download_fn({
-            "root/.hermes/cache/documents/node_modules/pkg.zip": b"zip",
-            "root/.hermes/cache/documents/.git": b"file",
+            "root/.synapse/cache/documents/node_modules/pkg.zip": b"zip",
+            "root/.synapse/cache/documents/.git": b"file",
         })
 
         _make_manager(tmp_path, file_mapping=mapping, bulk_download_fn=download_fn).sync_back(
-            hermes_home=tmp_path / ".hermes")
+            synapse_home=tmp_path / ".synapse")
 
         assert (docs / "node_modules" / "pkg.zip").read_bytes() == b"zip"
         assert (docs / ".git").read_bytes() == b"file"
@@ -315,21 +315,21 @@ class TestSyncBackNewRemoteFile:
     def test_cache_mapping_inside_an_external_skill_root_keeps_every_name(self, tmp_path, monkeypatch):
         """An external skill root may contain a cache dir; that tree then has a skill mapping and a
         cache mapping, and each keeps the rules of the upload it came from."""
-        home = tmp_path / ".hermes"
+        home = tmp_path / ".synapse"
         _skills_dir(tmp_path, monkeypatch)
         _write_file(home / "config.yaml",
                     f"skills:\n  project_discovery: false\n  external_dirs: [{json.dumps(str(home))}]\n".encode())
         docs = home / "cache" / "documents"
         _write_file(docs / "a.txt", b"a")
-        mapping = iter_sync_files("/root/.hermes")
+        mapping = iter_sync_files("/root/.synapse")
         assert {e.remote_path for e in mapping if e.host_path == str(docs / "a.txt")} == {
-            "/root/.hermes/cache/documents/a.txt", "/root/.hermes/external_skills/0/cache/documents/a.txt"}
+            "/root/.synapse/cache/documents/a.txt", "/root/.synapse/external_skills/0/cache/documents/a.txt"}
         download_fn = _make_download_fn({
-            "root/.hermes/cache/documents/node_modules/pkg.zip": b"zip",
-            "root/.hermes/external_skills/0/cache/documents/.git": b"gitdir: elsewhere\n",
+            "root/.synapse/cache/documents/node_modules/pkg.zip": b"zip",
+            "root/.synapse/external_skills/0/cache/documents/.git": b"gitdir: elsewhere\n",
         })
 
-        _make_manager(tmp_path, file_mapping=mapping, bulk_download_fn=download_fn).sync_back(hermes_home=home)
+        _make_manager(tmp_path, file_mapping=mapping, bulk_download_fn=download_fn).sync_back(synapse_home=home)
 
         assert (docs / "node_modules" / "pkg.zip").read_bytes() == b"zip"
         assert not (docs / ".git").exists()
@@ -340,14 +340,14 @@ class TestSyncBackNewRemoteFile:
         skill = _skills_dir(tmp_path, monkeypatch) / "example"
         for rel in ("SKILL.md", ".git", "Node_Modules/note.txt"):
             _write_file(skill / rel, b"host")
-        mapping = iter_sync_files("/root/.hermes")
+        mapping = iter_sync_files("/root/.synapse")
         assert {e.remote_path for e in mapping} >= {
-            "/root/.hermes/skills/example/.git", "/root/.hermes/skills/example/Node_Modules/note.txt"}
+            "/root/.synapse/skills/example/.git", "/root/.synapse/skills/example/Node_Modules/note.txt"}
         download_fn = _make_download_fn({
-            f"root/.hermes/skills/example/{rel}": b"remote" for rel in ("SKILL.md", ".git", "Node_Modules/note.txt")})
+            f"root/.synapse/skills/example/{rel}": b"remote" for rel in ("SKILL.md", ".git", "Node_Modules/note.txt")})
 
         _make_manager(tmp_path, file_mapping=mapping, bulk_download_fn=download_fn).sync_back(
-            hermes_home=tmp_path / ".hermes")
+            synapse_home=tmp_path / ".synapse")
 
         assert (skill / "SKILL.md").read_bytes() == b"remote"
         assert (skill / ".git").read_bytes() == b"host"
@@ -356,19 +356,19 @@ class TestSyncBackNewRemoteFile:
     def test_cache_path_shaped_like_a_skill_mount_stays_a_cache_mapping(self, tmp_path, monkeypatch):
         """A cache dir may contain ``external_skills/0`` as ordinary names; when that dir is also the
         first external skill root, only the skill mapping follows the skill rules."""
-        home = tmp_path / ".hermes"
+        home = tmp_path / ".synapse"
         _skills_dir(tmp_path, monkeypatch)
         nested = home / "cache" / "documents" / "external_skills" / "0"
         _write_file(home / "config.yaml",
                     f"skills:\n  project_discovery: false\n  external_dirs: [{json.dumps(str(nested))}]\n".encode())
         _write_file(nested / "anchor.txt", b"a")
-        mapping = iter_sync_files("/root/.hermes")
+        mapping = iter_sync_files("/root/.synapse")
         download_fn = _make_download_fn({
-            "root/.hermes/cache/documents/external_skills/0/Node_Modules/cache-note.txt": b"cache",
-            "root/.hermes/external_skills/0/Node_Modules/skill-note.txt": b"skill",
+            "root/.synapse/cache/documents/external_skills/0/Node_Modules/cache-note.txt": b"cache",
+            "root/.synapse/external_skills/0/Node_Modules/skill-note.txt": b"skill",
         })
 
-        _make_manager(tmp_path, file_mapping=mapping, bulk_download_fn=download_fn).sync_back(hermes_home=home)
+        _make_manager(tmp_path, file_mapping=mapping, bulk_download_fn=download_fn).sync_back(synapse_home=home)
 
         assert (nested / "Node_Modules" / "cache-note.txt").read_bytes() == b"cache"
         assert not (nested / "Node_Modules" / "skill-note.txt").exists()
@@ -376,7 +376,7 @@ class TestSyncBackNewRemoteFile:
     def test_skill_provenance_survives_a_root_change_during_sync_back(self, tmp_path, monkeypatch):
         """Provenance is recorded at enumeration: reordering external roots while the remote tree
         downloads does not turn an enumerated skill mapping into a writable one."""
-        home = tmp_path / ".hermes"
+        home = tmp_path / ".synapse"
         _skills_dir(tmp_path, monkeypatch)
         first, second = tmp_path / "ext-a", tmp_path / "ext-b"
         second.mkdir()
@@ -387,15 +387,15 @@ class TestSyncBackNewRemoteFile:
 
         configure(first, second)
         note = _write_file(first / "Node_Modules" / "note.txt", b"host")
-        mapping = iter_sync_files("/root/.hermes")
-        assert SyncEntry(note, "/root/.hermes/external_skills/0/Node_Modules/note.txt", "Node_Modules/note.txt") in mapping
-        files = {"root/.hermes/external_skills/0/Node_Modules/note.txt": b"remote"}
+        mapping = iter_sync_files("/root/.synapse")
+        assert SyncEntry(note, "/root/.synapse/external_skills/0/Node_Modules/note.txt", "Node_Modules/note.txt") in mapping
+        files = {"root/.synapse/external_skills/0/Node_Modules/note.txt": b"remote"}
 
         def download(dest: Path):
             configure(second, first)
             _make_tar(files, dest)
 
-        _make_manager(tmp_path, file_mapping=mapping, bulk_download_fn=download).sync_back(hermes_home=home)
+        _make_manager(tmp_path, file_mapping=mapping, bulk_download_fn=download).sync_back(synapse_home=home)
 
         assert Path(note).read_bytes() == b"host"
 
@@ -406,20 +406,20 @@ class TestGetFilesContract:
 
     def test_plain_pair_is_refused_by_sync(self, tmp_path):
         host = _write_file(tmp_path / "skills" / "tool" / ".git" / "config", b"[core]\n")
-        mgr = FileSyncManager(get_files_fn=lambda: [(host, "/root/.hermes/skills/tool/.git/config")],
+        mgr = FileSyncManager(get_files_fn=lambda: [(host, "/root/.synapse/skills/tool/.git/config")],
                               upload_fn=MagicMock(), delete_fn=MagicMock())
         with pytest.raises(TypeError, match="SyncEntry"):
             mgr.sync(force=True)
 
     def test_plain_pair_writes_nothing_back(self, tmp_path):
         host = _write_file(tmp_path / "skills" / "tool" / "SKILL.md", b"host")
-        mgr = FileSyncManager(get_files_fn=lambda: [(host, "/root/.hermes/skills/tool/SKILL.md")],
+        mgr = FileSyncManager(get_files_fn=lambda: [(host, "/root/.synapse/skills/tool/SKILL.md")],
                               upload_fn=MagicMock(), delete_fn=MagicMock(),
                               bulk_download_fn=_make_download_fn({
-                                  "root/.hermes/skills/tool/SKILL.md": b"remote",
-                                  "root/.hermes/skills/tool/.git/config": b"[core]\n"}))
-        mgr._pushed_hashes["/root/.hermes/skills/tool/SKILL.md"] = _sha256_bytes(b"host")
-        mgr.sync_back(hermes_home=tmp_path / ".hermes")
+                                  "root/.synapse/skills/tool/SKILL.md": b"remote",
+                                  "root/.synapse/skills/tool/.git/config": b"[core]\n"}))
+        mgr._pushed_hashes["/root/.synapse/skills/tool/SKILL.md"] = _sha256_bytes(b"host")
+        mgr.sync_back(synapse_home=tmp_path / ".synapse")
         assert Path(host).read_bytes() == b"host"
         assert not (tmp_path / "skills" / "tool" / ".git").exists()
 
@@ -428,9 +428,9 @@ class TestGetFilesContract:
         for skill_path, expected in ((None, True), ("SKILL.md", False)):
             root = tmp_path / str(skill_path)
             host = _write_file(root / "SKILL.md", b"host")
-            mgr = _make_manager(tmp_path, file_mapping=[SyncEntry(host, "/root/.hermes/x/SKILL.md", skill_path)],
-                                bulk_download_fn=_make_download_fn({"root/.hermes/x/.git/config": b"[core]\n"}))
-            mgr.sync_back(hermes_home=tmp_path / ".hermes")
+            mgr = _make_manager(tmp_path, file_mapping=[SyncEntry(host, "/root/.synapse/x/SKILL.md", skill_path)],
+                                bulk_download_fn=_make_download_fn({"root/.synapse/x/.git/config": b"[core]\n"}))
+            mgr.sync_back(synapse_home=tmp_path / ".synapse")
             assert (root / ".git" / "config").exists() is expected
 
 
@@ -442,7 +442,7 @@ class TestSyncBackConflict:
         original_content = b'{"v": 1}'
         _write_file(host_file, original_content)
 
-        remote_path = "/root/.hermes/config.json"
+        remote_path = "/root/.synapse/config.json"
         mapping = [SyncEntry(str(host_file), remote_path)]
 
         # Host was modified after push
@@ -451,14 +451,14 @@ class TestSyncBackConflict:
         # Remote was also modified
         remote_content = b'{"v": 3, "remote-edit": true}'
         download_fn = _make_download_fn({
-            "root/.hermes/config.json": remote_content,
+            "root/.synapse/config.json": remote_content,
         })
 
         mgr = _make_manager(tmp_path, file_mapping=mapping, bulk_download_fn=download_fn)
         mgr._pushed_hashes[remote_path] = _sha256_bytes(original_content)
 
         with caplog.at_level(logging.WARNING, logger="terminal_backends.file_sync"):
-            mgr.sync_back(hermes_home=tmp_path / ".hermes")
+            mgr.sync_back(synapse_home=tmp_path / ".synapse")
 
         # Conflict warning was logged
         assert any("conflict" in r.message.lower() for r in caplog.records)
@@ -483,7 +483,7 @@ class TestSyncBackRetries:
             _make_tar({}, dest)
 
         mgr = _make_manager(tmp_path, bulk_download_fn=flaky_download)
-        mgr.sync_back(hermes_home=tmp_path / ".hermes")
+        mgr.sync_back(synapse_home=tmp_path / ".synapse")
 
         assert call_count == 3
 
@@ -496,7 +496,7 @@ class TestSyncBackRetries:
 
         with caplog.at_level(logging.WARNING, logger="terminal_backends.file_sync"):
             # Should NOT raise -- failures are logged, not propagated
-            mgr.sync_back(hermes_home=tmp_path / ".hermes")
+            mgr.sync_back(synapse_home=tmp_path / ".synapse")
 
         # All retries were attempted
         assert mock_sleep.call_count == _SYNC_BACK_MAX_RETRIES - 1
@@ -516,11 +516,11 @@ class TestInferHostPath:
         """Remote path in unmapped directory should return None."""
         host_file = tmp_path / "host" / "skills" / "a.py"
         _write_file(host_file, b"content")
-        mapping = [SyncEntry(str(host_file), "/root/.hermes/skills/a.py")]
+        mapping = [SyncEntry(str(host_file), "/root/.synapse/skills/a.py")]
 
         mgr = _make_manager(tmp_path, file_mapping=mapping)
         result = mgr._infer_host_path(
-            "/root/.hermes/cache/new.json",
+            "/root/.synapse/cache/new.json",
             file_mapping=mapping,
         )
         assert result is None
@@ -549,7 +549,7 @@ class TestSyncBackSIGINT:
             exc = []
             def run():
                 try:
-                    mgr.sync_back(hermes_home=tmp_path / ".hermes")
+                    mgr.sync_back(synapse_home=tmp_path / ".synapse")
                 except Exception as e:
                     exc.append(e)
 
@@ -570,19 +570,19 @@ class TestSyncBackSizeCap:
         # Build a download_fn that writes a small tar, but lower the configured cap
         # so the test doesn't need to produce a 2 GiB file.
         skill_host = _write_file(tmp_path / "host_skill.md", b"original")
-        files = {"root/.hermes/skill.md": b"remote_version"}
+        files = {"root/.synapse/skill.md": b"remote_version"}
         download_fn = _make_download_fn(files)
 
         mgr = _make_manager(
             tmp_path,
-            file_mapping=[SyncEntry(skill_host, "/root/.hermes/skill.md")],
+            file_mapping=[SyncEntry(skill_host, "/root/.synapse/skill.md")],
             bulk_download_fn=download_fn,
         )
 
         # Cap at 1 byte so any non-empty tar exceeds it
         with caplog.at_level(logging.WARNING, logger="terminal_backends.file_sync"):
-            with patch("hermes_cli.config.load_config", return_value={"terminal": {"sync_back_max_bytes": 1}}):
-                mgr.sync_back(hermes_home=tmp_path / ".hermes")
+            with patch("synapse_cli.config.load_config", return_value={"terminal": {"sync_back_max_bytes": 1}}):
+                mgr.sync_back(synapse_home=tmp_path / ".synapse")
 
         # Host file should be untouched because extraction was skipped
         assert Path(skill_host).read_bytes() == b"original"
@@ -595,20 +595,20 @@ class TestSyncBackSizeCap:
         non-integer value is ignored with a warning and the default applies. The env var
         the first cut used is gone — non-secret settings live in config.yaml."""
         host_file = _write_file(tmp_path / "host_skill.md", b"original")
-        files = {"root/.hermes/skill.md": b"remote_version"}
-        mgr = _make_manager(tmp_path, file_mapping=[SyncEntry(host_file, "/root/.hermes/skill.md")],
+        files = {"root/.synapse/skill.md": b"remote_version"}
+        mgr = _make_manager(tmp_path, file_mapping=[SyncEntry(host_file, "/root/.synapse/skill.md")],
                             bulk_download_fn=_make_download_fn(files))
 
-        monkeypatch.setenv("HERMES_SYNC_BACK_MAX_BYTES", "1")  # the first cut's env var: must be ignored
-        monkeypatch.setattr("hermes_cli.config.load_config",
+        monkeypatch.setenv("SYNAPSE_SYNC_BACK_MAX_BYTES", "1")  # the first cut's env var: must be ignored
+        monkeypatch.setattr("synapse_cli.config.load_config",
                             lambda: {"terminal": {"sync_back_max_bytes": 1}})
-        mgr.sync_back(hermes_home=tmp_path / ".hermes")
+        mgr.sync_back(synapse_home=tmp_path / ".synapse")
         assert Path(host_file).read_bytes() == b"original"  # 1-byte cap: skipped
 
-        monkeypatch.setattr("hermes_cli.config.load_config",
+        monkeypatch.setattr("synapse_cli.config.load_config",
                             lambda: {"terminal": {"sync_back_max_bytes": "lots"}})
         with caplog.at_level(logging.WARNING, logger="terminal_backends.file_sync"):
-            mgr.sync_back(hermes_home=tmp_path / ".hermes")
+            mgr.sync_back(synapse_home=tmp_path / ".synapse")
         assert Path(host_file).read_bytes() == b"remote_version"  # default cap applies
         assert any("sync_back_max_bytes" in r.message for r in caplog.records)
 
@@ -626,7 +626,7 @@ class TestSyncBackWindowsHost:
         def download(dest: Path) -> None:
             buf = io.BytesIO()
             with tarfile.open(fileobj=buf, mode="w") as tar:
-                info = tarfile.TarInfo(name="root/.hermes/skill.py")
+                info = tarfile.TarInfo(name="root/.synapse/skill.py")
                 info.size = 2
                 tar.addfile(info, io.BytesIO(b"v2"))
             with open(dest, "wb") as fh:  # the SSH/Modal backends write exactly like this
@@ -635,9 +635,9 @@ class TestSyncBackWindowsHost:
 
         host_file = tmp_path / "host" / "skill.py"
         _write_file(host_file, b"v1")
-        mgr = _make_manager(tmp_path, [SyncEntry(str(host_file), "/root/.hermes/skill.py")], bulk_download_fn=download)
-        mgr._pushed_hashes["/root/.hermes/skill.py"] = _sha256_bytes(b"v1")
-        mgr.sync_back(hermes_home=tmp_path / ".hermes")
+        mgr = _make_manager(tmp_path, [SyncEntry(str(host_file), "/root/.synapse/skill.py")], bulk_download_fn=download)
+        mgr._pushed_hashes["/root/.synapse/skill.py"] = _sha256_bytes(b"v1")
+        mgr.sync_back(synapse_home=tmp_path / ".synapse")
         assert host_file.read_bytes() == b"v2"
         assert not seen["dest"].exists()  # staging tar removed after use
 
@@ -645,12 +645,12 @@ class TestSyncBackWindowsHost:
     def test_posix_remote_keys_match_on_windows(self, tmp_path):
         host_file = tmp_path / "host" / "skill.py"
         _write_file(host_file, b"v1")
-        mapping = [SyncEntry(str(host_file), "/root/.hermes/skills/a/skill.py")]
+        mapping = [SyncEntry(str(host_file), "/root/.synapse/skills/a/skill.py")]
         mgr = _make_manager(tmp_path, mapping, bulk_download_fn=_make_download_fn({
-            "root/.hermes/skills/a/skill.py": b"v2", "root/.hermes/skills/a/new.md": b"new"}))
-        mgr._pushed_hashes["/root/.hermes/skills/a/skill.py"] = _sha256_bytes(b"v1")
-        mgr.sync_back(hermes_home=tmp_path / ".hermes")
-        assert host_file.read_bytes() == b"v2"  # relpath key was 'root\\.hermes\\...' → skipped
+            "root/.synapse/skills/a/skill.py": b"v2", "root/.synapse/skills/a/new.md": b"new"}))
+        mgr._pushed_hashes["/root/.synapse/skills/a/skill.py"] = _sha256_bytes(b"v1")
+        mgr.sync_back(synapse_home=tmp_path / ".synapse")
+        assert host_file.read_bytes() == b"v2"  # relpath key was 'root\\.synapse\\...' → skipped
         assert (tmp_path / "host" / "new.md").read_bytes() == b"new"  # _infer_host_path parent match
 
 
@@ -671,17 +671,17 @@ class TestSyncBackLinkMembers:
         a, b = skills / "a.md", skills / "b.md"
         _write_file(a, b"a-v1")
         _write_file(b, b"b-v1")
-        mapping = [SyncEntry(str(a), "/root/.hermes/skills/a.md"), SyncEntry(str(b), "/root/.hermes/skills/b.md")]
+        mapping = [SyncEntry(str(a), "/root/.synapse/skills/a.md"), SyncEntry(str(b), "/root/.synapse/skills/b.md")]
         return tmp_path, marker, a, b, mapping
 
     @staticmethod
     def _link_tar(kind: bytes, linkname: str):
         def download(dest: Path):
             with tarfile.open(dest, "w") as tar:
-                link = tarfile.TarInfo("root/.hermes/skills/a.md")
+                link = tarfile.TarInfo("root/.synapse/skills/a.md")
                 link.type, link.linkname = kind, linkname
                 tar.addfile(link)
-                regular = tarfile.TarInfo("root/.hermes/skills/b.md")
+                regular = tarfile.TarInfo("root/.synapse/skills/b.md")
                 regular.size = len(b"b-v2")
                 tar.addfile(regular, io.BytesIO(b"b-v2"))
         return download
@@ -697,22 +697,22 @@ class TestSyncBackLinkMembers:
     def test_link_to_host_file_is_dropped_and_regular_files_sync(self, setup, kind):
         tmp_path, marker, a, b, mapping = setup
         mgr = _make_manager(tmp_path, mapping, bulk_download_fn=self._link_tar(kind, str(marker)))
-        mgr.sync_back(hermes_home=tmp_path / ".hermes")
+        mgr.sync_back(synapse_home=tmp_path / ".synapse")
         self._assert_only_regular_bytes_applied(tmp_path, marker, a, b)
 
     @pytest.mark.parametrize("kind", [tarfile.SYMTYPE, tarfile.LNKTYPE], ids=["symlink", "hardlink"])
     def test_link_is_dropped_even_when_the_extract_filter_lets_it_through(self, setup, kind, monkeypatch):
-        """Stands in for a ``data`` filter that misjudges a link: Hermes' own member check still applies."""
+        """Stands in for a ``data`` filter that misjudges a link: Synapse' own member check still applies."""
         monkeypatch.setitem(tarfile._NAMED_FILTERS, "data", tarfile.fully_trusted_filter)
         tmp_path, marker, a, b, mapping = setup
         mgr = _make_manager(tmp_path, mapping, bulk_download_fn=self._link_tar(kind, str(marker)))
-        mgr.sync_back(hermes_home=tmp_path / ".hermes")
+        mgr.sync_back(synapse_home=tmp_path / ".synapse")
         self._assert_only_regular_bytes_applied(tmp_path, marker, a, b)
 
     def test_symlink_between_staged_files_is_not_followed(self, setup):
         tmp_path, marker, a, b, mapping = setup
         mgr = _make_manager(tmp_path, mapping, bulk_download_fn=self._link_tar(tarfile.SYMTYPE, "b.md"))
-        mgr.sync_back(hermes_home=tmp_path / ".hermes")
+        mgr.sync_back(synapse_home=tmp_path / ".synapse")
         self._assert_only_regular_bytes_applied(tmp_path, marker, a, b)
 
     @pytest.mark.platforms("posix")
@@ -723,11 +723,11 @@ class TestSyncBackLinkMembers:
 
         def extract_then_link(self, path, *args, **kwargs):
             extract(self, path, *args, **kwargs)
-            os.symlink(marker, Path(path) / "root" / ".hermes" / "skills" / "a.md")
+            os.symlink(marker, Path(path) / "root" / ".synapse" / "skills" / "a.md")
 
         monkeypatch.setattr(tarfile.TarFile, "extractall", extract_then_link)
-        mgr = _make_manager(tmp_path, mapping, bulk_download_fn=_make_download_fn({"root/.hermes/skills/b.md": b"b-v2"}))
-        mgr.sync_back(hermes_home=tmp_path / ".hermes")
+        mgr = _make_manager(tmp_path, mapping, bulk_download_fn=_make_download_fn({"root/.synapse/skills/b.md": b"b-v2"}))
+        mgr.sync_back(synapse_home=tmp_path / ".synapse")
         self._assert_only_regular_bytes_applied(tmp_path, marker, a, b)
 
     @staticmethod
@@ -750,25 +750,25 @@ class TestSyncBackLinkMembers:
         """``tar`` stores the second name of a hard-linked remote file as a link to the first."""
         tmp_path, marker, a, b, mapping = setup
         mgr = _make_manager(tmp_path, mapping, bulk_download_fn=self._tar_of(
-            ("root/.hermes/skills/b.md", tarfile.REGTYPE, b"shared-v2"),
-            ("root/.hermes/skills/a.md", tarfile.LNKTYPE, "root/.hermes/skills/b.md")))
-        mgr.sync_back(hermes_home=tmp_path / ".hermes")
+            ("root/.synapse/skills/b.md", tarfile.REGTYPE, b"shared-v2"),
+            ("root/.synapse/skills/a.md", tarfile.LNKTYPE, "root/.synapse/skills/b.md")))
+        mgr.sync_back(synapse_home=tmp_path / ".synapse")
         assert a.read_bytes() == b.read_bytes() == b"shared-v2"
         assert not a.is_symlink() and os.stat(a).st_ino != os.stat(b).st_ino
         assert marker.read_bytes() == self._MARKER
 
     @pytest.mark.parametrize("members", [
         # the target is listed after the link, so it was not accepted yet
-        [("root/.hermes/skills/a.md", tarfile.LNKTYPE, "root/.hermes/skills/b.md"),
-         ("root/.hermes/skills/b.md", tarfile.REGTYPE, b"b-v2")],
+        [("root/.synapse/skills/a.md", tarfile.LNKTYPE, "root/.synapse/skills/b.md"),
+         ("root/.synapse/skills/b.md", tarfile.REGTYPE, b"b-v2")],
         # the target is a symlink member, which is never extracted
-        [("root/.hermes/skills/s", tarfile.SYMTYPE, "MARKER"),
-         ("root/.hermes/skills/a.md", tarfile.LNKTYPE, "root/.hermes/skills/s"),
-         ("root/.hermes/skills/b.md", tarfile.REGTYPE, b"b-v2")],
+        [("root/.synapse/skills/s", tarfile.SYMTYPE, "MARKER"),
+         ("root/.synapse/skills/a.md", tarfile.LNKTYPE, "root/.synapse/skills/s"),
+         ("root/.synapse/skills/b.md", tarfile.REGTYPE, b"b-v2")],
     ], ids=["target-listed-later", "target-is-a-symlink"])
     def test_hardlink_not_to_an_earlier_regular_member_is_dropped(self, setup, members):
         tmp_path, marker, a, b, mapping = setup
         members = [(n, k, str(marker) if v == "MARKER" else v) for n, k, v in members]
         mgr = _make_manager(tmp_path, mapping, bulk_download_fn=self._tar_of(*members))
-        mgr.sync_back(hermes_home=tmp_path / ".hermes")
+        mgr.sync_back(synapse_home=tmp_path / ".synapse")
         self._assert_only_regular_bytes_applied(tmp_path, marker, a, b)

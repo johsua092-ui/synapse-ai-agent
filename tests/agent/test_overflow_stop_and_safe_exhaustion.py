@@ -13,7 +13,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from hermes_constants import FINISH_REASON_LENGTH, PARTIAL_STREAM_STUB_ID
+from synapse_constants import FINISH_REASON_LENGTH, PARTIAL_STREAM_STUB_ID
 
 _HOSTED = "https://openrouter.ai/api/v1"
 _OUTPUT_CAP_ERROR = "max_tokens: 65536 > context_window: 200000 - input_tokens: 199000 = available_tokens: 1000"

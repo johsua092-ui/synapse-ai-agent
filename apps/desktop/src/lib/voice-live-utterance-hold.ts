@@ -35,7 +35,7 @@ function requestContext(fragments: LiveTranscriptFragment[], utterance: number):
 
 /** What the hold reads from (and hands delegations to) the GPT-Live session that owns it. */
 export interface UtteranceHoldHost {
-  /** The delegation Hermes is answering now; an aside goes to it. */
+  /** The delegation Synapse is answering now; an aside goes to it. */
   activeDelegationId(): null | string
   asideExpired(): void
   /** A hand-off GPT-Live promised and never opened now runs as `id` (see `heardVoice`). */
@@ -64,7 +64,7 @@ export class LiveUtteranceHold {
   private lastUserAt = 0
   /** The newest utterance that settled with no delegation and no task to be an aside to, and what
    *  the voice has said since the user last spoke: a promise there, with no delegation after it,
-   *  is handed to Hermes as GPT-Live's own delegation would have been. */
+   *  is handed to Synapse as GPT-Live's own delegation would have been. */
   private unclaimed: null | number = null
   private replySinceUser = ''
   private recoveryTimer: null | number = null

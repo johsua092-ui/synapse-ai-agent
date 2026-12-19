@@ -109,14 +109,14 @@ const NO_RE =
   /(?:^| )(?:no|nope|nah|not|never|never mind|don't|dont|do not|deny|denied|reject|cancel|stop|abort|refuse|negative)(?= |$)|n't(?= |$)/
 
 // An approval is the whole answer made of yes-phrases, optionally joined by "and", with a lead-in
-// ("Hermes", "um") and a polite tail ("please", "thanks"), nothing else. A yes with a condition
+// ("Synapse", "um") and a polite tail ("please", "thanks"), nothing else. A yes with a condition
 // ("yes, but delete the other folder first"), a hesitation ("sure wait"), a sentence the transcript
 // cut off ("okay and") or a question ("you sure?") is no answer: the card stays pending.
 const YES_WORDS =
   "yes|yeah|yep|yup|sure|ok|okay|alright|all right|approve|approved|approve it|allow|allowed|allow it|confirm|confirmed|go ahead|go for it|do it|run it|proceed|please do|fine|absolutely|definitely|of course|sounds good|correct"
 
-const LEAD_WORDS = 'hermes|um|uh|well|oh'
-const TAIL_WORDS = 'please|thanks|thank you|hermes'
+const LEAD_WORDS = 'synapse|um|uh|well|oh'
+const TAIL_WORDS = 'please|thanks|thank you|synapse'
 const YES_ONLY_RE = new RegExp(
   `^(?:(?:${LEAD_WORDS}) )*(?:${YES_WORDS})(?: (?:and )?(?:${YES_WORDS}))*(?: (?:${TAIL_WORDS}))*$`
 )

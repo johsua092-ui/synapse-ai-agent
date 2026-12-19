@@ -1,7 +1,7 @@
-"""Acceptance harness: ``hermes serve`` beside a running gateway that owns the same profile.
+"""Acceptance harness: ``synapse serve`` beside a running gateway that owns the same profile.
 
-Refs #145171 (EP-2, EP-3). A standalone ``hermes serve`` with ``dashboard.sessions`` unset pipes each
-``/api/ws`` socket to the gateway (``hermes_cli.web_server_session_relay``), so one cell each proves:
+Refs #145171 (EP-2, EP-3). A standalone ``synapse serve`` with ``dashboard.sessions`` unset pipes each
+``/api/ws`` socket to the gateway (``synapse_cli.web_server_session_relay``), so one cell each proves:
 
 1. a prompt sent through serve's ``/api/ws`` is admitted through the gateway's session authority
    (a ``session_admissions`` row);
@@ -11,7 +11,7 @@ Refs #145171 (EP-2, EP-3). A standalone ``hermes serve`` with ``dashboard.sessio
 The control cell proves the same observables for a turn the gateway's own ``/api/ws`` admits. The
 ``legacy`` cell proves the opt-out (``dashboard.sessions: legacy``) still runs the turn in serve's own
 process, and an old Desktop shell's own pool backend keeps the in-process dispatcher. Real processes: a
-``hermes gateway run`` and a ``hermes serve`` in one hermetic home, a loopback model that holds the
+``synapse gateway run`` and a ``synapse serve`` in one hermetic home, a loopback model that holds the
 turn open (so "mid-turn" is deterministic) and names the process that called it. Boot failures and
 timeouts fail loudly; they are never mistaken for a gap.
 """
@@ -194,35 +194,35 @@ def _settled(db: Path, sid: str, on_gateway: bool) -> bool:
 def scenario(tmp_path_factory: pytest.TempPathFactory):
     root, tag, model = tmp_path_factory.mktemp("serve-own"), new_tag(), _Model()
     model.start()
-    home, hermes_home = write_chaos_home(
+    home, synapse_home = write_chaos_home(
         root, model.base_url, stale_timeout=600, request_timeout=600,
         extra="auxiliary:\n  title_generation:\n    enabled: false\n")
-    db, log = hermes_home / "state.db", root / "procs.log"
-    env = hermetic_env(home, hermes_home, tag)
+    db, log = synapse_home / "state.db", root / "procs.log"
+    env = hermetic_env(home, synapse_home, tag)
     for key in ("NOTIFY_SOCKET", "INVOCATION_ID", "XDG_STATE_HOME", "XDG_CONFIG_HOME", "XDG_DATA_HOME",
                 "XDG_CACHE_HOME", "XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS"):
         env.pop(key, None)
     # Host rendezvous stays inside the tmp root: the developer's live gateway is never seen.
-    env.update(HERMES_GATEWAY_LOCK_DIR=str(root / "locks"), HERMES_GATEWAY_MAX_STARTS="0")
+    env.update(SYNAPSE_GATEWAY_LOCK_DIR=str(root / "locks"), SYNAPSE_GATEWAY_MAX_STARTS="0")
     out, sinks, facts = open(log, "wb"), [], {}
 
     def spawn(*argv: str, **extra: str) -> subprocess.Popen:
-        return subprocess.Popen([python_exe(), "-m", "hermes_cli.main", *argv], cwd=str(home),
+        return subprocess.Popen([python_exe(), "-m", "synapse_cli.main", *argv], cwd=str(home),
                                 env={**env, **extra}, stdin=subprocess.DEVNULL, stdout=out,
                                 stderr=subprocess.STDOUT)
     try:
         gateway = model.procs["gateway"] = spawn("gateway", "run", "--quiet")
-        desc = _poll(lambda: _identify(hermes_home) or (gateway.poll() is not None and {"exited": True}),
+        desc = _poll(lambda: _identify(synapse_home) or (gateway.poll() is not None and {"exited": True}),
                      BOOT_S, "gateway identify ready", log)
         assert "exited" not in desc, f"gateway exited rc={gateway.returncode}\n{log.read_text(errors='replace')}"
         served = {Path(p["home"]).resolve() for p in desc.get("served_profiles", [])}
-        assert hermes_home.resolve() in served, desc
+        assert synapse_home.resolve() in served, desc
 
         # Control: a turn through the gateway's own /api/ws is admitted and runs in the gateway.
-        grant = _control(hermes_home, "session-ticket", {"profile_id": str(hermes_home.resolve()),
+        grant = _control(synapse_home, "session-ticket", {"profile_id": str(synapse_home.resolve()),
                                                          "instance_id": desc["instance_id"], "purpose": "interactive"})
         url = desc["api_origin"].replace("http:", "ws:") + "/api/ws"
-        with connect(url, subprotocols=["hermes-gateway-v1", "hermes-gateway-ticket." + grant["ticket"]],
+        with connect(url, subprotocols=["synapse-gateway-v1", "synapse-gateway-ticket." + grant["ticket"]],
                      open_timeout=60, max_size=None) as gws:
             sid = _rpc(gws, 1, "session.create", {"request_id": "control", "source": "cli"})["session_id"]
             _rpc(gws, 2, "prompt.submit", {"session_id": sid, "text": "control turn", "input_id": "control-0"})
@@ -236,7 +236,7 @@ def scenario(tmp_path_factory: pytest.TempPathFactory):
             token = secrets.token_urlsafe(24)
             mark = len(log.read_bytes())
             serve = model.procs[label] = spawn("serve", "--host", "127.0.0.1", "--port", "0",
-                                               HERMES_DASHBOARD_SESSION_TOKEN=token)
+                                               SYNAPSE_DASHBOARD_SESSION_TOKEN=token)
             port = int(_poll(lambda: (m := re.search(rb"backend listening on [\d.]+:(\d+)", log.read_bytes()[mark:]))
                              and m.group(1) or (serve.poll() is not None and b"-1"), BOOT_S, f"{label} port", log))
             assert port > 0, f"{label} exited rc={serve.returncode}\n{log.read_text(errors='replace')}"
@@ -263,20 +263,20 @@ def scenario(tmp_path_factory: pytest.TempPathFactory):
         # running gateway, which admits and runs the turn and finishes it after serve is gone.
         facts["serve"] = serve_turn("serve", "serve turn")
         # The opt-out: dashboard.sessions: legacy keeps the turn in serve's own process.
-        config = hermes_home / "config.yaml"
+        config = synapse_home / "config.yaml"
         default_config = config.read_text(encoding="utf-8")
         config.write_text(default_config + "dashboard:\n  sessions: legacy\n", encoding="utf-8")
         facts["legacy"] = serve_turn("legacy", "legacy turn")
         config.write_text(default_config, encoding="utf-8")
 
-        # An old Desktop shell's own pool backend (HERMES_DESKTOP=1 + its per-spawn token) keeps the
+        # An old Desktop shell's own pool backend (SYNAPSE_DESKTOP=1 + its per-spawn token) keeps the
         # in-process dispatcher with the relay on (the default again): its renderer may speak only that wire.
         pool_log, pool_token = root / "pool.log", secrets.token_urlsafe(24)
         with open(pool_log, "wb") as pool_out:
             pool = model.procs["pool"] = subprocess.Popen(
-                [python_exe(), "-m", "hermes_cli.main", "serve", "--host", "127.0.0.1", "--port", "0"],
+                [python_exe(), "-m", "synapse_cli.main", "serve", "--host", "127.0.0.1", "--port", "0"],
                 cwd=str(home), stdin=subprocess.DEVNULL, stdout=pool_out, stderr=subprocess.STDOUT,
-                env={**env, "HERMES_DESKTOP": "1", "HERMES_DASHBOARD_SESSION_TOKEN": pool_token})
+                env={**env, "SYNAPSE_DESKTOP": "1", "SYNAPSE_DASHBOARD_SESSION_TOKEN": pool_token})
         pool_port = int(_poll(lambda: (m := re.search(rb"backend listening on [\d.]+:(\d+)", pool_log.read_bytes()))
                               and m.group(1) or (pool.poll() is not None and b"-1"), BOOT_S, "pool port", pool_log))
         assert pool_port > 0, f"pool serve exited rc={pool.returncode}\n{pool_log.read_text(errors='replace')}"

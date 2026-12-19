@@ -4,12 +4,12 @@
 listener to ``webapp.host``/``webapp.port`` (a stable port, so the browser's URL survives restarts) and
 its dashboard mount serves the Webapp bundle. ``webapp.host`` is ``127.0.0.1``, ``::1`` or ``localhost``
 (the binds the sign-in gate leaves local-only), a wildcard (``0.0.0.0``/``::``) or one literal IP address
-of this machine (a LAN or Tailscale address, as ``hermes dashboard --host`` took it). A wildcard or a
+of this machine (a LAN or Tailscale address, as ``synapse dashboard --host`` took it). A wildcard or a
 specific address is gated by dashboard sign-in like any non-loopback listener. A specific address also
 gets a loopback socket on the same port, behind the same sign-in, so native clients keep a loopback
 origin (:func:`loopback_companion`).
 ``webapp.public_url`` is the address a reverse proxy or tunnel serves the Webapp at: it engages the same
-sign-in on a loopback bind, and ``dashboard.public_url`` (``hermes dashboard``'s) never applies here.
+sign-in on a loopback bind, and ``dashboard.public_url`` (``synapse dashboard``'s) never applies here.
 Native clients (Desktop, the CLI, Ink) dial the loopback address this module derives from the bind.
 
 The browser's credential is the dashboard session token. With the Webapp on, the gateway keeps that
@@ -77,12 +77,12 @@ def _config_document(home: Path) -> dict:
     """*home*'s config: the merged one (managed overlay, ``${ENV}`` expansion) for this process's own
     home, which is always the case in the gateway; otherwise that home's file as written under the
     administrator's managed overlay (machine-wide, so that home's gateway applies it too), which
-    ``hermes webapp`` reads about the gateway it targets, before asking that gateway itself."""
-    from hermes_cli.config import load_config_readonly, read_user_config_raw
-    from hermes_cli.managed_scope import apply_managed_overlay
-    from hermes_constants import get_hermes_home
+    ``synapse webapp`` reads about the gateway it targets, before asking that gateway itself."""
+    from synapse_cli.config import load_config_readonly, read_user_config_raw
+    from synapse_cli.managed_scope import apply_managed_overlay
+    from synapse_constants import get_synapse_home
     try:
-        own = home.resolve() == Path(get_hermes_home()).resolve()
+        own = home.resolve() == Path(get_synapse_home()).resolve()
     except OSError:
         own = False
     return load_config_readonly() if own else apply_managed_overlay(read_user_config_raw(home / "config.yaml"))
@@ -168,7 +168,7 @@ def _local_only(host: str) -> bool:
     """Whether the listener's sign-in gate leaves a bind to *host* open as local-only. It knows
     ``127.0.0.1``, ``::1`` and ``localhost``; any other address, another loopback one included,
     engages sign-in like a public bind."""
-    from hermes_cli.web_server_boundary import should_require_auth
+    from synapse_cli.web_server_boundary import should_require_auth
 
     return not should_require_auth(host)
 
@@ -313,8 +313,8 @@ def listener_plan(home, *, listen: str | None = None) -> tuple[str, int, WebappM
     settings = webapp_settings(home)
     if override is not None:
         host, port = override
-        from hermes_cli.config import get_project_root
-        from hermes_cli.webapp import webapp_dist_dir
+        from synapse_cli.config import get_project_root
+        from synapse_cli.webapp import webapp_dist_dir
         mount = WebappMount(
             dist=webapp_dist_dir(get_project_root()),
             home=Path(home),
@@ -323,20 +323,20 @@ def listener_plan(home, *, listen: str | None = None) -> tuple[str, int, WebappM
         return (host, port, mount, None)
     if not settings.enabled:
         return (*settings.bind, None, settings.reason)
-    from hermes_cli.config import get_project_root
-    from hermes_cli.webapp import webapp_dist_dir
+    from synapse_cli.config import get_project_root
+    from synapse_cli.webapp import webapp_dist_dir
     mount = WebappMount(dist=webapp_dist_dir(get_project_root()), home=Path(home), public_url=settings.public_url)
     return (*settings.bind, mount, None)
 
 
 def use_own_sign_in(webapp: WebappMount):
     """Sign the Webapp's browsers in to Nous with the Portal client Web Access registered for it
-    (``hermes_cli.webapp_access.sign_in_client``), never the dashboard's
-    ``HERMES_DASHBOARD_OAUTH_CLIENT_ID``, until the returned undo runs. None, changing nothing, when
+    (``synapse_cli.webapp_access.sign_in_client``), never the dashboard's
+    ``SYNAPSE_DASHBOARD_OAUTH_CLIENT_ID``, until the returned undo runs. None, changing nothing, when
     Web Access registered no client of its own (Nous sign-in set up by hand keeps the configured
     client) or the Nous sign-in plugin is not enabled."""
-    from hermes_cli.dashboard_auth import listener_client
-    from hermes_cli.webapp_access import sign_in_client
+    from synapse_cli.dashboard_auth import listener_client
+    from synapse_cli.webapp_access import sign_in_client
 
     client = sign_in_client(webapp.home)
     return None if client is None else listener_client.use(*client)
@@ -408,31 +408,31 @@ def _one_use_links_work(platform: str = sys.platform) -> bool:
     neither does WSL: the Windows browser reaches the port through WSL's localhost relay, whose end of
     the connection belongs to root, and so can any Windows account. There the link is printed for the
     user to open by hand and spends without that proof."""
-    from hermes_constants import is_wsl
+    from synapse_constants import is_wsl
 
     return platform == "win32" or (platform == "linux" and not is_wsl())
 
 
-#: How every missing-bundle reason starts; ``hermes webapp --status`` asks for no restart after it.
+#: How every missing-bundle reason starts; ``synapse webapp --status`` asks for no restart after it.
 NOT_BUILT = "The Webapp is not built"
-#: Why a bundle ``hermes update`` could not rebuild is not served (``hermes_cli.webapp.mark_webapp_stale``).
-NOT_REBUILT = (f"{NOT_BUILT} for this version of Hermes: hermes update could not rebuild it. "
-               "Run hermes webapp to rebuild it.")
+#: Why a bundle ``synapse update`` could not rebuild is not served (``synapse_cli.webapp.mark_webapp_stale``).
+NOT_REBUILT = (f"{NOT_BUILT} for this version of Synapse: synapse update could not rebuild it. "
+               "Run synapse webapp to rebuild it.")
 
 
 def bundle_stale_reason(dist) -> str | None:
     """:data:`NOT_REBUILT` while the bundle in *dist* is marked out of date, else None."""
-    from hermes_cli.webapp import webapp_bundle_stale
+    from synapse_cli.webapp import webapp_bundle_stale
     return NOT_REBUILT if webapp_bundle_stale(dist) else None
 
 
 def bundle_missing_reason(dist) -> str | None:
-    """Why the Webapp cannot be served from *dist* (no bundle, or one ``hermes update`` could not
+    """Why the Webapp cannot be served from *dist* (no bundle, or one ``synapse update`` could not
     rebuild), or None once it is built. The listener serves a bundle the moment it appears or is
     rebuilt, so building it needs no gateway restart."""
     if (Path(dist) / "index.html").is_file():
         return bundle_stale_reason(dist)
-    return f"{NOT_BUILT} ({Path(dist) / 'index.html'} is missing). Run hermes webapp to build it."
+    return f"{NOT_BUILT} ({Path(dist) / 'index.html'} is missing). Run synapse webapp to build it."
 
 
 def _bundle_missing(web) -> str | None:
@@ -448,7 +448,7 @@ _STILL_STARTING = "The Webapp is still starting; try again in a moment."
 
 
 def register_control_verbs(runner, home, server=None, *, links_checked: bool | None = None) -> None:
-    """The private control-socket verbs ``hermes webapp`` uses on *server* (the runner's control
+    """The private control-socket verbs ``synapse webapp`` uses on *server* (the runner's control
     server by default); only an authenticated same-user peer reaches them. The gateway registers them
     before its control socket answers, so they answer from its first moment: :data:`STARTING` until
     the listener sets ``runner.webapp_status``. ``webapp-launch`` returns a one-use launch link, so
@@ -488,24 +488,24 @@ def register_control_verbs(runner, home, server=None, *, links_checked: bool | N
             return {"state": "unavailable", "url": None, "reason": missing}
         if status["state"] == "serving" and params.get("pool") is True:
             from gateway.run_api import runtime_ready
-            from hermes_cli.pool_claim import available_claim_secret
+            from synapse_cli.pool_claim import available_claim_secret
             if available_claim_secret() and runtime_ready(runner):
                 status["pool_claim"] = True
         if status["state"] == "serving" and web is not None and getattr(web.app.state, "auth_required", False):
             # Web Access warns when the sign-in this gateway serves can admit more than one account.
-            from hermes_cli.dashboard_auth.single_owner import multi_account_providers
+            from synapse_cli.dashboard_auth.single_owner import multi_account_providers
             if multi_account := multi_account_providers():
                 status["multi_account_sign_in"] = multi_account
         bound = getattr(getattr(getattr(web, "app", None), "state", None), "bound_host", None)
         if status["state"] == "serving" and isinstance(bound, str):
             # The host this listener bound, loopback and wildcard included (``address`` names only a
-            # specific one), so hermes webapp can tell 127.0.0.1 from 0.0.0.0 and restart onto its config.
+            # specific one), so synapse webapp can tell 127.0.0.1 from 0.0.0.0 and restart onto its config.
             status["bind_host"] = bound
         return status
 
     def webapp_launch(params, _peer):
-        from hermes_cli.web_routers.webapp import LAUNCH_TICKET_TTL_SECONDS, launch_url
-        from hermes_constants import PROFILE_ID_RE
+        from synapse_cli.web_routers.webapp import LAUNCH_TICKET_TTL_SECONDS, launch_url
+        from synapse_constants import PROFILE_ID_RE
         profile = params.get("profile")
         if profile is not None and not (isinstance(profile, str) and PROFILE_ID_RE.match(profile)):
             raise ValueError("profile must be a profile name")
@@ -514,7 +514,7 @@ def register_control_verbs(runner, home, server=None, *, links_checked: bool | N
         missing = _bundle_missing(web)
         if missing:
             raise RuntimeError(f"The Webapp is unavailable: {missing}")
-        from hermes_cli.web_server_surface import private_launch
+        from synapse_cli.web_server_surface import private_launch
         if not private_launch(web.app.state):
             # Behind the dashboard's sign-in the page asks for it; a launch link opens only a private Webapp.
             # Sign-in returns to a callback the provider must know and checks a state cookie set where it
@@ -522,8 +522,8 @@ def register_control_verbs(runner, home, server=None, *, links_checked: bool | N
             # listener's own public URL), else a specific address the listener is bound to, else on the
             # LAN the address Web Access registered Nous sign-in for, else the loopback address (a password
             # provider, or sign-in set up by hand for it). Native clients keep the loopback address.
-            from hermes_cli.dashboard_auth.prefix import resolve_public_url
-            from hermes_cli.webapp_access import sign_in_address
+            from synapse_cli.dashboard_auth.prefix import resolve_public_url
+            from synapse_cli.webapp_access import sign_in_address
             address, note = sign_in_address(home, getattr(web.app.state, "bound_host", ""),
                                             urlsplit(status["url"]).port,
                                             resolve_public_url(web.app.state))
@@ -538,7 +538,7 @@ def register_control_verbs(runner, home, server=None, *, links_checked: bool | N
                 "expires_in_seconds": LAUNCH_TICKET_TTL_SECONDS}
 
     def webapp_sign_out(_params, _peer):
-        from hermes_cli import browser_credential
+        from synapse_cli import browser_credential
         if runner.webapp_status["state"] == "starting":
             # The starting listener may already hold the stored credential in memory, where replacing
             # the file never reaches it: the caller waits for the listener to settle.
@@ -551,7 +551,7 @@ def register_control_verbs(runner, home, server=None, *, links_checked: bool | N
         _, web = serving()
         # Every tab loses access at once: every grant made under the old credential ends, and the
         # sockets and media links it opened end now, not when each tab next reconnects. Behind the
-        # sign-in gate every login is bound to the credential (hermes_cli.webapp_sign_in), so those
+        # sign-in gate every login is bound to the credential (synapse_cli.webapp_sign_in), so those
         # browsers are signed out and their sockets close too. Native clients never held it and stay
         # connected.
         ended = browser_credential.rotate(browser_session_token(home, rotate=True))

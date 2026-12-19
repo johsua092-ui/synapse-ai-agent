@@ -1,4 +1,4 @@
-import type { TranslationOverride } from '@hermes/shared/i18n'
+import type { TranslationOverride } from '@synapse/shared/i18n'
 
 import type { Translations } from './types'
 
@@ -11,14 +11,14 @@ export const zhHantReportExport: TranslationOverride<Translations['preview']['re
   checking: '正在檢查這台電腦可以匯出的格式…',
   formats: { md: 'Markdown (.md)', docx: 'Word (.docx)', pdf: 'PDF (.pdf)' },
   reasons: {
-    documents_env_missing: '需要文件環境。請讓 Hermes 進行設定。',
+    documents_env_missing: '需要文件環境。請讓 Synapse 進行設定。',
     python_docx_missing: '未安裝 python-docx',
     needs_word: '需要 Word 匯出，但目前無法使用',
     libreoffice_missing: '未安裝 LibreOffice',
-    remote_workspace: '此檔案位於 SSH 工作區；匯出會在執行 Hermes 的電腦上進行',
+    remote_workspace: '此檔案位於 SSH 工作區；匯出會在執行 Synapse 的電腦上進行',
     not_written: '匯出未寫入此格式'
   },
-  unsupported: '此後端無法匯出報告。請更新 Hermes 以啟用此功能。',
+  unsupported: '此後端無法匯出報告。請更新 Synapse 以啟用此功能。',
   preflightFailed: '無法檢查可用的格式',
   exportAction: count => `匯出 ${count} 種格式`,
   exporting: '正在匯出…',

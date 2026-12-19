@@ -5,19 +5,19 @@ type Version = Record<string, string | undefined>
 
 async function identityFrom(getVersion?: () => Promise<Version>) {
   vi.resetModules()
-  ;(window as { hermesDesktop?: unknown }).hermesDesktop = getVersion ? { getVersion } : undefined
+  ;(window as { synapseDesktop?: unknown }).synapseDesktop = getVersion ? { getVersion } : undefined
 
   return (await import('./client-identity')).desktopClientIdentity
 }
 
 const identity = async (getVersion?: () => Promise<Version>) => (await identityFrom(getVersion))()
 
-const DESKTOP = { kind: 'desktop', name: 'hermes-desktop' }
+const DESKTOP = { kind: 'desktop', name: 'synapse-desktop' }
 
 describe('desktopClientIdentity', () => {
   afterEach(() => {
-    delete (window as { hermesDesktop?: unknown }).hermesDesktop
-    delete document.documentElement.dataset.hermesDesktopHost
+    delete (window as { synapseDesktop?: unknown }).synapseDesktop
+    delete document.documentElement.dataset.synapseDesktopHost
     vi.useRealTimers()
   })
 
@@ -46,11 +46,11 @@ describe('desktopClientIdentity', () => {
   })
 
   it('names the Webapp behind the browser bridge', async () => {
-    document.documentElement.dataset.hermesDesktopHost = 'browser'
+    document.documentElement.dataset.synapseDesktopHost = 'browser'
 
     await expect(identity(async () => ({ appVersion: '0.21.5' }))).resolves.toEqual({
       kind: 'webapp',
-      name: 'hermes-webapp',
+      name: 'synapse-webapp',
       version: '0.21.5'
     })
   })
@@ -93,7 +93,7 @@ describe('desktopClientIdentity', () => {
     vi.resetModules()
     let resolveVersion: (version: Version) => void = () => undefined
     const getVersion = vi.fn(() => new Promise<Version>(resolve => (resolveVersion = resolve)))
-    ;(window as { hermesDesktop?: unknown }).hermesDesktop = { getVersion }
+    ;(window as { synapseDesktop?: unknown }).synapseDesktop = { getVersion }
     const mod = await import('./client-identity')
 
     // Synchronous read never triggers or waits on the async getVersion IPC.
@@ -107,7 +107,7 @@ describe('desktopClientIdentity', () => {
     await pending
     expect(mod.desktopClientIdentitySync()).toEqual({ ...DESKTOP, version: '0.25.0' })
 
-    document.documentElement.dataset.hermesDesktopHost = 'browser'
-    expect(mod.desktopClientIdentitySync()).toEqual({ kind: 'webapp', name: 'hermes-webapp', version: '0.25.0' })
+    document.documentElement.dataset.synapseDesktopHost = 'browser'
+    expect(mod.desktopClientIdentitySync()).toEqual({ kind: 'webapp', name: 'synapse-webapp', version: '0.25.0' })
   })
 })

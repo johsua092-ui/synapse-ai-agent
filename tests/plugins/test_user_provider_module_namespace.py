@@ -11,9 +11,9 @@ from textwrap import dedent
 
 import pytest
 
-from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+from synapse_constants import reset_synapse_home_override, set_synapse_home_override
 
-_USER_NAMESPACES = ("_hermes_user_cron", "_hermes_user_context_engine", "_hermes_user_computer_use")
+_USER_NAMESPACES = ("_synapse_user_cron", "_synapse_user_context_engine", "_synapse_user_computer_use")
 
 _CRON_SRC = dedent('''
     from cron.scheduler_provider import CronScheduler
@@ -110,11 +110,11 @@ def _profile(root: Path, label: str, plugin: str, src: str) -> Path:
 
 
 def _load_in(home: Path, load, name):
-    token = set_hermes_home_override(str(home))
+    token = set_synapse_home_override(str(home))
     try:
         return load(name)
     finally:
-        reset_hermes_home_override(token)
+        reset_synapse_home_override(token)
 
 
 @pytest.mark.parametrize("kind", sorted(_KINDS))
@@ -162,10 +162,10 @@ def test_user_namespace_is_keyed_by_canonical_dir(tmp_path):
     two = tmp_path / "two" / "plugins" / "dup"
     one.mkdir(parents=True)
     two.mkdir(parents=True)
-    a, b = user_namespace("_hermes_user_cron", one), user_namespace("_hermes_user_cron", two)
+    a, b = user_namespace("_synapse_user_cron", one), user_namespace("_synapse_user_cron", two)
     assert a != b
-    assert a.startswith("_hermes_user_cron.p")
-    assert user_namespace("_hermes_user_cron", one / ".." / "dup") == a
+    assert a.startswith("_synapse_user_cron.p")
+    assert user_namespace("_synapse_user_cron", one / ".." / "dup") == a
 
 
 def test_bundled_cron_provider_keeps_its_module_name():
@@ -198,15 +198,15 @@ def test_shared_cache_never_hands_back_a_module_loaded_from_another_dir(tmp_path
         d.mkdir(parents=True)
         (d / "__init__.py").write_text(f"TAG = {label!r}\n")
         dirs.append(d)
-    name = "_hermes_user_cron.cachecheck.dup"
+    name = "_synapse_user_cron.cachecheck.dup"
     log = logging.getLogger("test")
     try:
-        first = load_plugin_module(name, dirs[0], parents=(), logger=log, synthetic_namespace="_hermes_user_cron.cachecheck")
+        first = load_plugin_module(name, dirs[0], parents=(), logger=log, synthetic_namespace="_synapse_user_cron.cachecheck")
         assert first is not None and first.TAG == "one"
         assert load_plugin_module(name, dirs[0], parents=(), logger=log,
-                                  synthetic_namespace="_hermes_user_cron.cachecheck") is first
-        second = load_plugin_module(name, dirs[1], parents=(), logger=log, synthetic_namespace="_hermes_user_cron.cachecheck")
+                                  synthetic_namespace="_synapse_user_cron.cachecheck") is first
+        second = load_plugin_module(name, dirs[1], parents=(), logger=log, synthetic_namespace="_synapse_user_cron.cachecheck")
         assert second is None or second.TAG == "two"
     finally:
-        for m in [m for m in sys.modules if m.startswith("_hermes_user_cron.cachecheck")]:
+        for m in [m for m in sys.modules if m.startswith("_synapse_user_cron.cachecheck")]:
             del sys.modules[m]

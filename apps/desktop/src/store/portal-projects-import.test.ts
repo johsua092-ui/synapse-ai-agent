@@ -48,7 +48,7 @@ import {
 } from '@/store/portal-projects-sync'
 import { $sessions } from '@/store/session'
 
-const owner = { connectionId: null, profile: 'hermes-contributor' }
+const owner = { connectionId: null, profile: 'synapse-contributor' }
 
 beforeEach(() => {
   window.localStorage.clear()
@@ -84,7 +84,7 @@ describe('legacy localStorage project membership import', () => {
     moveSessionToPortalProject(owner, 's-transient', 'p_webapp')
 
     // Only s-import is loaded in $sessions page 1; the other 5 are older than page 1.
-    $sessions.set([{ id: 's-import', profile: 'hermes-contributor', project_id: null, started_at: 1 } as never])
+    $sessions.set([{ id: 's-import', profile: 'synapse-contributor', project_id: null, started_at: 1 } as never])
 
     const candidates = legacyPortalProjectImportCandidates(
       agentPortalProjectsFor($portalAgentProjects.get(), owner),
@@ -145,7 +145,7 @@ describe('legacy localStorage project membership import', () => {
     expect(setSessionProjectMembershipRemote).toHaveBeenCalledWith(
       's-import',
       { project_id: 'p_bundles', state: 'assigned' },
-      { profile: 'hermes-contributor' },
+      { profile: 'synapse-contributor' },
       {
         identity: expect.objectContaining({
           expected_generation: 3,
@@ -157,7 +157,7 @@ describe('legacy localStorage project membership import', () => {
     expect(setSessionProjectMembershipRemote).toHaveBeenCalledWith(
       's-detach',
       { state: 'detached' },
-      { profile: 'hermes-contributor' },
+      { profile: 'synapse-contributor' },
       {
         identity: expect.objectContaining({
           expected_revision: 4,
@@ -261,7 +261,7 @@ describe('a move made while the legacy import runs', () => {
     recordPortalBackendProjectSupport(owner, true)
     mergeBackendPortalProjects(owner, [{ id: 'p_bundles', name: 'Bundles' }])
     moveSessionToPortalProject(owner, 's-1', 'p_bundles')
-    $sessions.set([{ id: 's-1', profile: 'hermes-contributor', project_id: null, started_at: 1 } as never])
+    $sessions.set([{ id: 's-1', profile: 'synapse-contributor', project_id: null, started_at: 1 } as never])
 
     return createPortalProject(owner, 'Local')!.project
   }

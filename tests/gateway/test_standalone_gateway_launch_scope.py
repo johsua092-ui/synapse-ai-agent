@@ -30,7 +30,7 @@ def standalone(tmp_path, monkeypatch):
     secondary = tmp_path / "profiles" / "roomie"
     secondary.mkdir(parents=True)
     (secondary / ".env").write_text("OPENAI_API_KEY=secondary-key\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("SYNAPSE_HOME", str(launch))
     monkeypatch.setenv(INJECTED, "launch-env-injected")  # systemd / `op run` style injection
     monkeypatch.setattr(secret_scope, "_MULTIPLEX_ACTIVE", False)
     monkeypatch.setattr(launch_profile_policy, "_snapshot", None)
@@ -69,8 +69,8 @@ def test_bare_webhook_route_script_gets_launch_profile_passthrough_after_activat
     name was registered; it must run under the launch profile's own scope, not a sibling's."""
     from gateway.platforms.webhook import WebhookAdapter
     from gateway.platforms.webhook_filters import WebhookRouteProcessor
-    from hermes_constants import get_process_hermes_home
-    launch = get_process_hermes_home()
+    from synapse_constants import get_process_synapse_home
+    launch = get_process_synapse_home()
     (launch / "scripts").mkdir()
     script = launch / "scripts" / "probe.py"
     script.write_text(f"import json, os, sys\nsys.stdin.read()\nprint(json.dumps({{'v': os.environ.get('{INJECTED}')}}))\n")

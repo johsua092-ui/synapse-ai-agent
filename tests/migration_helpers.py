@@ -4,8 +4,8 @@ import copy
 
 
 def run_migrations(current_ver, results, quiet):
-    from hermes_cli.config import _persist_migration, read_raw_config
-    from hermes_cli.config_migrations import finish_migration_effects, run_migrations as transform
+    from synapse_cli.config import _persist_migration, read_raw_config
+    from synapse_cli.config_migrations import finish_migration_effects, run_migrations as transform
 
     effects = []
     original = read_raw_config()

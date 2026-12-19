@@ -1,10 +1,10 @@
-import { host } from '@hermes/plugin-sdk'
+import { host } from '@synapse/plugin-sdk'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-import { $lastRoster } from '@/plugins/hermes-bots/data'
-import { botsText } from '@/plugins/hermes-bots/i18n'
-import type * as ScreenPortal from '@/plugins/hermes-bots/screen-portal'
+import { $lastRoster } from '@/plugins/synapse-bots/data'
+import { botsText } from '@/plugins/synapse-bots/i18n'
+import type * as ScreenPortal from '@/plugins/synapse-bots/screen-portal'
 
 import type { SimplifiedAgent } from '../use-simplified-agents'
 
@@ -17,13 +17,13 @@ const plugin = vi.hoisted(() => ({
   route: null as unknown
 }))
 
-vi.mock('@/plugins/hermes-bots/i18n', async original => (await import('@/test/bots-screen-mocks')).botsI18nMock(original))
-vi.mock('@/plugins/hermes-bots/screen-portal', async original =>
+vi.mock('@/plugins/synapse-bots/i18n', async original => (await import('@/test/bots-screen-mocks')).botsI18nMock(original))
+vi.mock('@/plugins/synapse-bots/screen-portal', async original =>
   (await import('@/test/bots-screen-mocks')).screenPortalMock(original, plugin)
 )
 
-vi.mock('@/plugins/hermes-bots/screen-open', () => ({ openBotScreen: plugin.open }))
-vi.mock('@/plugins/hermes-bots/screen-hero', () => ({ ScreenHero: () => null }))
+vi.mock('@/plugins/synapse-bots/screen-open', () => ({ openBotScreen: plugin.open }))
+vi.mock('@/plugins/synapse-bots/screen-hero', () => ({ ScreenHero: () => null }))
 
 const copy = botsText().screen
 const OPS: SimplifiedAgent = { connectionId: 'lab', gateway: 'Lab box', id: 'lab/ops', label: 'ops', profile: 'ops' }

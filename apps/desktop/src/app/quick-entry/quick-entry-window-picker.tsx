@@ -66,7 +66,7 @@ export function QuickEntryWindowPicker({
   useEffect(() => {
     let live = true
     searchRef.current?.focus()
-    void window.hermesDesktop?.quickEntry
+    void window.synapseDesktop?.quickEntry
       ?.listWindows()
       .then(result => {
         if (live) {
@@ -92,7 +92,7 @@ export function QuickEntryWindowPicker({
 
     let result
     try {
-      result = await window.hermesDesktop?.quickEntry?.captureWindow(choice.id)
+      result = await window.synapseDesktop?.quickEntry?.captureWindow(choice.id)
     } catch {
       // IPC can reject after main has already consumed the list.
     } finally {
@@ -101,7 +101,7 @@ export function QuickEntryWindowPicker({
 
     if (cancelled.current || !searchRef.current) {
       if (result?.ok) {
-        void window.hermesDesktop?.quickEntry?.releaseWindow(result.attachmentId)
+        void window.synapseDesktop?.quickEntry?.releaseWindow(result.attachmentId)
       }
 
       return

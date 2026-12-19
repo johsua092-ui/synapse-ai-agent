@@ -410,7 +410,7 @@ server_request("theme.pick", params=ThemePickRequestParams, result=ThemePickResu
 
 
 class PluginRequestParams(ServerRequestParams):
-    """``ctx.request_client`` (``hermes_cli/plugin_rpc.py``): a plugin's Python half asking its own
+    """``ctx.request_client`` (``synapse_cli/plugin_rpc.py``): a plugin's Python half asking its own
     desktop half. ``plugin`` is the sender's plugin id (the host routes on it, a plugin can only ask
     its own half); ``payload`` is the plugin's own JSON."""
 

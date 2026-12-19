@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 from ruamel.yaml import YAML
 
-from hermes_platform.resolver import locate_command
+from synapse_platform.resolver import locate_command
 from tests.ci import _gha_expr as gha
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -117,7 +117,7 @@ def test_every_core_spec_runs_in_exactly_one_parallel_shard(tmp_path):
     assert run_step.get("working-directory") == "apps/desktop"
     env = run_step.get("env") or {}
     assert str(env.get("CI")) == "true"
-    assert str(env.get("HERMES_E2E_REQUIRE_PACKAGED")) == "1"
+    assert str(env.get("SYNAPSE_E2E_REQUIRE_PACKAGED")) == "1"
 
     ran: list[str] = []
     for shard in shards:

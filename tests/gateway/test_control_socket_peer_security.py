@@ -24,8 +24,8 @@ def test_symlinked_home_still_authenticates_same_uid_peers(tmp_path):
 def test_restart_heals_a_world_readable_pointer_left_by_an_older_gateway(tmp_path):
     import asyncio
     from gateway.control_socket import GatewayControlServer
-    from hermes_cli.gateway_runtime_discovery import resolve_private_socket_path
-    home = tmp_path / ("p" * 90) / ".hermes"
+    from synapse_cli.gateway_runtime_discovery import resolve_private_socket_path
+    home = tmp_path / ("p" * 90) / ".synapse"
     home.mkdir(parents=True, mode=0o700)
     pointer = home / "gateway.sock.path"
     pointer.write_text("/old/control.sock")
@@ -48,8 +48,8 @@ def test_a_client_polling_during_pointer_publication_never_sees_an_invalid_point
     import asyncio
     import sys
     from gateway.control_socket import GatewayControlServer
-    from hermes_cli.gateway_runtime_discovery import DiscoveryError, resolve_private_socket_path
-    home = tmp_path / ("p" * 90) / ".hermes"
+    from synapse_cli.gateway_runtime_discovery import DiscoveryError, resolve_private_socket_path
+    home = tmp_path / ("p" * 90) / ".synapse"
     home.mkdir(parents=True, mode=0o700)
     seen, state = [], {"armed": False}
 
@@ -85,7 +85,7 @@ def test_group_bits_that_are_an_acl_mask_never_count_as_a_private_group(tmp_path
     import grp
     import pwd
     from gateway.control_socket import GatewayControlServer
-    from hermes_cli.gateway_runtime_discovery import DiscoveryError, resolve_private_socket_path
+    from synapse_cli.gateway_runtime_discovery import DiscoveryError, resolve_private_socket_path
     home = tmp_path / "home"
     home.mkdir()
     home.chmod(0o770)
@@ -109,8 +109,8 @@ def test_clients_refuse_a_control_listener_run_by_another_uid(tmp_path, monkeypa
     import asyncio
     from types import SimpleNamespace
     from gateway import control_socket, session_hosted_transport
-    from hermes_cli import gateway_client, webapp_launcher
-    from hermes_cli import gateway_runtime_discovery as discovery
+    from synapse_cli import gateway_client, webapp_launcher
+    from synapse_cli import gateway_runtime_discovery as discovery
     home = tmp_path / "home"
     home.mkdir(mode=0o700)
     real_uid = os.getuid()
@@ -135,7 +135,7 @@ def test_clients_refuse_a_control_listener_run_by_another_uid(tmp_path, monkeypa
                 await asyncio.to_thread(gateway_client.private_control_query, home, b'{"verb":"identify"}\n', 2)
             owner_endpoint = SimpleNamespace(profile_id=str(home.resolve()), instance_id="owner", control_home=None)
             monkeypatch.setattr(
-                "hermes_cli.gateway_runtime.discover_gateway_endpoint",
+                "synapse_cli.gateway_runtime.discover_gateway_endpoint",
                 lambda _home, timeout=None: SimpleNamespace(state="ready", endpoint=owner_endpoint),
             )
             with pytest.raises(discovery.DiscoveryError, match="unsafe_control_peer"):
@@ -152,9 +152,9 @@ def test_long_home_survives_a_squatted_shared_fallback_directory(tmp_path, monke
     # gateway from publishing its control socket (the bootstrap treats that as fatal).
     import asyncio
     from gateway.control_socket import GatewayControlServer, resolve_server_socket_path
-    from hermes_cli.gateway_runtime_discovery import resolve_private_socket_path
+    from synapse_cli.gateway_runtime_discovery import resolve_private_socket_path
     monkeypatch.delenv("XDG_RUNTIME_DIR", raising=False)
-    home = tmp_path / ("p" * 90) / ".hermes"
+    home = tmp_path / ("p" * 90) / ".synapse"
     home.mkdir(parents=True, mode=0o700)
     squatted = resolve_server_socket_path(home)[0].parent
     squatted.write_text("not yours")
@@ -178,7 +178,7 @@ def test_long_home_prefers_the_private_runtime_dir(tmp_path, monkeypatch):
     runtime = Path(tempfile.mkdtemp(prefix="xr-"))
     try:
         monkeypatch.setenv("XDG_RUNTIME_DIR", str(runtime))
-        home = tmp_path / ("p" * 90) / ".hermes"
+        home = tmp_path / ("p" * 90) / ".synapse"
         home.mkdir(parents=True, mode=0o700)
         assert resolve_server_socket_path(home)[0].parent.parent == runtime
         runtime.chmod(0o755)  # not a private runtime dir: never trusted

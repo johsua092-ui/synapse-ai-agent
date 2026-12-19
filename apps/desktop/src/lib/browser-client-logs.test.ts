@@ -64,11 +64,11 @@ describe('redactBrowserLogText', () => {
     const sample = [
       `Authorization: Bearer ${secrets[0]}`,
       `Proxy-Authorization: Basic ${secrets[1]}`,
-      `X-Hermes-Session-Token: ${secrets[2]}`,
+      `X-Synapse-Session-Token: ${secrets[2]}`,
       `{"x-api-key": "${secrets[3]}"}`,
-      `Cookie: hermes_session=${secrets[4]}; theme=dark`,
-      `Set-Cookie: hermes_session=${secrets[5]}; Path=/; HttpOnly`,
-      `GET https://host.invalid/hermes/api/files/stream?ticket=${secrets[6]}&path=/home/${secrets[7]}`,
+      `Cookie: synapse_session=${secrets[4]}; theme=dark`,
+      `Set-Cookie: synapse_session=${secrets[5]}; Path=/; HttpOnly`,
+      `GET https://host.invalid/synapse/api/files/stream?ticket=${secrets[6]}&path=/home/${secrets[7]}`,
       `open https://host.invalid/webapp/launch#ticket=${secrets[8]}`,
       `ws://host.invalid/other?ws_ticket=${secrets[9]}&ok=1`,
       `https://outer.invalid/?next=%2Fx%3Ftoken%3D${secrets[10]}`,
@@ -87,7 +87,7 @@ describe('redactBrowserLogText', () => {
     }
 
     // Preserves route names, benign query params outside /api/, and systemd units.
-    expect(redacted).toContain('/hermes/api/files/stream?[REDACTED]')
+    expect(redacted).toContain('/synapse/api/files/stream?[REDACTED]')
     expect(redacted).toContain('&ok=1')
     expect(redacted).toContain('user@1000.service')
     // Redaction must be idempotent.
@@ -122,8 +122,8 @@ describe('redactBrowserLogText', () => {
         leaks: []
       },
       {
-        expected: 'X-Hermes-Session-Token: [REDACTED], status: 502',
-        input: 'X-Hermes-Session-Token: multi chunk secret, status: 502',
+        expected: 'X-Synapse-Session-Token: [REDACTED], status: 502',
+        input: 'X-Synapse-Session-Token: multi chunk secret, status: 502',
         leaks: ['multi', 'chunk', 'secret']
       },
       {
@@ -179,8 +179,8 @@ describe('redactBrowserLogText', () => {
         leaks: ['unterminated', 'secret', 'tail']
       },
       {
-        expected: 'X-Hermes-Session-Token: \'[REDACTED]\'',
-        input: 'X-Hermes-Session-Token: \'unterminated-session-token\\',
+        expected: 'X-Synapse-Session-Token: \'[REDACTED]\'',
+        input: 'X-Synapse-Session-Token: \'unterminated-session-token\\',
         leaks: ['unterminated', 'session', 'token']
       }
     ]
@@ -231,7 +231,7 @@ describe('createBrowserClientLogs', () => {
       empty: { password: false, token: null },
       headers: {
         Authorization: 'Custom alpha beta',
-        'X-Hermes-Session-Token': 'part1, part2'
+        'X-Synapse-Session-Token': 'part1, part2'
       },
       host: 'localhost',
       nested: { apiKey: 'multi chunk, api key', enabled: true },
@@ -246,7 +246,7 @@ describe('createBrowserClientLogs', () => {
 
     expect(line).toContain('password: [REDACTED]')
     expect(line).toContain('Authorization: [REDACTED]')
-    expect(line).toContain('X-Hermes-Session-Token: [REDACTED]')
+    expect(line).toContain('X-Synapse-Session-Token: [REDACTED]')
     expect(line).toContain('apiKey: [REDACTED]')
     expect(line).toContain('host: localhost')
     expect(line).toContain('enabled: true')
@@ -266,7 +266,7 @@ describe('createBrowserClientLogs', () => {
     })
 
     fakeConsole.console.error('request headers', [
-      ['X-Hermes-Session-Token', 'tuple_sess_secret_98765'],
+      ['X-Synapse-Session-Token', 'tuple_sess_secret_98765'],
       ['Authorization', 'Bearer tuple_bearer_secret_54321'],
       ['password', 'correct horse battery staple'],
       ['Accept', 'application/json']
@@ -277,7 +277,7 @@ describe('createBrowserClientLogs', () => {
     expect(line).not.toContain('tuple_bearer_secret_54321')
     expect(line).not.toContain('correct')
     expect(line).not.toContain('battery')
-    expect(line).toContain('[X-Hermes-Session-Token, [REDACTED]]')
+    expect(line).toContain('[X-Synapse-Session-Token, [REDACTED]]')
     expect(line).toContain('[Authorization, [REDACTED]]')
     expect(line).toContain('[password, [REDACTED]]')
     expect(line).toContain('[Accept, application/json]')
@@ -295,16 +295,16 @@ describe('createBrowserClientLogs', () => {
     })
 
     const extra = { host: 'localhost' }
-    fakeConsole.console.warn('X-Hermes-Session-Token: %s, status: %d', 'fmt_sess_secret_999', 502)
+    fakeConsole.console.warn('X-Synapse-Session-Token: %s, status: %d', 'fmt_sess_secret_999', 502)
     fakeConsole.console.error('%c[auth]%c password=%s, 100%% done %o', 'color:red', '', 'fmt pass phrase', extra)
 
     // Original DevTools console receives untouched format template and argument references.
-    expect(fakeConsole.warn).toHaveBeenCalledWith('X-Hermes-Session-Token: %s, status: %d', 'fmt_sess_secret_999', 502)
+    expect(fakeConsole.warn).toHaveBeenCalledWith('X-Synapse-Session-Token: %s, status: %d', 'fmt_sess_secret_999', 502)
     expect(fakeConsole.error.mock.calls[0]?.[0]).toBe('%c[auth]%c password=%s, 100%% done %o')
     expect(fakeConsole.error.mock.calls[0]?.[4]).toBe(extra)
 
     const joined = logs.getLines().join('\n')
-    expect(joined).toContain('X-Hermes-Session-Token: [REDACTED], status: 502')
+    expect(joined).toContain('X-Synapse-Session-Token: [REDACTED], status: 502')
     expect(joined).toContain('[auth] password=[REDACTED], 100% done {host: localhost}')
     expect(joined).not.toContain('fmt_sess_secret_999')
     expect(joined).not.toContain('fmt pass phrase')
@@ -312,7 +312,7 @@ describe('createBrowserClientLogs', () => {
 
     // If a multiline format template is truncated before a later placeholder, omit unconsumed arguments so
     // a credential whose label was cut off cannot leak bare on the last retained line.
-    fakeConsole.console.warn(`${'x'.repeat(2_990)}\nshort\nX-Hermes-Session-Token: %s`, 'late_placeholder_secret_999')
+    fakeConsole.console.warn(`${'x'.repeat(2_990)}\nshort\nX-Synapse-Session-Token: %s`, 'late_placeholder_secret_999')
     expect(logs.getLines().join('\n')).not.toContain('late_placeholder_secret_999')
 
     logs.dispose()
@@ -681,7 +681,7 @@ describe('createBrowserClientLogs', () => {
       boundary: 'root',
       componentStack: 'at Root\n  at App',
       label: 'main',
-      message: 'render crash X-Hermes-Session-Token: crash_hdr_secret_222'
+      message: 'render crash X-Synapse-Session-Token: crash_hdr_secret_222'
     })
 
     const joined = logs.getLines().join('\n')

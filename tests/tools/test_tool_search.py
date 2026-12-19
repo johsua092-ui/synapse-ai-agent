@@ -42,10 +42,10 @@ def _td(name: str, description: str = "", properties: dict[str, Any] | None = No
 class TestConfigParsing:
 
     def test_defer_default_is_the_registered_list_and_a_user_list_replaces_it(self, caplog):
-        """#116404: the curated deferral set lives in DEFAULT_CONFIG (so ``hermes config set``
+        """#116404: the curated deferral set lives in DEFAULT_CONFIG (so ``synapse config set``
         recognizes the key); a user list replaces it wholesale, [] keeps every tool eager, and a
         scalar is warned about (naming the expected shape) before falling back to the default."""
-        from hermes_cli.config_defaults import DEFAULT_CONFIG
+        from synapse_cli.config_defaults import DEFAULT_CONFIG
         from tools.deferral import ToolSearchConfig, _DEFAULT_DEFERRED_TOOLS
 
         configured = frozenset(DEFAULT_CONFIG["tools"]["tool_search"]["defer"])
@@ -84,9 +84,9 @@ class TestClassification:
     def test_core_tools_never_defer(self):
         """The critical invariant from the OpenClaw report."""
         from tools.deferral import is_deferrable_tool_name
-        from tools.toolsets import _HERMES_CORE_TOOLS
-        assert _HERMES_CORE_TOOLS
-        for core_name in _HERMES_CORE_TOOLS:
+        from tools.toolsets import _SYNAPSE_CORE_TOOLS
+        assert _SYNAPSE_CORE_TOOLS
+        for core_name in _SYNAPSE_CORE_TOOLS:
             assert not is_deferrable_tool_name(core_name), (
                 f"Core tool '{core_name}' must NEVER be deferrable"
             )
@@ -100,7 +100,7 @@ class TestClassification:
         """Session-gated GUI tools stay direct and stay off the global core list."""
         from tools.registry import discover_builtin_tools, registry
         from tools.deferral import _DIRECT_SURFACE_TOOLSETS, is_deferrable_tool_name
-        from tools.toolsets import _HERMES_CORE_TOOLS
+        from tools.toolsets import _SYNAPSE_CORE_TOOLS
 
         discover_builtin_tools()
         surface = [n for n, ts in registry.get_tool_to_toolset_map().items()
@@ -108,7 +108,7 @@ class TestClassification:
         assert surface
         for name in surface:
             assert not is_deferrable_tool_name(name), name
-            assert name not in _HERMES_CORE_TOOLS
+            assert name not in _SYNAPSE_CORE_TOOLS
 
 
     def test_defer_override_restores_legacy_direct_gui(self):
@@ -511,7 +511,7 @@ class TestHandleFunctionCallIntegration:
     def test_tool_search_emits_one_terminal_hook(self, monkeypatch):
         """Inline bridge results still complete the tool lifecycle."""
         from tools import calls as call_path
-        from hermes_cli import lifecycle
+        from synapse_cli import lifecycle
         from tools import deferral as tool_search
 
         events = []
@@ -954,7 +954,7 @@ class TestDeferredCallSchemaProbe:
         ("clarify", {"questions": [{"question": f"q{n}"} for n in range(6)]}),
         ("read_file", {"path": "notes.txt", "limit": 5000}),
         ("web_extract", {"urls": [f"https://example.com/{n}" for n in range(6)]}),
-        ("web_search", {"query": "hermes", "limit": 500}),
+        ("web_search", {"query": "synapse", "limit": 500}),
     ])
     def test_built_in_tool_applies_its_own_maximums_and_list_size_limits(self, name, arguments):
         """A built-in handler cuts or refuses a number or a list above its limit on a direct call,
@@ -969,7 +969,7 @@ class TestDeferredCallSchemaProbe:
          "maxItems"),
         ("clarify", {"questions": []}, "minItems"),
         ("process_manage", {"action": "log", "session_id": "proc_x", "limit": -1}, "minimum"),
-        ("web_search", {"query": "hermes", "limit": 0}, "minimum"),
+        ("web_search", {"query": "synapse", "limit": 0}, "minimum"),
     ])
     def test_built_in_shape_and_minimum_are_still_refused(self, name, arguments, constraint):
         """A fixed-length list is a shape. 0 or -1 often means "all" to a model, and

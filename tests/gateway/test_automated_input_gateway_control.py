@@ -100,7 +100,7 @@ def _flag_on_event(*args, **kwargs):
 
 
 def _rewriting_hook():
-    from hermes_cli.plugins import get_plugin_manager
+    from synapse_cli.plugins import get_plugin_manager
     manager = get_plugin_manager()
     manager._discovered = True
     manager._hooks.setdefault('pre_gateway_dispatch', []).append(

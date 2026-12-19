@@ -1,6 +1,6 @@
 /**
  * Server-backed File Browser rename in the built Webapp, end to end with a real
- * gateway (`hermes serve`) and real Chromium (HADESK-147).
+ * gateway (`synapse serve`) and real Chromium (HADESK-147).
  *
  * Covers:
  *  - context-menu Rename (with Remote Trash / Delete still absent);
@@ -69,7 +69,7 @@ test('HADESK-147: browser File Browser renames files/folders via /api/fs/rename,
     expect(spawnSync('git', ['commit', '-m', 'init'], { cwd: workspace, env: gitEnv }).status).toBe(0)
 
     fs.appendFileSync(
-      path.join(sandbox.hermesHome, 'config.yaml'),
+      path.join(sandbox.synapseHome, 'config.yaml'),
       `\nterminal:\n  backend: local\n  cwd: ${JSON.stringify(workspace)}\n`
     )
 
@@ -173,7 +173,7 @@ test('HADESK-147: browser File Browser renames files/folders via /api/fs/rename,
         async ({ envPath, filePath }) => {
           const run = async (p: string, name: string) => {
             try {
-              await (window as any).hermesDesktop.renamePath(p, name)
+              await (window as any).synapseDesktop.renamePath(p, name)
               return 'ok'
             } catch (error) {
               return error instanceof Error ? error.message : String(error)

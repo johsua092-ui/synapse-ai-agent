@@ -8,21 +8,21 @@ import { $desktopOnboarding, cancelOnboardingFlow, startCliSignIn } from './onbo
 
 afterEach(() => {
   cancelOnboardingFlow()
-  delete document.documentElement.dataset.hermesDesktopHost
+  delete document.documentElement.dataset.synapseDesktopHost
   vi.restoreAllMocks()
 })
 
 describe('a CLI sign-in from the Webapp on another computer', () => {
   it('opens the printed page, never the loopback page that lives on the gateway', async () => {
     // The Webapp names the gateway serving it `local`; this browser reached it over the network.
-    document.documentElement.dataset.hermesDesktopHost = 'browser'
+    document.documentElement.dataset.synapseDesktopHost = 'browser'
     const opened: string[] = []
     vi.spyOn(window, 'open').mockImplementation(url => {
       opened.push(String(url))
 
       return null
     })
-    Object.defineProperty(window, 'hermesDesktop', {
+    Object.defineProperty(window, 'synapseDesktop', {
       configurable: true,
       value: {
         api: async ({ path }: { path: string }) =>

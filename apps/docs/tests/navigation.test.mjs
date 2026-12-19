@@ -15,10 +15,10 @@ function tree(pages) {
 }
 
 test('both placements use the localized sidebar label and URL, even in a virtual folder', () => {
-  const { children } = tree(['(group)', '[Catalog](/catalog)', 'external:[Browse the Marketplace](https://hermesagent.com/marketplace)']);
+  const { children } = tree(['(group)', '[Catalog](/catalog)', 'external:[Browse the Marketplace](https://synapseagent.com/marketplace)']);
   assert.equal(children[0].name, '功能');
   assert.deepEqual(flattenTree(children).map(({ name, url }) => [name, url]), [
-    ['技能', '/zh-Hans/catalog'], ['技能', '/zh-Hans/catalog'], ['浏览应用市场', 'https://hermesagent.com/marketplace'],
+    ['技能', '/zh-Hans/catalog'], ['技能', '/zh-Hans/catalog'], ['浏览应用市场', 'https://synapseagent.com/marketplace'],
   ]);
   assert.equal(children[2].external, true);
 });

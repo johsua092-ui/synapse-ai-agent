@@ -239,13 +239,13 @@ def _connected(standin, **kwargs):
 
 
 def _call_item(call_id, status):
-    return {"type": "function_call", "call_id": call_id, "name": "ask_hermes", "status": status,
+    return {"type": "function_call", "call_id": call_id, "name": "ask_synapse", "status": status,
             "arguments": json.dumps({"request": "check the build"})}
 
 
 def _arguments_done(call_id, response_id):
     return {"type": "response.function_call_arguments.done", "response_id": response_id, "call_id": call_id,
-            "name": "ask_hermes", "arguments": json.dumps({"request": "check the build"})}
+            "name": "ask_synapse", "arguments": json.dumps({"request": "check the build"})}
 
 
 def test_a_tool_call_runs_only_once_its_item_completes_never_from_an_interrupted_response(standin):

@@ -60,14 +60,14 @@ beforeEach(() => {
       async () => new Response('[]', { headers: { 'content-type': 'application/json' } })
     )
   )
-  window.document.documentElement.dataset.hermesDesktopHost = 'browser'
+  window.document.documentElement.dataset.synapseDesktopHost = 'browser'
 })
 
 afterEach(() => {
   cleanup()
   mainComposerScope.clear()
   setReactionsEnabled(false)
-  window.document.documentElement.removeAttribute('data-hermes-desktop-host')
+  window.document.documentElement.removeAttribute('data-synapse-desktop-host')
   vi.unstubAllGlobals()
 })
 

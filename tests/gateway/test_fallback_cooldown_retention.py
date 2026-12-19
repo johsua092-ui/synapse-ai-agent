@@ -7,14 +7,14 @@ import threading
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
-import hermes_time
+import synapse_time
 import pytest
 
 from gateway.run_turn import GatewayTurnMixin
 from gateway.run_turn_prepare import GatewayTurnPrepareMixin
 from gateway.session import Platform, SessionSource
 from gateway.turn_context import TurnContext
-from hermes_cli.auth import AuthError
+from synapse_cli.auth import AuthError
 from tests.gateway.test_pre_agent_fallback_notice import _RecordingAgent, _runner_with_real_runtime_resolution
 
 PRIMARY = {"provider": "anthropic", "model": "claude-opus-4-6", "base_url": "https://api.anthropic.com",
@@ -33,7 +33,7 @@ def test_agent_holding_the_primary_cooldown_is_kept(cooldown_s, pre_agent, evict
     runner = SimpleNamespace(_evict_cached_agent=MagicMock())
     ctx = TurnContext(source=SessionSource(platform=Platform.LOCAL, chat_id="c"), session_key="k")
     ctx.agent_holder[0] = _fallback_agent(_pre_agent_fallback=pre_agent)
-    ctx.agent_holder[0]._rate_limited_until = hermes_time.deadline_clock() + cooldown_s if cooldown_s else 0
+    ctx.agent_holder[0]._rate_limited_until = synapse_time.deadline_clock() + cooldown_s if cooldown_s else 0
     ctx.result_holder[0] = {"final_response": "ok"}
     GatewayTurnMixin._run_agent_evict_on_fallback(runner, ctx)
     assert runner._evict_cached_agent.called is evicted
@@ -88,8 +88,8 @@ def test_gateway_resolution_checks_the_pool_for_the_primary_model():
         seen.update(kw)
         return {"provider": "anthropic", "api_key": "k", "base_url": "u", "api_mode": "anthropic_messages"}, None
 
-    with patch("hermes_cli.runtime_provider.resolve_runtime_with_fallback", side_effect=resolve), \
-         patch("hermes_cli.runtime_provider._get_model_config", return_value={"default": "claude-opus-4-6"}), \
+    with patch("synapse_cli.runtime_provider.resolve_runtime_with_fallback", side_effect=resolve), \
+         patch("synapse_cli.runtime_provider._get_model_config", return_value={"default": "claude-opus-4-6"}), \
          patch.object(gateway_run, "_load_gateway_config", return_value={}):
         gateway_run._resolve_runtime_agent_kwargs()
         assert seen["target_model"] == "claude-opus-4-6"
@@ -122,8 +122,8 @@ def test_resolution_fallback_is_announced_once_while_the_primary_stays_benched(d
             raise AuthError("pool benched")
         return dict(fb)
 
-    with patch("hermes_cli.runtime_provider.resolve_runtime_provider", side_effect=primary_benched), \
-         patch("hermes_cli.runtime_provider._get_model_config", return_value={"provider": "anthropic", "default": "claude-opus-4-6"}), \
+    with patch("synapse_cli.runtime_provider.resolve_runtime_provider", side_effect=primary_benched), \
+         patch("synapse_cli.runtime_provider._get_model_config", return_value={"provider": "anthropic", "default": "claude-opus-4-6"}), \
          patch("gateway.run._load_gateway_config", return_value={"fallback_providers": [{"provider": "openrouter", "model": "fb-model"}]}), \
          patch("gateway.run._resolve_gateway_model", return_value="claude-opus-4-6"), \
          patch("gateway.run._get_channel_override", return_value=None):

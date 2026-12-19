@@ -150,7 +150,7 @@ class TestCronjobRunExecutesImmediately:
 
         with patch("tools.cronjob_tools.claim_job_for_fire", return_value={**_JOB, "fire_claim": {"by": "manual-owner"}}), \
              patch("gateway.run._gateway_runner_ref", return_value=runner), \
-             patch("hermes_constants.get_hermes_home", return_value=Path("/srv/hermes/profiles/work")), \
+             patch("synapse_constants.get_synapse_home", return_value=Path("/srv/synapse/profiles/work")), \
              patch("cron.scheduler.run_one_job", return_value=True) as m_run, \
              patch("tools.cronjob_tools.get_job", return_value=completed):
             res = _execute_job_now(dict(_JOB))
@@ -179,7 +179,7 @@ class TestCronjobRunExecutesImmediately:
 
         with patch("tools.cronjob_tools.claim_job_for_fire", return_value={**_JOB, "fire_claim": {"by": "manual-owner"}}), \
              patch("gateway.run._gateway_runner_ref", return_value=runner), \
-             patch("hermes_constants.get_hermes_home", return_value=Path("/srv/hermes/profiles/keeper")), \
+             patch("synapse_constants.get_synapse_home", return_value=Path("/srv/synapse/profiles/keeper")), \
              patch("cron.scheduler_preflight._primary_route_tables_for_current_home", return_value=([route], [route])), \
              patch("cron.scheduler.run_one_job", return_value=True) as m_run, \
              patch("tools.cronjob_tools.get_job", return_value=completed):
@@ -198,7 +198,7 @@ class TestCronjobRunExecutesImmediately:
         """A multiplexed secondary profile that owns a Slack bot still rides the routed primary
         adapter on Discord during manual runs — matching the ticker and ``gateway/cron_fire.py``
         (live reconnects, credential hot-adds, and mid-run drops included)."""
-        import hermes_yaml as yaml
+        import synapse_yaml as yaml
 
         from cron.scheduler_preflight import SharedRouteAdapters
         from gateway.config import Platform
@@ -210,7 +210,7 @@ class TestCronjobRunExecutesImmediately:
             "gateway": {"multiplex_profiles": True, "profile_routes": [
                 {"platform": "discord", "guild_id": "G1", "chat_id": "C1", "profile": "sat"}]},
         }), encoding="utf-8")
-        monkeypatch.setattr("hermes_constants.get_default_hermes_root", lambda: root)
+        monkeypatch.setattr("synapse_constants.get_default_synapse_root", lambda: root)
 
         primary_discord, own_slack, reconnected_slack, hot_discord = (object() for _ in range(4))
         live_sat = {Platform.SLACK: own_slack}
@@ -228,7 +228,7 @@ class TestCronjobRunExecutesImmediately:
 
         with patch("tools.cronjob_tools.claim_job_for_fire", return_value={**_JOB, "fire_claim": {"by": "manual-owner"}}), \
              patch("gateway.run._gateway_runner_ref", return_value=runner), \
-             patch("hermes_constants.get_hermes_home", return_value=sat_home), \
+             patch("synapse_constants.get_synapse_home", return_value=sat_home), \
              patch("cron.scheduler.run_one_job", return_value=True) as m_run, \
              patch("tools.cronjob_tools.get_job", return_value=completed):
             res = _execute_job_now(dict(_JOB))
@@ -255,7 +255,7 @@ class TestCronjobRunExecutesImmediately:
     def test_execute_job_now_profile_delivery_adapters_boundary_cases(self, tmp_path, monkeypatch):
         """Real-shaped runners (with ``_profile_adapters``) preserve standalone named-profile,
         default-profile, and fail-closed unknown-profile boundaries."""
-        import hermes_yaml as yaml
+        import synapse_yaml as yaml
 
         from gateway.config import Platform
 
@@ -265,7 +265,7 @@ class TestCronjobRunExecutesImmediately:
         work_home.mkdir(parents=True)
         ghost_home.mkdir(parents=True)
         (root / "config.yaml").write_text(yaml.safe_dump({"gateway": {"multiplex_profiles": True}}), encoding="utf-8")
-        monkeypatch.setattr("hermes_constants.get_default_hermes_root", lambda: root)
+        monkeypatch.setattr("synapse_constants.get_default_synapse_root", lambda: root)
 
         primary_adapters = {Platform.DISCORD: object()}
         completed = {"id": "job-run-1", "last_status": "ok", "last_error": None}
@@ -289,7 +289,7 @@ class TestCronjobRunExecutesImmediately:
         ):
             with patch("tools.cronjob_tools.claim_job_for_fire", return_value={**_JOB, "fire_claim": {"by": "manual-owner"}}), \
                  patch("gateway.run._gateway_runner_ref", return_value=runner), \
-                 patch("hermes_constants.get_hermes_home", return_value=home), \
+                 patch("synapse_constants.get_synapse_home", return_value=home), \
                  patch("cron.scheduler.run_one_job", return_value=True) as m_run, \
                  patch("tools.cronjob_tools.get_job", return_value=completed):
                 res = _execute_job_now(dict(_JOB))

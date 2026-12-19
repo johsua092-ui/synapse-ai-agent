@@ -13,7 +13,7 @@ export const enPluginUpdateAll: PluginUpdateAllTranslations = {
   checkingForUpdates: 'Checking…',
   updatesAvailable: (count: number) => `${count} plugin update${count === 1 ? '' : 's'} available`,
   checkFailed: 'Could not check for updates',
-  checkUnsupported: 'This backend cannot check for plugin updates. Update Hermes to enable it',
+  checkUnsupported: 'This backend cannot check for plugin updates. Update Synapse to enable it',
   autoUpdate: 'Auto-update',
   autoUpdateTip: (hours: number) =>
     `Apply plugin updates automatically when the gateway checks (every ${hours} h). Updated code loads in new sessions.`,

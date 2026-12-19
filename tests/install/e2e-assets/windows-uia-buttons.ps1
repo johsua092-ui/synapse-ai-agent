@@ -53,7 +53,7 @@ function Get-UpdateActionPatterns {
     return @(
         '^Restart to update',
         '^Update now',
-        'Update Hermes',
+        'Update Synapse',
         '^Update$'
     )
 }

@@ -2,10 +2,10 @@ import type { FirstRunCopy } from './types_first_run'
 
 export const zhHantFirstRun: FirstRunCopy = {
   guide: {
-    title: '設定 Hermes',
+    title: '設定 Synapse',
     resume: '繼續設定',
     upgradeRequired:
-      '此機器上的 Hermes 需要更新才能進行無工作階段設定。請在該機器上執行 hermes update，重新啟動 Hermes，然後重試。你的聊天保持不變。',
+      '此機器上的 Synapse 需要更新才能進行無工作階段設定。請在該機器上執行 synapse update，重新啟動 Synapse，然後重試。你的聊天保持不變。',
     intro: '完成幾項可選的偏好設定後，即可正常聊天。設定過程不會建立對話。',
     appearance: '外觀',
     model: '選擇模型',
@@ -57,7 +57,7 @@ export const zhHantFirstRun: FirstRunCopy = {
     notNow: '暫時不要'
   },
   intro: {
-    greeting: '你好，我是 Hermes。',
+    greeting: '你好，我是 Synapse。',
     plan: '我們先幫你把一切設定好，然後一起做點很酷的事。'
   },
   rerun: {

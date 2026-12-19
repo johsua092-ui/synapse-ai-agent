@@ -12,7 +12,7 @@ import pytest
 
 from agent.secret_scope import set_multiplex_active
 from gateway.config import GatewayConfig, Platform, PlatformConfig, load_gateway_config
-from hermes_cli.plugins import discover_plugins
+from synapse_cli.plugins import discover_plugins
 
 OWNER = 4
 
@@ -107,7 +107,7 @@ def homes(tmp_path, monkeypatch):
     launch = tmp_path / "launch"
     secondary = launch / "profiles" / "b2"
     secondary.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("SYNAPSE_HOME", str(launch))
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setattr("pathlib.Path.home", lambda: tmp_path)
     yield launch, secondary

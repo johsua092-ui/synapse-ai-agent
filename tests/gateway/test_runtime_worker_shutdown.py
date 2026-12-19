@@ -143,7 +143,7 @@ async def test_unserve_keeps_ownership_without_aborting_the_reconcile(tmp_path, 
         _served_profile_homes={'stuck': stuck, 'gone': gone}, _served_profile_signatures={}, _agent_cache={},
         _evict_cached_agent=lambda key: None, served_profile_names=lambda: sorted(runner._served_profile_homes),
         _live_resource_claims=lambda active: {}, _record_served_profiles=lambda active, homes: None)
-    monkeypatch.setattr('hermes_cli.profiles.profiles_to_serve', lambda **kwargs: [])
+    monkeypatch.setattr('synapse_cli.profiles.profiles_to_serve', lambda **kwargs: [])
     for method in ("_unserve_profile", "_apply_profile_diff", "_open_profile_receipts", "_close_profile_receipts"):
         setattr(runner, method, getattr(GatewayProfileReconcileMixin, method).__get__(runner))
     result = await GatewayProfileReconcileMixin._apply_profile_changes(

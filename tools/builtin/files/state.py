@@ -5,7 +5,7 @@ plus per-path locks keyed by ``(scope, path)``. ``FileLedger`` never calls
 ``os.stat`` or reads ``os.environ``; callers at the I/O boundary mint opaque
 ``Version`` tokens from bytes they read or wrote and pass them in.
 
-``HERMES_DISABLE_FILE_STATE_GUARD=1`` disables refusal and warning decisions at
+``SYNAPSE_DISABLE_FILE_STATE_GUARD=1`` disables refusal and warning decisions at
 the boundary while keeping recording semantics clean.
 """
 
@@ -77,7 +77,7 @@ def version_sha256(version: Version) -> str | None:
 
 def guard_disabled() -> bool:
     """True when the user switched the read-before-write guard off."""
-    return os.environ.get("HERMES_DISABLE_FILE_STATE_GUARD", "").strip() == "1"
+    return os.environ.get("SYNAPSE_DISABLE_FILE_STATE_GUARD", "").strip() == "1"
 
 
 def _fmt_ts(ts: float) -> str:

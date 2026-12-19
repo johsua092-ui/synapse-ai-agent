@@ -22,7 +22,7 @@ from persistence_assembly import profile_scope
 
 @pytest.fixture(autouse=True)
 def _fresh_ledger(tmp_path, monkeypatch):
-    home = tmp_path / "hermes"
+    home = tmp_path / "synapse"
     home.mkdir()
     monkeypatch.setattr(dl, "_scope", lambda: profile_scope(home=home))
     monkeypatch.setattr(dl, "ledger_enabled", lambda config=None: True)
@@ -65,7 +65,7 @@ def _deliver_through_router(monkeypatch, loop, *, live_error: str):
 
 
 def test_reconnect_only_rejection_survives_a_failed_standalone_for_the_sweep(monkeypatch, gateway_loop):
-    monkeypatch.setattr("hermes_cli.profiles.get_active_profile_name", lambda: "job-owner")
+    monkeypatch.setattr("synapse_cli.profiles.get_active_profile_name", lambda: "job-owner")
     standalone_calls, errors = _deliver_through_router(monkeypatch, gateway_loop, live_error="send_path_degraded")
     assert standalone_calls == ["the report"]  # standalone still gets its chance first
     assert any("queued text for telegram:-100:42" in e for e in errors)

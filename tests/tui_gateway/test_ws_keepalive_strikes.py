@@ -4,7 +4,7 @@ Measured (#165247): a client whose process the OS suspends answers no pong, and 
 keepalive fails it at exactly ``ws_ping_interval + ws_ping_timeout``, so the 20/20 default is the
 40 s churn grid laptop connections show. One missed cycle is inconclusive for a backgrounded
 renderer (the kernel keeps ACKing; a waking client pongs within milliseconds), so
-``hermes_cli.web_server_keepalive.strike_keepalive_protocol`` requires TWO consecutive missed pongs
+``synapse_cli.web_server_keepalive.strike_keepalive_protocol`` requires TWO consecutive missed pongs
 before the transport's own failure path, and only when that whole budget still fits under the
 ~100 s proxy idle cap the non-loopback bind sits behind.
 
@@ -24,7 +24,7 @@ import pytest
 import uvicorn
 from fastapi import FastAPI, WebSocket
 
-from hermes_cli.web_server_keepalive import (
+from synapse_cli.web_server_keepalive import (
     _sansio_strike_base,
     strike_keepalive_protocol,
     ws_ping_strikes,
@@ -367,7 +367,7 @@ def test_a_transport_without_sansio_keepalive_keeps_its_own_ping_verdict(caplog)
     fallback must SAY SO: one WARNING naming the uvicorn version, not a silent downgrade.
     """
     import uvicorn.protocols.websockets.auto as auto_mod
-    from hermes_cli import web_server_keepalive as keepalive
+    from synapse_cli import web_server_keepalive as keepalive
     from uvicorn.protocols.websockets.websockets_impl import WebSocketProtocol as _Legacy
 
     class _SansioPreKeepalive:  # what the sansio class looked like before its ping existed
@@ -375,7 +375,7 @@ def test_a_transport_without_sansio_keepalive_keeps_its_own_ping_verdict(caplog)
 
     # Arm 1: auto resolves to the legacy transport (uvicorn before the sansio switch).
     with _cold_strike_cache(keepalive), _fresh_fallback_warning(keepalive), \
-            caplog.at_level(logging.WARNING, logger="hermes_cli.web_server_keepalive"):
+            caplog.at_level(logging.WARNING, logger="synapse_cli.web_server_keepalive"):
         with _swapped(auto_mod, "AutoWebSocketsProtocol", _Legacy):
             assert strike_keepalive_protocol((20.0, 20.0)) == "auto"
         # Arm 2: auto IS sansio, but that sansio has no keepalive hooks to override (the floor).

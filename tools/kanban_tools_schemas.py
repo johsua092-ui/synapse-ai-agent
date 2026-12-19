@@ -3,13 +3,13 @@ from __future__ import annotations
 
 from typing import Any
 
-from hermes_cli.kanban_workflow import ARCHIVED, DEFAULT_WORKFLOW
+from synapse_cli.kanban_workflow import ARCHIVED, DEFAULT_WORKFLOW
 
 KANBAN_LIST_DEFAULT_LIMIT = 50
 KANBAN_LIST_MAX_LIMIT = 200
 
 _DESC_TASK_ID_DEFAULT = (
-    "Task id. If omitted, defaults to HERMES_KANBAN_TASK from the env — the "
+    "Task id. If omitted, defaults to SYNAPSE_KANBAN_TASK from the env — the "
     "task the dispatcher spawned you to work on. That default only exists for "
     "a dispatcher-spawned worker; any other caller has no default and must "
     "pass an explicit task_id (use kanban_list to discover ids)."
@@ -17,8 +17,8 @@ _DESC_TASK_ID_DEFAULT = (
 
 _DESC_BOARD = (
     "Kanban board slug to target. When omitted, the call resolves the "
-    "active board the usual way: HERMES_KANBAN_DB env → "
-    "HERMES_KANBAN_BOARD env → the 'current' symlink under the kanban "
+    "active board the usual way: SYNAPSE_KANBAN_DB env → "
+    "SYNAPSE_KANBAN_BOARD env → the 'current' symlink under the kanban "
     "home → 'default'. Pass an explicit slug only when the caller (e.g. "
     "a Telegram routing layer) needs to override the env-pinned active "
     "board for this one call."
@@ -150,8 +150,8 @@ KANBAN_COMPLETE_SCHEMA = _schema(
                 "Optional list of absolute paths to deliverable "
                 "files you produced during this run — generated "
                 "charts, PDFs, spreadsheets, images, archives. "
-                "Examples: [\"~/.hermes/cache/scratch/q3-revenue.png\", "
-                "\"~/.hermes/cache/scratch/report.pdf\"]. The gateway notifier "
+                "Examples: [\"~/.synapse/cache/scratch/q3-revenue.png\", "
+                "\"~/.synapse/cache/scratch/report.pdf\"]. The gateway notifier "
                 "uploads each path as a native attachment to the "
                 "subscribed chat (images embed inline, everything "
                 "else uploads as a file) so the deliverable "
@@ -221,7 +221,7 @@ KANBAN_SCHEDULE_SCHEMA = _schema(
         )),
         "until": _prop("string", (
             "Optional ISO8601 wake deadline, e.g. 2026-10-14T09:30:00+03:00; "
-            "a stamp without an offset is in the configured Hermes timezone."
+            "a stamp without an offset is in the configured Synapse timezone."
         )),
     },
     [],
@@ -264,7 +264,7 @@ KANBAN_REQUEST_REVIEW_SCHEMA = _schema(
                 "Optional list of absolute paths to deliverable "
                 "files this handoff names — generated charts, "
                 "PDFs, spreadsheets, images, archives. Examples: "
-                "['~/.hermes/cache/scratch/q3-revenue.png', '~/.hermes/cache/scratch/report.pdf']. "
+                "['~/.synapse/cache/scratch/q3-revenue.png', '~/.synapse/cache/scratch/report.pdf']. "
                 "A review handoff is the last implementer "
                 "transition, so the kernel copies these into the "
                 "task's durable attachments before the reviewer's "
@@ -362,7 +362,7 @@ KANBAN_ATTACH_SCHEMA = _schema(
 KANBAN_ATTACH_URL_SCHEMA = _schema(
     "kanban_attach_url",
     (
-        "Attach a file to a task by URL (Hermes downloads it server-side, max 25 MB). Use when "
+        "Attach a file to a task by URL (Synapse downloads it server-side, max 25 MB). Use when "
         "you have a link rather than the bytes. Only http/https URLs are "
         "accepted."
     ),
@@ -428,7 +428,7 @@ KANBAN_CREATE_SCHEMA = _schema(
         },
         "tenant": _prop("string", (
                 "Optional namespace for multi-project isolation. "
-                "Defaults to HERMES_TENANT env if set."
+                "Defaults to SYNAPSE_TENANT env if set."
         )),
         "priority": _prop("integer", (
                 "Dispatcher tiebreaker. Higher = picked sooner "

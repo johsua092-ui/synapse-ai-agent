@@ -2,7 +2,7 @@ import { cleanup } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { USER_STOP } from '@/api/pending-stops'
-import { getLatestSessionMessages } from '@/hermes'
+import { getLatestSessionMessages } from '@/synapse'
 import { textPart } from '@/lib/chat-messages'
 import {
   $queuedPromptsBySession,
@@ -16,7 +16,7 @@ import { $busy, setMessages } from '@/store/session'
 import { actRender, Harness, type HarnessHandle, RUNTIME_SESSION_ID } from './index-test-utils'
 import { clearSingleFlightSessionResumeState } from './single-flight-resume'
 
-vi.mock('@/hermes', () => ({
+vi.mock('@/synapse', () => ({
   getLatestSessionMessages: vi.fn(async () => ({ messages: [], session_id: 'session' })),
   getProfiles: vi.fn(async () => ({ profiles: [] })),
   getSession: vi.fn(),

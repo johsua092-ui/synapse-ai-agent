@@ -10,7 +10,7 @@ import { $uiState, getUiState, patchUiState, resetUiState } from '../app/uiStore
 import { useQueue } from '../hooks/useQueue.js'
 import { migratePendingInputs, savePendingInput } from '../lib/pendingInputs.js'
 
-// @hermes/ink needs a built dist, so drive the hook as a plain function: each
+// @synapse/ink needs a built dist, so drive the hook as a plain function: each
 // hook below behaves as on a component's first render.
 vi.mock('react', async importOriginal => ({
   ...(await importOriginal<Record<string, unknown>>()),
@@ -46,7 +46,7 @@ afterEach(() => {
 
 it('keeps pre-session input in memory when its profile home was deleted, reporting it after the render', async () => {
   const home = join(root, 'profiles', 'coder')
-  vi.stubEnv('HERMES_HOME', home)
+  vi.stubEnv('SYNAPSE_HOME', home)
   patchUiState({ info: null, sid: null })
 
   const queue = useQueue()
@@ -82,7 +82,7 @@ it('keeps pre-session input in memory when its profile home was deleted, reporti
 // process-wide) rebuilds the queue from disk, where these items never landed.
 async function drainUnsaved(queue: ReturnType<typeof useQueue>) {
   const home = join(root, 'profiles', 'coder')
-  vi.stubEnv('HERMES_HOME', home)
+  vi.stubEnv('SYNAPSE_HOME', home)
   patchUiState({ info: null, sid: null })
 
   queue.enqueue('typed early')
@@ -125,7 +125,7 @@ it('keeps unsaved pre-session input when another session resumes', async () => {
 it('lets the disk decide once an unsaved item is saved later', async () => {
   const queue = useQueue()
   const home = await drainUnsaved(queue)
-  mkdirSync(home) // `hermes profile create coder` again
+  mkdirSync(home) // `synapse profile create coder` again
   const [, second] = queue.queueRef.current
   savePendingInput(second!) // as /queue move's restamp does
   resumeElsewhere('w1')
@@ -199,7 +199,7 @@ it("places an unsaved row by the records' stamps, not this client's stale copies
 it('keeps a newer unsaved item after an older one the disk holds', async () => {
   const queue = useQueue()
   const home = await drainUnsaved(queue)
-  mkdirSync(home) // `hermes profile create coder` again
+  mkdirSync(home) // `synapse profile create coder` again
   const [early] = queue.queueRef.current
   savePendingInput(early!)
 
@@ -210,7 +210,7 @@ it('keeps a newer unsaved item after an older one the disk holds', async () => {
 
 it.skipIf(process.platform === 'win32')('honors removal after publishing a row whose directory sync failed', async () => {
   const home = join(root, 'live')
-  vi.stubEnv('HERMES_HOME', home)
+  vi.stubEnv('SYNAPSE_HOME', home)
   patchUiState({ info: null, sid: null })
   const queue = useQueue()
   queue.enqueue('published')
@@ -228,7 +228,7 @@ it.skipIf(process.platform === 'win32')('honors removal after publishing a row w
 
 it('keeps pre-session input in memory when its rename fails', async () => {
   const home = join(root, 'live')
-  vi.stubEnv('HERMES_HOME', home)
+  vi.stubEnv('SYNAPSE_HOME', home)
   patchUiState({ info: null, sid: null })
   const queue = useQueue()
   queue.enqueue('unpublished')
@@ -243,7 +243,7 @@ it('keeps pre-session input in memory when its rename fails', async () => {
 })
 
 it.skipIf(process.platform === 'win32')('keeps the original when a composer edit unlinks it but directory sync fails', () => {
-  vi.stubEnv('HERMES_HOME', join(root, 'live'))
+  vi.stubEnv('SYNAPSE_HOME', join(root, 'live'))
   patchUiState({ info: null, sid: 'live' })
   const queue = useQueue()
   queue.enqueue('original')
@@ -278,7 +278,7 @@ it('replaces an unsaved row once a composer edit saves its replacement', async (
 })
 
 it("removes a saved row's record once a composer edit saves its replacement", () => {
-  vi.stubEnv('HERMES_HOME', join(root, 'live'))
+  vi.stubEnv('SYNAPSE_HOME', join(root, 'live'))
   patchUiState({ info: null, sid: 'live' })
   const queue = useQueue()
   queue.enqueue('original')
@@ -290,7 +290,7 @@ it("removes a saved row's record once a composer edit saves its replacement", ()
 })
 
 it.skipIf(process.platform === 'win32')('keeps only the replacement, unconfirmed, when a composer edit publishes it but the directory sync fails', () => {
-  vi.stubEnv('HERMES_HOME', join(root, 'live'))
+  vi.stubEnv('SYNAPSE_HOME', join(root, 'live'))
   patchUiState({ info: null, sid: 'live' })
   const queue = useQueue()
   queue.enqueue('original')
@@ -309,7 +309,7 @@ it.skipIf(process.platform === 'win32')('keeps only the replacement, unconfirmed
 })
 
 it("keeps a saved row and sends nothing when a composer edit cannot remove the original's record", () => {
-  vi.stubEnv('HERMES_HOME', join(root, 'live'))
+  vi.stubEnv('SYNAPSE_HOME', join(root, 'live'))
   patchUiState({ info: null, sid: 'live' })
   const queue = useQueue()
   queue.enqueue('original')
@@ -346,7 +346,7 @@ it.each([
 ])('drops an unsaved item that %s saved once another client removes its record', async (command, saved) => {
   const queue = useQueue()
   const home = await drainUnsaved(queue)
-  mkdirSync(home) // `hermes profile create coder` again
+  mkdirSync(home) // `synapse profile create coder` again
   const [, second] = queue.queueRef.current
 
   slash(queue, command)
@@ -389,7 +389,7 @@ it('forgets an unsaved id once /queue rm removes the item', async () => {
 })
 
 it('keeps an input in the queue, saved once, when the journal lock cannot be released after its save', () => {
-  vi.stubEnv('HERMES_HOME', join(root, 'live'))
+  vi.stubEnv('SYNAPSE_HOME', join(root, 'live'))
   // The home as the client resolves it (realpath): a symlinked TMPDIR spells it otherwise.
   const journal = join(captureDestination().profileHome, 'tui-pending-inputs')
   patchUiState({ info: null, sid: 'live' })

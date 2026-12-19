@@ -4,9 +4,9 @@ import type { GatewayHostTranslations } from './types_gateway_host'
 export const frGatewayHost: GatewayHostTranslations = {
   unavailableTitle: 'Paramètres du gateway indisponibles',
   unavailableDesc: "Le pont IPC du desktop n'expose pas les paramètres du gateway.",
-  webappHostTitle: 'Hôte Hermes',
+  webappHostTitle: 'Hôte Synapse',
   webappHostDesc:
-    'La Webapp s’exécute toujours sur l’hôte Hermes qui la sert. Les connexions enregistrées ci-dessous sont la liste de cette machine, partagée avec l’app Hermes Desktop ; les autres passerelles sont atteintes via cet hôte.',
+    'La Webapp s’exécute toujours sur l’hôte Synapse qui la sert. Les connexions enregistrées ci-dessous sont la liste de cette machine, partagée avec l’app Synapse Desktop ; les autres passerelles sont atteintes via cet hôte.',
   webappOauthPaste: {
     title: 'Terminer la connexion',
     description:
@@ -18,7 +18,7 @@ export const frGatewayHost: GatewayHostTranslations = {
   webAccess: {
     title: 'Accès web',
     intro:
-      'Ouvrez Hermes sur cet ordinateur depuis votre téléphone ou un autre ordinateur, avec votre compte Nous. Toute personne connectée peut exécuter des commandes sur cet ordinateur.',
+      'Ouvrez Synapse sur cet ordinateur depuis votre téléphone ou un autre ordinateur, avec votre compte Nous. Toute personne connectée peut exécuter des commandes sur cet ordinateur.',
     failed: "Impossible de modifier l'accès web",
     running: 'En cours',
     stopped: 'Arrêté',
@@ -26,7 +26,7 @@ export const frGatewayHost: GatewayHostTranslations = {
     stopping: 'Arrêt en cours',
     restartNeeded: 'Redémarrage requis',
     unavailable: 'Indisponible',
-    notRunningDetail: 'Démarrez-le pour ouvrir Hermes depuis un autre appareil.',
+    notRunningDetail: 'Démarrez-le pour ouvrir Synapse depuis un autre appareil.',
     needsNous: "Connectez-vous d'abord à votre compte Nous dans Fournisseurs.",
     runningLan: 'Ouvrez cette adresse sur un appareil du même réseau.',
     runningPublic: 'Servi via votre URL.',
@@ -61,21 +61,21 @@ export const frGatewayHost: GatewayHostTranslations = {
     modePublicDetail: port =>
       `Une adresse HTTPS que vous gérez déjà, comme Tailscale Serve ou un tunnel, redirigée vers http://127.0.0.1:${port}.`,
     multiAccount: providers =>
-      `La connexion via ${providers} peut admettre plus d'un compte. Toute personne connectée agit en votre nom, avec les mêmes discussions, la même mémoire, le même agent et le même terminal. Donnez à chacun son propre profil ou sa propre instance Hermes.`,
-    multiAccountDocs: 'Un seul propriétaire par Hermes'
+      `La connexion via ${providers} peut admettre plus d'un compte. Toute personne connectée agit en votre nom, avec les mêmes discussions, la même mémoire, le même agent et le même terminal. Donnez à chacun son propre profil ou sa propre instance Synapse.`,
+    multiAccountDocs: 'Un seul propriétaire par Synapse'
   },
   userDevice: {
     section: 'Votre ordinateur',
     title: 'Exécution sur cet ordinateur',
     description:
-      'Autorisez cet agent, qui tourne sur une autre machine, à exécuter des commandes, lire et modifier des fichiers et utiliser des apps sur cet ordinateur. Chaque agent a son propre réglage. Les approbations de commandes de Hermes s’appliquent toujours.',
+      'Autorisez cet agent, qui tourne sur une autre machine, à exécuter des commandes, lire et modifier des fichiers et utiliser des apps sur cet ordinateur. Chaque agent a son propre réglage. Les approbations de commandes de Synapse s’appliquent toujours.',
     overviewDescription: 'Exécuter des commandes, modifier des fichiers et utiliser des apps sur cet ordinateur',
     status: (os, shell) => `${os} · ${shell}`,
     noGitBash:
-      'Git for Windows est nécessaire pour exécuter des commandes ici. Installez-le depuis git-scm.com, puis redémarrez Hermes.',
+      'Git for Windows est nécessaire pour exécuter des commandes ici. Installez-le depuis git-scm.com, puis redémarrez Synapse.',
     computerUseOn: 'Le contrôle de l’ordinateur est disponible.',
     computerUseOff: 'Le contrôle de l’ordinateur n’est pas installé sur cet ordinateur.',
     failed: 'Impossible de modifier ce réglage',
-    notAsked: 'Pas encore demandé : Hermes vous demande la première fois que cet agent veut utiliser cet ordinateur.'
+    notAsked: 'Pas encore demandé : Synapse vous demande la première fois que cet agent veut utiliser cet ordinateur.'
   }
 }

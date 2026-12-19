@@ -15,11 +15,11 @@ import logging
 import os
 from typing import Dict, List, Any, Set, Optional, Tuple
 
-from hermes_cli.config import get_env_value
-from hermes_cli.platforms import PLATFORMS as _PLATFORMS_REGISTRY
-from hermes_cli.toolset_scope import (
+from synapse_cli.config import get_env_value
+from synapse_cli.platforms import PLATFORMS as _PLATFORMS_REGISTRY
+from synapse_cli.toolset_scope import (
     _TOOLSET_PLATFORM_RESTRICTIONS, toolset_allowed_for_platform as _toolset_allowed_for_platform)
-from hermes_cli.toolset_validation import parse_platform_toolsets_value
+from synapse_cli.toolset_validation import parse_platform_toolsets_value
 from tools.registry import registry as tool_registry
 
 logger = logging.getLogger(__name__)
@@ -30,7 +30,7 @@ logger = logging.getLogger(__name__)
 # in `desktop_ui`/`project`, enabled per desktop-sourced session by the GUI gateway
 # (tui_gateway/server.py::_load_enabled_toolsets). HA, kanban and computer_use
 # entries are further gated by their tools' check_fns.
-_HERMES_CORE_TOOLS = [
+_SYNAPSE_CORE_TOOLS = [
     "web_search", "web_extract",
     "terminal", "process_manage",
     "read_file", "write_file", "patch", "search_files",
@@ -58,10 +58,10 @@ _HERMES_CORE_TOOLS = [
 ]
 # An assignment and not a method call: a process that started on a release up to v0.23.5 keeps its
 # loaded registry after an update and imports this file against it.
-tool_registry.core_tool_names = frozenset(_HERMES_CORE_TOOLS)
+tool_registry.core_tool_names = frozenset(_SYNAPSE_CORE_TOOLS)
 
 # Webhook payloads are untrusted third-party content: no file/system execution.
-_HERMES_WEBHOOK_SAFE_TOOLS = ["web_search", "web_extract", "vision_analyze", "clarify"]
+_SYNAPSE_WEBHOOK_SAFE_TOOLS = ["web_search", "web_extract", "vision_analyze", "clarify"]
 
 
 def _ts(description, tools=(), includes=(), **extra):
@@ -70,13 +70,13 @@ def _ts(description, tools=(), includes=(), **extra):
 
 
 def _bundle(description, extras=()):
-    """A `hermes-*` platform bundle: the shared core tools plus optional platform extras."""
-    return _ts(description, _HERMES_CORE_TOOLS + list(extras))
+    """A `synapse-*` platform bundle: the shared core tools plus optional platform extras."""
+    return _ts(description, _SYNAPSE_CORE_TOOLS + list(extras))
 
 
 def _core_without(*excluded, kanban=True):
-    """_HERMES_CORE_TOOLS minus *excluded* (and, unless kanban=True, every kanban_* tool); order preserved."""
-    return [t for t in _HERMES_CORE_TOOLS if t not in excluded and (kanban or not t.startswith("kanban_"))]
+    """_SYNAPSE_CORE_TOOLS minus *excluded* (and, unless kanban=True, every kanban_* tool); order preserved."""
+    return [t for t in _SYNAPSE_CORE_TOOLS if t not in excluded and (kanban or not t.startswith("kanban_"))]
 
 
 # Coding posture: everything you reach for while pairing on code; drops messaging,
@@ -96,7 +96,7 @@ TOOLSETS = {
         "Search X (Twitter) posts and threads via xAI's built-in x_search Responses "
         "tool. Read-only public X discovery; use the xurl skill for authenticated X "
         "API reads and account actions. Available when xAI credentials are configured "
-        "(SuperGrok OAuth or XAI_API_KEY). Off by default; enable in `hermes tools` → "
+        "(SuperGrok OAuth or XAI_API_KEY). Off by default; enable in `synapse tools` → "
         "X (Twitter) Search.",
         ["x_search"],
     ),
@@ -107,7 +107,7 @@ TOOLSETS = {
         "Video generation tools. Single ``video_generate`` tool covers text-to-video "
         "(prompt only) and image-to-video (prompt + image_url), plus "
         "reference-to-video. Provider-specific edit/extend workflows may appear as "
-        "separate tools. Configure via ``hermes tools`` → Video Generation.",
+        "separate tools. Configure via ``synapse tools`` → Video Generation.",
         ["video_generate", "xai_video_edit", "xai_video_extend"],
     ),
     "computer_use": _ts(
@@ -129,7 +129,7 @@ TOOLSETS = {
     "browser": _ts(
         "Browser automation: drive a real browser with Python over CDP (navigate, "
         "click, type, extract, screenshots), raw CDP, dialogs and vault logins",
-        [t for t in _HERMES_CORE_TOOLS if t.startswith("browser_")],
+        [t for t in _SYNAPSE_CORE_TOOLS if t.startswith("browser_")],
     ),
     "cronjob": _ts(
         "Cronjob management tool - create, list, update, pause, resume, remove, and "
@@ -173,13 +173,13 @@ TOOLSETS = {
     "delegation": _ts("Spawn subagents with isolated context for complex subtasks", ["delegate_task"]),
     "kanban": _ts(
         "Kanban multi-agent coordination — only active when the agent is spawned by "
-        "the kanban dispatcher (HERMES_KANBAN_TASK env set). The dispatcher runs "
+        "the kanban dispatcher (SYNAPSE_KANBAN_TASK env set). The dispatcher runs "
         "inside the gateway by default; see `kanban.dispatch_in_gateway` in "
         "config.yaml. Lets workers mark tasks done with structured handoffs, enter "
         "first-class review (request_review — not a block), return review changes, "
         "block for human input, heartbeat during long ops, comment on threads, attach "
         "files, and (for orchestrators) list, unblock, and fan out tasks.",
-        [t for t in _HERMES_CORE_TOOLS if t.startswith("kanban_")],
+        [t for t in _SYNAPSE_CORE_TOOLS if t.startswith("kanban_")],
     ),
     "discord": _ts("Discord read and participate tools (fetch messages, search members, create threads)", ["discord"]),
     "discord_admin": _ts("Discord server management (list channels/roles, pin messages, assign roles)", ["discord_admin"]),
@@ -199,57 +199,57 @@ TOOLSETS = {
         posture=True,
     ),
 
-    # Full Hermes toolsets (CLI + messaging platforms). All share the core tools;
-    # there is deliberately no agent-callable send_message tool. hermes-acp is the
+    # Full Synapse toolsets (CLI + messaging platforms). All share the core tools;
+    # there is deliberately no agent-callable send_message tool. synapse-acp is the
     # coding posture minus the interactive clarify UI.
-    "hermes-acp": _ts(
+    "synapse-acp": _ts(
         "Editor integration (VS Code, Zed, JetBrains) — coding-focused tools without "
         "messaging, audio, or clarify UI",
         [t for t in _CODING_TOOLS if t != "clarify"],
     ),
-    "hermes-api-server": _ts(
+    "synapse-api-server": _ts(
         "OpenAI-compatible API server — full agent tools accessible via HTTP (no "
         "interactive UI tools like clarify or send_message)",
         _core_without("text_to_speech", "clarify", "computer_use", kanban=False),
     ),
-    "hermes-cli": _bundle("Full interactive CLI toolset - all default tools plus cronjob management"),
+    "synapse-cli": _bundle("Full interactive CLI toolset - all default tools plus cronjob management"),
 
-    # Mirrors hermes-cli; `hermes tools` platform config filters it down and
+    # Mirrors synapse-cli; `synapse tools` platform config filters it down and
     # _get_platform_tools() drops _DEFAULT_OFF_TOOLSETS unless user-enabled.
-    "hermes-cron": _bundle("Default cron toolset - same core tools as hermes-cli; gated by `hermes tools`"),
-    "hermes-telegram": _bundle("Telegram bot toolset - full access for personal use (terminal has safety checks)"),
-    "hermes-discord": _bundle(
+    "synapse-cron": _bundle("Default cron toolset - same core tools as synapse-cli; gated by `synapse tools`"),
+    "synapse-telegram": _bundle("Telegram bot toolset - full access for personal use (terminal has safety checks)"),
+    "synapse-discord": _bundle(
         "Discord bot toolset - full access (terminal has safety checks via dangerous "
         "command approval)",
         ["discord", "discord_admin"],
     ),
-    "hermes-whatsapp": _bundle("WhatsApp bot toolset - similar to Telegram (personal messaging, more trusted)"),
-    "hermes-slack": _bundle("Slack bot toolset - full access for workspace use (terminal has safety checks)"),
-    "hermes-signal": _bundle("Signal bot toolset - encrypted messaging platform (full access)"),
-    "hermes-bluebubbles": _bundle("BlueBubbles iMessage bot toolset - Apple iMessage via local BlueBubbles server"),
-    "hermes-email": _bundle("Email bot toolset - interact with Hermes via email (IMAP/SMTP)"),
-    "hermes-mattermost": _bundle("Mattermost bot toolset - self-hosted team messaging (full access)"),
-    "hermes-matrix": _bundle("Matrix bot toolset - decentralized encrypted messaging (full access)"),
-    "hermes-sms": _bundle("SMS bot toolset - interact with Hermes via SMS (Twilio)"),
-    "hermes-webhook": _ts("Webhook toolset - receive and process external webhook events", _HERMES_WEBHOOK_SAFE_TOOLS),
-    "hermes-gateway": _ts(
+    "synapse-whatsapp": _bundle("WhatsApp bot toolset - similar to Telegram (personal messaging, more trusted)"),
+    "synapse-slack": _bundle("Slack bot toolset - full access for workspace use (terminal has safety checks)"),
+    "synapse-signal": _bundle("Signal bot toolset - encrypted messaging platform (full access)"),
+    "synapse-bluebubbles": _bundle("BlueBubbles iMessage bot toolset - Apple iMessage via local BlueBubbles server"),
+    "synapse-email": _bundle("Email bot toolset - interact with Synapse via email (IMAP/SMTP)"),
+    "synapse-mattermost": _bundle("Mattermost bot toolset - self-hosted team messaging (full access)"),
+    "synapse-matrix": _bundle("Matrix bot toolset - decentralized encrypted messaging (full access)"),
+    "synapse-sms": _bundle("SMS bot toolset - interact with Synapse via SMS (Twilio)"),
+    "synapse-webhook": _ts("Webhook toolset - receive and process external webhook events", _SYNAPSE_WEBHOOK_SAFE_TOOLS),
+    "synapse-gateway": _ts(
         "Gateway toolset - union of all messaging platform tools",
         [],
         includes=[
-            "hermes-telegram", "hermes-discord", "hermes-whatsapp", "hermes-slack",
-            "hermes-signal", "hermes-bluebubbles", "hermes-email",
-            "hermes-sms", "hermes-mattermost", "hermes-matrix",
-            "hermes-webhook",
+            "synapse-telegram", "synapse-discord", "synapse-whatsapp", "synapse-slack",
+            "synapse-signal", "synapse-bluebubbles", "synapse-email",
+            "synapse-sms", "synapse-mattermost", "synapse-matrix",
+            "synapse-webhook",
         ],
     ),
 }
 
-# Core-tools-only ``hermes-<platform>`` bundles of platforms that left core (their plugin registers no toolset).
+# Core-tools-only ``synapse-<platform>`` bundles of platforms that left core (their plugin registers no toolset).
 # A saved selection naming one (a cron job's ``enabled_toolsets``, a ``platform_toolsets`` row, delegation) still
-# resolves to the core tools it carried; they stay out of TOOLSETS, ``hermes-gateway`` and every listing so no
+# resolves to the core tools it carried; they stay out of TOOLSETS, ``synapse-gateway`` and every listing so no
 # surface advertises an adapter core no longer ships.
-RETIRED_CORE_BUNDLES = {"hermes-weixin": _bundle("Weixin toolset (retired; Weixin is the weixin plugin)"),
-                        "hermes-qqbot": _bundle("QQ Bot toolset (retired; QQ Bot is the qqbot plugin)")}
+RETIRED_CORE_BUNDLES = {"synapse-weixin": _bundle("Weixin toolset (retired; Weixin is the weixin plugin)"),
+                        "synapse-qqbot": _bundle("QQ Bot toolset (retired; QQ Bot is the qqbot plugin)")}
 
 # Toolset -> the session platforms it exists for, from the specs that carry ``platforms``.
 TOOLSET_SESSION_PLATFORMS = {name: spec["platforms"] for name, spec in TOOLSETS.items() if "platforms" in spec}
@@ -283,15 +283,15 @@ def _registry_generation() -> tuple[int, int]:
 
 
 def _left_core_bundle(name: str, registry: Any) -> Optional[dict[str, Any]]:
-    """Core's ``hermes-<platform>`` bundle for a platform that left core with tools (``hermes-feishu``: the core
+    """Core's ``synapse-<platform>`` bundle for a platform that left core with tools (``synapse-feishu``: the core
     tools plus feishu_doc + feishu_drive), so a saved explicit selection keeps resolving. Only in a profile where
     the plugin registered every one of those toolsets; elsewhere the name stays unknown, as no bundled code is
     left to back it."""
-    from hermes_cli.left_core_migration import legacy_bundle_toolsets
+    from synapse_cli.left_core_migration import legacy_bundle_toolsets
     includes = legacy_bundle_toolsets(name)
     if not includes or not all(registry.get_tool_names_for_toolset(part) for part in includes):
         return None
-    return _ts(f"Platform bundle from before {name[len('hermes-'):]} left core", _HERMES_CORE_TOOLS, includes)
+    return _ts(f"Platform bundle from before {name[len('synapse-'):]} left core", _SYNAPSE_CORE_TOOLS, includes)
 
 
 _VIRTUAL_TOOLSET_OVERLAY: ContextVar[Optional[tuple[str, str]]] = ContextVar(
@@ -353,13 +353,13 @@ def get_toolset(name: str, *, include_registry: bool = True) -> Optional[dict[st
 
 
 def bundle_non_core_tools(toolset_name: str) -> set[str]:
-    """A bundle's tools minus _HERMES_CORE_TOOLS (one level of includes).
+    """A bundle's tools minus _SYNAPSE_CORE_TOOLS (one level of includes).
 
     Disabling a `core + extras` bundle must not strip the core tools every other
-    toolset shares. One `includes` pass suffices (only hermes-gateway nests
+    toolset shares. One `includes` pass suffices (only synapse-gateway nests
     bundles). Unknown names: full resolution minus core.
     """
-    core = set(_HERMES_CORE_TOOLS)
+    core = set(_SYNAPSE_CORE_TOOLS)
     ts_def = get_toolset(toolset_name)
     if not (ts_def and "tools" in ts_def):
         return set(resolve_toolset(toolset_name)) - core
@@ -378,22 +378,22 @@ _resolve_toolset_memo: dict[tuple[str, bool, int, int, str], list[str]] = {}
 
 
 def _plugin_platform_bundle(name: str) -> list[str]:
-    """Implicit `hermes-<platform>` bundle for a registered plugin platform: core
+    """Implicit `synapse-<platform>` bundle for a registered plugin platform: core
     tools plus whatever the plugin registered under the platform name. [] otherwise."""
-    if not name.startswith("hermes-"):
+    if not name.startswith("synapse-"):
         return []
-    platform_name = name[len("hermes-"):]
+    platform_name = name[len("synapse-"):]
     try:
         from gateway.platform_registry import platform_registry
         if not platform_registry.is_registered(platform_name):
-            # ``hermes-wecom-callback`` names platform ``wecom_callback``: toolset names use dashes
+            # ``synapse-wecom-callback`` names platform ``wecom_callback``: toolset names use dashes
             # where platform names use underscores (the name core's built-in bundle had).
             platform_name = platform_name.replace("-", "_")
             if not platform_registry.is_registered(platform_name):
                 return []
     except Exception:
         return []
-    tools = set(_HERMES_CORE_TOOLS)
+    tools = set(_SYNAPSE_CORE_TOOLS)
     try:
         tools.update(e.name for e in _registry_call("get_all_entries", ()) if e.toolset == platform_name)
     except Exception:
@@ -554,7 +554,7 @@ def agent_tool_surface(agent: Any, tools: list[dict[str, Any]]) -> list[dict[str
 def validate_toolset(name: str) -> bool:
     return (name in {"all", "*"} or name in TOOLSETS or name in RETIRED_CORE_BUNDLES
             or name in _get_plugin_toolset_names() or name in _get_registry_toolset_aliases()
-            or (name.startswith("hermes-") and get_toolset(name) is not None))
+            or (name.startswith("synapse-") and get_toolset(name) is not None))
 
 
 def create_custom_toolset(name: str, description: str, tools: list[str] | None = None, includes: list[str] | None = None) -> None:
@@ -591,7 +591,7 @@ def _is_delegated_child_context() -> bool:
 
 
 def _is_dispatcher_owned_worker() -> bool:
-    """False when HERMES_KANBAN_* is present but this execution does not own it
+    """False when SYNAPSE_KANBAN_* is present but this execution does not own it
     (delegate_task child, or a cron job fired in-process from a worker)."""
     try:
         from agent.delegation_context import is_dispatcher_owned_worker_context
@@ -619,11 +619,11 @@ def _apply_toolset_selection(tools: set, names: list[str], quiet_mode: bool, *, 
     for name in names:
         if validate_toolset(name):
             label = f"{verb} toolset"
-            if disable and (name.startswith("hermes-") or (get_toolset(name) or {}).get("posture")):
+            if disable and (name.startswith("synapse-") or (get_toolset(name) or {}).get("posture")):
                 # Bundles/postures re-list the core tools without owning them;
                 # subtracting the whole set would empty the list — remove only the non-core delta.
                 resolved = sorted(bundle_non_core_tools(name))
-                if not quiet_mode and name.startswith("hermes-") and name not in _WARNED_DISABLED_BUNDLES:
+                if not quiet_mode and name.startswith("synapse-") and name not in _WARNED_DISABLED_BUNDLES:
                     _WARNED_DISABLED_BUNDLES.add(name)
                     logger.info(
                         "agent.disabled_toolsets contains platform-bundle name '%s'; core tools are "
@@ -652,7 +652,7 @@ def _select_tool_names(enabled_toolsets: Optional[list[str]], disabled_toolsets:
         enabled = list(enabled_toolsets)
         # Dispatcher-spawned kanban workers always get the lifecycle handoff
         # tools, even when the assignee profile restricts its chat toolsets.
-        if (os.environ.get("HERMES_KANBAN_TASK") and not _is_delegated_child_context()
+        if (os.environ.get("SYNAPSE_KANBAN_TASK") and not _is_delegated_child_context()
                 and _is_dispatcher_owned_worker() and "kanban" not in enabled):
             enabled.append("kanban")
         _apply_toolset_selection(tools, enabled, quiet_mode, disable=False)
@@ -661,8 +661,8 @@ def _select_tool_names(enabled_toolsets: Optional[list[str]], disabled_toolsets:
             if ts_name not in TOOLSET_SESSION_PLATFORMS:
                 tools.update(resolve_toolset(ts_name))
     # Disabled toolsets are always subtracted LAST, so a tool in a disabled
-    # toolset is stripped even when a composite (hermes-cli) re-enables it.
-    # This ensures that even if a composite toolset (like hermes-cli) is enabled, any tools belonging to a
+    # toolset is stripped even when a composite (synapse-cli) re-enables it.
+    # This ensures that even if a composite toolset (like synapse-cli) is enabled, any tools belonging to a
     # disabled toolset are strictly stripped out. See issue #17309.
     if disabled_toolsets:
         _apply_toolset_selection(tools, disabled_toolsets, quiet_mode, disable=True)
@@ -725,7 +725,7 @@ CONFIGURABLE_TOOLSETS = [
 ]
 
 
-# OFF by default for new installs (still in _HERMES_CORE_TOOLS; the checklist won't pre-select them). x_search
+# OFF by default for new installs (still in _SYNAPSE_CORE_TOOLS; the checklist won't pre-select them). x_search
 # auto-enables when xAI creds exist; its check_fn still gates the schema. ``spotify`` and ``a2a`` are plugin
 # toolsets (catalog / bundled plugin) that stay opt-in once installed.
 _DEFAULT_OFF_TOOLSETS = {"spotify", "discord", "discord_admin", "video", "video_gen", "x_search", "a2a", "kanban"}
@@ -733,7 +733,7 @@ _DEFAULT_OFF_TOOLSETS = {"spotify", "discord", "discord_admin", "video", "video_
 # Configurable for resolution (saved lists, platform bundles) but never offered to users as a toggle:
 # ``context_engine`` carries the tools of the engine chosen in ``context.engine`` and is on whenever a
 # plugin engine is (see _get_platform_tools); ``discord``/``discord_admin`` serve the Discord adapter's
-# own sessions. ``hermes tools``, the dashboard/Desktop toolset list and enable/disable leave them out.
+# own sessions. ``synapse tools``, the dashboard/Desktop toolset list and enable/disable leave them out.
 UNLISTED_TOOLSETS = frozenset({"context_engine", "discord", "discord_admin"})
 
 
@@ -741,7 +741,7 @@ def _xai_credentials_present() -> bool:
     """Cheap offline check for xAI credentials (auth store + env only); the runtime ``check_fn`` still gates
     schema registration if creds expire. Also used by ``provider_readiness_status`` for ``xai_grok`` rows."""
     try:
-        from hermes_cli.auth import _read_xai_oauth_tokens
+        from synapse_cli.auth import _read_xai_oauth_tokens
         _read_xai_oauth_tokens()
         return True
     except Exception:
@@ -776,7 +776,7 @@ def _get_plugin_toolset_keys() -> set:
             return {key for key, _, _ in projected[0]}
         # Non-blocking on CLI startup: while background discovery is still importing, serve last
         # launch's persisted key set instead of joining the discovery thread.
-        from hermes_cli.plugins import get_plugin_toolset_keys_nowait
+        from synapse_cli.plugins import get_plugin_toolset_keys_nowait
         return get_plugin_toolset_keys_nowait()
     except Exception:
         return set()
@@ -787,7 +787,7 @@ def _plugin_toolset_default_platforms() -> dict[str, frozenset[str]]:
     if _projected_plugin_toolsets() is not None:
         provider = _gateway_plugin_toolset_platforms
         return provider() if provider is not None else {}
-    from hermes_cli.plugins import get_plugin_toolset_default_platforms_nowait
+    from synapse_cli.plugins import get_plugin_toolset_default_platforms_nowait
     return get_plugin_toolset_default_platforms_nowait()
 
 
@@ -798,15 +798,15 @@ def _plugin_toolset_view() -> tuple[set[str], dict[str, frozenset[str]]]:
         if (projected := _projected_plugin_toolsets()) is not None:
             provider = _gateway_plugin_toolset_platforms
             return {key for key, _, _ in projected[0]}, (provider() if provider is not None else {})
-        from hermes_cli.plugins import get_plugin_toolset_view_nowait
+        from synapse_cli.plugins import get_plugin_toolset_view_nowait
         return get_plugin_toolset_view_nowait()
     except Exception:  # health: allow BLE001 -- same fail-soft as _get_plugin_toolset_keys
         return set(), {}
 
 
 def _platform_default_toolset(platform: str) -> str:
-    """Composite toolset a platform falls back to (plugin platforms derive ``hermes-<platform>``)."""
-    return PLATFORMS[platform]["default_toolset"] if platform in PLATFORMS else f"hermes-{platform}"
+    """Composite toolset a platform falls back to (plugin platforms derive ``synapse-<platform>``)."""
+    return PLATFORMS[platform]["default_toolset"] if platform in PLATFORMS else f"synapse-{platform}"
 
 
 def enabled_mcp_server_names(config: dict) -> set[str]:
@@ -823,7 +823,7 @@ def enabled_mcp_server_names(config: dict) -> set[str]:
     try:
         projected = _projected_plugin_toolsets()
         if projected is None:
-            from hermes_cli.plugins import get_portable_mcp_server_names_nowait
+            from synapse_cli.plugins import get_portable_mcp_server_names_nowait
         portable = projected[1] if projected is not None else get_portable_mcp_server_names_nowait()
         names |= portable - set(mcp_servers)  # native config wins on a name collision (mirrors _load_mcp_config)
     except Exception:
@@ -832,8 +832,8 @@ def enabled_mcp_server_names(config: dict) -> set[str]:
 
 
 #: Toolsets young enough that absence from a saved ``platform_toolsets`` list means "never offered", not
-#: "declined": saving ``hermes tools`` freezes a platform's composite into an explicit list nothing adds to, so
-#: a later toolset stays off forever for picker users while ``[hermes-cli]`` users inherit it.
+#: "declined": saving ``synapse tools`` freezes a platform's composite into an explicit list nothing adds to, so
+#: a later toolset stays off forever for picker users while ``[synapse-cli]`` users inherit it.
 #: MUST ship in the same release as the toolset and be emptied in the next: once a released build has put the
 #: toolset on a checklist, an unchecking user's config is byte-identical to one saved before it existed and this
 #: rule would turn the opt-out back on (stuck checkbox). ``check_fn``-gated toolsets cost nothing here; never
@@ -854,7 +854,7 @@ def _enable_recently_shipped_toolsets(enabled_toolsets: set[str], config: dict, 
         if ts_key in enabled_toolsets or ts_key in declined or not _toolset_allowed_for_platform(ts_key, platform):
             continue
         # Only enable where staying on the composite would have enabled it anyway; deliberately narrow
-        # composites (hermes-acp, hermes-webhook) stay narrow.
+        # composites (synapse-acp, synapse-webhook) stay narrow.
         ts_tools = set(resolve_toolset(ts_key, include_registry=False))
         if composite_tools is None:
             composite_tools = set(resolve_toolset(default_ts))
@@ -890,7 +890,7 @@ def _configurable_keys() -> set[str]:
 
 
 def _left_core_core_bundles() -> set[str]:
-    """``tools.toolsets.RETIRED_CORE_BUNDLES`` (``hermes-weixin``, ``hermes-qqbot``): core's bundle carried only core
+    """``tools.toolsets.RETIRED_CORE_BUNDLES`` (``synapse-weixin``, ``synapse-qqbot``): core's bundle carried only core
     tools, so it still reads as them and the picker still treats it as a preset."""
     return set(RETIRED_CORE_BUNDLES)
 
@@ -911,7 +911,7 @@ def _explicit_toolsets(
     toolset_names: list[str], explicit_known_keys: set[str], config: dict, platform: str,
     explicitly_configured: bool) -> set[str]:
     """Enabled set when the saved list names configurable/plugin keys directly (subset inference over
-    ``hermes-cli`` would re-enable disabled toolsets). A mixed list (``[hermes-cli, discord]``) still expands the
+    ``synapse-cli`` would re-enable disabled toolsets). A mixed list (``[synapse-cli, discord]``) still expands the
     composite; _DEFAULT_OFF_TOOLSETS applies to that implicit expansion only."""
 
     enabled = {ts for ts in toolset_names if ts in explicit_known_keys and _toolset_allowed_for_platform(ts, platform)}
@@ -954,7 +954,7 @@ def _enabled_plugin_toolsets(config: dict, platform: str, toolset_names: list[st
 
 def _context_engine_active(config: dict) -> bool:
     """A plugin engine is selected (the built-in compressor, unset or legacy ``default`` adds no tools)."""
-    # Late: the CLI's startup path (e.g. `hermes update --help`) imports this module and needs no plugin package.
+    # Late: the CLI's startup path (e.g. `synapse update --help`) imports this module and needs no plugin package.
     from plugins.context_engine import BUILTIN_ENGINE, configured_engine
 
     return configured_engine(config) != BUILTIN_ENGINE
@@ -963,7 +963,7 @@ def _context_engine_active(config: dict) -> bool:
 def _coerce_platform_toolsets_value(value, platform: str):
     """Read a list-literal string saved for ``platform_toolsets.<platform>`` as the list it encodes.
 
-    The parser is shared with ``hermes doctor`` and ``hermes plugins`` (``toolset_validation``
+    The parser is shared with ``synapse doctor`` and ``synapse plugins`` (``toolset_validation``
     ``parse_platform_toolsets_value``) so every surface agrees on the user's selection (#115866).
     Any other non-list value is warned about once (naming the expected shape) and left as-is, so
     the default fallback below is loud rather than silent.
@@ -978,7 +978,7 @@ def _coerce_platform_toolsets_value(value, platform: str):
         logger.warning(
             "platform_toolsets.%s is %r, expected a YAML list of toolset names "
             "(e.g. [terminal, file, web]) - falling back to the platform default. "
-            "Run `hermes tools` to reconfigure.", platform, value)
+            "Run `synapse tools` to reconfigure.", platform, value)
     return value
 
 
@@ -986,7 +986,7 @@ def _get_platform_tools(config: dict, platform: str, *, include_default_mcp_serv
     """Resolve which individual toolset names are enabled for a platform."""
     platform_toolsets = config.get("platform_toolsets") or {}
     toolset_names = _coerce_platform_toolsets_value(platform_toolsets.get(platform), platform)
-    # An explicitly saved list (even a composite like ``hermes-discord``) is an opt-in to the platform's
+    # An explicitly saved list (even a composite like ``synapse-discord``) is an opt-in to the platform's
     # native default-off toolsets — see _default_off_toolsets.
     # Track whether the user explicitly saved a toolset list for this platform (vs. falling back to the
     # platform default). See #35527.
@@ -996,15 +996,15 @@ def _get_platform_tools(config: dict, platform: str, *, include_default_mcp_serv
     # YAML may parse bare numeric names (``12306:``) as int; normalise so sorted() never mixes types.
     toolset_names = [str(ts) for ts in toolset_names]
 
-    # Expand legacy toolset aliases.  Older Hermes versions and clients used
-    # bare ``"hermes"`` as a composite toolset covering both the CLI and the
-    # API-server surface.  Modern code expects ``"hermes-cli"`` (and
-    # ``"hermes-api-server"`` for the HTTP endpoint), so configs persisted
+    # Expand legacy toolset aliases.  Older Synapse versions and clients used
+    # bare ``"synapse"`` as a composite toolset covering both the CLI and the
+    # API-server surface.  Modern code expects ``"synapse-cli"`` (and
+    # ``"synapse-api-server"`` for the HTTP endpoint), so configs persisted
     # by those older versions still carry the legacy name; without expansion
-    # ``resolve_toolset("hermes")`` returns ``[]`` — all tools silently
+    # ``resolve_toolset("synapse")`` returns ``[]`` — all tools silently
     # disappear.
     _LEGACY_TOOLSET_ALIASES: dict = {
-        "hermes": ("hermes-cli", "hermes-api-server"),
+        "synapse": ("synapse-cli", "synapse-api-server"),
     }
     expanded: list = []
     for name in toolset_names:
@@ -1018,9 +1018,9 @@ def _get_platform_tools(config: dict, platform: str, *, include_default_mcp_serv
     configurable_keys = _configurable_keys()
     plugin_ts_keys, scoped = _plugin_toolset_view()
     platform_default_keys = _platform_default_keys()
-    # Plugin toolsets are first-class on a saved list: ``[hermes-cli, a2a]`` must survive filtering.
+    # Plugin toolsets are first-class on a saved list: ``[synapse-cli, a2a]`` must survive filtering.
     # Plugin-provided toolsets are first-class on a platform-toolsets list — explicit config like
-    # ``[hermes-cli, a2a]`` must survive filtering just like a built-in configurable toolset would. See
+    # ``[synapse-cli, a2a]`` must survive filtering just like a built-in configurable toolset would. See
     # issue #81163.
     explicit_known_keys = configurable_keys | plugin_ts_keys
 
@@ -1046,7 +1046,7 @@ def _get_platform_tools(config: dict, platform: str, *, include_default_mcp_serv
         enabled_toolsets.add("kanban")
 
     # agent.disabled_toolsets is a global suppression list (#86661) and runs LAST so it overrides everything
-    # above. It may arrive as a JSON-array string ("['memory']") from `hermes config set` or a JSON-mode editor.
+    # above. It may arrive as a JSON-array string ("['memory']") from `synapse config set` or a JSON-mode editor.
     disabled_toolsets = (config.get("agent") or {}).get("disabled_toolsets")
     if disabled_toolsets:
         from agent.skill_utils import parse_config_string_list
@@ -1069,7 +1069,7 @@ def _prune_toolsets_stripped_by_disabled(enabled_toolsets: set[str], disabled_na
 
     The agent subtracts ``agent.disabled_toolsets`` at TOOL granularity (``_select_tool_names``),
     so disabling a composite like ``debugging`` removes the terminal/web/file tools even though those names
-    never appear in the list. A name-only subtraction here left inspection surfaces (``hermes tools
+    never appear in the list. A name-only subtraction here left inspection surfaces (``synapse tools
     --summary``, banner, ``/tools``) showing toolsets as enabled that no session could call (#97015).
     Passthrough entries (MCP server names) and toolsets with no static tools (``context_engine``) are kept.
     """
@@ -1088,7 +1088,7 @@ def _recover_platform_native_toolsets(enabled_toolsets: set[str], platform: str,
     platform_tool_universe = set(resolve_toolset(_platform_default_toolset(platform)))
     configurable_tool_universe = {t for ts_key, _, _ in CONFIGURABLE_TOOLSETS for t in resolve_toolset(ts_key)}
     claimed = {t for ts_key in enabled_toolsets for t in resolve_toolset(ts_key)}
-    skip = skip | {k for k in TOOLSETS if k.startswith("hermes-")} | (set(_DEFAULT_OFF_TOOLSETS) - {platform})
+    skip = skip | {k for k in TOOLSETS if k.startswith("synapse-")} | (set(_DEFAULT_OFF_TOOLSETS) - {platform})
     for ts_key, ts_def in TOOLSETS.items():
         # Posture toolsets (``coding``) are session-level selections made by agent/coding_context.py, not
         # per-platform capabilities to recover.
@@ -1129,15 +1129,15 @@ def _merge_mcp_servers(
 
 
 def _warn_all_invalid_platform_toolsets(platform: str, explicit: list, config: dict) -> None:
-    """Warn once when an explicit platform list has only invalid names (``hermes`` for ``hermes-cli`` → no
+    """Warn once when an explicit platform list has only invalid names (``synapse`` for ``synapse-cli`` → no
     native tools), at session tool resolution rather than only in update/doctor. Names are judged the way
-    ``hermes config check`` judges them, and a known platform's own ``hermes-<platform>`` bundle always
+    ``synapse config check`` judges them, and a known platform's own ``synapse-<platform>`` bundle always
     counts (``is_known_platform_bundle``): a plugin platform has no sessions to leave toolless until its
     plugin loads, and once it loads the registry resolves the bundle.
     The own-bundle and registered-toolset checks run first because this is reached on every schema build
     (the kanban gate resolves every saved platform row) and on bypass launches that must not read profile
     plugin state; the resolver's manifest scan and plugin lookup run only for names those cannot place."""
-    from hermes_cli.toolset_validation import is_known_platform_bundle, saved_toolset_resolver
+    from synapse_cli.toolset_validation import is_known_platform_bundle, saved_toolset_resolver
 
     if platform in _warned_invalid_platform_toolsets:
         return
@@ -1149,6 +1149,6 @@ def _warn_all_invalid_platform_toolsets(platform: str, explicit: list, config: d
         _warned_invalid_platform_toolsets.add(platform)
         logger.warning(
             "platform '%s' has no valid toolsets configured (unknown "
-            "name(s): %s) - tools will be unavailable. Run `hermes tools` "
+            "name(s): %s) - tools will be unavailable. Run `synapse tools` "
             "to reconfigure. See issue #38798.",
             platform, ", ".join(named))

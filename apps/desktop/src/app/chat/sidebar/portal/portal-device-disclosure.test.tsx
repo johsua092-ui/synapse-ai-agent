@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import type * as PluginSdk from '@hermes/plugin-sdk'
+import type * as PluginSdk from '@synapse/plugin-sdk'
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { useState } from 'react'
 import { MemoryRouter } from 'react-router'
@@ -7,7 +7,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import { StableNavigateProvider } from '@/app/stable-navigate'
 import { RootTooltipProvider } from '@/components/ui/tooltip'
-import type { SessionInfo } from '@/hermes'
+import type { SessionInfo } from '@/synapse'
 import { $fleetRoster } from '@/store/fleet-roster'
 import { previewInterfaceMode } from '@/store/interface-mode'
 import { $activeSessionId, $connection, $gatewayState, $selectedStoredSessionId } from '@/store/session'
@@ -21,7 +21,7 @@ import { PortalAgentGroups } from './portal-agent-groups'
 import { PORTAL_DISCLOSURE_MOTION } from './portal-sidebar-motion'
 import { FakeAnimations } from './test-fake-animations'
 
-vi.mock('@hermes/plugin-sdk', async importOriginal => {
+vi.mock('@synapse/plugin-sdk', async importOriginal => {
   const sdk = await importOriginal<typeof PluginSdk>()
 
   return { ...sdk, host: { ...sdk.host, requestProfile: async () => ({ profiles: [] }) } }

@@ -53,9 +53,9 @@ def _request_agent_overrides(
 ) -> dict[str, Any]:
     """Extract per-request model/provider/options for _run_agent.
 
-    The virtual model (``hermes-agent``) means "gateway default". A bare ``model`` without
+    The virtual model (``synapse-agent``) means "gateway default". A bare ``model`` without
     ``provider`` is honored only when ``allow_bare_model`` (generic clients hardcode "gpt-4o";
-    OpenAI-compatible handlers pass the ``direct_model_requests`` opt-in, Hermes-native
+    OpenAI-compatible handlers pass the ``direct_model_requests`` opt-in, Synapse-native
     endpoints always allow it). An explicit ``provider`` is always honored.
     """
     from gateway.platforms.api_server import _clean_request_string
@@ -97,7 +97,7 @@ def resolve_agent_runtime(
     # RuntimeError is caught ONLY here (sole provider-auth raiser); the typed subclass keeps run_conversation() errors distinct.
     try:
         if selected_provider:
-            from hermes_cli.runtime_provider import _get_model_config
+            from synapse_cli.runtime_provider import _get_model_config
             runtime_kwargs = {"provider": _get_model_config().get("provider")}
         else:
             runtime_kwargs = _resolve_runtime_agent_kwargs()

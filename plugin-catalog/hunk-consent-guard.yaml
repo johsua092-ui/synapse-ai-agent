@@ -1,12 +1,12 @@
 name: hunk-consent-guard
 title: Hunk Consent Guard
-repo: https://github.com/misakamikotoghr-5205/hermes-hackathon-plugins
+repo: https://github.com/misakamikotoghr-5205/synapse-hackathon-plugins
 sha: "0149f9951047ee77f029c1d7bd47fb1c8bbc7bc7"
 subdir: hunk-consent-guard
 version: "1.0.0"
 description: >-
-  Brings Patch Review Desk and Cart Consent contracts into Hermes: stage multi-hunk file
-  proposals, approve or reject individual hunks via `/hunk-desk` or `hermes hunk-desk`,
+  Brings Patch Review Desk and Cart Consent contracts into Synapse: stage multi-hunk file
+  proposals, approve or reject individual hunks via `/hunk-desk` or `synapse hunk-desk`,
   automatically revoke approvals if the file's SHA-256 baseline drifts on disk, and record
   durable before/after rollback receipts in SQLite via `tool_execution` middleware.
   Disclosure — local terminal backend only (refuses host reads/writes and skips middleware
@@ -14,13 +14,13 @@ description: >-
   workspace files during `write_file`/`patch` execution and explicit hunk
   proposal/apply/rollback commands; stores file snapshots (up to
   `max_snapshot_kb`, default 256 KB) and SHA-256 receipts in
-  `plugin-data/hunk-consent-guard/data.db`; never modifies Hermes's built-in approval
+  `plugin-data/hunk-consent-guard/data.db`; never modifies Synapse's built-in approval
   prompts or executes shell commands; no network calls.
 maintainer: misakamikotoghr-5205
 tier: community
 category: tools
-requires_hermes: ">=0.21.5"
-docs_url: https://github.com/misakamikotoghr-5205/hermes-hackathon-plugins/blob/main/hunk-consent-guard/README.md
+requires_synapse: ">=0.21.5"
+docs_url: https://github.com/misakamikotoghr-5205/synapse-hackathon-plugins/blob/main/hunk-consent-guard/README.md
 platforms: []
 capabilities:
   provides_tools:

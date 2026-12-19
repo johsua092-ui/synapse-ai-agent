@@ -1,4 +1,4 @@
-import type { OnboardingEndedPayload } from '@hermes/shared'
+import type { OnboardingEndedPayload } from '@synapse/shared'
 import { act, cleanup, render, screen } from '@testing-library/react'
 import { batch } from 'nanostores'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'

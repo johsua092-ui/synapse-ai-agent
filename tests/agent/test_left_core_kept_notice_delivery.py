@@ -5,8 +5,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from hermes_cli.left_core_migration import migrate as lcm_migrate
-from hermes_cli.left_core_migration import notices as lcm_notices
+from synapse_cli.left_core_migration import migrate as lcm_migrate
+from synapse_cli.left_core_migration import notices as lcm_notices
 from agent.agent_init import _load_tools
 from agent.status_output import StatusOutputMixin
 from agent.turn_context import _reset_per_turn_agent_state
@@ -35,9 +35,9 @@ class Agent(StatusOutputMixin):
 @pytest.fixture
 def home(tmp_path, monkeypatch):
     from tools import schemas as tool_schemas
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     monkeypatch.setattr(lcm_migrate, "_attempted", set())
-    monkeypatch.setattr("hermes_cli.plugins.discover_plugins", lambda: None)
+    monkeypatch.setattr("synapse_cli.plugins.discover_plugins", lambda: None)
     monkeypatch.setattr(tool_schemas, "get_tool_definitions", lambda **kw: [])
     monkeypatch.setattr(tool_schemas, "check_toolset_requirements", dict)
     lcm_notices._queue_notice(tmp_path, KEPT)  # kept by the gateway's start

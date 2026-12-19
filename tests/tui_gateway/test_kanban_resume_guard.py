@@ -27,10 +27,10 @@ def server():
     import tui_gateway.server_requests
     import tui_gateway.transport
     with patch.dict("sys.modules", {
-        "hermes_constants": MagicMock(get_hermes_home=MagicMock(return_value="/tmp/hermes_test")),
-        "hermes_cli.env_loader": MagicMock(),
-        "hermes_cli.banner": MagicMock(),
-        "hermes_state": MagicMock(),
+        "synapse_constants": MagicMock(get_synapse_home=MagicMock(return_value="/tmp/synapse_test")),
+        "synapse_cli.env_loader": MagicMock(),
+        "synapse_cli.banner": MagicMock(),
+        "synapse_state": MagicMock(),
     }):
         import importlib
         mod = importlib.import_module("tui_gateway.server")

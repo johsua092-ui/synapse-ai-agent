@@ -108,7 +108,7 @@ class TestMantleSigV4SessionReuse:
         """A -> B -> A -> B over two routed homes through one signer: each home signs with its own
         AWS_PROFILE's credentials and resolves them once (main: once per request)."""
         from agent import secret_scope
-        from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+        from synapse_constants import reset_synapse_home_override, set_synapse_home_override
         log = _credential_process_profile(tmp_path, monkeypatch, "alpha", "beta")
         monkeypatch.setenv("AWS_PROFILE", "alpha")  # the launch profile's ambient identity
         monkeypatch.setattr(secret_scope, "_MULTIPLEX_ACTIVE", True)
@@ -119,13 +119,13 @@ class TestMantleSigV4SessionReuse:
             (homes[name] / ".env").write_text(f"AWS_PROFILE={name}\n", encoding="utf-8")
         post, signed = _signing_client(monkeypatch)
         for name in ("alpha", "beta", "alpha", "beta"):
-            h_tok = set_hermes_home_override(str(homes[name]))
+            h_tok = set_synapse_home_override(str(homes[name]))
             s_tok = secret_scope.set_secret_scope(secret_scope.build_profile_secret_scope(homes[name]))
             try:
                 post()
             finally:
                 secret_scope.reset_secret_scope(s_tok)
-                reset_hermes_home_override(h_tok)
+                reset_synapse_home_override(h_tok)
         assert signed == ["AKIAALPHA", "AKIABETA", "AKIAALPHA", "AKIABETA"]
         assert sorted(log.read_text(encoding="utf-8-sig").split()) == ["alpha", "beta"]
 

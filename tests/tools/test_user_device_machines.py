@@ -8,7 +8,7 @@ import pytest
 
 from agent.conversation_loop import _stored_prompt_matches_runtime
 from agent.user_device_prompt import CONNECTED_MACHINES_HEADER, agent_user_device_block
-from hermes_cli import gateway_connections as store
+from synapse_cli import gateway_connections as store
 from terminal_backends.backends import _build_ssh_env, bound_env_type, task_env_type
 from terminal_backends.ssh import SSHEnvironment
 from tools.schemas import get_tool_definitions
@@ -43,7 +43,7 @@ def _props(tools, name):
 
 
 def test_only_agent_exec_ssh_machines_are_exposed(monkeypatch, tmp_path):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     store.save_connection({"kind": "ssh", "label": "Devbox", "host": "devbox.lan", "user": "alice", "agentExec": True})
     store.save_connection({"kind": "ssh", "label": "Readonly", "host": "ro.lan", "user": "alice"})
     store.save_connection({"kind": "remote", "label": "RemoteGW", "url": "http://gw.lan:9119", "token": "tok"})
@@ -55,7 +55,7 @@ def test_only_agent_exec_ssh_machines_are_exposed(monkeypatch, tmp_path):
 
 
 def test_schema_and_prompt_include_enabled_machines_without_breaking_computer_use(monkeypatch, tmp_path):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     store.save_connection({"kind": "ssh", "label": "Build Box", "host": "build.lan", "user": "ci", "port": 2222,
                            "agentExec": True})
 
@@ -75,7 +75,7 @@ def test_schema_and_prompt_include_enabled_machines_without_breaking_computer_us
 
 
 def test_stored_prompt_matches_machines_for_cache_stability(monkeypatch, tmp_path):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     store.save_connection({"kind": "ssh", "label": "Devbox", "host": "devbox.lan", "agentExec": True})
 
     agent1, _ = _build_agent(None)
@@ -104,7 +104,7 @@ def test_stored_prompt_matches_machines_for_cache_stability(monkeypatch, tmp_pat
 
 
 def test_dispatch_routes_named_machine_to_isolated_ssh_task_and_refuses_unknown(monkeypatch, tmp_path):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     store.save_connection({"kind": "ssh", "label": "Devbox", "host": "devbox.lan", "port": 2222, "agentExec": True})
 
     seen = []
@@ -147,7 +147,7 @@ def test_dispatch_routes_named_machine_to_isolated_ssh_task_and_refuses_unknown(
 def machine_terminal(monkeypatch, tmp_path):
     import tools.terminal_tool as terminal
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     store.save_connection({"kind": "ssh", "label": "Devbox", "host": "devbox.lan", "agentExec": True})
     monkeypatch.setattr(terminal, "_session_cwd", {})
     monkeypatch.setattr(terminal, "_container_aliases", {})
@@ -247,7 +247,7 @@ def test_machine_file_shell_follows_caller_cwd_until_host_changes(monkeypatch, t
     from tools.builtin.files.operations import Shell
     from tools.user_device.binding import current_process_owner
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     monkeypatch.setattr(terminal, "_session_cwd", {})
     monkeypatch.setattr(terminal, "_container_aliases", {})
     monkeypatch.setattr(terminal, "_task_env_overrides", {})
@@ -304,7 +304,7 @@ def test_dispatch_seeds_remote_home_cwd_replaces_env_on_edit_and_keeps_process_o
     from tools.terminal_tool import get_session_cwd
     from tools.user_device.binding import current_process_owner
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     store.save_connection({"kind": "ssh", "label": "Devbox", "host": "old.lan", "agentExec": True})
 
     cleaned = []
@@ -364,7 +364,7 @@ def test_tool_preview_and_approval_label_named_machine():
 
 
 def test_quoted_connected_machines_heading_in_workspace_context_does_not_defeat_reuse(monkeypatch, tmp_path):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     store.save_connection({"kind": "ssh", "label": "Devbox", "host": "devbox.lan", "agentExec": True})
     agent, _ = _build_agent(None)
     real_block = agent_user_device_block(agent)
@@ -374,8 +374,8 @@ def test_quoted_connected_machines_heading_in_workspace_context_does_not_defeat_
 
 
 def test_reserved_machine_id_with_agent_exec_rejected_in_shared_store(monkeypatch, tmp_path):
-    from hermes_cli.gateway_connections_normalize import ConnectionStoreError
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    from synapse_cli.gateway_connections_normalize import ConnectionStoreError
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     with pytest.raises(ConnectionStoreError):
         store.save_connection({"kind": "ssh", "label": "Agent", "host": "a.lan", "agentExec": True})
     with pytest.raises(ConnectionStoreError):
@@ -408,7 +408,7 @@ def test_desktop_terminal_approval_batch_does_not_prepare_named_machine_calls(mo
     runs = list(terminal_approval_runs(agent, calls))
     assert len(runs) == 1 and len(runs[0]) == 2  # grouped as non-batchable run
 
-    monkeypatch.setattr("gateway.session_context.get_session_env", lambda k, d=None: "desktop" if k == "HERMES_SESSION_SOURCE" else d)
+    monkeypatch.setattr("gateway.session_context.get_session_env", lambda k, d=None: "desktop" if k == "SYNAPSE_SESSION_SOURCE" else d)
     monkeypatch.setattr("approval.gate._gateway_notify_cb", lambda _k: (lambda *_a, **_kw: None))
     with terminal_approval_batch(agent, calls, [], "task-1"):
         # device_dispatch strips "device" before calling _handle_terminal; must not raise.
@@ -418,7 +418,7 @@ def test_desktop_terminal_approval_batch_does_not_prepare_named_machine_calls(mo
 def test_unsafe_dash_host_is_filtered_and_ssh_command_terminates_options(monkeypatch, tmp_path):
     from terminal_backends.ssh import SSHEnvironment
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     store.save_connection({"kind": "ssh", "label": "Bad", "host": "-oProxyCommand=id", "agentExec": True})
     assert list_agent_machines() == ()
 

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { AgentOrb } from '@/components/ui/agent-orb'
 import { AgentOrbPicker } from '@/components/ui/agent-orb-picker'
-import { mirrorOrbAppearanceToPortal } from '@/plugins/hermes-bots/data'
+import { mirrorOrbAppearanceToPortal } from '@/plugins/synapse-bots/data'
 import {
   $portalAgentAvatars,
   $portalAgentPhotos,
@@ -41,9 +41,9 @@ describe('portal-agent-avatar (HADESK-232/233)', () => {
     expect(parseOrbShape('blobatar')).toBeNull()
   })
 
-  it('assigns Figma avatar-031 blue to default/hermes and deterministic 0..255 indices to named agents', () => {
+  it('assigns Figma avatar-031 blue to default/synapse and deterministic 0..255 indices to named agents', () => {
     expect(defaultAvatarIndexFor('default')).toBe(DEFAULT_AGENT_AVATAR_INDEX)
-    expect(defaultAvatarIndexFor('hermes')).toBe(DEFAULT_AGENT_AVATAR_INDEX)
+    expect(defaultAvatarIndexFor('synapse')).toBe(DEFAULT_AGENT_AVATAR_INDEX)
 
     const idx = defaultAvatarIndexFor('ped-operations')
     expect(idx).toBeGreaterThanOrEqual(0)

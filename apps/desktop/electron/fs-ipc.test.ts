@@ -1,5 +1,5 @@
 /**
- * `hermes:fs:reveal` answers what it did (#115167). `shell.showItemInFolder`
+ * `synapse:fs:reveal` answers what it did (#115167). `shell.showItemInFolder`
  * selects an existing item and silently no-ops on a missing one, and a remote
  * backend's paths are missing on this computer by construction — a `true` for
  * them left the renderer nothing to say.
@@ -38,10 +38,10 @@ vi.mock('./desktop-plugins-root', () => ({
 
 import { registerFsIpc } from './fs-ipc'
 
-const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'hermes-fs-ipc-'))
+const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'synapse-fs-ipc-'))
 
 registerFsIpc({
-  hermesHome: scratch,
+  synapseHome: scratch,
   isLaunchedProfile: () => false,
   readActiveDesktopProfile: () => 'launch-profile',
   // `~/` resolves under the scratch dir so tilde paths can be exercised.
@@ -51,13 +51,13 @@ registerFsIpc({
   resolveGitBinary: () => 'git'
 })
 
-const reveal = (target: string) => electron.handlers.get('hermes:fs:reveal')!({}, target)
+const reveal = (target: string) => electron.handlers.get('synapse:fs:reveal')!({}, target)
 
 afterEach(() => {
   electron.showItemInFolder.mockClear()
 })
 
-describe('hermes:fs:reveal', () => {
+describe('synapse:fs:reveal', () => {
   it('reveals a path that exists on this computer', async () => {
     const file = path.join(scratch, 'workspace')
     fs.mkdirSync(file)
@@ -88,8 +88,8 @@ describe('hermes:fs:reveal', () => {
 // A pooled backend serves several profile homes; the active Desktop profile
 // is the LAUNCH one, so the error card names the profile owning the failing
 // session and the root resolves under THAT home (#119080).
-describe('hermes:fs:logsRoot', () => {
-  const logsRoot = (profile?: string) => electron.handlers.get('hermes:fs:logsRoot')!({}, profile)
+describe('synapse:fs:logsRoot', () => {
+  const logsRoot = (profile?: string) => electron.handlers.get('synapse:fs:logsRoot')!({}, profile)
 
   it('resolves the logs dir of the profile that owns the session', async () => {
     await expect(logsRoot('finex')).resolves.toBe(path.join(scratch, 'profiles', 'finex', 'logs'))
@@ -101,9 +101,9 @@ describe('hermes:fs:logsRoot', () => {
   })
 
   // The owner is renderer data (from a remote backend in remote mode): a
-  // traversal or absolute value must never leave hermesHome, let alone be
+  // traversal or absolute value must never leave synapseHome, let alone be
   // created and revealed. Bad names route like an unnamed owner.
-  it('never leaves hermesHome for an owner that is not a profile name', async () => {
+  it('never leaves synapseHome for an owner that is not a profile name', async () => {
     for (const bad of ['../../x', '/etc', 'a/b', 'Upper', '.hidden']) {
       const root = (await logsRoot(bad)) as string
 
@@ -113,11 +113,11 @@ describe('hermes:fs:logsRoot', () => {
   })
 })
 
-// The Files-pane editor saves through `hermes:fs:writeText`. A save that runs
+// The Files-pane editor saves through `synapse:fs:writeText`. A save that runs
 // out of disk space must keep the file's old text: truncate-then-write left
 // it empty.
-describe('hermes:fs:writeText', () => {
-  const save = (target: string, text: string) => electron.handlers.get('hermes:fs:writeText')!({}, target, text)
+describe('synapse:fs:writeText', () => {
+  const save = (target: string, text: string) => electron.handlers.get('synapse:fs:writeText')!({}, target, text)
 
   const enospc = () => Object.assign(new Error('ENOSPC: no space left on device, write'), { code: 'ENOSPC' })
 

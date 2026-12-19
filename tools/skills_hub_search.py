@@ -1,4 +1,4 @@
-"""Skills Hub discovery: the centralized Hermes index fetch (cached, stale-
+"""Skills Hub discovery: the centralized Synapse index fetch (cached, stale-
 fallback), the source router, and parallel/unified search across source
 adapters.
 
@@ -17,38 +17,38 @@ from typing import Any, Dict, List, Optional, Tuple
 from tools.skills_hub_clawhub import ClawHubSource
 from tools.skills_hub_github import GitHubAuth, GitHubSource, _filter_results_by_provider, _provider_filter_of
 from tools.skills_hub_models import SkillMeta, SkillSource, TRUST_RANK, _dedupe_by_trust, hub
-from tools.skills_hub_official import HermesIndexSource, OptionalSkillSource
+from tools.skills_hub_official import SynapseIndexSource, OptionalSkillSource
 from tools.skills_hub_skillssh import SkillsShSource
 from tools.skills_hub_sources import BrowseShSource, LobeHubSource, UrlSource, WellKnownSkillSource
 
 # Log-record parity with the origin module.
 logger = logging.getLogger("tools.skills_hub")
 
-# Tried in order. deploy-site.yml mirrors the docs feed to hermes-assets after each push or
+# Tried in order. deploy-site.yml mirrors the docs feed to synapse-assets after each push or
 # dispatch deploy on main (the scheduled skills-index refresh is a dispatch).
-HERMES_INDEX_URLS = (
-    "https://hermes-assets.nousresearch.com/api/skills-index.json",
-    "https://hermes-agent.nousresearch.com/docs/api/skills-index.json",
+SYNAPSE_INDEX_URLS = (
+    "https://synapse-assets.nousresearch.com/api/skills-index.json",
+    "https://synapse-agent.nousresearch.com/docs/api/skills-index.json",
 )
-HERMES_INDEX_TTL = 6 * 3600  # 6 hours
+SYNAPSE_INDEX_TTL = 6 * 3600  # 6 hours
 
 
-def _hermes_index_cache_file() -> Path:
+def _synapse_index_cache_file() -> Path:
     from tools.skills_hub import _index_cache_dir
-    return _index_cache_dir() / "hermes-index.json"
+    return _index_cache_dir() / "synapse-index.json"
 
 
-def _load_hermes_index() -> Optional[dict]:
+def _load_synapse_index() -> Optional[dict]:
     """Fetch the centralized skills index (rebuilt daily) from the first of
-    HERMES_INDEX_URLS that answers, cached locally for HERMES_INDEX_TTL; when
+    SYNAPSE_INDEX_URLS that answers, cached locally for SYNAPSE_INDEX_TTL; when
     every URL fails, serve the stale cache.
     """
     from tools.skills_hub import _read_json_if_fresh  # health: allow PLC0415 -- tools.skills_hub imports this module
-    cache_file = _hermes_index_cache_file()
-    cached = _read_json_if_fresh(cache_file, HERMES_INDEX_TTL)
+    cache_file = _synapse_index_cache_file()
+    cached = _read_json_if_fresh(cache_file, SYNAPSE_INDEX_TTL)
     if cached is not None:
         return cached
-    data = next((d for url in HERMES_INDEX_URLS if (d := _fetch_hermes_index(url)) is not None), None)
+    data = next((d for url in SYNAPSE_INDEX_URLS if (d := _fetch_synapse_index(url)) is not None), None)
     if data is None:
         return _load_stale_index_cache()
     try:
@@ -59,7 +59,7 @@ def _load_hermes_index() -> Optional[dict]:
     return data
 
 
-def _fetch_hermes_index(url: str) -> Optional[dict]:
+def _fetch_synapse_index(url: str) -> Optional[dict]:
     """The index at ``url``, or None on any failure.
 
     Brotli is deliberately NOT negotiated: the index is tens of MB and httpx's
@@ -69,7 +69,7 @@ def _fetch_hermes_index(url: str) -> Optional[dict]:
     ignore the header and return Brotli anyway.
     """
     # Split the old 15s fetch allowance so stale search still fits in the 30s fan-out.
-    deadline = time.monotonic() + 15.0 / len(HERMES_INDEX_URLS)
+    deadline = time.monotonic() + 15.0 / len(SYNAPSE_INDEX_URLS)
     for accept_encoding in ("gzip, deflate", "identity"):
         remaining = deadline - time.monotonic()
         if remaining <= 0:
@@ -77,14 +77,14 @@ def _fetch_hermes_index(url: str) -> Optional[dict]:
         try:
             resp = hub()._skills_hub_http_get(url, timeout=remaining, headers={"Accept-Encoding": accept_encoding})
             if resp.status_code != 200:
-                logger.debug("Hermes index fetch from %s returned %d", url, resp.status_code)
+                logger.debug("Synapse index fetch from %s returned %d", url, resp.status_code)
                 return None
             data = resp.json()
             return data if isinstance(data, dict) and isinstance(data.get("skills"), list) else None
         except httpx.DecodingError as e:
-            logger.debug("Hermes index decode failed (%s, Accept-Encoding=%s): %s", url, accept_encoding, e)
+            logger.debug("Synapse index decode failed (%s, Accept-Encoding=%s): %s", url, accept_encoding, e)
         except (httpx.HTTPError, ValueError) as e:  # ValueError: bad JSON or bad UTF-8
-            logger.debug("Hermes index fetch from %s failed: %s", url, e)
+            logger.debug("Synapse index fetch from %s failed: %s", url, e)
             return None
     return None
 
@@ -92,7 +92,7 @@ def _fetch_hermes_index(url: str) -> Optional[dict]:
 def _load_stale_index_cache() -> Optional[dict]:
     """Fall back to the cache regardless of age when the network fetch fails."""
     from tools.skills_hub import _read_json_if_fresh
-    return _read_json_if_fresh(_hermes_index_cache_file(), float("inf"))
+    return _read_json_if_fresh(_synapse_index_cache_file(), float("inf"))
 
 
 # External API sources the centralized index already covers; skipped when the
@@ -117,7 +117,7 @@ def create_source_router(auth: Optional[GitHubAuth] = None) -> list[SkillSource]
         auth = GitHubAuth()
     return [
         OptionalSkillSource(auth=auth),   # official optional skills (highest priority)
-        HermesIndexSource(auth=auth),     # centralized index (search + resolved install paths)
+        SynapseIndexSource(auth=auth),     # centralized index (search + resolved install paths)
         SkillsShSource(auth=auth),
         WellKnownSkillSource(),
         UrlSource(),                      # direct HTTP(S) URL to a SKILL.md
@@ -135,7 +135,7 @@ def _search_one_source(
     try:
         # These sources mix providers in one catalog. Narrow before their top-N
         # cut so another provider cannot crowd every requested match out.
-        if provider_filter and isinstance(src, (HermesIndexSource, GitHubSource)):
+        if provider_filter and isinstance(src, (SynapseIndexSource, GitHubSource)):
             return src.source_id(), src.search(query, limit=limit, provider_filter=provider_filter)
         return src.source_id(), src.search(query, limit=limit)
     except Exception as e:
@@ -154,7 +154,7 @@ def _select_active_sources(sources: list[SkillSource], source_filter: str) -> li
     """
     effective = "all" if _provider_filter_of(source_filter) else source_filter
     index_available = effective == "all" and any(
-        src.source_id() == "hermes-index" and getattr(src, "is_available", False) for src in sources
+        src.source_id() == "synapse-index" and getattr(src, "is_available", False) for src in sources
     )
     active: list[SkillSource] = []
     for src in sources:
@@ -180,9 +180,9 @@ def _index_miss_fallback_sources(
     (``--source nvidia``): the fallback registries carry no ``extra.provider``,
     so their results would all be cut and the calls would only burn budget.
     """
-    if not query.strip() or provider_filter or not any(src.source_id() == "hermes-index" for src in active):
+    if not query.strip() or provider_filter or not any(src.source_id() == "synapse-index" for src in active):
         return []
-    if source_counts.get("hermes-index") != 0:
+    if source_counts.get("synapse-index") != 0:
         return []
     return [src for src in sources if src.source_id() in _INDEX_MISS_FALLBACK_IDS and src not in active]
 

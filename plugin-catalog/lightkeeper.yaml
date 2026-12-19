@@ -5,8 +5,8 @@ description: "An Obsidian-compatible map of how your codebase works (modules, fl
 maintainer: Light5566
 tier: community
 category: tools
-requires_hermes: ">=0.22.0"
-docs_url: https://github.com/Light5566/claude-lightkeeper/blob/main/docs/agents.md#hermes-agent
+requires_synapse: ">=0.22.0"
+docs_url: https://github.com/Light5566/claude-lightkeeper/blob/main/docs/agents.md#synapse-agent
 version: "2.11.1"
 title: Lightkeeper
 image: https://raw.githubusercontent.com/Light5566/claude-lightkeeper/3d107f02e570c20d11196683a1608d2fc70f1749/docs/assets/social.png
@@ -16,8 +16,8 @@ screenshots:
   - https://raw.githubusercontent.com/Light5566/claude-lightkeeper/3d107f02e570c20d11196683a1608d2fc70f1749/docs/assets/gallery/bookstack.png
 platforms: [linux, macos]
 known_issues:
-  - "Verified with a real model on Hermes stable 0.22.2 in hermes chat -q mode: patch and write_file, the edit pointer, the verify-gate reminder, the note update and the session-end notice. Not yet verified: the messaging gateways, interactive multi-turn sessions, turns after a context compaction, concurrent sessions on one gateway, and host-unified main builds."
-  - "Does nothing until a vault covers the session's working directory: create one from inside the checkout with python3 ~/.hermes/plugins/lightkeeper/bin/vault init (docs/agents.md, Hermes Agent section); vault doctor checks the setup. Needs the local terminal backend."
+  - "Verified with a real model on Synapse stable 0.22.2 in synapse chat -q mode: patch and write_file, the edit pointer, the verify-gate reminder, the note update and the session-end notice. Not yet verified: the messaging gateways, interactive multi-turn sessions, turns after a context compaction, concurrent sessions on one gateway, and host-unified main builds."
+  - "Does nothing until a vault covers the session's working directory: create one from inside the checkout with python3 ~/.synapse/plugins/lightkeeper/bin/vault init (docs/agents.md, Synapse Agent section); vault doctor checks the setup. Needs the local terminal backend."
 capabilities:
   provides_tools: []
   provides_hooks:

@@ -11,10 +11,10 @@ import { assertBackendOrigin, localBackendProcess, readInstallationCommit } from
  * module launch. The verified identity and listener ownership prove provenance.
  */
 export function assertUpdateWindowBackendOrigin(backend, identity, root, origin, installedCommit) {
-  if (origin === 'source' && fs.realpathSync(identity.hermesRoot) !== fs.realpathSync(root)) {
+  if (origin === 'source' && fs.realpathSync(identity.synapseRoot) !== fs.realpathSync(root)) {
     throw new Error('OLD update-window chat resolved another source installation');
   }
-  assertBackendOrigin(backend, root, origin, { appReportedRoot: identity.hermesRoot, installedCommit });
+  assertBackendOrigin(backend, root, origin, { appReportedRoot: identity.synapseRoot, installedCommit });
 }
 
 /**
@@ -55,13 +55,13 @@ export async function runUpdateWindowChat(app, page, options) {
       onDiscoverySplashDismissed: (kind) => { discoverySplashDismissed = kind; },
     });
     const identity = await readChatIdentity(page);
-    const connection = await page.evaluate(() => window.hermesDesktop.getConnection());
+    const connection = await page.evaluate(() => window.synapseDesktop.getConnection());
     const base = new URL(connection.baseUrl);
     if (connection.mode !== 'local' || !['127.0.0.1', 'localhost', '[::1]'].includes(base.hostname)) {
       throw new Error('OLD update-window chat did not use the local installed backend');
     }
     // The app's own home names the canonical gateway it dials (`gateway_state.json`).
-    const backend = localBackendProcess(Number(base.port), running.pid, identity.hermesHome);
+    const backend = localBackendProcess(Number(base.port), running.pid, identity.synapseHome);
     const provenanceCommit = readInstallationCommit(options.root, options.origin);
     assertUpdateWindowBackendOrigin(backend, identity, options.root, options.origin, provenanceCommit);
     if (provenanceCommit !== options.expectCommit) throw new Error('Installed OLD commit differs from the expected commit');

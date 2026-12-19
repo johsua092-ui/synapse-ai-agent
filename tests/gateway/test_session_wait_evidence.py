@@ -10,7 +10,7 @@ from agent.i18n import SUPPORTED_LANGUAGES, t
 from agent.turn_wait_evidence import admission_wait
 from gateway.config import Platform
 from gateway import session_ingress
-from hermes_cli.status_report import STATUS_STAMP
+from synapse_cli.status_report import STATUS_STAMP
 from persistence import AuthorityRefusal, FenceStale, StaleFenceKind
 from persistence.authority.admissions import AdmissionWait
 

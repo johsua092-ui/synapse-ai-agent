@@ -2,7 +2,7 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import type { ProfileScope } from '@/hermes'
+import type { ProfileScope } from '@/synapse'
 
 const runGatewayRestart = vi.fn(async (..._args: unknown[]) => true)
 

@@ -14,8 +14,8 @@ import pytest
 from gateway.control_resolve import resolve_profile_handler
 from gateway.control_socket import GatewayControlServer
 from gateway.runtime_bootstrap import TicketStore
-from hermes_cli.gateway_client import private_control_query
-from hermes_cli.gateway_runtime import discover_gateway_endpoint, ensure_gateway_runtime
+from synapse_cli.gateway_client import private_control_query
+from synapse_cli.gateway_runtime import discover_gateway_endpoint, ensure_gateway_runtime
 
 pytestmark = pytest.mark.platforms("linux", "macos")
 
@@ -29,7 +29,7 @@ def _descriptor(*homes: Path, instance="instance-a", state="ready", **extra) -> 
 
 @pytest.fixture()
 def layout(tmp_path):
-    root = tmp_path / "r" / ".hermes"
+    root = tmp_path / "r" / ".synapse"
     secondary = root / "profiles" / "work"
     secondary.mkdir(parents=True, mode=0o700)
     (root / "config.yaml").write_text("model: {default: m}\n", encoding="utf-8")
@@ -53,7 +53,7 @@ def _ask(socket_home: Path, verb: str, params: dict) -> dict:
 def _discovered(verdict) -> dict:
     endpoint = None
     if verdict.endpoint is not None:
-        from hermes_cli.gateway_runtime import endpoint_payload  # the wire shape: sessions_only only when true
+        from synapse_cli.gateway_runtime import endpoint_payload  # the wire shape: sessions_only only when true
         endpoint = endpoint_payload(verdict.endpoint)
     return {"state": verdict.state, "reason_code": verdict.reason_code, "detail": verdict.detail, "endpoint": endpoint}
 
@@ -165,7 +165,7 @@ def test_update_fenced_is_exactly_when_ensure_does_not_return_discovery(layout):
     """``attachable and not update_fenced`` is the case where ``ensure`` hands back the discovery
     verdict unchanged, which is what lets a client skip the start command."""
     solo, _root, _secondary = layout
-    marker = solo / ".hermes-update-in-progress"
+    marker = solo / ".synapse-update-in-progress"
     for fenced in (False, True):
         if fenced:
             marker.touch()  # an update still writing its marker fences for its grace period
@@ -347,7 +347,7 @@ def test_the_gateway_bootstrap_installs_the_verb_over_its_identify_descriptor(tm
     home = tmp_path / "boot"
     home.mkdir(mode=0o700)
     home = home.resolve()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     descriptor = _descriptor(home, instance="instance-boot")
     runner = SimpleNamespace(session_runtime_descriptor=descriptor, _draining=False,
                              session_ticket_store=TicketStore("instance-boot", frozenset({str(home)})),
@@ -371,7 +371,7 @@ def test_the_gateway_bootstrap_installs_the_verb_over_its_identify_descriptor(tm
 def test_install_code_sha_leaves_the_gateways_boot_identity_alone(layout, monkeypatch):
     """``identify``'s ``code_sha`` is the code this gateway booted from: reading the installed commit
     for ``install_code_sha`` must not drop the cached identity it is answered from."""
-    from hermes_cli import version_info
+    from synapse_cli import version_info
     solo, _root, _secondary = layout
     boot = version_info.VersionInfo("1.0.0", "1.0.0", None, "b" * 40, None, "git")
     monkeypatch.setattr(version_info, "_cached_version_info", boot)
@@ -392,7 +392,7 @@ def test_install_code_sha_and_read_checkout_sha_share_one_lookup(monkeypatch, st
     """The gateway's ``install_code_sha`` and the CLI's ``read_checkout_sha`` come from one reader,
     so they cannot drift apart on which commit is installed."""
     from gateway import control_resolve
-    from hermes_cli import version_info
+    from synapse_cli import version_info
     monkeypatch.setattr(version_info, "_stamp_or_none",
                         lambda: version_info.VersionInfo("1.0.0", "1.0.0", None, stamp, None, "stamp") if stamp else None)
     monkeypatch.setattr(version_info, "_resolve_repo_dir", lambda: repo)

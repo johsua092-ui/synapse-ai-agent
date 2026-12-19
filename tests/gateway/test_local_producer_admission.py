@@ -40,7 +40,7 @@ class _Gateway:
 
     def __init__(self, tmp_path, monkeypatch):
         from pathlib import Path
-        self.tmp_path, root = tmp_path, tmp_path / '.hermes'
+        self.tmp_path, root = tmp_path, tmp_path / '.synapse'
         self.homes = (('default', root), ('beta', root / 'profiles' / 'beta'))
         for name, home in self.homes:
             home.mkdir(parents=True, exist_ok=True, mode=0o700)
@@ -48,7 +48,7 @@ class _Gateway:
                 'default': f'{name}-model', 'provider': 'custom', 'base_url': 'http://127.0.0.1:9/v1',
                 'api_key': 'loopback-only'}}))
         monkeypatch.setattr(Path, 'home', lambda: tmp_path)
-        monkeypatch.setenv('HERMES_HOME', str(root))
+        monkeypatch.setenv('SYNAPSE_HOME', str(root))
         self.turns, self.gate = [], None
         self.runner, self.connections = None, []
 
@@ -159,7 +159,7 @@ def _tick_output(text):
 @pytest.mark.asyncio
 async def test_a_liveness_tick_is_admitted_into_the_session_that_started_the_process(gateway):
     from gateway.session_automation import admission_display
-    from hermes_cli.gateway_tools_notify import _card
+    from synapse_cli.gateway_tools_notify import _card
     sid = gateway.launch.session_id
 
     assert await gateway.drain(gateway.tick(gateway.primary, sid, 1)) == [], 'the tick was refused and requeued'
@@ -221,7 +221,7 @@ async def messaging(tmp_path, monkeypatch):
     from gateway.session_authority import SessionAuthority, initialize_session_authority
     from gateway.session_ingress_context import native_callback, register_transport_home
     from plugins.platforms.discord.adapter import DiscordAdapter
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SYNAPSE_HOME', str(tmp_path))
     monkeypatch.setenv('DISCORD_ALLOWED_USERS', '42')
     monkeypatch.setattr(SessionAuthority, '_schedule', lambda self, ref: None)
     runner = GatewayRunner(GatewayConfig(sessions_dir=tmp_path / 'sessions'))
@@ -284,7 +284,7 @@ def _poll_retained(event, *, notify=True):
 
 
 def test_retained_exit_without_a_session_store_remains_inspectable(tmp_path, monkeypatch):
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SYNAPSE_HOME', str(tmp_path))
     event = dict(session_id='proc_missing', command='job', parent_session_id='parent',
                  session_key='route', started_at=1.0, exit_code=7)
     assert _poll_retained(event)['completion_handoff']['admission'] == 'unknown'
@@ -365,8 +365,8 @@ async def test_retained_exit_matches_only_the_settled_local_process_incarnation(
 
 def test_retained_exit_requires_proof_after_compression_during_config_outage(messaging, monkeypatch, caplog):
     from gateway.session_context import scoped_current_session_id
-    from hermes_cli.config_backend import ConfigBackendUnavailable
-    from hermes_constants import get_hermes_home
+    from synapse_cli.config_backend import ConfigBackendUnavailable
+    from synapse_constants import get_synapse_home
     from terminal_backends.process_registry import ProcessRegistry
     from terminal_backends.process_registry_results import load_completed_results
 
@@ -376,7 +376,7 @@ def test_retained_exit_requires_proof_after_compression_during_config_outage(mes
     child = _compress_messaging(messaging)
     _poll_retained(messaging.event('completion', session_id='proc_mine', parent_session_id=child, exit_code=5))
     # Oldest receipt loads last, so the owned one is served only if it survives the earlier failed proof.
-    receipts = get_hermes_home() / 'logs' / 'process-results'
+    receipts = get_synapse_home() / 'logs' / 'process-results'
     oldest = min(path.stat().st_mtime for path in receipts.glob('proc_*.json')) - 60
     os.utime(receipts / 'proc_mine.json', (oldest, oldest))
     reads = []
@@ -390,7 +390,7 @@ def test_retained_exit_requires_proof_after_compression_during_config_outage(mes
 
     with scoped_current_session_id(child):
         with monkeypatch.context() as outage:
-            outage.setattr('hermes_cli.config.load_config_readonly', unavailable)
+            outage.setattr('synapse_cli.config.load_config_readonly', unavailable)
             with caplog.at_level(logging.WARNING, logger='terminal_backends.process_registry'):
                 # One outage withholds every foreign parent's receipt after one failed proof, under one WARNING.
                 assert set(load_completed_results()) == {'proc_mine'}
@@ -403,13 +403,13 @@ def test_retained_exit_requires_proof_after_compression_during_config_outage(mes
 
 
 def test_retained_exit_survives_config_outage_during_admission_lookup(tmp_path, monkeypatch):
-    from hermes_cli.config_backend import ConfigBackendUnavailable
+    from synapse_cli.config_backend import ConfigBackendUnavailable
 
     def unavailable():
         raise ConfigBackendUnavailable('offline')
 
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
-    monkeypatch.setattr('hermes_cli.config.load_config_readonly', unavailable)
+    monkeypatch.setenv('SYNAPSE_HOME', str(tmp_path))
+    monkeypatch.setattr('synapse_cli.config.load_config_readonly', unavailable)
     event = dict(session_id='proc_offline', command='job', parent_session_id='parent',
                  session_key='route', started_at=1.0, exit_code=7)
     assert _poll_retained(event)['completion_handoff']['admission'] == 'unknown'
@@ -439,7 +439,7 @@ def test_retained_exit_survives_a_malformed_admission_on_its_route(messaging):
 def test_retained_exit_is_withheld_with_one_warning_under_an_unsupported_provider(messaging, monkeypatch, caplog):
     import persistence_assembly
     from gateway.session_context import scoped_current_session_id
-    from hermes_constants import get_hermes_home
+    from synapse_constants import get_synapse_home
     from terminal_backends.process_registry import ProcessRegistry
     from terminal_backends.process_registry_results import load_completed_results
 
@@ -447,7 +447,7 @@ def test_retained_exit_is_withheld_with_one_warning_under_an_unsupported_provide
         _poll_retained(messaging.event('completion', session_id=process, exit_code=7))
     child = _compress_messaging(messaging)
     _poll_retained(messaging.event('completion', session_id='proc_mine', parent_session_id=child, exit_code=5))
-    config, attempts = get_hermes_home() / 'config.yaml', []
+    config, attempts = get_synapse_home() / 'config.yaml', []
     resolve = persistence_assembly._provider_for_home
     monkeypatch.setattr(persistence_assembly, '_provider_for_home', lambda home: attempts.append(home) or resolve(home))
 

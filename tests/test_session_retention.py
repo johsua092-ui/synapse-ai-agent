@@ -42,7 +42,7 @@ def test_remove_session_files_removes_legacy_session_prefix_snapshot(tmp_path):
 def test_removing_many_sessions_lists_the_transcript_directory_once(tmp_path):
     # A bulk prune of N sessions rescanned the whole transcript directory N times
     # (one request_dump glob per id); on a large backlog that is N full listings.
-    sessions_dir = tmp_path / "sessions"  # the harness parks HERMES_HOME in tmp_path itself
+    sessions_dir = tmp_path / "sessions"  # the harness parks SYNAPSE_HOME in tmp_path itself
     sessions_dir.mkdir()
     removed = [f"cron_job{i}_20261130_0800" for i in range(40)]
     kept = [f"cron_job{i}_20261130_0900" for i in range(40)]

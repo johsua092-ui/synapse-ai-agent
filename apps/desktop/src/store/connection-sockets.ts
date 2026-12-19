@@ -1,4 +1,4 @@
-import type { ConnectionState } from '@hermes/shared'
+import type { ConnectionState } from '@synapse/shared'
 import { atom } from 'nanostores'
 
 /** What this window's own sockets to a saved connection say about it right now. */

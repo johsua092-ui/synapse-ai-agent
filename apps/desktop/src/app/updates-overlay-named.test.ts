@@ -16,7 +16,7 @@ const status = mapBackendCheck({
   message: null,
   source_version: '1.0.3',
   update_available: true,
-  update_command: 'hermes update'
+  update_command: 'synapse update'
 })
 
 describe('the updates window names the machine a backend update is for', () => {

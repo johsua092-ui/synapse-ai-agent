@@ -1,12 +1,12 @@
 /**
- * What Hermes is doing right now, in words a voice can use: the live engines get a quiet status
+ * What Synapse is doing right now, in words a voice can use: the live engines get a quiet status
  * note ("Status (do not read out): the task is still running, …; latest: searching the web for …")
  * to answer "how's it going?" from, and a "finished" note once the task is over, and
  * chained Voice Chat speaks a short cached line per tool kind ("Still researching, looking through
  * sources now.") during a long tool run.
  */
 
-/** The tool Hermes is running (the newest unfinished tool call of the turn). */
+/** The tool Synapse is running (the newest unfinished tool call of the turn). */
 export interface VoiceToolActivity {
   name: string
   args?: Record<string, unknown>
@@ -24,7 +24,7 @@ export interface VoiceTurnProgress {
 /** The chained progress line a tool maps to (one cached clip per kind and locale). */
 export type VoiceProgressKind = 'code' | 'default' | 'read' | 'search'
 
-// First match wins: [tool-name pattern, chained kind, what the status note says Hermes is doing].
+// First match wins: [tool-name pattern, chained kind, what the status note says Synapse is doing].
 const TOOL_PROGRESS: ReadonlyArray<readonly [RegExp, VoiceProgressKind, string]> = [
   [/^(web_search|search_web|google_search)/, 'search', 'searching the web'],
   [/^(web_extract|web_fetch|fetch_url|fetch)/, 'read', 'reading a web page'],

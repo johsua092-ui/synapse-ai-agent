@@ -76,7 +76,7 @@ async def _submit(conn, submission_id, text='Describe image', session_id='s', **
 async def test_plain_submit_consumes_staged_images_once(tmp_path, monkeypatch):
     home = tmp_path / 'owner'
     home.mkdir()
-    monkeypatch.setenv('HERMES_HOME', str(home))
+    monkeypatch.setenv('SYNAPSE_HOME', str(home))
     with open_persistence(profile_scope(home=home)) as db:
         authority = _make_authority(home, db, monkeypatch)
         owner = _attach_connection(authority)
@@ -107,7 +107,7 @@ async def test_plain_submit_consumes_staged_images_once(tmp_path, monkeypatch):
 async def test_explicit_attachments_not_duplicated_and_clears_staged_queue(tmp_path, monkeypatch):
     home = tmp_path / 'owner'
     home.mkdir()
-    monkeypatch.setenv('HERMES_HOME', str(home))
+    monkeypatch.setenv('SYNAPSE_HOME', str(home))
     with open_persistence(profile_scope(home=home)) as db:
         authority = _make_authority(home, db, monkeypatch)
         owner = _attach_connection(authority)
@@ -142,7 +142,7 @@ async def test_explicit_attachments_not_duplicated_and_clears_staged_queue(tmp_p
 async def test_retry_after_submit_failure_preserves_staged_images(tmp_path, monkeypatch):
     home = tmp_path / 'owner'
     home.mkdir()
-    monkeypatch.setenv('HERMES_HOME', str(home))
+    monkeypatch.setenv('SYNAPSE_HOME', str(home))
     with open_persistence(profile_scope(home=home)) as db:
         authority = _make_authority(home, db, monkeypatch)
         owner = _attach_connection(authority)
@@ -182,7 +182,7 @@ async def test_retry_after_submit_failure_preserves_staged_images(tmp_path, monk
 async def test_detach_and_close_clear_staged_images_and_peer_isolation(tmp_path, monkeypatch):
     home = tmp_path / 'owner'
     home.mkdir()
-    monkeypatch.setenv('HERMES_HOME', str(home))
+    monkeypatch.setenv('SYNAPSE_HOME', str(home))
     with open_persistence(profile_scope(home=home)) as db:
         authority = _make_authority(home, db, monkeypatch)
         conn_a = _attach_connection(authority, user_id='owner', sub_id='sub-a')
@@ -225,7 +225,7 @@ async def test_detach_and_close_clear_staged_images_and_peer_isolation(tmp_path,
 async def test_attach_bytes_enforces_attachment_limit(tmp_path, monkeypatch):
     home = tmp_path / 'owner'
     home.mkdir()
-    monkeypatch.setenv('HERMES_HOME', str(home))
+    monkeypatch.setenv('SYNAPSE_HOME', str(home))
     with open_persistence(profile_scope(home=home)) as db:
         authority = _make_authority(home, db, monkeypatch)
         owner = _attach_connection(authority)
@@ -258,7 +258,7 @@ async def test_attach_bytes_enforces_attachment_limit(tmp_path, monkeypatch):
 async def test_replace_queued_does_not_attach_or_consume_staged_images(tmp_path, monkeypatch):
     home = tmp_path / 'owner'
     home.mkdir()
-    monkeypatch.setenv('HERMES_HOME', str(home))
+    monkeypatch.setenv('SYNAPSE_HOME', str(home))
     with open_persistence(profile_scope(home=home)) as db:
         authority = _make_authority(home, db, monkeypatch)
         owner = _attach_connection(authority)
@@ -299,8 +299,8 @@ async def test_sibling_profile_staged_images_stay_profile_scoped(tmp_path, monke
     ops_home = root / 'profiles' / 'ops'
     root.mkdir()
     ops_home.mkdir(parents=True)
-    monkeypatch.setenv('HERMES_HOME', str(root))
-    monkeypatch.setattr('hermes_constants.get_default_hermes_root', lambda: root)
+    monkeypatch.setenv('SYNAPSE_HOME', str(root))
+    monkeypatch.setattr('synapse_constants.get_default_synapse_root', lambda: root)
 
     with open_persistence(profile_scope(home=root)) as root_db, open_persistence(profile_scope(home=ops_home)) as ops_db:
         runner = SimpleNamespace(_draining=False, config=SimpleNamespace(multiplex_profiles=True))
@@ -352,8 +352,8 @@ async def test_populated_legacy_image_cache_stages_where_admission_looks(tmp_pat
     for home in (root, ops_home):
         (home / 'image_cache').mkdir(parents=True)
         (home / 'image_cache' / 'old.png').write_bytes(PNG)
-    monkeypatch.setenv('HERMES_HOME', str(root))
-    monkeypatch.setattr('hermes_constants.get_default_hermes_root', lambda: root)
+    monkeypatch.setenv('SYNAPSE_HOME', str(root))
+    monkeypatch.setattr('synapse_constants.get_default_synapse_root', lambda: root)
     with open_persistence(profile_scope(home=root)) as root_db, open_persistence(profile_scope(home=ops_home)) as ops_db:
         runner = SimpleNamespace(_draining=False, config=SimpleNamespace(multiplex_profiles=True))
         primary_auth = _make_authority(root, root_db, monkeypatch, runner=runner)
@@ -380,7 +380,7 @@ async def test_canonical_clients_never_auto_attach_deleted_staged_images(tmp_pat
     """TUI (runtime.describe) and desktop/webapp/tui clients manage attachments explicitly."""
     home = tmp_path / 'home'
     home.mkdir()
-    monkeypatch.setenv('HERMES_HOME', str(home))
+    monkeypatch.setenv('SYNAPSE_HOME', str(home))
     with open_persistence(profile_scope(home=home)) as db:
         authority = _make_authority(home, db, monkeypatch)
 
@@ -406,7 +406,7 @@ async def test_canonical_clients_never_auto_attach_deleted_staged_images(tmp_pat
 
         # Case 2: Desktop / Webapp client label via client.capabilities never auto-attaches.
         desktop = _attach_connection(authority, sub_id='desktop-viewer')
-        desktop.transport.client_identity = {'kind': 'desktop', 'name': 'hermes-desktop'}
+        desktop.transport.client_identity = {'kind': 'desktop', 'name': 'synapse-desktop'}
         up_desktop = await _upload(desktop, PNG, 'desktop-deleted.png')
         assert 'result' in up_desktop, up_desktop
         sent_desktop = await _submit(desktop, 'desktop-text-only', 'Text only')
@@ -416,7 +416,7 @@ async def test_canonical_clients_never_auto_attach_deleted_staged_images(tmp_pat
 
         # Case 3: Mobile / unlabeled clients still auto-attach on plain prompt.submit.
         mobile = _attach_connection(authority, sub_id='mobile-viewer')
-        mobile.transport.client_identity = {'kind': 'mobile', 'name': 'hermes-mobile-ios'}
+        mobile.transport.client_identity = {'kind': 'mobile', 'name': 'synapse-mobile-ios'}
         up_mobile = await _upload(mobile, PNG, 'mobile.png')
         assert 'result' in up_mobile, up_mobile
         sent_mobile = await _submit(mobile, 'mobile-plain', 'Describe this photo')
@@ -430,7 +430,7 @@ async def test_upload_during_in_flight_plain_submit_is_kept_for_next_submit(tmp_
     """An image staged while a plain submit awaits authority.submit is not discarded."""
     home = tmp_path / 'home'
     home.mkdir()
-    monkeypatch.setenv('HERMES_HOME', str(home))
+    monkeypatch.setenv('SYNAPSE_HOME', str(home))
     with open_persistence(profile_scope(home=home)) as db:
         authority = _make_authority(home, db, monkeypatch)
         owner = _attach_connection(authority)
@@ -471,7 +471,7 @@ async def test_same_connection_retry_of_plain_submit_reuses_admitted_staged_imag
     """Retrying a plain prompt.submit with the same submission_id on the same socket returns the receipt."""
     home = tmp_path / 'home'
     home.mkdir()
-    monkeypatch.setenv('HERMES_HOME', str(home))
+    monkeypatch.setenv('SYNAPSE_HOME', str(home))
     with open_persistence(profile_scope(home=home)) as db:
         authority = _make_authority(home, db, monkeypatch)
         owner = _attach_connection(authority)
@@ -492,7 +492,7 @@ async def test_retry_of_imageless_plain_submit_ignores_later_upload(tmp_path, mo
     """An upload between an imageless plain send and its retry stays staged for the next turn."""
     home = tmp_path / 'home'
     home.mkdir()
-    monkeypatch.setenv('HERMES_HOME', str(home))
+    monkeypatch.setenv('SYNAPSE_HOME', str(home))
     with open_persistence(profile_scope(home=home)) as db:
         authority = _make_authority(home, db, monkeypatch)
         owner = _attach_connection(authority)

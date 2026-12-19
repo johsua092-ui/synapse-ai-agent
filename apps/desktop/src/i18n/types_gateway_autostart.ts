@@ -2,7 +2,7 @@
 export interface GatewayAutostartCopy {
   /** Group heading ("Startup") for the Settings section. */
   sectionTitle: string
-  /** "Run Hermes in the background at login": the one visible line; the explanation lives in `tooltip`. */
+  /** "Run Synapse in the background at login": the one visible line; the explanation lives in `tooltip`. */
   title: string
   /** The ⓘ tooltip: what keeps working, and what the user must do when it is off. Names routines and
    *  phone connections (never "scheduled tasks"). */

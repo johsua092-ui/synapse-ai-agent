@@ -1,4 +1,4 @@
-import { PORTAL_SHELL_RELEASE_ENABLED } from '@hermes/shared'
+import { PORTAL_SHELL_RELEASE_ENABLED } from '@synapse/shared'
 import { useStore } from '@nanostores/react'
 import { atom, computed } from 'nanostores'
 
@@ -11,7 +11,7 @@ import { isBrowserWindow } from './windows'
 export { PORTAL_SHELL_RELEASE_ENABLED }
 
 /** The persisted explicit choice: null until the user picks, `false` = classic rollback. */
-export const $shellChoice = persistentAtom<boolean | null>('hermes.desktop.agentShell.v1', null, {
+export const $shellChoice = persistentAtom<boolean | null>('synapse.desktop.agentShell.v1', null, {
   decode: raw => (raw === 'true' ? true : raw === 'false' ? false : null),
   encode: value => (value === null ? null : String(value))
 })

@@ -7,7 +7,7 @@
       "kind": "global",
       "values": {
         "model": {
-          "default": "hermes-3",
+          "default": "synapse-3",
           "provider": "auto"
         }
       },
@@ -27,7 +27,7 @@
       "kind": "agent",
       "values": {
         "model": {
-          "default": "hermes-4-405b"
+          "default": "synapse-4-405b"
         }
       },
       "locks": []
@@ -36,7 +36,7 @@
       "kind": "profile",
       "values": {
         "model": {
-          "default": "hermes-4-70b",
+          "default": "synapse-4-70b",
           "base_url": "https://inference.example"
         }
       },
@@ -46,7 +46,7 @@
   "expect": {
     "effective": {
       "model": {
-        "default": "hermes-4-70b",
+        "default": "synapse-4-70b",
         "provider": "auto",
         "base_url": "https://inference.example"
       }

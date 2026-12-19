@@ -15,7 +15,7 @@ export function useViewedInterval(callback: () => void, intervalMs: number, enab
   const active = enabled && paneVisible
   const callbackRef = useRef(callback)
 
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- latest-callback ref avoids restarting the interval each render
+  // eslint-disable-next-line synapse-desktop/no-atom-mirrored-ref -- latest-callback ref avoids restarting the interval each render
   useEffect(() => {
     callbackRef.current = callback
   }, [callback])

@@ -15,7 +15,7 @@ from tools import tts_tool
 
 
 def _write_config(text: str) -> None:
-    Path(os.environ["HERMES_HOME"], "config.yaml").write_text(text, encoding="utf-8")
+    Path(os.environ["SYNAPSE_HOME"], "config.yaml").write_text(text, encoding="utf-8")
 
 
 @pytest.fixture

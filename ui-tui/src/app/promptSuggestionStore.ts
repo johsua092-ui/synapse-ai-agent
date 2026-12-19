@@ -1,5 +1,5 @@
-import type { Key } from '@hermes/ink'
-import type { AnyGatewayEvent } from '@hermes/shared/gateway-types'
+import type { Key } from '@synapse/ink'
+import type { AnyGatewayEvent } from '@synapse/shared/gateway-types'
 import {
   acceptsPromptSuggestion,
   dismissPromptSuggestion,
@@ -8,7 +8,7 @@ import {
   PROMPT_SUGGESTION_FRAME_TYPES,
   type PromptSuggestionTrack,
   trackPromptSuggestion
-} from '@hermes/shared/prompt-suggestion'
+} from '@synapse/shared/prompt-suggestion'
 import { atom } from 'nanostores'
 
 // The gateway's next-prompt suggestion for one session (`prompt.suggestion`), applied through the

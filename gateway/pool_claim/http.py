@@ -12,12 +12,12 @@ from starlette.responses import JSONResponse
 
 from gateway.pool_claim.apply import apply_claim
 from gateway.run_api import _read_bounded_http_body
-from hermes_cli import managed_scope
-from hermes_cli.config import (
+from synapse_cli import managed_scope
+from synapse_cli.config import (
     _deep_merge, env_write_refusal, is_managed, require_readable_config_before_write, save_config, save_env_value)
-from hermes_cli.config_backend import CONFIG_MUTATION_LOCK, ConfigBackendUnavailable
-from hermes_cli.pool_claim import available_claim_secret, claim_started
-from hermes_constants import get_process_hermes_home
+from synapse_cli.config_backend import CONFIG_MUTATION_LOCK, ConfigBackendUnavailable
+from synapse_cli.pool_claim import available_claim_secret, claim_started
+from synapse_constants import get_process_synapse_home
 
 
 class PoolClaimBody(BaseModel):
@@ -31,7 +31,7 @@ class PoolClaimBody(BaseModel):
 
 def _persist(body: PoolClaimBody) -> str | None:
     """Return a refusal before reservation. Any failure after it retires the slot."""
-    from hermes_cli.auth import _auth_store_lock, _save_auth_store
+    from synapse_cli.auth import _auth_store_lock, _save_auth_store
     from utils import atomic_write_text
 
     # The writers below refuse a locked setting by returning, which would read as a claim that worked.
@@ -56,7 +56,7 @@ def _persist(body: PoolClaimBody) -> str | None:
         with CONFIG_MUTATION_LOCK:
             save_config(_deep_merge(require_readable_config_before_write(), body.config))
     if body.soul is not None:
-        atomic_write_text(get_process_hermes_home() / "SOUL.md", body.soul)
+        atomic_write_text(get_process_synapse_home() / "SOUL.md", body.soul)
     return None
 
 

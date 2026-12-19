@@ -3,17 +3,17 @@
 import pytest
 
 from agent.runtime_scope import bind_profile_scope
-from hermes_cli import plugins_cmd_catalog
-from hermes_cli.plugin_catalog import RemovedEntry
-from hermes_cli.plugin_identity import BUNDLED_OWN_DISCOVERY
-from hermes_cli.plugins_manifest import _detect_kind_from_source, parse_manifest_file
-from hermes_secret_port import resolve_secret_store
+from synapse_cli import plugins_cmd_catalog
+from synapse_cli.plugin_catalog import RemovedEntry
+from synapse_cli.plugin_identity import BUNDLED_OWN_DISCOVERY
+from synapse_cli.plugins_manifest import _detect_kind_from_source, parse_manifest_file
+from synapse_secret_port import resolve_secret_store
 from plugins import secret_store
 
 
 _SOURCE = """
 from pathlib import Path
-from hermes_secret_port import SecretStoreProvider
+from synapse_secret_port import SecretStoreProvider
 from .label import LABEL
 
 Path(__file__).with_name('imported').touch()
@@ -47,7 +47,7 @@ def _install(home, label, config="isolation: in_process"):
 
 
 def test_secret_store_provider_passes_plugin_validation(tmp_path):
-    from hermes_cli.plugin_validate import validate_plugin_dir
+    from synapse_cli.plugin_validate import validate_plugin_dir
 
     plugin = _install(tmp_path, "user")
     (plugin / "plugin.yaml").write_text("name: probe\nversion: 1.0.0\ndescription: Test store\nkind: exclusive\n")

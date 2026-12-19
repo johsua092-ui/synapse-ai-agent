@@ -25,12 +25,12 @@ except ImportError:  # pragma: no cover - stripped/scaffold installs only
     psutil = None  # type: ignore[assignment]
 
 
-logger = logging.getLogger("hermes_state_holders")
+logger = logging.getLogger("synapse_state_holders")
 
 _IS_WINDOWS = sys.platform == "win32"
-_HERMES_EXECUTABLES = frozenset({"hermes", "hermes-agent", "hermes-acp"})
-_HERMES_PYTHON_MODULES = frozenset({"acp_adapter", "hermes_cli.main"})
-_HERMES_PYTHON_SCRIPTS = frozenset({"hermes_cli/main.py", "run_agent.py"})
+_SYNAPSE_EXECUTABLES = frozenset({"synapse", "synapse-agent", "synapse-acp"})
+_SYNAPSE_PYTHON_MODULES = frozenset({"acp_adapter", "synapse_cli.main"})
+_SYNAPSE_PYTHON_SCRIPTS = frozenset({"synapse_cli/main.py", "run_agent.py"})
 _PYTHON_SHORT_OPTIONS_WITH_OPERANDS = frozenset({"Q", "W", "X"})
 _PYTHON_LONG_OPTIONS_WITH_OPERANDS = frozenset(
     {"--check-hash-based-pycs", "--jit"}
@@ -53,7 +53,7 @@ def _read_proc_argv(pid: int) -> Optional[list[str]]:
 
 
 def describe_holder_pid(pid: int) -> str:
-    """``PID 123 (hermes gateway run)`` for operator-facing holder lists; /proc argv first, psutil elsewhere."""
+    """``PID 123 (synapse gateway run)`` for operator-facing holder lists; /proc argv first, psutil elsewhere."""
     argv = _read_proc_argv(pid)
     if argv is None and psutil is not None:
         try:
@@ -114,12 +114,12 @@ def _python_execution_target(argv: Sequence[str]) -> Optional[tuple[str, str]]:
     return None
 
 
-def _looks_like_hermes(argv: Sequence[str]) -> bool:
-    """Return whether argv identifies a supported Hermes execution target."""
+def _looks_like_synapse(argv: Sequence[str]) -> bool:
+    """Return whether argv identifies a supported Synapse execution target."""
     if not argv:
         return False
     program = os.path.basename(argv[0]).lower().removesuffix(".exe")
-    if program in _HERMES_EXECUTABLES:
+    if program in _SYNAPSE_EXECUTABLES:
         return True
     if not _looks_like_python_executable(program):
         return False
@@ -129,10 +129,10 @@ def _looks_like_hermes(argv: Sequence[str]) -> bool:
     kind, value = target
     normalized = value.lower().replace("\\", "/")
     if kind == "module":
-        return normalized in _HERMES_PYTHON_MODULES
+        return normalized in _SYNAPSE_PYTHON_MODULES
     return any(
         normalized == script or normalized.endswith(f"/{script}")
-        for script in _HERMES_PYTHON_SCRIPTS
+        for script in _SYNAPSE_PYTHON_SCRIPTS
     )
 
 
@@ -141,7 +141,7 @@ def canonical_sqlite_path(path: str) -> str:
     return os.path.normcase(os.path.abspath(path.removesuffix(" (deleted)")))
 
 
-_HOME_FLAGS = ("--hermes-home",)
+_HOME_FLAGS = ("--synapse-home",)
 _PROFILE_FLAGS = ("--profile", "-p")
 _STATE_DB_NAMES = ("state.db", "state.db-wal", "state.db-shm")
 
@@ -170,10 +170,10 @@ def _argv_flag_value(argv: Sequence[str], flags: Sequence[str]) -> Optional[str]
 
 
 def _argv_env_home(argv: Sequence[str]) -> Optional[str]:
-    """``HERMES_HOME=<path>`` env-style assignment on the argv (``env HERMES_HOME=… hermes …``)."""
+    """``SYNAPSE_HOME=<path>`` env-style assignment on the argv (``env SYNAPSE_HOME=… synapse …``)."""
     for token in reversed(list(argv)):
-        if isinstance(token, str) and token.startswith("HERMES_HOME="):
-            return token[len("HERMES_HOME="):]
+        if isinstance(token, str) and token.startswith("SYNAPSE_HOME="):
+            return token[len("SYNAPSE_HOME="):]
     return None
 
 
@@ -181,18 +181,18 @@ def _store_install_layout(this_home: str) -> tuple[Optional[str], Optional[str]]
     """``(<install root>, <our profile name>)`` for the home holding the store, else ``(None, None)``.
 
     Derived with the canonical ``named_profile_home`` predicate, never a ``basename == "profiles"``
-    string test: an arbitrary ``<X>/profiles/<n>/`` tree is not a Hermes install, and promoting
+    string test: an arbitrary ``<X>/profiles/<n>/`` tree is not a Synapse install, and promoting
     ``<X>`` to "ours" swallows an unrelated instance living under it — the literal two-instance
-    shape of #92401. The root store (``~/.hermes/state.db``) is its own root with no profile name,
+    shape of #92401. The root store (``~/.synapse/state.db``) is its own root with no profile name,
     so ANY named-profile selection contradicts it.
     """
     try:
-        from hermes_constants import named_profile_home
+        from synapse_constants import named_profile_home
 
         profile_home = named_profile_home(this_home)
         if profile_home is not None:
             return os.path.abspath(str(profile_home.parent.parent)), profile_home.name
-        if os.path.basename(this_home) == ".hermes":
+        if os.path.basename(this_home) == ".synapse":
             return os.path.abspath(this_home), None
     except Exception:  # constants import/resolution must never break a holder scan
         logger.debug("Could not classify the install layout of %s", this_home, exc_info=True)
@@ -216,7 +216,7 @@ def _argv_home_selection(
     """``"ours"``/``"other"``/``None`` from the process's OWN profile/home selection.
 
     Under one process per host the shared binary path proves nothing about which home a process
-    serves; its ``--hermes-home``/``HERMES_HOME=``/``--profile``/``-p`` selection does. Same
+    serves; its ``--synapse-home``/``SYNAPSE_HOME=``/``--profile``/``-p`` selection does. Same
     token-exact parsers ``gateway/run.py::_argv_contradicts_home`` uses.
     """
     home_value = _argv_flag_value(argv, _HOME_FLAGS) or _argv_env_home(argv)
@@ -254,13 +254,13 @@ def _argv_path_tokens(argv: Sequence[str]) -> list[tuple[int, str]]:
 def _argv_scoped_to_other_home(argv: Sequence[str], db_path: Path) -> bool:
     """Return whether argv proves the process belongs to a DIFFERENT instance.
 
-    ``state.db`` lives at the HERMES_HOME root, so an absolute-path token
-    containing a ``/.hermes`` segment (or naming a ``state.db``/WAL/SHM under
-    some other parent) identifies that token's own Hermes home.  When at least
+    ``state.db`` lives at the SYNAPSE_HOME root, so an absolute-path token
+    containing a ``/.synapse`` segment (or naming a ``state.db``/WAL/SHM under
+    some other parent) identifies that token's own Synapse home.  When at least
     one such token exists AND no token references this instance's state.db,
     its sidecars, or its home directory, the process provably works on a
     different generation and must not be counted as an uninspectable holder
-    of ours (issue #92401: a second gateway under /home/demo/.hermes deferred
+    of ours (issue #92401: a second gateway under /home/demo/.synapse deferred
     this instance's stale-FTS rebuild forever despite lsof proving zero open
     handles).  Ambiguous argv without absolute-path tokens returns False and
     keeps the fail-closed suspicion.
@@ -268,15 +268,15 @@ def _argv_scoped_to_other_home(argv: Sequence[str], db_path: Path) -> bool:
     Evidence is ranked, because one host now runs ONE process for every profile:
 
     1. A token naming our state.db or a sidecar exactly — definitive, ours.
-    2. The process's own ``--hermes-home``/``HERMES_HOME=``/``--profile``/``-p``
+    2. The process's own ``--synapse-home``/``SYNAPSE_HOME=``/``--profile``/``-p``
        selection — that is what decides which home a multiplexer serves.
     3. Path tokens. A token under ``<install root>/profiles/<other>`` is another
        profile's store even though it sits under our root; a token that names only
        the SHARED install root is NEUTRAL (it is the same binary for every profile,
        so it can neither prove nor disprove a hold); ``argv[0]`` locates the INSTALL,
        not the home, so it is not other-home evidence for a store whose home is not
-       part of an install layout (a custom ``HERMES_HOME`` is served BY the binary
-       under ``~/.hermes`` — dismissing on it admits maintenance under a live writer).
+       part of an install layout (a custom ``SYNAPSE_HOME`` is served BY the binary
+       under ``~/.synapse`` — dismissing on it admits maintenance under a live writer).
     """
     db_path_str = os.path.abspath(os.fspath(db_path))
     this_home = os.path.dirname(db_path_str)
@@ -307,7 +307,7 @@ def _argv_scoped_to_other_home(argv: Sequence[str], db_path: Path) -> bool:
             continue  # shared install root: neutral, every served profile lives under it
         if index == 0 and not argv0_locates_home:
             continue
-        if "/.hermes" in normalized or normalized.endswith("/.hermes") or os.path.basename(normalized) in _STATE_DB_NAMES:
+        if "/.synapse" in normalized or normalized.endswith("/.synapse") or os.path.basename(normalized) in _STATE_DB_NAMES:
             other_home_seen = True
     return other_home_seen
 
@@ -435,7 +435,7 @@ def foreign_state_db_holders(db_path: Path) -> list[tuple[int, str]]:
             return [(-1, f"Windows Restart Manager scan failed: {exc}")]
 
     # realpath, not abspath: psutil/libproc report the kernel-resolved pathname, so a symlinked
-    # HERMES_HOME would otherwise make every holder invisible and let maintenance proceed.
+    # SYNAPSE_HOME would otherwise make every holder invisible and let maintenance proceed.
     db_path_str = os.path.realpath(os.fspath(db_path))
     watched = {canonical_sqlite_path(candidate) for candidate in _sqlite_family(db_path_str)}
     holders: list[tuple[int, str]] = []
@@ -470,7 +470,7 @@ def foreign_state_db_holders(db_path: Path) -> list[tuple[int, str]]:
                     argv = _read_proc_argv(pid)
                     if (
                         argv is not None
-                        and _looks_like_hermes(argv)
+                        and _looks_like_synapse(argv)
                         and not _argv_scoped_to_other_home(argv, db_path)
                     ):
                         cmdline = " ".join(argv)
@@ -486,7 +486,7 @@ def foreign_state_db_holders(db_path: Path) -> list[tuple[int, str]]:
                         argv = _read_proc_argv(pid)
                         if (
                             argv is not None
-                            and _looks_like_hermes(argv)
+                            and _looks_like_synapse(argv)
                             and not _argv_scoped_to_other_home(argv, db_path)
                         ):
                             holders.append(
@@ -510,7 +510,7 @@ def foreign_state_db_holders(db_path: Path) -> list[tuple[int, str]]:
                             argv = _read_proc_argv(pid)
                             if (
                                 argv is not None
-                                and _looks_like_hermes(argv)
+                                and _looks_like_synapse(argv)
                                 and not _argv_scoped_to_other_home(argv, db_path)
                             ):
                                 holders.append(
@@ -581,14 +581,14 @@ def held_store_refusal(db_path: Path, *, command: str, force_hint: Optional[str]
     """Operator-facing refusal for structural maintenance (VACUUM, index rebuild, bulk delete) while another
     process holds ``db_path`` or a WAL sidecar; ``None`` when the store is provably quiet.
 
-    Running ``hermes sessions optimize-storage`` underneath a fleet of live gateways put every agent into
+    Running ``synapse sessions optimize-storage`` underneath a fleet of live gateways put every agent into
     the retired-WAL refusal until all writers were stopped (#110054). Same fail-closed scan doctor and
     repair use: an incomplete scan refuses too, it never reads as an all-clear.
     """
     holders = foreign_state_db_holders(db_path)
     if not holders:
         return None
-    from hermes_constants import profile_cli_selector
+    from synapse_constants import profile_cli_selector
     from persistence.sqlite._state.errors import STORAGE_RECOVERY_DOCS_URL
 
     by_pid: dict[int, set[str]] = {}
@@ -598,7 +598,7 @@ def held_store_refusal(db_path: Path, *, command: str, force_hint: Optional[str]
             unknown.append(target)
         else:
             by_pid.setdefault(pid, set()).add(Path(target.removesuffix(" (deleted)")).name)
-    lines = [f"Refusing `hermes sessions {command}`: another process is using {db_path}."]
+    lines = [f"Refusing `synapse sessions {command}`: another process is using {db_path}."]
     lines += [f"  {describe_holder_pid(pid)}: {', '.join(sorted(by_pid[pid]))}" for pid in sorted(by_pid)]
     if unknown:
         lines.append(f"  cannot prove the database is quiet (holder scan incomplete: {unknown[0][:120]})")
@@ -606,7 +606,7 @@ def held_store_refusal(db_path: Path, *, command: str, force_hint: Optional[str]
     lines += [
         "Rewriting the database under a live writer is how every agent ends up refusing turns with the "
         "retired state.db-wal error. Nothing is lost.",
-        f"Stop them first (`hermes {profile_arg}gateway stop`, quit the Desktop app, pause cron), then re-run.",
+        f"Stop them first (`synapse {profile_arg}gateway stop`, quit the Desktop app, pause cron), then re-run.",
     ]
     if force_hint:
         lines.append(f"Override with {force_hint} if you accept the risk.")

@@ -7,7 +7,7 @@ from tests.fixtures.storage_read import transcript_rows
 
 
 def _agent(tmp_path, monkeypatch, ratio):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     (tmp_path / "config.yaml").write_text(
         f"agent:\n  budget_warning_ratio: {ratio}\n", encoding="utf-8"
     )

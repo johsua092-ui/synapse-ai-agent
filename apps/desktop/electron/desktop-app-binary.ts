@@ -4,7 +4,7 @@ import path from 'node:path'
 import { directoryExists } from './fs-probes'
 
 // Windows: is `commandPath` this Desktop app's own executable (or another packaged
-// Electron app), rather than a Hermes CLI? Moved out of main.ts unchanged.
+// Electron app), rather than a Synapse CLI? Moved out of main.ts unchanged.
 const IS_WINDOWS = process.platform === 'win32'
 
 function normalizeExecutablePathForCompare(commandPath: unknown): string | null {

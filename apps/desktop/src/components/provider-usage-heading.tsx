@@ -1,4 +1,4 @@
-import type { ModelOptionProvider, ProviderUsage, ProviderUsageShare } from '@hermes/shared'
+import type { ModelOptionProvider, ProviderUsage, ProviderUsageShare } from '@synapse/shared'
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
 
 import { useI18n } from '@/i18n'

@@ -169,7 +169,7 @@ describe('ProjectMenu', () => {
 
   // A Webapp tab names the gateway serving it `local`; its folders are there, not here.
   it("keeps Reveal disabled for a Webapp tab's own `local` project", async () => {
-    window.document.documentElement.dataset.hermesDesktopHost = 'browser'
+    window.document.documentElement.dataset.synapseDesktopHost = 'browser'
 
     try {
       render(<ProjectMenu isActive={false} project={{ ...autoProject, connectionId: 'local' } as SidebarProjectTree} />)
@@ -179,7 +179,7 @@ describe('ProjectMenu', () => {
 
       expect(reveal.getAttribute('aria-disabled')).toBe('true')
     } finally {
-      delete window.document.documentElement.dataset.hermesDesktopHost
+      delete window.document.documentElement.dataset.synapseDesktopHost
     }
   }, 15000)
 })

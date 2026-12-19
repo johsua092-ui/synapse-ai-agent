@@ -1,6 +1,6 @@
 """The hand-off's `--gateway` flag, exercised against the real posix script.
 
-`hermes update --gateway` (re)starts the local messaging gateway after the
+`synapse update --gateway` (re)starts the local messaging gateway after the
 update. A Desktop served by a remote gateway (#117529) must not ask for that:
 the restarted local gateway shares the remote host's channel credentials and
 becomes a competing long-poll consumer — Telegram answers the conflict by
@@ -30,31 +30,31 @@ requires_posix_handoff = pytest.mark.skipif(
     reason="posix.sh detaches through /bin/bash and /usr/bin/python3",
 )
 
-# Stands in for `hermes`: answers the `update --help` probe (so --keep-stash
+# Stands in for `synapse`: answers the `update --help` probe (so --keep-stash
 # is kept), and appends every non-help invocation's argv as one JSON line so
 # the tests can inspect exactly what the update was invoked with.
-FAKE_HERMES = """#!/usr/bin/env bash
+FAKE_SYNAPSE = """#!/usr/bin/env bash
 case "$*" in *--help*) echo "--keep-stash"; exit 0 ;; esac
-printf '%s\\n' "$*" >> "$HERMES_TEST_ARGV"
+printf '%s\\n' "$*" >> "$SYNAPSE_TEST_ARGV"
 if [ "$1" = update ]; then
-    printf '%s\\n' "${SDKROOT-<unset>}" >> "$HERMES_HOME/update-sdkroot"
-    printf '%s\\n' "${HERMES_TEST_UPDATE_OUTPUT:-}"
+    printf '%s\\n' "${SDKROOT-<unset>}" >> "$SYNAPSE_HOME/update-sdkroot"
+    printf '%s\\n' "${SYNAPSE_TEST_UPDATE_OUTPUT:-}"
 fi
 exit 0
 """
 
 def _run_handoff(tmp_path: Path, extra_args: list[str], update_output: str = "") -> list[str]:
-    """Run the real hand-off end to end; return the argv of each hermes call."""
-    install_root = tmp_path / "hermes-agent"
+    """Run the real hand-off end to end; return the argv of each synapse call."""
+    install_root = tmp_path / "synapse-agent"
     (install_root / "venv" / "bin").mkdir(parents=True)
-    hermes = install_root / "venv" / "bin" / "hermes"
-    hermes.write_text(FAKE_HERMES)
-    hermes.chmod(0o755)
+    synapse = install_root / "venv" / "bin" / "synapse"
+    synapse.write_text(FAKE_SYNAPSE)
+    synapse.chmod(0o755)
 
     argv_log = tmp_path / "argv.jsonl"
-    # posix.sh honours an ambient HERMES_HOME; the result file must land where this test looks.
-    env = {**os.environ, "TMPDIR": str(tmp_path), "HERMES_TEST_ARGV": str(argv_log), "HERMES_HOME": str(tmp_path),
-           "HERMES_TEST_UPDATE_OUTPUT": update_output}
+    # posix.sh honours an ambient SYNAPSE_HOME; the result file must land where this test looks.
+    env = {**os.environ, "TMPDIR": str(tmp_path), "SYNAPSE_TEST_ARGV": str(argv_log), "SYNAPSE_HOME": str(tmp_path),
+           "SYNAPSE_TEST_UPDATE_OUTPUT": update_output}
     subprocess.run(
         ["/bin/bash", str(SHIM_DIR / "posix.sh"), "--install-root", str(install_root), "--no-ui", *extra_args],
         env=env,
@@ -62,7 +62,7 @@ def _run_handoff(tmp_path: Path, extra_args: list[str], update_output: str = "")
         check=True,
     )
 
-    result = tmp_path / ".hermes-update-result.json"
+    result = tmp_path / ".synapse-update-result.json"
     deadline = time.monotonic() + 45
     while time.monotonic() < deadline and not result.exists():
         time.sleep(0.1)
@@ -92,7 +92,7 @@ def test_default_handoff_asks_for_the_local_gateway(tmp_path):
     calls = _run_handoff(tmp_path, [])
 
     update_calls = [c for c in calls if " update " in f" {c} "]
-    assert update_calls, "hand-off never ran hermes update"
+    assert update_calls, "hand-off never ran synapse update"
     assert "--gateway" in update_calls[0].split()
 
 @requires_posix_handoff
@@ -106,7 +106,7 @@ def test_no_gateway_flag_omits_gateway_from_update(tmp_path):
     calls = _run_handoff(tmp_path, ["--no-gateway"])
 
     update_calls = [c for c in calls if " update " in f" {c} "]
-    assert update_calls, "hand-off never ran hermes update"
+    assert update_calls, "hand-off never ran synapse update"
     for call in update_calls:
         argv = call.split()
         assert "--gateway" not in argv, f"--gateway reappeared in update argv: {call}"
@@ -124,7 +124,7 @@ def test_owed_desktop_build_is_a_manual_outcome_even_when_the_followup_is_trunca
     followup = "  ⚠ Update follow-up 'build' did not finish: feature dependencies: " + "x" * 440
     _run_handoff(tmp_path, [], f"{followup}\n  Desktop app build owed: desktop app build failed\n✓ Update complete!")
 
-    result = json.loads((tmp_path / ".hermes-update-result.json").read_text(encoding="utf-8-sig"))
+    result = json.loads((tmp_path / ".synapse-update-result.json").read_text(encoding="utf-8-sig"))
     assert result["exit_code"] == 0
     assert result["manual"] is True
     assert "could not be rebuilt" in result["message"]
@@ -139,30 +139,30 @@ def test_every_owed_followup_reaches_the_desktop_result(tmp_path, step):
     line = f"  ⚠ Update follow-up '{step}' did not finish: old code still serving (the next launch retries it)"
     _run_handoff(tmp_path, [], f"{line}\n✓ Update complete!")
 
-    result = json.loads((tmp_path / ".hermes-update-result.json").read_text(encoding="utf-8-sig"))
+    result = json.loads((tmp_path / ".synapse-update-result.json").read_text(encoding="utf-8-sig"))
     assert result["exit_code"] == 0 and result["ok"] is True
     assert result["manual"] is True
     assert step in result["message"]
-    assert ("hermes gateway restart" in result["message"]) is (step == "gateway_restart")
+    assert ("synapse gateway restart" in result["message"]) is (step == "gateway_restart")
 
 
 @requires_posix_handoff
 def test_dashboard_only_gateway_restart_followup_gets_no_gateway_hint(tmp_path):
     """#141071: the step id stays gateway_restart, but a restart owed only for a serve/dashboard unit
-    must not tell the user to run `hermes gateway restart`, which never touches that unit."""
-    line = ("  ⚠ Update follow-up 'gateway_restart' did not finish: serve/dashboard unit(s) hermes-dashboard were not"
+    must not tell the user to run `synapse gateway restart`, which never touches that unit."""
+    line = ("  ⚠ Update follow-up 'gateway_restart' did not finish: serve/dashboard unit(s) synapse-dashboard were not"
             " restarted onto the new code; see the systemctl advice above (the next launch retries it)")
     _run_handoff(tmp_path, [], f"{line}\n✓ Update complete!")
 
-    result = json.loads((tmp_path / ".hermes-update-result.json").read_text(encoding="utf-8-sig"))
+    result = json.loads((tmp_path / ".synapse-update-result.json").read_text(encoding="utf-8-sig"))
     assert result["manual"] is True and "gateway_restart" in result["message"]
-    assert "hermes gateway restart" not in result["message"]
+    assert "synapse gateway restart" not in result["message"]
 
 
 @requires_posix_handoff
 def test_a_clean_update_stays_plain_success(tmp_path):
     _run_handoff(tmp_path, [], "✓ Update complete!")
 
-    result = json.loads((tmp_path / ".hermes-update-result.json").read_text(encoding="utf-8-sig"))
+    result = json.loads((tmp_path / ".synapse-update-result.json").read_text(encoding="utf-8-sig"))
     assert result["exit_code"] == 0 and result["manual"] is False
     assert result["message"] == "Update complete."

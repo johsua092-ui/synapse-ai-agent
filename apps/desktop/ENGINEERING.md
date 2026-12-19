@@ -141,7 +141,7 @@ There are three distinct switch shapes, and conflating them is the classic bug:
 - A **connection/mode apply** (local ↔ remote ↔ cloud) is the soft re-home:
   shell mounted, gateway-bound stores explicitly wiped, then reconnect. Query
   invalidation alone cannot evict live session stores — wipe them.
-- A **runtime home change** (switching the underlying `HERMES_HOME` profile) is
+- A **runtime home change** (switching the underlying `SYNAPSE_HOME` profile) is
   a hard re-home: the window legitimately reloads and state resets by remount.
 - A **live profile swap** in the same window activates another profile's socket
   while background profiles keep streaming; lists merge rather than wipe, and
@@ -165,7 +165,7 @@ A unified plugin package has two halves, and each one has a single scope:
   keeps following the package it was taken from while that package is installed. A
   name with no copy yet takes the first home that has it, the default home first
   (`reconcilePass` in `electron/desktop-plugins-root.ts` and its Python twin in
-  `hermes_cli/desktop_plugin_halves.py`). So once a copy comes from an agent (taken
+  `synapse_cli/desktop_plugin_halves.py`). So once a copy comes from an agent (taken
   first, or adopted with "Use vX in the app"), a later install of the same package
   in the default home does not take it over; it shows as a mismatch instead. When
   the followed package's new half is refused (the plain-tree check), the app keeps
@@ -192,7 +192,7 @@ A unified plugin package has two halves, and each one has a single scope:
   only way to switch copies is the explicit "Use v2.0.0 in the app". It re-copies
   through the same reconcile copy and marker (`adoptDesktopHalf`), and later passes
   keep following that choice. Both sides read the version the manifest declares, as
-  written (`declared_version` in `hermes_cli/plugins_manifest.py`; Electron's
+  written (`declared_version` in `synapse_cli/plugins_manifest.py`; Electron's
   marker writer parses the same text with YAML's failsafe schema), so an unquoted
   `version: 1.10` is `1.10` on both and never a mismatch with itself. A native
   window's remote backend keeps its packages on another machine, so that case keeps
@@ -242,7 +242,7 @@ Two auth-flavored corollaries worth naming because they are easy to get wrong:
 ## Guest content never opens anything by itself
 
 Untrusted HTML runs in two places: sandboxed `allow-scripts` iframes (artifact
-previews) and the preview pane's `<webview>` (`persist:hermes-preview`). Neither
+previews) and the preview pane's `<webview>` (`persist:synapse-preview`). Neither
 may drive the OS browser without the user's hand on it (GHSA-9f4c-93c8-jc8g):
 `setWindowOpenHandler` denies everything and never opens a URL as a side
 effect (`electron/window-open-policy.ts`), and the webview has no
@@ -252,7 +252,7 @@ A guest page's `target="_blank"` links (Streamlit's "Ask Google" traceback
 button) reach the OS browser through one explicit bridge instead:
 
 - `main.ts` installs `electron/preview-guest-preload-entry.ts` via
-  `will-attach-webview`, keyed on the `persist:hermes-preview` partition only.
+  `will-attach-webview`, keyed on the `persist:synapse-preview` partition only.
   It is the app's only guest preload; a new webview does not inherit it unless
   it opts into that partition.
 - The preload runs in the isolated world, exposes nothing to the page, and
@@ -261,7 +261,7 @@ button) reach the OS browser through one explicit bridge instead:
   `dispatchEvent(click)` from page script is dropped there; page `window.open`
   stays blocked.
 - `PreviewPane` admits `http:`/`https:` only (`src/lib/preview-external.ts`)
-  and hands the URL to the existing `hermes:openExternal` IPC, which applies
+  and hands the URL to the existing `synapse:openExternal` IPC, which applies
   main's URL policy. `file:` is excluded on purpose: a guest must never reach
   `shell.openPath`.
 
@@ -359,7 +359,7 @@ window manager to exercise actual iconification rather than hiding the window.
 
 ## Nous free tier: state is pulled, never latched in the renderer
 
-The free tier (a Nous identity with no account, `hermes_cli/anon_auth.py`) reaches the renderer
+The free tier (a Nous identity with no account, `synapse_cli/anon_auth.py`) reaches the renderer
 through one JSON-RPC pair: `free_tier.status` (has_guest, enabled, available,
 notice_pending, model, label) read from local auth state with zero network, and
 `free_tier.ack_notice`, which persists the one-time notice flag on the identity itself. The

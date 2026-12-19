@@ -8,53 +8,53 @@ from pathlib import Path
 
 import pytest
 
-import hermes_constants
+import synapse_constants
 from agent.daemon_pool import DaemonThreadPoolExecutor
 from agent.runtime_scope import Profile, bind_profile_scope, carry
-from hermes_cli.home_layout import HomeLayout, ProfileState
-from hermes_cli.secret_snapshot import Layer, ProfileSecretSnapshot
-from hermes_scope import Principal, Scope, ScopeSwitchRefused, push_state
+from synapse_cli.home_layout import HomeLayout, ProfileState
+from synapse_cli.secret_snapshot import Layer, ProfileSecretSnapshot
+from synapse_scope import Principal, Scope, ScopeSwitchRefused, push_state
 
 
-def test_profile_state_covers_all_six_states_and_matches_hermes_constants(tmp_path):
-    """HomeLayout.profile_state() classifies every lifecycle state and matches hermes_constants predicates."""
-    root = tmp_path / ".hermes"
+def test_profile_state_covers_all_six_states_and_matches_synapse_constants(tmp_path):
+    """HomeLayout.profile_state() classifies every lifecycle state and matches synapse_constants predicates."""
+    root = tmp_path / ".synapse"
     assert HomeLayout.for_home(root).profile_state() is ProfileState.ABSENT
     root.mkdir()
     assert HomeLayout.for_home(root).profile_state() is ProfileState.LIVE
 
     work = HomeLayout.for_profile("work", root=root)
     assert work.profile_state() is ProfileState.ABSENT
-    assert not hermes_constants.named_profile_is_live(work.home)
+    assert not synapse_constants.named_profile_is_live(work.home)
 
     # Marker-less dir -> SHELL
     work.home.mkdir(parents=True)
     assert work.profile_state() is ProfileState.SHELL
-    assert not hermes_constants.named_profile_is_live(work.home)
+    assert not synapse_constants.named_profile_is_live(work.home)
 
     # Identity marker -> LIVE
     (work.home / "config.yaml").write_text("model: test\n", encoding="utf-8")
     assert work.profile_state() is ProfileState.LIVE
-    assert hermes_constants.named_profile_is_live(work.home)
+    assert synapse_constants.named_profile_is_live(work.home)
 
     # Tombstone with incomplete marker + dir -> DELETE_INCOMPLETE
-    hermes_constants.mark_named_profile_deleted(work.home, incomplete=True)
+    synapse_constants.mark_named_profile_deleted(work.home, incomplete=True)
     assert work.profile_state() is ProfileState.DELETE_INCOMPLETE
-    assert hermes_constants.named_profile_delete_incomplete(work.home)
+    assert synapse_constants.named_profile_delete_incomplete(work.home)
 
     # Finished tombstone + empty stale dir -> RETIRED_SHELL
     (work.home / "config.yaml").unlink()
-    hermes_constants.mark_named_profile_deleted(work.home, incomplete=False)
+    synapse_constants.mark_named_profile_deleted(work.home, incomplete=False)
     assert work.profile_state() is ProfileState.RETIRED_SHELL
-    assert not hermes_constants.named_profile_delete_incomplete(work.home)
-    assert hermes_constants.named_profile_is_deleted(work.home)
+    assert not synapse_constants.named_profile_delete_incomplete(work.home)
+    assert synapse_constants.named_profile_is_deleted(work.home)
 
     # Finished tombstone + dir removed -> RETIRED
     work.home.rmdir()
     assert work.profile_state() is ProfileState.RETIRED
-    assert hermes_constants.named_profile_is_deleted(work.home)
+    assert synapse_constants.named_profile_is_deleted(work.home)
 
-    # Unmarked non-.hermes root: empty profile dir is still SHELL, never LIVE.
+    # Unmarked non-.synapse root: empty profile dir is still SHELL, never LIVE.
     custom_root = tmp_path / "custom-install"
     custom_work = Profile.for_name("work", root=custom_root)
     custom_work.home.mkdir(parents=True)
@@ -65,9 +65,9 @@ def test_profile_state_covers_all_six_states_and_matches_hermes_constants(tmp_pa
 
 def test_profile_owner_composes_layout_config_secrets_and_bind(tmp_path, monkeypatch):
     """Profile unifies HomeLayout, ConfigStore, ProfileSecretSnapshot, and runtime binding."""
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".synapse"
     root.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SYNAPSE_HOME", str(root))
 
     work = Profile.for_name("WORK", root=root)
     assert work.name == "work"
@@ -97,7 +97,7 @@ def test_profile_owner_composes_layout_config_secrets_and_bind(tmp_path, monkeyp
         cur = Profile.current()
         assert cur.name == "work"
         assert cur.home == work.home
-        assert hermes_constants.get_hermes_home() == work.home
+        assert synapse_constants.get_synapse_home() == work.home
     assert Profile.current().home == root
 
 
@@ -117,15 +117,15 @@ def test_profile_current_refuses_inside_hosted_scope():
 
 def test_carry_propagates_bound_profile_across_threads_and_reused_calls(tmp_path, monkeypatch):
     """carry(fn) preserves bound profile across threads, pools, and repeated invocations cleanly."""
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".synapse"
     root.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SYNAPSE_HOME", str(root))
     work_home = root / "profiles" / "work"
     work_home.mkdir(parents=True)
     (work_home / "config.yaml").write_text("_config_version: 59\n", encoding="utf-8")
 
     with bind_profile_scope(work_home, hydrate_secrets=False):
-        wrapped = carry(lambda tag: (tag, hermes_constants.get_hermes_home(), Profile.current().name))
+        wrapped = carry(lambda tag: (tag, synapse_constants.get_synapse_home(), Profile.current().name))
 
     # Outside the bind, invoking wrapped() on a raw Thread AND repeatedly still sees work_home.
     seen: list[tuple[str, Path, str]] = []
@@ -142,7 +142,7 @@ def test_carry_propagates_bound_profile_across_threads_and_reused_calls(tmp_path
     # DaemonThreadPoolExecutor.submit uses carry() so worker threads see the caller's profile.
     with DaemonThreadPoolExecutor(max_workers=1) as pool:
         with bind_profile_scope(work_home, hydrate_secrets=False):
-            fut = pool.submit(lambda: (hermes_constants.get_hermes_home(), Profile.current().name))
+            fut = pool.submit(lambda: (synapse_constants.get_synapse_home(), Profile.current().name))
         assert fut.result(timeout=5.0) == (work_home, "work")
 
 

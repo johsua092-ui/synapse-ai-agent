@@ -3,7 +3,7 @@
 Packs an eligible pure-Python site-packages tree + its baked unchecked-hash
 bytecode (placed in zipimport's legacy adjacent ``<module>.pyc`` layout) + its
 ``.dist-info`` metadata into a deterministic ``ZIP_STORED`` ``<pkg>.hpkg``
-archive, loaded via a build-generated relative plain-path ``_hermes_hpkg.pth``
+archive, loaded via a build-generated relative plain-path ``_synapse_hpkg.pth``
 (processed by ``site.addsitedir()`` in ``launcher_wrapper.py`` and
 ``pm/_venv_entry.py``).
 
@@ -32,7 +32,7 @@ HPKG_PILOT_PACKAGES: tuple[str, ...] = (
     "elevenlabs",
     "cdp_use",
 )
-HPKG_PTH_NAME = "_hermes_hpkg.pth"
+HPKG_PTH_NAME = "_synapse_hpkg.pth"
 _DETERMINISTIC_ZIP_TIME = (2026, 1, 1, 0, 0, 0)
 _PEP552_UNCHECKED_HASH_FLAGS = 1
 # Non-executable typing/doc placeholders that pure-Python SDKs ship alongside .py sources

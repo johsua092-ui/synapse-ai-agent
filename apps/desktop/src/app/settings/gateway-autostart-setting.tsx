@@ -33,7 +33,7 @@ export function gatewayAutostartUnavailable(status: GatewayServiceStatus, copy: 
 export function useGatewayAutostartShown(): boolean {
   const local = isLocalGatewayTarget(useStore($connection))
 
-  return Boolean(window.hermesDesktop?.gatewayService) && local
+  return Boolean(window.synapseDesktop?.gatewayService) && local
 }
 
 /** Concise supervisor label for the quiet Settings status line; nothing while off (the switch says so). */
@@ -67,7 +67,7 @@ function gatewayAutostartStatusText(
 export function GatewayAutostartSetting() {
   const { t } = useI18n()
   const copy = t.gatewayAutostart
-  const bridge = window.hermesDesktop?.gatewayService
+  const bridge = window.synapseDesktop?.gatewayService
   const local = useGatewayAutostartShown()
   const [status, setStatus] = useState<GatewayServiceStatus | null>(null)
   const [saving, setSaving] = useState(false)

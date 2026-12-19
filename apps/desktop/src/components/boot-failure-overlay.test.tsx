@@ -24,7 +24,7 @@ vi.mock('@/store/notifications', async importOriginal => ({
 
 function failBoot() {
   $desktopBoot.set({
-    error: 'Could not connect to Hermes gateway',
+    error: 'Could not connect to Synapse gateway',
     fakeMode: false,
     message: 'boot failed',
     phase: 'renderer.error',
@@ -36,8 +36,8 @@ function failBoot() {
 }
 
 function stubDesktop(config: Record<string, unknown>, overrides: Record<string, unknown> = {}) {
-  const original = window.hermesDesktop
-  Object.defineProperty(window, 'hermesDesktop', {
+  const original = window.synapseDesktop
+  Object.defineProperty(window, 'synapseDesktop', {
     configurable: true,
     value: {
       getRecentLogs: async () => ({ lines: [] }),
@@ -58,7 +58,7 @@ function stubDesktop(config: Record<string, unknown>, overrides: Record<string, 
     }
   })
 
-  return () => Object.defineProperty(window, 'hermesDesktop', { configurable: true, value: original })
+  return () => Object.defineProperty(window, 'synapseDesktop', { configurable: true, value: original })
 }
 
 const remoteToken = {
@@ -100,7 +100,7 @@ describe('BootFailureOverlay', () => {
       </>
     )
 
-    const recoverySurface = screen.getByRole('dialog', { name: /Hermes couldn't start/i })
+    const recoverySurface = screen.getByRole('dialog', { name: /Synapse couldn't start/i })
     const retry = screen.getByRole('button', { name: /retry/i })
     const backgroundAction = screen.getByText(/background action/i)
 
@@ -139,7 +139,7 @@ describe('BootFailureOverlay', () => {
 
     $desktopBoot.set({ ...$desktopBoot.get(), error: 'A different startup failure' })
     rerender(<BootFailureOverlay />)
-    expect(screen.getByRole('dialog', { name: /Hermes couldn't start/i })).toBeTruthy()
+    expect(screen.getByRole('dialog', { name: /Synapse couldn't start/i })).toBeTruthy()
 
     fireEvent.click(screen.getByRole('button', { name: /^close$/i }))
     expect(screen.queryByRole('dialog')).toBeNull()
@@ -149,14 +149,14 @@ describe('BootFailureOverlay', () => {
     $desktopBoot.set({ ...$desktopBoot.get(), error, running: false })
     rerender(<BootFailureOverlay />)
 
-    expect(screen.getByRole('dialog', { name: /Hermes couldn't start/i })).toBeTruthy()
+    expect(screen.getByRole('dialog', { name: /Synapse couldn't start/i })).toBeTruthy()
   })
 
   it('dismisses on Escape and keeps the boot error latched', () => {
     render(<BootFailureOverlay />)
     const error = $desktopBoot.get().error
 
-    fireEvent.keyDown(screen.getByRole('dialog', { name: /Hermes couldn't start/i }), { key: 'Escape' })
+    fireEvent.keyDown(screen.getByRole('dialog', { name: /Synapse couldn't start/i }), { key: 'Escape' })
 
     expect(screen.queryByRole('dialog')).toBeNull()
     expect($desktopBoot.get().error).toBe(error)
@@ -184,7 +184,7 @@ describe('BootFailureOverlay', () => {
     act(() => $desktopBoot.set({ ...$desktopBoot.get(), running: true }))
     act(() => $desktopBoot.set({ ...$desktopBoot.get(), error, running: false }))
 
-    expect(screen.getByRole('dialog', { name: /Hermes couldn't start/i })).toBeTruthy()
+    expect(screen.getByRole('dialog', { name: /Synapse couldn't start/i })).toBeTruthy()
   })
 
   it('drops local-only Repair and Use-local-gateway on a local failure', () => {
@@ -369,7 +369,7 @@ describe('BootFailureOverlay', () => {
 
   it('while the cloud browser sign-in is pending, offers Copy sign-in link (once a URL exists) and Cancel sign-in', async () => {
     let finishLogin!: (value: unknown) => void
-    const url = 'https://portal.nousresearch.com/oauth/authorize?client_id=hermes-desktop'
+    const url = 'https://portal.nousresearch.com/oauth/authorize?client_id=synapse-desktop'
     const writeText = vi.fn().mockResolvedValue(undefined)
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
 
@@ -505,7 +505,7 @@ describe('BootFailureOverlay', () => {
     $desktopBoot.set({
       ...$desktopBoot.get(),
       error:
-        'This app bundles its own Hermes runtime, but the runtime files are missing or damaged. Reinstall Hermes Desktop to restore it.'
+        'This app bundles its own Synapse runtime, but the runtime files are missing or damaged. Reinstall Synapse Desktop to restore it.'
     })
 
     try {
@@ -519,7 +519,7 @@ describe('BootFailureOverlay', () => {
 
       fireEvent.click(screen.getByRole('button', { name: /reinstall the app/i }))
       await waitFor(() =>
-        expect(openExternal).toHaveBeenCalledWith('https://hermes-agent.nousresearch.com/docs/user-guide/desktop')
+        expect(openExternal).toHaveBeenCalledWith('https://synapse-agent.nousresearch.com/docs/user-guide/desktop')
       )
     } finally {
       restore()
@@ -614,7 +614,7 @@ describe('BootFailureOverlay', () => {
 
   it('hides Gateway settings and Use local gateway on browser-hosted Webapp remote failures', async () => {
     const restore = stubDesktop({ ...remoteToken, remoteUrl: window.location.origin })
-    globalThis.document.documentElement.dataset.hermesDesktopHost = 'browser'
+    globalThis.document.documentElement.dataset.synapseDesktopHost = 'browser'
 
     try {
       render(<BootFailureOverlay />)
@@ -624,7 +624,7 @@ describe('BootFailureOverlay', () => {
       expect(screen.queryByRole('button', { name: /use local gateway/i })).toBeNull()
       expect(screen.queryByText(en.boot.failure.remoteFailureHint)).toBeNull()
     } finally {
-      globalThis.document.documentElement.removeAttribute('data-hermes-desktop-host')
+      globalThis.document.documentElement.removeAttribute('data-synapse-desktop-host')
       restore()
     }
   })
@@ -638,7 +638,7 @@ describe('BootFailureOverlay', () => {
       remoteUrl: window.location.origin
     })
 
-    globalThis.document.documentElement.dataset.hermesDesktopHost = 'browser'
+    globalThis.document.documentElement.dataset.synapseDesktopHost = 'browser'
 
     try {
       render(<BootFailureOverlay />)
@@ -665,7 +665,7 @@ describe('BootFailureOverlay', () => {
       expect(screen.queryByRole('button', { name: /gateway settings/i })).toBeNull()
       expect(screen.queryByRole('button', { name: /use local gateway/i })).toBeNull()
     } finally {
-      globalThis.document.documentElement.removeAttribute('data-hermes-desktop-host')
+      globalThis.document.documentElement.removeAttribute('data-synapse-desktop-host')
       restoreCloud()
     }
   })
@@ -680,7 +680,7 @@ describe('BootFailureOverlay', () => {
     })
 
     const restore = stubDesktop({ ...remoteToken, remoteUrl: window.location.origin }, { resetBootstrap })
-    globalThis.document.documentElement.dataset.hermesDesktopHost = 'browser'
+    globalThis.document.documentElement.dataset.synapseDesktopHost = 'browser'
 
     try {
       render(<BootFailureOverlay />)
@@ -689,7 +689,7 @@ describe('BootFailureOverlay', () => {
       await waitFor(() => expect(reload).toHaveBeenCalledTimes(1))
       expect(resetBootstrap).not.toHaveBeenCalled()
     } finally {
-      globalThis.document.documentElement.removeAttribute('data-hermes-desktop-host')
+      globalThis.document.documentElement.removeAttribute('data-synapse-desktop-host')
       Object.defineProperty(window, 'location', originalLocation)
       restore()
     }
@@ -709,7 +709,7 @@ describe('BootFailureOverlay', () => {
       }
     )
 
-    globalThis.document.documentElement.dataset.hermesDesktopHost = 'browser'
+    globalThis.document.documentElement.dataset.synapseDesktopHost = 'browser'
 
     try {
       render(<BootFailureOverlay />)
@@ -721,7 +721,7 @@ describe('BootFailureOverlay', () => {
         '2026-12-06 01:02:03,001 [browser warn] first warning\n2026-12-06 01:02:03,002 [browser error] second error'
       )
     } finally {
-      globalThis.document.documentElement.removeAttribute('data-hermes-desktop-host')
+      globalThis.document.documentElement.removeAttribute('data-synapse-desktop-host')
       restore()
     }
   })

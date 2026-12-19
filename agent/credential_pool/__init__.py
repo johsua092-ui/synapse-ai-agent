@@ -74,7 +74,7 @@ from agent.credential_pool_errors import _normalize_error_context
 from agent.credential_pool_model_cooldowns import model_cooldown_until
 from agent.credential_pool_timestamps import _parse_absolute_timestamp
 # Catalog plugins import the store reader/writer from here (scripts/ci/catalog_core_imports.py).
-from hermes_cli.auth import _load_auth_store, read_credential_pool, write_credential_pool
+from synapse_cli.auth import _load_auth_store, read_credential_pool, write_credential_pool
 
 __all__ = [
     "AUTH_TYPE_API_KEY",

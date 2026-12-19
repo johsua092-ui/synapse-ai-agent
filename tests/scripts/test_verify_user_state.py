@@ -2,7 +2,7 @@
 
 tests/install/e2e-assets/verify-user-state.py is the standalone hook the
 install/update E2E drivers call around a real upgrade. These tests exercise it
-against a real temp HERMES_HOME (real files, real sqlite databases) — no
+against a real temp SYNAPSE_HOME (real files, real sqlite databases) — no
 source-reading, no filesystem mocks.
 
 The contract under test: an upgrade may ADD state and may rewrite config.yaml
@@ -120,7 +120,7 @@ def _write(path, text):
 def test_a_rebuilt_profile_cache_is_advisory_but_its_kept_subdirs_stay_judged(tmp_path, external):
     # profiles/<p>/cache/schema_columns.json is rewritten whenever a release changes
     # the session schema, so it must not fail the check; the citations ledger under
-    # the same cache/ is durable (hermes_cli/backup.py keeps it), so losing it must.
+    # the same cache/ is durable (synapse_cli/backup.py keeps it), so losing it must.
     home = _home(tmp_path)
     profiles_dir = str(tmp_path / "ext-profiles") if external else None
     base = profiles_dir or os.path.join(home, "profiles")
@@ -601,7 +601,7 @@ def test_any_sqlite_database_is_judged_by_rows_not_bytes(tmp_path):
 # --- retired provider vars ---------------------------------------------------
 
 def test_retired_env_vars_come_from_the_migration_source(tmp_path):
-    """The set is read from hermes_cli/config_migrations.py, not invented here.
+    """The set is read from synapse_cli/config_migrations.py, not invented here.
 
     The 12 -> 13 migration clears LLM_MODEL/OPENAI_MODEL: the old setup wizard
     wrote them and nothing reads them now. A verifier carrying its own copy of
@@ -684,7 +684,7 @@ def _write_good_backup(base_dir, stamp, body="model: a\n"):
 @pytest.mark.parametrize("name", ["work", "profiles"])
 @pytest.mark.parametrize("external", [False, True], ids=["home-profiles", "profiles-dir"])
 def test_real_config_backup_rotation_is_tolerated_and_named(tmp_path, monkeypatch, external, name):
-    from hermes_cli.config_backups import DEFAULT_KEEP, backup_config
+    from synapse_cli.config_backups import DEFAULT_KEEP, backup_config
 
     home = _home(tmp_path)
     profiles_dir = str(tmp_path / "ext-profiles") if external else None
@@ -692,7 +692,7 @@ def test_real_config_backup_rotation_is_tolerated_and_named(tmp_path, monkeypatc
     profile_dir.mkdir(parents=True, exist_ok=True)
     cfg = profile_dir / "config.yaml"
     stamps = iter(f"20261207-21120{i}" for i in range(1, DEFAULT_KEEP + 3))
-    monkeypatch.setattr("hermes_cli.config_backups.time.strftime", lambda _fmt: next(stamps))
+    monkeypatch.setattr("synapse_cli.config_backups.time.strftime", lambda _fmt: next(stamps))
 
     cfg.write_text("step: 1\n", encoding="utf-8")
     first = backup_config(cfg, "good")
@@ -752,17 +752,17 @@ def test_pruning_good_backups_below_retention_cap_fails(tmp_path):
 
 
 def test_snapshot_between_backup_publish_and_prune_tolerates_the_owed_rotation(tmp_path, monkeypatch):
-    """rc.2-v1.0.4 macOS hermes-desktop-app-update (HEAD -> NEXT): the snapshot walked the profile
+    """rc.2-v1.0.4 macOS synapse-desktop-app-update (HEAD -> NEXT): the snapshot walked the profile
     while a live process's backup_config had published its new copy but not yet pruned the oldest,
     so the snapshot held keep+1 copies and the verify saw 1 deleted, 0 added. Nothing the product
     keeps (the newest DEFAULT_KEEP) was lost."""
-    import hermes_cli.config as hcfg
-    from hermes_cli.config_backups import DEFAULT_KEEP, backup_config
+    import synapse_cli.config as hcfg
+    from synapse_cli.config_backups import DEFAULT_KEEP, backup_config
 
     home = _home(tmp_path)
     cfg = home / "profiles" / "work" / "config.yaml"
     stamps = iter(f"20261213-1447{i:02d}" for i in range(40, 40 + DEFAULT_KEEP + 1))
-    monkeypatch.setattr("hermes_cli.config_backups.time.strftime", lambda _fmt: next(stamps))
+    monkeypatch.setattr("synapse_cli.config_backups.time.strftime", lambda _fmt: next(stamps))
     written = []
     for step in range(DEFAULT_KEEP):
         cfg.write_text(f"step: {step}\n", encoding="utf-8")
@@ -834,11 +834,11 @@ def test_over_cap_snapshot_deleting_oldest_without_new_backup_is_owed_rotation(t
 def _spared_large_good_backup(home, monkeypatch, stamp_prefix):
     """A real shrink clobber: one large copy, then DEFAULT_KEEP small ones. _prune_backups spares
     the large copy past the cap, so the dir holds DEFAULT_KEEP + 1 copies at rest."""
-    from hermes_cli.config_backups import DEFAULT_KEEP, backup_config
+    from synapse_cli.config_backups import DEFAULT_KEEP, backup_config
 
     cfg = home / "profiles" / "work" / "config.yaml"
     stamps = iter(f"{stamp_prefix}{i:02d}" for i in range(10, 99))
-    monkeypatch.setattr("hermes_cli.config_backups.time.strftime", lambda _fmt: next(stamps))
+    monkeypatch.setattr("synapse_cli.config_backups.time.strftime", lambda _fmt: next(stamps))
     cfg.write_text("model: a\n" + "# pad\n" * 600, encoding="utf-8")
     large = backup_config(cfg, "good")
     for step in range(DEFAULT_KEEP):
@@ -867,8 +867,8 @@ def test_deleting_the_spared_large_good_backup_without_new_backup_fails(tmp_path
 def test_snapshot_mid_backup_tolerates_the_spared_copy_the_prune_then_drops(tmp_path, monkeypatch):
     """A new large copy lifts the spare threshold, so the real prune drops the spared copy too;
     a snapshot taken between its publish and prune sees both deletions as owed."""
-    import hermes_cli.config as hcfg
-    from hermes_cli.config_backups import backup_config
+    import synapse_cli.config as hcfg
+    from synapse_cli.config_backups import backup_config
 
     home = _home(tmp_path)
     cfg, large = _spared_large_good_backup(home, monkeypatch, "20261213-1510")
@@ -913,8 +913,8 @@ def test_over_cap_snapshot_owes_a_bigger_copy_below_the_large_backup_floor(tmp_p
 def test_small_backup_rotating_past_a_spared_copy_is_tolerated(tmp_path, monkeypatch, snapshot_at):
     """A small new copy keeps the spared large copy and rotates the oldest small one out, so an
     older copy survives the rotation; the snapshot may be taken before the call or inside it."""
-    import hermes_cli.config as hcfg
-    from hermes_cli.config_backups import backup_config
+    import synapse_cli.config as hcfg
+    from synapse_cli.config_backups import backup_config
 
     home = _home(tmp_path)
     cfg, large = _spared_large_good_backup(home, monkeypatch, "20261213-1520")
@@ -942,7 +942,7 @@ def test_small_backup_rotating_past_a_spared_copy_is_tolerated(tmp_path, monkeyp
 def test_deleting_the_spared_copy_alongside_a_real_rotation_fails(tmp_path, monkeypatch):
     """A new copy proves one rotation, not the loss of the copy that rotation keeps; a dir with
     a loss in it tolerates none of its deletions."""
-    from hermes_cli.config_backups import backup_config
+    from synapse_cli.config_backups import backup_config
 
     home = _home(tmp_path)
     cfg, large = _spared_large_good_backup(home, monkeypatch, "20261213-1530")
@@ -966,7 +966,7 @@ _BACKUP_PADS = st.sampled_from([0, 40, 600, 1100, 2500, 6000])
 
 def _saved_good_backups(home, sizes, start):
     """Real backup_config saves of configs padded to *sizes*, stamped from *start* up."""
-    from hermes_cli.config_backups import backup_config
+    from synapse_cli.config_backups import backup_config
 
     cfg = home / "profiles" / "work" / "config.yaml"
     saved = []
@@ -990,7 +990,7 @@ def test_replay_follows_the_spare_across_successive_saves(tmp_path, monkeypatch,
     """*lose* indexes the snapshot's saves: that copy is deleted after the product's prunes."""
     home = _home(tmp_path)
     stamps = iter(f"20261214-13{i:04d}" for i in range(100))
-    monkeypatch.setattr("hermes_cli.config_backups.time.strftime", lambda _fmt: next(stamps))
+    monkeypatch.setattr("synapse_cli.config_backups.time.strftime", lambda _fmt: next(stamps))
     before = _saved_good_backups(home, snapshot_sizes, 0)
     snap = vus.snapshot_home(str(home))
     _saved_good_backups(home, added_sizes, len(snapshot_sizes))
@@ -1011,8 +1011,8 @@ def test_real_backup_rotations_pass_and_any_further_loss_fails(earlier, during, 
     """Differential against the real backup_config: whatever sizes its copies have, the
     rotations of the saves after the snapshot (taken before them, or inside the first) pass,
     and deleting any snapshot copy the product kept fails."""
-    import hermes_cli.config as hcfg
-    from hermes_cli.config_backups import backup_config
+    import synapse_cli.config as hcfg
+    from synapse_cli.config_backups import backup_config
 
     with tempfile.TemporaryDirectory() as tmp:
         home = _home(Path(tmp))
@@ -1026,7 +1026,7 @@ def test_real_backup_rotations_pass_and_any_further_loss_fails(earlier, during, 
             if taken.get("armed"):
                 taken.setdefault("snap", vus.snapshot_home(str(home)))
 
-        with mock.patch("hermes_cli.config_backups.time.strftime", lambda _fmt: next(stamps)), \
+        with mock.patch("synapse_cli.config_backups.time.strftime", lambda _fmt: next(stamps)), \
                 mock.patch.object(hcfg, "_secure_file", secure):
             for step, pad in enumerate([*earlier, None, *during]):
                 if pad is None:
@@ -1169,7 +1169,7 @@ def test_replacing_good_backup_with_symlinks_fails(tmp_path):
 
 
 def test_config_backup_keep_comes_from_source_and_fails_closed(tmp_path, monkeypatch):
-    from hermes_cli.config_backups import DEFAULT_KEEP
+    from synapse_cli.config_backups import DEFAULT_KEEP
 
     assert vus.config_backup_keep() == DEFAULT_KEEP
     assert vus.config_backup_keep(tmp_path / "absent.py") is None
@@ -1195,7 +1195,7 @@ def test_config_backup_keep_comes_from_source_and_fails_closed(tmp_path, monkeyp
 
 
 def test_multiple_rotated_good_backups_and_sidecar_render_with_distinct_reasons(tmp_path):
-    from hermes_cli.config_backups import DEFAULT_KEEP
+    from synapse_cli.config_backups import DEFAULT_KEEP
 
     home = _home(tmp_path)
     profile = home / "profiles" / "work"

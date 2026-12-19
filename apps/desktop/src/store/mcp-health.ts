@@ -19,10 +19,10 @@
  * Their state stays visible on the MCP page.
  */
 
-import type { McpServersStatusResult } from '@hermes/shared'
+import type { McpServersStatusResult } from '@synapse/shared'
 
 import { $apiRequestScope } from '@/api/client'
-import { getHermesConfigRecord, setMcpServerEnabled } from '@/hermes'
+import { getSynapseConfigRecord, setMcpServerEnabled } from '@/synapse'
 import { translateNow } from '@/i18n'
 import { isLoopbackPreviewUrl } from '@/lib/local-preview'
 import { getServers, type McpServerEntry, serverEnabled } from '@/lib/mcp-servers'
@@ -97,7 +97,7 @@ export function healthOf(row: RuntimeRow, server: McpServerEntry): McpHealthStat
 // Same time-based snooze the update/skew toasts use (store/updates.ts): a
 // shown toast arms a 24h cooldown for that (profile, server), persisted so an
 // app restart does not re-nudge before the day is up.
-const SNOOZE_KEY_PREFIX = 'hermes:mcp-health-snooze-until:'
+const SNOOZE_KEY_PREFIX = 'synapse:mcp-health-snooze-until:'
 const SNOOZE_MS = 24 * 60 * 60 * 1000
 
 function snoozedUntil(key: string): number {
@@ -193,7 +193,7 @@ async function sweep(): Promise<void> {
 
   try {
     ;[config, status] = await Promise.all([
-      getHermesConfigRecord(connectionId ? { connectionId, profile: profileKey } : undefined),
+      getSynapseConfigRecord(connectionId ? { connectionId, profile: profileKey } : undefined),
       requestGatewayForAgent<McpServersStatusResult>(
         connectionId,
         profileKey,

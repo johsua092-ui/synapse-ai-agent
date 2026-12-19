@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { type CronJob, getCronJobRuns, type SessionInfo } from '@/hermes'
+import { type CronJob, getCronJobRuns, type SessionInfo } from '@/synapse'
 import { useI18n } from '@/i18n'
 import { $changeEventsAvailable, $cronChangeTick } from '@/store/live-sync'
 

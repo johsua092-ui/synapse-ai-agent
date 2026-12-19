@@ -557,9 +557,9 @@ def test_provider_side_errors_and_a_reachable_host_keep_the_ladder(monkeypatch):
     assert verdict.result == {"failed": True} and not any("network" in s.lower() for s in up.statuses)
 
     from agent.turn_recovery_autorecover import offline_wait_seconds
-    from hermes_constants import get_hermes_home
+    from synapse_constants import get_synapse_home
     for minutes, seconds in [(2, 120.0), (0, 0.0)]:  # the real config loader, last one stays: wait off
-        (get_hermes_home() / "config.yaml").write_text(f"agent:\n  offline_wait_minutes: {minutes}\n")
+        (get_synapse_home() / "config.yaml").write_text(f"agent:\n  offline_wait_minutes: {minutes}\n")
         assert offline_wait_seconds() == seconds
     off = _Agent()
     off.base_url = f"http://127.0.0.1:{_closed_port()}/v1"
@@ -606,7 +606,7 @@ def _probe_tables(monkeypatch):
         if not state.up.is_set():
             raise ConnectionRefusedError(111, "refused")
         return contextlib.nullcontext()
-    # The module's own binding: in a fresh process hermes_bootstrap swaps the process-wide
+    # The module's own binding: in a fresh process synapse_bootstrap swaps the process-wide
     # socket.create_connection for its racer when first_hop() runs, after a global stub would be set.
     monkeypatch.setattr(ar, "socket", SimpleNamespace(create_connection=_connect))
     yield ar, state

@@ -1,4 +1,4 @@
-import type { ProfileScope } from '@/hermes'
+import type { ProfileScope } from '@/synapse'
 import { translateNow } from '@/i18n'
 import { notifyModelSwitchError } from '@/lib/model-switch-error'
 import { confirm } from '@/store/confirm'

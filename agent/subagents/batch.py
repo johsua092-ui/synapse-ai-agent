@@ -14,7 +14,7 @@ from dataclasses import dataclass, field, replace
 from functools import partial
 from typing import Any, Dict, List, Optional
 
-from hermes_cli.observability.shared_metrics_loop import begin_delegation_run, finish_delegation_unit
+from synapse_cli.observability.shared_metrics_loop import begin_delegation_run, finish_delegation_unit
 from agent.subagents.background import ADMISSION_FAILED, REPORTS_FULL, RETIRING, _new_delegation_id, record_unit_child
 from agent.subagents.child_run import _attach_child, _close_child, _detach_child, _fabricated_entry, _signal_child_stop
 from agent.subagents.config import _get_max_async_children
@@ -82,7 +82,7 @@ def _announce_batch(parent_agent, n_tasks: int, live_deleg_id: Optional[str]) ->
 def _capture_origin() -> tuple[str, str, Any, Any, bool]:
     """``(wake_sid, ui_session_id, owner_transport, owner_session_record, session_history_delivery)`` of the
     ORIGINATING session, captured BEFORE building any child: AIAgent construction
-    clobbers the HERMES_SESSION_ID ContextVar/os.environ with the subagent's id.  The wake-
+    clobbers the SYNAPSE_SESSION_ID ContextVar/os.environ with the subagent's id.  The wake-
     capability flag rides the same request-scoped binding and is captured here for the same
     reason — and fails closed: a binding that never declared it (or a read error) leaves the
     session treated as non-wake-capable (#98619)."""
@@ -92,7 +92,7 @@ def _capture_origin() -> tuple[str, str, Any, Any, bool]:
     _origin_session_history_delivery = False
     with _quiet(None):
         from gateway.session_context import get_session_env, session_history_delivery_supported
-        _origin_ui_session_id = get_session_env("HERMES_UI_SESSION_ID", "")
+        _origin_ui_session_id = get_session_env("SYNAPSE_UI_SESSION_ID", "")
         _origin_session_history_delivery = session_history_delivery_supported()
     return (_origin_wake_sid, _origin_ui_session_id, *_capture_gateway_steer_authority(_origin_ui_session_id), _origin_session_history_delivery)
 
@@ -290,7 +290,7 @@ _SYNC_FALLBACK_NOTES = {
     "no_async": (
         "Background delegation is not available in this session — it cannot "
         "receive a detached subagent result after the turn ends (a "
-        "finite chat using -Q, --oneshot, or non-TTY stdio, `hermes -z`, a /bg background task, a cron "
+        "finite chat using -Q, --oneshot, or non-TTY stdio, `synapse -z`, a /bg background task, a cron "
         "job, a Kanban worker, or a stateless HTTP endpoint). The subagent(s) ran SYNCHRONOUSLY and the result is included above."
     ),
     RETIRING: "The backend is retiring, so the subagent(s) ran SYNCHRONOUSLY instead of in the background.",
@@ -328,7 +328,7 @@ def _resolve_async_wake_sid(
     # wins over legacy standalone launch markers, without changing terminal delivery.
     from gateway.session_finite import finite_turn_required
     finite = finite_turn_required()
-    if oneshot_session or finite is True or (finite is None and get_session_env("HERMES_SINGLE_QUERY_SESSION") == "1"):
+    if oneshot_session or finite is True or (finite is None and get_session_env("SYNAPSE_SINGLE_QUERY_SESSION") == "1"):
         return None
 
     try:
@@ -359,7 +359,7 @@ def _resolve_async_session_key(parent_agent: Any, origin_ui_session_id: str) -> 
 
     Desktop/TUI: the routable key is the durable AIAgent.session_id — compression can rotate it mid-turn before the
     TUI-side dict is re-anchored, and a stale approval-context key would orphan the completion. Gateway chats keep the
-    platform conversation key (agent:main:...). The CLI has no bound approval contextvar and no HERMES_SESSION_KEY, so
+    platform conversation key (agent:main:...). The CLI has no bound approval contextvar and no SYNAPSE_SESSION_KEY, so
     the key resolves empty; its drain is a positive-ownership filter on the durable session_id (empty would fail
     closed), so stamp the parent's durable id.
     """
@@ -368,10 +368,10 @@ def _resolve_async_session_key(parent_agent: Any, origin_ui_session_id: str) -> 
     agent_session_id = str(getattr(parent_agent, "session_id", "") or "")
     with _quiet(None):
         from gateway.session_context import get_session_env
-        source = get_session_env("HERMES_SESSION_SOURCE", "")
+        source = get_session_env("SYNAPSE_SESSION_SOURCE", "")
         # Refresh from the task-local source when available, else retain the
         # immutable value captured before child construction.
-        origin_ui_session_id = get_session_env("HERMES_UI_SESSION_ID", "") or origin_ui_session_id
+        origin_ui_session_id = get_session_env("SYNAPSE_UI_SESSION_ID", "") or origin_ui_session_id
         if source == "tui" and agent_session_id:
             session_key = agent_session_id
     return session_key or agent_session_id, origin_ui_session_id

@@ -1,6 +1,6 @@
 import { PassThrough } from 'node:stream'
 
-import { renderSync, Text } from '@hermes/ink'
+import { renderSync, Text } from '@synapse/ink'
 import React from 'react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
@@ -64,8 +64,8 @@ const LATER = 'Share "release-notes" with your team?'
 // card posted after the snapshot still prints, once, from its event.
 it('a hydrated plugin card plus its replayed plugin.card event prints once', async () => {
   vi.useFakeTimers()
-  delete process.env.HERMES_TUI_GATEWAY_URL
-  delete process.env.HERMES_TUI_SIDECAR_URL
+  delete process.env.SYNAPSE_TUI_GATEWAY_URL
+  delete process.env.SYNAPSE_TUI_SIDECAR_URL
   const gw = new GatewayClient(async () => ({ url: 'ws://gateway.test/api/ws', protocols: [], instance_id: 'owner', profile_id: 'fixture' }))
   const sys = vi.fn()
   const appended: Msg[] = []

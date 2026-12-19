@@ -19,14 +19,14 @@ function seedManualProjectAndSession(
   const script = `
 import os, sqlite3
 from pathlib import Path
-from hermes_constants import set_hermes_home_override, reset_hermes_home_override
-from hermes_cli import projects_db as pdb
+from synapse_constants import set_synapse_home_override, reset_synapse_home_override
+from synapse_cli import projects_db as pdb
 from persistence_assembly import open_persistence, profile_scope
 
-home = Path(os.environ["HERMES_HOME"])
+home = Path(os.environ["SYNAPSE_HOME"])
 manual_dir = os.environ["SEED_MANUAL_DIR"]
 session_repo = os.environ["SEED_SESSION_REPO"]
-token = set_hermes_home_override(home)
+token = set_synapse_home_override(home)
 try:
     with pdb.connect_closing() as conn:
         pdb.create_project(conn, name="Manual Workspace", folders=[manual_dir])
@@ -51,9 +51,9 @@ try:
         finally:
             conn.close()
 finally:
-    reset_hermes_home_override(token)
+    reset_synapse_home_override(token)
 `
-  execFileSync(process.env.HERMES_E2E_PYTHON || 'python3', ['-c', script], {
+  execFileSync(process.env.SYNAPSE_E2E_PYTHON || 'python3', ['-c', script], {
     cwd: REPO_ROOT,
     encoding: 'utf8',
     env: {
@@ -82,7 +82,7 @@ test('Webapp discovers server-scanned git repositories in Portal and Classic whi
 
     // Configure desktop.repo_scan_* in the sandbox config using ~ paths so both
     // tilde expansion and server-side scanning are exercised end-to-end.
-    const configPath = path.join(sandbox.hermesHome, 'config.yaml')
+    const configPath = path.join(sandbox.synapseHome, 'config.yaml')
     const existingYaml = fs.readFileSync(configPath, 'utf8')
 
     fs.writeFileSync(

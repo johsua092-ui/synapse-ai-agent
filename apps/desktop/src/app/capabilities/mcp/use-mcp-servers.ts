@@ -2,14 +2,14 @@ import { useStore } from '@nanostores/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
 import {
-  type HermesGateway,
+  type SynapseGateway,
   type McpTestResult,
   type ProfileScope,
   profileScopeKey,
   saveMcpServerEnabled,
   saveMcpServers,
   saveMcpServerTools
-} from '@/hermes'
+} from '@/synapse'
 import { useI18n } from '@/i18n'
 import { completeMcpOAuth } from '@/lib/mcp-oauth-host'
 import { probeCache, probeKey } from '@/lib/mcp-probe-cache'
@@ -20,9 +20,9 @@ import { queryClient } from '@/lib/query-client'
 import { notify, notifyError } from '@/store/notifications'
 import { $activeGatewayProfile, normalizeProfileKey } from '@/store/profile'
 import { $activeSessionId } from '@/store/session'
-import type { HermesConfigRecord } from '@/types/hermes'
+import type { SynapseConfigRecord } from '@/types/synapse'
 
-import { hermesConfigCacheWriter, useHermesConfigRecord } from '../../hooks/use-config-record'
+import { synapseConfigCacheWriter, useSynapseConfigRecord } from '../../hooks/use-config-record'
 import { useOnProfileSwitch } from '../../hooks/use-on-profile-switch'
 import { useProfileSwitchLatch } from '../../hooks/use-profile-switch-latch'
 import { pluginServersQueryKey } from '../connectors/data/keys'
@@ -38,7 +38,7 @@ export interface McpServersController extends McpDraft, PublishedProbes {
   addServerEntry: (name: string, entry: McpServerEntry) => Promise<boolean>
   authing: null | string
   authenticate: (name: string) => Promise<void>
-  config: HermesConfigRecord | null
+  config: SynapseConfigRecord | null
   configError: unknown
   configFailed: boolean
   configLoading: boolean
@@ -61,7 +61,7 @@ export interface McpServersController extends McpDraft, PublishedProbes {
 }
 
 export interface UseMcpServersOptions {
-  gateway: HermesGateway | null
+  gateway: SynapseGateway | null
   pluginServers?: readonly { enabled: boolean; name: string }[]
   profile?: ProfileScope
 }
@@ -82,9 +82,9 @@ export function useMcpServers({ gateway, pluginServers, profile }: UseMcpServers
     refetch: refetchConfigQuery,
     dataUpdatedAt: configUpdatedAt,
     errorUpdatedAt: configErroredAt
-  } = useHermesConfigRecord(profile)
+  } = useSynapseConfigRecord(profile)
 
-  const setConfig = hermesConfigCacheWriter(profile)
+  const setConfig = synapseConfigCacheWriter(profile)
 
   const { arm: armProfileLatch, pending: profilePending } = useProfileSwitchLatch({
     dataUpdatedAt: configUpdatedAt,

@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { HackeryButton } from '../components/hackery-button'
 import { Wing } from '../components/wing'
 import { LaunchStillOpenError } from '../lib/launch'
-import { $gatewayServiceOutcome, launchHermesDesktop } from '../store'
+import { $gatewayServiceOutcome, launchSynapseDesktop } from '../store'
 
 interface LaunchFailure {
   title: string
@@ -17,9 +17,9 @@ interface LaunchFailure {
  * and the desktop chat intro), with the status as the heading below it.
  *
  * Launching the desktop can fail (e.g. Stage-Desktop was skipped and
- * Hermes.exe doesn't exist). We catch the Tauri error and surface it
+ * Synapse.exe doesn't exist). We catch the Tauri error and surface it
  * inline rather than silently doing nothing — the previous version
- * had `onClick={() => void launchHermesDesktop()}` which swallowed
+ * had `onClick={() => void launchSynapseDesktop()}` which swallowed
  * the rejection and left the user staring at an unresponsive button.
  */
 export default function Success() {
@@ -32,7 +32,7 @@ export default function Success() {
     setLaunching(true)
 
     try {
-      await launchHermesDesktop()
+      await launchSynapseDesktop()
       // On success the installer exits and control never returns here; a
       // launch whose exit stalls rejects with LaunchStillOpenError instead.
     } catch (e) {
@@ -45,15 +45,15 @@ export default function Success() {
   }
 
   return (
-    <div className="hermes-fade-in flex h-full flex-col items-center justify-center gap-8 px-12 py-10">
+    <div className="synapse-fade-in flex h-full flex-col items-center justify-center gap-8 px-12 py-10">
       <div className="w-full max-w-2xl min-w-0 text-center">
         <Wing className="mb-6" />
 
-        <h1 className="mb-2 text-xl font-semibold tracking-tight text-foreground">Hermes is ready</h1>
+        <h1 className="mb-2 text-xl font-semibold tracking-tight text-foreground">Synapse is ready</h1>
 
         <p className="m-0 text-center text-base leading-normal tracking-tight text-muted-foreground">
           You can launch from here, or any time from your terminal with{' '}
-          <code className="font-mono text-sm text-foreground/80">hermes desktop</code>.
+          <code className="font-mono text-sm text-foreground/80">synapse desktop</code>.
         </p>
       </div>
 

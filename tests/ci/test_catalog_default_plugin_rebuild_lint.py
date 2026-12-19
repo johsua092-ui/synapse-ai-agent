@@ -7,7 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import hermes_yaml as yaml
+import synapse_yaml as yaml
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -197,7 +197,7 @@ def _run_pinned_gate(
 ) -> subprocess.CompletedProcess:
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir(exist_ok=True)
-    stub = bin_dir / "hermes"
+    stub = bin_dir / "synapse"
     stub.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
     stub.chmod(0o755)
     mktmp = tmp_path / "mktmp"

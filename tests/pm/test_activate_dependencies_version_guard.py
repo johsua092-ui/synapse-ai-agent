@@ -19,7 +19,7 @@ def _foreign_generation(tmp_path, monkeypatch):
 
     root = tmp_path / "repo"
     root.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / "home"))
     state = install_state_dir(root)
     venv = state / "environments" / "foreign" / "venv"
     major, minor = sys.version_info[0], sys.version_info[1] + 1

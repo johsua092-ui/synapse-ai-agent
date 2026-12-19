@@ -154,7 +154,7 @@ async def test_cancelling_a_task_withdraws_its_hand_off_from_the_durable_queue(t
     try:
         turns = DiscordVoiceTurnRunner(runner, adapter, GUILD, asyncio.get_running_loop())
         turns._active_user_id = 42
-        turns.withdraw(['check disk usage'])  # cancel_hermes on a task that has not started
+        turns.withdraw(['check disk usage'])  # cancel_synapse on a task that has not started
         await asyncio.wrap_future(turns._op_tail)
         release.set()
         await async_wait_until(lambda: not adapter._background_tasks, timeout=20, what='the first turn to finish')

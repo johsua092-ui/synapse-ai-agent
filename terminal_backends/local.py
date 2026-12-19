@@ -24,19 +24,19 @@ from agent.runtime_scope import bind_state, scope_for_profile
 from agent.secret_scope import current_secret_scope, current_secret_scope_home
 from agent.terminal_env_provider import HostLaunch
 from agent.turn_lineage import mark_turn_child_env
-from hermes_constants import get_hermes_home_override, get_process_hermes_home
-from hermes_constants_scratch import subtree_touched_since, written_since
+from synapse_constants import get_synapse_home_override, get_process_synapse_home
+from synapse_constants_scratch import subtree_touched_since, written_since
 from terminal_backends.environment import BaseEnvironment, _SHELL_ENV_NAME_RE
 from terminal_backends.environment_output import _pipe_stdin
-from hermes_cli._subprocess_compat import windows_hide_flags
-from hermes_cli.process_identity import own_process_groups, release_process_groups
+from synapse_cli._subprocess_compat import windows_hide_flags
+from synapse_cli.process_identity import own_process_groups, release_process_groups
 from gateway import systemd_scope
 from gateway.status import _pid_exists
 from gateway.bridged_env import BRIDGED_ENV_MARKER_PREFIX, bridged_env_digest, drop_bridge_markers
 from terminal_backends.local_env_policy import (
-    _ALWAYS_STRIP_FOLDED, _ALWAYS_STRIP_KEYS, _HERMES_PROVIDER_ENV_BLOCKLIST,
-    _HERMES_PROVIDER_ENV_FORCE_PREFIX, _NUMBERED_SIBLING_RE, _is_always_strip, _is_op_vault_auth,
-    _is_hermes_internal_secret, _is_provider_env_blocklisted, _is_terminal_first_party_env,
+    _ALWAYS_STRIP_FOLDED, _ALWAYS_STRIP_KEYS, _SYNAPSE_PROVIDER_ENV_BLOCKLIST,
+    _SYNAPSE_PROVIDER_ENV_FORCE_PREFIX, _NUMBERED_SIBLING_RE, _is_always_strip, _is_op_vault_auth,
+    _is_synapse_internal_secret, _is_provider_env_blocklisted, _is_terminal_first_party_env,
     _home_adapter_secret_env, _home_declared_key_env, _matches_terminal_first_party_prefix,
     _plugin_terminal_env_strip_folded, _plugin_terminal_env_strip_keys,
     _bootstrap_token_env_now, _per_call_secret_env,
@@ -44,12 +44,12 @@ from terminal_backends.local_env_policy import (
     DASHBOARD_LAUNCH_LOGIN_ENV, DEPLOYMENT_STAMP_ENV, strip_profile_gate_env, strip_supervised_process_identity)
 from terminal_backends.plugin_secret_env import plugin_secret_env
 from terminal_backends.local_pythonpath import (
-    _build_hermes_repo_root_aliases, _strip_hermes_owned_pythonpath_and_runtime_markers)
+    _build_synapse_repo_root_aliases, _strip_synapse_owned_pythonpath_and_runtime_markers)
 from terminal_backends.environment_session_env import (
     _secret_fd_token, _secret_gen_token, _secret_restore_token, _secret_src_token)
 from terminal_backends.local_secret_handoff import SecretHandoff, profile_secret_names
-from hermes_cli._startup_fast import project_root_str
-from hermes_cli.profile_env import is_global_env, is_process_home, load_env_file
+from synapse_cli._startup_fast import project_root_str
+from synapse_cli.profile_env import is_global_env, is_process_home, load_env_file
 
 
 _IS_WINDOWS = platform.system() == "Windows"
@@ -57,26 +57,26 @@ _IS_WINDOWS = platform.system() == "Windows"
 logger = logging.getLogger(__name__)
 
 # --- Terminal temp-cache pruning ---
-# get_temp_dir() defaults to HERMES_HOME/cache/terminal (real storage, not tmpfs), so
+# get_temp_dir() defaults to SYNAPSE_HOME/cache/terminal (real storage, not tmpfs), so
 # stale artifacts don't vanish on reboot: the gateway housekeeping loop prunes hourly
 # and a once-per-process sweep covers CLI-only installs. Retention is idle-based like
 # the scratch dir: an entry goes 24h after the last write anywhere inside it.
 TERMINAL_TEMP_MAX_IDLE_HOURS = 24
 _terminal_temp_prune_lock = threading.Lock()
 _terminal_temp_pruned_once = False
-# Background artifacts come in triplets (hermes_bg_<id>.log/.pid/.exit). A live
+# Background artifacts come in triplets (synapse_bg_<id>.log/.pid/.exit). A live
 # server's .pid never changes mtime while its .log does, so age is judged per
 # GROUP (newest mtime sharing a stem) to keep pid/exit files of live sessions.
-_BG_GROUP_RE = re.compile(r"^(hermes_bg_[A-Za-z0-9_-]+)\.(log|pid|exit)$")
+_BG_GROUP_RE = re.compile(r"^(synapse_bg_[A-Za-z0-9_-]+)\.(log|pid|exit)$")
 # An ``export -p`` line's name (``declare -x NAME=...``; ``export NAME=...`` in POSIX mode).
 _SNAPSHOT_EXPORT_NAME_RE = re.compile(rb"^(?:declare -[A-Za-z-]+|export) ([A-Za-z_][A-Za-z0-9_]*)", re.MULTILINE)
 
 
 def _default_terminal_temp_dir() -> Path | None:
-    """Return HERMES_HOME/cache/terminal, or None if unresolvable."""
+    """Return SYNAPSE_HOME/cache/terminal, or None if unresolvable."""
     try:
-        from hermes_constants import get_hermes_home
-        return get_hermes_home() / "cache" / "terminal"
+        from synapse_constants import get_synapse_home
+        return get_synapse_home() / "cache" / "terminal"
     except Exception:
         return None
 
@@ -221,7 +221,7 @@ def _quote_bash_path(path: str) -> str:
     return shlex.quote(_bash_safe_path(path))
 
 
-_STAGED_COMMAND_VAR = "__hermes_staged_command"
+_STAGED_COMMAND_VAR = "__synapse_staged_command"
 
 
 def _stage_bash_command(cmd_string: str, temp_dir: str) -> tuple[str, str]:
@@ -231,7 +231,7 @@ def _stage_bash_command(cmd_string: str, temp_dir: str) -> tuple[str, str]:
     with 126 and says so: a bare ``eval "$(< file)"`` evaluated nothing and returned 0."""
     with tempfile.NamedTemporaryFile(
         mode="w", encoding="utf-8", newline="\n", delete=False,
-        dir=temp_dir, prefix="hermes-command-", suffix=".sh",
+        dir=temp_dir, prefix="synapse-command-", suffix=".sh",
     ) as script:
         try:
             quoted = _quote_bash_path(script.name)
@@ -240,7 +240,7 @@ def _stage_bash_command(cmd_string: str, temp_dir: str) -> tuple[str, str]:
             script.close()
             os.unlink(script.name)
             raise
-    unreadable = shlex.quote(f"hermes: staged command {script.name} is missing or unreadable")
+    unreadable = shlex.quote(f"synapse: staged command {script.name} is missing or unreadable")
     wrapper = (f'if {_STAGED_COMMAND_VAR}="$(< {quoted})"; then eval "${_STAGED_COMMAND_VAR}"; '
                f"else printf '%s\\n' {unreadable} >&2; (exit 126); fi")
     return script.name, wrapper
@@ -286,18 +286,18 @@ def _resolve_safe_cwd(cwd: str) -> str:
 
 # --- Child-process environment construction ---
 def _apply_profile_home(env: dict) -> None:
-    """Bridge the context-local HERMES_HOME override, then the subprocess HOME contract."""
-    from hermes_constants import apply_subprocess_home_env, get_hermes_home_override
+    """Bridge the context-local SYNAPSE_HOME override, then the subprocess HOME contract."""
+    from synapse_constants import apply_subprocess_home_env, get_synapse_home_override
     try:
-        if value := get_hermes_home_override():
-            env["HERMES_HOME"] = value
+        if value := get_synapse_home_override():
+            env["SYNAPSE_HOME"] = value
     except Exception:
         pass
     apply_subprocess_home_env(env)
 
 
 def _inject_session_context_env(env: dict) -> None:
-    """Bridge gateway session ContextVars (HERMES_SESSION_*) into a child env.
+    """Bridge gateway session ContextVars (SYNAPSE_SESSION_*) into a child env.
     Cross-session leak guard: the vars' last-writer-wins ``os.environ`` mirror may
     belong to another turn on a concurrent multi-session host, so once the session
     context is engaged ContextVars are authoritative — a bound value (incl. "") wins
@@ -317,8 +317,8 @@ def _inject_session_context_env(env: dict) -> None:
             env[var_name] = "" if value is None else str(value)
         elif _engaged:
             env.pop(var_name, None)
-    from hermes_cli.plugins_session_env import resolve_session_env
-    if plugin_env := resolve_session_env(env.get("HERMES_SESSION_ID", "")):
+    from synapse_cli.plugins_session_env import resolve_session_env
+    if plugin_env := resolve_session_env(env.get("SYNAPSE_SESSION_ID", "")):
         for name, value in _scrub_credentials(plugin_env, inherit_credentials=False).items():
             if value is None:
                 env.pop(name, None)
@@ -329,7 +329,7 @@ def _inject_session_context_env(env: dict) -> None:
 def _filter_secret_env(
     items: Mapping[str, str], out: dict, *, unwrap_force: bool,
     plugin_strip: frozenset = frozenset()) -> None:
-    """Copy *items* into *out*, dropping Hermes-managed secrets. ``_HERMES_FORCE_<NAME>``
+    """Copy *items* into *out*, dropping Synapse-managed secrets. ``_SYNAPSE_FORCE_<NAME>``
     unwraps to ``NAME`` when ``unwrap_force`` (caller extras / terminal env), else is
     dropped. Blocklisted names survive only via env_passthrough registration or as
     context-entitled first-party ``BUZZ_*`` vars; the latter are used directly, never
@@ -343,17 +343,17 @@ def _filter_secret_env(
     # Exact names only (no numbered siblings); unlike provider keys, env_passthrough may register them.
     plugin_secrets = plugin_secret_env()
     for key, value in items.items():
-        if key.startswith(_HERMES_PROVIDER_ENV_FORCE_PREFIX):
+        if key.startswith(_SYNAPSE_PROVIDER_ENV_FORCE_PREFIX):
             if not unwrap_force:
                 continue
-            key = key[len(_HERMES_PROVIDER_ENV_FORCE_PREFIX):]
-            if not _is_hermes_internal_secret(key):
+            key = key[len(_SYNAPSE_PROVIDER_ENV_FORCE_PREFIX):]
+            if not _is_synapse_internal_secret(key):
                 out[key] = value
             continue
-        if _is_hermes_internal_secret(key) or key.upper() in plugin_strip_folded:
+        if _is_synapse_internal_secret(key) or key.upper() in plugin_strip_folded:
             continue
         first_party = _is_terminal_first_party_env(key)
-        # Tier 1 is stripped here as in hermes_subprocess_env; only the context-gated BUZZ_* carve-out
+        # Tier 1 is stripped here as in synapse_subprocess_env; only the context-gated BUZZ_* carve-out
         # outranks it, never an env_passthrough registration.
         if _is_always_strip(key) and not first_party:
             continue
@@ -369,11 +369,11 @@ def _filter_secret_env(
 
 def _finalize_child_env(env: dict) -> dict:
     """Guards shared by every spawn surface: profile-home propagation, session-context
-    bridging, Hermes-owned PYTHONPATH + venv-marker strip, MSYS defaults, delegate_task
+    bridging, Synapse-owned PYTHONPATH + venv-marker strip, MSYS defaults, delegate_task
     Kanban scrub. Returns the (possibly new) dict."""
     _apply_profile_home(env)
     _inject_session_context_env(env)
-    _strip_hermes_owned_pythonpath_and_runtime_markers(env)
+    _strip_synapse_owned_pythonpath_and_runtime_markers(env)
     strip_supervised_process_identity(env)
     _apply_windows_msys_bash_env_defaults(env)
     from agent.delegation_context import delegated_child_subprocess_env
@@ -382,7 +382,7 @@ def _finalize_child_env(env: dict) -> dict:
 
 def _scrubbed_env(parts, plugin_strip: frozenset, fix_path) -> dict:
     """Filter each ``(items, unwrap_force)`` in *parts* into one env, rewrite PATH via
-    *fix_path* (always prepending the hermes install dir so bare ``hermes`` resolves
+    *fix_path* (always prepending the synapse install dir so bare ``synapse`` resolves
     for children of a systemd/cron-launched gateway), then apply the shared guards."""
     out: dict[str, str] = {}
     for items, unwrap_force in parts:
@@ -396,16 +396,16 @@ def _scrubbed_env(parts, plugin_strip: frozenset, fix_path) -> dict:
     strip_folded = {k.upper() for k in plugin_strip}  # case-folded like _filter_secret_env
     out.update((k, v) for k, v in scoped_passthrough_additions(out).items() if k.upper() not in strip_folded)
     path_key = _path_env_key(out)
-    # Keep bare ``hermes`` invocations available to child jobs even when the gateway was launched by a
+    # Keep bare ``synapse`` invocations available to child jobs even when the gateway was launched by a
     # service manager or cron without the console script's directory on PATH. The terminal environment
     # already applies this invariant; Cron scripts use this sanitizer directly (#92998).
     if path_key is not None:
-        out[path_key] = _prepend_hermes_bin_dir(fix_path(out.get(path_key, "")))
+        out[path_key] = _prepend_synapse_bin_dir(fix_path(out.get(path_key, "")))
     return _finalize_child_env(out)
 
 
 def _sanitize_subprocess_env(base_env: dict | None, extra_env: dict | None = None) -> dict:
-    """Filter Hermes-managed secrets from a subprocess environment (background/PTY
+    """Filter Synapse-managed secrets from a subprocess environment (background/PTY
     spawn path, search workers, computer-use driver, user-script runners)."""
     return _scrubbed_env([(base_env or {}, False), (extra_env or {}, True)],
                          _plugin_terminal_env_strip_keys(), lambda p: p)
@@ -420,7 +420,7 @@ def _terminal_env(env: dict) -> dict:
     return mark_turn_child_env(env)
 
 
-def hermes_subprocess_env(
+def synapse_subprocess_env(
     *, inherit_credentials: bool = False, base_env: dict[str, str] | None = None
 ) -> dict[str, str]:
     """Sanitize a non-terminal child's environment (no skill passthrough).
@@ -451,8 +451,8 @@ def _scrub_credentials(env: dict, *, inherit_credentials: bool) -> dict:
     for key in list(env):
         if (key.upper() in strip_folded or _is_op_vault_auth(key)
                 or (not inherit_credentials and _is_provider_env_blocklisted(key, registered))
-                or key.startswith(_HERMES_PROVIDER_ENV_FORCE_PREFIX)
-                or _is_hermes_internal_secret(key)):
+                or key.startswith(_SYNAPSE_PROVIDER_ENV_FORCE_PREFIX)
+                or _is_synapse_internal_secret(key)):
             del env[key]
     return env
 
@@ -465,7 +465,7 @@ def build_subprocess_env(
     ``scrub_secrets=True`` -> :func:`_sanitize_subprocess_env` (profile home inherent,
     ``inherit_profile_home`` ignored). ``scrub_secrets=False`` keeps the base's secrets
     (git credential flows, ``bws``/``op``); ``inherit_profile_home``
-    bridges HERMES_HOME + HOME and ``extra`` is applied last so caller overrides win. Both modes
+    bridges SYNAPSE_HOME + HOME and ``extra`` is applied last so caller overrides win. Both modes
     drop the supervised process's own identity (:func:`strip_supervised_process_identity`).
     ``strip_launch_profile`` drops the LAUNCH profile's ``.env`` residue from the base first
     (:func:`strip_launch_profile_env`; a no-op unless a routed home is active) so a child that
@@ -500,7 +500,7 @@ def served_profile_child_env(
     inherit_credentials: bool = False, own_profile: bool | None = None,
     template_env: dict[str, str] | None = None,
 ) -> dict[str, str]:
-    """Child env for a process that acts FOR the active (possibly served) profile: ``hermes -p X``
+    """Child env for a process that acts FOR the active (possibly served) profile: ``synapse -p X``
     workers, ``key_cmd`` helpers, browser drivers. The process env is the LAUNCH profile's. When the
     target is a ROUTED home (not the launch profile's — under multiplex or a Desktop/dashboard backend
     serving ``?profile=`` with the flag off) the launch ``.env`` residue and bridged ``TERMINAL_*`` are
@@ -509,12 +509,12 @@ def served_profile_child_env(
     never recorded in ``.env`` or a source snapshot, so a name-based strip cannot see it and the target
     overlay cannot remove it. ``inherit_credentials=True`` is for children that legitimately run with
     the profile's credentials (they run the agent or mint its token): the target profile's own secrets
-    (its ``.env`` + hydrated sources, what a standalone ``hermes -p X`` loads itself) are overlaid — never
+    (its ``.env`` + hydrated sources, what a standalone ``synapse -p X`` loads itself) are overlaid — never
     a sibling profile's. Under multiplex with neither a target nor a bound scope the call raises
     (``get_secret``'s fail-closed contract): minting with the launch environ would sign in as the wrong
     profile. ``False`` keeps the provider scrub; the caller re-adds the few keys the child needs via
     ``get_secret``. ``target_home`` defaults to the active override; ``base`` replaces the
-    ``hermes_subprocess_env`` snapshot. The deployment's launch stamps (``DEPLOYMENT_STAMP_ENV``) are
+    ``synapse_subprocess_env`` snapshot. The deployment's launch stamps (``DEPLOYMENT_STAMP_ENV``) are
     removed last, whatever *base* or the profile overlay carried. ``own_profile`` is whether the target is the
     launch profile, for a caller that decided it by another rule (the plugin host, by the key the process
     remembered for its own path); by default ``_is_routed_home`` answers by where the process's own path
@@ -531,15 +531,15 @@ def served_model_cli_env() -> dict[str, str]:
     not the launch home) it gets that profile's credentials (:func:`served_profile_child_env`), never
     the launch profile's, with the Tier-1 secrets the overlay carried (bot tokens, a vault bootstrap
     token) stripped again. The launch profile's own child is built as before."""
-    override = get_hermes_home_override()
+    override = get_synapse_home_override()
     target = override or current_secret_scope_home()
     if not (target and _is_routed_home(target)):
-        return hermes_subprocess_env(inherit_credentials=True)
+        return synapse_subprocess_env(inherit_credentials=True)
     # The scrub reads the active home's policy (a renamed vault token): a scope stamped for the
     # target with no override is scrubbed under the target's home, its bound secrets kept.
     with contextlib.nullcontext() if override else bind_state(
             scope_for_profile(target), secrets=current_secret_scope(), terminal=False):
-        return hermes_subprocess_env(inherit_credentials=True,
+        return synapse_subprocess_env(inherit_credentials=True,
                                      base_env=served_profile_child_env(target_home=target, inherit_credentials=True))
 
 
@@ -557,14 +557,14 @@ def _profile_child_env(
 ) -> dict[str, str]:
     from agent.secret_scope import (
         UnscopedSecretError, build_profile_secret_scope, current_secret_scope, is_multiplex_active)
-    from hermes_constants import apply_scratch_tmp_env, get_hermes_home_override
-    env = dict(base) if base is not None else hermes_subprocess_env(inherit_credentials=inherit_credentials)
+    from synapse_constants import apply_scratch_tmp_env, get_synapse_home_override
+    env = dict(base) if base is not None else synapse_subprocess_env(inherit_credentials=inherit_credentials)
     if base is not None:
         strip_supervised_process_identity(env)
-    target = str(target_home or get_hermes_home_override() or "")
+    target = str(target_home or get_synapse_home_override() or "")
     routed = bool(target) and (_is_routed_home(target) if own_profile is None else not own_profile)
     if target:
-        env["HERMES_HOME"] = target
+        env["SYNAPSE_HOME"] = target
         apply_scratch_tmp_env(env)  # TMPDIR follows the served home, like HOME does
         if routed:
             strip_launch_profile_env(env, target, routed=True)
@@ -659,15 +659,15 @@ def host_gateway_child_env(
     (desktop, fleet restart, detached watcher) must not donate its dotenv to the
     multiplexer that owns the primary adapter map.
     """
-    from hermes_constants import get_default_hermes_root
-    return gateway_child_env(get_default_hermes_root(), base)
+    from synapse_constants import get_default_synapse_root
+    return gateway_child_env(get_default_synapse_root(), base)
 
 
 def _is_routed_home(target_home: str | Path) -> bool:
     """True when ``target_home`` is not the process's own (launch) home.
 
     Same launch-home identity as ``agent.secret_scope.serves_routed_profile()``: under a host that
-    mirrors the served profile into ``HERMES_HOME``, the live env var names the served home and the
+    mirrors the served profile into ``SYNAPSE_HOME``, the live env var names the served home and the
     launch residue would never be stripped from that profile's child env."""
     return not is_process_home(Path(target_home))
 
@@ -676,22 +676,22 @@ def strip_launch_profile_env(env: dict, target_home: str | Path | None = None, *
                              bridged_terminal: bool = True) -> dict:
     """Drop the LAUNCH profile's residue from a child env built for another served profile.
     ``os.environ`` holds the default profile's ``.env`` and its bridged ``TERMINAL_*`` settings;
-    the secret scrub removes credentials but not settings (``HERMES_MODEL``, ``TERMINAL_ENV``,
-    ``HERMES_LANGUAGE``...), so a standalone ``hermes -p X`` worker and a served one saw different
+    the secret scrub removes credentials but not settings (``SYNAPSE_MODEL``, ``TERMINAL_ENV``,
+    ``SYNAPSE_LANGUAGE``...), so a standalone ``synapse -p X`` worker and a served one saw different
     envs. The child re-loads X's own ``.env`` and bridges X's config itself. ``target_home``
     defaults to the active home override; no-op when there is no target or the target IS the
     launch profile. The authority test is "does this task serve a routed home", not "is the
     gateway-wide multiplex flag on": the Desktop/dashboard backend serves ``?profile=B`` by
-    installing a HERMES_HOME override without that flag. *routed* is that answer from a caller that
+    installing a SYNAPSE_HOME override without that flag. *routed* is that answer from a caller that
     decided it by another rule (``served_profile_child_env``'s *own_profile*). ``bridged_terminal=False``
     keeps a ``TERMINAL_*`` setting the launch ``.env`` and sources did not supply, for a caller that
     drops the launch config's own bridged settings itself (the dashboard chat)."""
-    from hermes_constants import get_hermes_home_override, get_routing_process_hermes_home
-    target = target_home or get_hermes_home_override()
+    from synapse_constants import get_synapse_home_override, get_routing_process_synapse_home
+    target = target_home or get_synapse_home_override()
     if not target or not (_is_routed_home(target) if routed is None else routed):
         return env
-    launch_home = get_routing_process_hermes_home()
-    from hermes_cli.config import TERMINAL_CONFIG_ENV_MAP
+    launch_home = get_routing_process_synapse_home()
+    from synapse_cli.config import TERMINAL_CONFIG_ENV_MAP
     # Folded strip: on Windows the env block is case-insensitive, so residue
     # stored under a variant casing is the same variable and must go too. The
     # selection folds the same way so a lowercase ``path`` in .env is still
@@ -706,8 +706,8 @@ def strip_launch_profile_env(env: dict, target_home: str | Path | None = None, *
     # it last, with override, so it beats the user's own .env) — leave them in place. Neither is
     # the config backend's deployment (which backend, which plane, which instance): it is the
     # instance's, and a child without it reads the target profile's config from another backend.
-    from hermes_cli.config_backend import deployment_env_names
-    from hermes_cli.env_loader import launch_dotenv_keys, managed_dotenv_keys, source_supplied_names
+    from synapse_cli.config_backend import deployment_env_names
+    from synapse_cli.env_loader import launch_dotenv_keys, managed_dotenv_keys, source_supplied_names
     managed_names = {key.upper() for key in managed_dotenv_keys()} | set(deployment_env_names())
     residue_names = {
         key.upper() for key in
@@ -728,7 +728,7 @@ def restore_managed_env(env: dict) -> dict:
     has been overlaid. ``_apply_managed_env`` gives those keys precedence over the user's own ``.env`` in
     the launch process; a routed child must see the same precedence, or the routed user's value for a
     managed key (``ORG_POLICY_FLAG=user-value``) silently wins over policy."""
-    from hermes_cli.env_loader import managed_dotenv_keys
+    from synapse_cli.env_loader import managed_dotenv_keys
     for key in managed_dotenv_keys():
         if key in os.environ:
             env[key] = os.environ[key]
@@ -737,7 +737,7 @@ def restore_managed_env(env: dict) -> dict:
 
 # --- Shell discovery ---
 def _find_bash() -> str:
-    """Resolve the shell Hermes runs commands with. Owned by pm (the store
+    """Resolve the shell Synapse runs commands with. Owned by pm (the store
     is the authority on bundled bash); this is a thin wrapper over
     pm.shell() for callers that need a bash binary."""
     import pm.shell
@@ -746,8 +746,8 @@ def _find_bash() -> str:
     if bash:
         return bash
     raise RuntimeError(
-        "No shell found. Hermes needs bash (Git for Windows on Windows). "
-        "Run `hermes pm install` or reinstall the bundle."
+        "No shell found. Synapse needs bash (Git for Windows on Windows). "
+        "Run `synapse pm install` or reinstall the bundle."
     )
 
 
@@ -786,7 +786,7 @@ def _prepend_missing_path_entries(existing_path: str, dirs: list[str]) -> str:
 
 
 def _user_tools_first(existing_path: str) -> str:
-    """*existing_path* with the user's tools before Hermes's (``pm.user_facing``) and, on
+    """*existing_path* with the user's tools before Synapse's (``pm.user_facing``) and, on
     Windows, Git Bash's dirs first. They go first even when already listed: they are store
     dirs that now sit behind the user's entries, and a non-login ``bash -c`` needs its
     coreutils ahead of System32's lookalikes."""
@@ -824,84 +824,84 @@ def _find_shell() -> str:
 _SANE_PATH = ("/opt/homebrew/bin:/opt/homebrew/sbin:"
               "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin")
 
-# Cached directory containing the ``hermes`` console-script.
+# Cached directory containing the ``synapse`` console-script.
 # ``_SENTINEL`` distinguishes "not resolved yet" from a resolved ``None``.
 _SENTINEL = object()
-_HERMES_BIN_DIR: str | None | object = _SENTINEL
+_SYNAPSE_BIN_DIR: str | None | object = _SENTINEL
 # True when the cached dir is a sealed payload's own launcher dir (see below).
-_HERMES_BIN_DIR_IS_PAYLOAD = False
+_SYNAPSE_BIN_DIR_IS_PAYLOAD = False
 
 
-def _resolve_hermes_bin_dir() -> str | None:
-    """Directory holding the ``hermes`` console-script, or None (cached). A gateway
+def _resolve_synapse_bin_dir() -> str | None:
+    """Directory holding the ``synapse`` console-script, or None (cached). A gateway
     launched by systemd/cron/a desktop launcher lacks the install dir on PATH and bare
-    ``hermes`` exits 127. Order: a sealed payload's own launcher dir; ``which``; absolute
-    ``sys.argv[0]`` naming a real hermes executable; ``sys.executable``'s dir if it holds
+    ``synapse`` exits 127. Order: a sealed payload's own launcher dir; ``which``; absolute
+    ``sys.argv[0]`` naming a real synapse executable; ``sys.executable``'s dir if it holds
     the shim."""
-    global _HERMES_BIN_DIR, _HERMES_BIN_DIR_IS_PAYLOAD
-    if _HERMES_BIN_DIR is not _SENTINEL:
-        return _HERMES_BIN_DIR if isinstance(_HERMES_BIN_DIR, str) else None
+    global _SYNAPSE_BIN_DIR, _SYNAPSE_BIN_DIR_IS_PAYLOAD
+    if _SYNAPSE_BIN_DIR is not _SENTINEL:
+        return _SYNAPSE_BIN_DIR if isinstance(_SYNAPSE_BIN_DIR, str) else None
     from pm.environments import payload_command_dir
 
-    # A payload's venv also holds a `hermes`, but on Windows its redirector names the
+    # A payload's venv also holds a `synapse`, but on Windows its redirector names the
     # build machine's interpreter, so PATH order must not decide which copy children get.
     payload_dir = payload_command_dir(Path(project_root_str()))
     if payload_dir is not None and payload_dir.is_dir():
-        _HERMES_BIN_DIR, _HERMES_BIN_DIR_IS_PAYLOAD = str(payload_dir), True
-        return _HERMES_BIN_DIR
-    which = shutil.which("hermes")
+        _SYNAPSE_BIN_DIR, _SYNAPSE_BIN_DIR_IS_PAYLOAD = str(payload_dir), True
+        return _SYNAPSE_BIN_DIR
+    which = shutil.which("synapse")
     argv0 = sys.argv[0] if sys.argv else ""
     base = os.path.basename(argv0).lower()
     exe_dir = os.path.dirname(sys.executable) if sys.executable else ""
-    shim = "hermes.exe" if _IS_WINDOWS else "hermes"
+    shim = "synapse.exe" if _IS_WINDOWS else "synapse"
     if which:
         candidate = os.path.dirname(which)
-    elif (os.path.isabs(argv0) and (base == "hermes" or base.startswith("hermes."))
+    elif (os.path.isabs(argv0) and (base == "synapse" or base.startswith("synapse."))
             and os.path.isfile(argv0)):
         candidate = os.path.dirname(argv0)
     else:
         candidate = exe_dir if exe_dir and os.path.isfile(os.path.join(exe_dir, shim)) else None
-    _HERMES_BIN_DIR = candidate if candidate and os.path.isdir(candidate) else None
-    _HERMES_BIN_DIR_IS_PAYLOAD = False
-    return _HERMES_BIN_DIR
+    _SYNAPSE_BIN_DIR = candidate if candidate and os.path.isdir(candidate) else None
+    _SYNAPSE_BIN_DIR_IS_PAYLOAD = False
+    return _SYNAPSE_BIN_DIR
 
 
-def _prepend_hermes_bin_dir(existing_path: str) -> str:
-    """Prepend the hermes install dir to ``existing_path`` if missing. A sealed payload's
+def _prepend_synapse_bin_dir(existing_path: str) -> str:
+    """Prepend the synapse install dir to ``existing_path`` if missing. A sealed payload's
     launcher dir moves to the front even when already listed: a login PATH can list
-    another install's ``hermes`` ahead of it."""
-    bin_dir = _resolve_hermes_bin_dir()
-    if bin_dir and _HERMES_BIN_DIR_IS_PAYLOAD:
+    another install's ``synapse`` ahead of it."""
+    bin_dir = _resolve_synapse_bin_dir()
+    if bin_dir and _SYNAPSE_BIN_DIR_IS_PAYLOAD:
         rest = [entry for entry in existing_path.split(os.pathsep) if entry and entry != bin_dir]
         return os.pathsep.join([bin_dir, *rest])
     return _prepend_missing_path_entries(existing_path, [bin_dir] if bin_dir else [])
 
 
 def _managed_runtime_path_entries() -> list[str]:
-    """Return existing Hermes-managed runtime dirs for the terminal subshell PATH.
+    """Return existing Synapse-managed runtime dirs for the terminal subshell PATH.
 
     The terminal tool spawns a subshell whose PATH is the agent process's PATH
-    plus ``_SANE_PATH``. Neither carries the runtimes Hermes installs for
-    itself, so on a machine where Hermes provisioned its own toolchain a
+    plus ``_SANE_PATH``. Neither carries the runtimes Synapse installs for
+    itself, so on a machine where Synapse provisioned its own toolchain a
     command the agent runs resolves a system copy instead — or nothing at all:
 
     - the pm store's node/npm entries — installed to satisfy the desktop
       toolchain; the agent's shell deserves the same.
-    - ``$HERMES_HOME/bin`` — the managed ``uv``. ``install.sh`` writes it there
+    - ``$SYNAPSE_HOME/bin`` — the managed ``uv``. ``install.sh`` writes it there
       and nothing has ever put that directory on PATH, so an install whose only
       uv is the managed one looks uv-less to both the agent and the model.
 
     Resolved per call rather than cached in a module constant because
-    ``get_hermes_home()`` is profile-scoped and a managed runtime can appear
+    ``get_synapse_home()`` is profile-scoped and a managed runtime can appear
     mid-process (a lazy pm install, a first browser install).
     """
     try:
         import pm
-        from hermes_constants import get_hermes_home
+        from synapse_constants import get_synapse_home
 
         env = pm.env_for("npm", base_env={"PATH": ""})
         managed = [Path(d) for d in env.get("PATH", "").split(os.pathsep) if d]
-        candidates = [*managed, get_hermes_home() / "bin"]
+        candidates = [*managed, get_synapse_home() / "bin"]
         return [str(d) for d in candidates if d.is_dir()]
     except Exception:
         return []
@@ -944,7 +944,7 @@ def _apply_windows_msys_bash_env_defaults(env: dict) -> None:
 
     Git Bash rewrites arguments that look like Unix paths (``/FO``, ``/TN``, ``/Create``) into
     ``C:/.../git/FO``-style paths, which breaks native Windows commands such as ``tasklist``, ``schtasks``,
-    and ``wmic``. Hermes runs terminal commands through bash on Windows, so set the standard MSYS opt-out by
+    and ``wmic``. Synapse runs terminal commands through bash on Windows, so set the standard MSYS opt-out by
     default. Refs #56700.
     MSYS2-proper and Cygwin bash (which ``_find_bash`` can still return via the final ``shutil.which``
     fallback) ignore it and honor ``MSYS2_ARG_CONV_EXCL`` instead, so set both. ``*`` disables all argv
@@ -1009,24 +1009,24 @@ def _make_run_env(env: dict) -> dict:
     if published:
         run_env.update(published)
         run_env.pop("WAYLAND_DISPLAY", None)  # X11 desktop; a leaked Wayland socket flips GTK/Chromium backends
-    # A `hermes chat -q` this command runs is this turn's request, not a person's (agent.turn_lineage).
+    # A `synapse chat -q` this command runs is this turn's request, not a person's (agent.turn_lineage).
     mark_turn_child_env(run_env)
     return run_env
 
 
-# --- Hermes venv / repo-root detection (module-level, computed once) ---
+# --- Synapse venv / repo-root detection (module-level, computed once) ---
 # Owned here; read lazily by terminal_backends.local_pythonpath (tests patch here).
 # The Electron app prepends the repo root to PYTHONPATH so the backend can ``import
 # tools``; other subprocesses must not inherit it. Aliases: launchers may emit other
-# spellings — the Windows gateway launcher renders Hermes-owned paths under the
-# configured HERMES_HOME spelling (possibly a junction to another drive).
-_hermes_repo_root: Path = Path(project_root_str())
-_hermes_repo_root_aliases: tuple[Path, ...] = _build_hermes_repo_root_aliases(
+# spellings — the Windows gateway launcher renders Synapse-owned paths under the
+# configured SYNAPSE_HOME spelling (possibly a junction to another drive).
+_synapse_repo_root: Path = Path(project_root_str())
+_synapse_repo_root_aliases: tuple[Path, ...] = _build_synapse_repo_root_aliases(
     # The repo root as this file's own path spells it: one parent per dot in the module name.
-    _hermes_repo_root, Path(__file__).absolute().parents[__name__.count(".")], get_process_hermes_home())
+    _synapse_repo_root, Path(__file__).absolute().parents[__name__.count(".")], get_process_synapse_home())
 _in_venv: bool = (getattr(sys, "base_prefix", sys.prefix) != sys.prefix
                   or hasattr(sys, "real_prefix"))  # real_prefix: virtualenv<20
-_hermes_site_packages: list[Path] | None = None  # lazily cached by local_pythonpath
+_synapse_site_packages: list[Path] | None = None  # lazily cached by local_pythonpath
 
 
 # --- Login-shell init files ---
@@ -1034,7 +1034,7 @@ def _read_terminal_shell_init_config() -> tuple[list[str], bool]:
     """(shell_init_files, auto_source_bashrc) from config.yaml; defaults on any
     failure so terminal execution never breaks."""
     try:
-        from hermes_cli.config import load_config
+        from synapse_cli.config import load_config
         terminal_cfg = (load_config() or {}).get("terminal") or {}
         files = terminal_cfg.get("shell_init_files") or []
         if not isinstance(files, list):
@@ -1080,7 +1080,7 @@ def _append_dropped_path_entries(cmd_string: str, parent_path: str) -> str:
     A login profile can reset PATH outright (Debian's ``/etc/profile``, so every
     Debian/Ubuntu image and host), and the snapshot's ``export -p`` then pins the reset
     PATH over the spawn env for every later command: in the Docker image that loses
-    ``/opt/hermes/bin`` and bare ``hermes`` exits 127 (#56634). Dropped dirs go AFTER
+    ``/opt/synapse/bin`` and bare ``synapse`` exits 127 (#56634). Dropped dirs go AFTER
     the login PATH in parent order, so a command that resolved before still resolves
     to the same binary (the user's nvm/pyenv keep precedence); only commands that had
     no match gain one. Present entries are never duplicated; missing absolute dirs are skipped.
@@ -1093,9 +1093,9 @@ def _append_dropped_path_entries(cmd_string: str, parent_path: str) -> str:
                if d and (not os.path.isabs(d) or os.path.isdir(d))]
     if not entries:
         return cmd_string
-    restore = (f"for __hermes_p in {' '.join(shlex.quote(d) for d in entries)}; do "
-               'case ":$PATH:" in *":$__hermes_p:"*) ;; *) PATH="${PATH:+$PATH:}$__hermes_p" ;; esac; '
-               "done; unset __hermes_p; export PATH")
+    restore = (f"for __synapse_p in {' '.join(shlex.quote(d) for d in entries)}; do "
+               'case ":$PATH:" in *":$__synapse_p:"*) ;; *) PATH="${PATH:+$PATH:}$__synapse_p" ;; esac; '
+               "done; unset __synapse_p; export PATH")
     return restore + "\n" + cmd_string
 
 
@@ -1127,7 +1127,7 @@ def _wait_for_group_exit(proc, pgid: int, timeout: float) -> bool:
 
 
 def _stop_foreground_scope_unit(proc) -> None:
-    unit = getattr(proc, "_hermes_scope_unit", None)
+    unit = getattr(proc, "_synapse_scope_unit", None)
     if unit and not systemd_scope._stop_systemd_unit(unit):
         logger.debug(
             "foreground scope %s could not be reaped; the unit may "
@@ -1165,11 +1165,11 @@ def _start_posix_group_term(proc) -> _PendingPosixGroupKill | None:
     """Phase 1 of POSIX group teardown: snapshot descendants and send SIGTERM without waiting.
     Returns a pending token when the group needs a TERM grace wait + SIGKILL escalation, or
     None when teardown already completed."""
-    expected_start = getattr(proc, "_hermes_pgid_start", None)
+    expected_start = getattr(proc, "_synapse_pgid_start", None)
     try:
         pgid = os.getpgid(proc.pid)
     except ProcessLookupError:
-        if (pgid := getattr(proc, "_hermes_pgid", None)) is None:
+        if (pgid := getattr(proc, "_synapse_pgid", None)) is None:
             raise
     descendants = _snapshot_descendants(proc.pid)
     if not _leader_is_ours(pgid, expected_start):
@@ -1357,7 +1357,7 @@ def _kill_process_windows(proc) -> None:
 # command still runs inside the gateway's own cgroup, so a memory-heavy foreground
 # build/test can push that cgroup past MemoryHigh/MemoryMax and let systemd-oomd kill the
 # whole messaging control plane — the same failure domain the background fix closed.
-_FOREGROUND_SCOPE_PREFIX = "hermes-fg"
+_FOREGROUND_SCOPE_PREFIX = "synapse-fg"
 
 
 _FOREGROUND_DEGRADED_CONSEQUENCE = (
@@ -1489,7 +1489,7 @@ class LocalEnvironment(BaseEnvironment):
 
     _passwordless_sudo_probe_supported = True
     _profile_scoped_passthrough = True
-    # Commands run on the Hermes host itself — controller-side platform behavior
+    # Commands run on the Synapse host itself — controller-side platform behavior
     # (macOS TCC pruning, etc.) legitimately applies here.
     is_local = True
     # A subclass that confines its commands (a sandbox) sets this False: see BaseEnvironment.
@@ -1510,7 +1510,7 @@ class LocalEnvironment(BaseEnvironment):
         """Plus the plugins' session env names: each command gets its own session's values. Plus the
         config-declared key holders, secret-source bootstrap tokens, plugin strip keys and plugin secrets: a key the
         snapshot captured before its declaration (or the plugin's registration) stays out."""
-        from hermes_cli.plugins_session_env import session_env_names
+        from synapse_cli.plugins_session_env import session_env_names
         # These names match in any case, and the declared ones and the tokens with a numbered
         # suffix too (``_filter_secret_env``, ``_is_provider_env_blocklisted``), so every such
         # spelling the env or the captured shell state holds is excluded: a login profile may
@@ -1555,18 +1555,18 @@ class LocalEnvironment(BaseEnvironment):
 
     def get_temp_dir(self) -> str:
         """Shell-safe writable temp dir. Precedence: ``TERMINAL_TEMP_DIR``, TMPDIR/TMP/TEMP
-        (Termux has no system temp dir), ``HERMES_HOME/cache/terminal`` (real storage: a
-        tmpfs system temp dir fills under Hermes load; pruned by ``cleanup_terminal_temp_cache``),
+        (Termux has no system temp dir), ``SYNAPSE_HOME/cache/terminal`` (real storage: a
+        tmpfs system temp dir fills under Synapse load; pruned by ``cleanup_terminal_temp_cache``),
         ``tempfile.gettempdir()``; backend env before process env so terminal.env
         overrides work. Windows: ``%TEMP%`` often has spaces that break unquoted bash,
-        so always the HERMES_HOME cache dir with forward slashes (bash- and Python-valid)."""
+        so always the SYNAPSE_HOME cache dir with forward slashes (bash- and Python-valid)."""
         if _IS_WINDOWS:
             for key in ("TERMINAL_TEMP_DIR", "TMPDIR"):
                 candidate = self.env.get(key) or os.environ.get(key)
                 if candidate and os.path.isabs(candidate) and os.path.isdir(candidate):
                     return Path(candidate).as_posix()
             cache_dir = (_default_terminal_temp_dir()
-                         or Path(tempfile.gettempdir()) / "hermes_terminal")
+                         or Path(tempfile.gettempdir()) / "synapse_terminal")
             cache_dir.mkdir(parents=True, exist_ok=True)
             _prune_terminal_temp_once()
             return str(cache_dir).replace("\\", "/")
@@ -1688,23 +1688,23 @@ class LocalEnvironment(BaseEnvironment):
             for fd in (secret_fd, source_fd, restore_fd):
                 if fd >= 0:
                     os.close(fd)  # the child holds its copy; the reader sees EOF once it is gone
-        proc._hermes_command_file = command_file
-        proc._hermes_secret_reader = secret_reader
+        proc._synapse_command_file = command_file
+        proc._synapse_secret_reader = secret_reader
         if not _IS_WINDOWS:
             # The command dies with this process however it dies: a SIGKILLed / OOM-killed host left a
             # running `npm run dev` or `sleep` on init. Released once the wait returns (see below).
             own_process_groups([proc.pid])
             # start_new_session: the group is the leader's pid by construction (a getpgid read-back
             # fails on macOS once a fast `cmd &` wrapper has exited, losing the group).
-            proc._hermes_owned_pgid = proc._hermes_pgid = proc.pid
+            proc._synapse_owned_pgid = proc._synapse_pgid = proc.pid
             # Record the group leader's start-time fingerprint so _kill_process can
             # detect PID/PGID recycling before signalling the group (#43044). The
             # psutil fallback in get_process_start_time captures a baseline on every
             # platform, macOS included.
             from gateway.status import get_process_start_time
-            proc._hermes_pgid_start = get_process_start_time(proc.pid)
+            proc._synapse_pgid_start = get_process_start_time(proc.pid)
         if scope_unit:
-            proc._hermes_scope_unit = scope_unit
+            proc._synapse_scope_unit = scope_unit
         if stdin_data is not None:
             _pipe_stdin(proc, stdin_data)
         return proc
@@ -1713,27 +1713,27 @@ class LocalEnvironment(BaseEnvironment):
         """Base wait, then hand the command's group back from the owner-death supervisor: once the
         command returned, what it left running in the background (`server &`) is not ours to kill,
         exactly as on a graceful exit. A command that yielded to background took the group with it
-        (``ProcessRegistry.adopt_local`` clears ``_hermes_owned_pgid``). The secret hand-off reader
+        (``ProcessRegistry.adopt_local`` clears ``_synapse_owned_pgid``). The secret hand-off reader
         is joined first, so the next command sees what this one exported."""
         try:
             return super()._wait_for_process(proc, *args, **kwargs)
         finally:
             # A failed shell startup may never have evaluated its unlink prefix.
-            command_file = getattr(proc, "_hermes_command_file", None)
+            command_file = getattr(proc, "_synapse_command_file", None)
             if command_file is not None and proc.poll() is not None:
                 with contextlib.suppress(OSError):
                     os.unlink(command_file)
-            if (reader := getattr(proc, "_hermes_secret_reader", None)) is not None:
+            if (reader := getattr(proc, "_synapse_secret_reader", None)) is not None:
                 reader.join(timeout=2)
-            if (owned_pgid := getattr(proc, "_hermes_owned_pgid", None)) is not None:
-                proc._hermes_owned_pgid = None
+            if (owned_pgid := getattr(proc, "_synapse_owned_pgid", None)) is not None:
+                proc._synapse_owned_pgid = None
                 release_process_groups([owned_pgid])
 
     def _spawn_long_lived(self, argv: list[str], child_env: dict | None) -> subprocess.Popen:
         """A long-lived process on this host: the same run environment as a command, owned so it and
-        its group die with Hermes however Hermes dies (``spawn_owned``), stdin/stdout as byte pipes.
+        its group die with Synapse however Synapse dies (``spawn_owned``), stdin/stdout as byte pipes.
         ``_stop_long_lived`` kills the group and releases it."""
-        from hermes_cli.process_identity import spawn_owned
+        from synapse_cli.process_identity import spawn_owned
         cwd = self.cwd
         prefix = self._launch_prefix(HostLaunch(cwd, "service", False))
         proc = spawn_owned(  # windows-footgun: ok — argv list, no shell; group kill gated on _IS_WINDOWS
@@ -1745,7 +1745,7 @@ class LocalEnvironment(BaseEnvironment):
             # spawn_owned starts a new session, so the group is the leader's pid by construction.
             # Never read back with getpgid: a leader that already exited (a fast `cmd &; exit`) has
             # no pgid on macOS, and the stop could then never reach the descendants it left behind.
-            proc._hermes_pgid = proc._hermes_owned_pgid = proc.pid
+            proc._synapse_pgid = proc._synapse_owned_pgid = proc.pid
         return proc
 
     def _start_graceful_kill(self, proc):
@@ -1789,16 +1789,16 @@ class LocalEnvironment(BaseEnvironment):
         if _IS_WINDOWS:  # already a forced tree kill
             return self._kill_process(proc)
         with contextlib.suppress(OSError):
-            pgid = getattr(proc, "_hermes_pgid", None) or os.getpgid(proc.pid)
+            pgid = getattr(proc, "_synapse_pgid", None) or os.getpgid(proc.pid)
             # PID-reuse guard (#43044): never SIGKILL a group whose leader's start time
             # no longer matches the spawn-time baseline — the PGID may have been recycled
             # onto an unrelated process group. Comparison is drift-tolerant (#117505);
             # without a baseline keep the legacy best-effort behaviour.
-            if pgid != os.getpgrp() and _leader_is_ours(pgid, getattr(proc, "_hermes_pgid_start", None)):
+            if pgid != os.getpgrp() and _leader_is_ours(pgid, getattr(proc, "_synapse_pgid_start", None)):
                 os.killpg(pgid, signal.SIGKILL)  # windows-footgun: ok — POSIX only (_IS_WINDOWS returned above)
         with contextlib.suppress(OSError):
             proc.kill()
-        unit = getattr(proc, "_hermes_scope_unit", None)
+        unit = getattr(proc, "_synapse_scope_unit", None)
         systemctl = shutil.which("systemctl") if unit else None
         if systemctl:
             # A setsid escapee lives in the scope, not the gateway cgroup, so the gateway

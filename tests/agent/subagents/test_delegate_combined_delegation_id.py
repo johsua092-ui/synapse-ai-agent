@@ -22,7 +22,7 @@ from agent.subagents.live_log import create_live_transcripts
 
 @pytest.mark.parametrize("persistent", [False, True])
 def test_docker_live_transcript_visibility(monkeypatch, tmp_path, persistent):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     monkeypatch.setenv("TERMINAL_ENV", "docker")
     monkeypatch.setenv("TERMINAL_CONTAINER_PERSISTENT", str(persistent))
     monkeypatch.setattr("agent.subagents.child_run._get_child_timeout", lambda: None)

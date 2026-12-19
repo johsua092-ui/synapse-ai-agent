@@ -9,7 +9,7 @@ anthropic = pytest.importorskip("anthropic")
 pytest.importorskip("boto3")
 
 from agent import anthropic_adapter, secret_scope
-from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+from synapse_constants import reset_synapse_home_override, set_synapse_home_override
 
 
 @pytest.fixture
@@ -41,13 +41,13 @@ def requests_sent(tmp_path, monkeypatch):
 def _profile(home, env):
     home.mkdir(exist_ok=True)
     (home / ".env").write_text(env, encoding="utf-8")
-    home_token = set_hermes_home_override(str(home))
+    home_token = set_synapse_home_override(str(home))
     secret_token = secret_scope.set_secret_scope(secret_scope.build_profile_secret_scope(home))
     try:
         yield
     finally:
         secret_scope.reset_secret_scope(secret_token)
-        reset_hermes_home_override(home_token)
+        reset_synapse_home_override(home_token)
 
 
 def _request():
@@ -84,7 +84,7 @@ def test_multiplex_profiles_sign_converse_with_their_own_credential(tmp_path, mo
     otherwise prefer."""
     pytest.importorskip("botocore.session", reason="botocore (bedrock extra) required")
     from agent import bedrock_adapter, secret_scope
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from synapse_constants import reset_synapse_home_override, set_synapse_home_override
 
     for var in ("AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN", "AWS_PROFILE"):
         monkeypatch.delenv(var, raising=False)
@@ -103,7 +103,7 @@ def test_multiplex_profiles_sign_converse_with_their_own_credential(tmp_path, mo
         home = tmp_path / name
         home.mkdir()
         (home / ".env").write_text(homes[name], encoding="utf-8")
-        h_tok = set_hermes_home_override(str(home))
+        h_tok = set_synapse_home_override(str(home))
         s_tok = secret_scope.set_secret_scope(secret_scope.build_profile_secret_scope(home))
         sent = {}
 
@@ -117,7 +117,7 @@ def test_multiplex_profiles_sign_converse_with_their_own_credential(tmp_path, mo
                 client.converse(modelId="m", messages=[{"role": "user", "content": [{"text": "hi"}]}])
         finally:
             secret_scope.reset_secret_scope(s_tok)
-            reset_hermes_home_override(h_tok)
+            reset_synapse_home_override(h_tok)
         auth = sent["auth"]
         return auth.decode() if isinstance(auth, bytes) else auth
 

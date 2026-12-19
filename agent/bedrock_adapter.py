@@ -52,7 +52,7 @@ _AWS_SCOPED_CREDENTIAL_VARS: tuple[tuple[str, str], ...] = (
 def scoped_aws_session_kwargs() -> dict[str, str]:
     """``boto3.session.Session`` kwargs from the routed profile's secret scope, ``{}`` when unscoped.
 
-    Under a HERMES_HOME override the process env holds the LAUNCH profile's ``AWS_*`` (or nothing), so
+    Under a SYNAPSE_HOME override the process env holds the LAUNCH profile's ``AWS_*`` (or nothing), so
     every Bedrock client for a served profile must be built from that profile's own ``.env`` values.
     Under multiplexing a profile that sets none of its own must NOT get ``{}`` — ``boto3.Session()``
     would then resolve the ambient default chain (process env, ~/.aws, instance metadata), i.e. the
@@ -61,8 +61,8 @@ def scoped_aws_session_kwargs() -> dict[str, str]:
     ``AZURE_CLIENT_ID``-only managed-identity opt-in). So does the profile's own
     ``AWS_BEARER_TOKEN_BEDROCK`` (a Bedrock API key) — it is not a Session kwarg, so the bearer
     client is assembled in ``_cached_client``, not here (#132685)."""
-    from hermes_constants import get_hermes_home_override
-    if get_hermes_home_override() is None:
+    from synapse_constants import get_synapse_home_override
+    if get_synapse_home_override() is None:
         return {}
     from agent.secret_scope import current_secret_scope, is_multiplex_active
     scope = current_secret_scope() or {}
@@ -133,7 +133,7 @@ def _require_boto3():
     if version < _MIN_BOTO3_VERSION:
         raise RuntimeError(
             f"boto3 {boto3.__version__} does not support converse_stream "
-            f"(minimum 1.34.59 required). Run: hermes pm repair"
+            f"(minimum 1.34.59 required). Run: synapse pm repair"
         )
     return boto3
 
@@ -141,7 +141,7 @@ def _require_boto3():
 def _new_client(factory: Any, service: str, region: str, read_timeout: Optional[float], *,
                 signature_version: Optional[str] = None):
     """``factory.client(...)`` with botocore's own timeouts (60s read / 60s connect) unless a
-    request timeout is configured. The model-call client makes one attempt per call: Hermes's
+    request timeout is configured. The model-call client makes one attempt per call: Synapse's
     retry loop owns retries and backoff (throttles classify as rate_limit there), and botocore's
     default of 5 attempts re-sends a read timeout, so a hung call took ~5x the timeout to fail.
     ``total_max_attempts`` counts the first request; ``max_attempts`` would count retries only."""
@@ -159,13 +159,13 @@ def _cached_client(cache: dict[tuple[str, Optional[float]], Any], service: str, 
     """Get or create a boto3 client per (region, read timeout). Unscoped: the default credential
     chain. Routed profile: one client per (home, service, region, read timeout), built from that
     profile's scoped ``AWS_*`` (falling back to the default chain only for what the profile does not set)."""
-    from hermes_constants import get_hermes_home_override, hermes_home_key
-    if get_hermes_home_override() is None:
+    from synapse_constants import get_synapse_home_override, synapse_home_key
+    if get_synapse_home_override() is None:
         key = (region, read_timeout)
         if key not in cache:
             cache[key] = _new_client(_require_boto3(), service, region, read_timeout)
         return cache[key]
-    home_key = (hermes_home_key(), service, region, read_timeout)
+    home_key = (synapse_home_key(), service, region, read_timeout)
     client = _bedrock_clients_by_home.get(home_key)
     if client is None:
         # Scope check first: a cred-less multiplex profile must hit the ambient-chain
@@ -195,7 +195,7 @@ def _get_bedrock_runtime_client(region: str, model: Optional[str] = None):
     request timeout (``providers.bedrock.models.<model>.timeout_seconds`` over
     ``providers.bedrock.request_timeout_seconds``). Resolved per call, so a model switch or a
     fallback to another Bedrock model gets that model's budget, not the one the session started with."""
-    from hermes_cli.timeouts import get_provider_request_timeout
+    from synapse_cli.timeouts import get_provider_request_timeout
     return _cached_client(_bedrock_runtime_client_cache, "bedrock-runtime", region,
                           read_timeout=get_provider_request_timeout("bedrock", model))
 
@@ -217,10 +217,10 @@ def reset_client_cache():
 def invalidate_runtime_client(region: str) -> bool:
     """Evict one region's cached ``bedrock-runtime`` clients, every read timeout (stale HTTP pool);
     True if any was evicted."""
-    from hermes_constants import get_hermes_home_override, hermes_home_key
-    if get_hermes_home_override() is not None:
+    from synapse_constants import get_synapse_home_override, synapse_home_key
+    if get_synapse_home_override() is not None:
         cache: dict = _bedrock_clients_by_home
-        prefix = (hermes_home_key(), "bedrock-runtime", region)
+        prefix = (synapse_home_key(), "bedrock-runtime", region)
     else:
         cache, prefix = _bedrock_runtime_client_cache, (region,)
     stale = [key for key in list(cache) if key[:len(prefix)] == prefix]
@@ -290,12 +290,12 @@ def is_bedrock_openai_base_url(base_url: str) -> bool:
 def resolve_bedrock_bearer_token(env: Optional[dict[str, str]] = None) -> str:
     """Return AWS_BEARER_TOKEN_BEDROCK when Bedrock API-key auth is configured.
 
-    Under a HERMES_HOME override the read goes through the profile secret scope so a
+    Under a SYNAPSE_HOME override the read goes through the profile secret scope so a
     served profile never inherits the launch profile's bearer from the process env."""
     if env is not None:
         return (env.get("AWS_BEARER_TOKEN_BEDROCK", "") or "").strip()
-    from hermes_constants import get_hermes_home_override
-    if get_hermes_home_override() is not None:
+    from synapse_constants import get_synapse_home_override
+    if get_synapse_home_override() is not None:
         from agent.secret_scope import get_secret
         return (get_secret("AWS_BEARER_TOKEN_BEDROCK", "") or "").strip()
     return (os.environ.get("AWS_BEARER_TOKEN_BEDROCK", "") or "").strip()
@@ -317,9 +317,9 @@ def _bedrock_openai_session():
     paid one role-credential fetch per model call and lost botocore's refresh grace (#129720).
     The slot is per profile home and is rebuilt when the scoped kwargs or the ambient AWS env change,
     so a multiplexed profile never signs with another profile's Session."""
-    from hermes_constants import get_hermes_home_override, hermes_home_key
+    from synapse_constants import get_synapse_home_override, synapse_home_key
     kwargs = scoped_aws_session_kwargs()
-    home_key = hermes_home_key() if get_hermes_home_override() is not None else ""
+    home_key = synapse_home_key() if get_synapse_home_override() is not None else ""
     inputs = tuple(sorted(kwargs.items())) + _aws_ambient_env()
     boto3 = _require_boto3()
     with _bedrock_openai_session_lock:
@@ -470,13 +470,13 @@ def _boto3_chain_has_credentials(*, instance_metadata: bool = True) -> bool:
 
 
 def _aws_auth_detection_env() -> dict[str, str]:
-    """Env for AWS auth detection. Under a HERMES_HOME override each chain var resolves through
+    """Env for AWS auth detection. Under a SYNAPSE_HOME override each chain var resolves through
     ``get_secret``, the lookup ``resolve_bedrock_bearer_token`` uses: the profile's secret scope
     first, then ``os.environ`` unless the task serves another profile. Under multiplexing the
     process env holds the LAUNCH profile's ``AWS_*``, which must not admit or label a served
     profile, so a served profile sees only its own scope and nothing when none is bound."""
-    from hermes_constants import get_hermes_home_override
-    if get_hermes_home_override() is None:
+    from synapse_constants import get_synapse_home_override
+    if get_synapse_home_override() is None:
         return dict(os.environ)
     from agent.secret_scope import UnscopedSecretError, get_secret
     names = {var for group in _AWS_AUTH_ENV_CHAIN for var in group}
@@ -491,7 +491,7 @@ def resolve_aws_auth_env_var(
 ) -> Optional[str]:
     """Name of the active AWS auth source: env vars first (no I/O), then ``"iam-role"`` via boto3's chain, else None.
 
-    Unscoped, the env-var read defaults to the routed profile's secret scope under a HERMES_HOME
+    Unscoped, the env-var read defaults to the routed profile's secret scope under a SYNAPSE_HOME
     override, so a served profile's own bearer/key pair answers — never the launch env's (#132685)."""
     env = env if env is not None else _aws_auth_detection_env()
     for group in _AWS_AUTH_ENV_CHAIN:
@@ -527,7 +527,7 @@ def resolve_bedrock_runtime_region(config: Optional[dict[str, Any]] = None) -> s
     endpoint must use this so auxiliary calls never leave the primary runtime's region. *config* skips disk."""
     if config is None:
         with suppress(Exception):
-            from hermes_cli.config import load_config_readonly
+            from synapse_cli.config import load_config_readonly
             config = load_config_readonly()
     cfg_region = str(((config or {}).get("bedrock") or {}).get("region") or "").strip()
     return cfg_region or resolve_bedrock_region()
@@ -544,7 +544,7 @@ def bedrock_guardrail_config(config: Optional[dict[str, Any]] = None) -> Optiona
     if config is None:
         config = {}
         with suppress(Exception):
-            from hermes_cli.config import load_config_readonly
+            from synapse_cli.config import load_config_readonly
             config = load_config_readonly()
     gr = ((config or {}).get("bedrock") or {}).get("guardrail") or {}
     if not (gr.get("guardrail_identifier") and gr.get("guardrail_version")):
@@ -598,7 +598,7 @@ def bind_bedrock_runtime(agent, base_url: str, api_mode: str) -> None:
     agent._is_anthropic_oauth = False
     if api_mode == "anthropic_messages":
         from agent.anthropic_adapter import build_anthropic_bedrock_client
-        from hermes_cli.timeouts import get_provider_request_timeout
+        from synapse_cli.timeouts import get_provider_request_timeout
         agent._anthropic_client = build_anthropic_bedrock_client(
             agent._bedrock_region, timeout=get_provider_request_timeout("bedrock", getattr(agent, "model", None)))
     else:
@@ -1557,10 +1557,10 @@ def discover_bedrock_models(region: str, provider_filter: Optional[list[str]] = 
     by name; [] when the client cannot be built."""
     # The list is account-scoped (whichever credentials the control client signs with), so a routed
     # profile gets its own entry; unscoped keeps the region:filter key byte-for-byte.
-    from hermes_constants import get_hermes_home_override, hermes_home_key
+    from synapse_constants import get_synapse_home_override, synapse_home_key
     cache_key = f"{region}:{','.join(sorted(provider_filter or []))}"
-    if get_hermes_home_override() is not None:
-        cache_key = f"{hermes_home_key()}|{cache_key}"
+    if get_synapse_home_override() is not None:
+        cache_key = f"{synapse_home_key()}|{cache_key}"
     cached = _discovery_cache.get(cache_key)
     if cached and (time.time() - cached["timestamp"]) < _DISCOVERY_CACHE_TTL_SECONDS:
         return cached["models"]

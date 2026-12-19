@@ -4,7 +4,7 @@ import { useStore } from '@nanostores/react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { Sheet, SheetContent } from '@/components/ui/sheet'
-import type { ProfileScope } from '@/hermes'
+import type { ProfileScope } from '@/synapse'
 import { useI18n } from '@/i18n'
 import { useRootAttribute } from '@/lib/root-attribute'
 import { notify, readableError } from '@/store/notifications'

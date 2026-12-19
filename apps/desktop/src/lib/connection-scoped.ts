@@ -16,7 +16,7 @@ import { readKey, writeKey } from './storage'
 // CONNECTION scope: a `connectionScopedAtom` behaves like `persistentAtom`,
 // but its storage key follows the active connection. The local connection
 // keeps the BARE key — byte-identical behavior for single-backend users, the
-// same contract as `backendScopeKey` in @hermes/shared — while a remote
+// same contract as `backendScopeKey` in @synapse/shared — while a remote
 // connection gets `<key>.remote.<encoded endpoint>.<encoded profile>` by
 // default (the shape `workspaceCwdKey` already established). The endpoint is
 // the dialed baseUrl, except for SSH (`connectionEndpoint`). Gateway-wide
@@ -30,7 +30,7 @@ import { readKey, writeKey } from './storage'
 // profile keys). Backend-mirrored lists (pins) self-heal from the gateway's
 // own rows instead.
 
-/** Minimal slice of HermesConnection this module keys on. */
+/** Minimal slice of SynapseConnection this module keys on. */
 export interface ConnectionScopeDescriptor {
   baseUrl?: string
   /** Registry id of the connection ("mini", "192-168-31-91"). */

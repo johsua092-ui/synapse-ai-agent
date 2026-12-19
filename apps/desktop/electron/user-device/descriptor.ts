@@ -26,8 +26,8 @@ export interface DescriptorHost {
   version: string
   env: NodeJS.ProcessEnv
   appVersion: string
-  /** `<hermes home>/tools`, where PM installs cua-driver and Git. */
-  hermesToolsDirs: string[]
+  /** `<synapse home>/tools`, where PM installs cua-driver and Git. */
+  synapseToolsDirs: string[]
   bundledToolsDir?: null | string
   exists: (file: string) => boolean
   readdir: (dir: string) => string[]
@@ -37,7 +37,7 @@ export interface DescriptorHost {
 }
 
 export function realDescriptorHost(
-  partial: Pick<DescriptorHost, 'appVersion' | 'bundledToolsDir' | 'findOnPath' | 'hermesToolsDirs'>
+  partial: Pick<DescriptorHost, 'appVersion' | 'bundledToolsDir' | 'findOnPath' | 'synapseToolsDirs'>
 ): DescriptorHost {
   return {
     arch: process.arch,
@@ -148,12 +148,12 @@ export function shellPath(nativePath: string, platform: NodeJS.Platform): string
 const CUA_DRIVER_NAMES = ['cua-driver', 'cua-driver.exe']
 
 /**
- * The newest PM install under a Hermes tools dir, else cua-driver on PATH. The pinned PM copy
+ * The newest PM install under a Synapse tools dir, else cua-driver on PATH. The pinned PM copy
  * wins, as it does for the backend's own driver (`resolve_cua_driver_cmd`): a stale driver left
  * on PATH (`~/.local/bin`) may predate the runtime contract the backend speaks.
  */
 export function findCuaDriver(host: DescriptorHost): null | string {
-  for (const root of host.hermesToolsDirs) {
+  for (const root of host.synapseToolsDirs) {
     let entries: string[]
 
     try {

@@ -30,7 +30,7 @@ _SURPLUS_EOF_PROBE = shlex.join([sys.executable, "-c", (
 @pytest.fixture
 def registry(monkeypatch):
     # A live pgid would start the owner-death supervisor for this test process.
-    monkeypatch.setattr("hermes_cli.process_identity._update_supervised_pgids", lambda verb, pgids: None)
+    monkeypatch.setattr("synapse_cli.process_identity._update_supervised_pgids", lambda verb, pgids: None)
     return ProcessRegistry()
 
 

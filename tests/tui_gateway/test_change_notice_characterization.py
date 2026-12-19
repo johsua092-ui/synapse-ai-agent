@@ -1,6 +1,6 @@
 """Characterization of the ``sessions.changed`` notices ``change_notice_log`` builds from a profile store.
 
-Every case drives the watcher's own path on a store Hermes created (``open_persistence``): the per-poll
+Every case drives the watcher's own path on a store Synapse created (``open_persistence``): the per-poll
 signature, ``seed_session_baseline`` at watcher start, then ``diff_profile_sessions`` per poll, and pins
 the exact notice dicts. The cases cover the ordinary edits, a store larger than the tracked window, the
 journal and trigger fallbacks, ties in the activity order, and stores that cannot be read.

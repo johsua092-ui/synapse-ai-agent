@@ -16,7 +16,7 @@ import { $fleetRoster, agentBackendProfile } from '@/store/fleet-roster'
 import { notify, notifyError } from '@/store/notifications'
 import { runExportProfileFlow, runImportProfileFlow } from '@/store/profile-share'
 import { canOpenNewWindow, openNewWindow } from '@/store/windows'
-import type { ProfileInfo } from '@/types/hermes'
+import type { ProfileInfo } from '@/types/synapse'
 
 import { useHiddenAgentCopy } from '../chat/sidebar/hidden-agent-copy'
 

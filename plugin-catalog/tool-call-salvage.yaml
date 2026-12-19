@@ -1,5 +1,5 @@
 name: tool-call-salvage
-repo: https://github.com/Julientalbot/hermes-tool-call-salvage
+repo: https://github.com/Julientalbot/synapse-tool-call-salvage
 sha: eae346510d680c3e6de211ef254e69b29ab95e4a
 version: "0.2.0"
 title: Tool Call Salvage
@@ -12,13 +12,13 @@ description: >-
   and limited to the models you list, turns the markup into a real call to a tool offered in
   that request. Disclosure: no network, files, shell, subprocesses, telemetry or stored state;
   logs name the format and tools, never arguments; in salvage mode text the model wrote can
-  become a real tool call (tools offered in the request, or Hermes's tool_call bridge when
-  deferred_tools is on), run through Hermes's normal approvals.
+  become a real tool call (tools offered in the request, or Synapse's tool_call bridge when
+  deferred_tools is on), run through Synapse's normal approvals.
 maintainer: Julientalbot
 tier: community
 category: models
-requires_hermes: ">=0.21.0"
-docs_url: https://github.com/Julientalbot/hermes-tool-call-salvage/blob/eae346510d680c3e6de211ef254e69b29ab95e4a/README.md
+requires_synapse: ">=0.21.0"
+docs_url: https://github.com/Julientalbot/synapse-tool-call-salvage/blob/eae346510d680c3e6de211ef254e69b29ab95e4a/README.md
 capabilities:
   provides_tools: []
   provides_hooks: [transform_llm_output]

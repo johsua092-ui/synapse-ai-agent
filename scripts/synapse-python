@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Run Python in this checkout's environment: `scripts/synapse-python ARGS...`.
+#
+# A GitHub Actions job runs the interpreter setup-pm exported as SYNAPSE_PYTHON,
+# so a recipe never re-runs setup on a runner. Anywhere else SYNAPSE_PYTHON may
+# be inherited from a wrapped `synapse` (a release venv without the dev tools),
+# so scripts/run-in-synapse-env applies (and if stale, syncs) the environment
+# `source ./activate` gives a shell.
+set -euo pipefail
+
+if [ "${GITHUB_ACTIONS:-}" = true ] && [ -z "${__SYNAPSE_ACTIVATED:-}" ] && [ -n "${SYNAPSE_PYTHON:-}" ] \
+    && [ -x "$SYNAPSE_PYTHON" ]; then
+    exec "$SYNAPSE_PYTHON" "$@"
+fi
+exec "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/run-in-synapse-env" python "$@"

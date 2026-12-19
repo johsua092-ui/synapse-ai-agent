@@ -14,7 +14,7 @@ from tools.builtin.files.escapes import AmbiguousEscapeDriftError, maybe_correct
 
 @pytest.fixture
 def workdir(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / ".synapse"))
     return tmp_path
 
 

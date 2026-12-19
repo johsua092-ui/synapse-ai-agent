@@ -199,7 +199,7 @@ async function main() {
       arch: flags.arch,
       expectedPublisher: shared.OUT_OF_STORE_PUBLISHER,
       manifestSha256: process.env.BUNDLE_MANIFEST_SHA256 || undefined,
-      expectedCommit: process.env.GITHUB_ACTIONS === 'true' ? (process.env.HERMES_TESTED_COMMIT || process.env.GITHUB_SHA) : undefined,
+      expectedCommit: process.env.GITHUB_ACTIONS === 'true' ? (process.env.SYNAPSE_TESTED_COMMIT || process.env.GITHUB_SHA) : undefined,
     })
     fs.writeFileSync(flags.out, JSON.stringify(manifest, null, 2) + '\n', { encoding: 'utf8', flag: 'wx' })
     console.log(JSON.stringify({ ok: true, path: flags.out }))
@@ -231,7 +231,7 @@ async function main() {
     const manifest = validatePinnedManifest(text, {
       arch: flags.arch,
       expectedPublisher: shared.OUT_OF_STORE_PUBLISHER,
-      expectedCommit: env.HERMES_TESTED_COMMIT || env.GITHUB_SHA,
+      expectedCommit: env.SYNAPSE_TESTED_COMMIT || env.GITHUB_SHA,
     })
     requireInstalledOld(manifest, JSON.parse(fs.readFileSync(flags.old, 'utf8')).old)
     fs.writeFileSync(flags.out, JSON.stringify(manifest, null, 2) + '\n', { encoding: 'utf8', flag: 'wx' })
@@ -254,7 +254,7 @@ async function main() {
     const base = flags['base-url'].replace(/\/+$/, '')
     if (Boolean(flags.bundle) === Boolean(flags['artifact-url'])) throw new Error('pass exactly one of --bundle or --artifact-url')
     const artifact = flags['artifact-url'] ? artifactUrl(flags['artifact-url']).href : `${base}/${flags.bundle}`
-    execFileSync(process.env.HERMES_PYTHON || 'python', [
+    execFileSync(process.env.SYNAPSE_PYTHON || 'python', [
       '-m', 'scripts.bundles.release_artifacts', 'appinstaller', '--root', feed, '--out', outPath,
       '--identity', flags.identity, '--publisher', flags.publisher, '--version', flags.version,
       '--self-uri', `${base}/${flags['descriptor-filename'] || 'update.appinstaller'}`,

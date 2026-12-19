@@ -320,16 +320,16 @@ describe('JsonRpcGatewayClient folded post-upgrade handshake', () => {
 
   it('adopts every capability the hello answer carries and still announces the client once', async () => {
     const client = makeClient()
-    client.identity = { name: 'hermes-webapp', kind: 'webapp' }
+    client.identity = { name: 'synapse-webapp', kind: 'webapp' }
     const socket = await reconnectWithWatermarks(client)
     socket.serverFrame(readyFrame(true))
     await vi.waitFor(() => expect(socket.requestFor('client.hello')).toBeTruthy())
 
     // The label follows the hello in a call of its own, exactly as it follows the capabilities probe.
-    await vi.waitFor(() => expect(socket.requestFor('client.capabilities')?.params).toEqual({ client: { name: 'hermes-webapp', kind: 'webapp' } }))
+    await vi.waitFor(() => expect(socket.requestFor('client.capabilities')?.params).toEqual({ client: { name: 'synapse-webapp', kind: 'webapp' } }))
     expect(socket.requestFor('client.hello')?.params.capabilities).toEqual({
       server_requests: true,
-      client: { name: 'hermes-webapp', kind: 'webapp' }
+      client: { name: 'synapse-webapp', kind: 'webapp' }
     })
     expect(socket.requests().filter(r => r.method === 'client.capabilities')).toHaveLength(1)
 
@@ -364,7 +364,7 @@ describe('JsonRpcGatewayClient folded post-upgrade handshake', () => {
 
   it('keeps the client label and the capability flags on the -32601 fallback', async () => {
     const client = makeClient()
-    client.identity = { name: 'hermes-desktop', kind: 'desktop' }
+    client.identity = { name: 'synapse-desktop', kind: 'desktop' }
     const socket = await reconnectWithWatermarks(client)
     socket.serverFrame(readyFrame(true))
     await vi.waitFor(() => expect(socket.requestFor('client.hello')).toBeTruthy())
@@ -372,7 +372,7 @@ describe('JsonRpcGatewayClient folded post-upgrade handshake', () => {
 
     await vi.waitFor(() =>
       expect(socket.requests().filter(r => r.method === 'client.capabilities').map(r => r.params)).toEqual(
-        expect.arrayContaining([{ client: { name: 'hermes-desktop', kind: 'desktop' } }, { server_requests: true }])
+        expect.arrayContaining([{ client: { name: 'synapse-desktop', kind: 'desktop' } }, { server_requests: true }])
       )
     )
     const probe = socket.requests().find(r => r.method === 'client.capabilities' && r.params.server_requests === true)!
@@ -509,7 +509,7 @@ describe('JsonRpcGatewayClient folded post-upgrade handshake', () => {
 
     class AsyncIdentityClient extends JsonRpcGatewayClient {
       protected override clientIdentitySync(): CanonicalClientIdentity {
-        return { kind: 'desktop', name: 'hermes-desktop' }
+        return { kind: 'desktop', name: 'synapse-desktop' }
       }
 
       protected override clientIdentity(): Promise<CanonicalClientIdentity> {
@@ -537,7 +537,7 @@ describe('JsonRpcGatewayClient folded post-upgrade handshake', () => {
     const hello = socket.requestFor('client.hello')
     expect(hello?.params.capabilities).toEqual({
       server_requests: true,
-      client: { kind: 'desktop', name: 'hermes-desktop' }
+      client: { kind: 'desktop', name: 'synapse-desktop' }
     })
     // Async version has not settled yet, so client.capabilities has not been sent yet.
     expect(socket.requestFor('client.capabilities')).toBeUndefined()
@@ -551,10 +551,10 @@ describe('JsonRpcGatewayClient folded post-upgrade handshake', () => {
     await vi.waitFor(() => expect(onCap).toHaveBeenCalledTimes(1))
 
     // Once the async version resolves, client.capabilities announces the versioned identity.
-    resolveAsync({ kind: 'desktop', name: 'hermes-desktop', version: '0.25.0' })
+    resolveAsync({ kind: 'desktop', name: 'synapse-desktop', version: '0.25.0' })
     await vi.waitFor(() =>
       expect(socket.requestFor('client.capabilities')?.params).toEqual({
-        client: { kind: 'desktop', name: 'hermes-desktop', version: '0.25.0' }
+        client: { kind: 'desktop', name: 'synapse-desktop', version: '0.25.0' }
       })
     )
 

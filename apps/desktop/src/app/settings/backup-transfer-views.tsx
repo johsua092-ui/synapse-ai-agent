@@ -70,7 +70,7 @@ function AgentRow({ agent, copy, onPick, preselected }: AgentRowProps) {
   )
 }
 
-/** Creating a cloud agent from here waits on NousResearch/hermes-portal#2160; until then the row
+/** Creating a cloud agent from here waits on NousResearch/synapse-portal#2160; until then the row
  *  opens the portal, where one click does it. */
 function NewAgentRow({ copy, onOpenPortal }: { copy: Copy; onOpenPortal: () => void }) {
   const redesign = usePortalShell()
@@ -216,7 +216,7 @@ export function OrgPicker({
   )
 }
 
-/** Why move to Hermes Cloud: shown above the transfer, whatever step it is on. */
+/** Why move to Synapse Cloud: shown above the transfer, whatever step it is on. */
 export function PitchCard({ copy }: { copy: Copy }) {
   const redesign = usePortalShell()
 

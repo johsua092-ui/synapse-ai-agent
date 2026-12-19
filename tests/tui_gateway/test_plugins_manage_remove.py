@@ -1,8 +1,8 @@
 """Gateway ``plugins.manage remove`` — the Desktop Plugins hub's Uninstall door.
 
-Drives the real ``hermes_cli.plugins_cmd`` removal core against a temp HERMES_HOME so the RPC is
+Drives the real ``synapse_cli.plugins_cmd`` removal core against a temp SYNAPSE_HOME so the RPC is
 proven to delete the plugin tree AND its install metadata, and to refuse anything that is not a user
-install under ``<HERMES_HOME>/plugins/``.
+install under ``<SYNAPSE_HOME>/plugins/``.
 """
 
 import json
@@ -14,12 +14,12 @@ from tui_gateway import server
 
 @pytest.fixture
 def plugins_home(tmp_path, monkeypatch):
-    home = tmp_path / "hermes-home"
+    home = tmp_path / "synapse-home"
     (home / "plugins" / "demo-plugin").mkdir(parents=True)
     (home / "plugins" / "demo-plugin" / "plugin.yaml").write_text("name: demo-plugin\nversion: 1.0.0\n", encoding="utf-8")
     (home / "plugins" / ".install-metadata.json").write_text(
         json.dumps({"demo-plugin": {"pinned_sha": "a" * 40}, "other": {"pinned_sha": "b" * 40}}), encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     return home
 
 

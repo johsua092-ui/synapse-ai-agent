@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Extract plugin-catalog entries into apps/docs/public/api/plugins.json.
 
-Feeds /docs/api/plugins.json, which the Hermes Marketplace, Desktop and the CLI read.
+Feeds /docs/api/plugins.json, which the Synapse Marketplace, Desktop and the CLI read.
 
 Data source: ``plugin-catalog/*.yaml`` at the repo root — one YAML file per
 catalog entry (see plugin-catalog/README.md for the entry schema), plus
@@ -18,8 +18,8 @@ Outputs (both under apps/docs/public/api/, CDN-served at /docs/api/):
 - ``plugins.json``        — list of catalog entries for the page (camelCase)
 - ``plugins-meta.json``   — counts by tier + generatedAt + removedCount
 - ``plugin-catalog.json`` — ``{"entries": [raw YAML mappings], "removed": [...]}`` in the loader's own
-  schema; installed Hermes clients fetch this for live catalog refresh
-  (``hermes_cli.plugin_catalog.LIVE_CATALOG_URLS``) so new entries and removals reach them without
+  schema; installed Synapse clients fetch this for live catalog refresh
+  (``synapse_cli.plugin_catalog.LIVE_CATALOG_URLS``) so new entries and removals reach them without
   updating. Emitting it here means the docs deploy IS the publish step — no second pipeline.
 """
 
@@ -38,7 +38,7 @@ from urllib.parse import urlsplit
 # Repo root = four levels up from apps/docs/scripts/.
 REPO_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO_ROOT))
-import hermes_yaml as yaml
+import synapse_yaml as yaml
 
 DEFAULT_CATALOG_DIR = REPO_ROOT / "plugin-catalog"
 DEFAULT_OUTPUT_DIR = REPO_ROOT / "apps" / "docs" / "public" / "api"
@@ -265,7 +265,7 @@ def load_catalog_entries(catalog_dir: Path, stars: dict[str, int] | None = None,
             "category": category,
             "maintainer": str(raw.get("maintainer") or "").strip(),
             "subdir": subdir,
-            "requiresHermes": str(raw.get("requires_hermes") or "").strip(),
+            "requiresSynapse": str(raw.get("requires_synapse") or "").strip(),
             "platforms": _str_list(raw.get("platforms")),
             "capabilities": _normalize_capabilities(raw.get("capabilities")),
             "docsUrl": _cosmetic(raw.get("docs_url"), _is_https_url, path.name, name, "docs_url"),
@@ -276,7 +276,7 @@ def load_catalog_entries(catalog_dir: Path, stars: dict[str, int] | None = None,
             "readme": raw.get("readme") is not False and bool(readme_url(repo, sha, subdir)),
             "readmeUrl": readme_url(repo, sha, subdir) if raw.get("readme") is not False else "",
             "maintainerSlug": maintainer_slug(str(raw.get("maintainer") or "")),
-            "installCommand": f"hermes plugins install {name}",
+            "installCommand": f"synapse plugins install {name}",
             "stars": _repo_stars(repo, stars),
             "addedAt": dates.get(path.name, {}).get("addedAt"),
             "updatedAt": dates.get(path.name, {}).get("updatedAt"),

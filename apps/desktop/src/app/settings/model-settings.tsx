@@ -1,5 +1,5 @@
-import type { ModelOptionProvider } from '@hermes/shared'
-import { DEFAULT_REASONING_EFFORT, REASONING_EFFORT_VALUES } from '@hermes/shared'
+import type { ModelOptionProvider } from '@synapse/shared'
+import { DEFAULT_REASONING_EFFORT, REASONING_EFFORT_VALUES } from '@synapse/shared'
 import { useStore } from '@nanostores/react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -18,11 +18,11 @@ import {
   getMoaModels,
   getRecommendedDefaultModel,
   profileScopeKey,
-  saveHermesConfig,
+  saveSynapseConfig,
   saveMoaModels,
   setEnvVar,
   setModelAssignment
-} from '@/hermes'
+} from '@/synapse'
 import type {
   AuxiliaryModelsResponse,
   AuxiliaryTaskAssignment,
@@ -31,7 +31,7 @@ import type {
   ModelAssignmentRequest,
   ProfileScope,
   StaleAuxAssignment
-} from '@/hermes'
+} from '@/synapse'
 import { useI18n } from '@/i18n'
 import { isCodeSkewRestartRequired } from '@/lib/code-skew-error'
 import { AlertTriangle, Cpu, Loader2 } from '@/lib/icons'
@@ -49,11 +49,11 @@ import { setMainModelAssignment } from '@/store/model-assignment'
 import { notify, notifyError, readableError } from '@/store/notifications'
 import { startManualLocalEndpoint, startManualOnboarding, startManualProviderOAuth } from '@/store/onboarding'
 import { usePortalShell } from '@/store/shell-variant'
-import type { HermesConfigRecord } from '@/types/hermes'
+import type { SynapseConfigRecord } from '@/types/synapse'
 
 import { useAgentSettingsLayoutCopy } from '../agent-settings/settings-layout-copy'
 import { agentSettingsSearch } from '../agent-settings/settings-routes'
-import { hermesConfigCacheWriter, invalidateHermesConfig, useHermesConfigRecord } from '../hooks/use-config-record'
+import { synapseConfigCacheWriter, invalidateSynapseConfig, useSynapseConfigRecord } from '../hooks/use-config-record'
 import { useOnProfileSwitch } from '../hooks/use-on-profile-switch'
 import { PanelEmpty } from '../overlays/panel'
 import { SETTINGS_ROUTE } from '../routes'
@@ -117,7 +117,7 @@ export function ModelSettingsSkeleton({ subpage }: Pick<ModelSettingsProps, 'sub
 type SpeedTier = 'fast' | 'normal' | 'ultrafast'
 
 // A provider row is "ready" to pick a model from when it reports models. The
-// backend now surfaces the full `hermes model` universe (every canonical
+// backend now surfaces the full `synapse model` universe (every canonical
 // provider), so unconfigured providers come back with `authenticated:false`
 // and an empty `models` list — those need a setup step before a model exists.
 function isProviderReady(p?: ModelOptionProvider): boolean {
@@ -439,7 +439,7 @@ interface ModelSettingsProps {
 }
 
 interface MainModelDefaultsProps {
-  config: HermesConfigRecord
+  config: SynapseConfigRecord
   extraRows?: ReactNode
   mainModel: { model: string; provider: string }
   onChange: (key: string, value: boolean | string) => Promise<void>
@@ -825,8 +825,8 @@ export function ModelSettings({
   const [newMoaPresetName, setNewMoaPresetName] = useState('')
   // agent.* defaults round-trip through the shared config cache (read → write
   // back the whole record), so a save here shows in the MCP/model surfaces.
-  const { data: config, writeScope } = useHermesConfigRecord(scopeProfile)
-  const setConfig = useMemo(() => hermesConfigCacheWriter(scopeProfile), [scopeProfile])
+  const { data: config, writeScope } = useSynapseConfigRecord(scopeProfile)
+  const setConfig = useMemo(() => synapseConfigCacheWriter(scopeProfile), [scopeProfile])
   const [applying, setApplying] = useState(false)
   const [editingAuxTask, setEditingAuxTask] = useState<null | string>(null)
 
@@ -937,7 +937,7 @@ export function ModelSettings({
 
         // The config record loads via its own shared query; a model switch can
         // change it server-side (aux slots), so nudge that cache to refetch.
-        void invalidateHermesConfig(scopeProfile)
+        void invalidateSynapseConfig(scopeProfile)
       } catch (err) {
         if (profileEpoch.current === epoch) {
           setCaughtError(err, m.loadFailed)
@@ -1031,7 +1031,7 @@ export function ModelSettings({
   // setState updater) and hand it straight to the debounced autosave.
   const moaRef = useRef<MoaConfigResponse | null>(null)
 
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
+  // eslint-disable-next-line synapse-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
   useEffect(() => {
     moaRef.current = moa
   }, [moa])
@@ -1215,7 +1215,7 @@ export function ModelSettings({
       setConfig(next)
 
       try {
-        await saveHermesConfig(setNested({}, key, value), writeScope ?? scopeProfile)
+        await saveSynapseConfig(setNested({}, key, value), writeScope ?? scopeProfile)
       } catch (err) {
         setConfig(prev)
         notifyError(err, m.defaultsFailed)
@@ -1244,7 +1244,7 @@ export function ModelSettings({
       setApiKeyDraft('')
 
       // Pick a sensible default for the freshly-activated provider (mirrors
-      // `hermes model` curation). Best-effort — fall through to the refreshed
+      // `synapse model` curation). Best-effort — fall through to the refreshed
       // model list if it fails.
       let nextModel = ''
 
@@ -1463,7 +1463,7 @@ export function ModelSettings({
     setSkewRestart(false)
 
     try {
-      await window.hermesDesktop?.recycleBackend?.(
+      await window.synapseDesktop?.recycleBackend?.(
         typeof scopeProfile === 'object' ? (scopeProfile?.profile ?? undefined) : scopeProfile
       )
       await refresh({ replaceSelection: true })
@@ -1888,7 +1888,7 @@ function renderMainModelDefaults({
   providers,
   unifiedLayout
 }: {
-  config: HermesConfigRecord | undefined
+  config: SynapseConfigRecord | undefined
   defaultsExtra: ReactNode
   defaultsLabel: string
   mainModel: { model: string; provider: string } | null

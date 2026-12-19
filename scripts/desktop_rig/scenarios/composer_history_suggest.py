@@ -1,11 +1,11 @@
 """Composer ghost-completion from the prompt history the classic CLI and the TUI share.
 
-Seeds the leg's ``.hermes_history`` as the CLI writes it, types the start of a seeded prompt in a
+Seeds the leg's ``.synapse_history`` as the CLI writes it, types the start of a seeded prompt in a
 new chat, records the dim ghost text, takes it with Right arrow, sends a new prompt and checks the
 CLI's file now holds it, then shows that prompt completing in another new chat:
 
     just desktop-rig shoot scripts/desktop_rig/scenarios/composer_history_suggest.py \\
-        --expect "head.ghost=e open pull requests for hermes desktop" --expect "head.sent_in_cli_file=True"
+        --expect "head.ghost=e open pull requests for synapse desktop" --expect "head.sent_in_cli_file=True"
 """
 
 import json
@@ -13,7 +13,7 @@ import time
 
 from prompt_toolkit.history import FileHistory
 
-SEEDED = "summarize the open pull requests for hermes desktop"
+SEEDED = "summarize the open pull requests for synapse desktop"
 SENT = "write release notes for the composer change"
 EDITOR = '[data-slot="composer-rich-input"]'
 GHOST = '[data-slot="composer-history-ghost"]'
@@ -21,7 +21,7 @@ VISIBLE = f"[...document.querySelectorAll('{EDITOR}')].find(e => e.getBoundingCl
 
 
 def _history(leg):
-    return FileHistory(str(leg.out_dir.parent / "legs" / leg.name / "home" / ".hermes" / ".hermes_history"))
+    return FileHistory(str(leg.out_dir.parent / "legs" / leg.name / "home" / ".synapse" / ".synapse_history"))
 
 
 def _key(leg, key, code, vk, text=None):

@@ -179,9 +179,9 @@ def _spill_summary_to_file(task_index: int, summary: str) -> Optional[str]:
         content = getattr(summary, "forced", summary)
         if _docker_session_isolation_enabled():
             return spill_session_text(content)
-        from hermes_constants import get_hermes_dir
+        from synapse_constants import get_synapse_dir
         import datetime as _dt
-        cache_dir = get_hermes_dir("cache/delegation", "delegation_cache")
+        cache_dir = get_synapse_dir("cache/delegation", "delegation_cache")
         cache_dir.mkdir(parents=True, exist_ok=True)
         path = cache_dir / f"subagent-summary-{task_index}-{_dt.datetime.now().strftime('%Y%m%d_%H%M%S_%f')}.txt"
         from utils.spill_safety import write_text_exclusive
@@ -383,7 +383,7 @@ def _fire_subagent_stop_hooks(results, child_by_index, parent_agent) -> float:
     """Pop the model-hidden ``_child_role`` / ``_child_cost_usd`` fields from every
     entry, fire ``subagent_stop`` per child, and return the summed child cost."""
     try:
-        from hermes_cli.plugins import invoke_hook
+        from synapse_cli.plugins import invoke_hook
     except Exception:
         invoke_hook = None
     children_cost_total = 0.0

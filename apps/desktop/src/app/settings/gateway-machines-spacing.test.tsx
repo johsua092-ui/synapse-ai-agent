@@ -33,7 +33,7 @@ beforeEach(() => {
   })
   getConnectionConfig.mockResolvedValue(localConnection)
   saveConnectionConfig.mockResolvedValue(localConnection)
-  Object.defineProperty(window, 'hermesDesktop', {
+  Object.defineProperty(window, 'synapseDesktop', {
     configurable: true,
     value: {
       cloud: {
@@ -50,7 +50,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup()
   act(() => $shellChoice.set(null))
-  Reflect.deleteProperty(window, 'hermesDesktop')
+  Reflect.deleteProperty(window, 'synapseDesktop')
   vi.clearAllMocks()
 })
 

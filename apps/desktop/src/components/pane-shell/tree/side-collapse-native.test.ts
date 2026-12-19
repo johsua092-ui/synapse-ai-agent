@@ -5,7 +5,7 @@ import { afterEach, expect, it, vi } from 'vitest'
  *  preload's bridge is present and no browser-host marker is set. */
 async function bootNative() {
   vi.resetModules()
-  ;(window as unknown as { hermesDesktop?: unknown }).hermesDesktop = {}
+  ;(window as unknown as { synapseDesktop?: unknown }).synapseDesktop = {}
   const tree = await import('./store')
   const layout = await import('@/store/layout')
   const terminal = await import('@/app/right-sidebar/store')
@@ -43,7 +43,7 @@ async function bootNative() {
 }
 
 afterEach(() => {
-  delete (window as unknown as { hermesDesktop?: unknown }).hermesDesktop
+  delete (window as unknown as { synapseDesktop?: unknown }).synapseDesktop
   window.localStorage.clear()
 })
 

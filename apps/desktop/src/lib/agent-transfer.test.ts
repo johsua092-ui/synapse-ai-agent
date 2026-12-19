@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import type { HermesApiRequest } from '@/global'
+import type { SynapseApiRequest } from '@/global'
 
 import {
   base64Bytes,
@@ -19,7 +19,7 @@ import {
 } from './agent-transfer'
 import { b64, fakeBackends, instant, SOURCE, TARGET, targetCalls } from './agent-transfer.test-util'
 
-vi.mock('@/lib/hermes-cloud-agents', () => ({ connectCloudAgent: async () => 'saved', transferRequest: vi.fn() }))
+vi.mock('@/lib/synapse-cloud-agents', () => ({ connectCloudAgent: async () => 'saved', transferRequest: vi.fn() }))
 vi.mock('@/api/client', async importOriginal => ({
   ...(await importOriginal<Record<string, unknown>>()),
   ambientOwnerConnectionId: vi.fn(() => undefined)
@@ -62,7 +62,7 @@ describe('transferAgent', () => {
 
     const reads = calls.filter(c => c.req.path.startsWith('/api/ops/backup/chunk'))
     expect(reads.every(c => c.owner === SOURCE)).toBe(true)
-    expect(reads[0].req.path).toContain(`archive=${encodeURIComponent('/home/u/.hermes/backups/b.zip')}`)
+    expect(reads[0].req.path).toContain(`archive=${encodeURIComponent('/home/u/.synapse/backups/b.zip')}`)
     expect(reads[0].req.path).toContain(`length=${CHUNK_BYTES}`)
 
     // Each source chunk goes to the target as the same base64 string, interleaved read → write.
@@ -83,7 +83,7 @@ describe('transferAgent', () => {
     const { calls, request } = fakeBackends(new Uint8Array([1, 2, 3]), { keepHost: false })
 
     await expect(transferAgent(request, SOURCE, TARGET, () => undefined, { timing: instant })).rejects.toThrow(
-      'This cloud agent needs a Hermes update before it can receive a transfer.'
+      'This cloud agent needs a Synapse update before it can receive a transfer.'
     )
     expect(calls.map(c => c.req.path)).toEqual(['/api/status'])
   })
@@ -100,7 +100,7 @@ describe('transferAgent', () => {
   it('refuses a truncated archive instead of restoring it', async () => {
     const { calls, request } = fakeBackends(new Uint8Array([1, 2, 3]))
 
-    const truncated: TransferRequestFn = async <T>(owner: TransferEndpoint, req: HermesApiRequest) =>
+    const truncated: TransferRequestFn = async <T>(owner: TransferEndpoint, req: SynapseApiRequest) =>
       req.path.startsWith('/api/ops/backup/chunk')
         ? ({ data: b64(new Uint8Array([1])), done: true, offset: 0, size: 2 } as T)
         : request<T>(owner, req)
@@ -119,7 +119,7 @@ describe('transferAgent', () => {
       { chunk: 100 }
     )
 
-    const request: TransferRequestFn = async <T>(owner: TransferEndpoint, req: HermesApiRequest) => {
+    const request: TransferRequestFn = async <T>(owner: TransferEndpoint, req: SynapseApiRequest) => {
       const response = await backend.request<T>(owner, req)
 
       if (req.path === '/api/ops/transfer/chunk') {
@@ -176,7 +176,7 @@ describe('transferAgent', () => {
   // The status route answers `running: false, exit_code: null` when it has no record of the import.
   it('treats a status read without a result as unknown, not as a failed import', async () => {
     const backend = fakeBackends(new Uint8Array([1]))
-    const request: TransferRequestFn = async <T>(owner: TransferEndpoint, req: HermesApiRequest) =>
+    const request: TransferRequestFn = async <T>(owner: TransferEndpoint, req: SynapseApiRequest) =>
       owner === TARGET && req.path.includes('/status?')
         ? ({ exit_code: null, lines: [], running: false } as T)
         : backend.request<T>(owner, req)
@@ -188,7 +188,7 @@ describe('transferAgent', () => {
   it.each(['restore', 'undo'])('follows an accepted %s whose reply body was lost', async action => {
     const backend = fakeBackends(new Uint8Array([1]))
     const accepted = action === 'restore' ? '/api/ops/transfer/restore' : '/api/ops/import'
-    const request: TransferRequestFn = async <T>(owner: TransferEndpoint, req: HermesApiRequest) => {
+    const request: TransferRequestFn = async <T>(owner: TransferEndpoint, req: SynapseApiRequest) => {
       const reply = await backend.request<T>(owner, req)
       if (req.path === accepted) {
         throw new ImportReplyLost('Import accepted but reply lost')
@@ -209,7 +209,7 @@ describe('runBackup', () => {
   it('rejects a backup response without a path before polling', async () => {
     const calls: string[] = []
 
-    const request: TransferRequestFn = async <T>(_owner: TransferEndpoint, req: HermesApiRequest) => {
+    const request: TransferRequestFn = async <T>(_owner: TransferEndpoint, req: SynapseApiRequest) => {
       calls.push(req.path)
 
       return { name: 'backup' } as T
@@ -238,7 +238,7 @@ describe('failureText', () => {
       '',
       '  Warnings (1 files skipped):',
       '  memories/MEMORY.md: [Errno 13] Permission denied',
-      'Running in Docker: start the gateway with hermes gateway run',
+      'Running in Docker: start the gateway with synapse gateway run',
       'Import incomplete: 1 file(s) were not restored (see Warnings above). Fix the cause and re-run the import.'
     ]
 
@@ -251,10 +251,10 @@ describe('failureText', () => {
       '  Warnings (1 files skipped):',
       "  _external/.honcho/config.json: left out because no memory provider installed when this import started declares this path",
       '',
-      'Note: The hermes-agent codebase was not included in the backup.',
-      '  If this is a fresh install, run: hermes update',
+      'Note: The synapse-agent codebase was not included in the backup.',
+      '  If this is a fresh install, run: synapse update',
       "Import incomplete: 1 file(s) were not restored (see Warnings above). This import installed memory provider plugin 'honcho'; running the same import again may restore 1 of them.",
-      '  hermes -p default import --force --keep-host -- /cloud/backups/transfer-upload.zip',
+      '  synapse -p default import --force --keep-host -- /cloud/backups/transfer-upload.zip',
       'Run the same import again; it may restore them.'
     ]
 
@@ -275,7 +275,7 @@ describe('failureText', () => {
     ]
 
     expect(failureText(lines)).toBe('Warnings (1 files skipped):\nmemories/MEMORY.md: [Errno 13] Permission denied')
-    expect(failureText(['  hermes -p default import --force -- /b.zip', 'Run the same import again; it may restore them.', '']).split('\n').at(-1)).toBe(
+    expect(failureText(['  synapse -p default import --force -- /b.zip', 'Run the same import again; it may restore them.', '']).split('\n').at(-1)).toBe(
       'Try again: this run installed memory provider plugins, and the next run may restore these files.'
     )
   })
@@ -287,7 +287,7 @@ describe('failureText', () => {
       "  _external/.honcho/config.json: left out because no memory provider installed when this import started declares this path",
       '',
       "Import incomplete: 2 file(s) were not restored (see Warnings above). This import installed memory provider plugin 'honcho'; running the same import again may restore 1 of them.",
-      '  hermes -p default import --force --keep-host -- /cloud/backups/transfer-upload.zip',
+      '  synapse -p default import --force --keep-host -- /cloud/backups/transfer-upload.zip',
       'Fix the cause for the other 1, then run the same import again; it may restore the 1 left out for now.'
     ]
 
@@ -334,11 +334,11 @@ describe('undoTransfer', () => {
       "  _external/host-state/marker.txt: left out because no memory provider installed when this import started declares this path; this import installed memory provider plugin 'hostprov', so running the same import again may restore this file",
       '',
       "Import incomplete: 1 file(s) were not restored (see Warnings above). This import installed memory provider plugin 'hostprov'; running the same import again may restore 1 of them.",
-      '  hermes -p default import --force --keep-host -- /cloud/backups/undo.zip',
+      '  synapse -p default import --force --keep-host -- /cloud/backups/undo.zip',
       'Run the same import again; it may restore them.'
     ]
 
-    const request: TransferRequestFn = async <T>(_owner: TransferEndpoint, req: HermesApiRequest) =>
+    const request: TransferRequestFn = async <T>(_owner: TransferEndpoint, req: SynapseApiRequest) =>
       (req.path === '/api/ops/import' ? { name: 'import', ok: true } : { exit_code: 1, lines, running: false }) as T
 
     const failure = await undoTransfer(request, TARGET, '/cloud/backups/undo.zip', undefined, instant).catch(

@@ -1,7 +1,7 @@
 """A viewer of a session reads its delegated children's transcripts over the shared gateway:
 ``session.transcript`` with ``subagent_id`` (adapted from #140477's ``subagent.transcript`` tests).
 
-Before it, ``session.resume`` on a child id answered ``not_found``, so a viewer (the hermes-tern plugin's
+Before it, ``session.resume`` on a child id answered ``not_found``, so a viewer (the synapse-tern plugin's
 sidebar) opened ``state.db`` itself and guessed the child by ``parent_session_id`` + first user message.
 """
 import json
@@ -22,7 +22,7 @@ def receipt(tmp_path_factory):
     home.mkdir()
     user.mkdir()
     env = child_env()
-    env.update(HOME=str(user), USERPROFILE=str(user), HERMES_HOME=str(home),
+    env.update(HOME=str(user), USERPROFILE=str(user), SYNAPSE_HOME=str(home),
                PYTHONPATH=str(root), PYTHONUNBUFFERED='1')
     result = subprocess.run([sys.executable, str(root / 'tests/gateway/fixtures/subagent_transcript_peer.py')],
                             cwd=root, env=env, capture_output=True, text=True, timeout=90, check=False)

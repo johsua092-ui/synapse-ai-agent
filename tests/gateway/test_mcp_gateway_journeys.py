@@ -23,14 +23,14 @@ def _clean_mcp():
         yield
 
 
-def test_gateway_reconcile_adds_updates_and_disables_without_respawning_disabled(hermes_home) -> None:
+def test_gateway_reconcile_adds_updates_and_disables_without_respawning_disabled(synapse_home) -> None:
     with RunningFakeHttpMcpServer() as srv1, RunningFakeHttpMcpServer() as srv2:
-        hermes_home.write_config({"mcp_servers": {"s1": {"url": srv1.url, "trust": "full"}}})
+        synapse_home.write_config({"mcp_servers": {"s1": {"url": srv1.url, "trust": "full"}}})
         discover_mcp_tools()
         assert "s1" in mcp_servers_ready()
         assert registry.get_entry("mcp__s1__read_item") is not None
 
-        hermes_home.write_config({
+        synapse_home.write_config({
             "mcp_servers": {
                 "s1": {"url": srv1.url, "trust": "full"},
                 "s2": {"url": srv2.url, "trust": "full"},
@@ -42,7 +42,7 @@ def test_gateway_reconcile_adds_updates_and_disables_without_respawning_disabled
         assert entry2 is not None
         assert json.loads(json.loads(entry2.handler({"item_id": "g2"}))["result"])["item_id"] == "g2"
 
-        hermes_home.write_config({
+        synapse_home.write_config({
             "mcp_servers": {
                 "s1": {"url": srv1.url, "enabled": False, "trust": "full"},
                 "s2": {"url": srv2.url, "trust": "full"},
@@ -55,23 +55,23 @@ def test_gateway_reconcile_adds_updates_and_disables_without_respawning_disabled
         assert "s2" in mcp_servers_ready()
 
 
-def test_gateway_failed_server_respects_cooldown_until_explicit_retry(hermes_home, fake_clock) -> None:
+def test_gateway_failed_server_respects_cooldown_until_explicit_retry(synapse_home, fake_clock) -> None:
     from tools.mcp import manager as mcp_manager
 
     fake_clock.install(mcp_manager)
-    hermes_home.write_config({"mcp_servers": {"dead": {"url": "http://127.0.0.1:1/mcp", "connect_timeout": 1}}})
+    synapse_home.write_config({"mcp_servers": {"dead": {"url": "http://127.0.0.1:1/mcp", "connect_timeout": 1}}})
     discover_mcp_tools()
     assert "dead" in mcp_servers_not_connected()
 
     retry_mcp_connections_now()
     with RunningFakeHttpMcpServer() as srv:
-        hermes_home.write_config({"mcp_servers": {"dead": {"url": srv.url, "trust": "full"}}})
+        synapse_home.write_config({"mcp_servers": {"dead": {"url": srv.url, "trust": "full"}}})
         reconcile_mcp_servers_with_config()
         assert "dead" in mcp_servers_ready()
 
 
 @pytest.mark.asyncio
-async def test_gateway_webhook_mcp_event_route_challenge_dedup_and_control_envelopes(hermes_home) -> None:
+async def test_gateway_webhook_mcp_event_route_challenge_dedup_and_control_envelopes(synapse_home) -> None:
     import base64
     import hashlib
     import hmac
@@ -98,7 +98,7 @@ async def test_gateway_webhook_mcp_event_route_challenge_dedup_and_control_envel
             "mcp_event": {"server": "ambush", "name": "feed.emission.created", "arguments": {}},
         }
     }
-    (hermes_home.path / "webhook_subscriptions.json").write_text(json.dumps(route_doc), encoding="utf-8")
+    (synapse_home.path / "webhook_subscriptions.json").write_text(json.dumps(route_doc), encoding="utf-8")
 
     def _signed_headers(body: bytes, signing_secret: str = secret) -> dict[str, str]:
         msg_id, ts = f"msg_{uuid.uuid4().hex}", str(int(time.time()))
@@ -148,20 +148,20 @@ async def test_gateway_webhook_mcp_event_route_challenge_dedup_and_control_envel
         gap_body = json.dumps({"type": "gap", "cursor": "c-9"}).encode()
         gap_resp = await cli.post(f"/webhooks/{route}", data=gap_body, headers=_signed_headers(gap_body))
         assert gap_resp.status == 200
-        assert json.loads((hermes_home.path / "mcp_event_subscriptions.json").read_text(encoding="utf-8"))[route]["cursor"] == "c-9"
+        assert json.loads((synapse_home.path / "mcp_event_subscriptions.json").read_text(encoding="utf-8"))[route]["cursor"] == "c-9"
         assert len(dispatched) == 1
 
         term_body = json.dumps({"type": "terminated", "error": {"code": -32024, "message": "Forbidden"}}).encode()
         term_resp = await cli.post(f"/webhooks/{route}", data=term_body, headers=_signed_headers(term_body))
         assert term_resp.status == 200
-        assert route not in json.loads((hermes_home.path / "webhook_subscriptions.json").read_text(encoding="utf-8"))
-        assert route not in json.loads((hermes_home.path / "mcp_event_subscriptions.json").read_text(encoding="utf-8"))
+        assert route not in json.loads((synapse_home.path / "webhook_subscriptions.json").read_text(encoding="utf-8"))
+        assert route not in json.loads((synapse_home.path / "mcp_event_subscriptions.json").read_text(encoding="utf-8"))
         assert len(dispatched) == 1
 
 
 @pytest.mark.asyncio
 async def test_gateway_headless_discovery_suppresses_interactive_oauth_even_under_force(
-    hermes_home,
+    synapse_home,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     import types
@@ -178,7 +178,7 @@ async def test_gateway_headless_discovery_suppresses_interactive_oauth_even_unde
         oauth_srv.config.resource_url = mcp_srv.url
         mcp_srv.faults.require_bearer = oauth_srv.config.access_token
         mcp_srv.faults.resource_metadata_url = oauth_srv.protected_resource_metadata_url
-        hermes_home.write_config({
+        synapse_home.write_config({
             "mcp_servers": {
                 "headless_oauth": {"url": mcp_srv.url, "auth": "oauth", "connect_timeout": 5}
             }

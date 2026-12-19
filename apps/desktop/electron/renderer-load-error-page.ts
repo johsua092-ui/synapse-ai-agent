@@ -3,7 +3,7 @@
  *
  * The white-screen failure modes this exists for:
  *
- * 1. TORN BUNDLE after an update (#95575): `hermes update` replaces the app
+ * 1. TORN BUNDLE after an update (#95575): `synapse update` replaces the app
  *    while its files are locked (antivirus, a still-running instance, an
  *    interrupted Windows replace), leaving index.html and its hashed chunks
  *    from DIFFERENT generations. The window loads, then dies on the first
@@ -33,7 +33,7 @@ export interface RendererLoadErrorDetails {
   url?: string
   /** Module files index.html declares but that are missing on disk. */
   missingAssets?: string[]
-  /** Repair command hint, e.g. `hermes desktop --force-build`. */
+  /** Repair command hint, e.g. `synapse desktop --force-build`. */
   repairHint?: string
   /**
    * URL to navigate to when the user clicks Reload. On a data: page
@@ -65,7 +65,7 @@ function escapeInlineScriptJson(value: string): string {
 // page. Each click therefore also sets a title starting with this prefix (unique per click, so a
 // second click after a failed reload is seen too), and the main process, which may load any URL,
 // performs the reload when it sees one; see armMainProcessReload.
-export const RELOAD_REQUEST_TITLE = 'hermes-recovery:reload'
+export const RELOAD_REQUEST_TITLE = 'synapse-recovery:reload'
 
 function reloadButtonJs(details: RendererLoadErrorDetails): string {
   const target = details.reloadUrl
@@ -111,7 +111,7 @@ export function buildRendererLoadErrorPage(details: RendererLoadErrorDetails = {
   const code =
     details.errorCode === undefined || details.errorCode === null ? '' : ` (${escapeHtml(details.errorCode)})`
 
-  const title = escapeHtml(details.title || 'Hermes couldn\u2019t start the desktop UI')
+  const title = escapeHtml(details.title || 'Synapse couldn\u2019t start the desktop UI')
   const description = escapeHtml(details.errorDescription || 'The desktop renderer failed to load.')
   const url = details.url ? `<p><code>${escapeHtml(details.url)}</code></p>` : ''
   const repair = details.repairHint ? `<p>Repair with: <code>${escapeHtml(details.repairHint)}</code></p>` : ''

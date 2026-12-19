@@ -1,14 +1,14 @@
 ---
 sidebar_position: 5
 title: "WhatsApp"
-description: "Set up Hermes Agent as a WhatsApp bot via the built-in Baileys bridge"
+description: "Set up Synapse Agent as a WhatsApp bot via the built-in Baileys bridge"
 ---
 
 # WhatsApp Setup
 
-Hermes connects to WhatsApp through a built-in bridge based on **Baileys**. This works by emulating a WhatsApp Web session — **not** through the official WhatsApp Business API. No Meta developer account or Business verification is required.
+Synapse connects to WhatsApp through a built-in bridge based on **Baileys**. This works by emulating a WhatsApp Web session — **not** through the official WhatsApp Business API. No Meta developer account or Business verification is required.
 
-> Run `hermes gateway setup` and pick **WhatsApp** for a guided walk-through.
+> Run `synapse gateway setup` and pick **WhatsApp** for a guided walk-through.
 
 :::tip[Two WhatsApp integrations]
 This page is for the **Baileys bridge** — quick to set up, personal accounts, no public URL needed, ban risk.
@@ -27,8 +27,8 @@ WhatsApp does **not** officially support third-party bots outside the Business A
 
 :::warning[WhatsApp Web Protocol Updates]
 WhatsApp periodically updates their Web protocol, which can temporarily break compatibility
-with third-party bridges. When this happens, Hermes will update the bridge dependency. If the
-bot stops working after a WhatsApp update, pull the latest Hermes version first. A 405 reconnect
+with third-party bridges. When this happens, Synapse will update the bridge dependency. If the
+bot stops working after a WhatsApp update, pull the latest Synapse version first. A 405 reconnect
 loop means WhatsApp refused the WhatsApp Web build, not that the account logged out: see
 [WhatsApp Web version](#whatsapp-web-version) before re-pairing.
 :::
@@ -36,7 +36,7 @@ loop means WhatsApp refused the WhatsApp Web build, not that the account logged 
 ## Multiple agents [#multiple-profiles]
 
 The host multiplexer can serve a separate paired WhatsApp session for each agent.
-Run `hermes -p work whatsapp` to pair a secondary agent, then enable WhatsApp
+Run `synapse -p work whatsapp` to pair a secondary agent, then enable WhatsApp
 for that agent. An enabled agent without `creds.json` is skipped with the
 `whatsapp_unpaired` status and its pairing command.
 
@@ -46,7 +46,7 @@ record claims, and saves it in its own `platforms/whatsapp/bridge_port` file for
 subsequent starts. Operators can pre-create that file with a port number; delete
 it to have a new port allocated. The launch agent uses port 3000 unless it
 already has that file (from serving as a secondary), in which case its gateway
-and `hermes send --to whatsapp:<chat_id>` both keep using the recorded port.
+and `synapse send --to whatsapp:<chat_id>` both keep using the recorded port.
 
 A secondary adopts a bridge already running on its port only when its own
 session pidfile identifies that process (pid, kernel start time, and the port it
@@ -55,7 +55,7 @@ what a gateway crash leaves behind. An unhealthy one is reaped by that same
 identity and restarted. Any other process bound on the port is a fatal error
 for that agent only. Set `platforms.whatsapp.extra.bridge_port` to a
 distinct free port, or stop the process holding it. Other
-agents continue running. `hermes gateway status --profile work` reports the
+agents continue running. `synapse gateway status --profile work` reports the
 agent's own WhatsApp adapter rather than shared ingress.
 
 Agents that each run their own gateway, rather than one multiplexed gateway,
@@ -75,18 +75,18 @@ adopted and never stopped: the second agent's WhatsApp fails to start with
 `whatsapp_bridge_foreign_session`, naming the port and the other session. A
 process that holds the port but does not answer `/health` in time is left
 running too, and WhatsApp fails with the retryable
-`whatsapp_bridge_unresponsive`. `hermes send --to whatsapp:<chat_id>` and cron
+`whatsapp_bridge_unresponsive`. `synapse send --to whatsapp:<chat_id>` and cron
 delivery check the same field and send nothing through another agent's bridge
 or through one whose `/health` fails. If you
 override `session_path`, keep it distinct per agent, or the agents share one
-WhatsApp login. Bridges started by an older Hermes report no session directory
+WhatsApp login. Bridges started by an older Synapse report no session directory
 and are restarted once, as after a bridge update.
 
 A bridge left running by a crashed gateway is adopted only when it was started
 with the settings this gateway would start one with: DM and group policy,
 allowlists, mode, reply prefix, read receipts and the other bridge settings,
 plus the bridge's `package.json`. Otherwise it is restarted, without
-re-pairing. A bridge with no such record (one started by an older Hermes) is
+re-pairing. A bridge with no such record (one started by an older Synapse) is
 restarted once.
 
 ### Bridge API authentication
@@ -103,10 +103,10 @@ token. A listener that fails the proof (another agent's bridge, which holds
 its own token, or an impostor) is never stopped by port: once this session's
 own bridge has been stopped by its pidfile, a listener still holding the port
 fails WhatsApp with `whatsapp_bridge_foreign_session`. Every newly spawned
-bridge gets a fresh secret. Cron and `hermes send` deliveries read the same
+bridge gets a fresh secret. Cron and `synapse send` deliveries read the same
 file; they never create it, and a session that has not yet been started by the
 gateway reports `No WhatsApp bridge token`. A bridge launched by hand without
-`HERMES_WHATSAPP_BRIDGE_TOKEN` refuses to serve.
+`SYNAPSE_WHATSAPP_BRIDGE_TOKEN` refuses to serve.
 
 ## Two Modes
 
@@ -130,7 +130,7 @@ also need an installed Chrome or Edge browser with access to that account's pass
 ## Step 1: Run the Setup Wizard
 
 ```bash
-hermes whatsapp
+synapse whatsapp
 ```
 
 The wizard will:
@@ -155,7 +155,7 @@ If WhatsApp requests a passkey after the QR scan, run the interactive setup with
 the path to your installed Chrome or Edge executable:
 
 ```text
-hermes whatsapp --passkey-browser "/absolute/path/to/browser"
+synapse whatsapp --passkey-browser "/absolute/path/to/browser"
 ```
 
 The path above is a placeholder; replace it with the actual browser executable
@@ -163,7 +163,7 @@ on your machine. Setup opens WhatsApp Web in a temporary browser window to
 complete its passkey request. Approve the request using your account's passkey.
 If setup displays a confirmation code, compare it with your phone and confirm
 only if the codes match. The browser closes when the request completes or is
-cancelled. Hermes enables WhatsApp only after pairing succeeds.
+cancelled. Synapse enables WhatsApp only after pairing succeeds.
 
 The temporary window does not inherit your regular Chrome or Edge profile or
 its signed-in password manager. Your passkey must be available through the
@@ -196,13 +196,13 @@ After getting the number:
 
 1. Install WhatsApp on a phone (or use WhatsApp Business app with dual-SIM)
 2. Register the new number with WhatsApp
-3. Run `hermes whatsapp` and scan the QR code from that WhatsApp account
+3. Run `synapse whatsapp` and scan the QR code from that WhatsApp account
 
 ---
 
-## Step 3: Configure Hermes
+## Step 3: Configure Synapse
 
-Add the following to your `~/.hermes/.env` file:
+Add the following to your `~/.synapse/.env` file:
 
 ```bash
 # Required
@@ -222,7 +222,7 @@ To use the pairing flow instead, remove both variables and rely on the
 [DM pairing system](../security.md#dm-pairing-system).
 :::
 
-Optional behavior settings in `~/.hermes/config.yaml`:
+Optional behavior settings in `~/.synapse/config.yaml`:
 
 ```yaml
 unauthorized_dm_behavior: pair
@@ -254,9 +254,9 @@ turn reuses that transcript).
 Then start the gateway:
 
 ```bash
-hermes gateway              # Foreground
-hermes gateway install      # Install as a user service
-sudo hermes gateway install --system   # Linux only: boot-time system service
+synapse gateway              # Foreground
+synapse gateway install      # Install as a user service
+sudo synapse gateway install --system   # Linux only: boot-time system service
 ```
 
 The gateway starts the WhatsApp bridge automatically using the saved session.
@@ -277,10 +277,10 @@ Set these in the agent's `.env`. Most also have a `config.yaml` key under `whats
 | `WHATSAPP_REQUIRE_MENTION` | `false` | In groups, answer only @mentions, replies to the bot, or slash commands such as `/help` |
 | `WHATSAPP_MENTION_PATTERNS` | — | JSON array of regex wake words for groups |
 | `WHATSAPP_FREE_RESPONSE_CHATS` | — | Comma-separated group JIDs exempt from the mention requirement |
-| `WHATSAPP_REPLY_PREFIX` | `☤ **Hermes Agent**` header | Prefix on every reply; empty disables it |
+| `WHATSAPP_REPLY_PREFIX` | `☤ **Synapse Agent**` header | Prefix on every reply; empty disables it |
 | `WHATSAPP_SEND_READ_RECEIPTS` | `false` | Mark accepted inbound messages as read (blue ticks) |
 | `WHATSAPP_WEB_VERSION` | automatic | Pin the WhatsApp Web build (see [WhatsApp Web version](#whatsapp-web-version)) |
-| `WHATSAPP_FORWARD_OWNER_MESSAGES` | `false` | Bot mode: forward messages you type from the linked phone in allowlisted chats to Hermes as owner messages, instead of dropping them |
+| `WHATSAPP_FORWARD_OWNER_MESSAGES` | `false` | Bot mode: forward messages you type from the linked phone in allowlisted chats to Synapse as owner messages, instead of dropping them |
 | `WHATSAPP_MAX_MESSAGE_LENGTH` | `4096` | Characters per outgoing chunk |
 | `WHATSAPP_CHUNK_DELAY_MS` | `300` | Delay between chunks of a long reply |
 | `WHATSAPP_SEND_TIMEOUT_MS` | `60000` | Per-message send timeout in the bridge |
@@ -289,10 +289,10 @@ Set these in the agent's `.env`. Most also have a `config.yaml` key under `whats
 
 ### Sending from scripts with @mentions
 
-`hermes send` can mention group participants natively. Repeat `--mention` for each person (a phone number or participant JID) and include the matching `@<number>` near the start of the text:
+`synapse send` can mention group participants natively. Repeat `--mention` for each person (a phone number or participant JID) and include the matching `@<number>` near the start of the text:
 
 ```bash
-hermes send --to whatsapp:120363001234567890@g.us --mention 15551234567 "@15551234567 the build is green"
+synapse send --to whatsapp:120363001234567890@g.us --mention 15551234567 "@15551234567 the build is green"
 ```
 
 `--mention` works only for WhatsApp targets.
@@ -301,12 +301,12 @@ hermes send --to whatsapp:120363001234567890@g.us --mention 15551234567 "@155512
 
 ## Session Persistence
 
-The Baileys bridge saves its session under `~/.hermes/platforms/whatsapp/session`. This means:
+The Baileys bridge saves its session under `~/.synapse/platforms/whatsapp/session`. This means:
 
 - **Sessions survive restarts** — you don't need to re-scan the QR code every time
 - The session data includes encryption keys and device credentials
 - **Do not share or commit this session directory** — it grants full access to the WhatsApp account
-- Hermes keeps the directory owner-only (`0700`) and has the bridge write its key files and `bridge.log` (which carries the QR pairing payloads) as `0600`. Managed (NixOS/systemd) installs and containers keep the modes their service umask or mount sets, so restrict those yourself
+- Synapse keeps the directory owner-only (`0700`) and has the bridge write its key files and `bridge.log` (which carries the QR pairing payloads) as `0600`. Managed (NixOS/systemd) installs and containers keep the modes their service umask or mount sets, so restrict those yourself
 
 ---
 
@@ -316,7 +316,7 @@ If the session breaks (phone reset, WhatsApp update, manually unlinked), you'll 
 errors in the gateway logs. To fix it:
 
 ```bash
-hermes whatsapp
+synapse whatsapp
 ```
 
 This generates a fresh QR code. Scan it again and the session is re-established. The gateway
@@ -334,7 +334,7 @@ build it already saw in this run, and before any answer it falls back to the bui
 Baileys, which WhatsApp is the most likely to refuse.
 
 When WhatsApp refuses the build, the connection closes with **405**. A 405 is not a logout, and
-Hermes never deletes the session for it:
+Synapse never deletes the session for it:
 
 - **Gateway:** `bridge.log` names the build and where it came from on every connect and every 405
   (`WhatsApp refused WhatsApp Web 2.3000.1023456789 (automatic lookup) (405, 3 in a row)`); the
@@ -343,14 +343,14 @@ Hermes never deletes the session for it:
   Consecutive 405s back off from 3 seconds up to 5 minutes between attempts, each one looking the
   build up again, so the bridge recovers by itself once a source reports the new build. The
   bridge's `/health` reports `waVersion`, `waVersionSource` and `versionRefusals`.
-- **Pairing** (`hermes whatsapp`, dashboard): stops at once with WhatsApp's close code and the build
+- **Pairing** (`synapse whatsapp`, dashboard): stops at once with WhatsApp's close code and the build
   it tried, instead of waiting for a QR that never comes.
 
-If automatic resolution keeps getting 405, update Hermes first (`hermes update`). As an emergency
+If automatic resolution keeps getting 405, update Synapse first (`synapse update`). As an emergency
 control you can pin the build in the agent's `config.yaml`:
 
 ```yaml
-# ~/.hermes/config.yaml (or ~/.hermes/profiles/<name>/config.yaml)
+# ~/.synapse/config.yaml (or ~/.synapse/profiles/<name>/config.yaml)
 whatsapp:
   web_version: "2.3000.1023456789"   # three dot-separated numbers; "" or absent = automatic
 ```
@@ -363,8 +363,8 @@ whatsapp:
 - It belongs to that agent only: other agents keep their own value or automatic resolution.
 - A malformed value stops the WhatsApp connection (gateway status `whatsapp_web_version_invalid`)
   or pairing with an error naming the expected format. Nothing connects with a guessed build.
-- Changes reach the gateway bridge on the next gateway restart (`hermes gateway restart`) and
-  pairing on the next `hermes whatsapp` or dashboard pairing run.
+- Changes reach the gateway bridge on the next gateway restart (`synapse gateway restart`) and
+  pairing on the next `synapse whatsapp` or dashboard pairing run.
 - A pin goes stale the next time WhatsApp raises its minimum build. Remove it once automatic
   resolution connects again.
 
@@ -372,14 +372,14 @@ whatsapp:
 
 ## Voice Messages
 
-Hermes supports voice on WhatsApp:
+Synapse supports voice on WhatsApp:
 
 - **Incoming:** Voice messages (`.ogg` opus) are automatically transcribed using the configured STT provider: local `faster-whisper`, Groq Whisper (`GROQ_API_KEY`), or OpenAI Whisper (`VOICE_TOOLS_OPENAI_KEY`)
 - **Outgoing:** TTS responses are sent as MP3 audio file attachments
-- Agent responses are prefixed with "☤ **Hermes Agent**" by default. You can customize or disable this in `config.yaml`:
+- Agent responses are prefixed with "☤ **Synapse Agent**" by default. You can customize or disable this in `config.yaml`:
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.synapse/config.yaml
 whatsapp:
   reply_prefix: ""                          # Empty string disables the header
   # reply_prefix: "🤖 *My Bot*\n──────\n"  # Custom prefix (supports \n for newlines)
@@ -388,7 +388,7 @@ whatsapp:
 
 When `send_read_receipts` is `true`, the adapter marks policy-accepted inbound messages as read after DM/group/mention filtering passes. Rejected messages (e.g., from non-allowlisted senders) are not marked read. Disabled by default for privacy. Changing this setting, like any other bridge setting (DM and group policy, allowlists, mention settings, mode, `reply_prefix`, `web_version`, debug, owner-message forwarding, message length, chunk delay, send timeout, the media cache directories) or the bridge's `package.json`, restarts the bridge subprocess on the next connection, without re-pairing.
 
-Delivery and read status of the messages Hermes sends is logged to `gateway.log`, one line per status change (`server_ack`, `delivered`, `read`, `played`, or `error` with WhatsApp's error code). In groups, each recipient's receipt is its own line with `recipient=`. Messages typed by a person on the linked phone are not logged.
+Delivery and read status of the messages Synapse sends is logged to `gateway.log`, one line per status change (`server_ack`, `delivered`, `read`, `played`, or `error` with WhatsApp's error code). In groups, each recipient's receipt is its own line with `recipient=`. Messages typed by a person on the linked phone are not logged.
 
 ```
 [WhatsApp] WhatsApp delivery status: message=3EB0A1 chat=15551234567@s.whatsapp.net status=read at=1760000000
@@ -436,7 +436,7 @@ All of this works out of the box in bot (Baileys) mode; no configuration needed.
 WhatsApp delivers each message individually, so a rapid burst (forwarded batches, paste-splits, multi-line text) would otherwise trigger a separate agent invocation per fragment — wasting tokens and producing several disjointed replies. The adapter buffers successive text messages from the same sender in the same chat and dispatches them as one combined request after a short quiet period (default **0.3s**, extended to **1s** for very long fragments; capped at 2s / 4s). Tune via `config.yaml`:
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.synapse/config.yaml
 gateway:
   platforms:
     whatsapp:
@@ -461,7 +461,7 @@ numbers), everyone on the allowlist is trusted the same way, so harden the gatew
 live:
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.synapse/config.yaml
 display:
   platforms:
     whatsapp:
@@ -470,7 +470,7 @@ display:
 
 platforms:
   whatsapp:
-    home_channel:                       # or WHATSAPP_HOME_CHANNEL in ~/.hermes/.env
+    home_channel:                       # or WHATSAPP_HOME_CHANNEL in ~/.synapse/.env
       platform: whatsapp
       chat_id: "15551234567@s.whatsapp.net"   # your operator chat, not a customer's
       name: Operator
@@ -492,7 +492,7 @@ platforms:
   `/sethome`, and never get the `/sethome` prompt. Send `/whoami` from your own phone to get the
   exact ID to list.
 
-`hermes whatsapp` prints a warning pointing here when bot mode allows everyone and no home channel is set.
+`synapse whatsapp` prints a warning pointing here when bot mode allows everyone and no home channel is set.
 
 ---
 
@@ -501,17 +501,17 @@ platforms:
 | Problem | Solution |
 |---------|----------|
 | **QR code not scanning** | Ensure terminal is wide enough (60+ columns). Try a different terminal. Make sure you're scanning from the correct WhatsApp account (bot number, not personal). |
-| **Pairing stops with "WhatsApp closed the connection before linking (405 …)"** | WhatsApp refused the connection before showing a QR (405 usually means it rejected this WhatsApp Web build). Run `hermes whatsapp` again; if it repeats, run `hermes update` and retry, or pin a current build with [`whatsapp.web_version`](#whatsapp-web-version). |
-| **`bridge.log` repeats "WhatsApp refused WhatsApp Web … (405 …)"** | The session is fine; do not re-pair. Run `hermes update`, or pin a current build with [`whatsapp.web_version`](#whatsapp-web-version) and restart the gateway. |
-| **QR code expires** | QR codes refresh every ~20 seconds. If it times out, restart `hermes whatsapp`. |
-| **Session not persisting** | Check that `~/.hermes/platforms/whatsapp/session` exists and is writable. If containerized, mount it as a persistent volume. |
-| **Logged out unexpectedly** | WhatsApp unlinks devices after long inactivity. Keep the phone on and connected to the network, then re-pair with `hermes whatsapp` if needed. |
-| **Bridge crashes or reconnect loops** | Restart the gateway and update Hermes. For a 405 loop see [WhatsApp Web version](#whatsapp-web-version); re-pair only if the log says the session logged out. |
-| **Bot stops working after WhatsApp update** | Update Hermes to get the latest bridge version. Re-pair only if the log says the session logged out. |
-| **`bridge.log` says "WhatsApp cannot decrypt incoming messages … (Bad MAC)"** | The socket is up but the paired session no longer decrypts what contacts send (repeated `Bad MAC` / `No session record` with no successful decrypt since). The dashboard and desktop app show WhatsApp as `retrying` with this message, and the bridge's `/health` reports `healthy: false` with a `decrypt` block. Re-pair from the dashboard or run `hermes whatsapp`; the warning clears by itself if a message decrypts again. |
-| **macOS: "Node.js not installed" but node works in terminal** | launchd services don't inherit your shell PATH. Run `hermes gateway install` to re-snapshot your current PATH into the plist, then `hermes gateway start`. See the [Gateway Service docs](./index.md#macos-launchd) for details. |
+| **Pairing stops with "WhatsApp closed the connection before linking (405 …)"** | WhatsApp refused the connection before showing a QR (405 usually means it rejected this WhatsApp Web build). Run `synapse whatsapp` again; if it repeats, run `synapse update` and retry, or pin a current build with [`whatsapp.web_version`](#whatsapp-web-version). |
+| **`bridge.log` repeats "WhatsApp refused WhatsApp Web … (405 …)"** | The session is fine; do not re-pair. Run `synapse update`, or pin a current build with [`whatsapp.web_version`](#whatsapp-web-version) and restart the gateway. |
+| **QR code expires** | QR codes refresh every ~20 seconds. If it times out, restart `synapse whatsapp`. |
+| **Session not persisting** | Check that `~/.synapse/platforms/whatsapp/session` exists and is writable. If containerized, mount it as a persistent volume. |
+| **Logged out unexpectedly** | WhatsApp unlinks devices after long inactivity. Keep the phone on and connected to the network, then re-pair with `synapse whatsapp` if needed. |
+| **Bridge crashes or reconnect loops** | Restart the gateway and update Synapse. For a 405 loop see [WhatsApp Web version](#whatsapp-web-version); re-pair only if the log says the session logged out. |
+| **Bot stops working after WhatsApp update** | Update Synapse to get the latest bridge version. Re-pair only if the log says the session logged out. |
+| **`bridge.log` says "WhatsApp cannot decrypt incoming messages … (Bad MAC)"** | The socket is up but the paired session no longer decrypts what contacts send (repeated `Bad MAC` / `No session record` with no successful decrypt since). The dashboard and desktop app show WhatsApp as `retrying` with this message, and the bridge's `/health` reports `healthy: false` with a `decrypt` block. Re-pair from the dashboard or run `synapse whatsapp`; the warning clears by itself if a message decrypts again. |
+| **macOS: "Node.js not installed" but node works in terminal** | launchd services don't inherit your shell PATH. Run `synapse gateway install` to re-snapshot your current PATH into the plist, then `synapse gateway start`. See the [Gateway Service docs](./index.md#macos-launchd) for details. |
 | **Messages not being received** | Verify `WHATSAPP_ALLOWED_USERS` includes the sender's number (with country code, no `+` or spaces), or set it to `*` to allow everyone. Set `WHATSAPP_DEBUG=true` in `.env` and restart the gateway to see raw message events in `bridge.log`. |
-| **Bot replies to strangers with a pairing code** | Set `whatsapp.unauthorized_dm_behavior: ignore` in `~/.hermes/config.yaml` if you want unauthorized DMs to be silently ignored instead. |
+| **Bot replies to strangers with a pairing code** | Set `whatsapp.unauthorized_dm_behavior: ignore` in `~/.synapse/config.yaml` if you want unauthorized DMs to be silently ignored instead. |
 
 ---
 
@@ -531,8 +531,8 @@ whatsapp:
   unauthorized_dm_behavior: ignore
 ```
 
-- The `~/.hermes/platforms/whatsapp/session` directory contains full session credentials — protect it like a password
-- Set file permissions: `chmod 700 ~/.hermes/platforms/whatsapp/session`
+- The `~/.synapse/platforms/whatsapp/session` directory contains full session credentials — protect it like a password
+- Set file permissions: `chmod 700 ~/.synapse/platforms/whatsapp/session`
 - Use a **dedicated phone number** for the bot to isolate risk from your personal account
 - If you suspect compromise, unlink the device from WhatsApp → Settings → Linked Devices
 - Phone numbers in logs are partially redacted, but review your log retention policy

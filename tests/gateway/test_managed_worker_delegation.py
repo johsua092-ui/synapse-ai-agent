@@ -15,7 +15,7 @@ import pytest
 
 from tests.gateway.fixtures.local_recovery_probe import daemon, rpc, websocket
 from tests.waiting import async_wait_until
-from tests.fixtures.child_env import hermes_child_env
+from tests.fixtures.child_env import synapse_child_env
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -75,8 +75,8 @@ def _setup(tmp_path):
         'model': {'provider': 'custom', 'default': 'm', 'base_url': url},
         'auxiliary': {'title_generation': {'enabled': False}},
         'platform_toolsets': {'cli': ['delegation', 'todo']}}))
-    env = hermes_child_env(('PATH', 'LANG', 'TZ'))
-    env.update(HOME=str(user), USERPROFILE=str(user), HERMES_HOME=str(home), PYTHONPATH=str(ROOT),
+    env = synapse_child_env(('PATH', 'LANG', 'TZ'))
+    env.update(HOME=str(user), USERPROFILE=str(user), SYNAPSE_HOME=str(home), PYTHONPATH=str(ROOT),
                OPENAI_API_KEY='loopback-only', OPENAI_BASE_URL=url)
     return home, peer, url, env
 
@@ -165,7 +165,7 @@ def test_relay_driven_worker_builds_and_runs_its_child_off_the_relay_loop(tmp_pa
                        '[components.config]\nversion = 4\n[components.config.atof]\nenabled = true\n'
                        '[[components.config.atof.sinks]]\ntype = "file"\noutput_directory = '
                        + json.dumps(str(home / 'relay-events')) + '\nfilename = "events.jsonl"\nmode = "overwrite"\n')
-    env['HERMES_NEMO_RELAY_PLUGINS_TOML'] = str(plugins)
+    env['SYNAPSE_NEMO_RELAY_PLUGINS_TOML'] = str(plugins)
 
     async def exercise(desc):
         sid = await _submit(home, desc, url, 'DELEGATE')

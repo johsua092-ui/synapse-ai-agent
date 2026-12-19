@@ -1,10 +1,10 @@
 name: mnemosyne
 repo: https://github.com/mnemosyne-oss/mnemosyne
 sha: 7106311a95683cbb908b1f4f0f9f4df034aad50b
-subdir: integrations/hermes-catalog
-requires_hermes: ">=0.21.4"
+subdir: integrations/synapse-catalog
+requires_synapse: ">=0.21.4"
 version: "0.7.7"
-description: "Local-first memory layer for Hermes Agent — SQLite with vector + FTS5 hybrid recall, episodic consolidation, temporal knowledge graph. Zero cloud. Disclosure — the mnemosyne_remember_media tool refuses local file paths unless MNEMOSYNE_MEDIA_ALLOWED_PATHS is set and sends media only to an operator-configured OpenAI-compatible endpoint when modality_enabled is on; video uses ffmpeg/ffprobe from PATH; the embedding model (BAAI/bge-small-en-v1.5) downloads from Hugging Face on first use."
+description: "Local-first memory layer for Synapse Agent — SQLite with vector + FTS5 hybrid recall, episodic consolidation, temporal knowledge graph. Zero cloud. Disclosure — the mnemosyne_remember_media tool refuses local file paths unless MNEMOSYNE_MEDIA_ALLOWED_PATHS is set and sends media only to an operator-configured OpenAI-compatible endpoint when modality_enabled is on; video uses ffmpeg/ffprobe from PATH; the embedding model (BAAI/bge-small-en-v1.5) downloads from Hugging Face on first use."
 maintainer: mnemosyne-oss
 tier: community
 category: memory

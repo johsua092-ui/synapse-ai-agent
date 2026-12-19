@@ -7,8 +7,8 @@ import { describe, expect, it, vi } from 'vitest'
 import { type AppEntry, installAppEntryNavigationGuard, isAppEntryUrl } from './app-entry-navigation'
 import { openExternalUrl } from './external-open'
 
-const unpackedIndex = path.resolve('/opt/Hermes/resources/app.asar.unpacked/dist/index.html')
-const asarIndex = path.resolve('/opt/Hermes/resources/app.asar/dist/index.html')
+const unpackedIndex = path.resolve('/opt/Synapse/resources/app.asar.unpacked/dist/index.html')
+const asarIndex = path.resolve('/opt/Synapse/resources/app.asar/dist/index.html')
 const packaged = { rendererIndexes: [unpackedIndex, asarIndex] }
 const indexUrl = pathToFileURL(unpackedIndex).toString()
 
@@ -22,7 +22,7 @@ describe('isAppEntryUrl (packaged)', () => {
   it('refuses every other local file, including siblings of the index', () => {
     const others = [
       pathToFileURL(path.resolve('/home/me/project/chart.html')).toString(),
-      pathToFileURL(path.resolve('/opt/Hermes/resources/app.asar.unpacked/dist/other.html')).toString(),
+      pathToFileURL(path.resolve('/opt/Synapse/resources/app.asar.unpacked/dist/other.html')).toString(),
       `${indexUrl}/../../../../../home/me/project/chart.html`,
       `${indexUrl}.html`
     ]

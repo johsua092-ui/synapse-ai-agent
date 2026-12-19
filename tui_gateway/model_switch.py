@@ -58,8 +58,8 @@ def _restore_agent_model_runtime(agent, snapshot: dict | None) -> None:
 
 
 def _profile_runtime_scope_tokens(profile_home, *, hydrate_secrets: bool = True):
-    """Bind HERMES_HOME + secret + terminal scope for ``profile_home`` (None = launch profile) as one
-    change and return its token (``hermes_scope.StateToken``). The launch profile's SECRET scope is always bound — its ``.env`` over
+    """Bind SYNAPSE_HOME + secret + terminal scope for ``profile_home`` (None = launch profile) as one
+    change and return its token (``synapse_scope.StateToken``). The launch profile's SECRET scope is always bound — its ``.env`` over
     the launch env (live while single-profile, frozen at activation afterwards; never live
     ``os.environ`` once a secondary context may have written to it, #107422) — so the credential
     source is fixed at entry and an in-flight launch body survives a concurrent first-secondary
@@ -80,7 +80,7 @@ def _profile_runtime_scope_tokens(profile_home, *, hydrate_secrets: bool = True)
         # never resolve the launch process's pinned env. Failure -> refusal scope.
         bound = bind_state(scope_for_profile(profile_home), hydrate_secrets=hydrate_secrets)
     else:
-        # The launch home IS get_hermes_home() (``_profile_home`` answers None for "already the
+        # The launch home IS get_synapse_home() (``_profile_home`` answers None for "already the
         # launch profile"); single-profile, only its secrets need binding. Once multiplexing is
         # active the override and terminal policy are bound too: an unset override is the
         # "unbound context" signal plugin runtime bindings and per-home slots fail closed on
@@ -121,7 +121,7 @@ def _session_default_route(session: dict) -> tuple[str, str]:
     first state.db row carried the launch profile's model id. On the Nous free tier the agent build pins
     ``nous/welcome`` (``pin_model_for_route``), so the configured default (often the silent default,
     with no provider) is not what the session runs; report the pinned route instead."""
-    from hermes_cli.anon_auth import GUEST_MODEL, free_tier_route
+    from synapse_cli.anon_auth import GUEST_MODEL, free_tier_route
     with _session_profile_runtime_scope({"profile_home": session.get("profile_home") or None},
                                         hydrate_secrets=False):
         if not _resolve_startup_runtime()[1] and free_tier_route():
@@ -165,7 +165,7 @@ def _restart_completed_failed_agent_build(sid: str, session: dict, failed_ready:
 
 def _switch_request(raw_input: str, parsed_flags, persist_override) -> tuple[str, str, bool, bool, str]:
     """Normalize /model flags → (model_input, explicit_provider, one_turn, persist_global, reasoning_effort)."""
-    from hermes_cli.model_switch import (
+    from synapse_cli.model_switch import (
         MODEL_SWITCH_ERR_ONCE_WITH_GLOBAL, MODEL_SWITCH_ERROR_TEXT, parse_model_switch_args,
         resolve_persist_behavior)
 
@@ -193,7 +193,7 @@ def _current_model_runtime(agent, explicit_provider: str) -> tuple:
     current_model = _resolve_model()
     if explicit_provider:
         return explicit_provider.strip(), current_model, "", ""
-    from hermes_cli.runtime_provider import resolve_runtime_provider
+    from synapse_cli.runtime_provider import resolve_runtime_provider
     runtime = resolve_runtime_provider(requested=None, target_model=current_model or None)
     # Keep a callable api_key (Azure Entra bearer) unchanged: ``str()`` would
     # yield "<function ...>" and poison switch_model validation.
@@ -211,7 +211,7 @@ def _switch_away_provider(agent, explicit_provider: str, current_provider: str) 
     ``custom``."""
     if agent or not explicit_provider:
         return current_provider
-    if env_provider := os.environ.get("HERMES_TUI_PROVIDER", "").strip():
+    if env_provider := os.environ.get("SYNAPSE_TUI_PROVIDER", "").strip():
         return env_provider
     if _env_model_seed():
         return None
@@ -221,7 +221,7 @@ def _switch_away_provider(agent, explicit_provider: str, current_provider: str) 
 def _merge_preflight_warning(result, agent, session: dict, cfg, custom_provs) -> None:
     """Fold the context-compression preflight warning into ``result`` (best-effort)."""
     try:
-        from hermes_cli.context_switch_guard import merge_preflight_compression_warning
+        from synapse_cli.context_switch_guard import merge_preflight_compression_warning
         cfg_ctx = None
         mc = cfg.get("model", {}) if isinstance(cfg, dict) else None
         if isinstance(mc, dict) and mc.get("context_length") is not None:
@@ -237,9 +237,9 @@ def _expensive_model_confirm(result, current_base_url: str, current_api_key, age
     """Deferred-confirm response when the selection guards flag the target model (or, with a live
     ``agent``, the switch itself — large cached context), else None."""
     try:
-        from hermes_cli.model_selection_guards import (
+        from synapse_cli.model_selection_guards import (
             combined_selection_warning, selection_context_for_agent)
-        from hermes_cli.runtime_provider_missing_key import switch_probe_key
+        from synapse_cli.runtime_provider_missing_key import switch_probe_key
         warning = combined_selection_warning(
             result.new_model, provider=result.target_provider, base_url=result.base_url or current_base_url,
             api_key=switch_probe_key(result, current_api_key, current_base_url), model_info=result.model_info,
@@ -290,7 +290,7 @@ def _apply_model_switch(
     persist_override: bool | None = None, count_switch: bool = True) -> dict:
     """``count_switch=False``: an internal swap (config adoption, MoA one-shot and its restore), not a
     user's /model pick, so it stays out of the shared-metrics switch count."""
-    from hermes_cli.model_switch import parse_model_switch_args, switch_model
+    from synapse_cli.model_switch import parse_model_switch_args, switch_model
     if parsed_flags is None:
         parsed_flags = parse_model_switch_args(raw_input)
     if getattr(parsed_flags, "is_reset", False):
@@ -308,7 +308,7 @@ def _apply_model_switch(
     # (e.g. "ollama-launch") and validate against saved model lists.
     user_provs = custom_provs = cfg = None
     with contextlib.suppress(Exception):
-        from hermes_cli.config import get_compatible_custom_providers, load_config
+        from synapse_cli.config import get_compatible_custom_providers, load_config
         cfg = load_config()
         user_provs = cfg.get("providers")
         custom_provs = get_compatible_custom_providers(cfg)
@@ -349,19 +349,19 @@ def _apply_model_switch(
                 session.pop("composer_override_profile", None)
         raise
     # PER-SESSION override so a rebuild of THIS session (/new, resume) re-derives the model.
-    # Deliberately NOT written to process-global env (HERMES_MODEL & co.): the desktop hosts
+    # Deliberately NOT written to process-global env (SYNAPSE_MODEL & co.): the desktop hosts
     # every same-profile session in one process, so os.environ would leak the switch to all.
     if pin_session_override and isinstance(session, dict) and not one_turn:
         session["model_override"] = {
             "model": result.new_model, "provider": result.target_provider,
             "base_url": result.base_url, "api_key": result.api_key, "api_mode": result.api_mode}
     if persist_global:
-        from hermes_cli.model_switch import persist_model_selection
+        from synapse_cli.model_switch import persist_model_selection
         persist_model_selection(result)
     if reasoning_effort:
         _apply_switch_reasoning(sid, session, agent, reasoning_effort, persist_global=persist_global, one_turn=one_turn)
     if count_switch:
-        from hermes_cli.observability.shared_metrics_events import record_model_switch
+        from synapse_cli.observability.shared_metrics_events import record_model_switch
 
         record_model_switch(
             from_provider=_switch_away_provider(agent, explicit_provider, current_provider),
@@ -408,11 +408,11 @@ def _apply_switch_reasoning(sid: str, session, agent, effort: str, *, persist_gl
     AFTER ``agent.switch_model`` (which re-resolves ``reasoning_config`` from config.yaml, so an
     earlier write would be clobbered). ``--once`` restores through ``one_turn_model_restore`` —
     the snapshot's ``primary_runtime`` carries the pre-switch ``reasoning_config``."""
-    from hermes_constants import parse_reasoning_effort
+    from synapse_constants import parse_reasoning_effort
     parsed = parse_reasoning_effort(effort)
     if parsed is None:
         return
-    from hermes_cli.reasoning_persistent import persistent_rejection
+    from synapse_cli.reasoning_persistent import persistent_rejection
     if agent is not None and persistent_rejection(
             effort, getattr(agent, "provider", None), getattr(agent, "model", None),
             getattr(agent, "base_url", None), getattr(agent, "api_mode", None)) is not None:
@@ -462,7 +462,7 @@ def _sync_bot_capabilities(sid: str, session: dict) -> None:
         # Turn preparation already owns this scope when the session key is bound. clear_session_vars()
         # is deliberately non-nestable, so opening and clearing another scope would erase the outer
         # routing context from the remainder of the first post-capability-change turn.
-        tokens = [] if get_session_env("HERMES_SESSION_KEY", "") == session["session_key"] else (
+        tokens = [] if get_session_env("SYNAPSE_SESSION_KEY", "") == session["session_key"] else (
             _set_session_context(session["session_key"], cwd=_session_cwd(session), ui_session_id=sid))
         try:
             new_agent = _rebuild_session_agent(sid, session, session_id=session["session_key"],
@@ -512,7 +512,7 @@ def _sync_agent_model_with_config(sid: str, session: dict) -> None:
     raw = f"{model} --provider {provider}" if provider else model
     try:
         # This sync ADOPTS a config.yaml change; it must never write config back (that is
-        # how `hermes --tui -m` once leaked into config.yaml).
+        # how `synapse --tui -m` once leaked into config.yaml).
         _apply_model_switch(
             sid, session, raw, confirm_expensive_model=True, pin_session_override=False,
             persist_override=False, count_switch=False)
@@ -533,7 +533,7 @@ def _pending_switch_selection_warning(model: str, provider: str, agent: Any = No
     if not model:
         return None
     try:
-        from hermes_cli.model_selection_guards import (
+        from synapse_cli.model_selection_guards import (
             combined_selection_warning, selection_context_for_agent)
         warning = combined_selection_warning(
             model, provider=provider or None, selection_context=selection_context_for_agent(agent))

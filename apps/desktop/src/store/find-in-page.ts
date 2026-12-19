@@ -152,7 +152,7 @@ export function initFindInPageListener(): () => void {
   listenerRefs += 1
 
   if (listenerRefs === 1) {
-    detachListener = window.hermesDesktop?.onFoundInPage?.(result => {
+    detachListener = window.synapseDesktop?.onFoundInPage?.(result => {
       updateFindResults(result.activeMatchOrdinal, result.count)
     })
   }

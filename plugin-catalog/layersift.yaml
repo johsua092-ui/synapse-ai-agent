@@ -18,11 +18,11 @@ description: >-
   docker or contacts a registry, no credentials, no subprocess, never extracts
   to disk, no third-party dependencies, no self-update.
   Disclosure: reads the local image archives you pass it (read-only), only
-  regular files, and honours Hermes' core read denylist.
+  regular files, and honours Synapse' core read denylist.
 maintainer: rodricksz4h5
 tier: community
 category: tools
-requires_hermes: ">=0.22.0"
+requires_synapse: ">=0.22.0"
 docs_url: https://github.com/rodricksz4h5/layersift/tree/953903d2218a7d655f48e082704855087c7a0a73
 capabilities:
   provides_tools:

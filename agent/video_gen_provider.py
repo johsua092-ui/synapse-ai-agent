@@ -2,7 +2,7 @@
 
 Providers register via ``PluginContext.register_video_gen_provider()`` and live
 in ``<repo>/plugins/video_gen/<name>/`` (built-in) or
-``~/.hermes/plugins/video_gen/<name>/``; mirrors ``agent/image_gen_provider.py``.
+``~/.synapse/plugins/video_gen/<name>/``; mirrors ``agent/image_gen_provider.py``.
 One tool covers text-to-video and image-to-video: ``image_url`` present routes to
 the provider's image-to-video endpoint. Source media (``video_url`` edit,
 ``audio_url`` avatar) are opt-in per model via ``capabilities()["video_input"]`` /
@@ -139,7 +139,7 @@ def check_media_request(caps: dict[str, Any], args: dict[str, Any]) -> tuple[dic
     arg, cap, kind = present[0]
     spec = caps.get(cap)
     if not isinstance(spec, dict):
-        return {}, f"the configured video model cannot take {arg}; the user can pick one that does via `hermes tools` → Video Generation"
+        return {}, f"the configured video model cannot take {arg}; the user can pick one that does via `synapse tools` → Video Generation"
     if _given(source_request_id) and kind != "video":
         return {}, "source_request_id only applies together with video_url"
     mixed = [key for key in MEDIA_EXCLUSIVE if _nonblank(args.get(key))] + (
@@ -172,7 +172,7 @@ _GENERATED_VIDEO_KIND = f"{provider_media.GENERATED_SUBDIR}/videos"
 
 
 def save_b64_video(b64_data: str,*, prefix: str="video", extension: str="mp4") -> Path:
-    """Decode base64 video data into ``$HERMES_HOME/cache/generated/videos/``; return the path."""
+    """Decode base64 video data into ``$SYNAPSE_HOME/cache/generated/videos/``; return the path."""
     return provider_media.save_b64(_GENERATED_VIDEO_KIND, b64_data, prefix=prefix, extension=extension)
 
 
@@ -196,7 +196,7 @@ def save_url_video(
     require_video_content_type: bool = False,
     trusted_origin: bool = False,
 ) -> Path:
-    """Download an (often ephemeral) video URL into ``$HERMES_HOME/cache/generated/videos/``;
+    """Download an (often ephemeral) video URL into ``$SYNAPSE_HOME/cache/generated/videos/``;
     raises on network / HTTP / oversize / empty errors so callers can fall back to the URL.
     ``trusted_origin`` is only for URLs built from the operator's configured provider
     ``base_url`` (see ``provider_media.save_url``)."""
@@ -213,7 +213,7 @@ def save_url_video(
 def prepare_media_batch(items: list[tuple[str, str]], *, managed: bool, task_id: Optional[str] = None,
                         check: Optional[Callable[[list[Any]], None]] = None) -> list[str]:
     """Media inputs of one job, any mix of kinds (``[(value, "image" | "video" | "audio"), ...]``), as URLs FAL can
-    fetch, in input order. Local paths and ``data:`` URLs go through Hermes' guarded resolver, are staged, and are
+    fetch, in input order. Local paths and ``data:`` URLs go through Synapse' guarded resolver, are staged, and are
     published (managed CDN or direct fal storage) only after EVERY item validates; ``http(s)`` URLs pass through.
 
     ``check(staged)``, when given, sees every staged local item (``.index``, ``.kind``, ``.mime``, ``.read()``) after
@@ -344,7 +344,7 @@ class OpenAICompatibleVideoGenProvider(VideoGenProvider):
             import openai
         except ImportError:
             return error_response(
-                error="openai Python package not installed. Run: hermes pm repair",
+                error="openai Python package not installed. Run: synapse pm repair",
                 error_type="missing_dependency", provider=self.name,
             )
 

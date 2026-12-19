@@ -135,7 +135,7 @@ class RunningFakeOAuthServer:
                         return
                     self._send(201, {
                         "client_id": parent.config.client_id,
-                        "client_name": parsed.get("client_name", "Hermes"),
+                        "client_name": parsed.get("client_name", "Synapse"),
                         "redirect_uris": parsed.get("redirect_uris", []),
                         "grant_types": parsed.get("grant_types", ["authorization_code", "refresh_token"]),
                         "response_types": parsed.get("response_types", ["code"]),

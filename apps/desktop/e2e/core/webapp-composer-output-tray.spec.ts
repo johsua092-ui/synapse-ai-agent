@@ -96,8 +96,8 @@ for (const { floating, name, poppedOut } of MODES) {
       ])
 
       seedUiPreferences(
-        sandbox.hermesHome,
-        { ...DISCOVERY_SPLASHES_SEEN, 'hermes.desktop.composerPopout.gesturesEnabled': String(floating) },
+        sandbox.synapseHome,
+        { ...DISCOVERY_SPLASHES_SEEN, 'synapse.desktop.composerPopout.gesturesEnabled': String(floating) },
         { overwrite: true }
       )
       const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1280, height: 840 } })
@@ -105,7 +105,7 @@ for (const { floating, name, poppedOut } of MODES) {
         // The window's float placement is per-origin storage, not a synced preference.
         await context.addInitScript(() =>
           window.localStorage.setItem(
-            'hermes.desktop.composerPopout.window.v1',
+            'synapse.desktop.composerPopout.window.v1',
             JSON.stringify({ poppedOut: true, position: { bottom: 24, right: 24 } })
           )
         )

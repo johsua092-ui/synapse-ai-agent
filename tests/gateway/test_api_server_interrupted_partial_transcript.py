@@ -21,7 +21,7 @@ from aiohttp import ClientSession, web
 
 from gateway.config import PlatformConfig
 from gateway.platforms.api_server import APIServerAdapter
-from tests.fakes.fake_llm_provider import FakeLLMServer, Text, write_hermes_home
+from tests.fakes.fake_llm_provider import FakeLLMServer, Text, write_synapse_home
 
 LONG_REPLY = "".join(f"word{i} " for i in range(400))
 SHORT_REPLY = "short complete answer"
@@ -61,17 +61,17 @@ async def _stream_then_drop(port: int) -> str:
     writer.transport.abort()
     head = received.split(b"\r\n\r\n", 1)[0].decode()
     return next(line.split(":", 1)[1].strip() for line in head.split("\r\n")
-                if line.lower().startswith("x-hermes-session-id:"))
+                if line.lower().startswith("x-synapse-session-id:"))
 
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("disconnect", [True, False], ids=["client_disconnects", "stream_completes"])
 async def test_disconnected_stream_keeps_partial_reply_marked_interrupted(disconnect, monkeypatch):
-    home = Path(os.environ["HERMES_HOME"])
+    home = Path(os.environ["SYNAPSE_HOME"])
     turn_done = _turn_finished_event(monkeypatch)
     reply = LONG_REPLY if disconnect else SHORT_REPLY
     with FakeLLMServer([Text(reply, chunk_chars=8, delay_per_chunk=0.02)]) as srv:
-        write_hermes_home(home, srv.base_url)
+        write_synapse_home(home, srv.base_url)
         adapter = APIServerAdapter(PlatformConfig(enabled=True, extra={}))
         app = web.Application()
         app.router.add_post("/v1/chat/completions", adapter._handle_chat_completions)
@@ -89,7 +89,7 @@ async def test_disconnected_stream_keeps_partial_reply_marked_interrupted(discon
                     async with http.post(f"http://127.0.0.1:{port}/v1/chat/completions", json={
                             "model": "fake-model", "stream": True,
                             "messages": [{"role": "user", "content": "write a long answer"}]}) as resp:
-                        session_id = resp.headers["X-Hermes-Session-Id"]
+                        session_id = resp.headers["X-Synapse-Session-Id"]
                         await resp.text()
                 assert await asyncio.to_thread(turn_done.wait, 30)
                 async with http.get(f"http://127.0.0.1:{port}/api/sessions/{session_id}/messages") as resp:

@@ -17,7 +17,7 @@ const win = (id: number, app: string, title: string, pid: number, size = bounds)
 })
 
 const screenWindows = [
-  win(1, 'Hermes', 'Quick Entry', SELF),
+  win(1, 'Synapse', 'Quick Entry', SELF),
   win(11, 'Preview', 'Invoice 2041.pdf', 201),
   win(12, 'Mail', 'Invoice 2041.pdf', 202),
   win(13, 'Preview', 'Invoice 2041.pdf', 201),

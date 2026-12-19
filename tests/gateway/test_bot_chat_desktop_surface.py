@@ -30,10 +30,10 @@ DESKTOP_TOOLSETS = {'project', 'desktop_ui', 'catalog'}
 def home(monkeypatch):
     """The profile home the tests write ``config.yaml`` into."""
     from gateway import run
-    from hermes_constants import get_hermes_home
-    profile = get_hermes_home()
+    from synapse_constants import get_synapse_home
+    profile = get_synapse_home()
     profile.mkdir(parents=True, exist_ok=True)
-    monkeypatch.setattr(run, '_hermes_home', profile)
+    monkeypatch.setattr(run, '_synapse_home', profile)
     return profile
 
 

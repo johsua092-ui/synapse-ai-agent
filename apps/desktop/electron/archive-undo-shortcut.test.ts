@@ -74,7 +74,7 @@ describe('archive undo shortcut registration', () => {
   test('registration installs one claim channel and the per-window listener', () => {
     registerArchiveUndoShortcut()
 
-    expect([...electron.claimHandlers.keys()]).toEqual(['hermes:archiveUndoShortcutActive'])
+    expect([...electron.claimHandlers.keys()]).toEqual(['synapse:archiveUndoShortcutActive'])
     expect([...electron.appListeners.keys()]).toEqual(['web-contents-created'])
   })
 })
@@ -83,7 +83,7 @@ describe('archive undo shortcut routing', () => {
   test('claims ⌘Z for a window only while the renderer opts in', () => {
     registerArchiveUndoShortcut()
 
-    const claim = electron.claimHandlers.get('hermes:archiveUndoShortcutActive')!
+    const claim = electron.claimHandlers.get('synapse:archiveUndoShortcutActive')!
     const created = electron.appListeners.get('web-contents-created')!
     const fake = contents(7)
 
@@ -106,11 +106,11 @@ describe('archive undo shortcut routing', () => {
       expect(event.preventDefault).toHaveBeenCalledTimes(1)
     })
 
-    expect(fake.send).toHaveBeenCalledWith('hermes:undo-shortcut')
+    expect(fake.send).toHaveBeenCalledWith('synapse:undo-shortcut')
 
     requestUndo()
     expect(fake.send).toHaveBeenCalledTimes(2)
-    expect(fake.send).toHaveBeenLastCalledWith('hermes:undo-shortcut', 'menu')
+    expect(fake.send).toHaveBeenLastCalledWith('synapse:undo-shortcut', 'menu')
     expect(fake.undo).not.toHaveBeenCalled()
 
     claim({ sender: { id: 7 } }, false)
@@ -140,7 +140,7 @@ describe('archive undo shortcut routing', () => {
   test('drops the claim with the window that owned it', () => {
     registerArchiveUndoShortcut()
 
-    const claim = electron.claimHandlers.get('hermes:archiveUndoShortcutActive')!
+    const claim = electron.claimHandlers.get('synapse:archiveUndoShortcutActive')!
     const created = electron.appListeners.get('web-contents-created')!
     const fake = contents(9)
 

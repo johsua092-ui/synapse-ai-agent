@@ -1,5 +1,5 @@
 """The manual install default, the shared ResolveResult seam and the profile-scoped install cache,
-driven against a temporary ``HERMES_HOME`` with real executables on disk: the installer is never
+driven against a temporary ``SYNAPSE_HOME`` with real executables on disk: the installer is never
 faked in Python (a ``go`` on PATH that records its argv stands in for the toolchain)."""
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ import pytest
 from agent.lsp import install
 from agent.lsp.manager import LSPService
 from agent.lsp.workspace import clear_cache
-from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+from synapse_constants import reset_synapse_home_override, set_synapse_home_override
 
 pytestmark = pytest.mark.platforms("posix")
 
@@ -42,7 +42,7 @@ def world(tmp_path, monkeypatch):
     """A fresh profile home, a trusted Go module checkout, and a PATH whose only ``go`` logs its argv."""
     home = tmp_path / "home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     tools = tmp_path / "tools"
     go_log = tmp_path / "go.log"
     _executable(tools / "go", f'echo "$@" >> "{go_log}"\nexit 0\n')
@@ -89,8 +89,8 @@ def test_fresh_home_installs_nothing_by_default(world):
         svc.shutdown()
 
 
-def test_binary_staged_in_hermes_home_is_used_under_manual(world):
-    """A server an earlier ``hermes lsp install`` staged in ``<HERMES_HOME>/lsp/bin`` still runs."""
+def test_binary_staged_in_synapse_home_is_used_under_manual(world):
+    """A server an earlier ``synapse lsp install`` staged in ``<SYNAPSE_HOME>/lsp/bin`` still runs."""
     home, repo, configure, go_calls = world
     _executable(home / "lsp" / "bin" / "gopls", f'exec "{sys.executable}" "{_MOCK}" "$@"\n')
     svc = configure(servers={"gopls": {"env": {"MOCK_LSP_SCRIPT": "errors"}}})
@@ -138,20 +138,20 @@ def test_multiplexed_profiles_do_not_share_install_results(tmp_path):
         home = tmp_path / name
         staged[name] = _executable(home / "lsp" / "bin" / "gopls", "exit 0\n")
     for name in ("a", "b"):
-        token = set_hermes_home_override(tmp_path / name)
+        token = set_synapse_home_override(tmp_path / name)
         try:
             assert install.try_install("gopls", "auto") == str(staged[name])
         finally:
-            reset_hermes_home_override(token)
+            reset_synapse_home_override(token)
 
 
 def test_reset_install_cache_forgets_every_profile(tmp_path):
     _executable(tmp_path / "a" / "lsp" / "bin" / "gopls", "exit 0\n")
-    token = set_hermes_home_override(tmp_path / "a")
+    token = set_synapse_home_override(tmp_path / "a")
     try:
         install.try_install("gopls", "auto")
     finally:
-        reset_hermes_home_override(token)
+        reset_synapse_home_override(token)
     assert install._install_results
     install.reset_install_cache()
     assert not install._install_results and not install._install_locks

@@ -102,7 +102,7 @@ const isHistoryButton = (event: MouseEvent) => event.button === 3 || event.butto
 export function useMouseHistoryButtons(enabled: boolean, navigate: NavigateFunction) {
   const claimed = useRef(false)
 
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- press ownership survives a router change until mouseup
+  // eslint-disable-next-line synapse-desktop/no-atom-mirrored-ref -- press ownership survives a router change until mouseup
   useEffect(() => {
     if (!enabled || !hostHas('appMouseHistoryButtons')) {
       return

@@ -1,6 +1,6 @@
 """The user's computer for a legacy sidecar session.
 
-A Desktop remote connection to a backend with no session authority (a standalone ``hermes
+A Desktop remote connection to a backend with no session authority (a standalone ``synapse
 dashboard``: ``tui_gateway/ws.py::_authority_connection`` returns None and requests go to the
 legacy ``server.dispatch``) runs its agent here, not in ``gateway/``. It gets the same sticky,
 withdrawable device routes (``gateway.user_device_bridge``: one table, one declare/withdraw path)
@@ -45,14 +45,14 @@ class SidecarDeviceRoute(SessionDeviceRoute):
         if self.withdrawn:
             raise DeviceRequestError(0, "the user turned off Execution on this computer")
         if not self.connected():
-            raise DeviceRequestError(0, "the Hermes Desktop app is not connected")
+            raise DeviceRequestError(0, "the Synapse Desktop app is not connected")
         # An interrupt settles it through ``server_requests.cancel(sid)``; an error answer is a refusal.
         # A forgotten grant (4403) lets DeviceEnvironment ask again, unlike a timeout or cancellation.
         result = server_requests.send(
             method, self.session_id, dict(params), timeout=timeout, transport=self.transport, error_type=DeviceRequestError
         )
         if not isinstance(result, dict):
-            raise DeviceRequestError(0, "the Hermes Desktop app refused or did not answer")
+            raise DeviceRequestError(0, "the Synapse Desktop app refused or did not answer")
         return result
 
 

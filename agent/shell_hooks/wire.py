@@ -1,5 +1,5 @@
 """The JSON wire: the stdin payload a hook receives and the stdout directive it may return,
-translated into the Hermes shape per event (``_parse_response``)."""
+translated into the Synapse shape per event (``_parse_response``)."""
 
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ def _payload_fields(kwargs: dict[str, Any]) -> dict[str, Any]:
         cwd = str(Path.cwd())
     except OSError:
         cwd = ""
-    from hermes_cli.profiles import get_active_profile_name
+    from synapse_cli.profiles import get_active_profile_name
     from agent.delegation_context import owned_kanban_task
     extra = {k: v for k, v in kwargs.items() if k not in _TOP_LEVEL_PAYLOAD_KEYS}
     # Resolve in the firing execution before the descendant environment is scrubbed.
@@ -61,8 +61,8 @@ def _block_message(primary: Any, secondary: Any) -> str:
     raw = primary or secondary
     return raw if isinstance(raw, str) and raw else _DEFAULT_BLOCK_MESSAGE
 
-# pre_tool_call dialects in check order — Hermes ``action`` then Claude-Code ``decision`` — as (verb key,
-# block-message primary, secondary, modify payload key); both translate to the canonical Hermes shape.
+# pre_tool_call dialects in check order — Synapse ``action`` then Claude-Code ``decision`` — as (verb key,
+# block-message primary, secondary, modify payload key); both translate to the canonical Synapse shape.
 _PRE_TOOL_DIALECTS = (("action", "message", "reason", "args"), ("decision", "reason", "message", "tool_input"))
 
 
@@ -73,7 +73,7 @@ def _parse_pre_tool_call(data: dict[str, Any]) -> Optional[dict[str, Any]]:
     for verb, _, _, payload in _PRE_TOOL_DIALECTS:
         if data.get(verb) == "modify" and isinstance(data.get(payload), dict):
             return {"action": "modify", "args": data[payload]}
-    # Hermes-only escalation to the human-approval gate (#92553). Claude-Code's ``decision:
+    # Synapse-only escalation to the human-approval gate (#92553). Claude-Code's ``decision:
     # approve`` means auto-ALLOW, so it is deliberately not mapped onto this.
     if data.get("action") == "approve":
         directive: dict[str, Any] = {"action": "approve"}
@@ -86,7 +86,7 @@ def _parse_pre_tool_call(data: dict[str, Any]) -> Optional[dict[str, Any]]:
 
 
 def _parse_pre_verify(data: dict[str, Any]) -> Optional[dict[str, Any]]:
-    # "continue" (Hermes) / "block" (Claude-Code Stop) both mean keep going; no message is a no-op.
+    # "continue" (Synapse) / "block" (Claude-Code Stop) both mean keep going; no message is a no-op.
     action = str(data.get("action") or data.get("decision") or "").strip().lower()
     message = data.get("message") or data.get("reason")
     if action in {"continue", "block"} and isinstance(message, str) and message.strip():
@@ -112,7 +112,7 @@ _RESPONSE_PARSERS: dict[str, Callable[[dict[str, Any]], Optional[dict[str, Any]]
 
 
 def _parse_response(event: str, stdout: str) -> Optional[dict[str, Any]]:
-    """Translate stdout JSON into a Hermes wire-shape dict, or ``None``."""
+    """Translate stdout JSON into a Synapse wire-shape dict, or ``None``."""
     stdout = (stdout or "").strip()
     if not stdout:
         return None

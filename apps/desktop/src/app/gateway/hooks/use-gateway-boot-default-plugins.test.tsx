@@ -86,7 +86,7 @@ function Harness() {
     handleServerRequest: () => false,
     onConnectionReady: () => undefined,
     onGatewayReady: () => undefined,
-    refreshHermesConfig: async () => undefined,
+    refreshSynapseConfig: async () => undefined,
     refreshSessions: async () => undefined
   })
 
@@ -138,7 +138,7 @@ afterEach(() => {
   closeSecondaryGateways()
   vi.useRealTimers()
   ;(globalThis as { WebSocket: unknown }).WebSocket = originalWebSocket
-  delete (window as { hermesDesktop?: unknown }).hermesDesktop
+  delete (window as { synapseDesktop?: unknown }).synapseDesktop
 })
 
 it('pauses the backend boot connect timer during backend.default-plugins and connects once preflight finishes', async () => {
@@ -146,7 +146,7 @@ it('pauses the backend boot connect timer during backend.default-plugins and con
 
   const desktop = fakeDesktop(() => pending.promise)
 
-  ;(window as { hermesDesktop?: unknown }).hermesDesktop = desktop
+  ;(window as { synapseDesktop?: unknown }).synapseDesktop = desktop
 
   render(<Harness />)
   await flushAsync()
@@ -180,7 +180,7 @@ it('pauses the backend boot connect timer during backend.default-plugins and con
     desktop.emitBootProgress({
       error: null,
       fakeMode: false,
-      message: 'Starting Hermes gateway',
+      message: 'Starting Synapse gateway',
       phase: 'backend.starting',
       progress: 70,
       running: true,
@@ -200,7 +200,7 @@ it('pauses the backend boot connect timer during backend.default-plugins and con
 it('still times out if main wedges after leaving backend.default-plugins', async () => {
   const desktop = fakeDesktop(() => new Promise<typeof primaryConn>(() => undefined))
 
-  ;(window as { hermesDesktop?: unknown }).hermesDesktop = desktop
+  ;(window as { synapseDesktop?: unknown }).synapseDesktop = desktop
 
   render(<Harness />)
   await flushAsync()
@@ -226,7 +226,7 @@ it('still times out if main wedges after leaving backend.default-plugins', async
     desktop.emitBootProgress({
       error: null,
       fakeMode: false,
-      message: 'Starting Hermes gateway',
+      message: 'Starting Synapse gateway',
       phase: 'backend.starting',
       progress: 70,
       running: true,
@@ -237,13 +237,13 @@ it('still times out if main wedges after leaving backend.default-plugins', async
   await act(async () => {
     await vi.advanceTimersByTimeAsync(BACKEND_BOOT_WAIT_TIMEOUT_MS)
   })
-  expect($desktopBoot.get().error).toContain('Timed out connecting to Hermes backend')
+  expect($desktopBoot.get().error).toContain('Timed out connecting to Synapse backend')
 })
 
 it('disposes the $desktopBoot subscription on unmount while waiting in backend.default-plugins', async () => {
   const desktop = fakeDesktop(() => new Promise<typeof primaryConn>(() => undefined))
 
-  ;(window as { hermesDesktop?: unknown }).hermesDesktop = desktop
+  ;(window as { synapseDesktop?: unknown }).synapseDesktop = desktop
 
   const unsubSpies: Array<ReturnType<typeof vi.fn>> = []
   const origSubscribe = $desktopBoot.subscribe.bind($desktopBoot)

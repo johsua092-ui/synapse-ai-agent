@@ -15,7 +15,7 @@ import {
 const tempDirs: string[] = []
 
 function makeTempDir(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hermes-stable-guard-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'synapse-stable-guard-'))
   tempDirs.push(dir)
 
   return dir
@@ -55,7 +55,7 @@ describe('isStableBundledStamp and isStableBundledDesktop', () => {
     ['Windows Store Stable MSIX (microsoft-store)', makeStableStamp({ updateMechanism: 'microsoft-store' })]
   ])('accepts %s', (_label, stamp) => {
     expect(isStableBundledStamp(stamp)).toBe(true)
-    expect(isStableBundledDesktop({ isPackaged: true, stamp, env: {}, argv: ['Hermes'] })).toBe(true)
+    expect(isStableBundledDesktop({ isPackaged: true, stamp, env: {}, argv: ['Synapse'] })).toBe(true)
   })
 
   it.each([
@@ -63,7 +63,7 @@ describe('isStableBundledStamp and isStableBundledDesktop', () => {
     ['Official Canary tag', makeStableStamp({ tag: 'canary.20261209T120000Z-v0.25.0' })],
     ['Canary tag', makeStableStamp({ tag: 'v0.25.0-canary.20261209T120000Z' })],
     ['Canary build metadata tag', makeStableStamp({ tag: 'v0.25.0+canary.20261209T120000Z' })],
-    ['Canary CLI command name', makeStableStamp({ runtime: { repoDir: 'repo', toolsDir: 'tools', storePython: 'py', sitePackages: 'sp', commands: { hermes: 'bin/hermes-canary' } } })],
+    ['Canary CLI command name', makeStableStamp({ runtime: { repoDir: 'repo', toolsDir: 'tools', storePython: 'py', sitePackages: 'sp', commands: { synapse: 'bin/synapse-canary' } } })],
     ['commit build', makeStableStamp({ source: 'commit-build', updateMechanism: 'external', tag: null })],
     [
       'custom channel build',
@@ -74,20 +74,20 @@ describe('isStableBundledStamp and isStableBundledDesktop', () => {
           buildId: 'b1',
           channel: 'pr-123',
           sequence: 1,
-          repository: 'NousResearch/hermes-agent',
+          repository: 'NousResearch/synapse-agent',
           commit: 'abc1234',
           sourceVersion: '0.25.0',
           version: '0.25.0-pr.1',
           windowsVersion: '0.25.0.1',
           identity: {
             token: 'pr123',
-            displayName: 'Hermes Agent PR123',
-            appId: 'com.nousresearch.hermes-agent.pr123',
-            appNamePascal: 'HermesAgentPR123',
-            artifactNamePascal: 'HermesBundledPR123',
-            cliName: 'hermes-pr123',
-            windowsExecutableName: 'HermesAgentPR123.exe',
-            msixAppIdWithOrg: 'NousResearch.HermesAgentPR123'
+            displayName: 'Synapse Agent PR123',
+            appId: 'com.nousresearch.synapse-agent.pr123',
+            appNamePascal: 'SynapseAgentPR123',
+            artifactNamePascal: 'SynapseBundledPR123',
+            cliName: 'synapse-pr123',
+            windowsExecutableName: 'SynapseAgentPR123.exe',
+            msixAppIdWithOrg: 'NousResearch.SynapseAgentPR123'
           },
           bundleEnv: {},
           publicBase: 'https://downloads.example.com'
@@ -101,23 +101,23 @@ describe('isStableBundledStamp and isStableBundledDesktop', () => {
     ['External update mechanism', makeStableStamp({ updateMechanism: 'external' })]
   ])('rejects %s', (_label, stamp) => {
     expect(isStableBundledStamp(stamp)).toBe(false)
-    expect(isStableBundledDesktop({ isPackaged: true, stamp, env: {}, argv: ['Hermes'] })).toBe(false)
+    expect(isStableBundledDesktop({ isPackaged: true, stamp, env: {}, argv: ['Synapse'] })).toBe(false)
   })
 
   it('rejects unpackaged dev launches and CI/automated launches', () => {
     const stable = makeStableStamp()
 
-    expect(isStableBundledDesktop({ isPackaged: false, stamp: stable, env: {}, argv: ['Hermes'] })).toBe(false)
-    expect(isStableBundledDesktop({ isPackaged: true, stamp: stable, env: { CI: '1' }, argv: ['Hermes'] })).toBe(false)
+    expect(isStableBundledDesktop({ isPackaged: false, stamp: stable, env: {}, argv: ['Synapse'] })).toBe(false)
+    expect(isStableBundledDesktop({ isPackaged: true, stamp: stable, env: { CI: '1' }, argv: ['Synapse'] })).toBe(false)
     expect(
-      isStableBundledDesktop({ isPackaged: true, stamp: stable, env: { GITHUB_ACTIONS: 'true' }, argv: ['Hermes'] })
+      isStableBundledDesktop({ isPackaged: true, stamp: stable, env: { GITHUB_ACTIONS: 'true' }, argv: ['Synapse'] })
     ).toBe(false)
     expect(
       isStableBundledDesktop({
         isPackaged: true,
         stamp: stable,
-        env: { HERMES_DESKTOP_USER_DATA_DIR: '/tmp/test-ud' },
-        argv: ['Hermes']
+        env: { SYNAPSE_DESKTOP_USER_DATA_DIR: '/tmp/test-ud' },
+        argv: ['Synapse']
       })
     ).toBe(false)
     expect(
@@ -125,7 +125,7 @@ describe('isStableBundledStamp and isStableBundledDesktop', () => {
         isPackaged: true,
         stamp: stable,
         env: {},
-        argv: ['Hermes', '--remote-debugging-port=9222']
+        argv: ['Synapse', '--remote-debugging-port=9222']
       })
     ).toBe(false)
   })
@@ -143,9 +143,9 @@ describe('bundleStampVersion and readPayloadInstallStamp', () => {
   it('reads install-stamp.json from standard payload layouts', () => {
     const dir = makeTempDir()
     const payloadA = path.join(dir, 'a', 'agent-payload')
-    fs.mkdirSync(path.join(payloadA, 'hermes-agent'), { recursive: true })
+    fs.mkdirSync(path.join(payloadA, 'synapse-agent'), { recursive: true })
     fs.writeFileSync(
-      path.join(payloadA, 'hermes-agent', 'install-stamp.json'),
+      path.join(payloadA, 'synapse-agent', 'install-stamp.json'),
       JSON.stringify(makeStableStamp({ tag: 'v0.25.0' })),
       'utf8'
     )

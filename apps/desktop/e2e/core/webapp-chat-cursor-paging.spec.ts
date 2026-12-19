@@ -11,7 +11,7 @@ const SESSION_TITLE = 'Cursor paging E2E lineage'
 const OLDER_TERMINAL_TAIL = 'E2E_CURSOR_OLDER_TERMINAL_TAIL_4242'
 
 function runPython(script: string, args: string[], env: Record<string, string>): string {
-  const python = process.env.HERMES_E2E_PYTHON || 'python3'
+  const python = process.env.SYNAPSE_E2E_PYTHON || 'python3'
 
   return execFileSync(python, ['-c', script, ...args], {
     cwd: REPO_ROOT,
@@ -22,7 +22,7 @@ function runPython(script: string, args: string[], env: Record<string, string>):
 }
 
 function seedCompactedLineageSession(
-  hermesHome: string,
+  synapseHome: string,
   env: Record<string, string>
 ): { oldestToolRowId: number; totalDisplayRows: number } {
   const script = `
@@ -98,12 +98,12 @@ with open_persistence(profile_scope(home=home)) as db:
     print(json.dumps({"oldestToolRowId": int(tool_row.id), "totalDisplayRows": len(full)}))
 `
 
-  const raw = runPython(script, [hermesHome, SEG1_ID, SEG2_ID, SEG3_ID, SESSION_TITLE, OLDER_TERMINAL_TAIL], env)
+  const raw = runPython(script, [synapseHome, SEG1_ID, SEG2_ID, SEG3_ID, SESSION_TITLE, OLDER_TERMINAL_TAIL], env)
 
   return JSON.parse(raw.trim()) as { oldestToolRowId: number; totalDisplayRows: number }
 }
 
-function appendLiveTurns(hermesHome: string, env: Record<string, string>, tag: string, count: number): void {
+function appendLiveTurns(synapseHome: string, env: Record<string, string>, tag: string, count: number): void {
   const script = `
 import sys
 from pathlib import Path
@@ -121,7 +121,7 @@ with open_persistence(profile_scope(home=home)) as db:
         for i in range(count)
     ])
 `
-  runPython(script, [hermesHome, SEG3_ID, tag, String(count)], env)
+  runPython(script, [synapseHome, SEG3_ID, tag, String(count)], env)
 }
 
 function isBeforeCursorMessageUrl(url: string): boolean {
@@ -194,7 +194,7 @@ async function revealMessageByText(page: Page, showEarlier: Locator, text: strin
 test('Webapp pages older messages by before_cursor without drift under live appends across compacted segments and preserves C1 previews', async () => {
   await withWebapp('chat-cursor-paging', async (sandbox, _provider, browser) => {
     const env = coreAppEnv(sandbox)
-    const seeded = seedCompactedLineageSession(sandbox.hermesHome, env)
+    const seeded = seedCompactedLineageSession(sandbox.synapseHome, env)
     expect(seeded.totalDisplayRows).toBe(300)
 
     const context = await browser.newContext({ viewport: { width: 1280, height: 860 } })
@@ -254,7 +254,7 @@ test('Webapp pages older messages by before_cursor without drift under live appe
       expect(cursor1.length).toBeGreaterThan(0)
 
       // Live append 15 rows to the tip segment BEFORE the user pages back.
-      appendLiveTurns(sandbox.hermesHome, env, 'BATCH1', 15)
+      appendLiveTurns(sandbox.synapseHome, env, 'BATCH1', 15)
 
       const showEarlier = page.getByRole('button', { name: 'Show earlier messages' })
 
@@ -284,7 +284,7 @@ test('Webapp pages older messages by before_cursor without drift under live appe
       expect(typeof cursor2).toBe('string')
 
       // Live append another 15 rows BEFORE paging back into segment 1.
-      appendLiveTurns(sandbox.hermesHome, env, 'BATCH2', 15)
+      appendLiveTurns(sandbox.synapseHome, env, 'BATCH2', 15)
 
       await pageBackToCursorCount(
         page,

@@ -236,7 +236,7 @@ class TestReconnectFDLeakRegression:
     async def test_hung_dispose_does_not_wedge_the_reconnect_watcher(self, monkeypatch):
         """#142670: a failed reconnect whose disconnect() never returns must not hang the watcher
         (it serves every queued platform); the attempt is recorded and the next retry scheduled."""
-        monkeypatch.setenv("HERMES_GATEWAY_ADAPTER_DISCONNECT_TIMEOUT", "0.2")
+        monkeypatch.setenv("SYNAPSE_GATEWAY_ADAPTER_DISCONNECT_TIMEOUT", "0.2")
         runner = _make_runner()
         _seed_runner_with_one_failure(runner)
         release = asyncio.Event()
@@ -329,7 +329,7 @@ class TestAPIServerDisconnectClosesResponseStore:
         We point the ``ResponseStore`` at a tmp db so we can verify
         its ``close()`` is called by ``APIServerAdapter.disconnect()``.
         The real ``ResponseStore.__init__`` opens a SQLite connection
-        to ``~/.hermes/response_store.db`` (or :memory: as a fallback),
+        to ``~/.synapse/response_store.db`` (or :memory: as a fallback),
         which is exactly the resource that was leaking pre-fix.
         """
         import sqlite3

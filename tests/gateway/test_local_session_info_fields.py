@@ -31,7 +31,7 @@ async def test_session_info_carries_the_classic_cli_fields(tmp_path, monkeypatch
     assert info['credential_hint'] == 'sk-a...1234' and 'abcdefgh' not in str(info)
     from tui_gateway.contracts.registry import CANONICAL_METHODS
     CANONICAL_METHODS['session.info'].result.model_validate(
-        {**info, 'profile_name': 'default', 'desktop_protocol': 'hermes-gateway-v1', 'lazy': False})
+        {**info, 'profile_name': 'default', 'desktop_protocol': 'synapse-gateway-v1', 'lazy': False})
 
 
 def test_lazy_session_info_uses_the_policy_route_provider(tmp_path):
@@ -290,8 +290,8 @@ async def test_messaging_chat_pick_publishes_stamped_session_info_with_provider(
 
     msg_home = tmp_path / 'msg'
     msg_home.mkdir()
-    monkeypatch.setenv('HERMES_HOME', str(msg_home))
-    monkeypatch.setattr(run, '_hermes_home', msg_home)
+    monkeypatch.setenv('SYNAPSE_HOME', str(msg_home))
+    monkeypatch.setattr(run, '_synapse_home', msg_home)
     (msg_home / 'config.yaml').write_text(
         'model:\n'
         '  default: base-model\n'

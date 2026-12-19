@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { type GatewayEvent } from '@hermes/shared'
+import { type GatewayEvent } from '@synapse/shared'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { $subagentsBySession, clearSessionSubagents } from '@/store/subagents'

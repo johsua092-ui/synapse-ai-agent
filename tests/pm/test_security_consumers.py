@@ -26,9 +26,9 @@ def consumer_store(tmp_path, monkeypatch, dl_server):
 
     store_dir = tmp_path / "store"
     monkeypatch.setenv("HOME", str(tmp_path))
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
-    monkeypatch.setenv("HERMES_RUNTIME_DIR", str(store_dir))
-    monkeypatch.setenv("HERMES_DISABLE_LAZY_INSTALLS", "1")
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SYNAPSE_RUNTIME_DIR", str(store_dir))
+    monkeypatch.setenv("SYNAPSE_DISABLE_LAZY_INSTALLS", "1")
     lock_path = tmp_path / "lock.json"
     monkeypatch.setattr(paths, "lockfile_path", lambda: lock_path)
     # Only the already-prepared interpreter is supplied: the worker, downloader,

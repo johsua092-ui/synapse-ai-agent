@@ -6,9 +6,9 @@ description: "Prediction-market prices with the math done, for Kalshi, Polymarke
 maintainer: predictionmarketspicks
 tier: community
 category: tools
-docs_url: https://github.com/predictionmarketspicks/mcp#install-in-hermes-agent
+docs_url: https://github.com/predictionmarketspicks/mcp#install-in-synapse-agent
 version: "1.0.1"
-requires_hermes: ">=0.21.6"
+requires_synapse: ">=0.21.6"
 platforms: []
 capabilities:
   provides_tools: []

@@ -10,7 +10,7 @@ import urllib.request
 
 import pytest
 
-from hermes_constants import get_hermes_home
+from synapse_constants import get_synapse_home
 from plugins.platforms.a2a import protocol
 from tests.plugins.test_a2a_plugin import _make_live_adapter, _post_json, _send_body
 from tests.waiting import wait_until
@@ -32,7 +32,7 @@ def _logs_unwritable(monkeypatch) -> None:
     def refuse(path):
         raise PermissionError(f"read-only: {path}")
 
-    monkeypatch.setattr(protocol, "mkdir_under_hermes_home", refuse)
+    monkeypatch.setattr(protocol, "mkdir_under_synapse_home", refuse)
 
 
 def _serve(adapter, scenario):
@@ -304,7 +304,7 @@ def test_owner_is_read_from_the_head_of_the_log(monkeypatch):
     not hide it, so the owner keeps the context and others stay refused."""
     _named_peers(monkeypatch)
     adapter, base = _make_live_adapter(monkeypatch, reply_fn=lambda event: "ok")
-    logs = get_hermes_home() / "a2a_conversations"
+    logs = get_synapse_home() / "a2a_conversations"
     logs.mkdir(parents=True, exist_ok=True)
     filler = "".join(json.dumps({"ts": 0, "role": "user", "text": "x" * 100, "task_id": "t"}) + "\n" for _ in range(1000))
     (logs / "long-ctx.jsonl").write_bytes(
@@ -322,7 +322,7 @@ def test_owner_survives_an_undecodable_line_in_a_short_log(monkeypatch):
     log neither lock the owner out nor open the context to others."""
     _named_peers(monkeypatch)
     adapter, base = _make_live_adapter(monkeypatch, reply_fn=lambda event: "ok")
-    logs = get_hermes_home() / "a2a_conversations"
+    logs = get_synapse_home() / "a2a_conversations"
     logs.mkdir(parents=True, exist_ok=True)
     (logs / "short-ctx.jsonl").write_bytes(
         (json.dumps({"ts": 0, "owner": "alice", "context_id": "short-ctx"}) + "\n").encode() + b"\xff\n")
@@ -354,7 +354,7 @@ def test_a_log_whose_owner_cannot_be_read_is_refused(monkeypatch, log):
     _named_peers(monkeypatch)
     dispatched: list = []
     adapter, base = _make_live_adapter(monkeypatch, reply_fn=lambda event: dispatched.append(event.source.user_id) or "ok")
-    logs = get_hermes_home() / "a2a_conversations"
+    logs = get_synapse_home() / "a2a_conversations"
     logs.mkdir(parents=True, exist_ok=True)
     (logs / "bad-ctx.jsonl").write_bytes(log)
 
@@ -367,7 +367,7 @@ def test_a_log_whose_owner_cannot_be_read_is_refused(monkeypatch, log):
 
 
 def _raw_line(line: bytes):
-    return lambda: (get_hermes_home() / "a2a_conversations" / "msg-ctx.jsonl").write_bytes(line)
+    return lambda: (get_synapse_home() / "a2a_conversations" / "msg-ctx.jsonl").write_bytes(line)
 
 
 _MESSAGE_ONLY_LOGS = {
@@ -388,7 +388,7 @@ def test_message_lines_that_mention_an_owner_leave_the_context_unowned(monkeypat
     client to send to it claims it."""
     _named_peers(monkeypatch)
     adapter, base = _make_live_adapter(monkeypatch, reply_fn=lambda event: "ok")
-    (get_hermes_home() / "a2a_conversations").mkdir(parents=True, exist_ok=True)
+    (get_synapse_home() / "a2a_conversations").mkdir(parents=True, exist_ok=True)
     write_log()
 
     def scenario():
@@ -405,7 +405,7 @@ def test_context_with_an_unreadable_log_is_refused(monkeypatch):
     _named_peers(monkeypatch)
     dispatched: list = []
     adapter, base = _make_live_adapter(monkeypatch, reply_fn=lambda event: dispatched.append(event.source.user_id) or "ok")
-    (get_hermes_home() / "a2a_conversations" / "held-ctx.jsonl").mkdir(parents=True)
+    (get_synapse_home() / "a2a_conversations" / "held-ctx.jsonl").mkdir(parents=True)
 
     def scenario():
         return _rpc(base, _BOB, "SendMessage", _send_body("hi", ctx="held-ctx")["params"])["result"]["task"]["status"]["state"]
@@ -421,7 +421,7 @@ def test_secondary_listener_keeps_conversations_in_its_own_home(monkeypatch, tmp
 
     monkeypatch.delenv("A2A_BEARER_TOKEN", raising=False)
     monkeypatch.delenv("A2A_PEER_TOKENS", raising=False)
-    launch_logs = get_hermes_home() / "a2a_conversations"
+    launch_logs = get_synapse_home() / "a2a_conversations"
     secondary = tmp_path / "profiles" / "sec"
     secondary.mkdir(parents=True)
     tokens = bind_state(scope_for_profile(secondary), hydrate_secrets=False)
@@ -451,7 +451,7 @@ def test_owner_is_readable_after_a_log_that_ends_mid_line(monkeypatch):
     line appended after it: the claim is readable once the first message is admitted."""
     _named_peers(monkeypatch)
     adapter, base = _make_live_adapter(monkeypatch, reply_fn=lambda event: "ok")
-    logs = get_hermes_home() / "a2a_conversations"
+    logs = get_synapse_home() / "a2a_conversations"
     logs.mkdir(parents=True, exist_ok=True)
     (logs / "cut-ctx.jsonl").write_text(json.dumps({"ts": 0, "role": "user", "text": "earlier", "task_id": "t"}), encoding="utf-8")
 
@@ -469,7 +469,7 @@ def test_a_log_owned_under_another_spelling_is_refused(monkeypatch):
     _named_peers(monkeypatch)
     dispatched: list = []
     adapter, base = _make_live_adapter(monkeypatch, reply_fn=lambda event: dispatched.append(event.source.user_id) or "ok")
-    logs = get_hermes_home() / "a2a_conversations"
+    logs = get_synapse_home() / "a2a_conversations"
 
     def scenario():
         first = _rpc(base, _ALICE, "SendMessage", _send_body("hi", ctx="abc")["params"])["result"]["task"]["status"]["state"]

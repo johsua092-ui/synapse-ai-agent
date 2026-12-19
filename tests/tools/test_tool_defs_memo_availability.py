@@ -69,7 +69,7 @@ def test_reporter_reproducer_explicit_invalidation_reaches_quiet_memo(mail_state
     assert get_tool_definitions(**kwargs) == []
 
     mail_state["up"] = True
-    invalidate_check_fn_cache()  # e.g. hermes_platform.declaration.on_change
+    invalidate_check_fn_cache()  # e.g. synapse_platform.declaration.on_change
 
     assert _names(get_tool_definitions(**kwargs)) == {MAIL}
 
@@ -219,7 +219,7 @@ def test_long_running_agent_bridge_recovers_after_mcp_reconnect(mail_state, cloc
 def direct_tools():
     """Tool Search off, so the MCP tools sit in tools[] itself. Written once: a config write
     moves the memo key on its own and would hide a stale entry."""
-    from hermes_cli.config import atomic_config_write, get_config_path
+    from synapse_cli.config import atomic_config_write, get_config_path
 
     atomic_config_write(get_config_path(), {"tools": {"tool_search": {"enabled": "off"}}})
 
@@ -303,7 +303,7 @@ BRIDGE = {"tool_search", "tool_describe", "tool_call"}
 @pytest.fixture
 def tool_search_on():
     """Written once, before any agent is built (see ``direct_tools``)."""
-    from hermes_cli.config import atomic_config_write, get_config_path
+    from synapse_cli.config import atomic_config_write, get_config_path
 
     atomic_config_write(get_config_path(), {"tools": {"tool_search": {"enabled": "on"}}})
 
@@ -346,7 +346,7 @@ def test_selection_widened_by_a_late_connection_appends_with_the_generation_unch
     """``adopt_late_connections`` widens the selection to a server another session already
     connected in this process: nothing registers, the generation stays put, and the server's
     tools must still append between turns, as on main."""
-    from hermes_constants import hermes_home_key
+    from synapse_constants import synapse_home_key
     from tools.connectors import mcp as connectors_mcp
     from agent.tool_snapshot import refresh_agent_mcp_tools
 
@@ -358,7 +358,7 @@ def test_selection_widened_by_a_late_connection_appends_with_the_generation_unch
     agent.session_id = "late-session"
     sent = list(agent.tools)
     generation = registry._generation
-    monkeypatch.setitem(connectors_mcp._LATE_ATTEMPTS, (hermes_home_key(), "late-session"),
+    monkeypatch.setitem(connectors_mcp._LATE_ATTEMPTS, (synapse_home_key(), "late-session"),
                         {"probe_late": _ApprovedLateAttempt()})
     monkeypatch.setattr("tools.mcp.transport._load_mcp_config", lambda: {"probe_late": {"command": "probe"}})
     monkeypatch.setattr("tools.mcp.manager.register_mcp_servers", lambda servers: None)  # connected already

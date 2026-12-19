@@ -8,7 +8,7 @@ import { ChevronDown, ExternalLink, Eye, EyeOff, Loader2, Save, Trash2 } from '@
 import { isSubmitEnter } from '@/lib/ime'
 import { cn } from '@/lib/utils'
 import { usePortalShell } from '@/store/shell-variant'
-import type { EnvVarInfo } from '@/types/hermes'
+import type { EnvVarInfo } from '@/types/synapse'
 
 import { CONTROL_TEXT } from './constants'
 import { credentialPreview, prettyName, withoutKey } from './helpers'

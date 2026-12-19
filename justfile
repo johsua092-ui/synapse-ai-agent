@@ -5,13 +5,13 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 [group('setup')]
 [unix]
 setup:
-    bash setup-hermes.sh --runtime-only --test-environment
+    bash setup-synapse.sh --runtime-only --test-environment
 
 # Provision the PM tools, Python runtime and test environment
 [group('setup')]
 [windows]
 setup:
-    powershell.exe -NoProfile -ExecutionPolicy Bypass -File setup-hermes.ps1 -RuntimeOnly
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File setup-synapse.ps1 -RuntimeOnly
 
 # Install the JS workspaces from pnpm-lock.yaml
 [group('setup')]
@@ -39,25 +39,25 @@ electron-runtime:
 [group('desktop')]
 [positional-arguments]
 desktop-rig *args:
-    scripts/hermes-python -m scripts.desktop_rig "$@"
+    scripts/synapse-python -m scripts.desktop_rig "$@"
 
 # Run every blocking lint check CI runs (`just check --only health`)
 [group('check')]
 [positional-arguments]
 check *args:
-    scripts/hermes-python scripts/check "$@"
+    scripts/synapse-python scripts/check "$@"
 
 # Desktop redesign design tokens: list findings, or regenerate DESIGN.md tables / the ratchet
 # (`just design-tokens --write-docs`, `just design-tokens --list`)
 [group('check')]
 [positional-arguments]
 design-tokens *args:
-    scripts/hermes-python scripts/check_desktop_design_tokens.py "$@"
+    scripts/synapse-python scripts/check_desktop_design_tokens.py "$@"
 
 # Apply ruff and JS workspace autofixes to the tree
 [group('check')]
 fix:
-    scripts/hermes-python -m scripts.code_health.ruff_runner check --config ruff.toml --fix .
+    scripts/synapse-python -m scripts.code_health.ruff_runner check --config ruff.toml --fix .
     pnpm -r fix
 
 # Run every JS workspace check
@@ -81,7 +81,7 @@ check-icons:
 check-repo-guards:
     scripts/ci/local_step.sh scripts/ci/check_infographic_images.py scripts/ci/check_common_ancestor.py scripts/ci/check_contributor_emails.py 'scripts/ci/scan_supply_chain.py patterns' 'scripts/ci/scan_supply_chain.py dependency-bounds'
 
-# Fail when uv.lock is out of sync with pyproject.toml (re-resolves against PyPI; prepares pm's runtime in the Hermes home)
+# Fail when uv.lock is out of sync with pyproject.toml (re-resolves against PyPI; prepares pm's runtime in the Synapse home)
 [group('check')]
 check-uv-lock:
     scripts/ci/local_step.sh scripts/ci/verify_uv_lock.py
@@ -94,7 +94,7 @@ lint-docker:
 # Validate every plugin-catalog entry's structure (no clone, no install)
 [group('check')]
 check-plugin-catalog:
-    scripts/hermes-python scripts/validate_plugin_catalog.py plugin-catalog/
+    scripts/synapse-python scripts/validate_plugin_catalog.py plugin-catalog/
 
 # Run the flake's checks (needs nix with flakes)
 [group('check')]
@@ -112,7 +112,7 @@ test +args:
 test-all:
     scripts/run_tests.sh
 
-# Run every JS workspace's tests (builds @hermes/ink first, as the TUI's check does)
+# Run every JS workspace's tests (builds @synapse/ink first, as the TUI's check does)
 [group('test')]
 test-js:
     pnpm --dir ui-tui run build:ink
@@ -121,7 +121,7 @@ test-js:
 # Run the plugin-catalog tests, the files scripts/ci/catalog_test_files.py selects
 [group('test')]
 test-catalog:
-    scripts/hermes-python scripts/ci/catalog_test_files.py | scripts/run_tests.sh --files-from -
+    scripts/synapse-python scripts/ci/catalog_test_files.py | scripts/run_tests.sh --files-from -
 
 # Run the WhatsApp bridge's node tests (after `just js-install-whatsapp-bridge`)
 [group('test')]
@@ -148,7 +148,7 @@ desktop-build:
 tui:
     pnpm --dir ui-tui run dev
 
-# Run a command against a throwaway HERMES_HOME (scripts/dev-sandbox.sh)
+# Run a command against a throwaway SYNAPSE_HOME (scripts/dev-sandbox.sh)
 [group('dev')]
 [positional-arguments]
 sandbox *args:
@@ -177,8 +177,8 @@ docs-typecheck:
 # Regenerate the skills dashboard data and the per-skill docs pages
 [group('docs')]
 docs-generate:
-    scripts/hermes-python apps/docs/scripts/extract-skills.py
-    scripts/hermes-python apps/docs/scripts/generate-skill-docs.py
+    scripts/synapse-python apps/docs/scripts/extract-skills.py
+    scripts/synapse-python apps/docs/scripts/generate-skill-docs.py
 
 # Run every docs check CI runs, after regenerating the skill docs
 [group('docs')]
@@ -193,13 +193,13 @@ docs-check-generated:
 # Fail on cross-page links that break on GitHub or on the site
 [group('docs')]
 docs-check-links:
-    scripts/hermes-python apps/docs/scripts/check_doc_links.py
+    scripts/synapse-python apps/docs/scripts/check_doc_links.py
     node apps/docs/scripts/check-source-links.mjs
 
 # Lint docs for ASCII box diagrams (pm installs the pinned ascii-guard on first run)
 [group('docs')]
 docs-lint-diagrams:
-    scripts/hermes-python -m scripts.ci.python_packages ascii-guard==2.3.0 ruamel.yaml==0.18.17 -- -m ascii_guard.cli lint --exclude-code-blocks apps/docs/content/en
+    scripts/synapse-python -m scripts.ci.python_packages ascii-guard==2.3.0 ruamel.yaml==0.18.17 -- -m ascii_guard.cli lint --exclude-code-blocks apps/docs/content/en
 
 # Stage pinned bionic pm packages and their runtime libraries into a Termux payload
 [group('dev')]
@@ -216,7 +216,7 @@ lock:
 [group('hooks')]
 [positional-arguments]
 ruff +files:
-    scripts/hermes-python -m scripts.code_health.ruff_runner check --config ruff.toml "$@"
+    scripts/synapse-python -m scripts.code_health.ruff_runner check --config ruff.toml "$@"
 
 # Pre-commit: oxlint on the given files, from the calling workspace. A commit whose staged files
 # are all ignored by the workspace's oxlint config (generated contracts) has nothing to lint.
@@ -230,13 +230,13 @@ oxlint +files:
 [group('hooks')]
 [positional-arguments]
 pre-push *args:
-    scripts/hermes-python scripts/pre_push.py "$@"
+    scripts/synapse-python scripts/pre_push.py "$@"
 
 # Rewrite imports and string targets for a move commit (libcst comes from a side environment)
 [group('move')]
 [positional-arguments]
 move-rewrite *args:
-    scripts/hermes-python -m scripts.ci.python_packages libcst==1.9.0 -- scripts/move/rewrite_imports.py "$@"
+    scripts/synapse-python -m scripts.ci.python_packages libcst==1.9.0 -- scripts/move/rewrite_imports.py "$@"
 
 # Regenerate files built from docstrings a move rewrote (run after move-docs; the parity table only checks)
 [group('move')]
@@ -244,7 +244,7 @@ move-generate:
     scripts/gen_gateway_contracts.py
     scripts/gen_serve_handler_ledger.py
     scripts/gen_plugin_api_docs.py
-    scripts/hermes-python apps/docs/scripts/generate-skill-docs.py
+    scripts/synapse-python apps/docs/scripts/generate-skill-docs.py
     scripts/gen_gateway_command_parity.py --check
 
 # Build commit A (git mv + MOVES) and commit B (generated) of one chunk: NN-name ROOT... [--log-dir D] [--only-a] [--from-a]
@@ -257,7 +257,7 @@ move-chunk *args:
 [group('move')]
 [positional-arguments]
 move-docs *args:
-    scripts/hermes-python scripts/move/rewrite_docs.py "$@"
+    scripts/synapse-python scripts/move/rewrite_docs.py "$@"
 
 # Carry the current branch across the module moves on origin/main (--continue, --abort, --onto REF, --push)
 [group('move')]
@@ -265,4 +265,4 @@ move-docs *args:
 migrate-branch *args:
     if python="$(git rev-parse --git-path migrate-branch/python)" && [ -f "$python" ]; then \
         PYTHONPATH="$PWD" "$(cat "$python")" scripts/move/migrate_branch.py "$@"; \
-    else scripts/hermes-python -m scripts.ci.python_packages libcst==1.9.0 -- scripts/move/migrate_branch.py "$@"; fi
+    else scripts/synapse-python -m scripts.ci.python_packages libcst==1.9.0 -- scripts/move/migrate_branch.py "$@"; fi

@@ -6,7 +6,7 @@ description: "Pre-submit GitHub checks: find likely duplicate issues/PRs with de
 maintainer: cruzlxyz
 tier: community
 category: tools
-requires_hermes: ">=0.22.0"
+requires_synapse: ">=0.22.0"
 version: "0.1.4"
 image: "https://raw.githubusercontent.com/cruzlxyz/gh-guard/156e0ea61abb07ca79056c2b400ab71819317780/docs/banner.jpg"
 capabilities:

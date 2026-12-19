@@ -14,7 +14,7 @@ import {
 } from '@/store/session'
 import type { SessionOwnerRoute } from '@/store/session-request-router'
 import { $sessionTiles } from '@/store/session-states'
-import type { SessionInfo } from '@/types/hermes'
+import type { SessionInfo } from '@/types/synapse'
 
 export interface ChatOwner {
   /** The chat's list row, when a list has it. */

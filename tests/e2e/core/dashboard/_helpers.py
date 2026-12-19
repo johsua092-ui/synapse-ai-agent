@@ -1,11 +1,11 @@
-"""Lane-private harness for the dashboard (``hermes dashboard``) E2E suite.
+"""Lane-private harness for the dashboard (``synapse dashboard``) E2E suite.
 
-Every scenario drives the REAL web server as a child process: ``python -m hermes_cli.main dashboard
---no-open --skip-build --port 0`` with HOME=<tmp>/home and HERMES_HOME=<tmp>/home/.hermes (profiles
+Every scenario drives the REAL web server as a child process: ``python -m synapse_cli.main dashboard
+--no-open --skip-build --port 0`` with HOME=<tmp>/home and SYNAPSE_HOME=<tmp>/home/.synapse (profiles
 resolve under $HOME, never the real install), every credential env var stripped, the LLM vendor
 replaced by ``tests.fakes.fake_llm_provider.FakeLLMServer``. The client side speaks only what the SPA
-speaks: it holds the session token the dashboard was started with (``HERMES_DASHBOARD_SESSION_TOKEN``;
-no page carries it), sends it as ``X-Hermes-Session-Token`` on REST and ``?token=`` on WebSocket upgrades, and appends
+speaks: it holds the session token the dashboard was started with (``SYNAPSE_DASHBOARD_SESSION_TOKEN``;
+no page carries it), sends it as ``X-Synapse-Session-Token`` on REST and ``?token=`` on WebSocket upgrades, and appends
 ``?profile=<name>`` exactly like the profile switcher in ``web/src/lib/api.ts``.
 """
 
@@ -28,21 +28,21 @@ from pathlib import Path
 from typing import Any, Callable
 
 import httpx
-import hermes_yaml as yaml
+import synapse_yaml as yaml
 
 from tests.fakes.fake_llm_provider import FakeLLMServer
 
 from . import _reaper
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
-TOKEN_HEADER = "X-Hermes-Session-Token"
+TOKEN_HEADER = "X-Synapse-Session-Token"
 PROVIDER_KEY_ENV = "DASH_PROVIDER_KEY"  # same NAME in every profile's .env, distinct VALUE
 
 _STRIP_SUFFIXES = ("_API_KEY", "_TOKEN", "_BASE_URL", "_SECRET", "_ACCESS_KEY", "_KEY_ID", "_KEY")
-_STRIP_PREFIXES = ("HERMES_", "OPENAI", "ANTHROPIC", "OPENROUTER", "AWS_", "AZURE_", "GOOGLE_", "GEMINI",
+_STRIP_PREFIXES = ("SYNAPSE_", "OPENAI", "ANTHROPIC", "OPENROUTER", "AWS_", "AZURE_", "GOOGLE_", "GEMINI",
                    "PYTEST_", "NOUS_", "XAI_", "LLM_", "CUSTOM_", "TERMINAL_", "DASH_")
 _LAUNCH_RE = re.compile(r"http://\S+/webapp/launch#ticket=[A-Za-z0-9_-]{43}\S*")
-_READY_RE = re.compile(r"HERMES_DASHBOARD_READY port=(\d+)")
+_READY_RE = re.compile(r"SYNAPSE_DASHBOARD_READY port=(\d+)")
 
 
 def real_user_home() -> Path:
@@ -68,9 +68,9 @@ def free_port() -> int:
 
 
 def hermetic_env(home: Path, extra: dict[str, str] | None = None) -> dict[str, str]:
-    """Child env: fake HOME (profile-root anchor) + HERMES_HOME under it, nothing credential-shaped."""
+    """Child env: fake HOME (profile-root anchor) + SYNAPSE_HOME under it, nothing credential-shaped."""
     home = home.resolve()
-    assert home != real_user_home() and not str(home).startswith(str(real_user_home() / ".hermes" / "profiles")), home
+    assert home != real_user_home() and not str(home).startswith(str(real_user_home() / ".synapse" / "profiles")), home
     env = {k: v for k, v in os.environ.items()
            if not (k.endswith(_STRIP_SUFFIXES) or k.startswith(_STRIP_PREFIXES))}
     for var in ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy", "all_proxy",
@@ -79,16 +79,16 @@ def hermetic_env(home: Path, extra: dict[str, str] | None = None) -> dict[str, s
         env.pop(var, None)
     env.update(
         HOME=str(home),
-        HERMES_HOME=str(home / ".hermes"),
+        SYNAPSE_HOME=str(home / ".synapse"),
         XDG_STATE_HOME=str(home / ".local" / "state"),
         PYTHONPATH=str(REPO_ROOT),
         NO_COLOR="1",
         NO_PROXY="127.0.0.1,localhost",
         no_proxy="127.0.0.1,localhost",
-        # The live-DB guard treats $HOME/.hermes/state.db of a pytest descendant as production;
+        # The live-DB guard treats $HOME/.synapse/state.db of a pytest descendant as production;
         # this HOME is the test's own tmp dir (asserted above).
-        HERMES_STATE_DB_GUARD_BYPASS="1",
-        HERMES_DISABLE_LAZY_INSTALLS="1",
+        SYNAPSE_STATE_DB_GUARD_BYPASS="1",
+        SYNAPSE_DISABLE_LAZY_INSTALLS="1",
     )
     env.update(extra or {})
     return env
@@ -102,7 +102,7 @@ class Profile:
     """One profile home with its own provider and random canaries (a hit is never a coincidence)."""
 
     name: str
-    home: Path  # the profile's HERMES_HOME
+    home: Path  # the profile's SYNAPSE_HOME
     tag: str = field(default_factory=lambda: secrets.token_hex(5))
     srv: FakeLLMServer | None = None
 
@@ -140,8 +140,8 @@ class Sandbox:
         return self.root / "home"
 
     @property
-    def hermes_home(self) -> Path:
-        return self.home / ".hermes"
+    def synapse_home(self) -> Path:
+        return self.home / ".synapse"
 
     def env(self, extra: dict[str, str] | None = None) -> dict[str, str]:
         return hermetic_env(self.home, extra)
@@ -170,11 +170,11 @@ class Sandbox:
     def _stop_gateways(self) -> None:
         """Under the attach model a TUI starts the gateway daemon (setsid, outside the dashboard's
         process group), which outlives its viewer by design: stop it the way a user would."""
-        for home in (self.hermes_home, *sorted((self.hermes_home / "profiles").glob("*"))):
+        for home in (self.synapse_home, *sorted((self.synapse_home / "profiles").glob("*"))):
             if (home / "gateway.pid").exists():
                 with contextlib.suppress(Exception):
-                    subprocess.run([sys.executable, "-m", "hermes_cli.main", "gateway", "stop"],
-                                   env=self.env({"HERMES_HOME": str(home)}), cwd=str(self.home),
+                    subprocess.run([sys.executable, "-m", "synapse_cli.main", "gateway", "stop"],
+                                   env=self.env({"SYNAPSE_HOME": str(home)}), cwd=str(self.home),
                                    capture_output=True, timeout=60, check=False)
 
 
@@ -201,18 +201,18 @@ def write_profile_home(p: Profile, extra_config: dict[str, Any] | None = None) -
 def _select_test_dependencies(sb: Sandbox) -> None:
     from tests.e2e.core._pm_dependencies import select_test_dependencies
 
-    select_test_dependencies(sb.hermes_home, REPO_ROOT)
+    select_test_dependencies(sb.synapse_home, REPO_ROOT)
 
 
 def make_sandbox(root: Path, names: tuple[str, ...] = ("default",),
                  responder: Callable[[Profile], Any] | None = None) -> Sandbox:
-    """Launch profile at HOME/.hermes, the rest under profiles/<name>; each owns a started provider
+    """Launch profile at HOME/.synapse, the rest under profiles/<name>; each owns a started provider
     that accepts only its own key, so every recorded request proves WHO sent it."""
-    hermes_home = root / "home" / ".hermes"
+    synapse_home = root / "home" / ".synapse"
     profiles: dict[str, Profile] = {}
     _reaper.adopt_orphans()  # before any spawn: every detached descendant stays reapable
     for name in names:
-        home = hermes_home if name == "default" else hermes_home / "profiles" / name
+        home = synapse_home if name == "default" else synapse_home / "profiles" / name
         p = Profile(name=name, home=home)
         script = responder(p) if responder else None
         p.srv = FakeLLMServer(script, default_text=f"reply-from-{p.name}-{p.tag}", api_key=p.provider_key)
@@ -224,7 +224,7 @@ def make_sandbox(root: Path, names: tuple[str, ...] = ("default",),
     _assert_profiles_root_under(sb)
     (root / "web_dist").mkdir(exist_ok=True)
     (root / "web_dist" / "index.html").write_text(
-        "<!doctype html><html><head><title>hermes</title></head><body><div id=root></div></body></html>",
+        "<!doctype html><html><head><title>synapse</title></head><body><div id=root></div></body></html>",
         encoding="utf-8")
     return sb
 
@@ -232,7 +232,7 @@ def make_sandbox(root: Path, names: tuple[str, ...] = ("default",),
 def _assert_profiles_root_under(sb: Sandbox) -> None:
     """The profile root is HOME-anchored: prove it resolves inside the sandbox before any write."""
     probe = subprocess.run(
-        [sys.executable, "-c", "from hermes_cli.profiles import _get_profiles_root as r; print(r())"],
+        [sys.executable, "-c", "from synapse_cli.profiles import _get_profiles_root as r; print(r())"],
         env=sb.env(), cwd=str(sb.home), capture_output=True, text=True, timeout=120, stdin=subprocess.DEVNULL,
         check=False,
     )
@@ -252,7 +252,7 @@ def kill_group(proc: subprocess.Popen, sig: int | None = None) -> None:
 
 
 class Dashboard:
-    """``hermes dashboard`` bound to 127.0.0.1:<ephemeral>, with a provisioned session token."""
+    """``synapse dashboard`` bound to 127.0.0.1:<ephemeral>, with a provisioned session token."""
 
     def __init__(self, sb: Sandbox, log_path: Path, extra_env: dict[str, str] | None = None,
                  argv: tuple[str, ...] = ()) -> None:
@@ -261,10 +261,10 @@ class Dashboard:
         self._log = open(log_path, "a", encoding="utf-8")
         # Not the generated form: a provisioned token (Nix sessionTokenFile) may be anything.
         self.token = f"e2e-provisioned.{secrets.token_hex(12)}"
-        env = sb.env({"HERMES_WEB_DIST": str(sb.root / "web_dist"),
-                      "HERMES_DASHBOARD_SESSION_TOKEN": self.token, **(extra_env or {})})
+        env = sb.env({"SYNAPSE_WEB_DIST": str(sb.root / "web_dist"),
+                      "SYNAPSE_DASHBOARD_SESSION_TOKEN": self.token, **(extra_env or {})})
         self.proc = subprocess.Popen(
-            [sys.executable, "-m", "hermes_cli.main", "dashboard", "--no-open", "--skip-build",
+            [sys.executable, "-m", "synapse_cli.main", "dashboard", "--no-open", "--skip-build",
              "--host", "127.0.0.1", "--port", "0", *argv],
             cwd=str(sb.home), env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT, text=True, bufsize=1, start_new_session=True,
@@ -281,8 +281,8 @@ class Dashboard:
                     port_box.append(int(m.group(1)))
         threading.Thread(target=pump, daemon=True, name="dash-stdout").start()
         self.port = poll(lambda: port_box[0] if port_box else (self.proc.poll() is not None and -1), 120,
-                         "hermes dashboard to report its port")
-        assert self.port > 0, f"hermes dashboard exited rc={self.proc.returncode}:\n{self.log_tail()}"
+                         "synapse dashboard to report its port")
+        assert self.port > 0, f"synapse dashboard exited rc={self.proc.returncode}:\n{self.log_tail()}"
         self.base = f"http://127.0.0.1:{self.port}"
         self.http = httpx.Client(base_url=self.base, timeout=60.0, trust_env=False)
         index = self.http.get("/")
@@ -344,9 +344,9 @@ def db_rows(db: Path, sql: str, args: tuple = ()) -> list[tuple]:
         conn.close()
 
 
-def run_py(sb: Sandbox, code: str, *args: str, hermes_home: Path | None = None,
+def run_py(sb: Sandbox, code: str, *args: str, synapse_home: Path | None = None,
            timeout: float = 120.0) -> subprocess.CompletedProcess:
-    extra = {"HERMES_HOME": str(hermes_home)} if hermes_home else None
+    extra = {"SYNAPSE_HOME": str(synapse_home)} if synapse_home else None
     return subprocess.run([sys.executable, "-c", code, *args], env=sb.env(extra), cwd=str(sb.home),
                           capture_output=True, text=True, timeout=timeout, stdin=subprocess.DEVNULL, check=False)
 
@@ -368,7 +368,7 @@ print("seeded", n)
 
 
 def seed_sessions(sb: Sandbox, p: Profile, prefix: str, n: int) -> None:
-    r = run_py(sb, SEED_SESSIONS, prefix, str(n), hermes_home=p.home)
+    r = run_py(sb, SEED_SESSIONS, prefix, str(n), synapse_home=p.home)
     assert r.returncode == 0, r.stderr[-2000:]
 
 

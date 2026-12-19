@@ -5,7 +5,7 @@
  * loopback HTTP listener that catches the authorization server's browser
  * redirect, opens the system browser, redeems the one-time code for tokens,
  * and hands them back. The same loopback core drives both a gateway's
- * `/auth/native/*` broker (runNativeLogin) and the portal's `hermes-desktop`
+ * `/auth/native/*` broker (runNativeLogin) and the portal's `synapse-desktop`
  * client (portal-session.ts). The PURE logic (PKCE, URL building, callback parsing, token-response
  * normalization) lives in native-oauth.ts and is unit-tested separately; this
  * module is the thin I/O shell around it.
@@ -53,8 +53,8 @@ const DEFAULT_LOGIN_TIMEOUT_MS = 5 * 60 * 1000
 const CALLBACK_PATH = '/callback'
 
 // The loopback listener closes after one response, so fonts must be inline.
-declare const __HERMES_CALLBACK_FONTS__: string
-const callbackFonts = typeof __HERMES_CALLBACK_FONTS__ === 'undefined' ? '' : __HERMES_CALLBACK_FONTS__
+declare const __SYNAPSE_CALLBACK_FONTS__: string
+const callbackFonts = typeof __SYNAPSE_CALLBACK_FONTS__ === 'undefined' ? '' : __SYNAPSE_CALLBACK_FONTS__
 
 // The minimal page the browser lands on after the redirect. No tokens, no
 // secrets — just a close affordance.
@@ -64,7 +64,7 @@ const closePage = (heading: string) =>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${heading} · Hermes</title>
+  <title>${heading} · Synapse</title>
   <style>
     ${callbackFonts}
     body { margin: 0; background: #f2f2f2; color: #0000f2; font: 16px/1.5 "Mona Sans", system-ui, sans-serif; }
@@ -77,7 +77,7 @@ const closePage = (heading: string) =>
 <body>
   <main>
     <h1>${heading}</h1>
-    <p>You can close this tab and return to Hermes.</p>
+    <p>You can close this tab and return to Synapse.</p>
   </main>
   <script>setTimeout(() => window.close(), 800)</script>
 </body>
@@ -197,7 +197,7 @@ export async function runLoopbackAuthorization<T>(
         return
       }
 
-      reply(res, 200, closePage('Signed in to Hermes'))
+      reply(res, 200, closePage('Signed in to Synapse'))
       finishWith(() => flow.redeem({ code, verifier, redirectUri }))
     })
 

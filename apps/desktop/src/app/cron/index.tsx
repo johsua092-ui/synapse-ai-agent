@@ -42,7 +42,7 @@ import {
   resumeCronJob,
   type SessionInfo,
   updateCronJob
-} from '@/hermes'
+} from '@/synapse'
 import { type Translations, useI18n } from '@/i18n'
 import { AlertTriangle } from '@/lib/icons'
 import { requestModelOptions } from '@/lib/model-options'
@@ -419,7 +419,7 @@ function ClassicCronView({ onClose, onOpenSession, setStatusbarItemGroup: _setSt
   const selectedJob = useMemo(() => pickSchedule(visibleJobs, selectedJobId), [visibleJobs, selectedJobId])
 
   // Scroll a sidebar-opened job into view once its list row is mounted.
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
+  // eslint-disable-next-line synapse-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
   useEffect(() => {
     const target = pendingScrollRef.current
 

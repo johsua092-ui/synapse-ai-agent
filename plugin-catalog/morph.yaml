@@ -1,17 +1,17 @@
-# Submission entry for the Hermes plugin catalog.
+# Submission entry for the Synapse plugin catalog.
 #
-# Copy this file into hermes-agent/plugin-catalog/morph.yaml in a PR, with `sha`
+# Copy this file into synapse-agent/plugin-catalog/morph.yaml in a PR, with `sha`
 # set to the exact commit being submitted (the catalog rejects branches and short
 # SHAs) and the image/screenshot URLs re-pinned to that same SHA. Everything here
-# is checked against the code at that commit by `hermes plugins validate`.
+# is checked against the code at that commit by `synapse plugins validate`.
 name: morph
-repo: https://github.com/timioni001/morph-hermes
+repo: https://github.com/timioni001/morph-synapse
 sha: "1a3a8bce10d5d5b14bd3ae3cddc908199fe2f90c"
 title: "MORPH"
 description: >-
   One adaptive workspace across the applications you use, with human-approved,
   verified actions: an approval gate between the agent and the APIs it can write to. Connect a GitHub
-  repository (`hermes morph connect github owner/name`) or any service that publishes
+  repository (`synapse morph connect github owner/name`) or any service that publishes
   an OpenAPI document, and MORPH learns from the schema what can be read and what can
   be safely changed. The agent gets tools to read and to propose; it has no tool that
   approves and is never given the token an approval needs. A human approves each
@@ -34,22 +34,22 @@ description: >-
   interface planning with a deterministic offline fallback, and sends the model
   schema only, never a record value. No telemetry, no shell commands, no
   self-updating code. Ships three workflow skills and an optional offline sandbox of
-  three loopback services (`hermes morph connect sandbox`, started only by
-  `hermes morph up`) so the whole loop can be tried with no account and no key.
+  three loopback services (`synapse morph connect sandbox`, started only by
+  `synapse morph up`) so the whole loop can be tried with no account and no key.
 maintainer: timioni001
 tier: community
 category: tools
-requires_hermes: ">=0.19.0"
+requires_synapse: ">=0.19.0"
 version: "1.0.0"
-docs_url: https://github.com/timioni001/morph-hermes#readme
+docs_url: https://github.com/timioni001/morph-synapse#readme
 readme: true
 platforms: []
-image: https://raw.githubusercontent.com/timioni001/morph-hermes/1a3a8bce10d5d5b14bd3ae3cddc908199fe2f90c/docs/assets/catalog-card.png
+image: https://raw.githubusercontent.com/timioni001/morph-synapse/1a3a8bce10d5d5b14bd3ae3cddc908199fe2f90c/docs/assets/catalog-card.png
 screenshots:
-  - https://raw.githubusercontent.com/timioni001/morph-hermes/1a3a8bce10d5d5b14bd3ae3cddc908199fe2f90c/docs/assets/workspace.png
-  - https://raw.githubusercontent.com/timioni001/morph-hermes/1a3a8bce10d5d5b14bd3ae3cddc908199fe2f90c/docs/assets/approvals.png
-  - https://raw.githubusercontent.com/timioni001/morph-hermes/1a3a8bce10d5d5b14bd3ae3cddc908199fe2f90c/docs/assets/connections.png
-  - https://raw.githubusercontent.com/timioni001/morph-hermes/1a3a8bce10d5d5b14bd3ae3cddc908199fe2f90c/docs/assets/context.png
+  - https://raw.githubusercontent.com/timioni001/morph-synapse/1a3a8bce10d5d5b14bd3ae3cddc908199fe2f90c/docs/assets/workspace.png
+  - https://raw.githubusercontent.com/timioni001/morph-synapse/1a3a8bce10d5d5b14bd3ae3cddc908199fe2f90c/docs/assets/approvals.png
+  - https://raw.githubusercontent.com/timioni001/morph-synapse/1a3a8bce10d5d5b14bd3ae3cddc908199fe2f90c/docs/assets/connections.png
+  - https://raw.githubusercontent.com/timioni001/morph-synapse/1a3a8bce10d5d5b14bd3ae3cddc908199fe2f90c/docs/assets/context.png
 capabilities:
   provides_tools:
     - morph_discover

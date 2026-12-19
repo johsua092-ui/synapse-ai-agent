@@ -1,4 +1,4 @@
-"""The live/cold indicator on Hermes' managed llama-server follows the model's idle wait.
+"""The live/cold indicator on Synapse' managed llama-server follows the model's idle wait.
 
 The server unloads a model that sat idle, and the prompt cache goes with it. The model's idle wait
 restarts with every request, so:
@@ -16,7 +16,7 @@ import pytest
 import agent.prompt_cache_clock as clock
 import agent.prompt_cache_lifecycle as pcl
 from agent.usage_pricing import CanonicalUsage
-from hermes_cli.local_runtime import growth
+from synapse_cli.local_runtime import growth
 from tests.agent.prompt_cache_lifecycle.test_backtest_rulings import _chat
 from tests.agent.prompt_cache_lifecycle.test_backtest_rulings import _setup as _backtest_setup
 
@@ -131,7 +131,7 @@ def test_a_request_out_moves_no_other_routes_indicator(now):
 
 
 def test_a_hosted_route_never_asks_the_local_runtime(now, monkeypatch):
-    """Whether a server is Hermes' managed one is read from the runtime's state file and process list.
+    """Whether a server is Synapse' managed one is read from the runtime's state file and process list.
     A hosted route never asks, whatever the answer would be."""
     asked = []
     monkeypatch.setattr(growth, "is_managed_endpoint", lambda base_url: asked.append(base_url) or True)

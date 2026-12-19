@@ -84,7 +84,7 @@ def _stale_lineage(holder, prefix: str) -> tuple[str, str]:
 
 
 def test_bulk_archive_matches_a_lineage_through_its_tip_only(store, holder, scope_a):
-    """#115489: `hermes sessions archive --older-than` must never hide an OPEN, active continuation
+    """#115489: `synapse sessions archive --older-than` must never hide an OPEN, active continuation
     because its compression ancestor is old: the lineage is archived through its tip, and an idle
     ended tip still takes its whole chain with it."""
     live_root, live_tip = _stale_lineage(holder, "live")

@@ -43,7 +43,7 @@ async def test_discord_tool_long_reply_uses_file(monkeypatch, forum, attached):
     from gateway.config import Platform
     from gateway.outbound.send import _send_to_platform
     from contextlib import nullcontext
-    from hermes_cli.plugins import discover_plugins
+    from synapse_cli.plugins import discover_plugins
     calls = []
     class Session:
         def __init__(self, **kwargs): pass

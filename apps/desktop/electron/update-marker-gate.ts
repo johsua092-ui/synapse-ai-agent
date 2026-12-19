@@ -82,7 +82,7 @@ export interface HeldState {
 }
 
 export interface LiveMarkerProbeOptions {
-  hermesHome: string
+  synapseHome: string
   /** The script helper `reclaim`, or null when the checkout's script predates protocol 2. */
   reclaim: (() => Promise<MarkerHelperVerdict>) | null
   /**
@@ -246,9 +246,9 @@ interface AskedEntry {
   answered?: boolean
 }
 
-function statMarkerFile(hermesHome: string): fs.Stats | null {
+function statMarkerFile(synapseHome: string): fs.Stats | null {
   try {
-    return fs.statSync(markerPath(hermesHome))
+    return fs.statSync(markerPath(synapseHome))
   } catch {
     // Gone since the read: the body alone names it until the next poll.
     return null
@@ -335,7 +335,7 @@ interface HelperSubject {
 
 function helperSubject(
   inspection: MarkerInspection,
-  hermesHome: string,
+  synapseHome: string,
   checkoutLockMayBeHeld: (() => boolean) | undefined
 ): HelperSubject | null {
   if (inspection.state === 'absent') {
@@ -358,7 +358,7 @@ function helperSubject(
   }
 
   return {
-    holdId: markerHoldId(inspection.raw, statMarkerFile(hermesHome)),
+    holdId: markerHoldId(inspection.raw, statMarkerFile(synapseHome)),
     absent: false,
     label: 'dead update marker',
     ownerPid: inspection.marker?.pid ?? null,
@@ -379,7 +379,7 @@ function keepsGateShut(verdict: MarkerHelperVerdict, absent: boolean): boolean {
 const PM_ONLY_KEYS = ['venv_rebuild', 'feature_list', 'refusal', 'plugin_checks']
 
 /**
- * `hermes_cli.update_receipt._is_update_receipt`: `pm update` also stamps
+ * `synapse_cli.update_receipt._is_update_receipt`: `pm update` also stamps
  * `kind: 'update'`, so the PM-only keys tell its receipt apart.
  */
 function isUpdateReceipt(receipt: unknown): receipt is Record<string, any> {
@@ -400,12 +400,12 @@ function isUpdateReceipt(receipt: unknown): receipt is Record<string, any> {
  * and a retry's marker starts after the old receipt, so a retry still waits
  * (V2: `latest.json` keeps reading `failed` until the retry finalizes).
  */
-async function failedAfterV1Start(hermesHome: string, marker: UpdateMarker | null): Promise<boolean> {
+async function failedAfterV1Start(synapseHome: string, marker: UpdateMarker | null): Promise<boolean> {
   if (!marker || marker.ct !== null || marker.delegate !== null) {
     return false
   }
 
-  const receiptsDir = path.join(hermesHome, 'logs', 'update_receipts')
+  const receiptsDir = path.join(synapseHome, 'logs', 'update_receipts')
 
   // A v1 marker is a pre-PMF-01 updater's, which records its run in latest.json only: an earlier
   // update's latest-update.json must not hide it, so every pointer is read.
@@ -435,7 +435,7 @@ async function failedAfterV1Start(hermesHome: string, marker: UpdateMarker | nul
 
 /** `hasLiveMarker` for one gate wait (create it per wait, never module-wide). */
 export function liveMarkerProbe({
-  hermesHome,
+  synapseHome,
   reclaim,
   checkoutLockMayBeHeld,
   createTime,
@@ -450,10 +450,10 @@ export function liveMarkerProbe({
   let finishedLogged = false
 
   return async () => {
-    const inspection = await inspectUpdateMarker(hermesHome, { createTime, now })
+    const inspection = await inspectUpdateMarker(synapseHome, { createTime, now })
 
     if (inspection.state === 'live') {
-      if (await failedAfterV1Start(hermesHome, inspection.marker)) {
+      if (await failedAfterV1Start(synapseHome, inspection.marker)) {
         if (!finishedLogged) {
           finishedLogged = true
           log?.(
@@ -469,7 +469,7 @@ export function liveMarkerProbe({
       return true
     }
 
-    const subject = reclaim ? helperSubject(inspection, hermesHome, checkoutLockMayBeHeld) : null
+    const subject = reclaim ? helperSubject(inspection, synapseHome, checkoutLockMayBeHeld) : null
 
     if (!subject || !reclaim) {
       return false
@@ -523,16 +523,16 @@ export function liveMarkerProbe({
 /** Boot-progress text while a dead marker's checkout is still held. */
 export function heldWaitMessage(state: HeldState): string {
   if (state.verdict === 'busy' || state.verdict === 'error') {
-    return 'Hermes could not verify update ownership yet — startup is paused while it retries. Details are in logs/update.log.'
+    return 'Synapse could not verify update ownership yet — startup is paused while it retries. Details are in logs/update.log.'
   }
 
   if (state.livePid !== null) {
-    return `An update is still finishing (process ${state.livePid}) — Hermes will start automatically when it completes…`
+    return `An update is still finishing (process ${state.livePid}) — Synapse will start automatically when it completes…`
   }
 
   const who = state.ownerPid ? `the update (process ${state.ownerPid}) exited, but a process` : 'a process'
 
-  return `An update is still finishing: ${who} it started still holds the Hermes install. Hermes will start when it lets go.`
+  return `An update is still finishing: ${who} it started still holds the Synapse install. Synapse will start when it lets go.`
 }
 
 /** The log line for a confirmed "Start anyway" (R8 D3). */

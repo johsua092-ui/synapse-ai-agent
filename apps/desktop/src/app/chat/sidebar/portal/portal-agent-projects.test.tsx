@@ -10,7 +10,7 @@ import { $contextMenu } from '@/app/context-menu/store'
 import { StableNavigateProvider } from '@/app/stable-navigate'
 import { ConfirmHost } from '@/components/confirm-host'
 import { TooltipProvider } from '@/components/ui/tooltip'
-import type { SessionInfo } from '@/hermes'
+import type { SessionInfo } from '@/synapse'
 import { I18nProvider } from '@/i18n'
 import { agentSidebarKey } from '@/store/agent-sidebar-preferences'
 import { $confirmRequest } from '@/store/confirm'
@@ -75,7 +75,7 @@ const remoteAgent = {
   gateway: 'ham.sdhost.cc',
   id: '["ham","default"]',
   isPrimary: false,
-  label: 'Hermes',
+  label: 'Synapse',
   profile: 'default'
 } as unknown as SimplifiedAgent
 
@@ -435,7 +435,7 @@ describe('PortalAgentProjects (HADESK-230)', () => {
         created_at: 100,
         folders: [{ is_primary: true, path: '/srv/cutover' }],
         id: 'p_cutover',
-        name: 'hermes-gateway-cutover',
+        name: 'synapse-gateway-cutover',
         primary_path: '/srv/cutover'
       }
     ])
@@ -456,7 +456,7 @@ describe('PortalAgentProjects (HADESK-230)', () => {
   })
 
   it('fetches a collapsed project again on open after a sync found new members, also after a failed refresh', async () => {
-    const project = { id: 'p_cutover', name: 'hermes-gateway-cutover' }
+    const project = { id: 'p_cutover', name: 'synapse-gateway-cutover' }
     mergeBackendPortalProjects(remoteOwner, [project])
     // Fetched while open earlier, then a refresh failed; the project is collapsed now.
     setPortalProjectSessionsLoaded(remoteOwner, 'p_cutover', [], [], 0)
@@ -580,7 +580,7 @@ describe('PortalAgentProjects New chat (HADESK-437)', () => {
 })
 
 describe('PortalAgentProjects reordering', () => {
-  const PROJECT_DRAG_TYPE = 'application/x-hermes-portal-project'
+  const PROJECT_DRAG_TYPE = 'application/x-synapse-portal-project'
   const localOwner = { connectionId: null, profile: 'default' }
   const localAgent = { ...remoteAgent, connectionId: null }
 
@@ -648,7 +648,7 @@ describe('PortalAgentProjects reordering', () => {
     view.unmount()
 
     // A Webapp tab: the folder is on the gateway serving it, and the tab cannot reveal it.
-    window.document.documentElement.dataset.hermesDesktopHost = 'browser'
+    window.document.documentElement.dataset.synapseDesktopHost = 'browser'
 
     try {
       renderProjectList({ agent: localAgent, owner: localOwner })
@@ -656,7 +656,7 @@ describe('PortalAgentProjects reordering', () => {
       expect(await screen.findByRole('menuitem', { name: 'Copy path' })).toBeTruthy()
       expect(reveal()).toBeNull()
     } finally {
-      delete window.document.documentElement.dataset.hermesDesktopHost
+      delete window.document.documentElement.dataset.synapseDesktopHost
     }
   })
 
@@ -714,7 +714,7 @@ describe('PortalAgentProjects reordering', () => {
     expect($portalProjectOrderByAgent.get()[orderKey]).toBeUndefined()
 
     // A chat/agent drag carried over a project row is not a project reorder.
-    const foreign = transfer(['application/x-hermes-portal-agent'])
+    const foreign = transfer(['application/x-synapse-portal-agent'])
 
     fireEvent.dragOver(item('Beta'), { dataTransfer: foreign })
     fireEvent.drop(item('Beta'), { dataTransfer: foreign })
@@ -915,22 +915,22 @@ it('offers the legacy project-filing import in the selected language', async () 
 describe('PortalAgentProjects worktree branch tags (HADESK-531)', () => {
   const localOwner = { connectionId: null, profile: 'default' }
   const localAgent = { ...remoteAgent, connectionId: null }
-  const projectPath = '/home/me/projects/hermes-agent'
+  const projectPath = '/home/me/projects/synapse-agent'
 
   const chat = (id: string, title: string, cwd: string): SessionInfo =>
     makeSessionInfo({ cwd, id, last_active: 100, message_count: 1, started_at: 100, title })
 
   function seedProject(groups: readonly SidebarSessionGroup[], owner = localOwner): string {
-    const created = createPortalProject(owner, 'Hermes Agent')!
+    const created = createPortalProject(owner, 'Synapse Agent')!
     const count = groups.reduce((n, group) => n + group.sessions.length, 0)
 
     setPortalProjectTrees(owner, [
       {
         id: created.project.id,
-        label: 'Hermes Agent',
+        label: 'Synapse Agent',
         path: projectPath,
         repos: [
-          { groups: [...groups], id: projectPath, label: 'hermes-agent', path: projectPath, sessionCount: count }
+          { groups: [...groups], id: projectPath, label: 'synapse-agent', path: projectPath, sessionCount: count }
         ],
         sessionCount: count
       }
@@ -1097,13 +1097,13 @@ describe('PortalAgentProjects worktree branch tags (HADESK-531)', () => {
     $projectTree.set([
       {
         id: projectId,
-        label: 'Hermes Agent',
+        label: 'Synapse Agent',
         path: projectPath,
         repos: [
           {
             groups: [{ id: 'main-only', isMain: true, label: 'main', path: projectPath, sessions: [main, feature] }],
             id: projectPath,
-            label: 'hermes-agent',
+            label: 'synapse-agent',
             path: projectPath,
             sessionCount: count
           }
@@ -1126,7 +1126,7 @@ describe('PortalAgentProjects worktree branch tags (HADESK-531)', () => {
   it('carries hydrated lane rows into a fresh projects.tree lane structure', () => {
     const main = chat('main-chat', 'Main work', projectPath)
     const feature = chat('feature-chat', 'Feature work', projectPath)
-    const created = createPortalProject(localOwner, 'Hermes Agent')!
+    const created = createPortalProject(localOwner, 'Synapse Agent')!
     const projectId = created.project.id
     const count = 2
 
@@ -1136,7 +1136,7 @@ describe('PortalAgentProjects worktree branch tags (HADESK-531)', () => {
       [
         {
           id: projectId,
-          label: 'Hermes Agent',
+          label: 'Synapse Agent',
           path: projectPath,
           repos: [
             {
@@ -1145,7 +1145,7 @@ describe('PortalAgentProjects worktree branch tags (HADESK-531)', () => {
                 { id: 'feature-lane', label: 'fix-dark-mode', path: projectPath, sessions: [feature] }
               ],
               id: projectPath,
-              label: 'hermes-agent',
+              label: 'synapse-agent',
               path: projectPath,
               sessionCount: count
             }
@@ -1161,7 +1161,7 @@ describe('PortalAgentProjects worktree branch tags (HADESK-531)', () => {
     setPortalProjectTrees(localOwner, [
       {
         id: projectId,
-        label: 'Hermes Agent',
+        label: 'Synapse Agent',
         path: projectPath,
         repos: [
           {
@@ -1171,7 +1171,7 @@ describe('PortalAgentProjects worktree branch tags (HADESK-531)', () => {
               { id: 'new-lane', label: 'new-branch', path: projectPath, sessions: [] }
             ],
             id: projectPath,
-            label: 'hermes-agent',
+            label: 'synapse-agent',
             path: projectPath,
             sessionCount: count
           }
@@ -1250,7 +1250,7 @@ describe('PortalAgentProjects sharing (HADESK-1097)', () => {
     fireEvent.click(await screen.findByRole('menuitem', { name: 'Share with agents…' }))
 
     const dialog = await screen.findByRole('dialog')
-    const current = within(dialog).getByRole('checkbox', { name: 'Hermes' })
+    const current = within(dialog).getByRole('checkbox', { name: 'Synapse' })
     const ops = within(dialog).getByRole('checkbox', { name: 'Ops' })
     expect(current.getAttribute('data-state')).toBe('checked')
     expect(ops.getAttribute('data-state')).toBe('checked')
@@ -1295,7 +1295,7 @@ describe('PortalAgentProjects sharing (HADESK-1097)', () => {
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByText('Delete “Shared”?')).toBeTruthy()
     expect(within(dialog).getByRole('button', { name: 'Delete for all agents' })).toBeTruthy()
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Remove from Hermes' }))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Remove from Synapse' }))
 
     await waitFor(() =>
       expect(requestGatewayForAgent).toHaveBeenCalledWith(

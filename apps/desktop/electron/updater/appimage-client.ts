@@ -57,7 +57,7 @@ export function relaunchUpdatedAppImage(
   }
 
   if (!canRelaunch(target, 'not restarting', childEnv)) {
-    throw new Error(`Hermes was updated, but ${target} cannot be started. Start it yourself.`)
+    throw new Error(`Synapse was updated, but ${target} cannot be started. Start it yourself.`)
   }
 
   host.spawn(target, collectRelaunchArgs(host.argv.slice(1)), childEnv, host.execPath)
@@ -78,7 +78,7 @@ function moveIntoPlace(download: string, destination: string): void {
     }
   }
 
-  const staging: string = fs.mkdtempSync(path.join(path.dirname(destination), '.hermes-update-'))
+  const staging: string = fs.mkdtempSync(path.join(path.dirname(destination), '.synapse-update-'))
 
   try {
     const staged: string = path.join(staging, path.basename(destination))
@@ -136,7 +136,7 @@ export class RelaunchingAppImageUpdater extends electronUpdater.AppImageUpdater 
 
   /**
    * electron-updater's install, except that it unlinks the AppImage before moving the download in,
-   * so a failed move left no Hermes to start. Here the old file goes only once the new one is in place.
+   * so a failed move left no Synapse to start. Here the old file goes only once the new one is in place.
    */
   protected override doInstall(options: InstallOptions): boolean {
     const current: string | undefined = process.env.APPIMAGE

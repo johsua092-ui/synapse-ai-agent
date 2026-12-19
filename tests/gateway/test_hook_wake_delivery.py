@@ -43,7 +43,7 @@ def _hook_wake(output: str) -> dict:
 async def test_idle_drain_wakes_the_firing_chat_even_with_process_notifications_off(monkeypatch, tmp_path):
     (tmp_path / "config.yaml").write_text("display:\n  background_process_notifications: off\n", encoding="utf-8")
     import gateway.run as gateway_run
-    monkeypatch.setattr(gateway_run, "_hermes_home", tmp_path)
+    monkeypatch.setattr(gateway_run, "_synapse_home", tmp_path)
     runner = GatewayRunner(GatewayConfig())
     adapter = SimpleNamespace(send=AsyncMock(), handle_message=_Admitting())
     runner.adapters[Platform.TELEGRAM] = adapter

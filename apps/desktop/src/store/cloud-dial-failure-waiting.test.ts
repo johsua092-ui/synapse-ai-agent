@@ -37,8 +37,8 @@ it('asleep, waking, refused and unserved answers never record a failure; a sleep
     new UnservedProfileError('default'),
     new CloudSignInRequiredError('night-owl', 'cloud_scope_required'),
     new Error('Passive read: Cloud machine "night-owl" is not confirmed awake'),
-    new Error('Timed out connecting to Hermes backend after 8000ms'),
-    new Error('Hermes gateway is not connected')
+    new Error('Timed out connecting to Synapse backend after 8000ms'),
+    new Error('Synapse gateway is not connected')
   ]) {
     expect(noteCloudRowDialOutcome('night-owl', waiting)).toBe(false)
     expect($cloudDialFailures.get()['night-owl']).toBeUndefined()
@@ -52,12 +52,12 @@ it('asleep, waking, refused and unserved answers never record a failure; a sleep
     noteCloudRowDialOutcome(
       'night-owl',
       new Error(
-        "Error invoking remote method 'hermes:connection:for': Error: This Hermes Cloud machine is stopped. Start it in Hermes Cloud, then try again."
+        "Error invoking remote method 'synapse:connection:for': Error: This Synapse Cloud machine is stopped. Start it in Synapse Cloud, then try again."
       )
     )
   ).toBe(true)
   expect($cloudDialFailures.get()['night-owl']).toBe(
-    'This Hermes Cloud machine is stopped. Start it in Hermes Cloud, then try again.'
+    'This Synapse Cloud machine is stopped. Start it in Synapse Cloud, then try again.'
   )
 })
 
@@ -67,7 +67,7 @@ it('a background dial of a machine with a recorded real failure is refused with 
   cloudRows()
   setRoster({ sources: [{ connectionId: 'night-owl', kind: 'cloud', label: 'Night owl', reachable: true }] })
   $cloudDialFailures.set({
-    'night-owl': 'This Hermes Cloud machine is stopped. Start it in Hermes Cloud, then try again.'
+    'night-owl': 'This Synapse Cloud machine is stopped. Start it in Synapse Cloud, then try again.'
   })
 
   expect(() => assertCloudMachineAwake('night-owl', false)).toThrow(/is stopped/)

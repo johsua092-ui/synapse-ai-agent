@@ -1,9 +1,9 @@
 name: new-chat-profile
 title: New Chat Profile
-repo: https://github.com/DedSecer/hermes-new-chat-profile
+repo: https://github.com/DedSecer/synapse-new-chat-profile
 sha: a8b83ec6f436075d723305b6e8d0b4be24a598fc
 description: >-
-  Centered profile switcher for new chats and empty sessions in Hermes Desktop.
+  Centered profile switcher for new chats and empty sessions in Synapse Desktop.
   Shows the active profile outside the composer (in chat.empty and composer.underside)
   and opens a fresh draft in the profile you pick. Desktop-only (desktop/plugin.js
   inside the plugin SDK surface); no agent tools, hooks, middleware, env vars,
@@ -12,11 +12,11 @@ maintainer: DedSecer
 tier: community
 category: desktop
 version: "0.1.0"
-requires_hermes: ">=1.0.0"
-docs_url: https://github.com/DedSecer/hermes-new-chat-profile#readme
-image: https://raw.githubusercontent.com/DedSecer/hermes-new-chat-profile/a8b83ec6f436075d723305b6e8d0b4be24a598fc/docs/preview.png
+requires_synapse: ">=1.0.0"
+docs_url: https://github.com/DedSecer/synapse-new-chat-profile#readme
+image: https://raw.githubusercontent.com/DedSecer/synapse-new-chat-profile/a8b83ec6f436075d723305b6e8d0b4be24a598fc/docs/preview.png
 screenshots:
-  - https://raw.githubusercontent.com/DedSecer/hermes-new-chat-profile/a8b83ec6f436075d723305b6e8d0b4be24a598fc/docs/preview.png
+  - https://raw.githubusercontent.com/DedSecer/synapse-new-chat-profile/a8b83ec6f436075d723305b6e8d0b4be24a598fc/docs/preview.png
 readme: true
 platforms: []
 capabilities:

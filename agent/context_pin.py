@@ -132,7 +132,7 @@ def configured_context_length_for_runtime(agent, config: dict) -> Optional[int]:
     switch apply; editors that show "the context this runtime uses" read it here (#116467).
     """
     from agent.agent_init import config_context_length_for_runtime
-    from hermes_cli.config import get_compatible_custom_providers, get_custom_provider_context_length
+    from synapse_cli.config import get_compatible_custom_providers, get_custom_provider_context_length
     intent = config_context_length_for_runtime(agent, config)
     if intent is not None:
         return intent

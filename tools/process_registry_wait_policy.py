@@ -28,7 +28,7 @@ _state: dict[str, tuple[int, int]] = {}
 _state_lock = threading.Lock()
 
 _STOP_NOTE = (
-    "The process is still running and has printed nothing new since your last check. Hermes has turned on "
+    "The process is still running and has printed nothing new since your last check. Synapse has turned on "
     "notify_on_complete for it: when it exits, a message with its exit code and final output starts a new turn "
     "automatically, even after you end this turn. Do NOT call process_manage wait or poll on {sid} again, and do "
     "not sleep or loop to wait for it. If you have other work, do it now; otherwise end your turn with a one-line "
@@ -38,7 +38,7 @@ _STOP_NOTE = (
 # A finite turn never gets a later turn: its own stop gate hands the model the exit before the run ends.
 _FINITE_STOP_NOTE = (
     "The process is still running and has printed nothing new since your last check. This is a one-shot run: "
-    "when you end your turn, Hermes waits for {sid} and gives you its exit code and output before the run "
+    "when you end your turn, Synapse waits for {sid} and gives you its exit code and output before the run "
     "finishes. Do NOT call process_manage wait or poll on it again; do other work or end your turn."
 )
 
@@ -53,13 +53,13 @@ def _effective_config() -> dict:
     """The profile's effective user config (managed overlay, ``${VAR}`` expansion): the same reader the
     completion consumers use (``gateway.run._load_gateway_config``, ``tui_gateway.server._load_cfg``), so
     an admin-managed or env-expanded value decides promotion exactly as it decides delivery."""
-    from hermes_cli.config_effective import load_user_config_effective
+    from synapse_cli.config_effective import load_user_config_effective
     return load_user_config_effective()
 
 
 def _enabled() -> bool:
     """``terminal.process_wait_auto_notify`` (default true); true when config is unreadable."""
-    from hermes_cli.config import cfg_get
+    from synapse_cli.config import cfg_get
     try:
         return cfg_get(_effective_config(), "terminal", "process_wait_auto_notify", default=True) is not False
     except Exception:  # a broken config.yaml must not break process_manage
@@ -86,13 +86,13 @@ def _count_unchanged(session) -> int:
 
 
 def _notifications_on() -> bool:
-    """``display.background_process_notifications`` (or the gateway's HERMES_BACKGROUND_NOTIFICATIONS
+    """``display.background_process_notifications`` (or the gateway's SYNAPSE_BACKGROUND_NOTIFICATIONS
     override) is not ``off``. ``off`` drains a completion but never starts an agent turn for it (CLI,
     TUI and gateway alike); either one saying off is off."""
-    from hermes_cli.config import cfg_get  # health: allow PLC0415 -- lazy: process_manage stays import-light
+    from synapse_cli.config import cfg_get  # health: allow PLC0415 -- lazy: process_manage stays import-light
     try:
         from gateway.platforms._shared import platform_gate_env  # health: allow PLC0415 -- lazy gateway import
-        modes = (platform_gate_env("HERMES_BACKGROUND_NOTIFICATIONS"),
+        modes = (platform_gate_env("SYNAPSE_BACKGROUND_NOTIFICATIONS"),
                  cfg_get(_effective_config(), "display", "background_process_notifications"))
     except Exception:
         logger.debug("background_process_notifications unreadable; assuming on", exc_info=True)
@@ -101,7 +101,7 @@ def _notifications_on() -> bool:
 
 
 def finite_turn_delivers_completions() -> bool:
-    """Whether the running turn is a finite one (``hermes chat -q`` / ``-z``) that delivers its owned
+    """Whether the running turn is a finite one (``synapse chat -q`` / ``-z``) that delivers its owned
     ``notify_on_complete`` completions itself before it ends (``agent.turn_finite_completions``).
 
     The one rule for every path that arranges delivery: the spawn, a poll promoted to a notify, a
@@ -142,7 +142,7 @@ def _caller_receives_completion(session) -> bool:
     from terminal_backends.hosted_scope import producer_fields
     from terminal_backends.process_registry import ProcessRegistry
     from agent.completion_notices.rendering import should_surface_notification
-    caller_key = get_session_env("HERMES_SESSION_KEY", "")
+    caller_key = get_session_env("SYNAPSE_SESSION_KEY", "")
     evt = {"type": "completion", "session_id": session.id, "session_key": session.session_key,
            "task_id": session.task_id, "owner_task_id": session.owner_task_id,
            **producer_fields(session.sandbox_key)}
@@ -167,7 +167,7 @@ def _claim_notify_if_running(registry, session) -> bool:
 def _promote(registry, session) -> None:
     """Wire completion delivery for a process just claimed by ``_claim_notify_if_running``.
 
-    CLI, TUI/Desktop and ``hermes chat -q`` drain ``completion_queue``, which the exit path fills
+    CLI, TUI/Desktop and ``synapse chat -q`` drain ``completion_queue``, which the exit path fills
     whenever the flag is set. The messaging gateway delivers only through a per-process watcher, so a
     process started silently also needs the chat routing stamped and a watcher armed (the finite-turn
     hold is already installed by the caller before claiming ``notify_on_complete``)."""

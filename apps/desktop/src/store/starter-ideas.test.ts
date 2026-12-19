@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { $apiRequestScope } from '@/api/client'
-import type { SessionInfo } from '@/types/hermes'
+import type { SessionInfo } from '@/types/synapse'
 
 import {
   bindDesktopMetrics,
@@ -59,7 +59,7 @@ describe('a newcomer’s ideas state', () => {
     expect($landingMoment.get()).toBe('back')
   })
 
-  it('are not there for anyone who used Hermes before, whose finished tasks are not counted', () => {
+  it('are not there for anyone who used Synapse before, whose finished tasks are not counted', () => {
     $guidanceLedger.set({ renameSplash: 'seen' })
 
     noteTaskFinished('chat-a')

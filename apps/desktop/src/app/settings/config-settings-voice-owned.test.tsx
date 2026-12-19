@@ -14,18 +14,18 @@ import type { ConfigSettings as ConfigSettingsType } from './config-settings'
 // page shows what the backend has. These tests drive the real page against a fake backend whose
 // "disk" the plain save merges into and the pick writes, then assert disk and page agree.
 
-const getHermesConfigRecord = vi.fn()
-const saveHermesConfig = vi.fn()
+const getSynapseConfigRecord = vi.fn()
+const saveSynapseConfig = vi.fn()
 const getToolsetConfig = vi.fn()
 const selectToolsetProvider = vi.fn()
 
-vi.mock('@/hermes', async () => ({
+vi.mock('@/synapse', async () => ({
   ...(await vi.importActual<typeof ConfigApi>('@/api/config')),
   profileScopeKey: (scope?: unknown) => (typeof scope === 'string' && scope.trim()) || 'default',
-  getHermesConfigRecord: (profile?: string) => getHermesConfigRecord(profile),
-  getHermesConfigSchema: () => Promise.resolve({ fields: {} }),
-  saveHermesConfig: (config: unknown, profile?: string, options?: unknown) =>
-    saveHermesConfig(config, profile, options),
+  getSynapseConfigRecord: (profile?: string) => getSynapseConfigRecord(profile),
+  getSynapseConfigSchema: () => Promise.resolve({ fields: {} }),
+  saveSynapseConfig: (config: unknown, profile?: string, options?: unknown) =>
+    saveSynapseConfig(config, profile, options),
   getElevenLabsVoices: () => Promise.resolve({ available: false }),
   getTerminalBackends: () => Promise.resolve({ backends: [] }),
   getStatus: () => Promise.resolve({ config_unset: [] }),
@@ -118,8 +118,8 @@ beforeEach(() => {
   }
   picks = []
   settled = 0
-  getHermesConfigRecord.mockImplementation(async () => structuredClone(disk))
-  saveHermesConfig.mockImplementation(
+  getSynapseConfigRecord.mockImplementation(async () => structuredClone(disk))
+  saveSynapseConfig.mockImplementation(
     async (patch: Record<string, unknown>, _profile?: string, options?: { unset?: string[][] }) => {
       // As PUT /api/config: unset paths are removed first, then the patch is merged.
       for (const path of options?.unset ?? []) {
@@ -236,7 +236,7 @@ async function quiesce() {
 }
 
 const sentProvider = () =>
-  saveHermesConfig.mock.calls.some(([patch]) => {
+  saveSynapseConfig.mock.calls.some(([patch]) => {
     const stt = (patch as { stt?: Record<string, unknown> }).stt
 
     return Boolean(stt && 'provider' in stt)
@@ -471,7 +471,7 @@ describe('the STT provider is written only by the backend', () => {
     await quiesce()
 
     expect(disk.stt.provider).toBe('local')
-    expect(saveHermesConfig.mock.calls.some(([, , options]) => (options?.unset ?? []).length > 0)).toBe(false)
+    expect(saveSynapseConfig.mock.calls.some(([, , options]) => (options?.unset ?? []).length > 0)).toBe(false)
   })
 
   it('B: an import with stt but no provider leaves the provider on disk', async () => {
@@ -569,7 +569,7 @@ describe('the STT provider is written only by the backend', () => {
   it('a refused command-provider write says so and leaves the page on disk', async () => {
     renderVoiceSettings()
     await expectPageShowsDisk()
-    saveHermesConfig.mockImplementationOnce(async () => ({ ok: false }))
+    saveSynapseConfig.mockImplementationOnce(async () => ({ ok: false }))
     await pick(/mycmd/i)
     await quiesce()
 
@@ -596,7 +596,7 @@ describe('the STT provider is written only by the backend', () => {
     await waitFor(() => expect(confirm).toHaveBeenCalled())
     await quiesce()
 
-    expect(saveHermesConfig).not.toHaveBeenCalled()
+    expect(saveSynapseConfig).not.toHaveBeenCalled()
     expect(disk.stt.provider).toBe('local')
     await expectPageShowsDisk()
   })
@@ -609,7 +609,7 @@ describe('the STT provider is written only by the backend', () => {
       disk = { stt: { enabled: true, provider: 'local', language: '' } }
       picks = []
       settled = 0
-      saveHermesConfig.mockClear()
+      saveSynapseConfig.mockClear()
       const { container, unmount } = renderVoiceSettings()
       await expectPageShowsDisk()
 

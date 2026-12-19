@@ -45,7 +45,7 @@ LANES = (
 NAMES = tuple(lane.name for lane in LANES)
 DEFAULT = frozenset(lane.name for lane in LANES if lane.default)
 # A canary is a run of the stable pipeline with every lane on except `upgrade`, `termux`, and
-# `windows-store`: `upgrade` cannot run because the canary is its own app (Hermes Canary), so no
+# `windows-store`: `upgrade` cannot run because the canary is its own app (Synapse Canary), so no
 # signed package of it can upgrade a stable install, and canary-to-canary says nothing about what
 # stable users get (old stable to this commit is install-e2e's job, which installs released stable
 # tags and updates them to the commit under test, with no bundle). `termux` stays opt-in via

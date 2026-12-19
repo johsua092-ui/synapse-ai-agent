@@ -41,8 +41,8 @@ scope (fragments, merge, rewrite, publish) in ``citation_reports.py``.
 Ledger path resolution (first wins):
   --ledger PATH
   --report DIR [--worker NAME]
-  $HERMES_CITATION_LEDGER
-  $HERMES_HOME/cache/citations/ledger.json
+  $SYNAPSE_CITATION_LEDGER
+  $SYNAPSE_HOME/cache/citations/ledger.json
 """
 
 from __future__ import annotations
@@ -57,7 +57,7 @@ from typing import Any, Callable
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import citation_provenance as provenance
-from _hermes_home import get_hermes_home
+from _synapse_home import get_synapse_home
 from citation_ledger import (
     SCHEMA_VERSION,
     LedgerLock,
@@ -100,10 +100,10 @@ def resolve_ledger_path(
         raise SystemExit("error: --worker needs --report DIR")
     if report:
         return report_ledger_path(report, worker)
-    env = os.environ.get("HERMES_CITATION_LEDGER", "").strip()
+    env = os.environ.get("SYNAPSE_CITATION_LEDGER", "").strip()
     if env:
         return Path(env).expanduser()
-    return get_hermes_home() / "cache" / "citations" / "ledger.json"
+    return get_synapse_home() / "cache" / "citations" / "ledger.json"
 
 
 def urls_from_json(payload: Any) -> list[tuple[str, str]]:

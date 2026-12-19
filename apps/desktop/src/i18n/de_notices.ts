@@ -11,7 +11,7 @@ export const deNotices = {
   butterbar: {
     goTo: (index, total) => `Hinweis ${index} von ${total} anzeigen`,
     legal: {
-      before: 'Die Nutzung von Hermes Agent unterliegt unseren ',
+      before: 'Die Nutzung von Synapse Agent unterliegt unseren ',
       terms: 'Nutzungsbedingungen',
       between: ' und unserer ',
       privacy: 'Datenschutzerklärung',
@@ -33,16 +33,16 @@ export const deNotices = {
     desktopCommands: deDesktopCommands
   },
   keepAwakeOffer: {
-    title: 'Ihr Computer ist eingeschlafen, während Hermes gearbeitet hat',
+    title: 'Ihr Computer ist eingeschlafen, während Synapse gearbeitet hat',
     message:
-      'Hermes kann den Computer wach halten, solange eine Aufgabe läuft. Der Bildschirm schaltet sich weiterhin aus, und im Akkubetrieb kann der Computer trotzdem einschlafen.',
+      'Synapse kann den Computer wach halten, solange eine Aufgabe läuft. Der Bildschirm schaltet sich weiterhin aus, und im Akkubetrieb kann der Computer trotzdem einschlafen.',
     action: 'Während der Arbeit wach halten'
   },
   freePlanLimit: {
     title: 'Ihr kostenloses Kontingent ist aufgebraucht',
     body: time =>
       (time ? `Ihr kostenloses Kontingent wird um ${time} zurückgesetzt. ` : '') +
-      'Tarife ab 20 US-Dollar im Monat enthalten ein Kontingent für alle Modelle. Hermes arbeitet in der Cloud weiter, auch wenn Ihr Computer ausgeschaltet ist.',
+      'Tarife ab 20 US-Dollar im Monat enthalten ein Kontingent für alle Modelle. Synapse arbeitet in der Cloud weiter, auch wenn Ihr Computer ausgeschaltet ist.',
     status: time => (time ? `Gratis-Kontingent aufgebraucht · Zurücksetzung um ${time}` : 'Gratis-Kontingent aufgebraucht'),
     viewPlans: 'Tarife ansehen',
     sendWhenResets: 'Nach dem Zurücksetzen senden',

@@ -12,7 +12,7 @@ import sys
 
 from tests.waiting import wait_until
 
-HOME = Path(os.environ['HERMES_HOME'])
+HOME = Path(os.environ['SYNAPSE_HOME'])
 
 
 def publish(name, fields):

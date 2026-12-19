@@ -550,7 +550,7 @@
 
 
 /* Let Connections' scroller span the full stage width (same geometry as .capabilities-scroll on
-   Hermes Market): scrollbar at the stage edge, children centred on --page-content-max-width. */
+   Synapse Market): scrollbar at the stage edge, children centred on --page-content-max-width. */
 .page-redesigned .capabilities-page:has(> .conn-page) {
   max-width: none;
   padding-inline: 0;

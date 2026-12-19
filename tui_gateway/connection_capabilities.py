@@ -77,7 +77,7 @@ def apply_client_capabilities(transport, params: dict, *, on_desktop_boot=None) 
     inline (so async authority handlers can offload boot I/O after updating transport state).
     """
     from gateway.session_presence import current_receipt_order
-    from hermes_cli.process_identity import local_desktop_client
+    from synapse_cli.process_identity import local_desktop_client
     from tui_gateway import server_requests
     from tui_gateway.contracts import registry as contracts
 

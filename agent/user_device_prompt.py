@@ -28,7 +28,7 @@ def user_device_block(device: Mapping[str, Any]) -> str:
                       if windows else "- Shell for device=\"user\": none was found, so commands cannot run there.")
     return "\n".join([
         USER_DEVICE_HEADER,
-        "The user is chatting from the Hermes Desktop app on their own computer, which is connected and lets you "
+        "The user is chatting from the Synapse Desktop app on their own computer, which is connected and lets you "
         f"act on it. You run on {agent_host_summary()}. Tools with a `device` parameter ({tools}) act on your "
         "machine by default; pass device=\"user\" to act on the user's computer:",
         f"- OS: {device.get('os_version')} ({device.get('arch')}); hostname {device.get('hostname')}; "

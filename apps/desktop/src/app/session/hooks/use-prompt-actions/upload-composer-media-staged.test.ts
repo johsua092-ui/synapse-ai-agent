@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { uploadComposerAttachment } from '.'
 
-vi.mock('@/hermes', () => ({
+vi.mock('@/synapse', () => ({
   getProfiles: vi.fn(async () => ({ profiles: [] })),
   getSession: vi.fn(),
   PROMPT_SUBMIT_REQUEST_TIMEOUT_MS: 1_800_000,
@@ -23,7 +23,7 @@ vi.mock('@/store/composer-queue', async importOriginal => ({
 
 describe('uploadComposerAttachment for a Webapp clip already staged on the server', () => {
   afterEach(() => {
-    Reflect.deleteProperty(window, 'hermesDesktop')
+    Reflect.deleteProperty(window, 'synapseDesktop')
   })
 
   it('admits the staged clip by path and MIME without reading it back (the 16 MiB file read)', async () => {
@@ -31,7 +31,7 @@ describe('uploadComposerAttachment for a Webapp clip already staged on the serve
     const readFileDataUrlForAttach = vi.fn()
     const staged = '/srv/home/images/dashboard_1_ab_clip.mp4'
 
-    Object.defineProperty(window, 'hermesDesktop', {
+    Object.defineProperty(window, 'synapseDesktop', {
       configurable: true,
       value: {
         getStagedMediaMime: (path: string) => (path === staged ? 'video/mp4' : undefined),

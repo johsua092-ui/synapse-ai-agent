@@ -11,18 +11,18 @@ the slow parts warm between runs, and tears down exactly what it started.
 
 Use it when a Desktop change needs evidence from the real app talking to real backends: a PR's
 `main | head` screenshots, a click-through that crosses the Electron bridge, or a check that the
-app behaves against an older Hermes on a remote machine. For renderer-only checks the Vitest and
+app behaves against an older Synapse on a remote machine. For renderer-only checks the Vitest and
 Playwright suites in `apps/desktop` stay cheaper.
 
 ## What one run is
 
 - **App legs**: one headless Electron + Vite dev server per leg, each at a git ref (`origin/main`,
   a sha, `<sha>~2`, `v1.0.2`, `pr:<number>`) or an existing checkout path. Each leg has its own
-  fake `HOME`/`HERMES_HOME`/XDG dirs, its own Electron `userData`, and a CDP port.
-- **Fake machines**: a `hermes gateway run` + `hermes serve` pair per machine, at any ref or tag
+  fake `HOME`/`SYNAPSE_HOME`/XDG dirs, its own Electron `userData`, and a CDP port.
+- **Fake machines**: a `synapse gateway run` + `synapse serve` pair per machine, at any ref or tag
   (`HEAD` means the last leg's tree). Every leg gets its own copy of each machine, pre-saved as a
   token connection, because a backend trusts exactly one dev-renderer origin
-  (`HERMES_DESKTOP_DEV_SERVER`), and because one leg's update checks or chats must not leak into
+  (`SYNAPSE_DESKTOP_DEV_SERVER`), and because one leg's update checks or chats must not leak into
   the other leg's evidence.
 - **Fake model**: a loopback OpenAI-compatible server every home is configured for; every turn
   answers `done` and is logged to `<run>/requests.jsonl`. Nothing is billed.
@@ -75,11 +75,11 @@ one session. `scripts/desktop_rig/scenarios/about_updates.py` is the worked exam
 
 | What | Where | Reused by |
 |---|---|---|
-| Leg and machine checkouts | `<hermes home>/cache/desktop-rig/trees/<slot>` (detached worktrees) | the next run in that slot: `git checkout --detach` keeps `node_modules` |
+| Leg and machine checkouts | `<synapse home>/cache/desktop-rig/trees/<slot>` (detached worktrees) | the next run in that slot: `git checkout --detach` keeps `node_modules` |
 | Node packages | pnpm's own content-addressed store | `scripts/build/node-deps.mjs --reuse` (`--frozen-lockfile`, prefer offline) |
 | Electron binary | `@electron/get`'s download cache | the repo's `electron-runtime` preparation inside `node-deps.mjs` |
 | Python envs | each tree's own PM env (its activation) | every run of that tree |
-| One run | `<hermes home>/cache/scratch/desktop-rig-<run>/` | `state.json`, logs, fake homes, shots |
+| One run | `<synapse home>/cache/scratch/desktop-rig-<run>/` | `state.json`, logs, fake homes, shots |
 
 Slots are named per leg (`leg-main`, `leg-head`) and per machine ref (`machine-v1.0.2-<hash>`,
 the hash of the exact ref, so refs that slug alike never share a tree), so a run at a new sha
@@ -91,15 +91,15 @@ downloads its binary at `require` time, so a plain `pnpm install` leaves
 `node_modules/electron/dist` empty. `node-deps.mjs` runs the explicit `electron-runtime`
 preparation after the install, which unpacks the lock-pinned binary from the download cache.
 
-**Python:** app legs run their tree's own activation (`scripts/hermes-python`), which syncs that
-tree's PM env and stages `<tree>/.hermes/bin/hermes`; Electron's backend then runs on that env's
+**Python:** app legs run their tree's own activation (`scripts/synapse-python`), which syncs that
+tree's PM env and stages `<tree>/.synapse/bin/synapse`; Electron's backend then runs on that env's
 `venv/bin/python`. Machines use the venv of the env `desktop-rig` itself runs in
 (`--machine-python` overrides). A fake home needs a venv interpreter: PM's store Python with a
 site-packages `PYTHONPATH` refuses to start without a committed env for the fake home.
 
 **About's "Desktop app" version:** a dev (unpackaged) Electron has no install stamp, so the row
-comes from `<tree>/.hermes/bin/hermes --version` run with the app's `HERMES_HOME`. That launcher
-finds its env through `<HERMES_HOME>/installs/<key>`, which a fake home lacks, so the row would
+comes from `<tree>/.synapse/bin/synapse --version` run with the app's `SYNAPSE_HOME`. That launcher
+finds its env through `<SYNAPSE_HOME>/installs/<key>`, which a fake home lacks, so the row would
 read "Version unavailable". The rig links the fake home's `installs/<key>` to the tree's own
 record so legs show their real version.
 
@@ -116,7 +116,7 @@ its environment. `down`:
    starts in its own session), TERM then KILL;
 3. checks every recorded port is free and deletes the run's socket dir.
 
-Nothing is matched by command-line substring, no `hermes gateway stop`, no service manager: the
+Nothing is matched by command-line substring, no `synapse gateway stop`, no service manager: the
 user's own gateway and app carry no run tag and are out of reach.
 
 Chromium puts unix sockets under `TMPDIR`, and a socket path is capped at 108 bytes, so legs use a

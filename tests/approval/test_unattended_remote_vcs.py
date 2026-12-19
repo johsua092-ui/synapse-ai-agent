@@ -2,9 +2,9 @@
 
 A Kanban card's completion wakes its subscriber's chat session. Nobody typed that turn (nor a
 background process's or delegation's result turn), so it resolves from ``approvals.unattended_mode``
-like a webhook turn, and in every context Hermes started itself (cron, unattended platforms, these
+like a webhook turn, and in every context Synapse started itself (cron, unattended platforms, these
 turns) in deny mode a merge, release, GitHub API write or default-branch push is refused. A turn a
-person asked for (attended, or their own ``hermes chat -q``) runs the same commands as before.
+person asked for (attended, or their own ``synapse chat -q``) runs the same commands as before.
 """
 import pytest
 
@@ -58,10 +58,10 @@ def test_reads_and_feature_branch_pushes_are_not_remote_writes(command):
 def chat_turn(monkeypatch):
     """A gateway chat turn on Telegram (an approval surface exists), bound like the turn runner binds it.
     ``kanban=True`` makes it the turn a Kanban completion woke."""
-    for name in ("HERMES_CRON_SESSION", "HERMES_SINGLE_QUERY_SESSION", "HERMES_INTERACTIVE", "HERMES_YOLO_MODE"):
+    for name in ("SYNAPSE_CRON_SESSION", "SYNAPSE_SINGLE_QUERY_SESSION", "SYNAPSE_INTERACTIVE", "SYNAPSE_YOLO_MODE"):
         monkeypatch.delenv(name, raising=False)
-    monkeypatch.setenv("HERMES_GATEWAY_SESSION", "1")
-    monkeypatch.setenv("HERMES_EXEC_ASK", "1")
+    monkeypatch.setenv("SYNAPSE_GATEWAY_SESSION", "1")
+    monkeypatch.setenv("SYNAPSE_EXEC_ASK", "1")
     monkeypatch.setattr(approval_context, "_get_approval_mode", lambda: "manual")
     tokens = []
 
@@ -117,7 +117,7 @@ def test_a_background_result_turn_cannot_run_the_write_its_wake_was_refused(chat
 def test_kanban_wake_turn_resolves_flagged_code_without_a_card(chat_turn):
     """No approval card nobody can answer: execute_code and a flagged command deny at once."""
     chat_turn(kanban=True)
-    code = check_execute_code_guard("from hermes_tools import terminal\nterminal('gh pr merge 1')", "local")
+    code = check_execute_code_guard("from synapse_tools import terminal\nterminal('gh pr merge 1')", "local")
     assert code["approved"] is False and code.get("status") != "pending_approval"
     flagged = check_all_command_guards("rm -rf /tmp/some-dir", "local")
     assert flagged["approved"] is False and flagged.get("status") != "pending_approval"
@@ -136,10 +136,10 @@ def test_a_person_typed_turn_on_the_same_chat_is_unchanged(chat_turn):
 
 
 def test_interactive_cli_push_runs_unprompted(monkeypatch):
-    for name in ("HERMES_CRON_SESSION", "HERMES_SINGLE_QUERY_SESSION", "HERMES_GATEWAY_SESSION", "HERMES_EXEC_ASK",
-                 "HERMES_SESSION_PLATFORM", "HERMES_YOLO_MODE"):
+    for name in ("SYNAPSE_CRON_SESSION", "SYNAPSE_SINGLE_QUERY_SESSION", "SYNAPSE_GATEWAY_SESSION", "SYNAPSE_EXEC_ASK",
+                 "SYNAPSE_SESSION_PLATFORM", "SYNAPSE_YOLO_MODE"):
         monkeypatch.delenv(name, raising=False)
-    monkeypatch.setenv("HERMES_INTERACTIVE", "1")
+    monkeypatch.setenv("SYNAPSE_INTERACTIVE", "1")
     monkeypatch.setattr(approval_context, "_get_approval_mode", lambda: "manual")
     asked = []
     result = check_all_command_guards("git push origin main", "local", approval_callback=lambda *a, **k: asked.append(a))
@@ -147,8 +147,8 @@ def test_interactive_cli_push_runs_unprompted(monkeypatch):
 
 
 def test_cron_refuses_a_merge_but_pushes_a_feature_branch(monkeypatch):
-    for name in ("HERMES_CRON_SESSION", "HERMES_SINGLE_QUERY_SESSION", "HERMES_GATEWAY_SESSION", "HERMES_EXEC_ASK",
-                 "HERMES_INTERACTIVE", "HERMES_SESSION_PLATFORM", "HERMES_YOLO_MODE"):
+    for name in ("SYNAPSE_CRON_SESSION", "SYNAPSE_SINGLE_QUERY_SESSION", "SYNAPSE_GATEWAY_SESSION", "SYNAPSE_EXEC_ASK",
+                 "SYNAPSE_INTERACTIVE", "SYNAPSE_SESSION_PLATFORM", "SYNAPSE_YOLO_MODE"):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setattr(approval_context, "_get_approval_mode", lambda: "manual")
     monkeypatch.setattr(approval_context, "_get_cron_approval_mode", lambda: "deny")
@@ -173,12 +173,12 @@ def test_an_allowlisted_rule_key_lets_the_unattended_turn_run_it(chat_turn, monk
 
 
 def test_a_persons_own_single_query_run_merges_and_pushes_as_before(monkeypatch):
-    """`hermes chat -q` is a request a person typed: only a turn Hermes started refuses remote writes."""
-    for name in ("HERMES_CRON_SESSION", "HERMES_GATEWAY_SESSION", "HERMES_EXEC_ASK", "HERMES_SESSION_PLATFORM",
-                 "HERMES_YOLO_MODE"):
+    """`synapse chat -q` is a request a person typed: only a turn Synapse started refuses remote writes."""
+    for name in ("SYNAPSE_CRON_SESSION", "SYNAPSE_GATEWAY_SESSION", "SYNAPSE_EXEC_ASK", "SYNAPSE_SESSION_PLATFORM",
+                 "SYNAPSE_YOLO_MODE"):
         monkeypatch.delenv(name, raising=False)
-    monkeypatch.setenv("HERMES_INTERACTIVE", "1")
-    monkeypatch.setenv("HERMES_SINGLE_QUERY_SESSION", "1")
+    monkeypatch.setenv("SYNAPSE_INTERACTIVE", "1")
+    monkeypatch.setenv("SYNAPSE_SINGLE_QUERY_SESSION", "1")
     monkeypatch.setattr(approval_context, "_get_approval_mode", lambda: "manual")
     monkeypatch.setattr(approval_context, "_get_single_query_approval_mode", lambda: "deny")
     for command in ("gh pr merge 60 --squash --delete-branch", "git push origin main"):

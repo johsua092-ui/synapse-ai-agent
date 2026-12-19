@@ -10,11 +10,11 @@ from urllib.parse import parse_qs, urlsplit
 import pytest
 
 from agent import prompt_builder as pb
-from agent.prompt_builder import HERMES_AGENT_HELP_GUIDANCE_NO_SKILLS
+from agent.prompt_builder import SYNAPSE_AGENT_HELP_GUIDANCE_NO_SKILLS
 from agent.skills_index_delta import stage_skills_index_note
 from agent.system_prompt import _skills_prompt
 from agent.turn_context import consume_skills_index_note
-from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+from synapse_constants import reset_synapse_home_override, set_synapse_home_override
 from tools import gateway_skills as gs
 from tools.skills_tool import skill_view, skills_list
 
@@ -85,7 +85,7 @@ def _sign_in(home, sub: str, **extra_claims) -> str:
 
 @pytest.fixture()
 def gateway(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     _sign_in(tmp_path, "maker")
     local = tmp_path / "skills" / "gateway" / "notes" / "SKILL.md"
     local.parent.mkdir(parents=True)
@@ -127,7 +127,7 @@ def test_running_session_is_told_when_the_gateway_grants_changes_and_revokes_a_g
     granted = _turn(agent, prompt, history, gateway, at=1031.0)
     assert "- gateway:hosted-artifacts: Use when publishing hosted pages." in granted
     assert server.catalog_requests()[1] is None
-    assert "gateway:hosted-artifacts" in _turn(_session(), HERMES_AGENT_HELP_GUIDANCE_NO_SKILLS, [], gateway, at=1031.0)
+    assert "gateway:hosted-artifacts" in _turn(_session(), SYNAPSE_AGENT_HELP_GUIDANCE_NO_SKILLS, [], gateway, at=1031.0)
     side_agent = SimpleNamespace(**{**vars(agent), "valid_tool_names": {"skills_list", "skill_view"}})
     assert "gateway:" not in _skills_prompt(side_agent)
 
@@ -186,11 +186,11 @@ def test_outage_keeps_guides_listed_for_five_minutes_after_the_last_answer(gatew
 
     other = gateway.home / "profiles" / "other"
     other_token = _sign_in(other, "other-maker")
-    scope = set_hermes_home_override(other)
+    scope = set_synapse_home_override(other)
     try:
         gs.refresh_gateway_skills_for_turn()
     finally:
-        reset_hermes_home_override(scope)
+        reset_synapse_home_override(scope)
     assert server.bearers[-1] == f"Bearer {other_token}"
     assert list(other.glob("cache/gateway_skills/*/catalog.json"))
 

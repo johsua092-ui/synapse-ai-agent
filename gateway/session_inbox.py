@@ -26,7 +26,7 @@ from persistence.core.errors import AuthorityRefusal
 
 from cron.inbox import INBOX_MARKER
 from gateway.session_persistence import authority_persistence
-from hermes_cli.dashboard_auth.ws_tickets import INTERNAL_PROVIDER
+from synapse_cli.dashboard_auth.ws_tickets import INTERNAL_PROVIDER
 
 # Creation labels whose clients may continue an inbox item (``SURFACES`` key -> continues).
 CONTINUE_SOURCES = frozenset({'gui'})

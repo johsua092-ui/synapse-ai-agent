@@ -63,8 +63,8 @@ async def session_env(tmp_path, monkeypatch):
     workspace.mkdir()
     config = {'model': {'default': 'fixture'}, 'platform_toolsets': {'gui': []}}
     (home / 'config.yaml').write_text(json.dumps(config), encoding='utf-8')
-    monkeypatch.setenv('HERMES_HOME', str(home))
-    monkeypatch.setattr(run, '_hermes_home', home)
+    monkeypatch.setenv('SYNAPSE_HOME', str(home))
+    monkeypatch.setattr(run, '_synapse_home', home)
 
     store = SessionStore(home / 'sessions', GatewayConfig())
     db = store.persistence

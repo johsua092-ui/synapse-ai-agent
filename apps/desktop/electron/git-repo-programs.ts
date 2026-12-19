@@ -2,7 +2,7 @@
 // drivers (selected through .gitattributes) and git 2.54+ configured hooks (`hook.<name>.*`, run
 // whatever core.hooksPath says). A fixed `-c` pin cannot reach them, so each automatic read
 // discovers the names for its checkout and pins every one off. Port of
-// hermes_cli/_subprocess_compat.py::noninteractive_repo_git_env: bounded and fail-closed — null
+// synapse_cli/_subprocess_compat.py::noninteractive_repo_git_env: bounded and fail-closed — null
 // means discovery cannot be trusted and the caller skips the read instead of running it half pinned.
 
 import fs from 'node:fs/promises'
@@ -14,7 +14,7 @@ import { execGit } from './no-console-git'
 
 // The rail runs `status`/`diff` on whatever project is open, unprompted: a repo's own config must not
 // make that run its fsmonitor, pager or editor. The program pins of
-// hermes_cli/_subprocess_compat.py::_GIT_CONFIG_OVERRIDES; its prompt pins (credential.helper,
+// synapse_cli/_subprocess_compat.py::_GIT_CONFIG_OVERRIDES; its prompt pins (credential.helper,
 // core.askPass, core.sshCommand) stay out because a push here authenticates through the user's helper.
 // External diff and textconv programs are refused per diff by NO_DRIVER_DIFF_FLAGS, as `harden_git_argv`
 // does there (an empty diff.external alone makes every patch diff fail).
@@ -134,7 +134,7 @@ const lazyFetchProbes = new Map<string, Promise<boolean>>()
 // Whether *gitBin* honours GIT_NO_LAZY_FETCH. An upstream release with the fix is trusted by its
 // version; any other git is measured once, because distributions backport the fix without changing
 // `git --version` (Ubuntu 24.04's 2.43.0 carries it). Port of
-// hermes_cli/_subprocess_compat.py::_lazy_fetch_honoured.
+// synapse_cli/_subprocess_compat.py::_lazy_fetch_honoured.
 function lazyFetchHonoured(gitBin: string, version: Version, env: NodeJS.ProcessEnv): Promise<boolean> {
   if (honoursNoLazyFetch(version)) {
     return Promise.resolve(true)
@@ -168,7 +168,7 @@ async function probeNoLazyFetch(gitBin: string, base: NodeJS.ProcessEnv): Promis
     delete env[name]
   }
 
-  const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'hermes-lazy-fetch-'))
+  const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'synapse-lazy-fetch-'))
   const src = path.join(tmp, 'src')
   const dst = path.join(tmp, 'dst')
   const git = (args: string[]) => execGit(gitBin, args, { env, timeoutMs: 10_000 })
@@ -181,7 +181,7 @@ async function probeNoLazyFetch(gitBin: string, base: NodeJS.ProcessEnv): Promis
 
     await fs.writeFile(path.join(src, 'f'), 'probe\n')
 
-    const ident = ['-c', 'user.name=hermes', '-c', 'user.email=hermes@localhost', '-c', 'commit.gpgsign=false']
+    const ident = ['-c', 'user.name=synapse', '-c', 'user.email=synapse@localhost', '-c', 'commit.gpgsign=false']
 
     if (
       !(await ok(['-C', src, 'add', 'f'])) ||

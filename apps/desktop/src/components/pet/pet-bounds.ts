@@ -10,7 +10,7 @@ import { storedString } from '@/lib/storage'
 
 // v2: positions are now top/left anchored (v1 stored bottom-anchored values,
 // which dragged inverted). Bumping the key discards stale v1 coordinates.
-export const PET_POSITION_KEY = 'hermes.desktop.pet-position.v2'
+export const PET_POSITION_KEY = 'synapse.desktop.pet-position.v2'
 
 // Stand-in pet size for the pre-load clamp (real size flows in with `info`).
 export const NOMINAL_PET_PX = 96

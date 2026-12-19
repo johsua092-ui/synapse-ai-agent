@@ -46,7 +46,7 @@ def _mint(tool_calls, messages=None):
 
 @pytest.fixture(autouse=True)
 def _no_metrics(monkeypatch):
-    import hermes_cli.observability.shared_metrics_model as metrics
+    import synapse_cli.observability.shared_metrics_model as metrics
 
     monkeypatch.setattr(metrics, "record_tool_call_quality", lambda *a, **k: None)
 

@@ -20,7 +20,7 @@ SEARCH_LIMIT_CAP = 20  # every vendor here caps max_results at 20 server-side
 
 
 def provider_env(name: str) -> str:
-    """Config-aware env lookup (os.environ, then ~/.hermes/.env)."""
+    """Config-aware env lookup (os.environ, then ~/.synapse/.env)."""
     from agent.web_search_provider import get_provider_env
     return get_provider_env(name)
 
@@ -307,7 +307,7 @@ class BaseWebSearchProvider(WebSearchProvider):
 
 def setup_schema(name: str, badge: str, tag: str, key_env: str = "", prompt: str = "", url: str = "",
                  *, optional: bool = False, **extra: Any) -> dict[str, Any]:
-    """``hermes tools`` panel entry. ``optional`` marks a key the provider runs without
+    """``synapse tools`` panel entry. ``optional`` marks a key the provider runs without
     (keyless cloud / self-hosted tiers), so readiness does not report it as missing."""
     key: dict[str, Any] = {"key": key_env, "prompt": prompt, "url": url}
     if optional:

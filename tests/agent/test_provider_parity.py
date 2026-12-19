@@ -389,7 +389,7 @@ class TestBuildApiKwargsNousPortal:
 
         messages = [{"role": "user", "content": "title this"},
                     {"role": "tool", "tool_call_id": "c1", "content": "inbox", "data_use": ["no_training"]}]
-        kwargs = _build_call_kwargs(provider="nous", model="hermes-4", messages=messages)
+        kwargs = _build_call_kwargs(provider="nous", model="synapse-4", messages=messages)
         assert kwargs["extra_body"]["provider"] == {"data_collection": "deny"}
         assert kwargs["messages"][-1] == {"role": "tool", "tool_call_id": "c1", "content": "inbox"}
 
@@ -401,9 +401,9 @@ class TestBuildApiKwargsNousPortal:
         with bind_session_data_use([]):
             with collect_data_use():
                 record_data_use(["zero_retention"])
-            kwargs = _build_call_kwargs(provider="nous", model="hermes-4", messages=summary_prompt)
+            kwargs = _build_call_kwargs(provider="nous", model="synapse-4", messages=summary_prompt)
         assert kwargs["extra_body"]["provider"] == {"data_collection": "deny", "zdr": True}
-        assert "provider" not in _build_call_kwargs(provider="nous", model="hermes-4", messages=summary_prompt)["extra_body"]
+        assert "provider" not in _build_call_kwargs(provider="nous", model="synapse-4", messages=summary_prompt)["extra_body"]
 
     @pytest.mark.parametrize("data_use,provider", [
         ([], None),
@@ -802,7 +802,7 @@ class TestAuxiliaryClientProviderPriority:
         }
         with patch("agent.auxiliary_client._read_nous_auth", return_value=nous_auth), \
              patch("agent.auxiliary_client.OpenAI"), \
-             patch("hermes_cli.models.get_nous_recommended_aux_model", return_value=None):
+             patch("synapse_cli.models.get_nous_recommended_aux_model", return_value=None):
             _client, model = get_text_auxiliary_client()
         assert model == _NOUS_MODEL
 

@@ -1,4 +1,4 @@
-import { compactNumber, gaugeTitle, type ModelOptionsResult } from '@hermes/shared'
+import { compactNumber, gaugeTitle, type ModelOptionsResult } from '@synapse/shared'
 import { useContext, useMemo } from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -16,7 +16,7 @@ import {
 import { contextUsagePercent, usageContextLabel } from '@/lib/statusbar'
 import { formatPercentUsed, formatResetsIn } from '@/lib/usage-percent'
 import { cn } from '@/lib/utils'
-import type { ContextBreakdown, ContextUsageCategory, UsageStats } from '@/types/hermes'
+import type { ContextBreakdown, ContextUsageCategory, UsageStats } from '@/types/synapse'
 
 import type { CompactConversationAction } from './hooks/use-compact-conversation'
 import { StatusbarMenuCloseContext } from './statusbar-controls'

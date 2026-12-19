@@ -204,7 +204,7 @@ def _systemd_run_user_scope_available() -> bool:
                 binary = shutil.which("systemd-run")
                 if binary:
                     # Unique unit avoids collisions; the timeout bounds D-Bus.
-                    probe_unit = f"hermes-probe-scope-{os.getpid()}-{uuid.uuid4().hex[:8]}"
+                    probe_unit = f"synapse-probe-scope-{os.getpid()}-{uuid.uuid4().hex[:8]}"
                     for _attempt in range(2):
                         result = subprocess.run(
                             _systemd_scope_argv(binary, probe_unit, "/bin/sh", "-c", "exit 0"),
@@ -232,14 +232,14 @@ def _systemd_run_user_scope_available() -> bool:
 
 
 def _is_supervised_gateway_process() -> bool:
-    """Whether this process is the live, supervised Hermes gateway itself.
-    Supervisor markers and ``_HERMES_GATEWAY`` are inherited by every descendant (and
+    """Whether this process is the live, supervised Synapse gateway itself.
+    Supervisor markers and ``_SYNAPSE_GATEWAY`` are inherited by every descendant (and
     importing ``gateway.run`` sets the latter), so also require ownership of the live
     gateway PID file — scopes are for the gateway, not terminal children or CLIs.
-    Reads the launch marker (``HERMES_SUPERVISED_CHILD`` included), not the restart-route
+    Reads the launch marker (``SYNAPSE_SUPERVISED_CHILD`` included), not the restart-route
     probe: a Windows Scheduled-Task gateway sets only that marker, and the self-kill guards
     gated here must protect it too (#113667)."""
-    if os.environ.get("_HERMES_GATEWAY") != "1":
+    if os.environ.get("_SYNAPSE_GATEWAY") != "1":
         return False
     try:
         from gateway.restart import is_supervised_gateway_launch
@@ -252,7 +252,7 @@ def _is_supervised_gateway_process() -> bool:
 
 
 def _build_systemd_scope_argv(shell_argv: list[str], unit_suffix: str, *,
-                              prefix: str = "hermes-worker", memory_max: bool = True) -> list[str]:
+                              prefix: str = "synapse-worker", memory_max: bool = True) -> list[str]:
     """Wrap *shell_argv* in a ``systemd-run --user --scope`` invocation with its own
     memory accounting, so an OOM in the worker cannot kill the gateway cgroup.
 

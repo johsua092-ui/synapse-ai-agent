@@ -3,13 +3,13 @@ import { NO_GATEWAY_CODE } from '@/lib/cloud-gateway-route'
 
 import type { CloudMachinesBridge, CloudMachinesSnapshot } from '../../../electron/cloud-machines-types'
 
-/** The install account's listing error for a Nous sign-in that predates the Hermes Cloud scope. */
+/** The install account's listing error for a Nous sign-in that predates the Synapse Cloud scope. */
 export const CLOUD_SCOPE_REQUIRED = 'cloud_scope_required'
 
 export type InstallLogin =
-  /** This Hermes is signed in to Nous Portal (Settings ▸ Providers) and may list its cloud machines. */
+  /** This Synapse is signed in to Nous Portal (Settings ▸ Providers) and may list its cloud machines. */
   | { agents: DesktopCloudAgent[]; kind: 'machines' }
-  /** Signed in, but without the Hermes Cloud scope: one re-consent, not a sign-in. */
+  /** Signed in, but without the Synapse Cloud scope: one re-consent, not a sign-in. */
   | { kind: 'consent' }
   /** No install login (or a gateway too old to say): the transfer falls back to its own sign-in. */
   | { kind: 'none' }
@@ -28,7 +28,7 @@ const listable = (snapshot: CloudMachinesSnapshot) => snapshot.accounts.filter(e
 const listed = (entry: CloudMachinesSnapshot['accounts'][number]) => entry.listedAt !== null && entry.errorCode === null
 
 /**
- * The cloud machines this Hermes's own Nous Portal login (the one Settings ▸ Providers uses) can
+ * The cloud machines this Synapse's own Nous Portal login (the one Settings ▸ Providers uses) can
  * reach, read from the attached gateway (`/api/cloud/machines`). The gateway mints each machine's
  * pass itself, so connecting to one needs no further sign-in. With no good listing yet (never run, or
  * failed) it is run here, so Retry lists again; one refused for the missing Cloud scope asks for

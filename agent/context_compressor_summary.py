@@ -39,7 +39,7 @@ class SummaryDispatchMixin:
         compaction while the main loop keeps working. Only a copy of the SAME provider and endpoint is
         replaced: a compressor tracking another route keeps its own key.
         """
-        from hermes_cli.route_identity import normalize_route_base_url
+        from synapse_cli.route_identity import normalize_route_base_url
 
         anthropic = getattr(agent, "api_mode", None) == "anthropic_messages"
         live = getattr(agent, "_anthropic_api_key" if anthropic else "api_key", None) or getattr(agent, "api_key", None)

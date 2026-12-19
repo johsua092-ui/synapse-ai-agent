@@ -1,4 +1,4 @@
-"""Preview tags share Docker Hub's ``nousresearch/hermes-agent`` with releases. No tag the
+"""Preview tags share Docker Hub's ``nousresearch/synapse-agent`` with releases. No tag the
 repository held on 2026-12-09 parses as a preview, no preview passes any release check, and
 people reading the Docker docs are told what a preview tag is.
 """
@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli.update_channel import (
+from synapse_cli.update_channel import (
     STABLE_TAG_RE,
     is_canary_tag,
     is_commit_tag,
@@ -37,7 +37,7 @@ from scripts.releases.versioning import (
 
 ROOT = Path(__file__).resolve().parents[3]
 DOCS = ROOT / "apps/docs/content"
-# Every tag name of docker.io/nousresearch/hermes-agent, read anonymously from Docker Hub.
+# Every tag name of docker.io/nousresearch/synapse-agent, read anonymously from Docker Hub.
 REAL_TAGS_PATH = ROOT / "tests/fixtures/docker_hub_tags.2026-12-09.json"
 REAL_TAGS_SHA256 = "5aa2a6489f0496b963df6256f369f5d53b6ae6073e8386956b7569cfc7433362"
 REAL_TAGS = json.loads(REAL_TAGS_PATH.read_text(encoding="utf-8"))["names"]

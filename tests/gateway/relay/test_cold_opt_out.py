@@ -7,8 +7,8 @@ import sys
 import textwrap
 
 import pytest
-import hermes_yaml as yaml
-from tests.fixtures.child_env import hermes_child_env
+import synapse_yaml as yaml
+from tests.fixtures.child_env import synapse_child_env
 
 
 @pytest.mark.parametrize("case", ["native", "url-only", "disabled", "managed", "managed-only", "scoped"])
@@ -31,10 +31,10 @@ def test_cold_fronted_platforms_is_read_only(tmp_path, case):
     for root in (home, scoped):
         (root / ".env").write_text("GATEWAY_RELAY_SECRET=dotenv-only-test-secret\n")
     # Allowlist only: never inherit live credentials, profile selectors, or
-    # pytest's imported modules. HOME and cwd are temporary as well as HERMES_HOME.
-    env = hermes_child_env(("PATH", "SYSTEMROOT", "WINDIR"))
+    # pytest's imported modules. HOME and cwd are temporary as well as SYNAPSE_HOME.
+    env = synapse_child_env(("PATH", "SYSTEMROOT", "WINDIR"))
     env.update({"HOME": str(tmp_path), "USERPROFILE": str(tmp_path),
-                "HERMES_HOME": str(home), "HERMES_MANAGED_DIR": str(managed),
+                "SYNAPSE_HOME": str(home), "SYNAPSE_MANAGED_DIR": str(managed),
                 "PYTHONPATH": str(Path(__file__).resolve().parents[3]),
                 "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"})
     if case != "native":
@@ -43,9 +43,9 @@ def test_cold_fronted_platforms_is_read_only(tmp_path, case):
                     "GATEWAY_RELAY_SECRET": "inherited-test-secret"})
     code = textwrap.dedent("""
         import json, os, sys
-        from hermes_constants import set_hermes_home_override
+        from synapse_constants import set_synapse_home_override
         if sys.argv[1] == "scoped":
-            set_hermes_home_override(sys.argv[2])
+            set_synapse_home_override(sys.argv[2])
         before = dict(os.environ)
         assert "gateway.run" not in sys.modules
         from gateway.relay import relay_fronted_platforms

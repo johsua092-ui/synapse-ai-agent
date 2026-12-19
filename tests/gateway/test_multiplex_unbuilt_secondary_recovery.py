@@ -191,7 +191,7 @@ class TestSecondaryAdapterUnavailableRecovery:
 
     @pytest.mark.asyncio
     async def test_plugin_load_rearm_is_capped_and_off_loop(self, monkeypatch):
-        import hermes_cli.plugins as plugins_mod
+        import synapse_cli.plugins as plugins_mod
 
         runner = _secondary_recovery_runner()
         _install_plugin_platform_context(
@@ -222,7 +222,7 @@ class TestSecondaryAdapterUnavailableRecovery:
         secondary's scope."""
         import contextvars
 
-        import hermes_cli.plugins as plugins_mod
+        import synapse_cli.plugins as plugins_mod
         from gateway.platform_registry import platform_registry
 
         scope = contextvars.ContextVar("probe_scope", default="launch")
@@ -317,7 +317,7 @@ class TestSecondaryAdapterUnavailableRecovery:
     @pytest.mark.asyncio
     @pytest.mark.parametrize("heals", [True, False])
     async def test_unbuilt_platform_status_names_the_cause(self, monkeypatch, heals):
-        """``hermes status`` shows an unbuilt secondary platform as adapter_unavailable: retrying when its plugin
+        """``synapse status`` shows an unbuilt secondary platform as adapter_unavailable: retrying when its plugin
         can still load, fatal when only a config change helps."""
         runner = _secondary_recovery_runner()
         _install_plugin_platform_context(monkeypatch, runner, _PluginPlatformRecoveryAdapter())
@@ -401,7 +401,7 @@ class TestSecondaryAdapterUnavailableRecovery:
     async def test_a_platform_its_reconnect_built_follows_later_config_changes(self, monkeypatch, change):
         """A never-built platform its reconnect healed is a build the rescan knows about: disabling it
         stops the live adapter and a settings change restarts it, as for a platform boot built."""
-        import hermes_cli.gateway as gateway_cli
+        import synapse_cli.gateway as gateway_cli
         monkeypatch.setattr(gateway_cli, "_get_restart_drain_timeout", lambda: 0.0)
         runner, _create = _shared_token_runner(monkeypatch)
         _record_connects(monkeypatch, runner)
@@ -428,7 +428,7 @@ class TestSecondaryAdapterUnavailableRecovery:
         """Cron and delivery read ``_profile_bot_platforms`` to keep a routed home off the primary's bot. A
         disconnect keeps that record; the bot leaving the profile's config drops it, or the routed home
         stays undeliverable until the gateway restarts."""
-        import hermes_cli.gateway as gateway_cli
+        import synapse_cli.gateway as gateway_cli
         monkeypatch.setattr(gateway_cli, "_get_restart_drain_timeout", lambda: 0.0)
         runner, create = _shared_token_runner(monkeypatch)
         irc, home = Platform("irc"), Path("/profiles/reviewer")
@@ -459,7 +459,7 @@ class TestSecondaryAdapterUnavailableRecovery:
         """A bot removed while its fatal teardown still holds the claim keeps its record at that rescan (the
         hold says it is still going down). The release must bring a rescan back: nothing else does, the
         profile's files are already acknowledged."""
-        import hermes_cli.gateway as gateway_cli
+        import synapse_cli.gateway as gateway_cli
         monkeypatch.setattr(gateway_cli, "_get_restart_drain_timeout", lambda: 0.0)
         runner, _create = _shared_token_runner(monkeypatch)
         irc, home = Platform("irc"), Path("/profiles/reviewer")
@@ -486,7 +486,7 @@ class TestSecondaryAdapterUnavailableRecovery:
         """A queued reconnect that outlasts the disconnect timeout on cancel still holds its claim: the
         rescan rebuilds (or disowns) once it settles. Its release and its settling are one event, one
         rescan of the profile."""
-        import hermes_cli.gateway as gateway_cli
+        import synapse_cli.gateway as gateway_cli
         monkeypatch.setattr(gateway_cli, "_get_restart_drain_timeout", lambda: 0.0)
         runner, _create = _shared_token_runner(monkeypatch)
         runner._adapter_disconnect_timeout_secs = lambda: 0  # the cancel never settles within it

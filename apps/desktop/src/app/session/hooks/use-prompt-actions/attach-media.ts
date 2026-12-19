@@ -1,4 +1,4 @@
-import type { AttachedMediaResult } from '@hermes/shared'
+import type { AttachedMediaResult } from '@synapse/shared'
 
 import { pathLabel } from '@/lib/chat-runtime'
 import type { ComposerAttachment } from '@/store/composer'
@@ -87,7 +87,7 @@ export async function uploadComposerMedia(
 ): Promise<ComposerAttachment> {
   const { label, path, requestGateway, sessionId } = opts
 
-  const stagedMime = window.hermesDesktop?.getStagedMediaMime?.(path)
+  const stagedMime = window.synapseDesktop?.getStagedMediaMime?.(path)
 
   if (stagedMime && serverOwnsComposerQueue(opts.storedSessionId ?? sessionId)) {
     // The Webapp staged this clip on the server already (up to 64 MiB): admit it as it is.

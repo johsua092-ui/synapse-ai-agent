@@ -7,7 +7,7 @@ const { refreshSupportedSessionControlAfterTurn } = vi.hoisted(() => ({
 
 vi.mock('@/store/session-control', () => ({ refreshSupportedSessionControlAfterTurn }))
 
-import type { GatewayEventName } from '@hermes/shared'
+import type { GatewayEventName } from '@synapse/shared'
 
 import { CanonicalDesktopProtocol } from '@/api/canonical-protocol'
 import { createClientSessionState } from '@/lib/chat-runtime'
@@ -45,7 +45,7 @@ function context(type: GatewayEventName): GatewayEventContext {
       lastCwdInfoSessionRef: { current: null },
       nativeSubagentSessionsRef: { current: new Set() },
       queryClient: {} as GatewayEventContext['deps']['queryClient'],
-      refreshHermesConfig: vi.fn(async () => undefined),
+      refreshSynapseConfig: vi.fn(async () => undefined),
       scheduleSessionsRefresh: vi.fn(),
       sessionInterrupted: vi.fn(() => false),
       sessionStateByRuntimeIdRef: { current: new Map() },
@@ -255,10 +255,10 @@ describe('message.complete auth error surface enrichment', () => {
   it('enriches a bare older-backend auth surface for a signed-out Nous turn from its error text', () => {
     const ctx = context('message.complete')
     ctx.payload = {
-      error: '⚠️ Hermes is not logged into Nous Portal.',
+      error: '⚠️ Synapse is not logged into Nous Portal.',
       error_surface: { code: 'auth_permanent', layer: 'auth', retryable: false },
       status: 'error',
-      text: '⚠️ Hermes is not logged into Nous Portal.'
+      text: '⚠️ Synapse is not logged into Nous Portal.'
     }
 
     expect(handleMessageStreamEvent(ctx)).toBe(true)

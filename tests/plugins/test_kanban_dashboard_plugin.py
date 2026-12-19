@@ -21,8 +21,8 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from hermes_cli import kanban_db as kb
-from hermes_cli import kanban_db_connect as kbc
+from synapse_cli import kanban_db as kb
+from synapse_cli import kanban_db_connect as kbc
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -35,7 +35,7 @@ def _load_plugin_router():
     assert plugin_file.exists(), f"plugin file missing: {plugin_file}"
 
     spec = importlib.util.spec_from_file_location(
-        "hermes_dashboard_plugin_kanban_test", plugin_file,
+        "synapse_dashboard_plugin_kanban_test", plugin_file,
     )
     assert spec is not None and spec.loader is not None
     mod = importlib.util.module_from_spec(spec)
@@ -45,10 +45,10 @@ def _load_plugin_router():
 
 @pytest.fixture
 def kanban_home(tmp_path, monkeypatch):
-    """Isolated HERMES_HOME with an empty kanban DB."""
-    home = tmp_path / ".hermes"
+    """Isolated SYNAPSE_HOME with an empty kanban DB."""
+    home = tmp_path / ".synapse"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     kb.init_db()
     return home
@@ -75,7 +75,7 @@ def test_board_empty(client):
     assert all(len(c["tasks"]) == 0 for c in data["columns"])
     assert data["tenants"] == []
     # Assignee lanes union task-holders with profiles on disk, so the
-    # implicit `default` profile that the fixture's HERMES_HOME creates is
+    # implicit `default` profile that the fixture's SYNAPSE_HOME creates is
     # present even on an empty board (no task-holders yet).
     assert data["assignees"] == ["default"]
     assert data["latest_event_id"] == 0
@@ -511,7 +511,7 @@ def test_deployment_token_session_keeps_the_client_name(kanban_home_env):
     (Desktop's "Session token" connection, a script) keeps the name it sends, and a write
     naming nobody falls to the host account, never the token's provider label."""
     import getpass
-    from hermes_cli.dashboard_auth.base import Session
+    from synapse_cli.dashboard_auth.base import Session
     client = _client_with_session(Session(
         user_id="deployment-token", email="", display_name="Deployment session token",
         org_id="", provider="session-token", expires_at=0, access_token="t", refresh_token=""))
@@ -614,15 +614,15 @@ def test_ws_events_rejects_when_token_required(tmp_path, monkeypatch):
     delegates to web_server_chat._ws_auth_ok, so we stub that with the real
     loopback-token semantics (auth_required False → constant-time token
     compare)."""
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".synapse"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     kb.init_db()
 
     # Stub web_server_chat with a loopback-mode _ws_auth_ok (auth_required False →
     # accept only the correct ?token=). Mirrors the real gate's loopback path.
-    import hermes_cli
+    import synapse_cli
     import types
 
     def _fake_ws_auth_ok(ws):
@@ -633,8 +633,8 @@ def test_ws_events_rejects_when_token_required(tmp_path, monkeypatch):
         _ws_auth_ok=_fake_ws_auth_ok,
         _ws_request_is_allowed=lambda ws: True,
     )
-    monkeypatch.setitem(sys.modules, "hermes_cli.web_server_chat", stub)
-    monkeypatch.setattr(hermes_cli, "web_server_chat", stub, raising=False)
+    monkeypatch.setitem(sys.modules, "synapse_cli.web_server_chat", stub)
+    monkeypatch.setattr(synapse_cli, "web_server_chat", stub, raising=False)
 
     app = FastAPI()
     app.include_router(_load_plugin_router(), prefix="/api/plugins/kanban")
@@ -669,7 +669,7 @@ def test_ws_events_applies_the_dashboard_host_origin_guard(kanban_home, monkeypa
     bare app has no middleware, so it pins the route's own check (defence in depth)."""
     from starlette.websockets import WebSocketDisconnect
 
-    from hermes_cli import web_server, web_server_chat
+    from synapse_cli import web_server, web_server_chat
 
     monkeypatch.setattr(web_server_chat, "_ws_auth_ok", lambda ws: True)
     monkeypatch.setattr(web_server.app.state, "bound_host", "127.0.0.1", raising=False)
@@ -922,7 +922,7 @@ def test_bulk_empty_ids_400(client):
 # ---------------------------------------------------------------------------
 
 def test_config_reads_dashboard_kanban_section(tmp_path, monkeypatch, client):
-    home = Path(os.environ["HERMES_HOME"])
+    home = Path(os.environ["SYNAPSE_HOME"])
     (home / "config.yaml").write_text(
         "dashboard:\n"
         "  kanban:\n"
@@ -947,8 +947,8 @@ def test_event_dict_includes_run_id(client):
     """GET /tasks/:id returns events with run_id populated."""
     r = client.post("/api/plugins/kanban/tasks", json={"title": "e", "assignee": "worker"})
     tid = r.json()["task"]["id"]
-    from hermes_cli import kanban_db as kb
-    from hermes_cli import kanban_db_connect as kbc
+    from synapse_cli import kanban_db as kb
+    from synapse_cli import kanban_db_connect as kbc
     conn = kbc.connect()
     try:
         kb.claim_task(conn, tid)
@@ -985,7 +985,7 @@ def test_event_dict_includes_run_id(client):
 # instead of 500'ing GET /board for the entire org.
 #
 # kanban_db._safe_int / task_age corruption paths are covered in
-# tests/hermes_cli/test_kanban_db.py. The OUTER fallback here is not, which
+# tests/synapse_cli/test_kanban_db.py. The OUTER fallback here is not, which
 # means a refactor that drops the try/except would not be caught by CI. The
 # tests below pin that contract.
 # ---------------------------------------------------------------------------
@@ -1109,7 +1109,7 @@ def test_reassign_endpoint_switches_profile(client):
 
 @pytest.mark.parametrize("analyze", [False, True])
 def test_board_read_cost_does_not_grow_with_heartbeat_history(client, monkeypatch, analyze):
-    api = sys.modules["hermes_dashboard_plugin_kanban_test"]
+    api = sys.modules["synapse_dashboard_plugin_kanban_test"]
     with contextlib.closing(kbc.connect()) as conn:
         task = kb.create_task(conn, title="Completed card")
         kb.complete_task(conn, task, summary="Finished follow-up t_ffff00001234")
@@ -1267,8 +1267,8 @@ def test_specify_resolves_each_profiles_key_under_multiplex(kanban_home, tmp_pat
     (A) and a ``?profile=`` request (B) each resolve their OWN key, and B never leaks into A."""
     import agent.secret_scope as ss
     from fastapi import Depends
-    from hermes_cli import profiles
-    from hermes_cli.web_server_dashboard import _plugin_route_secret_scope
+    from synapse_cli import profiles
+    from synapse_cli.web_server_dashboard import _plugin_route_secret_scope
     from tui_gateway import launch_profile_policy
     from unittest.mock import MagicMock
 
@@ -1276,7 +1276,7 @@ def test_specify_resolves_each_profiles_key_under_multiplex(kanban_home, tmp_pat
     profiles_root = tmp_path / "profiles"
     (profiles_root / "workerb").mkdir(parents=True)
     (profiles_root / "workerb" / ".env").write_text("KANBAN_AUX_SCOPE_TEST_KEY=key-of-worker-b\n")
-    monkeypatch.setattr(profiles, "_get_default_hermes_home", lambda: kanban_home)
+    monkeypatch.setattr(profiles, "_get_default_synapse_home", lambda: kanban_home)
     monkeypatch.setattr(profiles, "_get_profiles_root", lambda: profiles_root)
 
     seen: list = []
@@ -1397,13 +1397,13 @@ def test_ws_events_for_archived_board_does_not_recreate_it(tmp_path, monkeypatch
     archived or deleted that board. The stream must close instead of handing
     the slug to connect(), which used to resurrect an empty DB-only board
     (#43243)."""
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".synapse"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     kb.init_db()
 
-    import hermes_cli
+    import synapse_cli
     import types
 
     def _fake_ws_auth_ok(ws):
@@ -1411,8 +1411,8 @@ def test_ws_events_for_archived_board_does_not_recreate_it(tmp_path, monkeypatch
 
     stub = types.SimpleNamespace(
         _SESSION_TOKEN="secret-xyz", _ws_auth_ok=_fake_ws_auth_ok, _ws_request_is_allowed=lambda ws: True)
-    monkeypatch.setitem(sys.modules, "hermes_cli.web_server_chat", stub)
-    monkeypatch.setattr(hermes_cli, "web_server_chat", stub, raising=False)
+    monkeypatch.setitem(sys.modules, "synapse_cli.web_server_chat", stub)
+    monkeypatch.setattr(synapse_cli, "web_server_chat", stub, raising=False)
 
     app = FastAPI()
     app.include_router(_load_plugin_router(), prefix="/api/plugins/kanban")

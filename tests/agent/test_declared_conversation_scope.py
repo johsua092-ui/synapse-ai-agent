@@ -1,12 +1,12 @@
 """Host-declared conversation scope on the affinity-key path (issue #96811).
 
 A host that mints one physical ``session_id`` per RESPONSE re-keys every
-conversation-affinity hint Hermes sends — ``prompt_cache_key`` on both
+conversation-affinity hint Synapse sends — ``prompt_cache_key`` on both
 OpenAI-wire transports, the OpenRouter/Nous sticky ``session_id``, and xAI's
 ``x-grok-conv-id`` — so the conversation never lands back on the routing
-bucket it warmed. Hermes cannot infer the logical conversation from the id's
+bucket it warmed. Synapse cannot infer the logical conversation from the id's
 syntax (#79017's failure class), but it does not have to: the host declares
-it through ``gateway_session_key`` (the ``X-Hermes-Session-Key`` /
+it through ``gateway_session_key`` (the ``X-Synapse-Session-Key`` /
 ``build_session_key`` per-chat key).
 
 These tests pin the declaration contract and the two boundaries it must not
@@ -109,7 +109,7 @@ class TestDeclaredConversationScope:
     def test_scope_never_carries_the_raw_key(self, db):
         """The scope leaves the process verbatim (sticky id, x-grok-conv-id).
 
-        A session id is a Hermes-internal token; a session KEY embeds the
+        A session id is a Synapse-internal token; a session KEY embeds the
         platform, chat and user identifiers, so it is hashed first.
         """
         seed_session(db, RUN_1, source="api_server")
@@ -616,7 +616,7 @@ class TestConversationGenerationRotates:
 class TestPeerIdentityIsSourceQualified:
     """The generation and the carrier use the same identity tuple as recovery.
 
-    ``X-Hermes-Session-Key`` accepts any authenticated caller-supplied string,
+    ``X-Synapse-Session-Key`` accepts any authenticated caller-supplied string,
     so an API conversation may legally carry the same key as a Telegram row in
     one database. Keying on the string alone let a ``/new`` on that unrelated
     row rotate this conversation's affinity identity, while
@@ -778,7 +778,7 @@ class TestSourceOverrideDomain:
 
     ``_agent_source`` used ``agent.platform`` before the row landed while
     persistence uses ``session_source_for``, which honors
-    ``HERMES_SESSION_SOURCE``. Under an override both sides of a ``/new``
+    ``SYNAPSE_SESSION_SOURCE``. Under an override both sides of a ``/new``
     queried the platform domain, missed the boundary stored under the
     override, and hashed the same scope (@andrexibiza on #98811).
     """
@@ -788,7 +788,7 @@ class TestSourceOverrideDomain:
     def test_the_pre_row_source_matches_persistence(self, db, monkeypatch):
         from agent.prompt_cache_scope import _agent_source
 
-        monkeypatch.setenv("HERMES_SESSION_SOURCE", "override-src")
+        monkeypatch.setenv("SYNAPSE_SESSION_SOURCE", "override-src")
         agent = SimpleNamespace(
             session_id="s-none", _session_db=db, persistence=db, _gateway_session_key=self.KEY,
             platform="telegram",
@@ -796,7 +796,7 @@ class TestSourceOverrideDomain:
         assert _agent_source(agent, "", db) == "override-src"
 
     def test_new_rotates_under_a_source_override(self, db, monkeypatch):
-        monkeypatch.setenv("HERMES_SESSION_SOURCE", "override-src")
+        monkeypatch.setenv("SYNAPSE_SESSION_SOURCE", "override-src")
 
         def keyed(sid):
             seed_session(db,

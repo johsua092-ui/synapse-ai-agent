@@ -1,5 +1,5 @@
 /**
- * What Voice Chat said out loud that is not Hermes' answer, kept for display only: chained mode's
+ * What Voice Chat said out loud that is not Synapse' answer, kept for display only: chained mode's
  * acknowledgements, progress and "Got it, adding that." lines, and a live engine's own words
  * (its "On it, comparing them now.", progress, cancel confirmations, small talk it answered
  * itself). The chat shows each one as a quiet caption row in the turn it was said in.
@@ -31,7 +31,7 @@ import { chatMessageText } from '@/lib/chat-messages'
 
 import { $sessionStates } from './session-states'
 
-export const VOICE_SPOKEN_LINES_STORAGE_KEY = 'hermes.desktop.voice-spoken-lines.v1'
+export const VOICE_SPOKEN_LINES_STORAGE_KEY = 'synapse.desktop.voice-spoken-lines.v1'
 
 /** The turn of the lines said in a chat before its first prompt (a call the voice answered itself):
  *  no prompt row to follow, so they open the chat. */
@@ -47,7 +47,7 @@ export interface VoiceSpokenLine {
   asides?: number
   at: number
   placement: VoiceSpokenLinePlacement
-  /** `user`: words the user said to a live voice that it answered itself (no Hermes turn and so
+  /** `user`: words the user said to a live voice that it answered itself (no Synapse turn and so
    *  no prompt bubble for them), shown as a "You said" row above the voice's reply. */
   speaker?: 'user'
   text: string

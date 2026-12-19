@@ -4,7 +4,7 @@
  *
  * Read once per page: the serving page's globals do not change under it, and signing up is a full
  * navigation away and back. Tests and the dev harness put the app in the signed-out state the way the
- * hosting will, by injecting `__HERMES_SIGN_UP_URL__` before the app loads (or by setting
+ * hosting will, by injecting `__SYNAPSE_SIGN_UP_URL__` before the app loads (or by setting
  * `$visitorAccess` in a unit test).
  */
 
@@ -50,9 +50,9 @@ export function installVisitorAccess(): void {
   const pageUrl = window.location.href
 
   const access = visitorAccessFrom({
-    nativeApp: Boolean(window.hermesDesktop) && !isBrowserHostedDesktop(),
+    nativeApp: Boolean(window.synapseDesktop) && !isBrowserHostedDesktop(),
     pageUrl,
-    signUpUrl: (window as Window & BrowserHostGlobals).__HERMES_SIGN_UP_URL__
+    signUpUrl: (window as Window & BrowserHostGlobals).__SYNAPSE_SIGN_UP_URL__
   })
 
   $visitorAccess.set(access)

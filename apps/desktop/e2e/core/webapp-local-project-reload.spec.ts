@@ -8,8 +8,8 @@ import { DISCOVERY_SPLASHES_SEEN, seedUiPreferences } from '../ui-preferences-se
 
 import { composer, coreAppEnv, REPO_ROOT, webappLaunchLink, withWebapp } from './harness'
 
-const AGENT_PROJECTS_KEY = 'hermes.desktop.portalSidebar.agentProjects.v1'
-const DETACHED_SESSIONS_KEY = 'hermes.desktop.portalSidebar.detachedSessions.v1'
+const AGENT_PROJECTS_KEY = 'synapse.desktop.portalSidebar.agentProjects.v1'
+const DETACHED_SESSIONS_KEY = 'synapse.desktop.portalSidebar.detachedSessions.v1'
 const LOCAL_PROJECT_ID = 'proj_local_scratchpad'
 
 function runPythonSeed(
@@ -17,7 +17,7 @@ function runPythonSeed(
   script: string,
   extraEnv: Record<string, string> = {}
 ): string {
-  return execFileSync(process.env.HERMES_E2E_PYTHON || 'python3', ['-c', script], {
+  return execFileSync(process.env.SYNAPSE_E2E_PYTHON || 'python3', ['-c', script], {
     cwd: REPO_ROOT,
     encoding: 'utf8',
     env: { ...coreAppEnv(sandbox), ...extraEnv },
@@ -30,15 +30,15 @@ function seedFixture(sandbox: Parameters<typeof coreAppEnv>[0], repoDir: string)
 import os, sqlite3, time
 from pathlib import Path
 from gateway.owner_identity import host_owner_subject
-from hermes_constants import reset_hermes_home_override, set_hermes_home_override
-from hermes_cli import projects_db as pdb
+from synapse_constants import reset_synapse_home_override, set_synapse_home_override
+from synapse_cli import projects_db as pdb
 from persistence_assembly import open_persistence, profile_scope
 
-home = Path(os.environ["HERMES_HOME"])
+home = Path(os.environ["SYNAPSE_HOME"])
 repo = os.environ["SEED_REPO"]
 owner_subject = host_owner_subject()
 now = time.time()
-token = set_hermes_home_override(home)
+token = set_synapse_home_override(home)
 try:
     with pdb.connect_closing() as conn:
         proj = pdb.create_project(conn, name="Archive", folders=[repo])
@@ -78,7 +78,7 @@ try:
         finally:
             conn.close()
 finally:
-    reset_hermes_home_override(token)
+    reset_synapse_home_override(token)
 `
   runPythonSeed(sandbox, script, { SEED_REPO: repoDir })
 }
@@ -89,12 +89,12 @@ test('collapsed local-only project counts older chats without fetching, reconcil
     fs.mkdirSync(path.join(repoDir, '.git'), { recursive: true })
     seedFixture(sandbox, repoDir)
     seedUiPreferences(
-      sandbox.hermesHome,
+      sandbox.synapseHome,
       {
         ...DISCOVERY_SPLASHES_SEEN,
-        'hermes-desktop-mode-v1': 'dark',
-        'hermes-desktop-tips-enabled-v1': 'false',
-        'hermes.desktop.guidance.v1': JSON.stringify({
+        'synapse-desktop-mode-v1': 'dark',
+        'synapse-desktop-tips-enabled-v1': 'false',
+        'synapse.desktop.guidance.v1': JSON.stringify({
           firstTimeSplash: 'seen',
           renameSplash: 'not_applicable',
           usageStatsOffer: 'cleared'

@@ -219,7 +219,7 @@ def test_clear_resume_pending_uses_reconciled_route(tmp_path, monkeypatch):
 
     from persistence.core.errors import StoreContention
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     store = SessionStore(sessions_dir=tmp_path / "sessions", config=GatewayConfig())
     stale = pending_session(Mock(session_store=store))
     store._entries.clear()

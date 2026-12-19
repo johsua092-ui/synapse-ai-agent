@@ -8,9 +8,9 @@ from tools import skills_tool as st
 
 @pytest.fixture
 def skills_home(tmp_path, monkeypatch):
-    skills = tmp_path / ".hermes" / "skills"
+    skills = tmp_path / ".synapse" / "skills"
     skills.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(skills.parent))
+    monkeypatch.setenv("SYNAPSE_HOME", str(skills.parent))
     monkeypatch.setattr(st, "SKILLS_DIR", skills)
     st.clear_skills_cache()
     yield skills

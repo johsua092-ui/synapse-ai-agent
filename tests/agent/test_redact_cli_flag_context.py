@@ -11,7 +11,7 @@ from agent.redact import (
 
 @pytest.fixture(autouse=True)
 def _ensure_redaction_enabled(monkeypatch):
-    monkeypatch.delenv("HERMES_REDACT_SECRETS", raising=False)
+    monkeypatch.delenv("SYNAPSE_REDACT_SECRETS", raising=False)
 
 
 @pytest.mark.parametrize(
@@ -26,7 +26,7 @@ def _ensure_redaction_enabled(monkeypatch):
         '("python", ["--token", "-c", "print(1)"])',
         '@click.option("--token", "token")',
         'SENSITIVE_FLAGS = ["--password", "passwd", "--token", "secret"]',
-        # hermes_cli/main_tui_launch.py's flag table, keyed so only the argv rule could fire
+        # synapse_cli/main_tui_launch.py's flag table, keyed so only the argv rule could fire
         '_FLAG_FOR = {"api": "--api-key", "base_url": "--base-url", "reasoning": "--reasoning"}',
     ],
 )

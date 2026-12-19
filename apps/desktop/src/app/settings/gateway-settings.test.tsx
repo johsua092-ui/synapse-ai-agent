@@ -1,4 +1,4 @@
-import { GatewayReauthRequiredError } from '@hermes/shared'
+import { GatewayReauthRequiredError } from '@synapse/shared'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 
@@ -111,7 +111,7 @@ beforeEach(() => {
   saveConnectionConfig.mockResolvedValue(localConnection)
   cloudStatus.mockResolvedValue({ portalBaseUrl: 'https://portal.nousresearch.com', signedIn: true })
   cloudDiscover.mockResolvedValue({ agents: [], org: null })
-  Object.defineProperty(window, 'hermesDesktop', {
+  Object.defineProperty(window, 'synapseDesktop', {
     configurable: true,
     value: {
       cloud: {
@@ -127,9 +127,9 @@ beforeEach(() => {
 afterEach(() => {
   cleanup()
   $shellChoice.set(null)
-  Reflect.deleteProperty(window, '__HERMES_AUTH_REQUIRED__')
-  Reflect.deleteProperty(window, 'hermesDesktop')
-  window.document.documentElement.removeAttribute('data-hermes-desktop-host')
+  Reflect.deleteProperty(window, '__SYNAPSE_AUTH_REQUIRED__')
+  Reflect.deleteProperty(window, 'synapseDesktop')
+  window.document.documentElement.removeAttribute('data-synapse-desktop-host')
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
   vi.clearAllMocks()
@@ -140,7 +140,7 @@ describe('GatewaySettings', () => {
   it('keeps Saved connections and Advanced on the redesign overview and links Web access', async () => {
     $shellChoice.set(true)
     machineRegistry.render = true
-    Object.assign(window.hermesDesktop, {
+    Object.assign(window.synapseDesktop, {
       connections: {
         list: vi.fn().mockResolvedValue({
           connections: [
@@ -186,7 +186,7 @@ describe('GatewaySettings', () => {
     saveConnectionConfig.mockReturnValueOnce(pendingSave.promise)
     const probeConnectionConfig = vi.fn().mockReturnValue(pendingProbe.promise)
 
-    Object.assign(window.hermesDesktop, { probeConnectionConfig })
+    Object.assign(window.synapseDesktop, { probeConnectionConfig })
     render(<GatewaySettings />)
     const saveButton = (await screen.findByRole('button', { name: 'Save for next restart' })) as HTMLButtonElement
     await waitFor(() => expect(probeConnectionConfig).toHaveBeenCalledWith('https://a.example'))
@@ -212,7 +212,7 @@ describe('GatewaySettings', () => {
     const oauthLoginConnectionConfig = vi.fn().mockResolvedValue({ connected: true })
     const applyConnectionConfig = vi.fn().mockResolvedValue(localConnection)
     const testConnectionConfig = vi.fn()
-    Object.assign(window.hermesDesktop, {
+    Object.assign(window.synapseDesktop, {
       oauthLoginConnectionConfig,
       applyConnectionConfig,
       testConnectionConfig,
@@ -260,7 +260,7 @@ describe('GatewaySettings', () => {
     saveConnectionConfig.mockResolvedValue(saved)
     const pendingSave = deferred<typeof saved>()
     saveConnectionConfig.mockReturnValueOnce(pendingSave.promise)
-    Object.assign(window.hermesDesktop, {
+    Object.assign(window.synapseDesktop, {
       probeConnectionConfig: vi.fn().mockResolvedValue({ reachable: true, authMode: 'token', providers: [] })
     })
     render(<GatewaySettings />)
@@ -300,7 +300,7 @@ describe('GatewaySettings', () => {
     const pendingTest = deferred<{ ok: boolean; baseUrl: string }>()
     const testConnectionConfig = vi.fn().mockReturnValue(pendingTest.promise)
 
-    Object.assign(window.hermesDesktop, { probeConnectionConfig, testConnectionConfig })
+    Object.assign(window.synapseDesktop, { probeConnectionConfig, testConnectionConfig })
     render(<GatewaySettings />)
     const token = await screen.findByPlaceholderText('Paste session token')
     fireEvent.change(token, { target: { value: 'old-token' } })
@@ -336,7 +336,7 @@ describe('GatewaySettings', () => {
     }
     const agentSignIn = vi.fn()
     const applyConnectionConfig = vi.fn()
-    Object.assign(window.hermesDesktop, {
+    Object.assign(window.synapseDesktop, {
       applyConnectionConfig,
       cloud: {
         status: vi.fn().mockResolvedValue({ signedIn: false }),
@@ -378,7 +378,7 @@ describe('GatewaySettings', () => {
       activeId.value = 'saved-b'
     }
   })
-  // #114856: an env-pinned remote (HERMES_DESKTOP_REMOTE_URL) whose session
+  // #114856: an env-pinned remote (SYNAPSE_DESKTOP_REMOTE_URL) whose session
   // lapsed could not be re-authenticated from Settings → Gateway at all — the
   // whole remote block (URL + probe + Authentication) was hidden behind
   // `!state.envOverride`, so the recovery card's "Gateway settings" escape led
@@ -411,7 +411,7 @@ describe('GatewaySettings', () => {
       // Sign-in persists the URL + oauth mode before opening the login window;
       // the saved echo must stay remote or the signing sequence resets.
       saveConnectionConfig.mockResolvedValue({ ...envRemote, remoteAuthMode: 'oauth' })
-      Object.assign(window.hermesDesktop, { oauthLoginConnectionConfig, probeConnectionConfig })
+      Object.assign(window.synapseDesktop, { oauthLoginConnectionConfig, probeConnectionConfig })
 
       render(<GatewaySettings embedded />)
 
@@ -428,7 +428,7 @@ describe('GatewaySettings', () => {
 
       getConnectionConfig.mockResolvedValue({ ...envRemote, remoteOauthConnected: false })
       saveConnectionConfig.mockResolvedValue({ ...envRemote, remoteAuthMode: 'oauth' })
-      Object.assign(window.hermesDesktop, {
+      Object.assign(window.synapseDesktop, {
         oauthLoginConnectionConfig,
         probeConnectionConfig: vi.fn().mockResolvedValue(oauthProbe)
       })
@@ -445,7 +445,7 @@ describe('GatewaySettings', () => {
       const oauthLoginConnectionConfig = vi.fn()
 
       getConnectionConfig.mockResolvedValue({ ...envRemote, envOverride: false, remoteOauthConnected: false })
-      Object.assign(window.hermesDesktop, {
+      Object.assign(window.synapseDesktop, {
         oauthLoginConnectionConfig,
         probeConnectionConfig: vi.fn().mockResolvedValue(oauthProbe)
       })
@@ -458,7 +458,7 @@ describe('GatewaySettings', () => {
     })
   })
 
-  // The Webapp is served by one Hermes host and can only reach that host, so no
+  // The Webapp is served by one Synapse host and can only reach that host, so no
   // mode switch, Cloud sign-in or saved connection can act there. What applies
   // is which host this is and, behind the sign-in gate, signing out of it.
   describe('in the Webapp', () => {
@@ -467,10 +467,10 @@ describe('GatewaySettings', () => {
 
     // A gated host signs its browser in with a cookie; an unauthenticated one through its private launch link.
     const installWebapp = (credential: 'gated' | 'launch-link') => {
-      Reflect.deleteProperty(window, 'hermesDesktop')
+      Reflect.deleteProperty(window, 'synapseDesktop')
 
       if (credential === 'gated') {
-        Object.assign(window, { __HERMES_AUTH_REQUIRED__: true })
+        Object.assign(window, { __SYNAPSE_AUTH_REQUIRED__: true })
       } else {
         seedWebappSession('served-token')
       }
@@ -487,16 +487,16 @@ describe('GatewaySettings', () => {
     }
 
     afterEach(() => {
-      Reflect.deleteProperty(window, '__HERMES_AUTH_REQUIRED__')
+      Reflect.deleteProperty(window, '__SYNAPSE_AUTH_REQUIRED__')
       clearWebappSession()
     })
 
     it.each([false, true])(
-      'renders the Connection mode cards and the Hermes Cloud view, with no URL form (embedded: %s)',
+      'renders the Connection mode cards and the Synapse Cloud view, with no URL form (embedded: %s)',
       async embedded => {
         const fetchMock = installWebapp('gated')
         const toLogin = vi.fn((event: Event) => event.preventDefault())
-        window.addEventListener('hermes:browser-reauth-required', toLogin, { once: true })
+        window.addEventListener('synapse:browser-reauth-required', toLogin, { once: true })
 
         render(<GatewaySettings embedded={embedded} />)
 
@@ -568,7 +568,7 @@ describe('GatewaySettings', () => {
 
   it('keeps native keychain encryption writable at its settings deep-link target', async () => {
     const setSecretStorageEncryption = vi.fn().mockResolvedValue({ on: true })
-    Object.assign(window.hermesDesktop, {
+    Object.assign(window.synapseDesktop, {
       getSecretStorageEncryption: vi.fn().mockResolvedValue({ on: false }),
       setSecretStorageEncryption
     })
@@ -603,7 +603,7 @@ describe('GatewaySettings', () => {
     const mountCloudPanelWith = (cloud: Record<string, unknown>) => {
       getConnectionConfig.mockResolvedValue({ ...localConnection, mode: 'cloud', remoteUrl: saved.url })
       registry.value = { connections: [saved] }
-      Object.assign(window.hermesDesktop, { cloud })
+      Object.assign(window.synapseDesktop, { cloud })
     }
 
     it('re-signs a lapsed saved gateway session via the portal cascade and retries the switch', async () => {
@@ -613,7 +613,7 @@ describe('GatewaySettings', () => {
         agentSignIn: vi.fn().mockResolvedValue({ connected: true })
       })
       const oauthLogoutConnectionConfig = vi.fn().mockResolvedValue({ ok: true })
-      Object.assign(window.hermesDesktop, { oauthLogoutConnectionConfig })
+      Object.assign(window.synapseDesktop, { oauthLogoutConnectionConfig })
       selectConnection.mockRejectedValueOnce(reauthError).mockResolvedValueOnce(undefined)
 
       render(<GatewaySettings embedded />)
@@ -624,9 +624,9 @@ describe('GatewaySettings', () => {
       expect(selectConnection).toHaveBeenNthCalledWith(1, saved.id)
       expect(selectConnection).toHaveBeenNthCalledWith(2, saved.id)
       expect(oauthLogoutConnectionConfig).toHaveBeenCalledWith(saved.url)
-      expect(window.hermesDesktop!.cloud!.agentSignIn).toHaveBeenCalledWith(saved.url)
+      expect(window.synapseDesktop!.cloud!.agentSignIn).toHaveBeenCalledWith(saved.url)
       // The portal session was already live: no interactive portal login.
-      expect(window.hermesDesktop!.cloud!.login).not.toHaveBeenCalled()
+      expect(window.synapseDesktop!.cloud!.login).not.toHaveBeenCalled()
       registry.value = null
     })
 
@@ -642,7 +642,7 @@ describe('GatewaySettings', () => {
       registry.value = { connections: [savedWithoutUrl] }
       const agentSignIn = vi.fn()
       const oauthLogoutConnectionConfig = vi.fn()
-      Object.assign(window.hermesDesktop, {
+      Object.assign(window.synapseDesktop, {
         oauthLogoutConnectionConfig,
         cloud: {
           status: vi.fn().mockResolvedValue({ signedIn: true }),
@@ -669,7 +669,7 @@ describe('GatewaySettings', () => {
         agentSignIn: vi.fn()
       })
       const oauthLogoutConnectionConfig = vi.fn()
-      Object.assign(window.hermesDesktop, { oauthLogoutConnectionConfig })
+      Object.assign(window.synapseDesktop, { oauthLogoutConnectionConfig })
       selectConnection.mockRejectedValueOnce(new Error('Timed out connecting to "Research".'))
 
       render(<GatewaySettings embedded />)
@@ -678,7 +678,7 @@ describe('GatewaySettings', () => {
 
       await waitFor(() => expect(selectConnection).toHaveBeenCalledTimes(1))
       expect(oauthLogoutConnectionConfig).not.toHaveBeenCalled()
-      expect(window.hermesDesktop!.cloud!.agentSignIn).not.toHaveBeenCalled()
+      expect(window.synapseDesktop!.cloud!.agentSignIn).not.toHaveBeenCalled()
       registry.value = null
     })
 
@@ -689,7 +689,7 @@ describe('GatewaySettings', () => {
         agentSignIn: vi.fn().mockResolvedValue({ connected: true })
       })
       const oauthLogoutConnectionConfig = vi.fn().mockResolvedValue({ ok: true })
-      Object.assign(window.hermesDesktop, { oauthLogoutConnectionConfig })
+      Object.assign(window.synapseDesktop, { oauthLogoutConnectionConfig })
       selectConnection.mockRejectedValueOnce(reauthError).mockResolvedValueOnce(undefined)
 
       render(<GatewaySettings embedded />)
@@ -697,8 +697,8 @@ describe('GatewaySettings', () => {
       fireEvent.click(within(row).getByRole('button', { name: cloudCopy.page.useMachine }))
 
       await waitFor(() => expect(selectConnection).toHaveBeenCalledTimes(2))
-      expect(window.hermesDesktop!.cloud!.login).toHaveBeenCalledTimes(1)
-      expect(window.hermesDesktop!.cloud!.agentSignIn).toHaveBeenCalledWith(saved.url)
+      expect(window.synapseDesktop!.cloud!.login).toHaveBeenCalledTimes(1)
+      expect(window.synapseDesktop!.cloud!.agentSignIn).toHaveBeenCalledWith(saved.url)
       registry.value = null
     })
 
@@ -719,7 +719,7 @@ describe('GatewaySettings', () => {
       registry.value = {
         connections: [{ id: 'local', kind: 'local', label: 'This device' }, saved]
       }
-      Object.assign(window.hermesDesktop, {
+      Object.assign(window.synapseDesktop, {
         cloud: {
           logout: cloudLogout,
           status: vi.fn().mockResolvedValue({ signedIn: true })
@@ -757,12 +757,12 @@ describe('GatewaySettings', () => {
       sshUser: '',
       sshPort: 22,
       sshKeyPath: '',
-      sshRemoteHermesPath: '',
+      sshRemoteSynapsePath: '',
       sshRemoteProfile: ''
     })
     const cause = 'The Windows remote probe failed. (probe: Path was not found: C:\\h\\bin\\python.exe)'
     const testConnectionConfig = vi.fn().mockResolvedValue({ reachable: false, sshError: 'unknown', error: cause })
-    Object.assign(window.hermesDesktop, { testConnectionConfig })
+    Object.assign(window.synapseDesktop, { testConnectionConfig })
 
     render(<GatewaySettings />)
     fireEvent.click(await screen.findByRole('button', { name: 'Test SSH' }))
@@ -789,11 +789,11 @@ describe('GatewaySettings', () => {
       sshUser: '',
       sshPort: 22,
       sshKeyPath: '',
-      sshRemoteHermesPath: '',
+      sshRemoteSynapsePath: '',
       sshRemoteProfile: ''
     })
     const testConnectionConfig = vi.fn().mockResolvedValue({ reachable: false, sshError: 'interactive-auth' })
-    Object.assign(window.hermesDesktop, { testConnectionConfig })
+    Object.assign(window.synapseDesktop, { testConnectionConfig })
 
     render(<GatewaySettings />)
     fireEvent.click(await screen.findByRole('button', { name: 'Test SSH' }))
@@ -821,11 +821,11 @@ describe('GatewaySettings', () => {
       sshUser: '',
       sshPort: 22,
       sshKeyPath: '',
-      sshRemoteHermesPath: '',
+      sshRemoteSynapsePath: '',
       sshRemoteProfile: ''
     })
     const sshConfigHosts = vi.fn().mockResolvedValue({ hosts: ['github.com'] })
-    Object.assign(window.hermesDesktop, { sshConfigHosts })
+    Object.assign(window.synapseDesktop, { sshConfigHosts })
 
     render(<GatewaySettings />)
 
@@ -855,7 +855,7 @@ describe('GatewaySettings', () => {
     $shellChoice.set(false)
     $connection.set({ mode: 'local', url: 'http://127.0.0.1:8642' } as any)
     getConnectionConfig.mockResolvedValue({ ...localConnection, envOverride: true })
-    Object.assign(window.hermesDesktop, {
+    Object.assign(window.synapseDesktop, {
       gatewayService: {
         get: vi.fn().mockResolvedValue({
           available: true,

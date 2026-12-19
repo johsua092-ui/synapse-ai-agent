@@ -53,7 +53,7 @@ def test_auto_retry_replays_on_the_rebuilt_client_provider(monkeypatch, provider
     image = {"type": "image_url", "image_url": {"url": "data:image/png;base64,QQ=="}}
     history = [{"role": "assistant", "content": "ok", "extra_content": signature}, {"role": "user", "content": [image]}]
     with OpenAI(api_key="k", base_url="https://proxy.example/v1") as client:
-        monkeypatch.setattr(client, "_hermes_aux_effective_provider", provider, raising=False)
+        monkeypatch.setattr(client, "_synapse_aux_effective_provider", provider, raising=False)
         monkeypatch.setattr(aux, "_get_cached_client", lambda *a, **k: (client, "alias"))
         monkeypatch.setattr(aux, "_create_with_progress", lambda client, request, *a, **k: request)
         monkeypatch.setattr(aux, "_validate_llm_response", lambda response, task: response)

@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
-import { JsonRpcGatewayError } from '@hermes/shared'
+import { JsonRpcGatewayError } from '@synapse/shared'
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { stageDroppedFilePath, useComposerActions } from '@/app/chat/hooks/use-composer-actions'
 import { uploadComposerAttachment } from '@/app/session/hooks/use-prompt-actions'
-import type { HermesStagedUpload } from '@/global'
+import type { SynapseStagedUpload } from '@/global'
 import {
   $composerAttachments, clearSessionDraft, type ComposerAttachment, stashSessionDraft, takeSessionDraft
 } from '@/store/composer'
@@ -15,14 +15,14 @@ import { clearWebappSession, seedWebappSession } from '@/test/webapp-session'
 
 import { installBrowserDesktopBridge } from './browser-desktop-bridge'
 
-const source: HermesStagedUpload = {
+const source: SynapseStagedUpload = {
   install_id: '11111111111111111111111111111111',
-  path: '/srv/hermes/profiles/owner/uploads/web-123-notes.txt',
-  profile_home: '/srv/hermes/profiles/owner'
+  path: '/srv/synapse/profiles/owner/uploads/web-123-notes.txt',
+  profile_home: '/srv/synapse/profiles/owner'
 }
 
 const sourceName = source.path.split('/').pop()!
-const refText = '@file:/srv/hermes/profiles/owner/attachments/web-123-notes.txt'
+const refText = '@file:/srv/synapse/profiles/owner/attachments/web-123-notes.txt'
 const file = () => new File(['payload'], 'notes.txt', { type: 'text/plain' })
 const pastedText = 'Pasted notes\nこんにちは 🌍'
 
@@ -33,7 +33,7 @@ const rawAttachment = (path = source.path): ComposerAttachment => ({
 const attached = () => ({ attached: true, ref_text: refText, uploaded: true })
 
 async function installBrowser(withProvenance = true) {
-  Reflect.deleteProperty(window, 'hermesDesktop')
+  Reflect.deleteProperty(window, 'synapseDesktop')
   seedWebappSession('test-token')
 
   const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -55,7 +55,7 @@ async function installBrowser(withProvenance = true) {
 
   vi.stubGlobal('fetch', fetchMock)
   expect(installBrowserDesktopBridge()).toBe(true)
-  $connection.set(await window.hermesDesktop.getConnection('owner'))
+  $connection.set(await window.synapseDesktop.getConnection('owner'))
 
   return fetchMock
 }
@@ -67,9 +67,9 @@ afterEach(() => {
   clearSessionDraft('staged-attachment-contract')
   $sessions.set([])
   $connection.set(null)
-  Reflect.deleteProperty(window, 'hermesDesktop')
+  Reflect.deleteProperty(window, 'synapseDesktop')
   clearWebappSession()
-  document.documentElement.removeAttribute('data-hermes-desktop-host')
+  document.documentElement.removeAttribute('data-synapse-desktop-host')
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
 })
@@ -130,7 +130,7 @@ describe('browser staged attachment transport', () => {
         // A restored draft must not rely on the browser bridge's transient map.
         stashSessionDraft('staged-attachment-contract', 'draft', $composerAttachments.get())
         attachment = takeSessionDraft('staged-attachment-contract').attachments[0]!
-        window.hermesDesktop.getStagedFileForAttach = () => undefined
+        window.synapseDesktop.getStagedFileForAttach = () => undefined
       }
 
       // The supplied requester can be an explicitly routed tile/edit owner.
@@ -248,7 +248,7 @@ describe('browser staged attachment transport', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
-  it.each(['another Hermes backend', 'Profile not found'])(
+  it.each(['another Synapse backend', 'Profile not found'])(
     'does not replace an authoritative %s rejection with a byte-upload fallback',
     async message => {
       const fetchMock = await installBrowser()
@@ -278,8 +278,8 @@ describe('browser staged attachment transport', () => {
     expect(installBrowserDesktopBridge()).toBe(true)
 
     for (const stage of [
-      () => window.hermesDesktop.stageFileForAttach!(file()),
-      () => window.hermesDesktop.savePastedText(pastedText)
+      () => window.synapseDesktop.stageFileForAttach!(file()),
+      () => window.synapseDesktop.savePastedText(pastedText)
     ]) {
       const failure: unknown = await stage().catch((error: unknown) => error)
       expect(failure).toBeInstanceOf(Error)
@@ -354,7 +354,7 @@ describe('browser staged attachment transport', () => {
     { remote: false, terminalBackend: 'docker', upload: true }
   ])('preserves native attachment transport: %j', async ({ remote, terminalBackend, upload }) => {
     const readFileDataUrl = vi.fn(async () => 'data:text/plain;base64,cGF5bG9hZA==')
-    Object.defineProperty(window, 'hermesDesktop', { configurable: true, value: { readFileDataUrl } })
+    Object.defineProperty(window, 'synapseDesktop', { configurable: true, value: { readFileDataUrl } })
     const requestGateway = vi.fn(async () => attached() as never)
     const path = '/native/notes.txt'
     await uploadComposerAttachment(rawAttachment(path), {
@@ -387,7 +387,7 @@ describe('browser staged attachment transport', () => {
     async (_label, gatewayErr) => {
       const dataUrl = 'data:video/quicktime;base64,dmlkZW8='
       const readFileDataUrlForAttach = vi.fn(async () => dataUrl)
-      Object.defineProperty(window, 'hermesDesktop', { configurable: true, value: { readFileDataUrlForAttach } })
+      Object.defineProperty(window, 'synapseDesktop', { configurable: true, value: { readFileDataUrlForAttach } })
       const requestGateway = vi
         .fn()
         .mockRejectedValueOnce(gatewayErr)
@@ -417,7 +417,7 @@ describe('browser staged attachment transport', () => {
 
   it('does not fall back to Electron bytes on non-path permission_denied refusals', async () => {
     const readFileDataUrlForAttach = vi.fn(async () => 'data:text/plain;base64,cGF5bG9hZA==')
-    Object.defineProperty(window, 'hermesDesktop', { configurable: true, value: { readFileDataUrlForAttach } })
+    Object.defineProperty(window, 'synapseDesktop', { configurable: true, value: { readFileDataUrlForAttach } })
     const refusal = new JsonRpcGatewayError('permission_denied', {
       code: 4001,
       data: { reason: 'permission_denied', field: 'subscription' }

@@ -6,7 +6,7 @@ description: "One globe button in the status bar that opens and hides the built-
 maintainer: jcperdomoybarra
 tier: community
 category: desktop
-requires_hermes: ">=0.21.6"
+requires_synapse: ">=0.21.6"
 version: "2.1.0"
 readme: true
 capabilities:

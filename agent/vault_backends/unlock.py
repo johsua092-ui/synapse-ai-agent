@@ -25,7 +25,7 @@ import threading
 from dataclasses import dataclass, field
 from typing import Callable, Dict, NamedTuple, Optional
 
-import hermes_time
+import synapse_time
 
 _IDLE_TTL_S = 30 * 60
 
@@ -78,8 +78,8 @@ def get_save_login_prompt_callback() -> Optional[SaveLoginPrompt]:
 def _key(backend: str) -> tuple[str, str]:
     # Tokens are profile-scoped: a Desktop gateway hosts several profiles in one process and
     # profile B must never reuse (or lock) profile A's manager session.
-    from hermes_constants import get_hermes_home
-    return (str(get_hermes_home()), backend)
+    from synapse_constants import get_synapse_home
+    return (str(get_synapse_home()), backend)
 
 
 _current_session_tls = threading.local()
@@ -156,7 +156,7 @@ def _token_store() -> _TokenOps:
         with guard:
             if timer is threading.current_thread():  # not a newer timer armed while this one waited
                 timer = None
-            now = hermes_time.deadline_clock()
+            now = synapse_time.deadline_clock()
             for key in [k for k, t in tokens.items() if now - t.last_used > _IDLE_TTL_S]:
                 del tokens[key]
             arm(now)
@@ -166,7 +166,7 @@ def _token_store() -> _TokenOps:
             token = tokens.get(key)
             if token is None:
                 return None
-            now = hermes_time.deadline_clock()
+            now = synapse_time.deadline_clock()
             if now - token.last_used > _IDLE_TTL_S:
                 del tokens[key]
                 settle()
@@ -183,7 +183,7 @@ def _token_store() -> _TokenOps:
         with guard:
             if generation is not None and generation != generations.get(key, 0):
                 return False
-            now = hermes_time.deadline_clock()
+            now = synapse_time.deadline_clock()
             tokens[key] = _Token(value, now)
             owners[key] = owner
             arm(now)

@@ -1,6 +1,6 @@
 """Native live proof of the unified gateway runtime on the CURRENT host OS.
 
-An ordinary ``python -m gateway.run`` in a disposable HERMES_HOME with a loopback
+An ordinary ``python -m gateway.run`` in a disposable SYNAPSE_HOME with a loopback
 model must, on Linux, macOS and native Windows alike: publish discovery + tickets;
 attach WebSockets; admit/execute/receipt prompts; keep two clients FIFO on one
 session; survive an owner hard-kill (``gateway.status.terminate_pid``) with the
@@ -28,7 +28,7 @@ from urllib.parse import urlsplit
 
 import pytest
 from websockets.asyncio.client import connect
-from tests.fixtures.child_env import hermes_child_env
+from tests.fixtures.child_env import synapse_child_env
 
 ROOT = Path(__file__).resolve().parents[2]
 # Windows children need the system environment (Winsock, temp, PATHEXT) that the
@@ -124,7 +124,7 @@ def websocket(home, desc, purpose='interactive'):
     grant = control(home, 'session-ticket', {'profile_id': desc['served_profiles'][0]['profile_id'],
                                              'instance_id': desc['instance_id'], 'purpose': purpose})
     return connect(desc['api_origin'].replace('http:', 'ws:') + '/api/ws',
-                   subprotocols=['hermes-gateway-v1', 'hermes-gateway-ticket.' + grant['ticket']],
+                   subprotocols=['synapse-gateway-v1', 'synapse-gateway-ticket.' + grant['ticket']],
                    open_timeout=20)
 
 
@@ -141,7 +141,7 @@ def hard_kill(proc):
 
 
 def planned_stop(home, proc, desc):
-    """The ``hermes gateway stop`` contract: marker first, then the owner drains itself.
+    """The ``synapse gateway stop`` contract: marker first, then the owner drains itself.
 
     The marker names the gateway's own pid from ``identify`` (what the PID file carries), not
     the Popen handle: a Windows uv venv ``python.exe`` is a trampoline whose pid differs."""
@@ -286,8 +286,8 @@ def harness(tmp_path, peer):
         "        record('worker_error', reason=obj.get('reason'), traceback=traceback.format_exc())\n"
         "    return _dumps(obj, *a, **kw)\n"
         "_json.dumps = _dumps_witness\n", encoding='utf-8')
-    env = hermes_child_env(_CHILD_ENV_KEYS)
-    env.update(HOME=str(user), USERPROFILE=str(user), HERMES_HOME=str(home), PYTHONUNBUFFERED='1',
+    env = synapse_child_env(_CHILD_ENV_KEYS)
+    env.update(HOME=str(user), USERPROFILE=str(user), SYNAPSE_HOME=str(home), PYTHONUNBUFFERED='1',
                PYTHONPATH=os.pathsep.join([str(site), str(ROOT)]),
                OPENAI_API_KEY='loopback-only', OPENAI_BASE_URL=url)
     return {'home': home, 'work': work, 'env': env, 'url': url, 'audit': audit, 'peer': peer}
@@ -311,7 +311,7 @@ def test_native_gateway_runtime_live(harness):
                 pass
         assert 'session-authority-v1' in desc['capabilities'] and desc['authority_epoch'] > 0
         async with websocket(home, desc) as ws:
-            assert ws.subprotocol == 'hermes-gateway-v1'
+            assert ws.subprotocol == 'synapse-gateway-v1'
             created = await ok(ws, 'session.create', request_id='native-create', source='cli', cwd=str(home), toolsets=[])
             sid = created['session_id']
             initial = await ok(ws, 'session.resume', session_id=sid)
@@ -477,14 +477,14 @@ def test_native_owner_hard_kill_recovers_queued_admission_once(harness):
 
 
 def test_native_safe_mode_cli_executes_in_managed_worker(harness):
-    """`hermes chat --safe-mode -q` over subprocess pipes: the turn runs in an out-of-process
+    """`synapse chat --safe-mode -q` over subprocess pipes: the turn runs in an out-of-process
     managed worker (pid != owner) that opens no writable canonical sqlite."""
     home, env, peer, url, audit = harness['home'], harness['env'], harness['peer'], harness['url'], harness['audit']
 
     def safe_mode_cli_worker(owner, desc, harness):
         # Popen.pid is the venv launcher on Windows; the daemon's own pid comes from identify.
         gateway_pid = desc['pid']
-        command = [sys.executable, '-m', 'hermes_cli.main', 'chat', '--safe-mode', '--provider', 'custom',
+        command = [sys.executable, '-m', 'synapse_cli.main', 'chat', '--safe-mode', '--provider', 'custom',
                    '--base-url', url, '--model', 'safe-fixture', '--api-key', 'fixture', '-Q', '-q', 'SAFE_PROBE_NATIVE']
         proc = subprocess.Popen(command, cwd=harness['work'], env=env, stdin=subprocess.DEVNULL,
                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE)

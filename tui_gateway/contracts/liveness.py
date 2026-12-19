@@ -41,7 +41,7 @@ _DeviceText = Annotated[str, Field(max_length=512)]
 
 
 class UserDeviceDescriptor(Params):
-    """The user's own computer, declared by the Hermes Desktop app (Electron only, never the Webapp) when
+    """The user's own computer, declared by the Synapse Desktop app (Electron only, never the Webapp) when
     its "Execution on this computer" setting is on and the connection reaches a backend on ANOTHER
     machine. The backend offers ``device="user"`` on its device-capable tools and describes this computer
     in the system prompt; every action then crosses the ``device.*`` server requests to this connection
@@ -167,7 +167,7 @@ class ClientActivityParams(Params):
     sessions: list[Annotated[str, Field(min_length=1, max_length=256)]] = Field(max_length=16)
     #: How long ago the user's last input was, by the client's clock source.
     idle_seconds: float = Field(ge=0)
-    #: ``system``: the OS idle clock (input in any app counts). ``page``: input inside the Hermes window only.
+    #: ``system``: the OS idle clock (input in any app counts). ``page``: input inside the Synapse window only.
     basis: Literal["system", "page"]
     #: This client can get the user's attention for these sessions itself (on screen in a focused
     #: window, or its own turn-done notification is on). Omitting it (``None``) matches legacy

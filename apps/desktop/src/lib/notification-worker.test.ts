@@ -9,8 +9,8 @@ import { secondaryWindowOwnerRoute } from '@/store/windows'
  * ServiceWorkerGlobalScope, and click the notifications it shows.
  */
 const WORKER_SCRIPT = '../../public/notification-worker.js'
-const SCOPE = 'https://hermes.example/hermes/'
-const TAB_QUERY = 'hermes:tab-query'
+const SCOPE = 'https://synapse.example/synapse/'
+const TAB_QUERY = 'synapse:tab-query'
 
 class FakeWindowClient {
   focused = 0
@@ -179,9 +179,9 @@ afterEach(() => {
 
 describe('notification worker', () => {
   it('brings the Webapp tab used last forward and asks it to open the session', async () => {
-    const otherApp = new FakeWindowClient('https://hermes.example/other/')
-    const last = new FakeWindowClient('https://hermes.example/hermes/?profile=p2#/abc')
-    const earlier = new FakeWindowClient('https://hermes.example/hermes/')
+    const otherApp = new FakeWindowClient('https://synapse.example/other/')
+    const last = new FakeWindowClient('https://synapse.example/synapse/?profile=p2#/abc')
+    const earlier = new FakeWindowClient('https://synapse.example/synapse/')
     const worker = await startWorker([otherApp, last, earlier])
 
     const notification = await worker.click({ focusSessionId: 'stored-1' })
@@ -190,19 +190,19 @@ describe('notification worker', () => {
     // A tab opened before the worker registered is not controlled by it and must still count.
     expect(worker.clients.matchAll).toHaveBeenCalledWith({ includeUncontrolled: true, type: 'window' })
     expect(last.focused).toBe(1)
-    expect(last.messages).toEqual([{ sessionId: 'stored-1', type: 'hermes:focus-session' }])
+    expect(last.messages).toEqual([{ sessionId: 'stored-1', type: 'synapse:focus-session' }])
     expect([otherApp.focused, earlier.focused, otherApp.messages, earlier.messages]).toEqual([0, 0, [], []])
     expect(worker.clients.openWindow).not.toHaveBeenCalled()
   })
 
   it.each([
-    ['https://hermes.example/hermes', true],
-    ['https://hermes.example/hermes?profile=p2', true],
-    ['https://hermes.example/hermes/index.html?profile=p2', true],
-    ['https://hermes.example/hermes/login', false],
-    ['https://hermes.example/hermes/webapp/launch', false],
-    ['https://hermes.example/hermesx/', false],
-    ['https://hermes.example/', false]
+    ['https://synapse.example/synapse', true],
+    ['https://synapse.example/synapse?profile=p2', true],
+    ['https://synapse.example/synapse/index.html?profile=p2', true],
+    ['https://synapse.example/synapse/login', false],
+    ['https://synapse.example/synapse/webapp/launch', false],
+    ['https://synapse.example/synapsex/', false],
+    ['https://synapse.example/', false]
   ])('counts %s as a Webapp tab: %s', async (url, webapp) => {
     const tab = new FakeWindowClient(url)
     const worker = await startWorker([tab])
@@ -214,7 +214,7 @@ describe('notification worker', () => {
   })
 
   it("opens the Webapp at the notification's chat when none of its tabs is open", async () => {
-    const otherApp = new FakeWindowClient('https://hermes.example/other/')
+    const otherApp = new FakeWindowClient('https://synapse.example/other/')
     const worker = await startWorker([otherApp])
 
     await worker.click({ focusSessionId: 'stored 1' })
@@ -224,13 +224,13 @@ describe('notification worker', () => {
   })
 
   it('passes over a sign-in page used since for the Webapp tab', async () => {
-    const signIn = new FakeWindowClient('https://hermes.example/hermes/login?next=%2Fhermes%2F')
+    const signIn = new FakeWindowClient('https://synapse.example/synapse/login?next=%2Fsynapse%2F')
     const tab = new FakeWindowClient(SCOPE)
     const worker = await startWorker([signIn, tab])
 
     await worker.click({ focusSessionId: 'stored-1' })
 
-    expect([tab.focused, tab.messages]).toEqual([1, [{ sessionId: 'stored-1', type: 'hermes:focus-session' }]])
+    expect([tab.focused, tab.messages]).toEqual([1, [{ sessionId: 'stored-1', type: 'synapse:focus-session' }]])
     expect([signIn.focused, signIn.messages]).toEqual([0, []])
   })
 
@@ -244,7 +244,7 @@ describe('notification worker', () => {
 
     expect([notifier.focused, notifier.messages]).toEqual([
       1,
-      [{ sessionId: 'stored-1', type: 'hermes:focus-session' }]
+      [{ sessionId: 'stored-1', type: 'synapse:focus-session' }]
     ])
     expect([other.focused, other.messages]).toEqual([0, []])
     expect(worker.clients.openWindow).not.toHaveBeenCalled()
@@ -293,7 +293,7 @@ describe('notification worker', () => {
     expect(worker.clients.get).toHaveBeenCalledWith('client-old-before-reload')
     expect([reloaded.focused, reloaded.messages]).toEqual([
       1,
-      [{ sessionId: 'stored-1', type: 'hermes:focus-session' }]
+      [{ sessionId: 'stored-1', type: 'synapse:focus-session' }]
     ])
     expect([unrelated.focused, unrelated.messages]).toEqual([0, []])
     expect(worker.clients.openWindow).not.toHaveBeenCalled()
@@ -341,13 +341,13 @@ describe('notification worker', () => {
 
     expect([last.queries, silent.queries, silent.focused]).toEqual([0, 0, 0])
     expect(last.messages).toEqual([
-      { sessionId: 'stored-1', type: 'hermes:focus-session' },
-      { sessionId: 'stored-2', type: 'hermes:focus-session' }
+      { sessionId: 'stored-1', type: 'synapse:focus-session' },
+      { sessionId: 'stored-2', type: 'synapse:focus-session' }
     ])
   })
 
   it("opens the Webapp on the notification's gateway and profile when none of its tabs is open", async () => {
-    const worker = await startWorker([new FakeWindowClient('https://hermes.example/other/')])
+    const worker = await startWorker([new FakeWindowClient('https://synapse.example/other/')])
 
     await worker.click({ focusSessionId: 'stored 1', profile: 'research' })
     await worker.click({ profile: 'default' })
@@ -403,7 +403,7 @@ describe('notification worker', () => {
     const page = await import('./browser-notifications')
     const opened: string[] = []
     const off = page.onBrowserFocusSession(id => opened.push(id))
-    page.installBrowserNotifications('/hermes')
+    page.installBrowserNotifications('/synapse')
 
     await worker.click({ focusSessionId: 'stored-1' })
 
@@ -431,7 +431,7 @@ describe('notification worker', () => {
     const page = await import('./browser-notifications')
     const opened: string[] = []
     const off = page.onBrowserFocusSession(id => opened.push(id))
-    page.installBrowserNotifications('/hermes', () => 'research')
+    page.installBrowserNotifications('/synapse', () => 'research')
 
     expect(
       await page.showBrowserNotification({ focusSessionId: 'stored-1', kind: 'approval', title: 'Approval' })
@@ -461,7 +461,7 @@ describe('notification worker', () => {
     const page = await import('./browser-notifications')
     const events: { id: string; owner?: { connectionId?: null | string; profile?: null | string } }[] = []
     const off = page.onBrowserFocusSession((id, owner) => events.push({ id, owner }))
-    page.installBrowserNotifications('/hermes', () => 'default')
+    page.installBrowserNotifications('/synapse', () => 'default')
 
     expect(
       await page.showBrowserNotification({
@@ -495,7 +495,7 @@ describe('notification worker', () => {
     expect([notifier.focused, notifier.queries, notifier.messages]).toEqual([
       1,
       0,
-      [{ sessionId: 'stored-1', type: 'hermes:focus-session' }]
+      [{ sessionId: 'stored-1', type: 'synapse:focus-session' }]
     ])
     expect([other.focused, other.queries, other.messages]).toEqual([0, 0, []])
     expect(worker.clients.openWindow).not.toHaveBeenCalled()
@@ -556,7 +556,7 @@ describe('notification worker', () => {
     const page = await import('./browser-notifications')
     const opened: string[] = []
     const off = page.onBrowserFocusSession(id => opened.push(id))
-    page.installBrowserNotifications('/hermes', () => 'research')
+    page.installBrowserNotifications('/synapse', () => 'research')
 
     expect(
       await page.showBrowserNotification({ focusSessionId: 'stored-suspended', kind: 'approval', title: 'Approval' })
@@ -577,12 +577,12 @@ describe('notification worker', () => {
 
     // Tab registers its notifier id before reload, then reloads (new WindowClient.id, same sessionStorage tab id).
     const port1 = { postMessage: vi.fn() } as unknown as MessagePort
-    await sw1.postFrom({ id: 'client-before' }, { tab: 'tab-1', type: 'hermes:client-id' }, [port1])
+    await sw1.postFrom({ id: 'client-before' }, { tab: 'tab-1', type: 'synapse:client-id' }, [port1])
 
     const reloadedSuspended = new FakeWindowClient(SCOPE, null, 'client-after')
     const swAfterReload = await startWorker([reloadedSuspended], idb)
     const port2 = { postMessage: vi.fn() } as unknown as MessagePort
-    await swAfterReload.postFrom({ id: 'client-after' }, { tab: 'tab-1', type: 'hermes:client-id' }, [port2])
+    await swAfterReload.postFrom({ id: 'client-after' }, { tab: 'tab-1', type: 'synapse:client-id' }, [port2])
 
     // Now the Service Worker cold-restarts (empty in-memory map) while the reloaded tab is suspended (id === null).
     const swCold = await startWorker([reloadedSuspended], idb)
@@ -597,7 +597,7 @@ describe('notification worker', () => {
     expect([reloadedSuspended.focused, reloadedSuspended.queries, reloadedSuspended.messages]).toEqual([
       1,
       0,
-      [{ sessionId: 'stored-after-reload', type: 'hermes:focus-session' }]
+      [{ sessionId: 'stored-after-reload', type: 'synapse:focus-session' }]
     ])
   })
 
@@ -607,10 +607,10 @@ describe('notification worker', () => {
     const reloaded = new FakeWindowClient(SCOPE, null, 'client-reloaded')
     const sw1 = await startWorker([duplicate, reloaded], idb)
 
-    await sw1.postFrom({ id: 'client-dup' }, { tab: 'tab-cloned', type: 'hermes:client-id' }, [
+    await sw1.postFrom({ id: 'client-dup' }, { tab: 'tab-cloned', type: 'synapse:client-id' }, [
       { postMessage: vi.fn() } as unknown as MessagePort
     ])
-    await sw1.postFrom({ id: 'client-reloaded' }, { tab: 'tab-cloned', type: 'hermes:client-id' }, [
+    await sw1.postFrom({ id: 'client-reloaded' }, { tab: 'tab-cloned', type: 'synapse:client-id' }, [
       { postMessage: vi.fn() } as unknown as MessagePort
     ])
 
@@ -639,7 +639,7 @@ describe('notification worker', () => {
     const windows: FakeWindowClient[] = [liveSuspended]
     const sw = await startWorker(windows, idb)
 
-    await sw.postFrom({ id: 'client-live-reloaded' }, { tab: 'tab-000-live', type: 'hermes:client-id' }, [
+    await sw.postFrom({ id: 'client-live-reloaded' }, { tab: 'tab-000-live', type: 'synapse:client-id' }, [
       { postMessage: vi.fn() } as unknown as MessagePort
     ])
 
@@ -652,7 +652,7 @@ describe('notification worker', () => {
 
       for (let i = start; i < start + 16; i += 1) {
         const closedTab = `tab-${String(i).padStart(3, '0')}-closed`
-        await sw.postFrom({ id: `client-closed-${i}` }, { tab: closedTab, type: 'hermes:client-id' }, [
+        await sw.postFrom({ id: `client-closed-${i}` }, { tab: closedTab, type: 'synapse:client-id' }, [
           { postMessage: vi.fn() } as unknown as MessagePort
         ])
       }
@@ -662,7 +662,7 @@ describe('notification worker', () => {
 
     // Now 32 closed-tab records plus tab-000-live exist; a new live tab pushes past MAX_TRACKED_NOTIFIERS.
     windows.push(liveNewcomer)
-    await sw.postFrom({ id: 'client-newcomer-live' }, { tab: 'tab-033-newcomer', type: 'hermes:client-id' }, [
+    await sw.postFrom({ id: 'client-newcomer-live' }, { tab: 'tab-033-newcomer', type: 'synapse:client-id' }, [
       { postMessage: vi.fn() } as unknown as MessagePort
     ])
 
@@ -679,7 +679,7 @@ describe('notification worker', () => {
     expect([liveSuspended.focused, liveSuspended.queries, liveSuspended.messages]).toEqual([
       1,
       0,
-      [{ sessionId: 'stored-live-survivor', type: 'hermes:focus-session' }]
+      [{ sessionId: 'stored-live-survivor', type: 'synapse:focus-session' }]
     ])
   })
 
@@ -693,13 +693,13 @@ describe('notification worker', () => {
 
     for (let i = 1; i <= 32; i += 1) {
       const pad = String(i).padStart(2, '0')
-      await sw.postFrom({ id: `client-live-${pad}` }, { tab: `tab-${pad}-live`, type: 'hermes:client-id' }, [
+      await sw.postFrom({ id: `client-live-${pad}` }, { tab: `tab-${pad}-live`, type: 'synapse:client-id' }, [
         { postMessage: vi.fn() } as unknown as MessagePort
       ])
     }
 
-    // A 33rd tab posts hermes:client-id and closes before the queued IDB write runs (absent from liveTabs).
-    await sw.postFrom({ id: 'client-33-already-closed' }, { tab: 'tab-33-closed', type: 'hermes:client-id' }, [
+    // A 33rd tab posts synapse:client-id and closes before the queued IDB write runs (absent from liveTabs).
+    await sw.postFrom({ id: 'client-33-already-closed' }, { tab: 'tab-33-closed', type: 'synapse:client-id' }, [
       { postMessage: vi.fn() } as unknown as MessagePort
     ])
 
@@ -716,7 +716,7 @@ describe('notification worker', () => {
     expect([liveTabs[0].focused, liveTabs[0].queries, liveTabs[0].messages]).toEqual([
       1,
       0,
-      [{ sessionId: 'stored-live-01', type: 'hermes:focus-session' }]
+      [{ sessionId: 'stored-live-01', type: 'synapse:focus-session' }]
     ])
   })
 
@@ -745,12 +745,12 @@ describe('notification worker', () => {
     })
 
     // Tab A starts announcing and pauses mid-liveWebappClients; Tab B announces the same notifier id before A resumes.
-    const postA = sw.postFrom({ id: 'client-dup-a' }, { tab: 'tab-dup-race', type: 'hermes:client-id' }, [
+    const postA = sw.postFrom({ id: 'client-dup-a' }, { tab: 'tab-dup-race', type: 'synapse:client-id' }, [
       { postMessage: vi.fn() } as unknown as MessagePort
     ])
     await tabAPaused
 
-    const postB = sw.postFrom({ id: 'client-dup-b' }, { tab: 'tab-dup-race', type: 'hermes:client-id' }, [
+    const postB = sw.postFrom({ id: 'client-dup-b' }, { tab: 'tab-dup-race', type: 'synapse:client-id' }, [
       { postMessage: vi.fn() } as unknown as MessagePort
     ])
     tabAGate.release()

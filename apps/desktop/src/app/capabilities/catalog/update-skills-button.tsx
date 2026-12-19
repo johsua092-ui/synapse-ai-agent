@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button'
 import { Tip } from '@/components/ui/tooltip'
-import type { ProfileScope } from '@/hermes'
+import type { ProfileScope } from '@/synapse'
 import { useI18n } from '@/i18n'
 import { RefreshCw } from '@/lib/icons'
 import { useStoreSelector } from '@/lib/use-session-slice'

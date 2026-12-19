@@ -3,10 +3,10 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
-/** The closed token set `hermes_cli.update_receipt.record_stop_reason` records. */
+/** The closed token set `synapse_cli.update_receipt.record_stop_reason` records. */
 const STOP_CLASS_TOKEN = /^[a-z][a-z0-9_]{0,39}$/
 
-const UPDATES_GUIDE = 'https://hermes-agent.nousresearch.com/docs/getting-started/updating'
+const UPDATES_GUIDE = 'https://synapse-agent.nousresearch.com/docs/getting-started/updating'
 
 export interface UpdateStop {
   stopClass: string
@@ -21,14 +21,14 @@ export interface UpdateStopExplanation {
 }
 
 /**
- * Receipts live under the ROOT home: `hermes -p <name> update` files its receipt
+ * Receipts live under the ROOT home: `synapse -p <name> update` files its receipt
  * in `<root>/logs/update_receipts/`, and the hand-off script resolves the same
  * root before it reads the receipt back (scripts/desktop-update/posix.sh,
  * `update_committed_after_exit`). A profile home passed here therefore still
  * reads the root's store.
  */
-export function receiptDirectory(hermesHome: string): string {
-  const home: string = path.resolve(hermesHome)
+export function receiptDirectory(synapseHome: string): string {
+  const home: string = path.resolve(synapseHome)
   const root: string = path.basename(path.dirname(home)) === 'profiles' ? path.dirname(path.dirname(home)) : home
 
   return path.join(root, 'logs', 'update_receipts')
@@ -48,18 +48,18 @@ export const UPDATE_RECEIPT_POINTERS = ['latest-update.json', 'latest.json'] as 
  * Read the completed receipt that belongs to this hand-off.
  *
  * `correlation_id` is the hand-off `run_id` (the launcher exports it as
- * `HERMES_UPDATE_CORRELATION_ID`), so a receipt left behind by an earlier run
+ * `SYNAPSE_UPDATE_CORRELATION_ID`), so a receipt left behind by an earlier run
  * cannot explain this one. A record still `running` keeps `finished_at` null and
  * never matches — the same rule the hand-off script applies before it trusts an
  * outcome. The first pointer holding this run closed decides. Missing or
  * unexpected data leaves the hand-off's own message in place.
  */
-function readFinishedRun(hermesHome: string, correlationId: string | null): Record<string, unknown> | null {
+function readFinishedRun(synapseHome: string, correlationId: string | null): Record<string, unknown> | null {
   if (!correlationId) {
     return null // no run identity: a receipt on disk cannot be attributed to this result
   }
 
-  const dir = receiptDirectory(hermesHome)
+  const dir = receiptDirectory(synapseHome)
 
   for (const name of UPDATE_RECEIPT_POINTERS) {
     let parsed: any
@@ -84,8 +84,8 @@ function readFinishedRun(hermesHome: string, correlationId: string | null): Reco
   return null
 }
 
-export function readStoppedRun(hermesHome: string, correlationId: string | null): UpdateStop | null {
-  const receipt = readFinishedRun(hermesHome, correlationId)
+export function readStoppedRun(synapseHome: string, correlationId: string | null): UpdateStop | null {
+  const receipt = readFinishedRun(synapseHome, correlationId)
 
   if (!receipt || (receipt.outcome !== 'failed' && receipt.outcome !== 'refused')) {
     return null
@@ -97,8 +97,8 @@ export function readStoppedRun(hermesHome: string, correlationId: string | null)
 }
 
 /** A successful update may still owe a manual gateway migration. */
-export function readGatewayMigrationBlocker(hermesHome: string, correlationId: string | null): string | null {
-  const receipt = readFinishedRun(hermesHome, correlationId)
+export function readGatewayMigrationBlocker(synapseHome: string, correlationId: string | null): string | null {
+  const receipt = readFinishedRun(synapseHome, correlationId)
 
   if (!receipt || (receipt.outcome !== 'success' && receipt.outcome !== 'partial') || !Array.isArray(receipt.followups)) {
     return null
@@ -114,18 +114,18 @@ export function readGatewayMigrationBlocker(hermesHome: string, correlationId: s
  * to say it. Kept to the stops whose remedy the CLI already owns: a token with
  * no entry keeps the generic failure dialog rather than a guessed explanation.
  *
- * `downgrade_refused` is the refusal `hermes_cli/update_downgrade_guard.py`
+ * `downgrade_refused` is the refusal `synapse_cli/update_downgrade_guard.py`
  * prints before anything moves (the receipt records the exit, not that text), so
  * the remedy here is the one the guide names: follow the checkout's channel.
  */
 const STOP_EXPLANATIONS: Record<string, UpdateStopExplanation> = {
   downgrade_refused: {
-    message: 'Hermes kept your install: the offered release is older than it',
+    message: 'Synapse kept your install: the offered release is older than it',
     detail:
       'The updater refused to move this install back to the release it offered, because that release predates the ' +
       'gateway runtime your session stores already use. Downgrading is unsupported, and nothing was changed: you are ' +
       'still on the version you had.\n\n' +
-      'To follow this checkout instead of the release channel, run `hermes update --set-channel main`, or pick a ' +
+      'To follow this checkout instead of the release channel, run `synapse update --set-channel main`, or pick a ' +
       `channel in About ▸ Updates.\n\n${UPDATES_GUIDE}`
   }
 }

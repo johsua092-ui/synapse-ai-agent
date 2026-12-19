@@ -111,7 +111,7 @@ vi.mock('./surfaces', () => ({
 vi.mock('../gateway/hooks/use-gateway-boot', () => ({ useGatewayBoot: () => ({}) }))
 vi.mock('../session/hooks/use-context-suggestions', () => ({ useContextSuggestions: () => ({}) }))
 vi.mock('../session/hooks/use-cwd-actions', () => ({ useCwdActions: () => ({}) }))
-vi.mock('../session/hooks/use-hermes-config', () => ({ useHermesConfig: () => ({}) }))
+vi.mock('../session/hooks/use-synapse-config', () => ({ useSynapseConfig: () => ({}) }))
 vi.mock('../session/hooks/use-message-stream', () => ({ useMessageStream: () => ({}) }))
 vi.mock('../session/hooks/use-model-controls', () => ({ useModelControls: () => ({}) }))
 vi.mock('../session/hooks/use-preview-routing', () => ({ usePreviewRouting: () => ({}) }))
@@ -128,7 +128,7 @@ vi.mock('./hooks/use-pet-bridge', () => ({ usePetBridge: () => ({}) }))
 vi.mock('./hooks/use-quick-entry-bridge', () => ({ useQuickEntryBridge: () => ({}) }))
 vi.mock('./hooks/use-session-tile-delegate', () => ({ useSessionTileDelegate: () => ({}) }))
 vi.mock('@/themes/use-skin-command', () => ({ useSkinCommand: () => ({}) }))
-vi.mock('../hooks/use-config-record', () => ({ useHermesConfigRecord: () => ({}) }))
+vi.mock('../hooks/use-config-record', () => ({ useSynapseConfigRecord: () => ({}) }))
 vi.mock('./dev/credits-notice-demo', () => ({ installCreditsNoticeDemo: () => undefined }))
 vi.mock('@/store/wake-word', async importActual => ({
   ...(await importActual<Record<string, unknown>>()),
@@ -241,15 +241,15 @@ describe('ContribWiring background queue: independent remote owner', () => {
   // rect must be painted after every wired band (the chat bar, the Simple toggle row, an
   // overlay drag strip); mounted earlier, a later `drag` region made - □ × dead.
   it('mounts the self-drawn cluster strictly after the wired shell content', () => {
-    const prior = window.hermesDesktop
-    window.hermesDesktop = {
+    const prior = window.synapseDesktop
+    window.synapseDesktop = {
       windowControls: {
         close: () => undefined,
         custom: true,
         minimize: () => undefined,
         toggleMaximize: () => undefined
       }
-    } as Window['hermesDesktop']
+    } as Window['synapseDesktop']
     $connection.set({
       ...$connection.get()!,
       customWindowControls: true,
@@ -276,7 +276,7 @@ describe('ContribWiring background queue: independent remote owner', () => {
       expect(cluster!.parentElement!.lastElementChild).toBe(cluster)
       expect(cluster!.className).toContain('[-webkit-app-region:no-drag]')
     } finally {
-      window.hermesDesktop = prior
+      window.synapseDesktop = prior
     }
   })
 })

@@ -16,7 +16,7 @@ const archiveUndoWindows = new Set<number>()
  * that gate, where `app.on` does not exist yet.
  */
 export function registerArchiveUndoShortcut(): void {
-  ipcMain.on('hermes:archiveUndoShortcutActive', (event, active) => {
+  ipcMain.on('synapse:archiveUndoShortcutActive', (event, active) => {
     if (active) {
       archiveUndoWindows.add(event.sender.id)
     } else {
@@ -47,7 +47,7 @@ export function installArchiveUndoShortcut(contents: WebContents): void {
     }
 
     event.preventDefault()
-    contents.send('hermes:undo-shortcut')
+    contents.send('synapse:undo-shortcut')
   })
 }
 
@@ -62,7 +62,7 @@ export function requestUndo(): void {
 
   if (archiveUndoWindows.has(contents.id)) {
     // Tagged: the menu names the Undo command, not whatever owns ⌘Z now.
-    contents.send('hermes:undo-shortcut', 'menu')
+    contents.send('synapse:undo-shortcut', 'menu')
 
     return
   }

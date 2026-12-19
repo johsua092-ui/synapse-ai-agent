@@ -1,9 +1,9 @@
 name: write-gate
 title: Write Gate
-repo: https://github.com/2vic1/hermes-write-gate
+repo: https://github.com/2vic1/synapse-write-gate
 sha: dedc9220d9bce5fb395fe61a8ab0c0cdcf85f6b6
 description: >-
-  Deterministic pre-write content gate for Hermes Agent. A pre_tool_call hook
+  Deterministic pre-write content gate for Synapse Agent. A pre_tool_call hook
   parses the exact bytes about to be written as JSON, TOML or Python (stdlib
   parsers), rejects NUL bytes, oversized content and user-declared regex
   contracts, and short-circuits invalid writes with a precise line/column error
@@ -19,13 +19,13 @@ description: >-
   the rules_file setting, and (for fragment edits only) the size-capped target
   file named in that same tool call, read-only; persists
   three integer counters in profile-scoped plugin state; never auto-approves
-  or bypasses Hermes's approval gate; fails open on any internal error.
+  or bypasses Synapse's approval gate; fails open on any internal error.
 maintainer: 2vic1
 tier: community
 category: tools
-requires_hermes: ">=0.21.5"
+requires_synapse: ">=0.21.5"
 version: "1.0.0"
-docs_url: https://github.com/2vic1/hermes-write-gate#readme
+docs_url: https://github.com/2vic1/synapse-write-gate#readme
 readme: true
 platforms: []
 capabilities:

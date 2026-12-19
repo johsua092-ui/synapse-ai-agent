@@ -34,7 +34,7 @@ from tui_gateway import server
 
 
 class _RecordingDB:
-    """Stand-in for ``hermes_state.SessionDB`` that counts ``close()`` calls."""
+    """Stand-in for ``synapse_state.SessionDB`` that counts ``close()`` calls."""
 
     def __init__(self, db_path=None, **_kwargs):
         self.db_path = db_path
@@ -289,8 +289,8 @@ def build_env(monkeypatch, tmp_path):
     ]:
         if hasattr(server, name):
             monkeypatch.setattr(server, name, value)
-    monkeypatch.setattr(server, "set_hermes_home_override", lambda _home: None)
-    monkeypatch.setattr(server, "reset_hermes_home_override", lambda _tok: None)
+    monkeypatch.setattr(server, "set_synapse_home_override", lambda _home: None)
+    monkeypatch.setattr(server, "reset_synapse_home_override", lambda _tok: None)
     yield types.SimpleNamespace(opened=opened, profile_home=str(profile_home))
     for db in opened:
         if db.closed == 0:

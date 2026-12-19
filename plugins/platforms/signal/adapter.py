@@ -463,7 +463,7 @@ class SignalAdapter(BasePlatformAdapter):
             chat_id_alt=group_id if is_group else None)
         attachments_data = data_message.get("attachments", [])
         media_urls, media_types = [], []
-        # The fetch copies a sender-chosen file into Hermes' cache (AAC is remuxed through ffmpeg): only the
+        # The fetch copies a sender-chosen file into Synapse' cache (AAC is remuxed through ffmpeg): only the
         # gateway's explicit True permits it (dm_allow_from misses pairing and global allowlists). signal-cli
         # has already stored it unless its daemon runs with --ignore-attachments. The text still dispatches so
         # the runner applies denial/pairing.

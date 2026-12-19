@@ -18,10 +18,10 @@ import { UnservedProfileError } from './browser-served-profiles'
 import { BrowserReauthRequiredError, CloudMachineAsleepError } from './browser-transport'
 
 type RelayWindow = Window & {
-  __HERMES_AUTH_REQUIRED__?: boolean
-  __HERMES_BASE_PATH__?: string
-  __HERMES_UI_SURFACE__?: string
-  hermesDesktop?: Window['hermesDesktop']
+  __SYNAPSE_AUTH_REQUIRED__?: boolean
+  __SYNAPSE_BASE_PATH__?: string
+  __SYNAPSE_UI_SURFACE__?: string
+  synapseDesktop?: Window['synapseDesktop']
 }
 
 const win = window as unknown as RelayWindow
@@ -78,7 +78,7 @@ interface RecordedRequest {
 
 /** Record one request; whether it carries the Webapp's background marker. */
 function recorded(requests: RecordedRequest[], url: URL, init?: RequestInit): boolean {
-  const background = new Headers(init?.headers).get('X-Hermes-Background') === '1'
+  const background = new Headers(init?.headers).get('X-Synapse-Background') === '1'
   const body = init?.body ? JSON.parse(String(init.body)) : undefined
   requests.push({ background, body, method: init?.method || 'GET', path: url.pathname, search: url.search })
 
@@ -86,10 +86,10 @@ function recorded(requests: RecordedRequest[], url: URL, init?: RequestInit): bo
 }
 
 const relayedBackground = (path: string, background: boolean) =>
-  background && path.startsWith('/hermes/api/relay/mini/')
+  background && path.startsWith('/synapse/api/relay/mini/')
 
 /**
- * The serving gateway at /hermes, whose machine saved Mini; answers by path and records every
+ * The serving gateway at /synapse, whose machine saved Mini; answers by path and records every
  * request. A stalled Mini takes the request and never answers it. `miniServes` is the served set
  * Mini reports (its multiplexer's `gateway_shared_with`); left out, Mini reports none, as an older
  * one does. `miniProfiles` is what Mini has installed. A test changes either array to change Mini,
@@ -106,7 +106,7 @@ function servingGateway({
   miniProfiles?: string[]
   miniServes?: string[]
   miniStalled?: boolean
-  /** Mini is a sleeping Hermes Cloud machine: the relay refuses background reads of it. */
+  /** Mini is a sleeping Synapse Cloud machine: the relay refuses background reads of it. */
   miniAsleep?: boolean
 } = {}) {
   const requests: RecordedRequest[] = []
@@ -122,21 +122,21 @@ function servingGateway({
     }
     saved.rows = saved.rows.map(row => (row.id === 'mini' ? mini.row : row))
 
-    if (path === '/hermes/api/gateway-connections' && method === 'GET') {
+    if (path === '/synapse/api/gateway-connections' && method === 'GET') {
       return json(registryWith(saved.rows))
     }
 
-    if (path.startsWith('/hermes/api/gateway-connections') && method === 'POST') {
+    if (path.startsWith('/synapse/api/gateway-connections') && method === 'POST') {
       return json({ ok: true, registry: registryWith(saved.rows) })
     }
 
-    if (path === '/hermes/api/gateway-connections/mini' && method === 'DELETE') {
+    if (path === '/synapse/api/gateway-connections/mini' && method === 'DELETE') {
       saved.rows = []
 
       return json({ ok: true, registry: registryWith(saved.rows) })
     }
 
-    if (path === '/hermes/api/relay/mini/api/profiles') {
+    if (path === '/synapse/api/relay/mini/api/profiles') {
       if (miniStalled) {
         return new Promise<Response>((_resolve, reject) =>
           init?.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')))
@@ -146,25 +146,25 @@ function servingGateway({
       return json({ profiles: miniProfiles.map(name => ({ name })) })
     }
 
-    if (path === '/hermes/api/relay/mini/api/profiles/sessions') {
+    if (path === '/synapse/api/relay/mini/api/profiles/sessions') {
       return json({ sessions: [{ id: 'm1', profile: 'research', title: 'On Mini' }], total: 1 })
     }
 
-    if (path === '/hermes/api/relay/mini/api/status') {
+    if (path === '/synapse/api/relay/mini/api/status') {
       return json(miniServes ? { gateway_shared_with: miniServes } : {})
     }
 
-    if (path === '/hermes/api/relay/mini/api/profiles/active') {
+    if (path === '/synapse/api/relay/mini/api/profiles/active') {
       return json({ active: mini.own, current: mini.own })
     }
 
-    if (path === '/hermes/api/profiles') {
+    if (path === '/synapse/api/profiles') {
       return json({ profiles: [{ name: 'default' }] })
     }
 
     if (path.endsWith('/api/webapp/socket-ticket')) {
       const socket = url.searchParams.get('socket')
-      const where = path.startsWith('/hermes/api/relay/mini/') ? 'mini' : 'hub'
+      const where = path.startsWith('/synapse/api/relay/mini/') ? 'mini' : 'hub'
 
       return json({ ticket: `${where}-${socket}`, ttl_seconds: 30 })
     }
@@ -178,13 +178,13 @@ function servingGateway({
 }
 
 function install({ surface = 'webapp' } = {}) {
-  win.__HERMES_AUTH_REQUIRED__ = true
-  win.__HERMES_BASE_PATH__ = '/hermes'
-  win.__HERMES_UI_SURFACE__ = surface
+  win.__SYNAPSE_AUTH_REQUIRED__ = true
+  win.__SYNAPSE_BASE_PATH__ = '/synapse'
+  win.__SYNAPSE_UI_SURFACE__ = surface
 
   expect(installBrowserDesktopBridge()).toBe(true)
 
-  return win.hermesDesktop!
+  return win.synapseDesktop!
 }
 
 // Refusal wording below is classic's (`main`'s); shell-copy.test.ts covers the redesign's.
@@ -193,12 +193,12 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  delete win.__HERMES_AUTH_REQUIRED__
-  delete win.__HERMES_BASE_PATH__
-  delete win.__HERMES_UI_SURFACE__
+  delete win.__SYNAPSE_AUTH_REQUIRED__
+  delete win.__SYNAPSE_BASE_PATH__
+  delete win.__SYNAPSE_UI_SURFACE__
   clearWebappSession()
-  Reflect.deleteProperty(win, 'hermesDesktop')
-  document.documentElement.removeAttribute('data-hermes-desktop-host')
+  Reflect.deleteProperty(win, 'synapseDesktop')
+  document.documentElement.removeAttribute('data-synapse-desktop-host')
   window.localStorage.clear()
   window.history.replaceState(null, '', '/#/')
   $connection.set(null)
@@ -233,10 +233,10 @@ describe('a Webapp on a machine with saved gateway connections', () => {
     await desktop.connections!.remove('mini')
 
     expect(requests.filter(r => r.method !== 'GET').map(r => [r.method, r.path, r.body])).toEqual([
-      ['POST', '/hermes/api/gateway-connections/launch-mode', { mode: 'last-used' }],
-      ['POST', '/hermes/api/gateway-connections/mini/primary', undefined],
-      ['POST', '/hermes/api/gateway-connections', { kind: 'remote', label: 'Mini', token: 'tok', url: MINI.url }],
-      ['DELETE', '/hermes/api/gateway-connections/mini', undefined]
+      ['POST', '/synapse/api/gateway-connections/launch-mode', { mode: 'last-used' }],
+      ['POST', '/synapse/api/gateway-connections/mini/primary', undefined],
+      ['POST', '/synapse/api/gateway-connections', { kind: 'remote', label: 'Mini', token: 'tok', url: MINI.url }],
+      ['DELETE', '/synapse/api/gateway-connections/mini', undefined]
     ])
     expect(events).toContain('mini:removed')
   })
@@ -267,7 +267,7 @@ describe('a Webapp on a machine with saved gateway connections', () => {
       path: '/api/profiles/sessions'
     })
 
-    expect(requests.at(-1)?.path).toBe('/hermes/api/relay/mini/api/profiles/sessions')
+    expect(requests.at(-1)?.path).toBe('/synapse/api/relay/mini/api/profiles/sessions')
     expect(listed.sessions.map(session => session.connection_id)).toEqual(['mini'])
   })
 
@@ -283,7 +283,7 @@ describe('a Webapp on a machine with saved gateway connections', () => {
 
     expect(dial.ok).toBe(true)
     const url = new URL(dial.wsUrl)
-    expect(url.pathname).toBe('/hermes/api/relay/mini/api/ws')
+    expect(url.pathname).toBe('/synapse/api/relay/mini/api/ws')
     // The serving gateway mints Mini's own credential for the dial; none rides the browser's URL.
     expect(url.searchParams.has('ticket')).toBe(false)
     expect(url.searchParams.has('native_dial')).toBe(false)
@@ -323,12 +323,12 @@ describe('a Webapp on a machine with saved gateway connections', () => {
     )
 
     await desktop.terminal.start({ restoreKey: 'relayed' }).catch(() => undefined)
-    expect(dialed[0]?.pathname).toBe('/hermes/api/relay/mini/api/host-terminal')
+    expect(dialed[0]?.pathname).toBe('/synapse/api/relay/mini/api/host-terminal')
     expect(dialed[0]?.searchParams.has('ticket')).toBe(false)
     expect(dialed[0]?.searchParams.get('relay_ticket')).toBe('hub-relay')
 
     const stream = new URL(await desktop.getGatewayFileStreamUrl!({ connectionId: 'mini', path: '/tmp/a.png' }))
-    expect(stream.pathname.startsWith('/hermes/api/relay/mini/')).toBe(true)
+    expect(stream.pathname.startsWith('/synapse/api/relay/mini/')).toBe(true)
   })
 
   it('closes a terminal on the gateway it started on after the window moves to another', async () => {
@@ -338,7 +338,7 @@ describe('a Webapp on a machine with saved gateway connections', () => {
     const onMini = { ...(await desktop.getConnectionFor!({ connectionId: 'mini' })) }
     $connection.set(onMini)
     const dialed: URL[] = []
-    const META = '\u0000HERMES_TERMINAL_META:'
+    const META = '\u0000SYNAPSE_TERMINAL_META:'
 
     vi.stubGlobal(
       'WebSocket',
@@ -375,8 +375,8 @@ describe('a Webapp on a machine with saved gateway connections', () => {
     await desktop.terminal.dispose(started.id)
 
     expect(dialed.map(url => [url.pathname, url.searchParams.get('action')])).toEqual([
-      ['/hermes/api/relay/mini/api/host-terminal', null],
-      ['/hermes/api/relay/mini/api/host-terminal', 'close']
+      ['/synapse/api/relay/mini/api/host-terminal', null],
+      ['/synapse/api/relay/mini/api/host-terminal', 'close']
     ])
     expect(dialed[1]?.searchParams.get('attach')).toBe('t1')
   })
@@ -398,8 +398,8 @@ describe('a Webapp on a machine with saved gateway connections', () => {
     await desktop.saveImageBuffer(new TextEncoder().encode('<p>hi</p>'), '.html')
     const wrapper = new DOMParser().parseFromString(await blobs[0]!.text(), 'text/html')
 
-    expect(new URL(wrapper.querySelector('script')!.src).pathname).toBe('/hermes/assets/webapp-preview.js')
-    expect(new URL(wrapper.querySelector('iframe')!.src).pathname).toBe('/hermes/assets/webapp-preview.html')
+    expect(new URL(wrapper.querySelector('script')!.src).pathname).toBe('/synapse/assets/webapp-preview.js')
+    expect(new URL(wrapper.querySelector('iframe')!.src).pathname).toBe('/synapse/assets/webapp-preview.html')
   })
 
   it("keeps the default folder a saved gateway's profile chose apart from this gateway's", async () => {
@@ -456,7 +456,7 @@ describe('a Webapp on a machine with saved gateway connections', () => {
 
   it('opens a relayed session in a new window with its validated connectionId and profile without touching the opener', async () => {
     const requests = servingGateway()
-    window.history.replaceState(null, '', '/hermes?profile=default#/local-chat')
+    window.history.replaceState(null, '', '/synapse?profile=default#/local-chat')
     const desktop = install()
     await desktop.connections!.list()
     const openerConn = await desktop.getConnection()
@@ -471,7 +471,7 @@ describe('a Webapp on a machine with saved gateway connections', () => {
     expect(open).toHaveBeenCalledOnce()
     const [rawUrl, target, features] = open.mock.calls[0]
     const url = new URL(String(rawUrl))
-    expect(url.pathname).toBe('/hermes')
+    expect(url.pathname).toBe('/synapse')
     expect(url.searchParams.get('win')).toBe('secondary')
     expect(url.searchParams.get('connectionId')).toBe('mini')
     expect(url.searchParams.get('profile')).toBe('research')
@@ -480,12 +480,12 @@ describe('a Webapp on a machine with saved gateway connections', () => {
     expect(target).toBe('_blank')
     expect(features).toBe('noopener,noreferrer')
     expect($connection.get()).toBe(openerConn)
-    expect(window.location.href).toContain('/hermes?profile=default#/local-chat')
+    expect(window.location.href).toContain('/synapse?profile=default#/local-chat')
   })
 
   it('loads saved connections before validating a relayed pop-out when the cache is cold, and refuses unknown or untrusted ids', async () => {
     servingGateway()
-    window.history.replaceState(null, '', '/hermes?profile=default#/local-chat')
+    window.history.replaceState(null, '', '/synapse?profile=default#/local-chat')
     const desktop = install()
     const { open } = browserOpensWebappWindows()
 
@@ -506,18 +506,18 @@ describe('a Webapp on a machine with saved gateway connections', () => {
   it('hands a relayed pop-out through /webapp/window under privateSession without putting any token in the URL', async () => {
     const token = 't'.repeat(43)
     const ticket = 'w'.repeat(43)
-    win.__HERMES_BASE_PATH__ = '/hermes'
-    win.__HERMES_UI_SURFACE__ = 'webapp'
+    win.__SYNAPSE_BASE_PATH__ = '/synapse'
+    win.__SYNAPSE_UI_SURFACE__ = 'webapp'
     seedWebappSession(token)
-    window.history.replaceState(null, '', '/hermes?profile=default#/local-chat')
+    window.history.replaceState(null, '', '/synapse?profile=default#/local-chat')
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url: URL, init?: RequestInit) => {
-        if (url.pathname === '/hermes/api/gateway-connections') {
+        if (url.pathname === '/synapse/api/gateway-connections') {
           return json(registryWith([MINI]))
         }
 
-        if (url.pathname === '/hermes/api/webapp/window-ticket' && init?.method === 'POST') {
+        if (url.pathname === '/synapse/api/webapp/window-ticket' && init?.method === 'POST') {
           return json({ ticket })
         }
 
@@ -528,7 +528,7 @@ describe('a Webapp on a machine with saved gateway connections', () => {
     const open = vi.spyOn(window, 'open').mockImplementation(raw => {
       const handoff = new URL(String(raw))
       const params = new URLSearchParams(handoff.hash.slice(1))
-      const ch = new BroadcastChannel(`hermes.webapp.window:${params.get('channel')}`)
+      const ch = new BroadcastChannel(`synapse.webapp.window:${params.get('channel')}`)
       ch.onmessage = event => {
         if (event.data?.ticket) {
           ch.postMessage({ type: 'done' })
@@ -541,13 +541,13 @@ describe('a Webapp on a machine with saved gateway connections', () => {
     })
 
     expect(installBrowserDesktopBridge()).toBe(true)
-    const desktop = win.hermesDesktop!
+    const desktop = win.synapseDesktop!
     await desktop.connections!.list()
 
     const result = await desktop.openSessionWindow('m1', { connectionId: 'mini', profile: 'research' })
     expect(result).toEqual({ ok: true })
     const handoffUrl = new URL(String(open.mock.calls[0]?.[0]))
-    expect(handoffUrl.pathname).toBe('/hermes/webapp/window')
+    expect(handoffUrl.pathname).toBe('/synapse/webapp/window')
     expect(handoffUrl.href).not.toContain(token)
     expect(handoffUrl.href).not.toContain(ticket)
     const fragment = new URLSearchParams(handoffUrl.hash.slice(1))
@@ -576,31 +576,31 @@ describe('a Webapp on a machine with saved gateway connections', () => {
   })
 
   it('surfaces sign-in and launch-required errors instead of swallowing them into missing-connection errors', async () => {
-    win.__HERMES_BASE_PATH__ = '/hermes'
-    win.__HERMES_UI_SURFACE__ = 'webapp'
+    win.__SYNAPSE_BASE_PATH__ = '/synapse'
+    win.__SYNAPSE_UI_SURFACE__ = 'webapp'
     vi.stubGlobal('fetch', vi.fn())
     expect(installBrowserDesktopBridge()).toBe(true)
 
-    await expect(win.hermesDesktop!.getConnectionFor!({ connectionId: 'mini', profile: 'research' })).rejects.toThrow(
+    await expect(win.synapseDesktop!.getConnectionFor!({ connectionId: 'mini', profile: 'research' })).rejects.toThrow(
       WEBAPP_LAUNCH_REQUIRED
     )
 
-    Reflect.deleteProperty(win, 'hermesDesktop')
-    document.documentElement.removeAttribute('data-hermes-desktop-host')
-    win.__HERMES_AUTH_REQUIRED__ = true
-    window.addEventListener('hermes:browser-reauth-required', event => event.preventDefault(), { once: true })
+    Reflect.deleteProperty(win, 'synapseDesktop')
+    document.documentElement.removeAttribute('data-synapse-desktop-host')
+    win.__SYNAPSE_AUTH_REQUIRED__ = true
+    window.addEventListener('synapse:browser-reauth-required', event => event.preventDefault(), { once: true })
     vi.stubGlobal(
       'fetch',
       vi
         .fn()
         .mockResolvedValue(
-          json({ detail: 'Sign in required', error: 'session_expired', login_url: '/hermes/login?next=%2F' }, 401)
+          json({ detail: 'Sign in required', error: 'session_expired', login_url: '/synapse/login?next=%2F' }, 401)
         )
     )
     expect(installBrowserDesktopBridge()).toBe(true)
 
     await expect(
-      win.hermesDesktop!.getConnectionFor!({ connectionId: 'mini', profile: 'research' })
+      win.synapseDesktop!.getConnectionFor!({ connectionId: 'mini', profile: 'research' })
     ).rejects.toBeInstanceOf(BrowserReauthRequiredError)
   })
 
@@ -624,7 +624,7 @@ describe('a Webapp on a machine with saved gateway connections', () => {
     const roster = await desktop.getAgentRoster!()
 
     // The roster's read is marked background, so the relay did not wake Mini for it.
-    const reads = requests.filter(entry => entry.path === '/hermes/api/relay/mini/api/profiles')
+    const reads = requests.filter(entry => entry.path === '/synapse/api/relay/mini/api/profiles')
     expect(reads.map(entry => entry.background)).toEqual([true])
     expect(roster.sources.find(source => source.connectionId === 'mini')).toMatchObject({
       error: 'connect-on-demand',
@@ -639,7 +639,7 @@ describe('a Webapp on a machine with saved gateway connections', () => {
     })
     // Only the roster's own read was marked: nothing the user does carries the marker.
     expect(requests.filter(entry => entry.background).map(entry => entry.path)).toEqual([
-      '/hermes/api/relay/mini/api/profiles'
+      '/synapse/api/relay/mini/api/profiles'
     ])
   })
 
@@ -648,14 +648,14 @@ describe('a Webapp on a machine with saved gateway connections', () => {
     const requests = servingGateway({ mini: { own: 'default', row: cloud }, miniAsleep: true })
     const desktop = install()
     await desktop.connections!.list()
-    const reached = () => requests.filter(entry => entry.path === '/hermes/api/relay/mini/api/status').length
+    const reached = () => requests.filter(entry => entry.path === '/synapse/api/relay/mini/api/status').length
 
     // A reconnect, probe, boot or plugin dial resolves the connection without sending it anything.
     await desktop.getConnectionFor!({ connectionId: 'mini', profile: 'default' })
     expect(reached()).toBe(0)
     // The user's open is the one request that may wake it: unmarked, so the relay sends it on.
     await desktop.getConnectionFor!({ connectionId: 'mini', profile: 'default', wake: true })
-    expect(requests.filter(entry => entry.path === '/hermes/api/relay/mini/api/status').map(e => e.background)).toEqual([
+    expect(requests.filter(entry => entry.path === '/synapse/api/relay/mini/api/status').map(e => e.background)).toEqual([
       false
     ])
   })
@@ -827,17 +827,17 @@ describe('saved SSH machines in the Webapp', () => {
     const fetchMock = vi.fn(async (url: URL, init?: RequestInit) => {
       const path = url.pathname
 
-      if (path === '/hermes/api/gateway-connections') {
+      if (path === '/synapse/api/gateway-connections') {
         const rows = includeStalledMini ? [MINI, box.row] : [box.row]
 
         return json(registryWith(rows))
       }
 
-      if (path === '/hermes/api/profiles') {
+      if (path === '/synapse/api/profiles') {
         return json({ profiles: [{ name: 'default' }] })
       }
 
-      if (path === '/hermes/api/relay/mini/api/profiles') {
+      if (path === '/synapse/api/relay/mini/api/profiles') {
         signals.set('mini', init?.signal ?? undefined)
 
         return new Promise<Response>((_resolve, reject) =>
@@ -845,7 +845,7 @@ describe('saved SSH machines in the Webapp', () => {
         )
       }
 
-      if (path === '/hermes/api/relay/box/api/profiles') {
+      if (path === '/synapse/api/relay/box/api/profiles') {
         signals.set('box', init?.signal ?? undefined)
 
         if (boxStalled) {
@@ -872,11 +872,11 @@ describe('saved SSH machines in the Webapp', () => {
         return json({ profiles: boxProfiles.map(name => ({ name })) })
       }
 
-      if (path === '/hermes/api/relay/box/api/status') {
+      if (path === '/synapse/api/relay/box/api/status') {
         return json(boxServes ? { gateway_shared_with: boxServes } : {})
       }
 
-      if (path === '/hermes/api/relay/box/api/profiles/active') {
+      if (path === '/synapse/api/relay/box/api/profiles/active') {
         return json({ active: box.own, current: box.own })
       }
 
@@ -894,7 +894,7 @@ describe('saved SSH machines in the Webapp', () => {
 
   it("lists a saved SSH machine's profiles in the roster and opens its descriptor, socket and pop-out through the relay", async () => {
     sshGateway({ boxServes: ['default', 'research'] })
-    window.history.replaceState(null, '', '/hermes?profile=default#/local-chat')
+    window.history.replaceState(null, '', '/synapse?profile=default#/local-chat')
     const desktop = install()
     const { open } = browserOpensWebappWindows()
 
@@ -931,7 +931,7 @@ describe('saved SSH machines in the Webapp', () => {
 
     expect(dial.ok).toBe(true)
     const dialUrl = new URL(dial.wsUrl)
-    expect(dialUrl.pathname).toBe('/hermes/api/relay/box/api/ws')
+    expect(dialUrl.pathname).toBe('/synapse/api/relay/box/api/ws')
     expect(dialUrl.searchParams.get('profile')).toBe('research')
     expect(dialUrl.searchParams.get('relay_ticket')).toBe('hub-relay')
 
@@ -1027,7 +1027,7 @@ describe('saved SSH machines in the Webapp', () => {
   it.each([
     ['user', { user: 'bob' }],
     ['keyPath', { keyPath: '/keys/other' }],
-    ['remoteHermesPath', { remoteHermesPath: '/opt/hermes/bin/hermes' }],
+    ['remoteSynapsePath', { remoteSynapsePath: '/opt/synapse/bin/synapse' }],
     ['remoteProfile', { remoteProfile: 'ops' }]
   ] as const)('reports an edited SSH %s as updated and re-reads its served profiles', async (_field, patch) => {
     const box = { own: 'default', row: { ...SSH_BOX, user: 'alice' } }
@@ -1073,11 +1073,11 @@ describe('saved SSH machines in the Webapp', () => {
         const path = url.pathname
         const background = recorded(requests, url, init)
 
-        if (path === '/hermes/api/gateway-connections') {
+        if (path === '/synapse/api/gateway-connections') {
           return json(registryWith([MINI]))
         }
 
-        if (path === '/hermes/api/profiles/sessions/sidebar') {
+        if (path === '/synapse/api/profiles/sessions/sidebar') {
           return json({
             cron: { sessions: [] },
             errors: [],
@@ -1086,7 +1086,7 @@ describe('saved SSH machines in the Webapp', () => {
           })
         }
 
-        if (path === '/hermes/api/relay/mini/api/profiles/sessions/sidebar') {
+        if (path === '/synapse/api/relay/mini/api/profiles/sessions/sidebar') {
           expect(background).toBe(true)
           expect(url.searchParams.has('profile')).toBe(false)
 
@@ -1121,7 +1121,7 @@ describe('saved SSH machines in the Webapp', () => {
     expect(sidebar.recents.sessions.filter(row => row.connection_id === 'local')).toHaveLength(50)
     expect(sidebar.recents.uncovered_connections).toEqual([])
     expect(
-      requests.some(req => req.path === '/hermes/api/relay/mini/api/profiles/sessions/sidebar' && req.background)
+      requests.some(req => req.path === '/synapse/api/relay/mini/api/profiles/sessions/sidebar' && req.background)
     ).toBe(true)
   })
 
@@ -1138,7 +1138,7 @@ describe('saved SSH machines in the Webapp', () => {
 
     expect(sidebar.recents.uncovered_connections).toEqual(['mini'])
     expect(
-      requests.some(req => req.path === '/hermes/api/relay/mini/api/profiles/sessions/sidebar' && req.background)
+      requests.some(req => req.path === '/synapse/api/relay/mini/api/profiles/sessions/sidebar' && req.background)
     ).toBe(true)
   })
 
@@ -1146,15 +1146,15 @@ describe('saved SSH machines in the Webapp', () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url: URL) => {
-        if (url.pathname === '/hermes/api/gateway-connections') {
+        if (url.pathname === '/synapse/api/gateway-connections') {
           return json(registryWith([MINI]))
         }
 
-        if (url.pathname === '/hermes/api/profiles/sessions') {
+        if (url.pathname === '/synapse/api/profiles/sessions') {
           return json({ sessions: [{ archived: false, id: 'local-pin', pinned: true, profile: 'default' }], total: 0 })
         }
 
-        if (url.pathname === '/hermes/api/relay/mini/api/profiles/sessions') {
+        if (url.pathname === '/synapse/api/relay/mini/api/profiles/sessions') {
           return json({
             sessions: [
               { archived: true, id: 'mini-arch', pinned: false, profile: 'agent-a' },
@@ -1180,11 +1180,11 @@ describe('saved SSH machines in the Webapp', () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url: URL) => {
-        if (url.pathname === '/hermes/api/gateway-connections') {
+        if (url.pathname === '/synapse/api/gateway-connections') {
           return json(registryWith([MINI]))
         }
 
-        if (url.pathname === '/hermes/api/profiles/sessions/sidebar') {
+        if (url.pathname === '/synapse/api/profiles/sessions/sidebar') {
           return json({
             cron: { sessions: [] },
             errors: [],
@@ -1197,7 +1197,7 @@ describe('saved SSH machines in the Webapp', () => {
           })
         }
 
-        if (url.pathname === '/hermes/api/relay/mini/api/profiles/sessions/sidebar') {
+        if (url.pathname === '/synapse/api/relay/mini/api/profiles/sessions/sidebar') {
           return json({
             cron: { sessions: [] },
             errors: [{ error: 'database is locked', profile: 'agent-a' }],
@@ -1247,11 +1247,11 @@ describe('saved SSH machines in the Webapp', () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url: URL) => {
-        if (url.pathname === '/hermes/api/gateway-connections') {
+        if (url.pathname === '/synapse/api/gateway-connections') {
           return json(registryWith([MINI]))
         }
 
-        if (url.pathname === '/hermes/api/profiles/sessions/sidebar') {
+        if (url.pathname === '/synapse/api/profiles/sessions/sidebar') {
           return json({
             cron: { sessions: [] },
             errors: [],
@@ -1264,7 +1264,7 @@ describe('saved SSH machines in the Webapp', () => {
           })
         }
 
-        if (url.pathname === '/hermes/api/relay/mini/api/profiles/sessions/sidebar') {
+        if (url.pathname === '/synapse/api/relay/mini/api/profiles/sessions/sidebar') {
           return json({
             cron: { sessions: [] },
             errors: [],
@@ -1301,11 +1301,11 @@ describe('saved SSH machines in the Webapp', () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url: URL) => {
-        if (url.pathname === '/hermes/api/gateway-connections') {
+        if (url.pathname === '/synapse/api/gateway-connections') {
           return json(registryWith([MINI]))
         }
 
-        if (url.pathname === '/hermes/api/profiles/sessions/sidebar') {
+        if (url.pathname === '/synapse/api/profiles/sessions/sidebar') {
           return json({
             cron: { sessions: [] },
             errors: [{ error: 'primary io error', profile: 'default' }],
@@ -1319,7 +1319,7 @@ describe('saved SSH machines in the Webapp', () => {
           })
         }
 
-        if (url.pathname === '/hermes/api/relay/mini/api/profiles/sessions/sidebar') {
+        if (url.pathname === '/synapse/api/relay/mini/api/profiles/sessions/sidebar') {
           return json({
             cron: { sessions: [] },
             errors: [],
@@ -1365,15 +1365,15 @@ describe('saved SSH machines in the Webapp', () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url: URL) => {
-        if (url.pathname === '/hermes/api/gateway-connections') {
+        if (url.pathname === '/synapse/api/gateway-connections') {
           return json(registryWith([MINI]))
         }
 
-        if (url.pathname === '/hermes/api/profiles/sessions') {
+        if (url.pathname === '/synapse/api/profiles/sessions') {
           return json({ detail: 'Not Found' }, 404)
         }
 
-        if (url.pathname === '/hermes/api/sessions') {
+        if (url.pathname === '/synapse/api/sessions') {
           const limit = Number(url.searchParams.get('limit') || 20)
           const offset = Number(url.searchParams.get('offset') || 0)
           primaryLegacyLimits.push(limit)
@@ -1388,7 +1388,7 @@ describe('saved SSH machines in the Webapp', () => {
           })
         }
 
-        if (url.pathname === '/hermes/api/relay/mini/api/profiles/sessions') {
+        if (url.pathname === '/synapse/api/relay/mini/api/profiles/sessions') {
           return json({
             sessions: [{ id: 'mini-1', last_active: 5000, profile: 'agent-a' }],
             total: 1
@@ -1417,15 +1417,15 @@ describe('saved SSH machines in the Webapp', () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url: URL) => {
-        if (url.pathname === '/hermes/api/gateway-connections') {
+        if (url.pathname === '/synapse/api/gateway-connections') {
           return json(registryWith([MINI]))
         }
 
-        if (url.pathname === '/hermes/api/profiles/sessions/sidebar') {
+        if (url.pathname === '/synapse/api/profiles/sessions/sidebar') {
           return json({ detail: 'Not Found' }, 404)
         }
 
-        if (url.pathname === '/hermes/api/profiles/sessions') {
+        if (url.pathname === '/synapse/api/profiles/sessions') {
           const source = url.searchParams.get('source')
 
           if (source === 'cron') {
@@ -1446,7 +1446,7 @@ describe('saved SSH machines in the Webapp', () => {
           return json({ sessions: [], total: 0 })
         }
 
-        if (url.pathname === '/hermes/api/relay/mini/api/profiles/sessions/sidebar') {
+        if (url.pathname === '/synapse/api/relay/mini/api/profiles/sessions/sidebar') {
           return json({
             cron: { sessions: [] },
             errors: [],
@@ -1488,15 +1488,15 @@ describe('saved SSH machines in the Webapp', () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url: URL) => {
-        if (url.pathname === '/hermes/api/gateway-connections') {
+        if (url.pathname === '/synapse/api/gateway-connections') {
           return json(registryWith([MINI]))
         }
 
-        if (url.pathname === '/hermes/api/relay/mini/api/profiles/sessions/sidebar') {
+        if (url.pathname === '/synapse/api/relay/mini/api/profiles/sessions/sidebar') {
           return json({ detail: 'service unavailable' }, 503)
         }
 
-        if (url.pathname === '/hermes/api/profiles/sessions/sidebar') {
+        if (url.pathname === '/synapse/api/profiles/sessions/sidebar') {
           return json({
             cron: { sessions: [] },
             errors: [],
@@ -1532,7 +1532,7 @@ describe('saved SSH machines in the Webapp', () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url: URL) => {
-        if (url.pathname === '/hermes/api/gateway-connections') {
+        if (url.pathname === '/synapse/api/gateway-connections') {
           return json(registryWith([MINI]))
         }
 
@@ -1554,11 +1554,11 @@ describe('saved SSH machines in the Webapp', () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url: URL) => {
-        if (url.pathname === '/hermes/api/gateway-connections') {
+        if (url.pathname === '/synapse/api/gateway-connections') {
           return new Promise(() => undefined)
         }
 
-        if (url.pathname === '/hermes/api/profiles/sessions/sidebar') {
+        if (url.pathname === '/synapse/api/profiles/sessions/sidebar') {
           return json({
             cron: { sessions: [] },
             errors: [],
@@ -1597,11 +1597,11 @@ describe('saved SSH machines in the Webapp', () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url: URL) => {
-        if (url.pathname === '/hermes/api/gateway-connections') {
+        if (url.pathname === '/synapse/api/gateway-connections') {
           return json(registryWith([]))
         }
 
-        if (url.pathname === '/hermes/api/profiles/sessions') {
+        if (url.pathname === '/synapse/api/profiles/sessions') {
           const limit = Number(url.searchParams.get('limit') || 20)
           const offset = Number(url.searchParams.get('offset') || 0)
 
@@ -1635,7 +1635,7 @@ describe('saved SSH machines in the Webapp', () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url: URL) => {
-        if (url.pathname === '/hermes/api/profiles/sessions') {
+        if (url.pathname === '/synapse/api/profiles/sessions') {
           const limit = Number(url.searchParams.get('limit') || 20)
           const offset = Number(url.searchParams.get('offset') || 0)
           warmOffsets.push(offset)
@@ -1668,11 +1668,11 @@ describe('saved SSH machines in the Webapp', () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url: URL) => {
-        if (url.pathname === '/hermes/api/gateway-connections') {
+        if (url.pathname === '/synapse/api/gateway-connections') {
           return json(registryWith([MINI]))
         }
 
-        if (url.pathname === '/hermes/api/relay/mini/api/profiles/sessions/sidebar') {
+        if (url.pathname === '/synapse/api/relay/mini/api/profiles/sessions/sidebar') {
           return json({
             cron: { sessions: [] },
             errors: [],
@@ -1685,7 +1685,7 @@ describe('saved SSH machines in the Webapp', () => {
           })
         }
 
-        if (url.pathname === '/hermes/api/profiles/sessions/sidebar') {
+        if (url.pathname === '/synapse/api/profiles/sessions/sidebar') {
           return json({ detail: 'internal error' }, 500)
         }
 
@@ -1725,14 +1725,14 @@ describe('saved SSH machines in the Webapp', () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url: URL) => {
-        if (url.pathname === '/hermes/api/gateway-connections') {
+        if (url.pathname === '/synapse/api/gateway-connections') {
           return json(registryWith([MINI]))
         }
 
         const offset = Number(url.searchParams.get('offset') || 0)
         const limit = Number(url.searchParams.get('limit') || 50)
 
-        if (url.pathname === '/hermes/api/profiles/sessions') {
+        if (url.pathname === '/synapse/api/profiles/sessions') {
           expect(limit).toBeLessThanOrEqual(500)
 
           return json({
@@ -1741,7 +1741,7 @@ describe('saved SSH machines in the Webapp', () => {
           })
         }
 
-        if (url.pathname === '/hermes/api/relay/mini/api/profiles/sessions') {
+        if (url.pathname === '/synapse/api/relay/mini/api/profiles/sessions') {
           expect(limit).toBeLessThanOrEqual(500)
 
           return json({
@@ -1783,19 +1783,19 @@ describe('saved SSH machines in the Webapp', () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url: URL) => {
-        if (url.pathname === '/hermes/api/gateway-connections') {
+        if (url.pathname === '/synapse/api/gateway-connections') {
           return json(registryWith([MINI]))
         }
 
-        if (url.pathname === '/hermes/api/profiles/sessions') {
+        if (url.pathname === '/synapse/api/profiles/sessions') {
           return json({ sessions: [{ id: 'local-0', last_active: 4000, profile: 'default' }], total: 1 })
         }
 
-        if (url.pathname === '/hermes/api/relay/mini/api/profiles/sessions') {
+        if (url.pathname === '/synapse/api/relay/mini/api/profiles/sessions') {
           return json({ detail: 'Not Found' }, 404)
         }
 
-        if (url.pathname === '/hermes/api/relay/mini/api/sessions') {
+        if (url.pathname === '/synapse/api/relay/mini/api/sessions') {
           const limit = Number(url.searchParams.get('limit') || 20)
           const offset = Number(url.searchParams.get('offset') || 0)
           legacyLimits.push(limit)
@@ -1841,22 +1841,22 @@ describe('saved SSH machines in the Webapp', () => {
         messaging: { sessions: [], total: 0 },
         recents: { profile_totals: { default: 1 }, sessions: [{ id, last_active: lastActive, profile: 'default' }], total: 1 }
       })
-    window.history.replaceState(null, '', '/hermes/?win=secondary&connectionId=mini&profile=default')
+    window.history.replaceState(null, '', '/synapse/?win=secondary&connectionId=mini&profile=default')
 
     try {
       vi.stubGlobal(
         'fetch',
         vi.fn(async (url: URL, init?: RequestInit) => {
           recorded(requests, url, init)
-          if (url.pathname === '/hermes/api/gateway-connections') {
+          if (url.pathname === '/synapse/api/gateway-connections') {
             return json(registryWith([MINI]))
           }
 
-          if (url.pathname === '/hermes/api/profiles/sessions/sidebar') {
+          if (url.pathname === '/synapse/api/profiles/sessions/sidebar') {
             return sidebarPage('hub-1', 2000)
           }
 
-          if (url.pathname === '/hermes/api/relay/mini/api/profiles/sessions/sidebar') {
+          if (url.pathname === '/synapse/api/relay/mini/api/profiles/sessions/sidebar') {
             return sidebarPage('mini-1', 1000)
           }
 
@@ -1873,10 +1873,10 @@ describe('saved SSH machines in the Webapp', () => {
       expect(sidebar.recents.sessions).toEqual([
         expect.objectContaining({ connection_id: 'mini', id: 'mini-1', profile: 'default' })
       ])
-      expect(requests.some(req => req.path === '/hermes/api/profiles/sessions/sidebar')).toBe(false)
-      expect(requests.some(req => req.path === '/hermes/api/relay/mini/api/profiles/sessions/sidebar')).toBe(true)
+      expect(requests.some(req => req.path === '/synapse/api/profiles/sessions/sidebar')).toBe(false)
+      expect(requests.some(req => req.path === '/synapse/api/relay/mini/api/profiles/sessions/sidebar')).toBe(true)
     } finally {
-      window.history.replaceState(null, '', '/hermes/')
+      window.history.replaceState(null, '', '/synapse/')
     }
   })
 
@@ -1890,25 +1890,25 @@ describe('saved SSH machines in the Webapp', () => {
       profile: 'default'
     }))
     const legacyLimits: number[] = []
-    window.history.replaceState(null, '', '/hermes/?win=secondary&connectionId=mini&profile=default')
+    window.history.replaceState(null, '', '/synapse/?win=secondary&connectionId=mini&profile=default')
 
     try {
       vi.stubGlobal(
         'fetch',
         vi.fn(async (url: URL, init?: RequestInit) => {
           recorded(requests, url, init)
-          if (url.pathname === '/hermes/api/gateway-connections') {
+          if (url.pathname === '/synapse/api/gateway-connections') {
             return json(registryWith([MINI]))
           }
 
           if (
-            url.pathname === '/hermes/api/relay/mini/api/profiles/sessions/sidebar' ||
-            url.pathname === '/hermes/api/relay/mini/api/profiles/sessions'
+            url.pathname === '/synapse/api/relay/mini/api/profiles/sessions/sidebar' ||
+            url.pathname === '/synapse/api/relay/mini/api/profiles/sessions'
           ) {
             return json({ detail: 'Not Found' }, 404)
           }
 
-          if (url.pathname === '/hermes/api/relay/mini/api/sessions') {
+          if (url.pathname === '/synapse/api/relay/mini/api/sessions') {
             const limit = Number(url.searchParams.get('limit') || 20)
             const offset = Number(url.searchParams.get('offset') || 0)
 
@@ -1947,28 +1947,28 @@ describe('saved SSH machines in the Webapp', () => {
       expect(
         requests.some(
           req =>
-            req.path === '/hermes/api/profiles/sessions/sidebar' ||
-            req.path === '/hermes/api/profiles/sessions' ||
-            req.path === '/hermes/api/sessions'
+            req.path === '/synapse/api/profiles/sessions/sidebar' ||
+            req.path === '/synapse/api/profiles/sessions' ||
+            req.path === '/synapse/api/sessions'
         )
       ).toBe(false)
     } finally {
-      window.history.replaceState(null, '', '/hermes/')
+      window.history.replaceState(null, '', '/synapse/')
     }
   })
 
   it('excludes non-archived pinned backfill on archived=only reads in a pinned relayed pop-out', async () => {
-    window.history.replaceState(null, '', '/hermes/?win=secondary&connectionId=mini&profile=default')
+    window.history.replaceState(null, '', '/synapse/?win=secondary&connectionId=mini&profile=default')
 
     try {
       vi.stubGlobal(
         'fetch',
         vi.fn(async (url: URL) => {
-          if (url.pathname === '/hermes/api/gateway-connections') {
+          if (url.pathname === '/synapse/api/gateway-connections') {
             return json(registryWith([MINI]))
           }
 
-          if (url.pathname === '/hermes/api/relay/mini/api/profiles/sessions') {
+          if (url.pathname === '/synapse/api/relay/mini/api/profiles/sessions') {
             expect(url.searchParams.get('offset')).toBe('500')
 
             return json({
@@ -1991,7 +1991,7 @@ describe('saved SSH machines in the Webapp', () => {
       })
       expect(page.sessions.map(row => `${row.connection_id}:${row.id}`)).toEqual(['mini:mini-arch-500'])
     } finally {
-      window.history.replaceState(null, '', '/hermes/')
+      window.history.replaceState(null, '', '/synapse/')
     }
   })
 })

@@ -9,12 +9,12 @@ beforeEach(() => {
 // Boots in the classic shell with the real tree store, registry and shell switch; the Bots pane
 // follows `$botsPaneHosted` exactly as the plugin's register() does.
 async function bootClassicWithBots() {
-  window.localStorage.setItem('hermes.desktop.agentShell.v1', 'false')
+  window.localStorage.setItem('synapse.desktop.agentShell.v1', 'false')
   const { BOTS_PANE_ID, bindBotsPaneToShell } = await import('./bots-pane-shell')
   const { findGroupOfPane, group, split } = await import('@/components/pane-shell/tree/model')
   const tree = await import('@/components/pane-shell/tree/store')
   const { registry } = await import('@/contrib/registry')
-  const { $botsPaneHosted } = await import('@/plugins/hermes-bots/bots-pane-host')
+  const { $botsPaneHosted } = await import('@/plugins/synapse-bots/bots-pane-host')
   const { $shellChoice } = await import('@/store/shell-variant')
 
   registry.registerMany([
@@ -50,11 +50,11 @@ async function bootClassicWithBots() {
 it('keeps the unregistered Bots pane out of the redesign layout and hands classic its tab back', async () => {
   const { $shellChoice, zoneOfBots } = await bootClassicWithBots()
 
-  expect(zoneOfBots()).toEqual(['sessions', 'hermes-bots:pane'])
+  expect(zoneOfBots()).toEqual(['sessions', 'synapse-bots:pane'])
 
   $shellChoice.set(true)
   expect(zoneOfBots()).toBeUndefined()
 
   $shellChoice.set(false)
-  expect(zoneOfBots()).toEqual(['sessions', 'hermes-bots:pane'])
+  expect(zoneOfBots()).toEqual(['sessions', 'synapse-bots:pane'])
 })

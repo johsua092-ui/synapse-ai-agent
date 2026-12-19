@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { useRef } from 'react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-import type { HermesGateway } from '@/hermes'
+import type { SynapseGateway } from '@/synapse'
 import type { ChatMessage } from '@/lib/chat-messages'
 import { $composerAutopredict, setComposerAutopredict } from '@/store/composer-autopredict'
 import { noteGatewaySocketState } from '@/store/gateway-socket-states'
@@ -13,7 +13,7 @@ import { HistoryGhost, useHistorySuggestion } from './history-ghost'
 import { rememberPrompt, resetPromptHistoryCache } from './prompt-history'
 import { RICH_INPUT_SLOT } from './rich-editor'
 
-function Composer({ gateway }: { gateway: HermesGateway }) {
+function Composer({ gateway }: { gateway: SynapseGateway }) {
   const editorRef = useRef<HTMLDivElement>(null)
   const { candidates } = useHistorySuggestion({ gateway, profile: 'default', sessionId: null })
 
@@ -31,7 +31,7 @@ function Composer({ gateway }: { gateway: HermesGateway }) {
   )
 }
 
-function GatedComposer({ gateway }: { gateway: HermesGateway }) {
+function GatedComposer({ gateway }: { gateway: SynapseGateway }) {
   const editorRef = useRef<HTMLDivElement>(null)
   const enabled = useStore($composerAutopredict)
   const { candidates } = useHistorySuggestion({ enabled, gateway, profile: 'default', sessionId: null })
@@ -75,7 +75,7 @@ it.each(['disconnect', 'pick'])('clears the painted suffix on %s without editing
   const a = client(['private on A'])
   // jsdom does not lay out the two spans on a line.
   vi.spyOn(Element.prototype, 'getClientRects').mockReturnValue([new DOMRect()] as unknown as DOMRectList)
-  const { rerender } = render(<Composer gateway={a as unknown as HermesGateway} />)
+  const { rerender } = render(<Composer gateway={a as unknown as SynapseGateway} />)
   const editor = screen.getByRole('textbox')
   editor.focus()
   editor.textContent = 'priv'
@@ -89,7 +89,7 @@ it.each(['disconnect', 'pick'])('clears the painted suffix on %s without editing
     a.socketIdentity = null
     act(() => noteGatewaySocketState())
   } else {
-    rerender(<Composer gateway={client([]) as unknown as HermesGateway} />)
+    rerender(<Composer gateway={client([]) as unknown as SynapseGateway} />)
   }
 
   await nextFrame()
@@ -108,7 +108,7 @@ const pendingSaveGateway = () => {
         ? new Promise((_resolve, reject) => (fail = reject))
         : Promise.resolve({ entries: [] })
     )
-  } as unknown as HermesGateway
+  } as unknown as SynapseGateway
 
   return { fail: (error: unknown) => fail(error), gateway }
 }
@@ -175,7 +175,7 @@ const autopredictGateway = (entries: string[]) =>
   ({
     socketIdentity: {} as object | null,
     request: vi.fn().mockResolvedValue({ entries })
-  }) as unknown as HermesGateway
+  }) as unknown as SynapseGateway
 
 it('clears a painted suffix and releases Right arrow when autopredict is turned off', async () => {
   vi.spyOn(Element.prototype, 'getClientRects').mockReturnValue([new DOMRect()] as unknown as DOMRectList)

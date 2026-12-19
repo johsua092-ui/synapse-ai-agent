@@ -4,7 +4,7 @@ A card's signatures are a JWS (RFC 7515) over the JCS-canonicalised card (RFC 87
 security guidance is that an *unverified* card is attacker-controlled data: its endpoints and
 skills must not be trusted until a signature is checked against a key the client already trusts.
 Without this check, a peer that serves a card ``signatures`` entry forged with an attacker's key
-under a legitimate signer's ``kid`` is accepted silently (hermes-agent#150793).
+under a legitimate signer's ``kid`` is accepted silently (synapse-agent#150793).
 
 This module is inert until ``A2A_TRUSTED_SIGNERS`` is configured: with no trust anchors a card
 cannot be verified either way, so the behaviour is unchanged except for a one-line warning. Once

@@ -19,7 +19,7 @@ from bots import roster_probe as bot_mode_probe
 
 @pytest.fixture
 def home(tmp_path):
-    h = tmp_path / ".hermes"
+    h = tmp_path / ".synapse"
     h.mkdir()
     return h
 

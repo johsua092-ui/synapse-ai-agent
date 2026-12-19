@@ -28,7 +28,7 @@ def _session(owner_task_id="task-a", session_key="key-a", task_id="container-a",
 
 @pytest.fixture()
 def reg(monkeypatch):
-    monkeypatch.setattr("hermes_cli.process_identity._update_supervised_pgids", lambda verb, pgids: None)
+    monkeypatch.setattr("synapse_cli.process_identity._update_supervised_pgids", lambda verb, pgids: None)
     registry = ProcessRegistry()
     monkeypatch.setattr(pr, "process_registry", registry)
     monkeypatch.setattr(pm, "process_registry", registry)
@@ -83,7 +83,7 @@ def test_resumed_api_run_keeps_access_after_compression(monkeypatch):
     fresh run id, so after a rotation only the task's own lineage ties the caller to its process."""
     from persistence_assembly import open_persistence, profile_scope
     from tests.fixtures.storage_seed import seed_session
-    monkeypatch.setattr("hermes_cli.process_identity._update_supervised_pgids", lambda verb, pgids: None)
+    monkeypatch.setattr("synapse_cli.process_identity._update_supervised_pgids", lambda verb, pgids: None)
     registry = ProcessRegistry()
     monkeypatch.setattr(pr, "process_registry", registry)
     monkeypatch.setattr(pm, "process_registry", registry)

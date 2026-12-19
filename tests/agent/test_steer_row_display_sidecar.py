@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 
 from agent.prompt_builder import format_steer_marker
-from hermes_cli.web_routers.sessions import _project_for_display
+from synapse_cli.web_routers.sessions import _project_for_display
 from persistence_assembly import open_persistence, profile_scope
 from tests.fixtures.storage_read import conversation, transcript_rows
 from tests.fixtures.storage_seed import seed_messages, seed_session

@@ -1,4 +1,4 @@
-import type { ProfileScope } from '@/hermes'
+import type { ProfileScope } from '@/synapse'
 import { translateNow } from '@/i18n'
 import { providerDisplayName } from '@/lib/model-status-label'
 import { notify, notifyError } from '@/store/notifications'

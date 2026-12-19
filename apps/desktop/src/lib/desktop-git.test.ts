@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { setApiRequestConnection } from '@/hermes'
+import { setApiRequestConnection } from '@/synapse'
 import { $connection } from '@/store/session'
 
 import { desktopGit, desktopGitFor } from './desktop-git'
@@ -33,7 +33,7 @@ const api = vi.fn(async ({ path }: { path: string }): Promise<unknown> => {
 
 describe('desktop git facade', () => {
   beforeEach(() => {
-    vi.stubGlobal('window', { hermesDesktop: { api, git: localGit } })
+    vi.stubGlobal('window', { synapseDesktop: { api, git: localGit } })
     $connection.set(null)
   })
 

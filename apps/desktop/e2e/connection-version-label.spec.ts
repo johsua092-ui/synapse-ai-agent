@@ -38,7 +38,7 @@ const { WebSocketServer } = createRequire(import.meta.url)('ws') as {
 }
 
 const outPath = (file: string): string =>
-  process.env.HERMES_E2E_OUT ? path.join(process.env.HERMES_E2E_OUT, file) : test.info().outputPath(file)
+  process.env.SYNAPSE_E2E_OUT ? path.join(process.env.SYNAPSE_E2E_OUT, file) : test.info().outputPath(file)
 
 interface FakeGateway {
   url: string
@@ -181,7 +181,7 @@ test('backend version label follows a switch to another connection; the client l
     { encoding: 'utf8', mode: 0o600 }
   )
 
-  const { app, page } = await launchDesktop(buildAppEnv(sandbox, { HERMES_DESKTOP_DEV_SERVER: '' }))
+  const { app, page } = await launchDesktop(buildAppEnv(sandbox, { SYNAPSE_DESKTOP_DEV_SERVER: '' }))
 
   const dump = (tag: string) =>
     fs.writeFileSync(outPath(`${tag}.log`), [`A hits:`, ...a.hits, '', 'B hits:', ...b.hits].join('\n'))
@@ -189,7 +189,7 @@ test('backend version label follows a switch to another connection; the client l
   try {
     await expect.poll(() => statusLabel(page, 'backend'), { timeout: 90_000 }).toBe('0.21.5')
     await page.screenshot({ path: outPath('before-switch.png') })
-    const before = await page.evaluate(() => (window as any).hermesDesktop.getVersion())
+    const before = await page.evaluate(() => (window as any).synapseDesktop.getVersion())
     expect(before.backendVersion, 'unscoped getVersion resolves the primary (A)').toBe('0.21.5')
     const localVersion: string = before.appVersion
     expect(localVersion, 'the app has a version of its own').toMatch(/^\d+\.\d+/)
@@ -215,7 +215,7 @@ test('backend version label follows a switch to another connection; the client l
     } finally {
       await page.screenshot({ path: outPath('after-switch.png') })
       // The preload half of the fix: a scoped getVersion must reach main.
-      scoped = await page.evaluate(() => (window as any).hermesDesktop.getVersion({ connectionId: 'gw-b' }))
+      scoped = await page.evaluate(() => (window as any).synapseDesktop.getVersion({ connectionId: 'gw-b' }))
       fs.writeFileSync(
         outPath('after-switch.txt'),
         `backend label after switch: ${label}\ngetVersion({connectionId:'gw-b'}): ${JSON.stringify(scoped)}\nB /api/health hits before switch: ${bHitsBefore}, after: ${b.hits.filter(h => h.startsWith('GET /api/health')).length}\n`

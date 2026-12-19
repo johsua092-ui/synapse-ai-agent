@@ -12,11 +12,11 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli import web_server_cron
+from synapse_cli import web_server_cron
 from cron.scheduler_provider import CronScheduler
 from gateway.control_socket import GatewayControlServer
 from gateway.cron_fire import FIRE_VERB, cron_fire_verb
-from hermes_constants import get_hermes_home
+from synapse_constants import get_synapse_home
 
 pytestmark = pytest.mark.platforms("posix")  # Unix-socket transport; the named pipe rides the wine2e lane
 
@@ -79,7 +79,7 @@ def _forward_through_real_socket(monkeypatch, provider, authorization, *, schedu
     """Real ``_forward_cron_fire_to_gateway`` -> real control socket -> real ``cron-fire`` verb.
     *scheduler* is what bootstrap started (default: *provider*); *during* runs on a thread while the
     hand-off is in flight."""
-    home = Path(get_hermes_home())
+    home = Path(get_synapse_home())
     # The configured provider: what a re-resolution (instead of bootstrap's choice) would get.
     monkeypatch.setattr("cron.scheduler_provider.resolve_cron_scheduler", lambda: provider)
     target = profile_home or home

@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { $changeEventsAvailable } from '@/store/live-sync'
 import { $settingsScopeOverride } from '@/store/settings-scope'
 import { $shellChoice } from '@/store/shell-variant'
-import type { MessagingCatalogPlatform, MessagingPlatformInfo } from '@/types/hermes'
+import type { MessagingCatalogPlatform, MessagingPlatformInfo } from '@/types/synapse'
 
 import { clampMessagingFilter } from './portal-list'
 
@@ -25,7 +25,7 @@ const applyTelegramOnboarding = vi.fn()
 const installMessagingCatalogPlatform = vi.fn()
 const getRelayLinks = vi.fn()
 
-vi.mock('@/hermes', () => ({
+vi.mock('@/synapse', () => ({
   profileScopeKey: (scope: unknown) => JSON.stringify(scope ?? null),
   approvePairing: (platformId: string, requestId: string, profile?: null | string) =>
     approvePairing(platformId, requestId, profile),
@@ -92,7 +92,7 @@ const qqbot: MessagingCatalogPlatform = {
   blocked: '',
   blocked_reason: '',
   disclosure: '',
-  install_command: 'hermes plugins install qqbot',
+  install_command: 'synapse plugins install qqbot',
   name: 'qqbot',
   summary: 'QQ Bot messaging platform.',
   title: 'qqbot'
@@ -522,10 +522,10 @@ describe('Messaging redesign flows', () => {
       expires_at: new Date(Date.now() + 600_000).toISOString(),
       pairing_id: 'pair-1',
       qr_payload: 'tg://pair',
-      suggested_username: 'hermes_bot'
+      suggested_username: 'synapse_bot'
     })
     getTelegramOnboardingStatus.mockResolvedValue({
-      bot_username: 'hermes_bot',
+      bot_username: 'synapse_bot',
       expires_at: new Date(Date.now() + 600_000).toISOString(),
       owner_user_id: '8792111505',
       status: 'ready'

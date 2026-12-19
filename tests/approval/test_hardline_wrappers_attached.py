@@ -27,10 +27,10 @@ from approval.detection.patterns import detect_hardline_command
         "prlimit --nproc=64 shutdown now",
         "prlimit --output RESOURCE shutdown now",
         "prlimit -o RESOURCE shutdown now",
-        "flock /tmp/hermes.lock shutdown now",
+        "flock /tmp/synapse.lock shutdown now",
         # `--` ends flock's options; the lock file still comes before the program.
-        "flock -- /tmp/hermes.lock shutdown now",
-        "flock -n -- /tmp/hermes.lock shutdown now",
+        "flock -- /tmp/synapse.lock shutdown now",
+        "flock -n -- /tmp/synapse.lock shutdown now",
         "unbuffer shutdown now",
         "xargs shutdown now",
         "command shutdown now",
@@ -54,7 +54,7 @@ def test_wrapper_prefixes_reach_the_hardline_floor(cmd):
         "timeout 60 curl https://example.com/big.tar.gz -o /tmp/x",
         "nice -n 10 make build",
         "stdbuf -oL grep -r pattern logs/",
-        "flock /tmp/hermes.lock python backup.py",
+        "flock /tmp/synapse.lock python backup.py",
         "grep timeout /var/log/syslog",
         # Reattaching to a session named like a command starts no program.
         "screen -r reboot",

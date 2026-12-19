@@ -30,7 +30,7 @@ import {
 import { answerSharedMetricsOffer, type SharedMetricsChoice, type SharedMetricsConsent } from '@/store/shared-metrics'
 import { $setupGuideOnboarding } from '@/store/shell-policy'
 import { useTheme } from '@/themes/context'
-import type { FreeTierStatus } from '@/types/hermes'
+import type { FreeTierStatus } from '@/types/synapse'
 
 import { setupFailureCopy } from './free-tier-setup-notice'
 import { GatewayAutostartCheckbox, useGatewayAutostartOffer } from './gateway-autostart-offer'

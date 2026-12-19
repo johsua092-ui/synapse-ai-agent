@@ -25,7 +25,7 @@ def _env(home, n):
 
 @pytest_asyncio.fixture
 async def owner(tmp_path, monkeypatch):
-    from hermes_cli import model_switch
+    from synapse_cli import model_switch
     monkeypatch.setattr(model_switch, 'DIRECT_ALIASES', {})
     for name in ('P5_ENDPOINT', 'P5_ALIAS_KEY'):
         monkeypatch.delenv(name, raising=False)
@@ -251,7 +251,7 @@ async def test_an_overlapping_retry_with_another_key_is_still_refused(owner, fir
     assert _attempt(_stage, authority, connection, _params(home, **second)) == 'admission_conflict'
 
 
-PROMPT = 'HERMES_EPHEMERAL_SYSTEM_PROMPT'  # kept by the rules of a client the gateway did not prove local
+PROMPT = 'SYNAPSE_EPHEMERAL_SYSTEM_PROMPT'  # kept by the rules of a client the gateway did not prove local
 
 
 SECRET = 'sk-never-echoed-4f2a'

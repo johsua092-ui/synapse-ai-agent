@@ -1,6 +1,6 @@
 """Start the gateway's listener the way the runtime does and report what native clients and a browser get.
 
-Run as ``python webapp_fallback_peer.py '<spec json>'`` with an isolated ``HERMES_HOME``. The spec:
+Run as ``python webapp_fallback_peer.py '<spec json>'`` with an isolated ``SYNAPSE_HOME``. The spec:
 
 - ``webapp``: the ``webapp:`` block written to config.yaml, or null for none;
 - ``api_port``: ``gateway.api_port`` written to config.yaml, or null for unset;
@@ -15,8 +15,8 @@ Run as ``python webapp_fallback_peer.py '<spec json>'`` with an isolated ``HERME
   and starts listening while the gateway mounts the dashboard (Linux only);
 - ``connect_during_mount``: a client connects to the Webapp's port while the dashboard mounts;
 - ``built``: whether the Webapp bundle has its ``index.html``;
-- ``update_fails``: before the gateway starts, ``hermes update``'s Webapp step runs for this home and its
-  build fails; once the gateway serves, ``hermes webapp``'s build succeeds;
+- ``update_fails``: before the gateway starts, ``synapse update``'s Webapp step runs for this home and its
+  build fails; once the gateway serves, ``synapse webapp``'s build succeeds;
 - ``probe_host``: a Host header to send (a public hostname), or null;
 - ``probe_bind_host``: also ask ``/api/status`` at the Webapp's own (non-loopback) ``webapp.host`` address;
 - ``report_listening``: addresses to report, once the gateway started, whether anything accepts a
@@ -27,7 +27,7 @@ Run as ``python webapp_fallback_peer.py '<spec json>'`` with an isolated ``HERME
   ``webapp/session-token`` goes), ``"not-utf8"`` (the token saved as UTF-16), or null for a
   readable token an earlier gateway stored.
 
-Writes ``receipt.json`` into ``HERMES_HOME`` (the gateway redirects stdout). No inference: the model points
+Writes ``receipt.json`` into ``SYNAPSE_HOME`` (the gateway redirects stdout). No inference: the model points
 at a closed port and no turn is submitted. Tests start it with :func:`run`.
 """
 import asyncio
@@ -60,7 +60,7 @@ def run(tmp_path, spec) -> dict:
     for path in (home, user):
         path.mkdir()
     env = child_env()
-    env.update(HOME=str(user), USERPROFILE=str(user), HERMES_HOME=str(home), PYTHONPATH=str(root),
+    env.update(HOME=str(user), USERPROFILE=str(user), SYNAPSE_HOME=str(home), PYTHONPATH=str(root),
                PYTHONUNBUFFERED="1")
     result = subprocess.run([sys.executable, __file__, json.dumps(spec)], cwd=root, env=env,
                             capture_output=True, text=True, timeout=120, check=False)
@@ -130,31 +130,31 @@ def _fail_startup_once():
 
 
 def _fail_webapp_update(home, checkout):
-    """``hermes update``'s Webapp step for an install whose only home is *home*, with a build that
+    """``synapse update``'s Webapp step for an install whose only home is *home*, with a build that
     fails as a broken npm install would."""
-    import hermes_cli.webapp
-    from hermes_cli import source_build
+    import synapse_cli.webapp
+    from synapse_cli import source_build
     from pm import plugins_state
 
     def fail(_project_root, **_options):
-        raise hermes_cli.webapp.WebappBuildError("Browser-hosted Desktop build failed: npm ci exited 1")
+        raise synapse_cli.webapp.WebappBuildError("Browser-hosted Desktop build failed: npm ci exited 1")
 
     plugins_state.dependency_homes = lambda: [home]
-    real, hermes_cli.webapp.prepare_webapp_renderer = hermes_cli.webapp.prepare_webapp_renderer, fail
+    real, synapse_cli.webapp.prepare_webapp_renderer = synapse_cli.webapp.prepare_webapp_renderer, fail
     try:
         source_build._rebuild_served_webapp(checkout, lambda _stage: None)
-    except hermes_cli.webapp.WebappBuildError:
+    except synapse_cli.webapp.WebappBuildError:
         pass
     else:
         raise AssertionError("the update's failing Webapp build did not fail")
     finally:
-        hermes_cli.webapp.prepare_webapp_renderer = real
+        synapse_cli.webapp.prepare_webapp_renderer = real
 
 
 def _rebuild_webapp(checkout, dist):
-    """``hermes webapp``'s build, with the compiler stood in by one that writes a new bundle."""
-    import hermes_cli.webapp
-    from hermes_cli import source_build
+    """``synapse webapp``'s build, with the compiler stood in by one that writes a new bundle."""
+    import synapse_cli.webapp
+    from synapse_cli import source_build
 
     def compile_bundle(_root, *, env, explicit):
         (dist / "index.html").write_text(INDEX.replace("WEBAPP_BUNDLE", "WEBAPP_BUNDLE rebuilt"), encoding="utf-8")
@@ -162,7 +162,7 @@ def _rebuild_webapp(checkout, dist):
     source_build.source_product_current = lambda *_args: False
     source_build.source_build_env = lambda *, explicit=False: {}
     source_build.build_source_webapp = compile_bundle
-    hermes_cli.webapp.prepare_webapp_renderer(checkout, explicit=True)
+    synapse_cli.webapp.prepare_webapp_renderer(checkout, explicit=True)
 
 
 async def _native_session_list(runner, origin) -> bool:
@@ -176,7 +176,7 @@ async def _native_session_list(runner, origin) -> bool:
     ticket = runner.session_ticket_store.mint(
         profile_id=authority.profile_id, subject="fixture-same-user", purpose="interactive")
     url = origin.replace("http:", "ws:") + "/api/ws"
-    async with connect(url, subprotocols=["hermes-gateway-v1", f"hermes-gateway-ticket.{ticket}"]) as ws:
+    async with connect(url, subprotocols=["synapse-gateway-v1", f"synapse-gateway-ticket.{ticket}"]) as ws:
         return "result" in await rpc(ws, "session.list")
 
 
@@ -189,7 +189,7 @@ def _accepts(address, port) -> bool:
 
 
 def _mounted_state(home):
-    web = sys.modules.get("hermes_cli.web_server")
+    web = sys.modules.get("synapse_cli.web_server")
     if web is None:
         return {"mounted": False}
     state = web.app.state
@@ -208,8 +208,8 @@ def _redirect_uri(host_header: str):
     """The sign-in callback the listener's dashboard routes hand an identity provider."""
     from starlette.requests import Request
 
-    from hermes_cli import web_server
-    from hermes_cli.dashboard_auth.routes import _redirect_uri
+    from synapse_cli import web_server
+    from synapse_cli.dashboard_auth.routes import _redirect_uri
 
     scope = {"type": "http", "method": "GET", "path": "/auth/login", "raw_path": b"/auth/login",
              "query_string": b"", "headers": [(b"host", host_header.encode())], "scheme": "http",
@@ -226,9 +226,9 @@ async def probe(spec):
     from gateway.run_api import stop_gateway_api
     from gateway.run_runtime_listener import WEBAPP_ADDRESS_WAIT_SECONDS, start_gateway_runtime_api
     from gateway.session_authority import initialize_session_authority
-    import hermes_cli.webapp
+    import synapse_cli.webapp
 
-    home = Path(os.environ["HERMES_HOME"])
+    home = Path(os.environ["SYNAPSE_HOME"])
     (home / "config.yaml").write_text(_config(spec), encoding="utf-8")
     # A file where the folder belongs (``credential_unusable``) is the ``folder-is-a-file`` case.
     _seed_credential(home, "folder-is-a-file" if spec.get("credential_unusable") else spec.get("credential"))
@@ -236,7 +236,7 @@ async def probe(spec):
     dist.mkdir(exist_ok=True)
     if spec.get("built", True):
         (dist / "index.html").write_text(INDEX, encoding="utf-8")
-    hermes_cli.webapp.webapp_dist_dir = lambda _root: dist  # the bundle, without a build
+    synapse_cli.webapp.webapp_dist_dir = lambda _root: dist  # the bundle, without a build
     checkout = home.parent / "checkout"
     if spec.get("update_fails"):
         _fail_webapp_update(home, checkout)
@@ -346,7 +346,7 @@ async def probe(spec):
 
 
 def main():
-    receipt = Path(os.environ["HERMES_HOME"]) / "receipt.json"
+    receipt = Path(os.environ["SYNAPSE_HOME"]) / "receipt.json"
     try:
         receipt.write_text(json.dumps(asyncio.run(probe(json.loads(sys.argv[1])))))
     except BaseException:

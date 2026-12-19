@@ -23,7 +23,7 @@ def _make_agent() -> AIAgent:
     with (
         patch("tools.schemas.get_tool_definitions", return_value=tool_defs),
         patch("tools.schemas.check_toolset_requirements", return_value={}),
-        patch("hermes_cli.config.load_config", return_value={}),
+        patch("synapse_cli.config.load_config", return_value={}),
         patch("agent.process_bootstrap.OpenAI"),
     ):
         agent = AIAgent(

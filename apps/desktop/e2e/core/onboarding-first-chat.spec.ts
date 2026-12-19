@@ -61,10 +61,10 @@ async function onboardThenFirstChat(
 ) {
   const provider = await startScriptedProvider()
   const sandbox = createCoreSandbox(label)
-  fs.writeFileSync(path.join(sandbox.hermesHome, 'config.yaml'), config)
+  fs.writeFileSync(path.join(sandbox.synapseHome, 'config.yaml'), config)
 
   if (uiPreferences) {
-    seedUiPreferences(sandbox.hermesHome, uiPreferences)
+    seedUiPreferences(sandbox.synapseHome, uiPreferences)
   }
 
   const { app, page } = await launchCoreApp(coreAppEnv(sandbox))
@@ -75,7 +75,7 @@ async function onboardThenFirstChat(
     await onboard({ app, page, ws, provider })
 
     await test.step('the persisted assignment is what the user entered', async () => {
-      const config = fs.readFileSync(path.join(sandbox.hermesHome, 'config.yaml'), 'utf8')
+      const config = fs.readFileSync(path.join(sandbox.synapseHome, 'config.yaml'), 'utf8')
       expect(config).toMatch(/provider:\s*['"]?custom/)
       expect(config).toContain(`127.0.0.1:${new URL(provider.url).port}`)
     })

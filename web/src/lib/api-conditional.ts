@@ -2,7 +2,7 @@
  * Conditional-GET plumbing for the dashboard's list reads (#165247).
  *
  * A reconnect refreshes lists even when nothing moved. The server stamps a
- * content ETag (see `hermes_cli/web_routers/sessions.py`); this module keeps
+ * content ETag (see `synapse_cli/web_routers/sessions.py`); this module keeps
  * the validator + payload beside each URL in a JS-side Map — deliberately not
  * the HTTP cache, so the behavior cannot drift with browser cache policy — and
  * re-serves the cached payload on a 304: zero JSON on the wire, zero re-parse

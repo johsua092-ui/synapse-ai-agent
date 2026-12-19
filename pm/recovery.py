@@ -62,7 +62,7 @@ def repair_dependencies(project_root: Path, *, explicit: bool = False) -> None:
     """Restore this installation's recorded set; never repair a foreign tree.
 
     ``explicit`` is the user's own repair command: only it may bypass the lazy-install policy."""
-    from hermes_cli.venv_sync import collect_superseded_generations
+    from synapse_cli.venv_sync import collect_superseded_generations
     from pm.client import sync_venv
     from pm.paths import repo_root
 
@@ -139,7 +139,7 @@ def _select_image_environment(root: Path) -> None:
     The superseded generation is left to ``collect_generations``. The cache is merged back from
     the image on the next build that needs it.
     """
-    from hermes_cli.runtime_state import runtime_lock
+    from synapse_cli.runtime_state import runtime_lock
     from pm.environments import runtime_facts_path
     from pm.lock import Facts
     from pm.packages import uv_cache_path
@@ -197,7 +197,7 @@ def refresh_dependencies(project_root: Path) -> str:
     selection stays recorded, so the next boot or install rebuilds it. A recorded selection
     missing extras the image ships gets them back. Returns what happened.
     """
-    from hermes_cli.runtime_state import runtime_lock
+    from synapse_cli.runtime_state import runtime_lock
     from pm.client import sync_venv
     from pm.environments import runtime_facts_path
     from pm.install import venv_is_current

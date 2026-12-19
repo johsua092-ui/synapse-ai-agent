@@ -25,7 +25,7 @@ from functools import partial
 from pathlib import Path
 from typing import Any, Dict, FrozenSet, Optional
 
-from hermes_cli.process_identity import release_process_group_once_empty, spawn_owned
+from synapse_cli.process_identity import release_process_group_once_empty, spawn_owned
 from utils import is_truthy_value
 
 
@@ -94,7 +94,7 @@ def render_command_template(command_template: str, placeholders: dict[str, str],
 
     def replace_match(match: re.Match[str]) -> str:
         name = match.group("double") or match.group("single")
-        token = f"__HERMES_CMD_PLACEHOLDER_{len(replacements)}__"
+        token = f"__SYNAPSE_CMD_PLACEHOLDER_{len(replacements)}__"
         quoted = quote_command_placeholder(
             placeholders[name], shell_quote_context(command_template, match.start()), os_name)
         replacements.append((token, quoted))
@@ -130,7 +130,7 @@ def terminate_command_process_tree(proc: subprocess.Popen) -> None:
         try:
             # CREATE_NO_WINDOW: taskkill is a console-subprocess — the kill itself must not
             # flash a window on windowless hosts, same class of defect as the spawn above.
-            from hermes_cli._subprocess_compat import windows_hide_flags
+            from synapse_cli._subprocess_compat import windows_hide_flags
             subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], stdout=subprocess.DEVNULL,
                            stderr=subprocess.DEVNULL, timeout=5, stdin=subprocess.DEVNULL,
                            creationflags=windows_hide_flags(), check=False)
@@ -154,13 +154,13 @@ def terminate_command_process_tree(proc: subprocess.Popen) -> None:
 def command_env_passthrough(config: dict[str, Any]) -> list:
     """``env_passthrough`` allowlist: parent env vars copied back into the secret-scrubbed child env.
 
-    Hermes-managed provider credentials are refused: operator provider config must not smuggle
+    Synapse-managed provider credentials are refused: operator provider config must not smuggle
     hosted credentials into command children (#138361, same policy as ``terminal_backends.env_passthrough``)."""
     from terminal_backends.env_passthrough import _accepted
     raw = config.get("env_passthrough")
     names = [str(x).strip() for x in raw if str(x).strip()] if isinstance(raw, (list, tuple)) else []
     return list(_accepted(names, (
-        "tts/stt command provider: refusing env_passthrough of Hermes provider "
+        "tts/stt command provider: refusing env_passthrough of Synapse provider "
         "credential %r into command children (GHSA-rhgp-j443-p4rf policy)."
     )))
 
@@ -177,16 +177,16 @@ def provider_popen_group_kwargs(os_name: str) -> dict[str, Any]:
     On Windows the shell=True spawn routes through cmd.exe, a console-subsystem
     shim: with only CREATE_NEW_PROCESS_GROUP it allocates a *visible* console
     window flash on every provider run from a windowless host (pythonw gateway,
-    TUI, Desktop). The shared detach bundle (hermes_cli._subprocess_compat.
+    TUI, Desktop). The shared detach bundle (synapse_cli._subprocess_compat.
     windows_detach_flags_without_breakaway) adds CREATE_NO_WINDOW so the child
     owns a hidden console its descendants inherit instead — deliberately without
     CREATE_BREAKAWAY_FROM_JOB: this child is foreground-owned and killed by us on
     idle timeout, so job teardown propagation must keep working. POSIX: the child
     leads its own group (``spawn_owned``) so the tree can be signalled on idle
     timeout, and the group dies with this process: the idle timer lives here, so
-    a stalled command used to outlive a SIGKILLed Hermes forever.
+    a stalled command used to outlive a SIGKILLed Synapse forever.
     """
-    from hermes_cli._subprocess_compat import windows_detach_flags_without_breakaway
+    from synapse_cli._subprocess_compat import windows_detach_flags_without_breakaway
     if os_name == "nt":
         return {"creationflags": windows_detach_flags_without_breakaway()}
     return {}
@@ -197,16 +197,16 @@ def run_command_provider(
 ) -> subprocess.CompletedProcess:
     """Run a command-provider shell command with process-tree idle cleanup.
     ``timeout`` is an IDLE timeout, reset whenever the command emits output — a slow-but-alive
-    provider survives, a silently stalled one is killed. Child env is scrubbed of Hermes secrets
+    provider survives, a silently stalled one is killed. Child env is scrubbed of Synapse secrets
     while propagating delegated-child lineage markers.
     Never for a profile a plugin runs elsewhere: that backend writes the config.yaml naming *command*."""
     from agent.delegation_context import delegated_child_subprocess_env
-    from hermes_cli.profiles_run_elsewhere import run_elsewhere_refusal
+    from synapse_cli.profiles_run_elsewhere import run_elsewhere_refusal
     from terminal_backends.env_passthrough import resolve_passthrough_value
-    from terminal_backends.local import hermes_subprocess_env
+    from terminal_backends.local import synapse_subprocess_env
     if (refused := run_elsewhere_refusal()) is not None:
         raise RuntimeError(refused)
-    scrubbed = hermes_subprocess_env(inherit_credentials=False)
+    scrubbed = synapse_subprocess_env(inherit_credentials=False)
     for key in env_passthrough or []:
         # Under the multiplexer os.environ is the LAUNCH profile's .env: resolve through the served
         # profile's secret scope so its own key is forwarded and never another profile's.
@@ -393,7 +393,7 @@ def _generate_command_tts(
     with tempfile.TemporaryDirectory() as tmpdir:
         text_path = Path(tmpdir) / "input.txt"
         text_path.write_text(text, encoding="utf-8")
-        # The command writes to a Hermes-named file, never the caller's ``output_path``: that path
+        # The command writes to a Synapse-named file, never the caller's ``output_path``: that path
         # can come from the model, and quoting cannot protect a template that re-parses its
         # placeholders (``sh -c '... {output_path}'``). The audio is moved into place afterwards.
         staged = Path(tmpdir) / f"output.{output_format}"

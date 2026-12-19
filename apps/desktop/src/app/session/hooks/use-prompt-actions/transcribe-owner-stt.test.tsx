@@ -1,14 +1,14 @@
 import { cleanup } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 
-import { hermesApiAs } from '@/api/client'
-import { transcribeAudio } from '@/hermes'
+import { synapseApiAs } from '@/api/client'
+import { transcribeAudio } from '@/synapse'
 import { STT_GATE_TIMEOUT_MS } from '@/lib/stt-gate'
 import { transcribeAudioClientDirect } from '@/lib/voice-client-direct'
 
 import { actRender, Harness, type HarnessHandle } from './prompt-actions-harness'
 
-vi.mock('@/hermes', () => ({
+vi.mock('@/synapse', () => ({
   getLatestSessionMessages: vi.fn(async () => ({ messages: [], session_id: 'session' })),
   getProfiles: vi.fn(async () => ({ profiles: [] })),
   getSession: vi.fn(),
@@ -19,7 +19,7 @@ vi.mock('@/hermes', () => ({
 
 vi.mock('@/api/client', async importOriginal => ({
   ...(await importOriginal<Record<string, unknown>>()),
-  hermesApiAs: vi.fn()
+  synapseApiAs: vi.fn()
 }))
 
 vi.mock('@/lib/voice-client-direct', () => ({ transcribeAudioClientDirect: vi.fn(async () => null) }))
@@ -54,7 +54,7 @@ it("dictation follows the recording owner's speech-to-text switch, not the app's
   const mutedAgent = { connectionId: 'local', profile: 'quiet' }
   let mutedConfig = { stt: { enabled: false } }
 
-  vi.mocked(hermesApiAs).mockImplementation(async owner =>
+  vi.mocked(synapseApiAs).mockImplementation(async owner =>
     ((owner as typeof chatAgent).profile === 'quiet' ? mutedConfig : { stt: { enabled: true } }) as never
   )
 
@@ -68,20 +68,20 @@ it("dictation follows the recording owner's speech-to-text switch, not the app's
   // Turned on in that agent's Voice settings: the next take (dictation or Voice Chat) goes through.
   mutedConfig = { stt: { enabled: true } }
   await expect(handle.transcribeVoiceAudio(clip, mutedAgent)).resolves.toBe('hello there')
-  expect(hermesApiAs).toHaveBeenCalledWith(mutedAgent, expect.objectContaining({ path: '/api/config' }))
+  expect(synapseApiAs).toHaveBeenCalledWith(mutedAgent, expect.objectContaining({ path: '/api/config' }))
 })
 
 it('an agent switched off after an earlier take: a failed re-read refuses before any provider call', async () => {
   const handle = await mount()
   const agent = { connectionId: 'local', profile: 'writer' }
 
-  vi.mocked(hermesApiAs).mockResolvedValueOnce({ stt: { enabled: true } } as never)
+  vi.mocked(synapseApiAs).mockResolvedValueOnce({ stt: { enabled: true } } as never)
   await expect(handle.transcribeVoiceAudio(clip, agent)).resolves.toBe('hello there')
 
   // The user turns speech-to-text off; this take's config read then fails.
   vi.mocked(transcribeAudio).mockClear()
   vi.mocked(transcribeAudioClientDirect).mockClear()
-  vi.mocked(hermesApiAs).mockRejectedValueOnce(new Error('gateway unreachable'))
+  vi.mocked(synapseApiAs).mockRejectedValueOnce(new Error('gateway unreachable'))
 
   await expect(handle.transcribeVoiceAudio(clip, agent)).rejects.toThrow("Couldn't check whether speech-to-text is on")
   expect(transcribeAudioClientDirect).not.toHaveBeenCalled()
@@ -91,7 +91,7 @@ it('an agent switched off after an earlier take: a failed re-read refuses before
 it('a config read that never answers refuses at the short deadline', async () => {
   const handle = await mount()
   vi.useFakeTimers()
-  vi.mocked(hermesApiAs).mockReturnValueOnce(new Promise(() => {}) as never)
+  vi.mocked(synapseApiAs).mockReturnValueOnce(new Promise(() => {}) as never)
 
   const take = handle.transcribeVoiceAudio(clip, { connectionId: 'local', profile: 'writer' })
   const outcome = expect(take).rejects.toThrow("Couldn't check")

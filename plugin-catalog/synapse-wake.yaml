@@ -1,0 +1,30 @@
+name: synapse-wake
+repo: https://github.com/getaskclaw/synapse-wake
+sha: d94bb89f3094bd072be1026de16d09cbfe7a3355
+description: >-
+  Wakes the exact chat session (Matrix room, Telegram forum topic, ...) that
+  started detached background work (systemd-run unit, PID or file) when that
+  work ends, so the agent reports back on its own instead of the human asking
+  "any updates?". Tools: wake_me_when, wake_list. Disclosure: runs the public
+  'synapse kanban' CLI (board synapse-wake, notify-subscribe --delivery-mode wake)
+  and systemctl show; a daemon thread polls watches every 15s; stores watch
+  targets, notes and origin ids in local SQLite under plugin-data/synapse-wake;
+  makes no network calls of its own; adds a one-line hint to terminal output
+  of detached commands via transform_terminal_output.
+maintainer: getaskclaw
+tier: community
+category: general
+docs_url: https://github.com/getaskclaw/synapse-wake#readme
+version: "0.1.0"
+requires_synapse: ">=0.23.1"
+platforms: []
+capabilities:
+  provides_tools:
+    - wake_me_when
+    - wake_list
+  provides_hooks:
+    - transform_terminal_output
+  provides_middleware: []
+  requires_env: []
+screenshots:
+  - https://raw.githubusercontent.com/getaskclaw/synapse-wake/d94bb89f3094bd072be1026de16d09cbfe7a3355/demo/wake.png

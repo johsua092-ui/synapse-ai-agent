@@ -295,7 +295,7 @@
 
 /* Touch keeps its finger-sized lane, so the rows grow to fit it. */
 @media (hover: none), (pointer: coarse) {
-  html[data-hermes-desktop-host='browser'][data-shell='portal'] [data-redesigned-composer] {
+  html[data-synapse-desktop-host='browser'][data-shell='portal'] [data-redesigned-composer] {
     --portal-composer-row: var(--composer-control-size);
   }
 }
@@ -336,13 +336,13 @@
   (max-width: 639.98px) and (pointer: coarse),
   (max-height: 30rem) and (hover: none),
   (max-height: 30rem) and (pointer: coarse) {
-  html[data-hermes-desktop-host='browser'][data-shell='portal'] [data-redesigned-composer] {
+  html[data-synapse-desktop-host='browser'][data-shell='portal'] [data-redesigned-composer] {
     --portal-composer-row: var(--portal-composer-row-touch);
   }
 }
 
 @media (hover: none), (pointer: coarse) {
-  html[data-hermes-desktop-host='browser'][data-shell='portal']:is([data-viewport-short], [data-virtual-keyboard='open'])
+  html[data-synapse-desktop-host='browser'][data-shell='portal']:is([data-viewport-short], [data-virtual-keyboard='open'])
     [data-redesigned-composer] {
     --portal-composer-row: var(--portal-composer-row-touch);
   }
@@ -1568,7 +1568,7 @@
   opacity: 0.45;
 }
 
-/* ── Talk to Hermes (yuna-proto-4-talk) ───────────────────────────────────── */
+/* ── Talk to Synapse (yuna-proto-4-talk) ───────────────────────────────────── */
 :root[data-shell='portal'] [data-portal-composer] .portal-voice-strip {
   position: relative;
   z-index: 1;

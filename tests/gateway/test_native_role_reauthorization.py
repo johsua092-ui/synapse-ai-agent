@@ -7,7 +7,7 @@ import sys
 import importlib.machinery
 
 import pytest
-from tests.fixtures.child_env import hermes_child_env
+from tests.fixtures.child_env import synapse_child_env
 
 # The probe is a fresh interpreter driving the real Discord adapter; tests/gateway/conftest.py's
 # in-process MagicMock ``discord`` shadows sys.modules here, so ask the path finder for the REAL
@@ -22,8 +22,8 @@ def _probe(tmp_path, mode):
     home, state = tmp_path / 'home', tmp_path / 'state'
     home.mkdir(exist_ok=True)
     state.mkdir(exist_ok=True)
-    env = hermes_child_env(('PATH', 'SYSTEMROOT', 'LANG', 'TZ'))
-    env.update(HOME=str(home), USERPROFILE=str(home), HERMES_HOME=str(state), PYTHONPATH=str(repo))
+    env = synapse_child_env(('PATH', 'SYSTEMROOT', 'LANG', 'TZ'))
+    env.update(HOME=str(home), USERPROFILE=str(home), SYNAPSE_HOME=str(state), PYTHONPATH=str(repo))
     result = subprocess.run([sys.executable, str(Path(__file__).parent / 'fixtures' /
                              'native_role_peer.py'), mode], cwd=tmp_path, env=env,
                             stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60, check=False)

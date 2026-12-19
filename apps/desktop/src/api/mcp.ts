@@ -1,6 +1,6 @@
-import type { McpServerSummary } from '@/types/hermes'
+import type { McpServerSummary } from '@/types/synapse'
 
-import { capabilityScoped, hermesApi, type ProfileScope, profileScoped } from './client'
+import { capabilityScoped, synapseApi, type ProfileScope, profileScoped } from './client'
 
 export interface McpToolAnnotations {
   destructiveHint?: boolean
@@ -37,7 +37,7 @@ export function testMcpServer(
 ): Promise<McpTestResult> {
   const query = options?.refresh ? '?refresh=true' : ''
 
-  return window.hermesDesktop.api<McpTestResult>({
+  return window.synapseDesktop.api<McpTestResult>({
     ...capabilityScoped(profile),
     path: `/api/mcp/servers/${encodeURIComponent(name)}/test${query}`,
     method: 'POST',
@@ -56,7 +56,7 @@ export function saveMcpServerEnabled(
   enabled: boolean,
   profile?: ProfileScope
 ): Promise<{ enabled: boolean; name: string; ok: boolean }> {
-  return window.hermesDesktop.api<{ enabled: boolean; name: string; ok: boolean }>({
+  return window.synapseDesktop.api<{ enabled: boolean; name: string; ok: boolean }>({
     ...capabilityScoped(profile),
     path: `/api/mcp/servers/${encodeURIComponent(name)}/enabled`,
     method: 'PUT',
@@ -70,7 +70,7 @@ export function saveMcpServerTools(
   filter: McpServerToolsFilterPayload,
   profile?: ProfileScope
 ): Promise<{ name: string; ok: boolean; tools: McpServerToolsFilterPayload | null }> {
-  return window.hermesDesktop.api<{ name: string; ok: boolean; tools: McpServerToolsFilterPayload | null }>({
+  return window.synapseDesktop.api<{ name: string; ok: boolean; tools: McpServerToolsFilterPayload | null }>({
     ...capabilityScoped(profile),
     path: `/api/mcp/servers/${encodeURIComponent(name)}/tools`,
     method: 'PUT',
@@ -79,13 +79,13 @@ export function saveMcpServerTools(
 }
 
 /** Replace the whole `mcp_servers` map (the mcp.json editor's save). Unlike
- *  `saveHermesConfig`, this REPLACES rather than deep-merges, so deletes,
+ *  `saveSynapseConfig`, this REPLACES rather than deep-merges, so deletes,
  *  re-enables (dropping `enabled: false`), and removed nested fields persist. */
 export function saveMcpServers(
   servers: Record<string, Record<string, unknown>>,
   profile?: ProfileScope
 ): Promise<{ ok: boolean }> {
-  return window.hermesDesktop.api<{ ok: boolean }>({
+  return window.synapseDesktop.api<{ ok: boolean }>({
     ...capabilityScoped(profile),
     path: '/api/mcp/servers',
     method: 'PUT',
@@ -108,19 +108,19 @@ export function mcpOAuthRpc(scope?: ProfileScope) {
 
 // ---------------------------------------------------------------------------
 // MCP servers — structured list / test / enable toggle / catalog (parity with
-// `hermes mcp` and the dashboard MCP page). Raw JSON editing stays in
-// config.yaml via saveHermesConfig.
+// `synapse mcp` and the dashboard MCP page). Raw JSON editing stays in
+// config.yaml via saveSynapseConfig.
 // ---------------------------------------------------------------------------
 
 export function listMcpServers(): Promise<{ servers: McpServerSummary[] }> {
-  return hermesApi<{ servers: McpServerSummary[] }>({
+  return synapseApi<{ servers: McpServerSummary[] }>({
     ...profileScoped(),
     path: '/api/mcp/servers'
   })
 }
 
 export function setMcpServerEnabled(name: string, enabled: boolean): Promise<{ ok: boolean }> {
-  return hermesApi<{ ok: boolean }>({
+  return synapseApi<{ ok: boolean }>({
     ...profileScoped(),
     path: `/api/mcp/servers/${encodeURIComponent(name)}/enabled`,
     method: 'PUT',

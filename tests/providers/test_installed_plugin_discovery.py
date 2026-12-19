@@ -1,6 +1,6 @@
-"""A provider installed by ``hermes plugins install`` must actually be found.
+"""A provider installed by ``synapse plugins install`` must actually be found.
 
-The installer clones into ``$HERMES_HOME/plugins/<name>/`` (flat), provider
+The installer clones into ``$SYNAPSE_HOME/plugins/<name>/`` (flat), provider
 discovery only scanned ``plugins/model-providers/<name>/``, and PluginManager
 skips ``kind: model-provider`` on purpose — so the documented install path
 reported success and registered nothing. These tests pin the join, and that
@@ -40,16 +40,16 @@ def _write_plugin(directory: Path, *, name: str, manifest: str | None):
 
 
 @pytest.fixture
-def hermes_home(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+def synapse_home(tmp_path, monkeypatch):
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     with isolated_provider_registry():
         yield tmp_path
 
 
-def test_flat_installed_model_provider_plugins_are_discovered_alongside_nested_ones(hermes_home):
-    _write_plugin(hermes_home / "plugins" / "installed-acp", name="installed-acp",
+def test_flat_installed_model_provider_plugins_are_discovered_alongside_nested_ones(synapse_home):
+    _write_plugin(synapse_home / "plugins" / "installed-acp", name="installed-acp",
                   manifest='name: installed-acp\nkind: "model-provider"\n')
-    _write_plugin(hermes_home / "plugins" / "model-providers" / "nested-acp", name="nested-acp",
+    _write_plugin(synapse_home / "plugins" / "model-providers" / "nested-acp", name="nested-acp",
                   manifest="name: nested-acp\nkind: model-provider\n")
     from providers import get_provider_profile
 
@@ -58,11 +58,11 @@ def test_flat_installed_model_provider_plugins_are_discovered_alongside_nested_o
     assert get_provider_profile("nested-acp") is not None
 
 
-def test_other_plugins_in_the_flat_directory_are_left_to_the_plugin_manager(hermes_home):
-    _write_plugin(hermes_home / "plugins" / "other-standalone", name="other-standalone",
+def test_other_plugins_in_the_flat_directory_are_left_to_the_plugin_manager(synapse_home):
+    _write_plugin(synapse_home / "plugins" / "other-standalone", name="other-standalone",
                   manifest="name: other-standalone\nkind: standalone\n")
-    _write_plugin(hermes_home / "plugins" / "manifestless", name="manifestless", manifest=None)
-    _write_plugin(hermes_home / "plugins" / "broken-manifest", name="broken-manifest",
+    _write_plugin(synapse_home / "plugins" / "manifestless", name="manifestless", manifest=None)
+    _write_plugin(synapse_home / "plugins" / "broken-manifest", name="broken-manifest",
                   manifest="kind: [this is: not valid\n")
     from providers import get_provider_profile, list_providers
 
@@ -70,15 +70,15 @@ def test_other_plugins_in_the_flat_directory_are_left_to_the_plugin_manager(herm
     assert get_provider_profile("openrouter") is not None  # bundled set still intact
 
 
-def test_disabled_plugins_are_never_imported_or_registered(hermes_home):
+def test_disabled_plugins_are_never_imported_or_registered(synapse_home):
     # Flat install keys by manifest name; legacy layout keys as model-providers/<dir> (#137671).
-    (hermes_home / "config.yaml").write_text(
+    (synapse_home / "config.yaml").write_text(
         "plugins:\n  disabled:\n    - installed-acp\n    - model-providers/nested-acp\n", encoding="utf-8")
-    _write_plugin(hermes_home / "plugins" / "installed-acp", name="installed-acp",
+    _write_plugin(synapse_home / "plugins" / "installed-acp", name="installed-acp",
                   manifest='name: installed-acp\nkind: "model-provider"\n')
-    _write_plugin(hermes_home / "plugins" / "kept-acp", name="kept-acp",
+    _write_plugin(synapse_home / "plugins" / "kept-acp", name="kept-acp",
                   manifest='name: kept-acp\nkind: "model-provider"\n')
-    _write_plugin(hermes_home / "plugins" / "model-providers" / "nested-acp", name="nested-acp",
+    _write_plugin(synapse_home / "plugins" / "model-providers" / "nested-acp", name="nested-acp",
                   manifest="name: nested-acp\nkind: model-provider\n")
     from providers import get_provider_profile, list_providers
 
@@ -91,11 +91,11 @@ def test_disabled_plugins_are_never_imported_or_registered(hermes_home):
     assert get_provider_profile("kept-acp").base_url == "acp://kept-acp"
 
 
-def test_disabled_by_manifest_name_when_directory_name_differs(hermes_home):
+def test_disabled_by_manifest_name_when_directory_name_differs(synapse_home):
     # A flat manifest keys the plugin by its manifest name, not its directory name.
-    (hermes_home / "config.yaml").write_text(
+    (synapse_home / "config.yaml").write_text(
         "plugins:\n  disabled:\n    - claude-subscription-directsdk-experimental\n", encoding="utf-8")
-    _write_plugin(hermes_home / "plugins" / "directsdk-experimental",
+    _write_plugin(synapse_home / "plugins" / "directsdk-experimental",
                   name="claude-subscription-directsdk-experimental",
                   manifest="name: claude-subscription-directsdk-experimental\nkind: model-provider\n")
     from providers import get_provider_profile
@@ -104,17 +104,17 @@ def test_disabled_by_manifest_name_when_directory_name_differs(hermes_home):
     assert not [m for m in sys.modules if "directsdk_experimental" in m]
 
 
-def test_enabling_a_disabled_plugin_finds_it_without_touching_the_plugin_dirs(hermes_home, monkeypatch):
+def test_enabling_a_disabled_plugin_finds_it_without_touching_the_plugin_dirs(synapse_home, monkeypatch):
     # Desktop's Plugins page edits only config.yaml; the plugin dirs keep their settled mtimes.
     import providers
 
     monkeypatch.setattr(providers, "_PLUGIN_DIR_STAMP_TTL_SECONDS", 0.0)
-    config = hermes_home / "config.yaml"
+    config = synapse_home / "config.yaml"
     config.write_text("plugins:\n  disabled:\n    - installed-acp\n", encoding="utf-8")
-    _write_plugin(hermes_home / "plugins" / "installed-acp", name="installed-acp",
+    _write_plugin(synapse_home / "plugins" / "installed-acp", name="installed-acp",
                   manifest="name: installed-acp\nkind: model-provider\n")
     settled = time.time() - 60
-    os.utime(hermes_home / "plugins", (settled, settled))
+    os.utime(synapse_home / "plugins", (settled, settled))
     assert providers.get_provider_profile("installed-acp") is None
 
     config.write_text("plugins:\n  disabled: []\n", encoding="utf-8")

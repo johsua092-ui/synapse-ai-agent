@@ -39,7 +39,7 @@ vi.mock('@/lib/voice-live', async importOriginal => {
 // Recorded live (v1.0.4 sign-off, gpt-live barge2): at call start GPT-Live voiced a monologue of
 // its own ("Hey there. I sent a friend request to somebody on Facebook… What could have happened to
 // that friend request?") and opened a delegation for it before the user said a word. The hand-off
-// had no user words, so the turn fell back to the transcript tail and Hermes answered a user row
+// had no user words, so the turn fell back to the transcript tail and Synapse answered a user row
 // reading "Voice assistant: Hey there. I sent a friend request…".
 describe('GPT-Live hand-off with no user words', () => {
   beforeEach(() => {

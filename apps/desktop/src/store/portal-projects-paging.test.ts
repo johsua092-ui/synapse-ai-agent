@@ -8,7 +8,7 @@ import { $connectionsRegistry } from '@/store/connection-registry-state'
 import { $pinnedSessionIds } from '@/store/layout'
 import { $connection, $sessions } from '@/store/session'
 import { $removedSessionIds, tombstoneSessions } from '@/store/session-removal'
-import type { SessionInfo } from '@/types/hermes'
+import type { SessionInfo } from '@/types/synapse'
 
 const gatewayMock = vi.hoisted(() => ({
   activeGateway: vi.fn(),

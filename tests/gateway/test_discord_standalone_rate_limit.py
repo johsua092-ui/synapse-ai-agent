@@ -1,4 +1,4 @@
-"""Discord's out-of-process sender (cron, ``hermes send``, send_message) waits out a 429 on every POST.
+"""Discord's out-of-process sender (cron, ``synapse send``, send_message) waits out a 429 on every POST.
 
 Without the live client there is no discord.py bucket, so ``_standalone_send`` paces itself. Text was
 paced (#152012); a forum thread post and an attachment upload were POSTed once, so one 429 dropped
@@ -21,7 +21,7 @@ _RATE_LIMITED = {"message": "You are being rate limited.", "retry_after": 0.2, "
 
 @pytest.fixture
 def standin(monkeypatch, tmp_path):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / "home"))
     st = DiscordStandin().start()
     monkeypatch.setattr(discord_adapter, "_rest_url", lambda path: f"{st.api_base}/{path.lstrip('/')}")
     try:

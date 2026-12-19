@@ -42,7 +42,7 @@ function focusDialogItself(event: Event) {
 }
 
 /**
- * "Help improve Hermes" (Figma 1365:34379): the redesign's short explainer for the usage-stats offer,
+ * "Help improve Synapse" (Figma 1365:34379): the redesign's short explainer for the usage-stats offer,
  * opened from the sidebar card's Details or the tray. Painted by the classic consent host, which keeps
  * every rule about when the question may be asked. Neither answer takes focus (the dialog itself
  * does); "Not now", × and Escape only close it.

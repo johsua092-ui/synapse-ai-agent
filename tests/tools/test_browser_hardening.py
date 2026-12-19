@@ -7,17 +7,17 @@ from unittest.mock import patch
 class TestSessionInactivityTimeout:
 
     def test_default_matches_config_default(self, monkeypatch):
-        from hermes_cli.config import DEFAULT_CONFIG
+        from synapse_cli.config import DEFAULT_CONFIG
         from browser.session import _get_session_inactivity_timeout
         monkeypatch.delenv("BROWSER_INACTIVITY_TIMEOUT", raising=False)
-        with patch("hermes_cli.config_effective.load_user_config_effective", return_value={}):
+        with patch("synapse_cli.config_effective.load_user_config_effective", return_value={}):
             assert _get_session_inactivity_timeout() == DEFAULT_CONFIG["browser"]["inactivity_timeout"]
 
     def test_invalid_config_preserves_env_fallback(self, monkeypatch):
         from browser.session import _get_session_inactivity_timeout
         monkeypatch.setenv("BROWSER_INACTIVITY_TIMEOUT", "240")
         cfg = {"browser": {"inactivity_timeout": "not-an-int"}}
-        with patch("hermes_cli.config_effective.load_user_config_effective", return_value=cfg):
+        with patch("synapse_cli.config_effective.load_user_config_effective", return_value=cfg):
             assert _get_session_inactivity_timeout() == 240
 
 

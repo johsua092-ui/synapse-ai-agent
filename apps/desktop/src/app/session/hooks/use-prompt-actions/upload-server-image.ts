@@ -1,4 +1,4 @@
-import { hermesApi } from '@/api/client'
+import { synapseApi } from '@/api/client'
 import type { ComposerAttachment } from '@/store/composer'
 import { $activeGatewayProfile } from '@/store/profile'
 import { $connection } from '@/store/session'
@@ -26,7 +26,7 @@ export async function uploadServerOwnedImage(
   const mode = ownerObj?.mode ?? destination.connectionMode
   const connectionId = rawConnectionId || (mode === 'remote' ? undefined : 'local')
 
-  // Unnamed remote primaries have no registry connectionId to pin on hermesApi;
+  // Unnamed remote primaries have no registry connectionId to pin on synapseApi;
   // validate against the submission-start authority before reading bytes and
   // before POSTing so a primary switch mid-submission never sends an image to a
   // different backend.
@@ -45,7 +45,7 @@ export async function uploadServerOwnedImage(
     ? await readFileDataUrlForAttach(path)
     : attachment.previewUrl?.includes(';base64,')
       ? attachment.previewUrl
-      : await window.hermesDesktop?.readFileDataUrl(path)
+      : await window.synapseDesktop?.readFileDataUrl(path)
 
   if (!dataUrl) {
     throw new Error(`Could not read ${label}`)
@@ -53,7 +53,7 @@ export async function uploadServerOwnedImage(
 
   assertUnnamedPrimaryUnchanged()
 
-  const result = await hermesApi<{ path: string; mime_type: string }>({
+  const result = await synapseApi<{ path: string; mime_type: string }>({
     method: 'POST',
     path: clip ? '/api/chat/media-upload' : '/api/chat/image-upload',
     connectionId,

@@ -1,9 +1,9 @@
 """The shared gateway's skin watcher repaints each attached TUI with ITS profile's skin.
 
-Main ran one gateway process per profile, so ``hermes -p work --tui`` only ever saw the work home's
+Main ran one gateway process per profile, so ``synapse -p work --tui`` only ever saw the work home's
 ``display.skin``. A multiplexed gateway has one watcher thread (no profile override) for every peer:
 it must not push the launch home's skin onto a work-profile TUI, and a work-profile skin switch made
-outside the TUI (``hermes -p work config set display.skin …``) must still repaint that TUI.
+outside the TUI (``synapse -p work config set display.skin …``) must still repaint that TUI.
 """
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ import os
 
 import pytest
 
-from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+from synapse_constants import reset_synapse_home_override, set_synapse_home_override
 
 
 class _Peer:
@@ -49,7 +49,7 @@ def homes(tmp_path, monkeypatch):
     work.mkdir(parents=True)
     _write_skin(default, "default")
     _write_skin(work, "ares")
-    monkeypatch.setattr(server, "_hermes_home", default)
+    monkeypatch.setattr(server, "_synapse_home", default)
     monkeypatch.setattr(server, "_last_skin_sig", None, raising=False)
     monkeypatch.setattr(server, "_skin_sig_by_home", {}, raising=False)
     server._cfg_cache = server._cfg_sig = server._cfg_path = None
@@ -58,11 +58,11 @@ def homes(tmp_path, monkeypatch):
 
 
 def _under(home, fn):
-    token = set_hermes_home_override(str(home))
+    token = set_synapse_home_override(str(home))
     try:
         return fn()
     finally:
-        reset_hermes_home_override(token)
+        reset_synapse_home_override(token)
 
 
 def test_watcher_never_pushes_the_launch_home_skin_onto_a_profile_tui(homes):
@@ -505,7 +505,7 @@ def test_ws_gateway_ready_includes_profile_skins_only_for_host_scoped_sockets(ho
 
         class FakeWS:
             scope = {
-                "hermes.session_authority": SimpleNamespace(
+                "synapse.session_authority": SimpleNamespace(
                     profile_id=str(home), instance_id="inst-1", events={}
                 )
             }
@@ -523,11 +523,11 @@ def test_ws_gateway_ready_includes_profile_skins_only_for_host_scoped_sockets(ho
                 pass
 
         # chat_ws runs a ticket-bound tab inside its profile's owner scope.
-        token = set_hermes_home_override(str(home))
+        token = set_synapse_home_override(str(home))
         try:
             asyncio.run(ws_mod.handle_ws(FakeWS(), auth_identity={"user_id": "u", "profile_scope": profile_scope}))
         finally:
-            reset_hermes_home_override(token)
+            reset_synapse_home_override(token)
         return sent[0]["params"]["payload"], transports[0]
 
     host_ready, host_transport = connect("host")

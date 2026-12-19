@@ -1,6 +1,6 @@
-"""``hermes lsp`` CLI subcommand: status / list / install / install-all / restart / which.
+"""``synapse lsp`` CLI subcommand: status / list / install / install-all / restart / which.
 
-Handlers live here (not in ``hermes_cli/main.py``) so the LSP module ships self-contained.
+Handlers live here (not in ``synapse_cli/main.py``) so the LSP module ships self-contained.
 """
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ _COMMANDS = {name: handler for name, _, _, handler in _SUBCOMMANDS}
 
 
 def register_subparser(subparsers: argparse._SubParsersAction) -> None:
-    """Wire the ``hermes lsp`` subcommand tree into the main argparse."""
+    """Wire the ``synapse lsp`` subcommand tree into the main argparse."""
     parser = subparsers.add_parser(
         "lsp",
         help="Language Server Protocol management",
@@ -46,7 +46,7 @@ def register_subparser(subparsers: argparse._SubParsersAction) -> None:
 
 
 def run_lsp_command(args: argparse.Namespace) -> int:
-    """Top-level dispatcher for ``hermes lsp <subcommand>``."""
+    """Top-level dispatcher for ``synapse lsp <subcommand>``."""
     sub = getattr(args, "lsp_command", None) or "status"
     try:
         handler = _COMMANDS.get(sub)
@@ -61,7 +61,7 @@ def run_lsp_command(args: argparse.Namespace) -> int:
 def _all_servers() -> list:
     """Config-declared servers (``lsp.servers.<id>.extensions``) ahead of the built-in registry."""
     from agent.lsp.servers import SERVERS, custom_servers
-    from hermes_cli.config import load_config_readonly
+    from synapse_cli.config import load_config_readonly
     try:
         lsp_cfg = load_config_readonly().get("lsp") or {}
     except Exception:
@@ -71,7 +71,7 @@ def _all_servers() -> list:
 
 def _status_for(server_id: str) -> str:
     """``installed`` / ``missing`` / ``manual-only`` for the cwd, from the install recipe and
-    ``servers.resolve_command`` (staged dir, Hermes-managed tools, PATH; nothing is installed).  It does
+    ``servers.resolve_command`` (staged dir, Synapse-managed tools, PATH; nothing is installed).  It does
     not read ``lsp.servers.<id>.command`` pins or workspace trust, so the running service can differ."""
     from agent.lsp.install import detect_status
     from agent.lsp.servers import SERVERS
@@ -110,7 +110,7 @@ def _cmd_status(emit_json: bool) -> int:
                 f"  wait_timeout:    {info.get('wait_timeout')}s",
                 f"  install_strategy:{info.get('install_strategy')}"]
         if info.get("install_strategy") != "auto":
-            out.append("    missing servers are not downloaded: run `hermes lsp install <id>`, "
+            out.append("    missing servers are not downloaded: run `synapse lsp install <id>`, "
                        "or set lsp.install_strategy: auto")
         clients = info.get("clients") or []
         out.append(f"  active clients:  {len(clients)}" if clients else "  active clients:  none")

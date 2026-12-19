@@ -12,7 +12,7 @@ from session_rules.turns import (
 )
 
 
-# These fields describe Hermes' durable record and timeline display, not
+# These fields describe Synapse' durable record and timeline display, not
 # provider-visible message content. The request builder strips them from every
 # outgoing copy and the token estimator ignores them: one set, so an estimate
 # never prices bytes the provider never receives (an edit's inline_diff in

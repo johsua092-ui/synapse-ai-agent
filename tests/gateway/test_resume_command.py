@@ -469,13 +469,13 @@ class TestResumeListingNumbers:
             seed_session(db, sid, "telegram", session_key=lane_key, user_id="12345", chat_id="67890")
             seed_messages(db, sid, {"role": "user", "content": f"hello from {sid}"})
         db.sessions.set_title("named_older", "Named Older")
-        monkeypatch.setenv("HERMES_LANGUAGE", "de")
+        monkeypatch.setenv("SYNAPSE_LANGUAGE", "de")
         i18n.reset_language_cache()
         try:
             event = _make_event(text="/resume full")
             listing = await _make_runner(session_db=db, event=event)._handle_resume_command(event)
         finally:
-            monkeypatch.delenv("HERMES_LANGUAGE")
+            monkeypatch.delenv("SYNAPSE_LANGUAGE")
             i18n.reset_language_cache()
         assert "(aktuell)" in listing
         assert "Fortsetzen: `/resume full 1`" in listing

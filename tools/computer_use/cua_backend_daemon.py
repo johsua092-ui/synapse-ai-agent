@@ -22,15 +22,15 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from tools.computer_use import cua_backend_driver as _driver
 from tools.computer_use.permissions import CUA_DRIVER_BUNDLE_ID
-from hermes_cli.process_identity import release_process_group_once_empty, spawn_owned
-from hermes_platform.host import facts
+from synapse_cli.process_identity import release_process_group_once_empty, spawn_owned
+from synapse_platform.host import facts
 from pm.filesystem import lock_fd
 
 logger = logging.getLogger("tools.computer_use.cua_backend")
 
 # The only bundle identity the private daemon may launch through, and the teams that sign official
 # releases: Cua's own teams plus Nous Research, which re-signs the CuaDriver.app bundled inside
-# Hermes Agent.app. Exact matches only: a suffixed identifier or other team is an impostor.
+# Synapse Agent.app. Exact matches only: a suffixed identifier or other team is an impostor.
 _CUA_DRIVER_TEAM_IDS = ("4YEC26S9KF", "YCK386LBJ7", "763K57MW7Z")
 _QUIET_ERRORS = (OSError, subprocess.SubprocessError)
 
@@ -89,7 +89,7 @@ def _embedded_daemon_spawn_command(driver_cmd: str, serve_args: list[str], *, pl
         return [driver_cmd, *serve_args]
     resolved_app = app_path or _resolve_cua_driver_app_path(driver_cmd)
     if not resolved_app:
-        raise RuntimeError("CuaDriver.app is required for private computer-use sessions on macOS. Run `hermes computer-use install` to restore it.")
+        raise RuntimeError("CuaDriver.app is required for private computer-use sessions on macOS. Run `synapse computer-use install` to restore it.")
     _validate_cua_driver_app_signature(resolved_app)
     return ["/usr/bin/open", "-n", "-g", "-a", resolved_app, "--args", *serve_args]
 
@@ -112,8 +112,8 @@ def ensure_standard_daemon_from_pinned_app(driver_cmd: Optional[str]) -> bool:
     """macOS standard mode: start the shared daemon from the CuaDriver.app that carries *driver_cmd*.
 
     ``cua-driver mcp``, ``permissions grant`` and ``permissions status`` proxy to a running daemon. When none is
-    running they launch one themselves, and the driver hardcodes ``/Applications/CuaDriver.app`` for that. Hermes
-    installs the pinned bundle under ``~/.hermes/tools/``, so on a Mac without an ``/Applications`` copy every call
+    running they launch one themselves, and the driver hardcodes ``/Applications/CuaDriver.app`` for that. Synapse
+    installs the pinned bundle under ``~/.synapse/tools/``, so on a Mac without an ``/Applications`` copy every call
     fails (#159687), and a different-version ``/Applications`` copy starts a daemon with the wrong contract
     (#142314). Starting the pinned bundle's daemon first means the driver finds it running and never reaches its
     own fallback. TCC grants are keyed to ``com.trycua.driver`` and its signing requirement, not the bundle path.
@@ -145,7 +145,7 @@ def connect_failure_reason(driver_cmd: Optional[str], start_failure: str) -> str
 
     ``cua-driver mcp`` uses whatever daemon listens on the default socket and only when none does relaunches
     ``/Applications/CuaDriver.app`` (#167160), which fails opaquely ("launching /Applications/CuaDriver.app
-    exited Some(1)") on a Mac with only the app bundled in Hermes Agent.app. A daemon that became ready late is
+    exited Some(1)") on a Mac with only the app bundled in Synapse Agent.app. A daemon that became ready late is
     not blamed: the listener is rechecked."""
     if not driver_cmd or not start_failure or os.path.isdir(_DRIVER_FALLBACK_APP):
         return ""
@@ -296,7 +296,7 @@ def _socket_for(token: str) -> str:
 
 def _owner_dir() -> Optional[str]:
     """This user's private marker directory (0700, ours, not a symlink); None when it cannot be made so."""
-    path = os.path.join(tempfile.gettempdir(), f"hermes-cua-owners-{_uid()}")
+    path = os.path.join(tempfile.gettempdir(), f"synapse-cua-owners-{_uid()}")
     try:
         os.mkdir(path, 0o700)
     except FileExistsError:
@@ -402,10 +402,10 @@ def _reap_orphaned_daemons(driver_cmd: str, env: dict[str, str], owner_dir: str)
 
 class _EmbeddedCuaDaemon:
     """Private daemon for a non-standard permission mode. cua-driver's permission mode is immutable after daemon
-    startup, so reusing the machine-wide daemon would let one Hermes session's YOLO choice affect another. A
+    startup, so reusing the machine-wide daemon would let one Synapse session's YOLO choice affect another. A
     private daemon gives the session its own socket, runtime and launch-time authorization; on macOS it is
     launched through CuaDriver.app so TCC stays attached to ``com.trycua.driver``. ``unrestricted`` = explicit
-    Hermes YOLO (``--dangerously-bypass-approvals``); ``bounded`` = a user-reviewed capability manifest approved
+    Synapse YOLO (``--dangerously-bypass-approvals``); ``bounded`` = a user-reviewed capability manifest approved
     at launch is the authorization boundary, not a runtime prompt. The manifest is a ceiling, not a mode: it "can
     narrow a profile but never widen it", so a configured v3 manifest is forwarded even for ``unrestricted``
     (bounding an approval-bypassed run). Mandatory for ``bounded``, optional everywhere else."""
@@ -438,7 +438,7 @@ class _EmbeddedCuaDaemon:
         self._owns_runtime = self._running = False
         self._stderr_tail: deque[str] = deque(maxlen=20)
         self._token = token = uuid.uuid4().hex[:12]
-        self.socket_path = rf"\\.\pipe\hermes-cua-{token}" if sys.platform == "win32" else _socket_for(token)
+        self.socket_path = rf"\\.\pipe\synapse-cua-{token}" if sys.platform == "win32" else _socket_for(token)
 
     def child_env(self) -> dict[str, str]:
         env = {**_cb().cua_driver_child_env(), "CUA_DRIVER_PERMISSION_MODE": self.permission_mode}
@@ -507,10 +507,10 @@ class _EmbeddedCuaDaemon:
             self._process = subprocess.Popen(command, **popen_kwargs)
         else:
             # Owned: the daemon dies with this process however it dies. It used to be stopped only by stop()
-            # (session release / atexit), so a SIGKILLed or OOM-killed Hermes left a YOLO-mode daemon running.
+            # (session release / atexit), so a SIGKILLed or OOM-killed Synapse left a YOLO-mode daemon running.
             self._process = spawn_owned(command, purpose="cua-driver-embedded", **popen_kwargs)
         self._owns_runtime = True
-        threading.Thread(target=self._drain_stderr, args=(self._process,), name="hermes-cua-daemon-stderr", daemon=True).start()
+        threading.Thread(target=self._drain_stderr, args=(self._process,), name="synapse-cua-daemon-stderr", daemon=True).start()
         deadline = time.monotonic() + self._START_TIMEOUT_SECONDS
         while time.monotonic() < deadline:
             return_code = self._process.poll()

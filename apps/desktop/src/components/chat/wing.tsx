@@ -69,7 +69,7 @@ function usePointerPull(ref: RefObject<HTMLElement | null>) {
 }
 
 /**
- * The wing Hermes' empty chat is titled with, in the brand blue on every theme.
+ * The wing Synapse' empty chat is titled with, in the brand blue on every theme.
  * The drawing and its geometry live in `.brand-wing` (styles.css); the inner
  * elements are the upright wing that rule turns onto its side, then its green
  * and red fringes.
@@ -79,7 +79,7 @@ export function Wing({ className }: { className?: string }) {
   usePointerPull(ref)
 
   return (
-    <div aria-label="Hermes Agent" className={cn('brand-wing', className)} ref={ref} role="img">
+    <div aria-label="Synapse Agent" className={cn('brand-wing', className)} ref={ref} role="img">
       <span />
       <span />
       <span />

@@ -38,8 +38,8 @@ export interface PortalZoneClassificationInput {
 export function isConversationPane(paneId: string): boolean {
   return (
     isSessionStripPane(paneId) ||
-    paneId.startsWith('plugin-workspace:hermes-bots:group:') ||
-    paneId.startsWith('hermes-bots:')
+    paneId.startsWith('plugin-workspace:synapse-bots:group:') ||
+    paneId.startsWith('synapse-bots:')
   )
 }
 

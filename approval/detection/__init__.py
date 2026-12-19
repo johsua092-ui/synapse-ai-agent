@@ -9,10 +9,10 @@
 - ``ansi_c``: rewrites bash/zsh ANSI-C quoting into plain single quotes.
 - ``env_split``: the GNU ``env -S`` projection.
 - ``deny_projection``: the executable projections the ``approvals.deny`` matcher reads.
-- ``home_fold``: folds the user home and ``HERMES_HOME`` to ``~/`` and ``~/.hermes/``.
-- ``hermes_store``: shell-path patterns for the Hermes home and its protected stores.
+- ``home_fold``: folds the user home and ``SYNAPSE_HOME`` to ``~/`` and ``~/.synapse/``.
+- ``synapse_store``: shell-path patterns for the Synapse home and its protected stores.
 - ``grep_spans``: quoted grep operand spans (inert data, not commands).
-- ``config_set``: the ``hermes config set|unset`` approval-policy pattern.
+- ``config_set``: the ``synapse config set|unset`` approval-policy pattern.
 - ``fetch_exec``: download-then-run detection.
 - ``pipe_launchers``: the launcher option table for the pipe-to-shell rule.
 - ``git_options``: git global-option grammar for the destructive-git rules.
@@ -24,6 +24,6 @@
 - ``sudo_stdin``: the sudo stdin guard (``sudo -S`` with no profile ``SUDO_PASSWORD``).
 - ``variation_selectors``: the hidden variation-selector matcher.
 """
-from hermes_agent.compat.loaded_modules import rebind_loaded_modules
+from synapse_agent.compat.loaded_modules import rebind_loaded_modules
 
 rebind_loaded_modules(__name__)

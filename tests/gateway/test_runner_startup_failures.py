@@ -103,13 +103,13 @@ class _SuccessfulAdapter(BasePlatformAdapter):
 @pytest.mark.asyncio
 async def test_start_gateway_verbosity_imports_redacting_formatter(monkeypatch, tmp_path):
     """Verbosity != None must not crash with NameError on RedactingFormatter (#8044)."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
 
     class _CleanExitRunner:
         def __init__(self, config):
             from gateway.session import SessionStore
-            from hermes_constants import get_hermes_home
-            self.session_store = SessionStore(get_hermes_home() / 'sessions', config)
+            from synapse_constants import get_synapse_home
+            self.session_store = SessionStore(get_synapse_home() / 'sessions', config)
             self.persistence = self.session_store.persistence
             self._draining = False
             self.config = config
@@ -127,8 +127,8 @@ async def test_start_gateway_verbosity_imports_redacting_formatter(monkeypatch, 
 
     monkeypatch.setattr("gateway.status.get_running_pid", lambda: None)
     monkeypatch.setattr("tools.skills_sync.sync_skills", lambda quiet=True: None)
-    monkeypatch.setattr("hermes_logging.setup_logging", lambda hermes_home, mode: tmp_path)
-    monkeypatch.setattr("hermes_logging._add_rotating_handler", lambda *args, **kwargs: None)
+    monkeypatch.setattr("synapse_logging.setup_logging", lambda synapse_home, mode: tmp_path)
+    monkeypatch.setattr("synapse_logging._add_rotating_handler", lambda *args, **kwargs: None)
     monkeypatch.setattr("gateway.run.GatewayRunner", _CleanExitRunner)
 
     from gateway.run import start_gateway
@@ -150,7 +150,7 @@ async def test_start_gateway_replace_aborts_when_force_killed_pid_still_alive(
     file / scoped locks and start a fresh instance — that leaves two live
     gateways fighting over the same token. It should abort instead.
     """
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
 
     calls = []
     removed_pid = False
@@ -185,10 +185,10 @@ async def test_start_gateway_replace_aborts_when_force_killed_pid_still_alive(
         "gateway.status._read_pid_record",
         lambda path=None: {
             "pid": 42,
-            "kind": "hermes-gateway",
-            "argv": ["python", "-m", "hermes_cli.main", "gateway", "run"],
+            "kind": "synapse-gateway",
+            "argv": ["python", "-m", "synapse_cli.main", "gateway", "run"],
             "start_time": 0,
-            "hermes_home": str(tmp_path),
+            "synapse_home": str(tmp_path),
         },
     )
     monkeypatch.setattr(
@@ -200,8 +200,8 @@ async def test_start_gateway_replace_aborts_when_force_killed_pid_still_alive(
     monkeypatch.setattr("gateway.run.os.kill", lambda pid, sig: None)
     monkeypatch.setattr("time.sleep", lambda _: None)
     monkeypatch.setattr("tools.skills_sync.sync_skills", lambda quiet=True: None)
-    monkeypatch.setattr("hermes_logging.setup_logging", lambda hermes_home, mode: tmp_path)
-    monkeypatch.setattr("hermes_logging._add_rotating_handler", lambda *args, **kwargs: None)
+    monkeypatch.setattr("synapse_logging.setup_logging", lambda synapse_home, mode: tmp_path)
+    monkeypatch.setattr("synapse_logging._add_rotating_handler", lambda *args, **kwargs: None)
     monkeypatch.setattr("gateway.run.GatewayRunner", _RunnerShouldNotStart)
 
     from gateway.run import start_gateway
@@ -225,7 +225,7 @@ async def test_start_gateway_replace_writes_takeover_marker_before_sigterm(
     Without the marker, PR #5646's signal-recovery path would revive the
     target via systemd Restart=on-failure, starting a flap loop.
     """
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
 
     # Record the ORDER of marker-write + terminate_pid calls
     events: list[str] = []
@@ -253,8 +253,8 @@ async def test_start_gateway_replace_writes_takeover_marker_before_sigterm(
     class _CleanExitRunner:
         def __init__(self, config):
             from gateway.session import SessionStore
-            from hermes_constants import get_hermes_home
-            self.session_store = SessionStore(get_hermes_home() / 'sessions', config)
+            from synapse_constants import get_synapse_home
+            self.session_store = SessionStore(get_synapse_home() / 'sessions', config)
             self.persistence = self.session_store.persistence
             self._draining = False
             self.config = config
@@ -284,10 +284,10 @@ async def test_start_gateway_replace_writes_takeover_marker_before_sigterm(
         "gateway.status._read_pid_record",
         lambda path=None: {
             "pid": 42,
-            "kind": "hermes-gateway",
-            "argv": ["python", "-m", "hermes_cli.main", "gateway", "run"],
+            "kind": "synapse-gateway",
+            "argv": ["python", "-m", "synapse_cli.main", "gateway", "run"],
             "start_time": 0,
-            "hermes_home": str(tmp_path),
+            "synapse_home": str(tmp_path),
         },
     )
     monkeypatch.setattr(
@@ -307,8 +307,8 @@ async def test_start_gateway_replace_writes_takeover_marker_before_sigterm(
     )
     monkeypatch.setattr("time.sleep", lambda _: None)
     monkeypatch.setattr("tools.skills_sync.sync_skills", lambda quiet=True: None)
-    monkeypatch.setattr("hermes_logging.setup_logging", lambda hermes_home, mode: tmp_path)
-    monkeypatch.setattr("hermes_logging._add_rotating_handler", lambda *args, **kwargs: None)
+    monkeypatch.setattr("synapse_logging.setup_logging", lambda synapse_home, mode: tmp_path)
+    monkeypatch.setattr("synapse_logging._add_rotating_handler", lambda *args, **kwargs: None)
     monkeypatch.setattr("gateway.run.GatewayRunner", _CleanExitRunner)
 
     from gateway.run import start_gateway
@@ -329,7 +329,7 @@ async def test_start_gateway_replace_clears_marker_on_permission_denied(
 ):
     """If we fail to kill the existing PID (permission denied), clean up the
     marker so it doesn't grief an unrelated future shutdown."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
 
     def write_marker(target_pid: int) -> bool:
         from gateway.status import _get_takeover_marker_path, _write_json_file
@@ -351,10 +351,10 @@ async def test_start_gateway_replace_clears_marker_on_permission_denied(
         "gateway.status._read_pid_record",
         lambda path=None: {
             "pid": 42,
-            "kind": "hermes-gateway",
-            "argv": ["python", "-m", "hermes_cli.main", "gateway", "run"],
+            "kind": "synapse-gateway",
+            "argv": ["python", "-m", "synapse_cli.main", "gateway", "run"],
             "start_time": 0,
-            "hermes_home": str(tmp_path),
+            "synapse_home": str(tmp_path),
         },
     )
     monkeypatch.setattr(
@@ -364,8 +364,8 @@ async def test_start_gateway_replace_clears_marker_on_permission_denied(
     monkeypatch.setattr("gateway.status.terminate_pid", raise_permission)
     monkeypatch.setattr("gateway.run.os.getpid", lambda: 100)
     monkeypatch.setattr("tools.skills_sync.sync_skills", lambda quiet=True: None)
-    monkeypatch.setattr("hermes_logging.setup_logging", lambda hermes_home, mode: tmp_path)
-    monkeypatch.setattr("hermes_logging._add_rotating_handler", lambda *args, **kwargs: None)
+    monkeypatch.setattr("synapse_logging.setup_logging", lambda synapse_home, mode: tmp_path)
+    monkeypatch.setattr("synapse_logging._add_rotating_handler", lambda *args, **kwargs: None)
 
     from gateway.run import start_gateway
 
@@ -386,7 +386,7 @@ async def test_runner_degrades_gracefully_when_all_adapters_missing(monkeypatch,
     In fleet deployments the same config.yaml is shared across nodes that may only
     have credentials for a subset of platforms.  Requiring perfect credentials on
     every node makes fleet operation impossible."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     config = GatewayConfig(
         platforms={
             Platform.TELEGRAM: PlatformConfig(enabled=True, token="***"),
@@ -453,7 +453,7 @@ async def test_runner_exits_with_ex_config_on_nonretryable_startup_error(monkeyp
     """Non-retryable startup errors (token collision, no platforms) must
     set exit_code to 78 (EX_CONFIG) so the s6 finish script can translate
     it to exit 125 (permanent failure).  See #51228."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     config = GatewayConfig(
         platforms={
             Platform.DISCORD: PlatformConfig(enabled=True, token="***")
@@ -483,13 +483,13 @@ async def test_start_gateway_propagates_fatal_config_exit_code(monkeypatch, tmp_
     requests a clean exit, but start_gateway()'s clean-exit branch used to
     `return True` before the SystemExit(exit_code) site, so main() exited 0
     and s6 crash-looped anyway (#51228)."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
 
     class _FatalConfigRunner:
         def __init__(self, config):
             from gateway.session import SessionStore
-            from hermes_constants import get_hermes_home
-            self.session_store = SessionStore(get_hermes_home() / 'sessions', config)
+            from synapse_constants import get_synapse_home
+            self.session_store = SessionStore(get_synapse_home() / 'sessions', config)
             self.persistence = self.session_store.persistence
             self._draining = False
             self.config = config
@@ -506,8 +506,8 @@ async def test_start_gateway_propagates_fatal_config_exit_code(monkeypatch, tmp_
 
     monkeypatch.setattr("gateway.status.get_running_pid", lambda: None)
     monkeypatch.setattr("tools.skills_sync.sync_skills", lambda quiet=True: None)
-    monkeypatch.setattr("hermes_logging.setup_logging", lambda hermes_home, mode: tmp_path)
-    monkeypatch.setattr("hermes_logging._add_rotating_handler", lambda *args, **kwargs: None)
+    monkeypatch.setattr("synapse_logging.setup_logging", lambda synapse_home, mode: tmp_path)
+    monkeypatch.setattr("synapse_logging._add_rotating_handler", lambda *args, **kwargs: None)
     monkeypatch.setattr("gateway.run.GatewayRunner", _FatalConfigRunner)
 
     from gateway.run import start_gateway
@@ -551,14 +551,14 @@ async def test_live_foreign_token_lock_at_startup_exits_ex_config(monkeypatch, t
     *mid-run* reconnect can recover once the holder exits.  The startup router
     used to key solely off that flag, so the gateway stayed alive, deaf, and
     retry-queued forever instead of exiting 78 (EX_CONFIG)."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-    monkeypatch.setenv("HERMES_GATEWAY_LOCK_DIR", str(tmp_path / "locks"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_GATEWAY_LOCK_DIR", str(tmp_path / "locks"))
     # A live foreign holder: acquire_scoped_lock reports (False, record).
     monkeypatch.setattr(
         "gateway.status.acquire_scoped_lock",
         lambda scope, identity, metadata=None: (
             False,
-            {"pid": 424242, "start_time": 1, "hermes_home": "/other/home", "profile": "other"},
+            {"pid": 424242, "start_time": 1, "synapse_home": "/other/home", "profile": "other"},
         ),
     )
     config = GatewayConfig(
@@ -587,8 +587,8 @@ async def test_token_lock_plus_retryable_peer_stays_alive(monkeypatch, tmp_path)
     """A lock conflict alongside a genuinely transient peer failure is the
     NS-609 mixed mode: the lock is parked fatal, the peer keeps its retry, and
     the gateway stays alive (no exit 78)."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-    monkeypatch.setenv("HERMES_GATEWAY_LOCK_DIR", str(tmp_path / "locks"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_GATEWAY_LOCK_DIR", str(tmp_path / "locks"))
     monkeypatch.setattr(
         "gateway.status.acquire_scoped_lock",
         lambda scope, identity, metadata=None: (False, {"pid": 424242, "start_time": 1}),
@@ -639,14 +639,14 @@ async def test_own_predecessor_token_lock_at_startup_stays_retryable(monkeypatch
     wrapper maps to 0 and ``KeepAlive.SuccessfulExit=false`` parks — leaving no gateway at
     all. The own-home predecessor keeps the adapter retryable: the gateway stays up and the
     reconnect watcher takes the lock over once the old process lands."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-    monkeypatch.setenv("HERMES_GATEWAY_LOCK_DIR", str(tmp_path / "locks"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_GATEWAY_LOCK_DIR", str(tmp_path / "locks"))
     # Our own predecessor: a live holder record stamped with THIS home.
     monkeypatch.setattr(
         "gateway.status.acquire_scoped_lock",
         lambda scope, identity, metadata=None: (
             False,
-            {"pid": 424242, "start_time": 1, "hermes_home": str(tmp_path), "profile": "default"},
+            {"pid": 424242, "start_time": 1, "synapse_home": str(tmp_path), "profile": "default"},
         ),
     )
     config = GatewayConfig(

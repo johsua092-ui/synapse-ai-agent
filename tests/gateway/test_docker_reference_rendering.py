@@ -22,7 +22,7 @@ async def test_gateway_paste(tmp_path, monkeypatch, mode, api, size):
     if size:
         path.write_text("inline sample\n" * size)
     (tmp_path / "notes.txt").write_text("second attachment")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     monkeypatch.setenv("TERMINAL_CWD", str(tmp_path))
     monkeypatch.setenv("TERMINAL_ENV", "local" if mode == "local" else "docker")
     monkeypatch.setenv("TERMINAL_CONTAINER_PERSISTENT", str(mode == "persistent"))

@@ -76,11 +76,11 @@ def _write_bystander_plugin(home: Path, greeting: str) -> None:
 @pytest.fixture
 def home(tmp_path, monkeypatch):
     from gateway.platform_registry import platform_registry
-    from hermes_cli import plugins
+    from synapse_cli import plugins
 
     home = tmp_path / "home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     (home / "config.yaml").write_text(
         "gateway:\n  multiplex_profiles: false\n"
         "plugins:\n  enabled: [pushchat-connector, bystander]\n"
@@ -108,7 +108,7 @@ async def _boot(home: Path, config=None):
     from gateway.config import load_gateway_config
     from gateway.run import GatewayRunner
     from gateway.run_platform_reconcile import _credential_print
-    from hermes_cli.plugins import get_plugin_manager
+    from synapse_cli.plugins import get_plugin_manager
 
     runner = GatewayRunner(config or load_gateway_config())
     aborted, _count, _skipped, pending = await runner._start_prefilter_platforms()
@@ -162,7 +162,7 @@ def test_explicit_config_rebuilds_only_the_updated_plugin_without_reading_home_s
     from gateway import run_plugin_rewire
     from gateway.config import GatewayConfig, PlatformConfig
     from gateway.platform_registry import platform_registry
-    from hermes_cli.plugins import discover_plugins
+    from synapse_cli.plugins import discover_plugins
 
     monkeypatch.setattr(run_plugin_rewire, "_reconcile_plugin_mcp_servers", lambda *_a: None)
     monkeypatch.setenv("PUSHCHAT_SETTING", "launch")
@@ -195,7 +195,7 @@ def test_explicit_config_rebuilds_only_the_updated_plugin_without_reading_home_s
 
 def test_updating_another_plugin_leaves_the_platform_adapter_running(home, monkeypatch):
     from gateway import run_plugin_rewire
-    from hermes_cli.plugins import get_plugin_manager
+    from synapse_cli.plugins import get_plugin_manager
     monkeypatch.setattr(run_plugin_rewire, "_reconcile_plugin_mcp_servers", lambda *_a: None)
     platform = Platform(_NAME)
 
@@ -215,7 +215,7 @@ def test_updating_another_plugin_leaves_the_platform_adapter_running(home, monke
 
 
 def test_the_build_print_follows_the_owning_plugins_code_not_its_reloads(home):
-    from hermes_cli.plugins import discover_plugins
+    from synapse_cli.plugins import discover_plugins
 
     boot = _print(home)
     discover_plugins(force=True)  # a reload of unchanged code

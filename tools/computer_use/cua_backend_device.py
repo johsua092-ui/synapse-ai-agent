@@ -1,4 +1,4 @@
-"""computer_use on the user's own computer (``device="user"``), through the Hermes Desktop app.
+"""computer_use on the user's own computer (``device="user"``), through the Synapse Desktop app.
 
 The user's computer is reached only through its ``device`` terminal environment (one ``device.exec``
 per shell script, ``tools.user_device``), so the driver is spoken to over its CLI, not MCP stdio:
@@ -47,7 +47,7 @@ _IDLE_EXIT_MIN = 10  # a daemon no call touched for this long stops itself
 _SHOT_TOOLS = frozenset({"get_window_state", "get_desktop_state"})
 _MCP_LIST_TOOLS = "\n".join(json.dumps(m) for m in (
     {"jsonrpc": "2.0", "id": 1, "method": "initialize",
-     "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "hermes", "version": "1"}}},
+     "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "synapse", "version": "1"}}},
     {"jsonrpc": "2.0", "method": "notifications/initialized"},
     {"jsonrpc": "2.0", "id": 2, "method": "tools/list"})) + "\n"
 
@@ -134,7 +134,7 @@ class _DeviceCuaSession(_CuaDriverSession):
 
         if name in _SHOT_TOOLS and (name == "get_window_state"
                                     or self.supports_input_property(name, "screenshot_out_file")):
-            filename = f"hermes-cua-shot-{uuid.uuid4().hex[:12]}.png"
+            filename = f"synapse-cua-shot-{uuid.uuid4().hex[:12]}.png"
             # The CLI runs in temp_dir. Native Windows cannot resolve a Git Bash /c/... path inside JSON.
             remote_shot = call_args.setdefault(
                 "screenshot_out_file", filename if self._windows else f"{self._temp_dir}/{filename}")
@@ -198,7 +198,7 @@ class DeviceCuaBackend(CuaDriverBackend):
         self._embedded_daemon = None
         self._session = _DeviceCuaSession(env_for_call, temp_dir, "standard", windows=windows)
         self._clear_active_target()
-        self._session_id = f"hermes-{uuid.uuid4().hex[:12]}"
+        self._session_id = f"synapse-{uuid.uuid4().hex[:12]}"
         self._session.set_transport_reset_callback(self._handle_transport_reset)
 
     def _prepare_runtime(self) -> None:

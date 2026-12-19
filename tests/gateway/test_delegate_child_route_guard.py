@@ -9,7 +9,7 @@ parent, having ended ``session_switch`` while children still ran, could not re-t
 thread.
 
 The create path already refuses to copy routing columns into a fork
-(``tests/hermes_state/test_delegate_child_routing_inheritance.py``, #92859/#116322), but
+(``tests/synapse_state/test_delegate_child_routing_inheritance.py``, #92859/#116322), but
 recovery had no equivalent guard, so a row that predates that fix — or any writer that set
 the columns, or a restored DB, whose values the sessions upsert preserves — keeps the
 poison live. Recovery is the last gate before user traffic is routed, so it defends the

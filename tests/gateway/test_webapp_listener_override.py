@@ -1,5 +1,5 @@
 """Runtime listener override (``--listen``), ``dashboard.public_url`` fallback, and loopback
-``HERMES_DASHBOARD_SESSION_TOKEN`` parity on the gateway's HTTP/WS listener.
+``SYNAPSE_DASHBOARD_SESSION_TOKEN`` parity on the gateway's HTTP/WS listener.
 """
 from __future__ import annotations
 
@@ -67,9 +67,9 @@ def test_parse_listen_address_rejects_malformed_or_disallowed_values(bad):
 def test_cli_listen_override_without_mutating_config_and_ignores_env(tmp_path, monkeypatch):
     cfg_text = "webapp:\n  enabled: false\n  host: 127.0.0.1\n  port: 9120\n"
     home = _home(tmp_path, cfg_text)
-    monkeypatch.setenv("HERMES_HOME", str(home))
-    # HERMES_GATEWAY_LISTEN is not supported; config.yaml / --listen govern instead.
-    monkeypatch.setenv("HERMES_GATEWAY_LISTEN", "127.0.0.1:9119")
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
+    # SYNAPSE_GATEWAY_LISTEN is not supported; config.yaml / --listen govern instead.
+    monkeypatch.setenv("SYNAPSE_GATEWAY_LISTEN", "127.0.0.1:9119")
 
     host0, port0, mount0, reason0 = webapp.listener_plan(home)
     assert (host0, port0, mount0, reason0) == ("127.0.0.1", 0, None, None)
@@ -87,21 +87,21 @@ def test_listen_override_keeps_explicit_webapp_public_url_and_falls_back_when_un
         "webapp:\n  enabled: false\n  public_url: https://webapp.example.net\n"
         "dashboard:\n  public_url: https://dash.example.net\n"
     ))
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     _, _, mount, _ = webapp.listener_plan(home, listen="127.0.0.1:9119")
     assert mount is not None and mount.public_url == "https://webapp.example.net"
     assert run_api._listener_public_url(mount) == "https://webapp.example.net"
 
     home2 = _home(tmp_path / "fallback", "dashboard:\n  public_url: https://dash.example.net\n")
-    monkeypatch.setenv("HERMES_HOME", str(home2))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home2))
     _, _, mount2, _ = webapp.listener_plan(home2, listen="127.0.0.1:9119")
     assert mount2 is not None and mount2.public_url is None
     assert run_api._listener_public_url(mount2) is None
 
 
 def test_cli_gateway_run_parses_listen_and_rejects_malformed_value(monkeypatch, capsys):
-    from hermes_cli import gateway as gw
-    from hermes_cli.subcommands.gateway import build_gateway_parser
+    from synapse_cli import gateway as gw
+    from synapse_cli.subcommands.gateway import build_gateway_parser
 
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest="command")
@@ -131,13 +131,13 @@ def test_loopback_listen_accepts_provisioned_session_token_and_blocks_unauthenti
 ):
     """Live ungated loopback listener (withhold_session_token=True, auth_required=False):
     - Unauthenticated /api/status -> 200; /api/config -> 401; /api/ws & /api/pty -> 4401; / -> 404.
-    - Provisioned HERMES_DASHBOARD_SESSION_TOKEN (literal or file:) -> 200 on Bearer and
-      X-Hermes-Session-Token, accepted on /api/ws?token=, survives browser_session_token rotation.
+    - Provisioned SYNAPSE_DASHBOARD_SESSION_TOKEN (literal or file:) -> 200 on Bearer and
+      X-Synapse-Session-Token, accepted on /api/ws?token=, survives browser_session_token rotation.
     """
     from gateway import webapp_listener as wl
     from gateway.run import GatewayRunner
     from gateway.session_authority import initialize_session_authority
-    from hermes_cli import browser_credential
+    from synapse_cli import browser_credential
 
     home = _home(tmp_path, json.dumps({
         "gateway": {"multiplex_profiles": False},
@@ -148,10 +148,10 @@ def test_loopback_listen_accepts_provisioned_session_token_and_blocks_unauthenti
     if token_form == "file":
         tok_file = tmp_path / "session-token.txt"
         tok_file.write_text(provisioned + "\n", encoding="utf-8")
-        monkeypatch.setenv("HERMES_DASHBOARD_SESSION_TOKEN", f"file:{tok_file}")
+        monkeypatch.setenv("SYNAPSE_DASHBOARD_SESSION_TOKEN", f"file:{tok_file}")
     else:
-        monkeypatch.setenv("HERMES_DASHBOARD_SESSION_TOKEN", provisioned)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+        monkeypatch.setenv("SYNAPSE_DASHBOARD_SESSION_TOKEN", provisioned)
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
 
     port = _free_port()
     dist = tmp_path / "missing-dist-webapp"
@@ -178,7 +178,7 @@ def test_loopback_listen_accepts_provisioned_session_token_and_blocks_unauthenti
 
                 bearer = await client.get("/api/config", headers={"Authorization": f"Bearer {provisioned}"})
                 assert bearer.status_code == 200, bearer.text
-                header = await client.get("/api/config", headers={"X-Hermes-Session-Token": provisioned})
+                header = await client.get("/api/config", headers={"X-Synapse-Session-Token": provisioned})
                 assert header.status_code == 200, header.text
 
                 # Browser credential rotation must not break the provisioned deployment token.
@@ -220,7 +220,7 @@ def test_live_listen_override_falls_back_to_dashboard_public_url(tmp_path, monke
     ``dashboard.public_url`` engages the sign-in gate and is trusted as the public Host."""
     from gateway.run import GatewayRunner
     from gateway.session_authority import initialize_session_authority
-    from hermes_cli.dashboard_auth import clear_providers, register_provider
+    from synapse_cli.dashboard_auth import clear_providers, register_provider
     import plugins.dashboard_auth.session_token as session_token_plugin
 
     home = _home(tmp_path, json.dumps({
@@ -230,8 +230,8 @@ def test_live_listen_override_falls_back_to_dashboard_public_url(tmp_path, monke
         "dashboard": {"public_url": "https://dash.example.net"},
     }))
     token = "listen-fallback-public-url-session-token-012345"
-    monkeypatch.setenv("HERMES_HOME", str(home))
-    monkeypatch.setenv("HERMES_DASHBOARD_SESSION_TOKEN", token)
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_DASHBOARD_SESSION_TOKEN", token)
     monkeypatch.setattr(session_token_plugin, "_load_session_token_auth_section", dict)
     clear_providers()
     session_token_plugin.register(SimpleNamespace(register_dashboard_auth_provider=register_provider))
@@ -266,7 +266,7 @@ def test_live_listen_override_falls_back_to_dashboard_public_url(tmp_path, monke
 
 
 def test_loopback_provisioned_token_mints_redeemable_socket_and_file_tickets(tmp_path, monkeypatch):
-    """Live ungated loopback listener with ``HERMES_DASHBOARD_SESSION_TOKEN``:
+    """Live ungated loopback listener with ``SYNAPSE_DASHBOARD_SESSION_TOKEN``:
     - Socket tickets (``/api/webapp/socket-ticket?socket=gateway`` -> ``/api/ws``) and file tickets
       (``/api/files/ticket`` -> ``/api/fs/download``) minted with the provisioned token redeem cleanly
       both before and after ``browser_credential.rotate()``.
@@ -276,8 +276,8 @@ def test_loopback_provisioned_token_mints_redeemable_socket_and_file_tickets(tmp
     from gateway import webapp_listener as wl
     from gateway.run import GatewayRunner
     from gateway.session_authority import initialize_session_authority
-    from hermes_cli import browser_credential
-    from hermes_cli.web_server_boundary import loopback_browser_token
+    from synapse_cli import browser_credential
+    from synapse_cli.web_server_boundary import loopback_browser_token
 
     home = _home(tmp_path, json.dumps({
         "gateway": {"multiplex_profiles": False},
@@ -290,9 +290,9 @@ def test_loopback_provisioned_token_mints_redeemable_socket_and_file_tickets(tmp
     sample.write_bytes(b"provisioned-ticket-payload")
 
     provisioned = "loopback-provisioned-ticket-token-0123456789"
-    monkeypatch.setenv("HERMES_HOME", str(home))
-    monkeypatch.setenv("HERMES_DASHBOARD_SESSION_TOKEN", provisioned)
-    monkeypatch.setenv("HERMES_DASHBOARD_FILES_ROOT", str(files_root))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_DASHBOARD_SESSION_TOKEN", provisioned)
+    monkeypatch.setenv("SYNAPSE_DASHBOARD_FILES_ROOT", str(files_root))
 
     port = _free_port()
     mount = wl.WebappMount(dist=tmp_path / "missing-dist-webapp", home=home, public_url=None)
@@ -319,15 +319,15 @@ def test_loopback_provisioned_token_mints_redeemable_socket_and_file_tickets(tmp
             browser_tok = browser_credential.current()
             assert browser_tok != provisioned
             prov_headers = {"Authorization": f"Bearer {provisioned}"}
-            browser_headers = {"X-Hermes-Session-Token": browser_tok}
+            browser_headers = {"X-Synapse-Session-Token": browser_tok}
 
             # Stale browser token racing rotation must still bind (fail closed) even when provisioned token is configured.
             stale_req = SimpleNamespace(
                 app=SimpleNamespace(state=handle.app.state),
-                headers={"X-Hermes-Session-Token": "stale-browser-token-before-rotate"},
+                headers={"X-Synapse-Session-Token": "stale-browser-token-before-rotate"},
             )
             assert loopback_browser_token(
-                stale_req, browser_tok, "X-Hermes-Session-Token"
+                stale_req, browser_tok, "X-Synapse-Session-Token"
             ) == "stale-browser-token-before-rotate"
 
             async with httpx.AsyncClient(base_url=origin, timeout=15) as client:
@@ -382,22 +382,22 @@ def test_loopback_provisioned_token_mints_redeemable_socket_and_file_tickets(tmp
 
 
 @pytest.mark.parametrize(("captured_argv", "profile", "expected_listen"), [
-    (["python", "-m", "hermes_cli.main", "gateway", "run", "--listen", "127.0.0.1:9119"], "default", "127.0.0.1:9119"),
-    (["python", "-m", "hermes_cli.main", "gateway", "run", "--listen=127.0.0.1:9119"], "default", "127.0.0.1:9119"),
-    (["python", "-m", "hermes_cli.main", "gateway", "run", "--listen=[::1]:9119"], "default", "[::1]:9119"),
-    (["python", "-m", "hermes_cli.main", "gateway", "run", "--listen", "127.0.0.1:9119", "--listen=127.0.0.1:9222"],
+    (["python", "-m", "synapse_cli.main", "gateway", "run", "--listen", "127.0.0.1:9119"], "default", "127.0.0.1:9119"),
+    (["python", "-m", "synapse_cli.main", "gateway", "run", "--listen=127.0.0.1:9119"], "default", "127.0.0.1:9119"),
+    (["python", "-m", "synapse_cli.main", "gateway", "run", "--listen=[::1]:9119"], "default", "[::1]:9119"),
+    (["python", "-m", "synapse_cli.main", "gateway", "run", "--listen", "127.0.0.1:9119", "--listen=127.0.0.1:9222"],
      "worker", "127.0.0.1:9222"),
-    (["python", "-m", "hermes_cli.main", "gateway", "run"], "default", None),
-    (["python", "-m", "hermes_cli.main", "gateway", "run", "--listen"], "default", None),
-    (["python", "-m", "hermes_cli.main", "gateway", "run", "--listen="], "default", None),
-    (["python", "-m", "hermes_cli.main", "gateway", "run", "--listen", "127.0.0.1:99999"], "default", None),
-    (["python", "-m", "hermes_cli.main", "gateway", "run", "--", "--listen", "127.0.0.1:9119"], "default", None),
+    (["python", "-m", "synapse_cli.main", "gateway", "run"], "default", None),
+    (["python", "-m", "synapse_cli.main", "gateway", "run", "--listen"], "default", None),
+    (["python", "-m", "synapse_cli.main", "gateway", "run", "--listen="], "default", None),
+    (["python", "-m", "synapse_cli.main", "gateway", "run", "--listen", "127.0.0.1:99999"], "default", None),
+    (["python", "-m", "synapse_cli.main", "gateway", "run", "--", "--listen", "127.0.0.1:9119"], "default", None),
     (None, "default", None),
 ])
 def test_detached_update_restart_preserves_listen_flag(monkeypatch, captured_argv, profile, expected_listen):
     """``launch_detached_profile_gateway_restart`` forwards valid ``--listen`` flags (both space
     and ``=`` forms) into the replacement argv and ignores absent or malformed values safely."""
-    from hermes_cli import gateway as gw
+    from synapse_cli import gateway as gw
 
     spawned: list[tuple[int, list[str], bool]] = []
     monkeypatch.setattr(gw, "_capture_gateway_argv", lambda _pid: captured_argv)

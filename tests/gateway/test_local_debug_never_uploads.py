@@ -49,10 +49,10 @@ class _NoNetwork:
 async def test_local_session_debug_local_returns_the_report_without_uploading(text):
     guard = _NoNetwork()
     bundle = {'report': 'REDACTED-REPORT-BODY', 'agent.log': 'FULL-LOG'}
-    with patch('hermes_cli.debug.upload_to_pastebin', guard), \
-            patch('hermes_cli.diagnostics_upload.share_to_nous', guard), \
-            patch('hermes_cli.debug._schedule_auto_delete', guard), \
-            patch('hermes_cli.debug.collect_share_bundle', return_value=bundle), \
+    with patch('synapse_cli.debug.upload_to_pastebin', guard), \
+            patch('synapse_cli.diagnostics_upload.share_to_nous', guard), \
+            patch('synapse_cli.debug._schedule_auto_delete', guard), \
+            patch('synapse_cli.debug.collect_share_bundle', return_value=bundle), \
             patch.object(socket.socket, 'connect', guard):
         out = await _runner()._handle_debug_command(_event(Platform.LOCAL, text))
     assert guard.calls == []
@@ -66,11 +66,11 @@ async def test_local_session_debug_local_returns_the_report_without_uploading(te
 async def test_debug_without_upload_word_shows_notice_and_uploads_nothing(platform, text):
     """The privacy notice comes before any upload: without ``upload`` nothing leaves the machine."""
     guard = _NoNetwork()
-    with patch('hermes_cli.debug.upload_to_pastebin', guard), \
-            patch('hermes_cli.diagnostics_upload.share_to_nous', guard), \
-            patch('hermes_cli.debug._schedule_auto_delete', guard), \
-            patch('hermes_cli.debug._best_effort_sweep_expired_pastes', guard), \
-            patch('hermes_cli.debug.collect_debug_report', guard), \
+    with patch('synapse_cli.debug.upload_to_pastebin', guard), \
+            patch('synapse_cli.diagnostics_upload.share_to_nous', guard), \
+            patch('synapse_cli.debug._schedule_auto_delete', guard), \
+            patch('synapse_cli.debug._best_effort_sweep_expired_pastes', guard), \
+            patch('synapse_cli.debug.collect_debug_report', guard), \
             patch.object(socket.socket, 'connect', guard):
         out = await _runner()._handle_debug_command(_event(platform, text))
     assert guard.calls == []
@@ -84,7 +84,7 @@ async def test_debug_without_upload_word_shows_notice_and_uploads_nothing(platfo
 async def test_debug_consent_replies_follow_the_display_language(monkeypatch):
     """The notice-only hint and the Nous refusal are catalog strings, not hard-coded English."""
     from agent import i18n
-    monkeypatch.setenv('HERMES_LANGUAGE', 'de')
+    monkeypatch.setenv('SYNAPSE_LANGUAGE', 'de')
     hint = await _runner()._handle_debug_command(_event(Platform.TELEGRAM, '/debug'))
     refused = await _runner()._handle_debug_command(_event(Platform.TELEGRAM, '/debug nous upload'))
     assert hint.endswith(i18n.t('gateway.debug.upload_hint', lang='de'))
@@ -95,10 +95,10 @@ async def test_debug_consent_replies_follow_the_display_language(monkeypatch):
 @pytest.mark.asyncio
 async def test_messaging_debug_upload_uploads_the_summary():
     uploaded = []
-    with patch('hermes_cli.debug.upload_to_pastebin', lambda report: uploaded.append(report) or 'https://paste.rs/x'), \
-            patch('hermes_cli.debug._schedule_auto_delete', lambda urls: None), \
-            patch('hermes_cli.debug._best_effort_sweep_expired_pastes', lambda: None), \
-            patch('hermes_cli.debug_summary.collect_public_summary', lambda **kw: 'SUMMARY'):
+    with patch('synapse_cli.debug.upload_to_pastebin', lambda report: uploaded.append(report) or 'https://paste.rs/x'), \
+            patch('synapse_cli.debug._schedule_auto_delete', lambda urls: None), \
+            patch('synapse_cli.debug._best_effort_sweep_expired_pastes', lambda: None), \
+            patch('synapse_cli.debug_summary.collect_public_summary', lambda **kw: 'SUMMARY'):
         out = await _runner()._handle_debug_command(_event(Platform.TELEGRAM, '/debug UPLOAD'))
     assert uploaded == ['SUMMARY']
     assert 'https://paste.rs/x' in out
@@ -108,11 +108,11 @@ async def test_messaging_debug_upload_uploads_the_summary():
 async def test_messaging_debug_local_is_refused_without_uploading():
     """``/debug local`` from a chat is a named refusal pointing at ``/debug upload``; nothing is uploaded."""
     guard = _NoNetwork()
-    with patch('hermes_cli.debug.upload_to_pastebin', guard), \
-            patch('hermes_cli.diagnostics_upload.share_to_nous', guard), \
-            patch('hermes_cli.debug._schedule_auto_delete', guard), \
-            patch('hermes_cli.debug._best_effort_sweep_expired_pastes', guard), \
-            patch('hermes_cli.debug_summary.collect_public_summary', guard), \
+    with patch('synapse_cli.debug.upload_to_pastebin', guard), \
+            patch('synapse_cli.diagnostics_upload.share_to_nous', guard), \
+            patch('synapse_cli.debug._schedule_auto_delete', guard), \
+            patch('synapse_cli.debug._best_effort_sweep_expired_pastes', guard), \
+            patch('synapse_cli.debug_summary.collect_public_summary', guard), \
             patch.object(socket.socket, 'connect', guard):
         out = await _runner()._handle_debug_command(_event(Platform.TELEGRAM, '/debug local'))
     assert guard.calls == []
@@ -126,27 +126,27 @@ async def test_debug_nous_upload_never_publishes_to_the_public_paste(platform, t
     """``/debug nous upload`` consents to private Nous storage, not a public paste: the gateway
     has no Nous pipeline, so it refuses and uploads nothing (#94876)."""
     guard = _NoNetwork()
-    with patch('hermes_cli.debug.upload_to_pastebin', guard), \
-            patch('hermes_cli.diagnostics_upload.share_to_nous', guard), \
-            patch('hermes_cli.debug._schedule_auto_delete', guard), \
-            patch('hermes_cli.debug._best_effort_sweep_expired_pastes', guard), \
-            patch('hermes_cli.debug.collect_debug_report', guard), \
+    with patch('synapse_cli.debug.upload_to_pastebin', guard), \
+            patch('synapse_cli.diagnostics_upload.share_to_nous', guard), \
+            patch('synapse_cli.debug._schedule_auto_delete', guard), \
+            patch('synapse_cli.debug._best_effort_sweep_expired_pastes', guard), \
+            patch('synapse_cli.debug.collect_debug_report', guard), \
             patch.object(socket.socket, 'connect', guard):
         out = await _runner()._handle_debug_command(_event(platform, text))
     assert guard.calls == []
-    assert 'hermes debug share --nous' in out and 'http' not in out.lower()
+    assert 'synapse debug share --nous' in out and 'http' not in out.lower()
 
 
 @pytest.mark.asyncio
 async def test_local_debug_local_real_collector_opens_no_socket(tmp_path, monkeypatch):
     """The real collector, unpatched: no socket connect and no upload helper is reached."""
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SYNAPSE_HOME', str(tmp_path))
     guard = _NoNetwork()
-    with patch('hermes_cli.debug.upload_to_pastebin', guard), \
-            patch('hermes_cli.diagnostics_upload.share_to_nous', guard), \
+    with patch('synapse_cli.debug.upload_to_pastebin', guard), \
+            patch('synapse_cli.diagnostics_upload.share_to_nous', guard), \
             patch.object(socket.socket, 'connect', guard), \
             patch.object(socket.socket, 'connect_ex', guard), \
             patch('socket.create_connection', guard):
         out = await _runner()._handle_debug_command(_event(Platform.LOCAL, '/debug local'))
     assert guard.calls == []
-    assert 'hermes dump' in out
+    assert 'synapse dump' in out

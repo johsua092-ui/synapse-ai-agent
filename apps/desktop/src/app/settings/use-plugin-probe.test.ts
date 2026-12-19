@@ -27,7 +27,7 @@ describe('usePluginProbe', () => {
 
     const probePluginRepo = vi.fn(async () => ({ ...found('native'), sha: pin, declaredCapabilities: capabilities.declared }))
     const gateway = vi.fn(async () => ({ ...found('host'), sha: pin, capabilities }))
-    vi.stubGlobal('hermesDesktop', { probePluginRepo })
+    vi.stubGlobal('synapseDesktop', { probePluginRepo })
     const { result } = renderHook(() => usePluginProbe('unavailable', gateway))
     act(() => result.current.start('owner/repo', pin))
     await waitFor(() => expect(result.current.probe?.capabilities).toEqual(capabilities))
@@ -76,7 +76,7 @@ describe('usePluginProbe', () => {
   it('keeps native component detection when an older host has no disclosure', async () => {
     const probePluginRepo = vi.fn(async () => ({ ...found('native'), declaredCapabilities: ['conversation.cards'] }))
     const gateway = vi.fn(async () => found('gateway'))
-    vi.stubGlobal('hermesDesktop', { probePluginRepo })
+    vi.stubGlobal('synapseDesktop', { probePluginRepo })
     const { result } = renderHook(() => usePluginProbe('unavailable', gateway))
 
     act(() => result.current.start('owner/repo'))
@@ -88,7 +88,7 @@ describe('usePluginProbe', () => {
   })
 
   it('keeps native component detection when the host cannot inspect', async () => {
-    vi.stubGlobal('hermesDesktop', {
+    vi.stubGlobal('synapseDesktop', {
       probePluginRepo: vi.fn(async () => ({ ...found('native'), declaredCapabilities: ['conversation.cards'] }))
     })
     const gateway = vi.fn(async () => ({ ...found('host'), ok: false, agent: false, error: 'host down' }))
@@ -105,7 +105,7 @@ describe('usePluginProbe', () => {
     // Stock behaviour for a capability-less plugin: the native inspection stands on its own, usable before
     // (and regardless of whether) a slow or unreachable host answers.
     const native = { ...found('plain'), sha: 'a'.repeat(40), declaredCapabilities: [] }
-    vi.stubGlobal('hermesDesktop', { probePluginRepo: vi.fn(async () => native) })
+    vi.stubGlobal('synapseDesktop', { probePluginRepo: vi.fn(async () => native) })
     const held = deferred<ProbeResult>()
     const gateway = vi.fn(() => held.promise)
     const { result } = renderHook(() => usePluginProbe('unavailable', gateway))
@@ -125,7 +125,7 @@ describe('usePluginProbe', () => {
     }
 
     const native = { ...found('native'), sha: 'a'.repeat(40), declaredCapabilities: ['conversation.cards'] }
-    vi.stubGlobal('hermesDesktop', { probePluginRepo: vi.fn(async () => native) })
+    vi.stubGlobal('synapseDesktop', { probePluginRepo: vi.fn(async () => native) })
     const held = deferred<ProbeResult>()
     const gateway = vi.fn(() => held.promise)
     const { result } = renderHook(() => usePluginProbe('unavailable', gateway))
@@ -154,7 +154,7 @@ describe('usePluginProbe', () => {
       declaredCapabilities: ['conversation.cards']
     }
 
-    vi.stubGlobal('hermesDesktop', { probePluginRepo: vi.fn(async () => native) })
+    vi.stubGlobal('synapseDesktop', { probePluginRepo: vi.fn(async () => native) })
     const gateway = vi.fn(async () => ({ ...found('host'), sha: 'c'.repeat(40), capabilities }))
     const { result } = renderHook(() => usePluginProbe('unavailable', gateway))
 
@@ -172,7 +172,7 @@ describe('usePluginProbe', () => {
       descriptions: { 'conversation.cards': 'Post cards' }
     }
 
-    vi.stubGlobal('hermesDesktop', { probePluginRepo: vi.fn(async () => found('native')) })
+    vi.stubGlobal('synapseDesktop', { probePluginRepo: vi.fn(async () => found('native')) })
     const gateway = vi.fn(async () => ({ ...found('host'), sha: 'a'.repeat(40), capabilities }))
     const { result } = renderHook(() => usePluginProbe('unavailable', gateway))
 

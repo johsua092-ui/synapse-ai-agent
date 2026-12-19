@@ -1,8 +1,8 @@
 import { type BundledLocale, type Locale, type Translations, useI18n } from '@/i18n'
 import { redesignCopy } from '@/i18n/redesign-copy'
 
-/** Copy for each machine's Hermes version (Settings ▸ Machines rows, About & Updates, the updates
- *  window and Update all). Redesign-only: "machine" is the redesign's noun for a Hermes backend. */
+/** Copy for each machine's Synapse version (Settings ▸ Machines rows, About & Updates, the updates
+ *  window and Update all). Redesign-only: "machine" is the redesign's noun for a Synapse backend. */
 export interface MachineVersionCopy {
   version: (version: string) => string
   checking: string
@@ -44,11 +44,11 @@ const en: MachineVersionCopy = {
   upToDate: 'Up to date',
   updateAvailable: 'Update available',
   updateAvailableMove: (from, to) => `Update available (v${from} → v${to})`,
-  cloudManaged: 'Updated by Hermes Cloud',
+  cloudManaged: 'Updated by Synapse Cloud',
   update: 'Update',
   updating: 'Updating…',
   confirmTitle: machine => `Update ${machine}?`,
-  confirmDesc: 'Hermes updates and restarts on this machine. Chats running on it stop until it is back.',
+  confirmDesc: 'Synapse updates and restarts on this machine. Chats running on it stop until it is back.',
   started: 'Update started',
   failed: 'Couldn’t update this machine',
   machineAvailable: machine => `${machine}: update available`,
@@ -60,7 +60,7 @@ const en: MachineVersionCopy = {
   updateAllTitle: 'Update the machines that are out of date?',
   updateAllConfirm: count => (count === 1 ? 'Update 1 machine' : `Update ${count} machines`),
   updateAllDesc:
-    'Hermes updates and restarts the machines that are out of date. Chats running on them stop until they are back.',
+    'Synapse updates and restarts the machines that are out of date. Chats running on them stop until they are back.',
   updateAllNothing: 'Every machine is up to date.',
   updateAllUnknown: 'Couldn’t check, so it is left as is'
 }
@@ -72,12 +72,12 @@ const de: MachineVersionCopy = {
   upToDate: 'Aktuell',
   updateAvailable: 'Update verfügbar',
   updateAvailableMove: (from, to) => `Update verfügbar (v${from} → v${to})`,
-  cloudManaged: 'Wird von Hermes Cloud aktualisiert',
+  cloudManaged: 'Wird von Synapse Cloud aktualisiert',
   update: 'Aktualisieren',
   updating: 'Wird aktualisiert…',
   confirmTitle: machine => `${machine} aktualisieren?`,
   confirmDesc:
-    'Hermes wird auf diesem Rechner aktualisiert und neu gestartet. Laufende Chats darauf pausieren, bis er wieder da ist.',
+    'Synapse wird auf diesem Rechner aktualisiert und neu gestartet. Laufende Chats darauf pausieren, bis er wieder da ist.',
   started: 'Update gestartet',
   failed: 'Dieser Rechner konnte nicht aktualisiert werden',
   machineAvailable: machine => `${machine}: Update verfügbar`,
@@ -89,7 +89,7 @@ const de: MachineVersionCopy = {
   updateAllTitle: 'Veraltete Rechner aktualisieren?',
   updateAllConfirm: count => (count === 1 ? '1 Rechner aktualisieren' : `${count} Rechner aktualisieren`),
   updateAllDesc:
-    'Hermes aktualisiert die Rechner, die nicht aktuell sind, und startet sie neu. Laufende Chats darauf pausieren, bis sie wieder da sind.',
+    'Synapse aktualisiert die Rechner, die nicht aktuell sind, und startet sie neu. Laufende Chats darauf pausieren, bis sie wieder da sind.',
   updateAllNothing: 'Alle Rechner sind aktuell.',
   updateAllUnknown: 'Konnte nicht geprüft werden, bleibt unverändert'
 }
@@ -101,12 +101,12 @@ const es: MachineVersionCopy = {
   upToDate: 'Al día',
   updateAvailable: 'Actualización disponible',
   updateAvailableMove: (from, to) => `Actualización disponible (v${from} → v${to})`,
-  cloudManaged: 'Lo actualiza Hermes Cloud',
+  cloudManaged: 'Lo actualiza Synapse Cloud',
   update: 'Actualizar',
   updating: 'Actualizando…',
   confirmTitle: machine => `¿Actualizar ${machine}?`,
   confirmDesc:
-    'Hermes se actualiza y se reinicia en esta máquina. Los chats que se ejecutan en ella se detienen hasta que vuelva.',
+    'Synapse se actualiza y se reinicia en esta máquina. Los chats que se ejecutan en ella se detienen hasta que vuelva.',
   started: 'Actualización iniciada',
   failed: 'No se pudo actualizar esta máquina',
   machineAvailable: machine => `${machine}: actualización disponible`,
@@ -118,7 +118,7 @@ const es: MachineVersionCopy = {
   updateAllTitle: '¿Actualizar las máquinas desactualizadas?',
   updateAllConfirm: count => (count === 1 ? 'Actualizar 1 máquina' : `Actualizar ${count} máquinas`),
   updateAllDesc:
-    'Hermes actualiza y reinicia las máquinas que no están al día. Los chats que se ejecutan en ellas se detienen hasta que vuelvan.',
+    'Synapse actualiza y reinicia las máquinas que no están al día. Los chats que se ejecutan en ellas se detienen hasta que vuelvan.',
   updateAllNothing: 'Todas las máquinas están al día.',
   updateAllUnknown: 'No se pudo comprobar, se deja como está'
 }
@@ -130,12 +130,12 @@ const fr: MachineVersionCopy = {
   upToDate: 'À jour',
   updateAvailable: 'Mise à jour disponible',
   updateAvailableMove: (from, to) => `Mise à jour disponible (v${from} → v${to})`,
-  cloudManaged: 'Mis à jour par Hermes Cloud',
+  cloudManaged: 'Mis à jour par Synapse Cloud',
   update: 'Mettre à jour',
   updating: 'Mise à jour…',
   confirmTitle: machine => `Mettre à jour ${machine} ?`,
   confirmDesc:
-    'Hermes se met à jour et redémarre sur cette machine. Les conversations en cours dessus s’arrêtent jusqu’à son retour.',
+    'Synapse se met à jour et redémarre sur cette machine. Les conversations en cours dessus s’arrêtent jusqu’à son retour.',
   started: 'Mise à jour lancée',
   failed: 'Impossible de mettre à jour cette machine',
   machineAvailable: machine => `${machine} : mise à jour disponible`,
@@ -147,7 +147,7 @@ const fr: MachineVersionCopy = {
   updateAllTitle: 'Mettre à jour les machines en retard ?',
   updateAllConfirm: count => (count === 1 ? 'Mettre à jour 1 machine' : `Mettre à jour ${count} machines`),
   updateAllDesc:
-    'Hermes met à jour et redémarre les machines en retard. Les conversations en cours dessus s’arrêtent jusqu’à leur retour.',
+    'Synapse met à jour et redémarre les machines en retard. Les conversations en cours dessus s’arrêtent jusqu’à leur retour.',
   updateAllNothing: 'Toutes les machines sont à jour.',
   updateAllUnknown: 'Vérification impossible, laissée telle quelle'
 }
@@ -159,11 +159,11 @@ const ja: MachineVersionCopy = {
   upToDate: '最新',
   updateAvailable: 'アップデートあり',
   updateAvailableMove: (from, to) => `アップデートあり（v${from} → v${to}）`,
-  cloudManaged: 'Hermes Cloud が更新します',
+  cloudManaged: 'Synapse Cloud が更新します',
   update: 'アップデート',
   updating: 'アップデート中…',
   confirmTitle: machine => `${machine} をアップデートしますか？`,
-  confirmDesc: 'このマシンで Hermes を更新して再起動します。実行中のチャットは再開まで止まります。',
+  confirmDesc: 'このマシンで Synapse を更新して再起動します。実行中のチャットは再開まで止まります。',
   started: 'アップデートを開始しました',
   failed: 'このマシンをアップデートできませんでした',
   machineAvailable: machine => `${machine}：アップデートあり`,
@@ -174,7 +174,7 @@ const ja: MachineVersionCopy = {
   updateAll: 'すべてアップデート',
   updateAllTitle: '古いマシンをアップデートしますか？',
   updateAllConfirm: count => `${count} 台をアップデート`,
-  updateAllDesc: '最新でないマシンの Hermes を更新して再起動します。実行中のチャットは再開まで止まります。',
+  updateAllDesc: '最新でないマシンの Synapse を更新して再起動します。実行中のチャットは再開まで止まります。',
   updateAllNothing: 'すべてのマシンが最新です。',
   updateAllUnknown: '確認できないため、そのままにします'
 }
@@ -186,11 +186,11 @@ const zh: MachineVersionCopy = {
   upToDate: '已是最新',
   updateAvailable: '有可用更新',
   updateAvailableMove: (from, to) => `有可用更新（v${from} → v${to}）`,
-  cloudManaged: '由 Hermes Cloud 更新',
+  cloudManaged: '由 Synapse Cloud 更新',
   update: '更新',
   updating: '正在更新…',
   confirmTitle: machine => `更新 ${machine}？`,
-  confirmDesc: 'Hermes 会在这台机器上更新并重启。其上正在运行的对话会暂停，直到它恢复。',
+  confirmDesc: 'Synapse 会在这台机器上更新并重启。其上正在运行的对话会暂停，直到它恢复。',
   started: '已开始更新',
   failed: '无法更新这台机器',
   machineAvailable: machine => `${machine}：有可用更新`,
@@ -201,7 +201,7 @@ const zh: MachineVersionCopy = {
   updateAll: '全部更新',
   updateAllTitle: '更新版本落后的机器？',
   updateAllConfirm: count => `更新 ${count} 台机器`,
-  updateAllDesc: 'Hermes 会更新并重启版本落后的机器。其上正在运行的对话会暂停，直到它们恢复。',
+  updateAllDesc: 'Synapse 会更新并重启版本落后的机器。其上正在运行的对话会暂停，直到它们恢复。',
   updateAllNothing: '所有机器都已是最新。',
   updateAllUnknown: '无法检查，保持不变'
 }
@@ -213,11 +213,11 @@ const zhHant: MachineVersionCopy = {
   upToDate: '已是最新',
   updateAvailable: '有可用更新',
   updateAvailableMove: (from, to) => `有可用更新（v${from} → v${to}）`,
-  cloudManaged: '由 Hermes Cloud 更新',
+  cloudManaged: '由 Synapse Cloud 更新',
   update: '更新',
   updating: '正在更新…',
   confirmTitle: machine => `更新 ${machine}？`,
-  confirmDesc: 'Hermes 會在這台機器上更新並重新啟動。其上正在執行的對話會暫停，直到它恢復。',
+  confirmDesc: 'Synapse 會在這台機器上更新並重新啟動。其上正在執行的對話會暫停，直到它恢復。',
   started: '已開始更新',
   failed: '無法更新這台機器',
   machineAvailable: machine => `${machine}：有可用更新`,
@@ -228,7 +228,7 @@ const zhHant: MachineVersionCopy = {
   updateAll: '全部更新',
   updateAllTitle: '更新版本落後的機器？',
   updateAllConfirm: count => `更新 ${count} 台機器`,
-  updateAllDesc: 'Hermes 會更新並重新啟動版本落後的機器。其上正在執行的對話會暫停，直到它們恢復。',
+  updateAllDesc: 'Synapse 會更新並重新啟動版本落後的機器。其上正在執行的對話會暫停，直到它們恢復。',
   updateAllNothing: '所有機器都已是最新。',
   updateAllUnknown: '無法檢查，維持不變'
 }
@@ -240,12 +240,12 @@ const ru: MachineVersionCopy = {
   upToDate: 'Актуально',
   updateAvailable: 'Доступно обновление',
   updateAvailableMove: (from, to) => `Доступно обновление (v${from} → v${to})`,
-  cloudManaged: 'Обновляется Hermes Cloud',
+  cloudManaged: 'Обновляется Synapse Cloud',
   update: 'Обновить',
   updating: 'Обновление…',
   confirmTitle: machine => `Обновить ${machine}?`,
   confirmDesc:
-    'Hermes обновится и перезапустится на этой машине. Запущенные на ней чаты остановятся, пока она не вернётся.',
+    'Synapse обновится и перезапустится на этой машине. Запущенные на ней чаты остановятся, пока она не вернётся.',
   started: 'Обновление запущено',
   failed: 'Не удалось обновить эту машину',
   machineAvailable: machine => `${machine}: доступно обновление`,
@@ -257,7 +257,7 @@ const ru: MachineVersionCopy = {
   updateAllTitle: 'Обновить устаревшие машины?',
   updateAllConfirm: count => `Обновить машины: ${count}`,
   updateAllDesc:
-    'Hermes обновит и перезапустит отстающие машины. Запущенные на них чаты остановятся, пока они не вернутся.',
+    'Synapse обновит и перезапустит отстающие машины. Запущенные на них чаты остановятся, пока они не вернутся.',
   updateAllNothing: 'Все машины в актуальном состоянии.',
   updateAllUnknown: 'Не удалось проверить, остаётся как есть'
 }
@@ -269,11 +269,11 @@ const ar: MachineVersionCopy = {
   upToDate: 'محدّث',
   updateAvailable: 'يتوفر تحديث',
   updateAvailableMove: (from, to) => `يتوفر تحديث (v${from} → v${to})`,
-  cloudManaged: 'يحدّثه Hermes Cloud',
+  cloudManaged: 'يحدّثه Synapse Cloud',
   update: 'تحديث',
   updating: 'جارٍ التحديث…',
   confirmTitle: machine => `تحديث ${machine}؟`,
-  confirmDesc: 'سيُحدَّث Hermes ويُعاد تشغيله على هذا الجهاز. تتوقف المحادثات الجارية عليه حتى يعود.',
+  confirmDesc: 'سيُحدَّث Synapse ويُعاد تشغيله على هذا الجهاز. تتوقف المحادثات الجارية عليه حتى يعود.',
   started: 'بدأ التحديث',
   failed: 'تعذّر تحديث هذا الجهاز',
   machineAvailable: machine => `${machine}: يتوفر تحديث`,
@@ -284,7 +284,7 @@ const ar: MachineVersionCopy = {
   updateAll: 'تحديث الكل',
   updateAllTitle: 'تحديث الأجهزة المتأخرة؟',
   updateAllConfirm: count => (count === 1 ? 'تحديث جهاز واحد' : `تحديث ${count} أجهزة`),
-  updateAllDesc: 'يحدّث Hermes الأجهزة المتأخرة ويعيد تشغيلها. تتوقف المحادثات الجارية عليها حتى تعود.',
+  updateAllDesc: 'يحدّث Synapse الأجهزة المتأخرة ويعيد تشغيلها. تتوقف المحادثات الجارية عليها حتى تعود.',
   updateAllNothing: 'كل الأجهزة محدّثة.',
   updateAllUnknown: 'تعذّر التحقق، فيبقى كما هو'
 }

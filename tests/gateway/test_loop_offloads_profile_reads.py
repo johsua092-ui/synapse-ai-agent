@@ -28,7 +28,7 @@ async def test_startup_and_watcher_hash_signatures_off_the_event_loop(tmp_path, 
         return real(profile_home)
 
     monkeypatch.setattr(reconcile_mod, 'profile_serve_signature', spy)
-    with patch('hermes_cli.profiles.get_active_profile_name', return_value='default'):
+    with patch('synapse_cli.profiles.get_active_profile_name', return_value='default'):
         await runner._start_secondary_profile_adapters()
         at_startup = len(seen)
         await runner.reconcile_served_profiles(reason='watcher')
@@ -49,7 +49,7 @@ async def test_reconcile_and_serve_verbs_list_profiles_off_the_event_loop(tmp_pa
     import asyncio
 
     from gateway import run_profile_reconcile as verbs
-    from hermes_cli import profiles
+    from synapse_cli import profiles
     from tests.gateway.test_multiplex_hot_serve import _boot, _mkprofile, _runner
 
     runner, home = _runner(tmp_path, monkeypatch)
@@ -59,7 +59,7 @@ async def test_reconcile_and_serve_verbs_list_profiles_off_the_event_loop(tmp_pa
     for name in ('profile_is_standalone', 'profile_is_parked'):
         real = getattr(profiles, name)
         monkeypatch.setattr(profiles, name, lambda h, real=real: seen.append(threading.get_ident()) or real(h))
-    with patch('hermes_cli.profiles.get_active_profile_name', return_value='default'):
+    with patch('synapse_cli.profiles.get_active_profile_name', return_value='default'):
         await runner._start_secondary_profile_adapters()
         seen.clear()
         _mkprofile(home, 'beta', 'DISCORD_BOT_TOKEN=beta-token\n')
@@ -83,7 +83,7 @@ async def test_startup_ledger_replay_runs_off_the_event_loop(tmp_path, monkeypat
     loop_thread = threading.get_ident()
     seen = []
     monkeypatch.setattr(background, 'restore_undelivered_completions', lambda _q: seen.append(threading.get_ident()) or 0)
-    with patch('hermes_cli.profiles.get_active_profile_name', return_value='default'):
+    with patch('synapse_cli.profiles.get_active_profile_name', return_value='default'):
         await runner._start_secondary_profile_adapters()
 
     assert seen, 'the secondary ledger was replayed'

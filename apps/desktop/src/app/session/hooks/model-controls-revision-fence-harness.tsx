@@ -1,6 +1,6 @@
 // Shared live-session harness for the model-pick revision-fence tests: receipt and
 // revision fencing, rollback fencing, and preset ownership across overlapping picks.
-import type { GatewayEvent, ModelOptionsResult } from '@hermes/shared'
+import type { GatewayEvent, ModelOptionsResult } from '@synapse/shared'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { useRef } from 'react'
@@ -165,7 +165,7 @@ export function mountLiveEnvironment(initialRevision = 5) {
         activeSessionIdRef: cache.activeSessionIdRef,
         hydrateFromStoredSession: vi.fn(async () => undefined),
         queryClient,
-        refreshHermesConfig: vi.fn(async () => undefined),
+        refreshSynapseConfig: vi.fn(async () => undefined),
         refreshSessions: vi.fn(async () => undefined),
         sessionStateByRuntimeIdRef: cache.sessionStateByRuntimeIdRef,
         updateSessionState: cache.updateSessionState

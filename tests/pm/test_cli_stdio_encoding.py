@@ -73,8 +73,8 @@ def test_pm_worker_reconfigures_cp1252_stdio_to_utf8(tmp_path):
     }
     env = {
         **os.environ,
-        "HERMES_HOME": str(tmp_path / "home"),
-        "HERMES_RUNTIME_DIR": str(tmp_path / "tools"),
+        "SYNAPSE_HOME": str(tmp_path / "home"),
+        "SYNAPSE_RUNTIME_DIR": str(tmp_path / "tools"),
     }
     res = subprocess.run(
         [sys.executable, "-I", "-B", "-c", script],
@@ -116,8 +116,8 @@ def test_pm_cli_isolated_windows_pipe_preserves_utf8_glyphs(tmp_path):
         **os.environ,
         "PYTHONUTF8": "1",
         "PYTHONIOENCODING": "utf-8",
-        "HERMES_HOME": str(tmp_path / "home"),
-        "HERMES_RUNTIME_DIR": str(tmp_path / "tools"),
+        "SYNAPSE_HOME": str(tmp_path / "home"),
+        "SYNAPSE_RUNTIME_DIR": str(tmp_path / "tools"),
     }
     res = subprocess.run(
         [sys.executable, "-I", "-B", "-c", script],
@@ -163,8 +163,8 @@ def test_pm_worker_isolated_windows_pipe_preserves_utf8_stderr(tmp_path):
         **os.environ,
         "PYTHONUTF8": "1",
         "PYTHONIOENCODING": "utf-8",
-        "HERMES_HOME": str(tmp_path / "home"),
-        "HERMES_RUNTIME_DIR": str(tmp_path / "tools"),
+        "SYNAPSE_HOME": str(tmp_path / "home"),
+        "SYNAPSE_RUNTIME_DIR": str(tmp_path / "tools"),
     }
     res = subprocess.run(
         [sys.executable, "-I", "-B", "-c", script],

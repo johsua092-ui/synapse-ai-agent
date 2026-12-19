@@ -70,12 +70,12 @@ def profiles(tmp_path, monkeypatch):
     routed profile B; multiplexing on. ``home(label, dotenv)`` writes the profile's ``.env``."""
     from agent import secret_scope
 
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".synapse"
     homes = {"A": root, "B": root / "profiles" / "b"}
     for home in homes.values():
         home.mkdir(parents=True, exist_ok=True)
         (home / "config.yaml").write_text("{}\n")
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SYNAPSE_HOME", str(root))
     monkeypatch.delenv("VERCEL_OIDC_TOKEN", raising=False)
     for name, value in _triple("A").items():
         monkeypatch.setenv(name, value)
@@ -151,8 +151,8 @@ def test_snapshot_restore_retries_and_fallback_keep_the_profiles_credentials(wir
 @pytest.mark.parametrize("env", [_triple("shell"), {"VERCEL_OIDC_TOKEN": "oidc-shell", "VERCEL_PROJECT_ID": "prj_shell",
                                                      "VERCEL_TEAM_ID": "team_shell"}], ids=["token", "oidc"])
 def test_a_single_profile_keeps_the_sdks_own_credentials(wire, tmp_path, monkeypatch, env):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
-    (tmp_path / ".hermes").mkdir()
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / ".synapse"))
+    (tmp_path / ".synapse").mkdir()
     for name in ("VERCEL_TOKEN", "VERCEL_PROJECT_ID", "VERCEL_TEAM_ID", "VERCEL_OIDC_TOKEN"):
         monkeypatch.delenv(name, raising=False)
     for name, value in env.items():

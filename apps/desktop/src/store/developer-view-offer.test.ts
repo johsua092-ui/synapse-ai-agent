@@ -23,7 +23,7 @@ afterEach(() => {
   setInterfaceMode('advanced')
 })
 
-const MODE_KEY = 'hermes.desktop.interfaceMode.v1'
+const MODE_KEY = 'synapse.desktop.interfaceMode.v1'
 
 describe('the developer-view offer (C6)', () => {
   it('is for someone in Simple, in the redesign only', () => {

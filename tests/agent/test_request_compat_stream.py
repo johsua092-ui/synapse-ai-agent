@@ -25,7 +25,7 @@ def test_stream_usage_rejected_before_deltas_retries(monkeypatch, status):
     from openai import APIStatusError
     from run_agent import AIAgent
 
-    monkeypatch.setenv("HERMES_STREAM_RETRIES", "0")
+    monkeypatch.setenv("SYNAPSE_STREAM_RETRIES", "0")
     body = {"detail": [{"type": "extra_forbidden", "loc": ["body", "stream_options"],
                         "msg": "Extra inputs are not permitted"}]}
     rejection = APIStatusError("rejected", response=MagicMock(status_code=status), body=body)

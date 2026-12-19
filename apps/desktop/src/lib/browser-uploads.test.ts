@@ -19,8 +19,8 @@ afterEach(() => {
   mainComposerScope.clear()
   clearNotifications()
   clearWebappSession()
-  Reflect.deleteProperty(window, 'hermesDesktop')
-  document.documentElement.removeAttribute('data-hermes-desktop-host')
+  Reflect.deleteProperty(window, 'synapseDesktop')
+  document.documentElement.removeAttribute('data-synapse-desktop-host')
   $connection.set(null)
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
@@ -38,7 +38,7 @@ describe('browser upload routing', () => {
     seedWebappSession('served-token')
     vi.stubGlobal('fetch', async () => Response.json({ connections: [{ id: 'mini', kind: 'remote' }] }))
     expect(installBrowserDesktopBridge()).toBe(true)
-    const desktop = window.hermesDesktop!
+    const desktop = window.synapseDesktop!
     await desktop.connections!.list()
     const local = await desktop.getConnection('default')
     $connection.set({ ...local, connectionId: 'mini', profile: 'research' })
@@ -174,7 +174,7 @@ describe('browser image paste size', () => {
     vi.stubGlobal('fetch', fetchMock)
     expect(installBrowserDesktopBridge()).toBe(true)
 
-    await expect(window.hermesDesktop!.saveImageBuffer(png(BROWSER_UPLOAD_MAX_BYTES + 1), '.png')).rejects.toThrow(
+    await expect(window.synapseDesktop!.saveImageBuffer(png(BROWSER_UPLOAD_MAX_BYTES + 1), '.png')).rejects.toThrow(
       'The image is larger than 16 MiB, the largest image the browser can send.'
     )
     expect(fetchMock).not.toHaveBeenCalled()
@@ -184,14 +184,14 @@ describe('browser image paste size', () => {
     seedWebappSession('served-token')
 
     const fetchMock = vi.fn().mockResolvedValue(
-      new Response(JSON.stringify({ path: '/srv/hermes/cache/images/upload.png' }), { status: 200 })
+      new Response(JSON.stringify({ path: '/srv/synapse/cache/images/upload.png' }), { status: 200 })
     )
 
     vi.stubGlobal('fetch', fetchMock)
     expect(installBrowserDesktopBridge()).toBe(true)
 
-    await expect(window.hermesDesktop!.saveImageBuffer(png(BROWSER_UPLOAD_MAX_BYTES), '.png')).resolves.toBe(
-      '/srv/hermes/cache/images/upload.png'
+    await expect(window.synapseDesktop!.saveImageBuffer(png(BROWSER_UPLOAD_MAX_BYTES), '.png')).resolves.toBe(
+      '/srv/synapse/cache/images/upload.png'
     )
     expect((fetchMock.mock.calls[0] as [URL])[0].pathname).toBe('/api/chat/image-upload')
   })
@@ -218,7 +218,7 @@ describe('browser file stage size', () => {
 
     vi.stubGlobal('fetch', fetchMock)
     expect(installBrowserDesktopBridge()).toBe(true)
-    $connection.set(await window.hermesDesktop.getConnection('owner'))
+    $connection.set(await window.synapseDesktop.getConnection('owner'))
 
     const uploads = () => fetchMock.mock.calls.filter(([input]) => String(input).includes('/api/chat/file-upload'))
 

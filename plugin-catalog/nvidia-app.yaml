@@ -1,5 +1,5 @@
 name: nvidia-app
-repo: https://github.com/NousResearch/hermes-nvidia
+repo: https://github.com/NousResearch/synapse-nvidia
 sha: de75692b479dc88b95e428a9cb25091d3fb0e327
 subdir: nvidia-app
 description: "NVIDIA App control through its local MCP server: overlay capture and state, driver status
@@ -12,8 +12,8 @@ title: NVIDIA App
 maintainer: NousResearch
 tier: verified
 category: tools
-requires_hermes: ">=0.21.4"
-docs_url: https://github.com/NousResearch/hermes-nvidia/tree/main/nvidia-app
+requires_synapse: ">=0.21.4"
+docs_url: https://github.com/NousResearch/synapse-nvidia/tree/main/nvidia-app
 version: "0.1.0"
 platforms: [windows]
 onboarding: true

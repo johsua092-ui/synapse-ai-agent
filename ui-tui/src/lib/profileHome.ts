@@ -13,7 +13,7 @@ const lexists = (path: string) => {
 
 /** The name of a missing named home `<root>/profiles/<name>` whose delete or rename left its record in
  *  `profiles/.deleted/<name>`, else null. A TUI left running on that home must not recreate it. This
- *  mirrors the record check of the Python guard (`hermes_constants._refuse_retired_profile_home`), but
+ *  mirrors the record check of the Python guard (`synapse_constants._refuse_retired_profile_home`), but
  *  does not verify that the root is this install's and collapses `..` lexically. */
 export function retiredProfileName(home: string): null | string {
   const path = resolve(home)
@@ -36,7 +36,7 @@ export function mkdirUnderHome(dir: string, home: string, mode?: number): void {
 
   if (name) {
     throw Object.assign(
-      new Error(`Profile '${name}' was deleted or renamed; create it again with \`hermes profile create ${name}\``),
+      new Error(`Profile '${name}' was deleted or renamed; create it again with \`synapse profile create ${name}\``),
       { code: 'ENOENT', path: dir }
     )
   }

@@ -34,8 +34,8 @@ class TestHandleFunctionCall:
         """
         with (
             patch("tools.calls.registry.dispatch", return_value='{"ok":true}'),
-            patch("hermes_cli.plugins.has_hook", return_value=True),
-            patch("hermes_cli.plugins.invoke_hook") as mock_invoke_hook,
+            patch("synapse_cli.plugins.has_hook", return_value=True),
+            patch("synapse_cli.plugins.invoke_hook") as mock_invoke_hook,
         ):
             handle_function_call("web_search", {"q": "test"}, task_id="t1")
 
@@ -58,8 +58,8 @@ class TestHandleFunctionCall:
         result = json.dumps({"output": "", "exit_code": 1, "error": None})
         with (
             patch("tools.calls.registry.dispatch", return_value=result),
-            patch("hermes_cli.plugins.has_hook", return_value=True),
-            patch("hermes_cli.plugins.invoke_hook") as mock_invoke_hook,
+            patch("synapse_cli.plugins.has_hook", return_value=True),
+            patch("synapse_cli.plugins.invoke_hook") as mock_invoke_hook,
         ):
             assert handle_function_call("terminal", {"command": "false"}) == result
 
@@ -97,14 +97,14 @@ class TestHandleFunctionCall:
             (),
             {"_middleware": {"tool_request": [fake_invoke_middleware], "tool_execution": [execution_middleware]}},
         )()
-        monkeypatch.setattr("hermes_cli.plugins.invoke_middleware", fake_invoke_middleware)
-        monkeypatch.setattr("hermes_cli.plugins.get_plugin_manager", lambda: manager)
+        monkeypatch.setattr("synapse_cli.plugins.invoke_middleware", fake_invoke_middleware)
+        monkeypatch.setattr("synapse_cli.plugins.get_plugin_manager", lambda: manager)
         hook_calls = []
         monkeypatch.setattr(
-            "hermes_cli.plugins.invoke_hook",
+            "synapse_cli.plugins.invoke_hook",
             lambda hook_name, **kwargs: hook_calls.append((hook_name, kwargs)) or [],
         )
-        monkeypatch.setattr("hermes_cli.plugins.has_hook", lambda name: True)
+        monkeypatch.setattr("synapse_cli.plugins.has_hook", lambda name: True)
         monkeypatch.setattr("tools.calls.registry.dispatch", fake_dispatch)
 
         result = json.loads(
@@ -127,10 +127,10 @@ class TestHandleFunctionCall:
         assert post_call[1]["middleware_trace"] == expected_trace
 
     def test_registry_exception_emits_terminal_tool_hook(self, monkeypatch):
-        from hermes_cli import lifecycle
+        from synapse_cli import lifecycle
 
         hook_calls = []
-        monkeypatch.setattr("hermes_cli.plugins.invoke_hook", lambda *_args, **_kwargs: [])
+        monkeypatch.setattr("synapse_cli.plugins.invoke_hook", lambda *_args, **_kwargs: [])
         monkeypatch.setattr(lifecycle, "has_hook", lambda name: name == "post_tool_call")
         monkeypatch.setattr(
             lifecycle,
@@ -159,10 +159,10 @@ class TestHandleFunctionCall:
         assert post_call[1]["duration_ms"] >= 0
 
     def test_acp_edit_denial_emits_blocked_terminal_tool_hook(self, monkeypatch):
-        from hermes_cli import lifecycle
+        from synapse_cli import lifecycle
 
         hook_calls = []
-        monkeypatch.setattr("hermes_cli.plugins.invoke_hook", lambda *_args, **_kwargs: [])
+        monkeypatch.setattr("synapse_cli.plugins.invoke_hook", lambda *_args, **_kwargs: [])
         monkeypatch.setattr(lifecycle, "has_hook", lambda name: name == "post_tool_call")
         monkeypatch.setattr(
             lifecycle,
@@ -226,8 +226,8 @@ class TestPreToolCallBlocking:
             dispatch_called = True
             raise AssertionError("dispatch should not run when blocked")
 
-        monkeypatch.setattr("hermes_cli.plugins.invoke_hook", fake_invoke_hook)
-        monkeypatch.setattr("hermes_cli.plugins.has_hook", lambda name: True)
+        monkeypatch.setattr("synapse_cli.plugins.invoke_hook", fake_invoke_hook)
+        monkeypatch.setattr("synapse_cli.plugins.has_hook", lambda name: True)
         monkeypatch.setattr("tools.calls.registry.dispatch", fake_dispatch)
 
         result = json.loads(handle_function_call("read_file", {"path": "test.txt"}, task_id="t1"))
@@ -247,7 +247,7 @@ class TestPreToolCallBlocking:
                 return [{"action": "block", "message": "Blocked"}]
             return []
 
-        monkeypatch.setattr("hermes_cli.plugins.invoke_hook", fake_invoke_hook)
+        monkeypatch.setattr("synapse_cli.plugins.invoke_hook", fake_invoke_hook)
         monkeypatch.setattr("tools.calls.registry.dispatch",
                             lambda *a, **kw: (_ for _ in ()).throw(AssertionError("should not run")))
         monkeypatch.setattr("tools.builtin.files.tracking.notify_other_tool_call",
@@ -268,7 +268,7 @@ class TestPreToolCallBlocking:
                 ]
             return []
 
-        monkeypatch.setattr("hermes_cli.plugins.invoke_hook", fake_invoke_hook)
+        monkeypatch.setattr("synapse_cli.plugins.invoke_hook", fake_invoke_hook)
         monkeypatch.setattr("tools.calls.registry.dispatch",
                             lambda *a, **kw: json.dumps({"ok": True}))
 
@@ -296,8 +296,8 @@ class TestPreToolCallBlocking:
             "agent.relay_runtime.apply_tool_request_intercepts",
             rewrite,
         )
-        monkeypatch.setattr("hermes_cli.plugins.invoke_hook", fake_invoke_hook)
-        monkeypatch.setattr("hermes_cli.plugins.has_hook", lambda name: True)
+        monkeypatch.setattr("synapse_cli.plugins.invoke_hook", fake_invoke_hook)
+        monkeypatch.setattr("synapse_cli.plugins.has_hook", lambda name: True)
         monkeypatch.setattr("tools.calls.registry.dispatch", dispatch)
 
         handle_function_call(
@@ -356,20 +356,20 @@ class TestCoerceNumberInfNan:
         assert _coerce_number("1e3") == 1000
 
 class TestDisabledToolsetsPlatformBundle:
-    """Regression test for #33924: disabling a platform bundle (hermes-*)
+    """Regression test for #33924: disabling a platform bundle (synapse-*)
     must not remove core tools from other enabled toolsets."""
 
     def test_disabling_platform_bundle_preserves_core_tools(self):
-        """Disabling hermes-dingtalk should not strip core tools from hermes-telegram."""
+        """Disabling synapse-dingtalk should not strip core tools from synapse-telegram."""
         from tools.schemas import get_tool_definitions
 
         tools_telegram = get_tool_definitions(
-            enabled_toolsets=["hermes-telegram"],
+            enabled_toolsets=["synapse-telegram"],
             quiet_mode=True,
         )
         tools_telegram_no_dingtalk = get_tool_definitions(
-            enabled_toolsets=["hermes-telegram"],
-            disabled_toolsets=["hermes-dingtalk"],
+            enabled_toolsets=["synapse-telegram"],
+            disabled_toolsets=["synapse-dingtalk"],
             quiet_mode=True,
         )
         names_telegram = {t["function"]["name"] for t in tools_telegram}
@@ -377,17 +377,17 @@ class TestDisabledToolsetsPlatformBundle:
 
         # Disabling a *different* platform bundle must not remove any tools
         assert names_telegram == names_no_dingtalk, (
-            f"Tools lost after disabling hermes-dingtalk: "
+            f"Tools lost after disabling synapse-dingtalk: "
             f"{names_telegram - names_no_dingtalk}"
         )
 
     def test_disabling_platform_bundle_removes_own_tools(self):
-        """Disabling hermes-discord should remove discord-specific tools."""
+        """Disabling synapse-discord should remove discord-specific tools."""
         from tools.schemas import get_tool_definitions
 
         tools = get_tool_definitions(
-            enabled_toolsets=["hermes-discord"],
-            disabled_toolsets=["hermes-discord"],
+            enabled_toolsets=["synapse-discord"],
+            disabled_toolsets=["synapse-discord"],
             quiet_mode=True,
         )
         names = {t["function"]["name"] for t in tools}
@@ -422,13 +422,13 @@ class TestDisabledToolsetsPlatformBundle:
         """An unknown/garbage bundle name falls back to full resolution (best effort)."""
         from tools.toolsets import bundle_non_core_tools
         # A non-existent bundle resolves to an empty set (no tools), not a crash.
-        assert bundle_non_core_tools("hermes-does-not-exist") == set()
+        assert bundle_non_core_tools("synapse-does-not-exist") == set()
 
 
 class TestDisabledToolsetsPostureToolset:
     """Regression test for #57315: disabling a posture toolset (`coding`,
     posture: True) must preserve the shared core tools it re-lists but does
-    not own -- same non-core-delta subtraction as hermes-* bundles (#33924) --
+    not own -- same non-core-delta subtraction as synapse-* bundles (#33924) --
     while atomic toolsets stay fully removable."""
 
     def test_disabling_coding_preserves_core_but_atomic_disables_still_remove(self):
@@ -595,7 +595,7 @@ def test_tool_defs_cache_key_sees_config_replacement_with_pinned_mtime(tmp_path)
 
     cfg = tmp_path / "config.yaml"
     cfg.write_text("mcp_servers:\n  aa: {command: a}\n", encoding="utf-8")
-    with patch("hermes_cli.config.get_config_path", return_value=cfg):
+    with patch("synapse_cli.config.get_config_path", return_value=cfg):
         before = _tool_defs_cache_key(None, None, False)
         st = cfg.stat()
         wait_for_ctime_tick(tmp_path, st.st_ctime_ns)
@@ -610,17 +610,17 @@ def test_tool_defs_cache_key_sees_config_replacement_with_pinned_mtime(tmp_path)
 def test_execute_code_script_imports_a_deferred_tool_its_bridge_reaches(tmp_path, monkeypatch, bridge_live):
     """#161857: the execute_code description lists deferred sandbox tools, so a script must be able
     to import them whenever the session's tool_call bridge reaches them; without the bridge it can't."""
-    from hermes_constants import get_hermes_home
+    from synapse_constants import get_synapse_home
     from tools import schemas as tool_schemas
 
     monkeypatch.setenv("TERMINAL_ENV", "local")
-    (get_hermes_home() / "config.yaml").write_text(
+    (get_synapse_home() / "config.yaml").write_text(
         "tools:\n  tool_search:\n    enabled: 'on'\n    defer: [read_file]\n", encoding="utf-8")
     tool_schemas._clear_tool_defs_cache()
     target = tmp_path / "note.txt"
     target.write_text("deferred-ok", encoding="utf-8")
     direct = ["execute_code", "terminal"] + (["tool_search", "tool_describe", "tool_call"] if bridge_live else [])
-    code = f"from hermes_tools import read_file\nprint(read_file({str(target)!r})['content'])"
+    code = f"from synapse_tools import read_file\nprint(read_file({str(target)!r})['content'])"
     try:
         result = json.loads(handle_function_call("execute_code", {"code": code}, task_id="t161857",
                                                  enabled_tools=direct))
@@ -634,7 +634,7 @@ def test_execute_code_script_imports_a_deferred_tool_its_bridge_reaches(tmp_path
 
 
 class TestNamesARunningReleaseImports:
-    """A process that started on a release up to v0.23.5 keeps its loaded modules after `hermes update`
+    """A process that started on a release up to v0.23.5 keeps its loaded modules after `synapse update`
     and reads this file from the new tree. Its code imports these names from it inside functions."""
 
     def test_the_registry_of_a_release_can_bridge_an_async_handler(self):
@@ -662,8 +662,8 @@ class TestNamesARunningReleaseImports:
         ("_clear_tool_defs_cache", "tools/mcp_tool_agent.py:202 at v0.23.5"),
         ("_select_tool_names", "tools/mcp_tool_agent.py:279 at v0.23.5"),
         ("_sanitize_tool_error", "tools/registry.py:1045 at v0.23.5"),
-        ("_apply_toolset_selection", "hermes_cli/tools_config.py:662 at v0.23.5"),
-        ("_LEGACY_TOOLSET_MAP", "hermes_cli/tools_config.py:671 at v0.23.0"),
+        ("_apply_toolset_selection", "synapse_cli/tools_config.py:662 at v0.23.5"),
+        ("_LEGACY_TOOLSET_MAP", "synapse_cli/tools_config.py:671 at v0.23.0"),
         ("get_tool_definitions", "pinned catalog plugins"),
         ("handle_function_call", "pinned catalog plugins"),
     ])

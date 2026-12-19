@@ -1,4 +1,4 @@
-import type { ModelOptionProvider, ProviderLimit, ProviderUsageAccount, ProviderUsageWindow } from '@hermes/shared'
+import type { ModelOptionProvider, ProviderLimit, ProviderUsageAccount, ProviderUsageWindow } from '@synapse/shared'
 
 import { DAY, fmtClock, fmtDayTime, startOfLocalDay } from '@/lib/time'
 

@@ -15,7 +15,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup()
-  delete window.document.documentElement.dataset.hermesDesktopHost
+  delete window.document.documentElement.dataset.synapseDesktopHost
   setPlatform('')
   localStorage.clear()
 
@@ -28,7 +28,7 @@ afterEach(() => {
 
 it('hides slot badges when session.slot bindings are unbound in a non-macOS browser tab and renders live combos when bound', async () => {
   setPlatform('Linux x86_64')
-  window.document.documentElement.dataset.hermesDesktopHost = 'browser'
+  window.document.documentElement.dataset.synapseDesktopHost = 'browser'
 
   const { $switcherIndex, $switcherOpen, $switcherSessions } = await import('@/store/session-switcher')
   const { setBinding } = await import('@/store/keybinds')
@@ -54,7 +54,7 @@ it('hides slot badges when session.slot bindings are unbound in a non-macOS brow
 
 it('keeps macOS Control slot badges in a browser tab', async () => {
   setPlatform('MacIntel')
-  window.document.documentElement.dataset.hermesDesktopHost = 'browser'
+  window.document.documentElement.dataset.synapseDesktopHost = 'browser'
 
   const { $switcherIndex, $switcherOpen, $switcherSessions } = await import('@/store/session-switcher')
   const { SessionSwitcher } = await import('./session-switcher')

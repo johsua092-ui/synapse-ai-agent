@@ -1,7 +1,7 @@
 import { SITE_URL, canonicalUrl, localizedHref, publicHref, type Locale } from './urls.ts';
 
-const SHORT_NAME = 'Hermes Agent';
-const DESCRIPTION = 'Search Hermes Agent';
+const SHORT_NAME = 'Synapse Agent';
+const DESCRIPTION = 'Search Synapse Agent';
 
 function escapeXml(value: string) {
   return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');

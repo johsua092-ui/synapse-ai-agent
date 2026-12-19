@@ -14,7 +14,7 @@ what each machine's mirror holds and what this Desktop shows.
 import json
 import time
 
-KEY = "hermes-bots-groups"
+KEY = "synapse-bots-groups"
 
 SETUP = """(async () => {
   const { host } = await import('/src/sdk/index.ts')
@@ -62,7 +62,7 @@ def run(leg):
 
     private = f"Private {tag}"
     leg.eval(f"""(async () => {{
-      const chat = await import('/src/plugins/hermes-bots/group-chat.ts')
+      const chat = await import('/src/plugins/synapse-bots/group-chat.ts')
       chat.$groupChats.set({{ ...chat.$groupChats.get(), {json.dumps(private)}: {{ roomId: {json.dumps('p-' + tag)}, engine: 'desktop',
         // Stored the way older builds seat members: this Desktop's connection
         // ids, remoteSource, no install_id; driven here (a watermark).
@@ -75,13 +75,13 @@ def run(leg):
     }})()""")
     time.sleep(6)
     # The Desktop's own reconnect path: pull, then publish to every connected machine.
-    leg.eval("""(async () => { const chat = await import('/src/plugins/hermes-bots/group-chat.ts');
+    leg.eval("""(async () => { const chat = await import('/src/plugins/synapse-bots/group-chat.ts');
       chat.handleSessionsGatewayTransition(); return true })()""")
     time.sleep(8)
 
     team_rooms = leg.eval(mirror_rooms(team["connectionId"]))
     local_rooms = leg.eval(mirror_rooms(local["connectionId"]))
-    held = leg.eval("""(async () => { const chat = await import('/src/plugins/hermes-bots/group-chat.ts');
+    held = leg.eval("""(async () => { const chat = await import('/src/plugins/synapse-bots/group-chat.ts');
       return Object.keys(chat.$groupChats.get()) })()""")
     leg.record("team_mirror", team_rooms)
     leg.record("local_mirror", local_rooms)

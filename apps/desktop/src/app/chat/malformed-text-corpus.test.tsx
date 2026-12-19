@@ -26,7 +26,7 @@ import {
 import { clearSpokenRepliesForTests } from '@/lib/spoken-reply'
 import { loadTranscriptTail, saveTranscriptTail } from '@/store/transcript-tail-cache'
 import { $autoSpeakReplies } from '@/store/voice-prefs'
-import type { SessionMessage } from '@/types/hermes'
+import type { SessionMessage } from '@/types/synapse'
 
 vi.mock('@/lib/voice-playback', async original => ({
   ...(await original<object>()),

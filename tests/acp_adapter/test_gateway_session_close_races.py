@@ -10,9 +10,9 @@ from unittest.mock import AsyncMock
 import pytest
 
 from acp_adapter.gateway_server import GatewayACPAgent
-from acp_adapter.server import HermesACPAgent
+from acp_adapter.server import SynapseACPAgent
 from acp_adapter.session import SessionState
-from hermes_cli.gateway_client import GatewayClientError
+from synapse_cli.gateway_client import GatewayClientError
 
 
 def _make_gateway_agent() -> tuple[GatewayACPAgent, list[tuple[str, dict]]]:
@@ -170,7 +170,7 @@ async def test_inprocess_close_waits_for_running_turn_before_memory_shutdown():
     worker = threading.Thread(target=_finish_turn, daemon=True)
     worker.start()
 
-    srv = object.__new__(HermesACPAgent)
+    srv = object.__new__(SynapseACPAgent)
     srv.session_manager = SimpleNamespace(remove_session=lambda sid: state if sid == "s-inproc" else None)
 
     close_task = asyncio.create_task(srv.close_session("s-inproc"))
@@ -222,7 +222,7 @@ async def test_inprocess_close_clears_queue_and_defers_shutdown_on_timeout(monke
     state.turn_idle.clear()
     monkeypatch.setattr(state.turn_idle, "wait", lambda timeout=None: False)
 
-    srv = object.__new__(HermesACPAgent)
+    srv = object.__new__(SynapseACPAgent)
     srv.session_manager = SimpleNamespace(remove_session=lambda sid: state if sid == "s-slow" else None)
 
     await srv.close_session("s-slow")
@@ -284,7 +284,7 @@ async def test_inprocess_drain_does_not_restore_closed_session_after_notify():
         queued_prompts=["after-close"],
     )
     sessions = {"s-drain": state}
-    srv = object.__new__(HermesACPAgent)
+    srv = object.__new__(SynapseACPAgent)
     srv.session_manager = SimpleNamespace(
         _sessions=sessions,
         remove_session=lambda sid: sessions.pop(sid, None),
@@ -334,7 +334,7 @@ async def test_inprocess_close_waits_for_command_op_before_memory_shutdown():
     worker = threading.Thread(target=_finish_cmd, daemon=True)
     worker.start()
 
-    srv = object.__new__(HermesACPAgent)
+    srv = object.__new__(SynapseACPAgent)
     srv.session_manager = SimpleNamespace(remove_session=lambda sid: state if sid == "s-cmd" else None)
 
     close_task = asyncio.create_task(srv.close_session("s-cmd"))
@@ -389,7 +389,7 @@ def test_slash_command_deferred_memory_shutdown_error_does_not_replace_reply():
         closed=False,
         deferred_memory_shutdown=True,
     )
-    srv = object.__new__(HermesACPAgent)
+    srv = object.__new__(SynapseACPAgent)
     srv._cmd_compress = lambda args, st: "compressed ok"
 
     reply = srv._handle_slash_command("/compress", state)

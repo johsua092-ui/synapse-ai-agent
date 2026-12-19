@@ -56,11 +56,11 @@ function run (argv) {
     false
   )
 
-  // Don't allow closing while Hermes is updating.
+  // Don't allow closing while Synapse is updating.
   const closeButton = win.standardWindowButton($.NSWindowCloseButton)
   closeButton.enabled = false
 
-  win.title = 'Hermes'
+  win.title = 'Synapse'
   win.center
   win.releasedWhenClosed = false
   const config = $.WKWebViewConfiguration.alloc.init

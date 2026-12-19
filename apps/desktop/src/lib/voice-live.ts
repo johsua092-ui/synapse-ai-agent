@@ -1,28 +1,28 @@
 import {
   capabilityScoped,
-  hermesApiAs,
+  synapseApiAs,
   type OwnerScope,
   type ProfileScope,
   profileScoped,
   type ResolvedOwner,
   resolveOwnerNow
 } from '@/api/client'
-import { hermesApi } from '@/hermes'
+import { synapseApi } from '@/synapse'
 import { LiveCommentaryQueue } from '@/lib/voice-live-commentary'
 import { LiveUtteranceHold } from '@/lib/voice-live-utterance-hold'
 import { decodeServerEvent, encodeClientEvent, type LiveWireProtocol, parseWireProtocol } from '@/lib/voice-live-wire'
 import { openTalkOverTap, TalkOverHold, type TalkOverTap } from '@/lib/voice-talk-over'
 
 /**
- * GPT-Live voice chat: the full-duplex voice frontend that DELEGATES to Hermes.
+ * GPT-Live voice chat: the full-duplex voice frontend that DELEGATES to Synapse.
  *
  * `voice.voice_chat_mode: gpt-live` swaps the chained mic → STT → turn → TTS
  * loop for one OpenAI voice model (`gpt-live-1.1`) that listens and speaks at
  * the same time over WebRTC and has no tools of its own. Whenever the user
  * asks for real work it emits `session.delegation.created`; the desktop turns
- * that into an ordinary Hermes turn on the open session and streams the reply
+ * that into an ordinary Synapse turn on the open session and streams the reply
  * back with `session.commentary.append`, which the voice says aloud.
- * Hermes keeps every capability — model choice, tools, memory, approvals.
+ * Synapse keeps every capability — model choice, tools, memory, approvals.
  *
  * This module owns the transport only: session creation via the gateway
  * (the OpenAI key never reaches the renderer), the RTCPeerConnection, the
@@ -188,7 +188,7 @@ export interface LiveTranscriptFragment {
   /** The vendor's conversation item the words belong to (one spoken reply, one transcribed user
    *  turn), when it names one. GPT-Live's transcript has no item ids. */
   item?: string
-  /** The voice is reading out text Hermes handed it (`speak`, `wrapUp`): Hermes' answer, a card's
+  /** The voice is reading out text Synapse handed it (`speak`, `wrapUp`): Synapse' answer, a card's
    *  question, already shown in the chat. Absent on the voice's own words. */
   relayed?: true
 }
@@ -227,7 +227,7 @@ export interface VoiceLiveTransport {
 }
 
 export interface VoiceLiveHandlers {
-  /** Live voice model asked the backend (Hermes) for help. `context` is the recent
+  /** Live voice model asked the backend (Synapse) for help. `context` is the recent
    *  transcript window, newest last — GPT-Live delegations carry no text, while
    *  Gemini Live passes the explicit request/action via `options`. */
   onDelegation: (delegationId: string, context: LiveTranscriptFragment[], options?: VoiceLiveDelegationOptions) => Promise<void> | void
@@ -332,7 +332,7 @@ export function parseVoiceLiveStatus(response: Record<string, unknown>): VoiceLi
 /** The talked-to profile's status, or `scope`'s (a Settings page editing another agent). */
 export async function fetchVoiceLiveStatus(scope?: ProfileScope): Promise<null | VoiceLiveStatus> {
   try {
-    const response = await hermesApi<{ ok: boolean } & Record<string, unknown>>({
+    const response = await synapseApi<{ ok: boolean } & Record<string, unknown>>({
       ...(scope === undefined ? profileScoped() : capabilityScoped(scope)),
       path: '/api/audio/voice-live/status'
     })
@@ -396,7 +396,7 @@ export function wrapUpLine(remainingItems: number): string {
 /** What a model-voiced engine is told to close a long answer whose start it already said. */
 export function wrapUpInstruction(fullAnswer: string, remainingItems: number): string {
   return (
-    "You have just said the start of Hermes' answer; the whole answer is shown in the chat. In at most " +
+    "You have just said the start of Synapse' answer; the whole answer is shown in the chat. In at most " +
     'two short sentences, without repeating what was said, tell the user what else it covers' +
     (remainingItems > 0 ? ` (${remainingItems} more items)` : '') +
     ' and that the full answer is in the chat. Keep every number exact. Do not call a tool. ' +
@@ -582,7 +582,7 @@ export class VoiceLiveSession implements VoiceLiveTransport {
   /** Where the session was created (connection + profile, resolved once), so the release reaches
    *  that backend profile even if the app switched gateways or profiles before the call tore down. */
   private releaseOwner: null | ResolvedOwner = null
-  /** The delegation currently being answered by Hermes; late results for an
+  /** The delegation currently being answered by Synapse; late results for an
    *  older id are dropped by the conversation hook. */
   activeDelegationId: null | string = null
 
@@ -723,7 +723,7 @@ export class VoiceLiveSession implements VoiceLiveTransport {
     // backend profile even when the user switches gateways mid-call.
     const requestOwner = resolveOwnerNow(this.owner ?? undefined)
 
-    const response = await hermesApiAs<{
+    const response = await synapseApiAs<{
       auth_fallback?: unknown
       greeting?: string
       ok: boolean
@@ -923,7 +923,7 @@ export class VoiceLiveSession implements VoiceLiveTransport {
     }
   }
 
-  /** Quiet task state for the live model ("Hermes is running the tests…"). Held, not sent: live,
+  /** Quiet task state for the live model ("Synapse is running the tests…"). Held, not sent: live,
    *  GPT-Live answers every thinking append it gets while idle with an unprompted line, although
    *  the vendor documents it as "not spoken on append" and offers no flag to suppress a reply. The
    *  newest note goes out when the user starts talking, the one moment it may be asked for. */
@@ -1049,7 +1049,7 @@ export class VoiceLiveSession implements VoiceLiveTransport {
     }
 
     this.commentary.dispose()
-    // Nothing is handed to Hermes from a call that is hanging up (a recovery due inside the close).
+    // Nothing is handed to Synapse from a call that is hanging up (a recovery due inside the close).
     this.utterances.dispose()
     this.stopMedia()
     this.release()
@@ -1099,7 +1099,7 @@ export class VoiceLiveSession implements VoiceLiveTransport {
     }
 
     this.releaseId = null
-    void hermesApiAs(this.releaseOwner ?? resolveOwnerNow(), {
+    void synapseApiAs(this.releaseOwner ?? resolveOwnerNow(), {
       body: { engine: 'gpt-live', release_id: releaseId },
       method: 'POST',
       path: '/api/audio/voice-live/release',

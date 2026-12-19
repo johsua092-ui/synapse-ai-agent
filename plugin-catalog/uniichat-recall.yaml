@@ -7,12 +7,12 @@ description: >-
   with a binary summary tree, coverage + BM25-lite ranking, query expansion,
   optional dense recall, and strict zero-leak abstention over every past turn.
   Disclosure — stores the append-only log, derived summary tree, vectors/, and
-  misses.jsonl locally under the served profile's hermes_home / "uniichat"
+  misses.jsonl locally under the served profile's synapse_home / "uniichat"
   (bound in initialize(); configurable via root for a shared log), using fcntl
   on POSIX and msvcrt byte-range locks on Windows, with a background thread that
   rebuilds the summary tree after turns are appended. Chat, summarization,
   recall routing/answering, and query-expansion calls use the user's configured
-  Hermes provider via ctx.llm (no hardcoded third-party endpoint or API key;
+  Synapse provider via ctx.llm (no hardcoded third-party endpoint or API key;
   runs offline when summarize: false). Optional dense_recall embeddings send
   redacted record excerpts (first 4,000 characters) and query text to a
   user-configured OpenAI-compatible embeddings endpoint using a secret resolved
@@ -26,7 +26,7 @@ description: >-
 maintainer: DevvGwardo
 tier: community
 category: memory
-requires_hermes: ">=0.23.0"
+requires_synapse: ">=0.23.0"
 docs_url: https://github.com/DevvGwardo/uniichat-recall#readme
 readme: true
 platforms: []

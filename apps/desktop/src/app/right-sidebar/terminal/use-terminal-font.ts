@@ -111,7 +111,7 @@ export function useTerminalFontController({ fitRef, termRef, webglRef }: Termina
       })
     }
 
-    const unsubscribe = window.hermesDesktop?.zoom?.onChanged?.(() => {
+    const unsubscribe = window.synapseDesktop?.zoom?.onChanged?.(() => {
       cancelFrames()
       frame = requestAnimationFrame(syncFontSize)
     })

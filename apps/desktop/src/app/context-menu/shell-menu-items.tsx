@@ -136,7 +136,7 @@ function shellSections(
 
   // Right-click menus hold actions for what was clicked. Updates live where they are
   // already surfaced: Settings → About & Updates, the status bar version pill, and the
-  // rail's Update available row. Do NOT append an Update Hermes row here (#165407).
+  // rail's Update available row. Do NOT append an Update Synapse row here (#165407).
   if (primaryOnly) {
     return [[newChat, settings]]
   }

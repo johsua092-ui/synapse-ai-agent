@@ -10,7 +10,7 @@ from urllib.parse import urlsplit
 
 from gateway.media_policy import media_delivery_strict
 from gateway.platforms.base import _media_delivery_allowed_roots, _path_under_denied_prefix
-from hermes_constants import CONNECTOR_DOWNLOADS_SUBDIR, get_hermes_home
+from synapse_constants import CONNECTOR_DOWNLOADS_SUBDIR, get_synapse_home
 from agent.memory_provider import ctx_bound
 from agent.outbound_files import UploadFile, UploadScan, scan_outbound_directory, scan_outbound_file
 from tools.connectors.gateway import wire
@@ -40,7 +40,7 @@ def scan(path: Path, mode: wire.FileMode) -> UploadScan:
     if _path_under_denied_prefix(source):
         raise ToolGatewayError("Path may not leave this computer.", code="FILE_NOT_ALLOWED")
     if media_delivery_strict():
-        downloads = get_hermes_home() / CONNECTOR_DOWNLOADS_SUBDIR
+        downloads = get_synapse_home() / CONNECTOR_DOWNLOADS_SUBDIR
         if source.is_relative_to(downloads.resolve()) or not any(
                 source.is_relative_to(root.expanduser().resolve()) for root in _media_delivery_allowed_roots()):
             raise ToolGatewayError("File is outside the allowed upload folders.", code="FILE_NOT_ALLOWED")

@@ -1,5 +1,5 @@
 """An entry this user cannot open is reported as unverifiable, with the step that fixes it, and
-never aborts ``hermes pm doctor`` (#126860, #122935).
+never aborts ``synapse pm doctor`` (#126860, #122935).
 
 ``is_file()`` inside an unlistable entry reads False and listing it raises, so verification
 diagnoses used to crash doctor on the first such entry and never report the packages after it.

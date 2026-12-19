@@ -12,7 +12,7 @@ drops a message sent while muted, and one sent just before ``/mute`` still runs.
 A turn the gateway already accepted (queued, or produced by a slash command) is
 never re-judged. The runner owns those exemptions (``_mute_drops``).
 
-State lives in ``{process HERMES_HOME}/.chat_mutes.json`` so a mute survives
+State lives in ``{process SYNAPSE_HOME}/.chat_mutes.json`` so a mute survives
 gateway restarts. Keys are the runner's ``(bot, chat)`` key (the voice-mode key:
 ``[<bot profile>:]<platform>:<chat_id>``), so two bots in one chat mute
 independently. Each entry is the chat's recent mute intervals,
@@ -34,7 +34,7 @@ import time
 from pathlib import Path
 from typing import Any, Optional
 
-from hermes_constants import get_process_hermes_home
+from synapse_constants import get_process_synapse_home
 from utils import atomic_json_write
 from utils.files import read_json_or_empty
 
@@ -55,7 +55,7 @@ _UNIT_SECONDS = {
 
 
 def _store_path() -> Path:
-    return get_process_hermes_home() / _MUTE_STORE_FILENAME
+    return get_process_synapse_home() / _MUTE_STORE_FILENAME
 
 
 def _load_store() -> dict[str, dict[str, Any]]:

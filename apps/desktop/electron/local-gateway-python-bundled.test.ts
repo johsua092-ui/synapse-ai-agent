@@ -9,21 +9,21 @@ import { closeGatewayTicketBridges, createGatewayTicketResolver } from './local-
 import { shortSocketTmpDir } from './local-gateway.test-helpers'
 import { bundledPayload, payloadTicketRuntime } from './payload-backend'
 
-/** A payload laid out the way the builder stamps it, the shape resolveHermesBackend() returns for
+/** A payload laid out the way the builder stamps it, the shape resolveSynapseBackend() returns for
  * it (main.ts), and an owner socket that grants one ticket. */
 async function bundledPayloadFixture() {
   const home = await shortSocketTmpDir('gw-bundled-')
   const resources = await shortSocketTmpDir('gw-bundled-res-')
   const userHome = await shortSocketTmpDir('gw-bundled-user-')
   const repo = path.resolve('../..')
-  const python = process.env.HERMES_TEST_PYTHON || 'python3'
+  const python = process.env.SYNAPSE_TEST_PYTHON || 'python3'
   const root = path.join(resources, 'agent-payload')
   await fs.mkdir(path.join(root, 'bin'), { recursive: true })
   await fs.mkdir(path.join(root, 'tools', 'python', 'bin'), { recursive: true })
   await fs.mkdir(path.join(root, 'venv', 'site-packages'), { recursive: true })
   await fs.symlink(repo, path.join(root, 'app'))
-  // The CLI shim: like hermes.exe, it is not an interpreter and refuses interpreter flags.
-  await fs.writeFile(path.join(root, 'bin', 'hermes'), '#!/bin/sh\necho "hermes: unrecognized arguments: $1" >&2\nexit 2\n', { mode: 0o755 })
+  // The CLI shim: like synapse.exe, it is not an interpreter and refuses interpreter flags.
+  await fs.writeFile(path.join(root, 'bin', 'synapse'), '#!/bin/sh\necho "synapse: unrecognized arguments: $1" >&2\nexit 2\n', { mode: 0o755 })
   const { execFileSync } = await import('node:child_process')
   const realPython = execFileSync(python, ['-c', 'import sys; print(sys.executable)'], { encoding: 'utf8' }).trim()
   await fs.symlink(realPython, path.join(root, 'tools', 'python', 'bin', 'python3'))
@@ -33,7 +33,7 @@ async function bundledPayloadFixture() {
     source: 'ci', distribution: 'desktop-app', updateMechanism: 'microsoft-store', baseVersion: null,
     displayVersion: null, distance: null, payload: 'bundled', tag: 'v1.0.0',
     runtime: { repoDir: 'app', toolsDir: 'tools', storePython: 'tools/python/bin/python3',
-      sitePackages: 'venv/site-packages', commands: { hermes: 'bin/hermes' } }
+      sitePackages: 'venv/site-packages', commands: { synapse: 'bin/synapse' } }
   } as unknown as InstallStamp
 
   const payload = bundledPayload(resources, stamp)!
@@ -41,7 +41,7 @@ async function bundledPayloadFixture() {
 
   const backend = {
     kind: 'python', command: payload.shim, shell: false, root: payload.repoDir,
-    env: { PYTHONPATH: '', PYTHONHOME: '', HERMES_RUNTIME_DIR: payload.toolsDir },
+    env: { PYTHONPATH: '', PYTHONHOME: '', SYNAPSE_RUNTIME_DIR: payload.toolsDir },
     ...payloadTicketRuntime(payload, { HOME: userHome })
   }
 
@@ -68,7 +68,7 @@ async function bundledPayloadFixture() {
 }
 
 // #138906 (RT-21): the Store/MSIX bundled backend is `kind: 'python'` but its command is the
-// payload's CLI shim (bin/hermes.exe), which rejects the ticket helper's `-P -u -c`. This runs
+// payload's CLI shim (bin/synapse.exe), which rejects the ticket helper's `-P -u -c`. This runs
 // the real resolver and helper process against a payload laid out the way the builder stamps it.
 test.skipIf(process.platform === 'win32')('a bundled payload mints tickets with its interpreter, not the CLI shim', async () => {
   const { mint, close } = await bundledPayloadFixture()
@@ -92,7 +92,7 @@ test.skipIf(process.platform === 'win32')('the ticket helper caches bytecode out
   try {
     expect(await mint()).toBe('bundled-grant')
     expect(await fs.readdir(payload.sitePackages)).toEqual(['sitecustomize.py'])
-    const cached = await fs.readdir(path.join(userHome, '.cache', 'hermes-pycache'), { recursive: true })
+    const cached = await fs.readdir(path.join(userHome, '.cache', 'synapse-pycache'), { recursive: true })
     expect(cached.filter(name => path.basename(String(name)).startsWith('sitecustomize.'))).toHaveLength(1)
   } finally {
     vi.unstubAllEnvs()

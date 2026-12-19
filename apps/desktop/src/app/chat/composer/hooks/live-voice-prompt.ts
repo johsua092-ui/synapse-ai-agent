@@ -1,7 +1,7 @@
 import type { LiveTranscriptFragment } from '@/lib/voice-live'
 import { promisesWork } from '@/lib/voice-live-promise'
 
-/** The Hermes turn a live voice delegation becomes, read off the call's transcript. */
+/** The Synapse turn a live voice delegation becomes, read off the call's transcript. */
 
 type Turn = { speaker: 'assistant' | 'user'; text: string }
 
@@ -128,7 +128,7 @@ export function answeredByVoice(context: LiveTranscriptFragment[], filed: LiveTr
   )
 }
 
-/** Turn transcript fragments into the Hermes turn: `prompt` is what the user
+/** Turn transcript fragments into the Synapse turn: `prompt` is what the user
  *  said for this request (the persisted user row), `context` the recent spoken
  *  exchange that rides the model input only (see speech/voice/live.py). `said`
  *  is the user's words alone, and so is `prompt`: '' when there are none, never

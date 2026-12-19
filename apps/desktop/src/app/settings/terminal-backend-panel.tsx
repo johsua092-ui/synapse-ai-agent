@@ -2,13 +2,13 @@ import { useCallback, useEffect, useState } from 'react'
 
 import type { ProfileScope } from '@/api/client'
 import { Button } from '@/components/ui/button'
-import { getTerminalBackends, selectTerminalBackend } from '@/hermes'
+import { getTerminalBackends, selectTerminalBackend } from '@/synapse'
 import { useI18n } from '@/i18n'
 import { AlertTriangle, Check, Loader2, RefreshCw } from '@/lib/icons'
 import { cn } from '@/lib/utils'
 import { confirm } from '@/store/confirm'
 import { notify, notifyError } from '@/store/notifications'
-import type { TerminalBackendInfo, TerminalBackendsResponse } from '@/types/hermes'
+import type { TerminalBackendInfo, TerminalBackendsResponse } from '@/types/synapse'
 
 import { Pill } from './primitives'
 

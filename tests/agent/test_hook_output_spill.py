@@ -13,7 +13,7 @@ from agent import hook_output_spill as hos
 
 class GetSpillConfigTests(unittest.TestCase):
     def test_defaults_when_no_config(self):
-        with patch("hermes_cli.config.load_config", return_value={}):
+        with patch("synapse_cli.config.load_config", return_value={}):
             cfg = hos.get_spill_config()
         self.assertTrue(cfg["enabled"])
         self.assertEqual(cfg["max_chars"], hos.DEFAULT_MAX_CHARS)
@@ -23,7 +23,7 @@ class GetSpillConfigTests(unittest.TestCase):
 
 
     def test_load_config_exception_is_swallowed(self):
-        with patch("hermes_cli.config.load_config", side_effect=RuntimeError("bad")):
+        with patch("synapse_cli.config.load_config", side_effect=RuntimeError("bad")):
             cfg = hos.get_spill_config()
         self.assertEqual(cfg["max_chars"], hos.DEFAULT_MAX_CHARS)
         self.assertTrue(cfg["enabled"])
@@ -31,7 +31,7 @@ class GetSpillConfigTests(unittest.TestCase):
 
 class SpillIfOversizedTests(unittest.TestCase):
     def setUp(self):
-        self.tmpdir = tempfile.mkdtemp(prefix="hermes-spill-test-")
+        self.tmpdir = tempfile.mkdtemp(prefix="synapse-spill-test-")
 
     def tearDown(self):
         import shutil
@@ -57,12 +57,12 @@ class SpillIfOversizedTests(unittest.TestCase):
         self.assertEqual(hos.spill_if_oversized(small, config=self._cfg()), small)
 
 
-    def test_default_directory_uses_hermes_home(self):
-        """When no directory override, spill under HERMES_HOME/hook_outputs."""
-        test_home = tempfile.mkdtemp(prefix="hermes-home-")
+    def test_default_directory_uses_synapse_home(self):
+        """When no directory override, spill under SYNAPSE_HOME/hook_outputs."""
+        test_home = tempfile.mkdtemp(prefix="synapse-home-")
         try:
-            with patch.dict(os.environ, {"HERMES_HOME": test_home}):
-                # Also patch get_hermes_home to the env var to mirror production.
+            with patch.dict(os.environ, {"SYNAPSE_HOME": test_home}):
+                # Also patch get_synapse_home to the env var to mirror production.
                 cfg = self._cfg(directory=None, max_chars=5)
                 hos.spill_if_oversized("x" * 200, session_id="sess", config=cfg)
             candidates = [Path(test_home) / "hook_outputs" / "sess"]

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // A live engine's own spoken words (its "On it" around a task, small talk it answers itself) go to
-// the chat's captions only; Hermes' answer it reads out (the transport marks that speech `relayed`)
+// the chat's captions only; Synapse' answer it reads out (the transport marks that speech `relayed`)
 // is already in the chat and is not repeated, and none of it is ever submitted, steered or given
 // to a model.
 import { act, cleanup, renderHook } from '@testing-library/react'
@@ -53,7 +53,7 @@ const said = (text: string, extra: Partial<LiveTranscriptFragment> = {}): LiveTr
   ...extra
 })
 
-/** What the voice says reading out text it was handed (Hermes' answer). */
+/** What the voice says reading out text it was handed (Synapse' answer). */
 const relayed = (text: string) => said(text, { relayed: true })
 
 const heard = (text: string, utterance: number, startMs: number): LiveTranscriptFragment => ({
@@ -140,7 +140,7 @@ describe('live voice spoken lines', () => {
     await wait(1_500)
     expect(show.mock.calls).toEqual([["On it, I'll compare the forecasts."]])
 
-    // Hermes answers; the voice reads that answer out.
+    // Synapse answers; the voice reads that answer out.
     turn.reply = { bubbles: [{ correction: 0, id: 'a1', text: ANSWER }], corrections: 0, id: 'a1', pending: false, text: ANSWER }
     hook.rerender({ busy: false })
     await wait(2_500)
@@ -193,7 +193,7 @@ describe('live voice spoken lines', () => {
     const show = vi.fn()
     const { handlers, hook, session, turn, wait } = await liveCall(() => show)
 
-    // "On it, I'll check." while it hands off; Hermes answers before that audio has finished.
+    // "On it, I'll check." while it hands off; Synapse answers before that audio has finished.
     act(() => {
       handlers.onSpeakingChange?.(true)
       handlers.onTranscript?.(said("On it, I'll check."))
@@ -245,7 +245,7 @@ describe('live voice spoken lines', () => {
     })
     await wait(1_500)
     act(() => handlers.onTranscript?.(said("That's done: Rome is warmer today at 24 degrees.")))
-    // Held until the user has been quiet a moment: no Hermes turn took the question.
+    // Held until the user has been quiet a moment: no Synapse turn took the question.
     await wait(5_000)
 
     expect(show.mock.calls).toEqual([
@@ -270,7 +270,7 @@ describe('live voice spoken lines', () => {
     expect(show.mock.calls).toEqual([['Still on it, looking through the project now.']])
   })
 
-  it("the voice's reworded reading of Hermes' answer is never a caption next to that answer", async () => {
+  it("the voice's reworded reading of Synapse' answer is never a caption next to that answer", async () => {
     const show = vi.fn()
     const { handlers, hook, session, turn, wait } = await liveCall(() => show)
     const answer = 'It is done. Sunday looks better: sunny and about 55 degrees.'

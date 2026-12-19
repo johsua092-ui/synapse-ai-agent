@@ -228,7 +228,7 @@ class TestDefaults:
 class TestModelResolution:
 
     def test_no_config_falls_back_to_default(self, image_tool):
-        with patch("hermes_cli.config.load_config", return_value={}):
+        with patch("synapse_cli.config.load_config", return_value={}):
             mid, _meta = image_tool._resolve_fal_model()
         assert mid == image_tool.DEFAULT_MODEL
 
@@ -239,7 +239,7 @@ class TestModelResolution:
         cfg = {"image_gen": {"model": retired}} if source == "config" else {}
         if source == "env":
             monkeypatch.setenv("FAL_IMAGE_MODEL", retired)
-        with patch("hermes_cli.config.load_config", return_value=cfg):
+        with patch("synapse_cli.config.load_config", return_value=cfg):
             mid, meta = image_tool._resolve_fal_model()
             configured = image_tool._read_configured_image_model()
         assert retired not in image_tool.FAL_MODELS
@@ -250,7 +250,7 @@ class TestModelResolution:
     def test_direct_plugin_owns_its_model_ids(self, image_tool):
         cfg = {"image_gen": {"provider": "custom", "model": "fal-ai/gpt-image-2"}}
         with (
-            patch("hermes_cli.config.load_config", return_value=cfg),
+            patch("synapse_cli.config.load_config", return_value=cfg),
             patch.object(image_tool, "_get_plugin_provider") as get,
         ):
             image_tool._dispatch_to_plugin_provider("hello", "square")
@@ -274,7 +274,7 @@ class TestModelResolution:
         client.submit.return_value = _FakeHandle({"images": [{"url": "https://fal/x.png"}]})
         monkeypatch.setattr(image_tool, "_get_managed_fal_client", lambda gw: client)
         cfg = {"image_gen": {"provider": "nous", "model": saved}}
-        with patch("hermes_cli.config.load_config", return_value=cfg):
+        with patch("synapse_cli.config.load_config", return_value=cfg):
             assert image_tool._managed_model_plugin() is None
             out = _json.loads(image_tool.image_generate_tool("hello", "square", fal_model=override))
 
@@ -286,7 +286,7 @@ class TestModelResolution:
 
     def test_config_wins_over_env_var(self, image_tool, monkeypatch):
         monkeypatch.setenv("FAL_IMAGE_MODEL", "fal-ai/z-image/turbo")
-        with patch("hermes_cli.config.load_config",
+        with patch("synapse_cli.config.load_config",
                    return_value={"image_gen": {"model": "fal-ai/nano-banana-pro"}}):
             mid, _ = image_tool._resolve_fal_model()
         assert mid == "fal-ai/nano-banana-pro"
@@ -361,7 +361,7 @@ class TestManagedGatewayErrorTranslation:
         monkeypatch.setattr(image_tool, "fal_client", object())
 
     def test_4xx_translates_to_value_error_with_remediation(self, image_tool, monkeypatch):
-        """403 from managed gateway → ValueError mentioning FAL_KEY + hermes tools."""
+        """403 from managed gateway → ValueError mentioning FAL_KEY + synapse tools."""
         from unittest.mock import MagicMock
 
         # Simulate: managed mode active, managed submit raises 4xx.
@@ -540,7 +540,7 @@ class TestManagedKreaRouting:
             "agent.image_gen_registry.get_provider", lambda name: fake_provider
         )
         monkeypatch.setattr(
-            "hermes_cli.plugins._ensure_plugins_discovered", lambda *a, **k: None
+            "synapse_cli.plugins._ensure_plugins_discovered", lambda *a, **k: None
         )
 
         out = image_tool._maybe_route_managed_model("a cat", "portrait")
@@ -557,7 +557,7 @@ class TestManagedPortalRouting:
 
     def _fake_registry(self, monkeypatch, fake_provider):
         monkeypatch.setattr("agent.image_gen_registry.get_provider", lambda name: fake_provider)
-        monkeypatch.setattr("hermes_cli.plugins._ensure_plugins_discovered", lambda *a, **k: None)
+        monkeypatch.setattr("synapse_cli.plugins._ensure_plugins_discovered", lambda *a, **k: None)
 
     def test_routes_portal_model_to_nous_plugin(self, image_tool, monkeypatch):
         import json as _json
@@ -687,7 +687,7 @@ class TestUpscaleDispatchForwarding:
             "agent.image_gen_registry.get_provider", lambda name: fake_provider
         )
         monkeypatch.setattr(
-            "hermes_cli.plugins._ensure_plugins_discovered", lambda *a, **k: None
+            "synapse_cli.plugins._ensure_plugins_discovered", lambda *a, **k: None
         )
 
         out = image_tool._dispatch_to_plugin_provider("a cat", "square", upscale=True)
@@ -705,7 +705,7 @@ class TestUpscaleDispatchForwarding:
             "agent.image_gen_registry.get_provider", lambda name: fake_provider
         )
         monkeypatch.setattr(
-            "hermes_cli.plugins._ensure_plugins_discovered", lambda *a, **k: None
+            "synapse_cli.plugins._ensure_plugins_discovered", lambda *a, **k: None
         )
 
         image_tool._dispatch_to_plugin_provider("a cat", "square")

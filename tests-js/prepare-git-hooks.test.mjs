@@ -13,7 +13,7 @@ afterEach(() => {
 })
 
 function runPrepare({ ci, gitLayout = 'directory', hookStatus = 0, managedInstall = false } = {}) {
-  const root = mkdtempSync(join(tmpdir(), 'hermes prepare with spaces-'))
+  const root = mkdtempSync(join(tmpdir(), 'synapse prepare with spaces-'))
   roots.push(root)
   const bin = join(root, 'bin')
   const log = join(root, 'hook-arguments.json')
@@ -41,7 +41,7 @@ function runPrepare({ ci, gitLayout = 'directory', hookStatus = 0, managedInstal
     // A workspace with one member, locked: what a managed build installs from.
     const version = '1.0.0'
     writeFileSync(join(root, 'package.json'), JSON.stringify({
-      name: 'hermes-prepare-fixture', version, private: true, scripts: { prepare } }))
+      name: 'synapse-prepare-fixture', version, private: true, scripts: { prepare } }))
     writeFileSync(join(root, 'pnpm-workspace.yaml'), 'packages:\n  - apps/*\n')
     mkdirSync(join(root, 'apps', 'demo'), { recursive: true })
     writeFileSync(join(root, 'apps', 'demo', 'package.json'), JSON.stringify({ name: 'demo', version, private: true }))

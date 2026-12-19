@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from hermes_constants import get_default_hermes_root
+from synapse_constants import get_default_synapse_root
 from pm import packages
 from pm import paths
 
@@ -31,7 +31,7 @@ def _symlink_or_skip(target: str, link: Path) -> None:
 @pytest.fixture
 def payload_cache(tmp_path, monkeypatch):
     """A sealed payload shipping ``uv-cache/`` beside its store, and a machine cache that is empty."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / "home"))
     payload = tmp_path / "payload"
     entry = payload / "uv-cache" / "archive-v0" / "bucket"
     entry.mkdir(parents=True)
@@ -39,7 +39,7 @@ def payload_cache(tmp_path, monkeypatch):
     store = payload / "tools"
     store.mkdir()
     monkeypatch.setattr(paths, "store_root", lambda: store)
-    return get_default_hermes_root() / "cache" / "uv"
+    return get_default_synapse_root() / "cache" / "uv"
 
 
 @pytest.fixture
@@ -325,7 +325,7 @@ def test_hpkg_archive_seeds_deterministically_and_counts_expanded_bytes(tmp_path
     import zipfile
     from scripts.bundles import native
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / "home"))
     source = tmp_path / "staged-uv-cache"
     (source / "archive-v0" / "bucket").mkdir(parents=True)
     (source / "archive-v0" / "bucket" / "module.py").write_bytes(b"a" * 5000)
@@ -352,7 +352,7 @@ def test_hpkg_archive_seeds_deterministically_and_counts_expanded_bytes(tmp_path
     assert archive.read_bytes() == archive_repeat.read_bytes()
 
     monkeypatch.setattr(paths, "store_root", lambda: store)
-    machine = get_default_hermes_root() / "cache" / "uv"
+    machine = get_default_synapse_root() / "cache" / "uv"
 
     # Expanded bytes: 5000 -> 2*4096 + 6 -> 1*4096 = 3*4096, without writing anything.
     assert packages.uv_cache_seed_bytes() == 3 * 4096
@@ -387,7 +387,7 @@ def test_hpkg_archive_rejects_traversal_members(tmp_path, monkeypatch):
     """A malformed archive member escaping the machine cache must fail without recording .seeded."""
     import zipfile
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / "home"))
     payload = tmp_path / "payload"
     store = payload / "tools"
     store.mkdir(parents=True)
@@ -396,7 +396,7 @@ def test_hpkg_archive_rejects_traversal_members(tmp_path, monkeypatch):
         zf.writestr("../escaped.txt", "boom")
 
     monkeypatch.setattr(paths, "store_root", lambda: store)
-    machine = get_default_hermes_root() / "cache" / "uv"
+    machine = get_default_synapse_root() / "cache" / "uv"
     packages.uv_cache_dir()
     assert not (machine.parent / "escaped.txt").exists()
     assert not (machine / ".seeded").exists()
@@ -407,7 +407,7 @@ def test_hpkg_archive_selective_sdist_seed_and_upgrade_to_full(tmp_path, monkeyp
     from ``uv-cache.hpkg``, leaving unrelated wheels unextracted until a full seed runs."""
     from scripts.bundles import native
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / "home"))
     source = tmp_path / "staged-uv-cache"
     (source / "archive-v0" / "sdist-bucket").mkdir(parents=True)
     (source / "archive-v0" / "sdist-bucket" / "built.py").write_text("native = True\n", encoding="utf-8")
@@ -425,7 +425,7 @@ def test_hpkg_archive_selective_sdist_seed_and_upgrade_to_full(tmp_path, monkeyp
     store.mkdir(parents=True)
     native.pack_uv_cache_archive(source, payload / "uv-cache.hpkg")
     monkeypatch.setattr(paths, "store_root", lambda: store)
-    machine = get_default_hermes_root() / "cache" / "uv"
+    machine = get_default_synapse_root() / "cache" / "uv"
 
     packages.uv_cache_dir(scope="sdists")
     assert (machine / ".seeded-sdists").is_file()

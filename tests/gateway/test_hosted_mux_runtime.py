@@ -183,12 +183,12 @@ def test_room_coordinator_submits_once_to_destination_authority(mux, monkeypatch
     from gateway.session_authorities import owner_scope
     from gateway.session_authority import SessionAuthority
     from gateway.session_hosted_service import ensure_hosted_service
-    from hermes_constants import get_hermes_home
+    from synapse_constants import get_synapse_home
 
     runner, homes, _, call = mux
     executed = []
     async def execute(authority, ref, row):
-        executed.append((authority.profile_id, ref.profile_id, str(get_hermes_home()), row['admission_id']))
+        executed.append((authority.profile_id, ref.profile_id, str(get_synapse_home()), row['admission_id']))
         return 'member reply'
     monkeypatch.setattr(session_finite, 'execute_finite_admission', execute)
     for authority in runner.session_authorities:

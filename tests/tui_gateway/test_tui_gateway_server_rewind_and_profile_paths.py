@@ -6,11 +6,11 @@ import contextlib
 from tests.fixtures.storage_read import conversation
 import os
 import pytest
-from hermes_constants import reset_hermes_home_override
+from synapse_constants import reset_synapse_home_override
 from tests.fixtures.storage_seed import seed_messages
 from tests.fixtures.storage_seed import seed_session
 from tui_gateway import server
-from hermes_constants import set_hermes_home_override
+from synapse_constants import set_synapse_home_override
 from tests.gateway.fixtures.storage_handles import storage_handle
 import threading
 import time
@@ -804,7 +804,7 @@ def test_prompt_submit_unconfirmed_truncation_refuses_before_target_resolution(
 
 def test_persist_live_session_system_prompt_uses_profile_home(monkeypatch, tmp_path):
     """Issue #50233: _persist_live_session_system_prompt must re-bind
-    HERMES_HOME to the session's profile before rebuilding the system
+    SYNAPSE_HOME to the session's profile before rebuilding the system
     prompt.  Without this, a /model switch rebuilds the prompt with the
     root profile's SOUL.md and skills instead of the session's profile.
     """
@@ -823,8 +823,8 @@ def test_persist_live_session_system_prompt_uses_profile_home(monkeypatch, tmp_p
         _session_db = None
 
         def _build_system_prompt(self, system_message=None):
-            from hermes_constants import get_hermes_home
-            home = get_hermes_home()
+            from synapse_constants import get_synapse_home
+            home = get_synapse_home()
             built_homes.append(str(home))
             soul = (
                 (home / "SOUL.md").read_text(encoding="utf-8-sig")
@@ -854,7 +854,7 @@ def test_persist_live_session_system_prompt_uses_profile_home(monkeypatch, tmp_p
     server._persist_live_session_system_prompt(session)
 
     # The system prompt must have been built while the override pointed
-    # to the profile home, not the root ~/.hermes.
+    # to the profile home, not the root ~/.synapse.
     assert len(built_homes) == 1, f"expected 1 build, got {built_homes}"
     assert str(profile_home) in built_homes[0], (
         f"system prompt built with wrong home: {built_homes[0]}"
@@ -862,8 +862,8 @@ def test_persist_live_session_system_prompt_uses_profile_home(monkeypatch, tmp_p
     assert "Work persona" in agent._cached_system_prompt
 
     # The override must have been reset after the call.
-    from hermes_constants import get_hermes_home_override
-    assert get_hermes_home_override() is None
+    from synapse_constants import get_synapse_home_override
+    assert get_synapse_home_override() is None
 
 
 def test_persist_live_session_system_prompt_no_profile_is_unchanged(monkeypatch):
@@ -901,11 +901,11 @@ def test_persist_live_session_system_prompt_no_profile_is_unchanged(monkeypatch)
 
 
 def test_persist_live_session_system_prompt_restores_pre_existing_override(monkeypatch, tmp_path):
-    """reset_hermes_home_override() restores the previous ContextVar state,
+    """reset_synapse_home_override() restores the previous ContextVar state,
     not just the unset case: when a caller already holds an override, the
     persist call must scope to the session's profile and then hand the
     caller's override back, rather than clearing it to None."""
-    from hermes_constants import get_hermes_home_override
+    from synapse_constants import get_synapse_home_override
 
     outer_home = tmp_path / "profile-outer"
     outer_home.mkdir()
@@ -924,8 +924,8 @@ def test_persist_live_session_system_prompt_restores_pre_existing_override(monke
         _session_db = None
 
         def _build_system_prompt(self, system_message=None):
-            from hermes_constants import get_hermes_home
-            built_homes.append(str(get_hermes_home()))
+            from synapse_constants import get_synapse_home
+            built_homes.append(str(get_synapse_home()))
             return "inner prompt"
 
     class FakeDB:
@@ -946,7 +946,7 @@ def test_persist_live_session_system_prompt_restores_pre_existing_override(monke
         "profile_home": str(inner_home),
     }
 
-    outer_token = set_hermes_home_override(outer_home)
+    outer_token = set_synapse_home_override(outer_home)
     try:
         server._persist_live_session_system_prompt(session)
 
@@ -954,10 +954,10 @@ def test_persist_live_session_system_prompt_restores_pre_existing_override(monke
         assert built_homes == [str(inner_home)]
         # The caller's pre-existing override survived, instead of being reset
         # to None.
-        assert get_hermes_home_override() == str(outer_home)
+        assert get_synapse_home_override() == str(outer_home)
     finally:
-        reset_hermes_home_override(outer_token)
-    assert get_hermes_home_override() is None
+        reset_synapse_home_override(outer_token)
+    assert get_synapse_home_override() is None
 
 
 def test_persist_live_session_system_prompt_binds_session_cwd(monkeypatch, tmp_path):
@@ -1163,7 +1163,7 @@ def test_ssh_named_profile_cwd_beats_launch_terminal_cwd(monkeypatch, tmp_path, 
     it even when that path does not exist on this host and the process
     TERMINAL_CWD still names the launch profile."""
     remote = "/home/kali"
-    launch = "/home/ubuntu/hermes_sync"
+    launch = "/home/ubuntu/synapse_sync"
     assert not os.path.isdir(remote)
     home = tmp_path / "hunter"
     home.mkdir()

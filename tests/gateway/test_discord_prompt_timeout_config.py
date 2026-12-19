@@ -52,9 +52,9 @@ from plugins.platforms.discord.adapter import (
 )
 
 def _patch_config(monkeypatch, cfg):
-    """Stub ``hermes_cli.config.read_raw_config`` to return ``cfg``."""
-    import hermes_cli.config
-    monkeypatch.setattr(hermes_cli.config, "read_raw_config", lambda: cfg)
+    """Stub ``synapse_cli.config.read_raw_config`` to return ``cfg``."""
+    import synapse_cli.config
+    monkeypatch.setattr(synapse_cli.config, "read_raw_config", lambda: cfg)
 
 def test_explicit_int_value(monkeypatch):
     _patch_config(monkeypatch, {"approvals": {"discord_prompt_timeout": 600}})
@@ -89,7 +89,7 @@ def test_hour_long_timeout_and_safe_upper_bound(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_all_prompt_types_use_owning_profile_discord_timeout(tmp_path):
-    from hermes_constants import set_hermes_home_override, reset_hermes_home_override
+    from synapse_constants import set_synapse_home_override, reset_synapse_home_override
     from plugins.platforms.discord.adapter import (
         ExecApprovalView, SlashConfirmView, UpdatePromptView, ClarifyChoiceView,
     )
@@ -101,7 +101,7 @@ async def test_all_prompt_types_use_owning_profile_discord_timeout(tmp_path):
             "approvals:\n  timeout: 7200\n" + (
                 "  discord_prompt_timeout: 3600\n" if name == "other" else ""), encoding="utf-8",
         )
-        token = set_hermes_home_override(str(home))
+        token = set_synapse_home_override(str(home))
         try:
             views = [
                 ExecApprovalView("session", set(), request_id="request"),
@@ -113,14 +113,14 @@ async def test_all_prompt_types_use_owning_profile_discord_timeout(tmp_path):
             for view in views:
                 view.stop()
         finally:
-            reset_hermes_home_override(token)
+            reset_synapse_home_override(token)
 
 
 def test_configured_through_the_profiles_config_yaml(monkeypatch, tmp_path):
     """The key is registered with its default and reaches the views from a real config.yaml."""
-    from hermes_cli.config import load_config
+    from synapse_cli.config import load_config
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     assert load_config()["approvals"]["discord_prompt_timeout"] == _DISCORD_PROMPT_TIMEOUT_DEFAULT
     (tmp_path / "config.yaml").write_text("approvals:\n  discord_prompt_timeout: 1800\n")
     assert _read_discord_prompt_timeout() == 1800

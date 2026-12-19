@@ -2,7 +2,7 @@
 
 No new request type: a transfer is ``device.authorize`` (the same consent card and chat grant every
 ``device="user"`` call uses) and then one ``device.exec`` per operation, always the fixed command
-:data:`HELPER_COMMAND` (the trusted Hermes CLI installed there) with the operation as JSON on stdin,
+:data:`HELPER_COMMAND` (the trusted Synapse CLI installed there) with the operation as JSON on stdin,
 run in the device task's working directory. The helper re-scans the approved path itself, so what
 leaves the computer is what it verified there, never a list this machine sent. It answers with one
 line, :func:`encode_transfer_answer`, sized to survive the app's 1 MiB output tail.
@@ -32,7 +32,7 @@ from tools.user_device.dispatch import (
 from tools.user_device.paths import device_path, native_path, shell_path
 from tools.user_device.routes import CallGrant, DeviceRequestError, DeviceRoute
 
-HELPER_COMMAND = "hermes connector-transfer"
+HELPER_COMMAND = "synapse connector-transfer"
 _TIMEOUT_S = {"scan": 900, "upload": 3600, "pull": 3600}
 _EXEC_GRACE_S = 30
 _CANCEL_TIMEOUT_S = 10
@@ -43,7 +43,7 @@ _CANNOT_RUN = 4500
 # answer line is compressed and must fit well inside it, or it is replaced by a TRANSFER_ANSWER_TOO_LARGE error.
 ANSWER_MAX_BYTES = 900 * 1024
 _ANSWER_MAX_DECODED = 64 * 1024 * 1024
-_ANSWER_KEY = "hermes_transfer_gzip"
+_ANSWER_KEY = "synapse_transfer_gzip"
 
 
 class _Request(BaseModel):
@@ -116,7 +116,7 @@ def encode_transfer_answer(body: BaseModel | dict) -> str:
     count = len(data.get("files") or ()) if isinstance(data.get("files"), list) else 0
     return _envelope({"error": {"code": "TRANSFER_ANSWER_TOO_LARGE", "message": (
         f"the answer for {count} entries is {len(line) // 1024} KiB compressed, over the "
-        f"{ANSWER_MAX_BYTES // 1024} KiB the Hermes Desktop app relays; choose a smaller folder")}})
+        f"{ANSWER_MAX_BYTES // 1024} KiB the Synapse Desktop app relays; choose a smaller folder")}})
 
 
 def _envelope(data: dict) -> str:
@@ -177,7 +177,7 @@ def _route(task_id: Optional[str]) -> DeviceRoute:
 def _card(tool: str, paths: list[str]) -> tuple[str, str]:
     more = f" and {len(paths) - 1} more" if len(paths) > 1 else ""
     summary = f"Transfer files with {tool}: {paths[0]}{more}"
-    detail = "\n".join([*paths, "", f"Runs: {HELPER_COMMAND} (Hermes reads or writes only these paths)"])
+    detail = "\n".join([*paths, "", f"Runs: {HELPER_COMMAND} (Synapse reads or writes only these paths)"])
     return summary[:500], detail
 
 
@@ -201,7 +201,7 @@ class _Transfer:
             return _RESULTS[parsed.operation].model_validate(answer).model_dump(by_alias=True, mode="json")
         except ValidationError as exc:
             raise DeviceTransferError("BAD_HELPER_ANSWER", f"the helper's {parsed.operation} answer is malformed "
-                                      f"({exc.error_count()} problem(s)); update Hermes on the user's computer") from exc
+                                      f"({exc.error_count()} problem(s)); update Synapse on the user's computer") from exc
 
     def _exec(self, payload: dict, timeout_s: int) -> dict:
         device_id = self.route.descriptor.get("device_id")
@@ -230,16 +230,16 @@ def _helper_answer(answer: dict) -> dict:
     code = int(answer.get("exit_code", 1))
     output = str(answer.get("output") or "")
     if code == _NOT_FOUND_EXIT:
-        raise DeviceTransferError("HELPER_UNAVAILABLE", "the Hermes CLI with `connector-transfer` is not installed on the "
-                                  "user's computer; ask them to install or update Hermes there")
+        raise DeviceTransferError("HELPER_UNAVAILABLE", "the Synapse CLI with `connector-transfer` is not installed on the "
+                                  "user's computer; ask them to install or update Synapse there")
     if code == _CWD_MISSING_EXIT:
         raise DeviceTransferError("HELPER_UNAVAILABLE", f"the user's computer could not run the transfer: {output.strip()[-300:]}")
     body = decode_transfer_answer(output)
     if body is None:
         if answer.get("truncated"):
-            raise DeviceTransferError("TRANSFER_ANSWER_TOO_LARGE", "the helper's answer was cut by the Hermes Desktop "
+            raise DeviceTransferError("TRANSFER_ANSWER_TOO_LARGE", "the helper's answer was cut by the Synapse Desktop "
                                       "app's output cap; choose a smaller folder")
-        raise DeviceTransferError("HELPER_UNAVAILABLE", f"the user's Hermes CLI gave no transfer answer (exit {code}); "
+        raise DeviceTransferError("HELPER_UNAVAILABLE", f"the user's Synapse CLI gave no transfer answer (exit {code}); "
                                   "it may predate `connector-transfer`")
     error = body.get("error")
     if isinstance(error, dict):

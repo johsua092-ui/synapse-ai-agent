@@ -24,9 +24,9 @@ describe('connectionStatus', () => {
   })
 })
 
-// One status for every surface (`machineState`): a Hermes Cloud machine asleep, or the window's own
+// One status for every surface (`machineState`): a Synapse Cloud machine asleep, or the window's own
 // parked on a refused Nous login, reads CONNECTED on the Machines page as in the sidebar and popover.
-describe('a Hermes Cloud machine asleep or waiting on sign-in', () => {
+describe('a Synapse Cloud machine asleep or waiting on sign-in', () => {
   it('reads CONNECTED, never no-status or a pending socket', () => {
     const asleep = roster([
       { connectionId: 'night-owl', label: 'Night owl', kind: 'cloud', reachable: true, error: 'connect-on-demand' }

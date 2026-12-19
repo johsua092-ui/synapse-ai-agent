@@ -425,7 +425,7 @@ it('a move-wide hold takes one journal lock per journal directory, in directory 
 
     real.linkSync(from, to)
   }) as never)
-  vi.stubEnv('HERMES_HOME', home)
+  vi.stubEnv('SYNAPSE_HOME', home)
 
   try {
     // `other` comes first and sorts before undefined as a raw home, but its directory sorts after

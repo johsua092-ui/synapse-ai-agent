@@ -7,18 +7,18 @@ from scripts.ci import language_packs_pin as pin
 
 OLD = "a" * 40
 NEW = "b" * 40
-ENTRY = f"name: hermes-language-packs\nsha: {OLD}\nrepo: https://github.com/NousResearch/hermes-language-packs\nversion: \"0.1.0\"\ndefault: false\n"
-ENTRY += 'requires_hermes: ">=0.23.6"\nprovides_locales:\n  - de\n  - ja\n'
+ENTRY = f"name: synapse-language-packs\nsha: {OLD}\nrepo: https://github.com/NousResearch/synapse-language-packs\nversion: \"0.1.0\"\ndefault: false\n"
+ENTRY += 'requires_synapse: ">=0.23.6"\nprovides_locales:\n  - de\n  - ja\n'
 MANIFEST = ENTRY.replace("0.1.0", "0.1.1")
 
 
 CORE_HEAD = "e" * 40
 STALE = "c" * 40
 STALE_PATCH = f"@@ -1,4 +1,4 @@\n-sha: {STALE}\n+sha: {OLD}\n-version: \"0.0.9\"\n+version: \"0.1.0\"\n"
-BOT = {"login": "hermes-automation[bot]", "type": "Bot"}
+BOT = {"login": "synapse-automation[bot]", "type": "Bot"}
 
 
-def stale_pr(user=BOT, title=f"chore(catalog): pin hermes-language-packs to {OLD[:12]} (0.1.0)"):
+def stale_pr(user=BOT, title=f"chore(catalog): pin synapse-language-packs to {OLD[:12]} (0.1.0)"):
     return {"number": 5, "user": user, "title": title, "base": {"ref": "main"},
             "head": {"ref": f"{pin.BRANCH}-{STALE}", "repo": {"full_name": pin.REPO}}}
 
@@ -243,7 +243,7 @@ def test_a_manual_bump_closes_the_stranded_bot_proposal():
 
 @pytest.mark.parametrize("change", [
     {"stale": stale_pr(user={"login": "someone", "type": "User"})},
-    {"stale": stale_pr(title="chore(catalog): pin hermes-language-packs by hand")},
+    {"stale": stale_pr(title="chore(catalog): pin synapse-language-packs by hand")},
     {"patch": STALE_PATCH + "+default: true\n"},
     {"commit_author": {"login": "someone", "type": "User"}},
 ])

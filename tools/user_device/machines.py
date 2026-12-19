@@ -1,6 +1,6 @@
 """Saved SSH machines the agent may run tools on via ``device="<id>"``.
 
-Reads the shared machine registry (``hermes_cli.gateway_connections``) and exposes only ``kind="ssh"``
+Reads the shared machine registry (``synapse_cli.gateway_connections``) and exposes only ``kind="ssh"``
 entries explicitly opted in with ``agentExec: true``. Pinned onto ``agent.agent_machines`` on first
 read (matching :func:`tools.user_device.descriptor.agent_user_device`) so mid-session registry edits
 never mutate the agent's tool schemas or cached system prompt.
@@ -10,9 +10,9 @@ from __future__ import annotations
 import logging
 from typing import Any, Mapping, Optional
 
-from hermes_cli.gateway_connections import read_registry
-from hermes_cli.gateway_connections_normalize import RESERVED_DEVICE_NAMES
-from hermes_cli.gateway_connections_ssh_transport import SshReachError, validate_key_path, validate_ssh_target
+from synapse_cli.gateway_connections import read_registry
+from synapse_cli.gateway_connections_normalize import RESERVED_DEVICE_NAMES
+from synapse_cli.gateway_connections_ssh_transport import SshReachError, validate_key_path, validate_ssh_target
 
 logger = logging.getLogger(__name__)
 
@@ -83,7 +83,7 @@ def machine_target(machine: Mapping[str, Any]) -> str:
 
 
 def ssh_machine_overrides(machine: Mapping[str, Any]) -> dict[str, Any]:
-    """Per-task terminal overrides that bind a task to *machine* over SSH without syncing local Hermes state."""
+    """Per-task terminal overrides that bind a task to *machine* over SSH without syncing local Synapse state."""
     return {
         "env_type": "ssh",
         "ssh_host": str(machine["host"]),

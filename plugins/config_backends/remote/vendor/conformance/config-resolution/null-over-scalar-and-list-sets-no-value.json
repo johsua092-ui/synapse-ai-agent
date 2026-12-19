@@ -7,7 +7,7 @@
       "kind": "global",
       "values": {
         "model": {
-          "default": "hermes-4-405b",
+          "default": "synapse-4-405b",
           "provider": "nous"
         },
         "tools": {

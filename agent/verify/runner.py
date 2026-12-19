@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from agent.verify.recipes import Recipe
-from hermes_cli.process_identity import release_process_group_once_empty, spawn_owned
+from synapse_cli.process_identity import release_process_group_once_empty, spawn_owned
 from terminal_backends.local import build_subprocess_env
 
 DEFAULT_PHASE_TIMEOUT = 600.0
@@ -94,9 +94,9 @@ def _tail(text: str, limit: int = _TAIL_CHARS) -> str:
 
 def _phase_env() -> dict[str, str]:
     """The environment for the project's commands: the standard child env, and on a sealed Windows
-    package the terminal's PATH on top. There Hermes's PATH puts the packaged npm/node/Git first,
+    package the terminal's PATH on top. There Synapse's PATH puts the packaged npm/node/Git first,
     and a cmd.exe child may not start anything inside the package (#161495), so the commands get
-    the user's tools first, then Hermes's verified copies outside the package."""
+    the user's tools first, then Synapse's verified copies outside the package."""
     from pm.user_facing import applies, git_path_for_children, user_facing_path
 
     env = build_subprocess_env()

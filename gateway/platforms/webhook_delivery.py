@@ -66,7 +66,7 @@ def snapshot_destination(adapter, delivery):
             # A platform that left core, plugin not loaded: the route stays loaded (``is_known_platform``), and
             # the refusal names the install so the retryable 503 is not the operator's only clue. The command
             # leads: the detail's length bound (a 64-char profile id) may cut only the trailing text.
-            from hermes_cli.left_core_migration import platform_install_command
+            from synapse_cli.left_core_migration import platform_install_command
             command = platform_install_command(result['deliver'])
             raise AuthorityRefusal('not_found', field='deliver', detail=(
                 f"run `{command}`: the '{result['deliver']}' platform moved out of core into a plugin"

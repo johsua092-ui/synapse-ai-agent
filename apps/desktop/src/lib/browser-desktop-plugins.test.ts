@@ -8,9 +8,9 @@ import { clearWebappSession, seedWebappSession } from '@/test/webapp-session'
 import { installBrowserDesktopBridge } from './browser-desktop-bridge'
 import { createBrowserDesktopPluginsBridge } from './browser-desktop-plugins'
 
-// The server half (hermes_cli/web_routers/desktop_plugins.py) is pinned in
-// tests/hermes_cli/test_webapp_desktop_plugins.py; this is the server's answer for one plugin.
-const ROOT = 'C:\\Users\\me\\.hermes\\desktop-plugins'
+// The server half (synapse_cli/web_routers/desktop_plugins.py) is pinned in
+// tests/synapse_cli/test_webapp_desktop_plugins.py; this is the server's answer for one plugin.
+const ROOT = 'C:\\Users\\me\\.synapse\\desktop-plugins'
 const FOLDER = `${ROOT}\\notes`
 
 const SERVER: Record<string, unknown> = {
@@ -30,8 +30,8 @@ const SERVER: Record<string, unknown> = {
 
 afterEach(() => {
   clearWebappSession()
-  Reflect.deleteProperty(window, 'hermesDesktop')
-  document.documentElement.removeAttribute('data-hermes-desktop-host')
+  Reflect.deleteProperty(window, 'synapseDesktop')
+  document.documentElement.removeAttribute('data-synapse-desktop-host')
   delete (globalThis as { __notesRegister?: unknown }).__notesRegister
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
@@ -109,7 +109,7 @@ describe('browser-hosted Desktop plugins', () => {
   })
 
   it('intercepts plugin-folder watches without calling previews while delegating workspace files', async () => {
-    const api = vi.fn(async () => ({ root: '/srv/.hermes/desktop-plugins' }))
+    const api = vi.fn(async () => ({ root: '/srv/.synapse/desktop-plugins' }))
     const files = { readDir: vi.fn(), readFileText: vi.fn() }
     const previews = {
       onPreviewFileChanged: vi.fn(() => () => undefined),
@@ -119,13 +119,13 @@ describe('browser-hosted Desktop plugins', () => {
     const bridge = createBrowserDesktopPluginsBridge({ api: api as never, files: files as never, previews })
 
     await bridge.desktopPluginsRoot?.()
-    const pluginWatch = await bridge.watchPreviewFile?.('/srv/.hermes/desktop-plugins/notes/plugin.js')
+    const pluginWatch = await bridge.watchPreviewFile?.('/srv/.synapse/desktop-plugins/notes/plugin.js')
     expect(pluginWatch).toEqual({
-      id: 'desktop-plugin:/srv/.hermes/desktop-plugins/notes/plugin.js',
-      path: '/srv/.hermes/desktop-plugins/notes/plugin.js'
+      id: 'desktop-plugin:/srv/.synapse/desktop-plugins/notes/plugin.js',
+      path: '/srv/.synapse/desktop-plugins/notes/plugin.js'
     })
     expect(previews.watchPreviewFile).not.toHaveBeenCalled()
-    await expect(bridge.stopPreviewFileWatch?.('desktop-plugin:/srv/.hermes/desktop-plugins/notes/plugin.js')).resolves.toBe(true)
+    await expect(bridge.stopPreviewFileWatch?.('desktop-plugin:/srv/.synapse/desktop-plugins/notes/plugin.js')).resolves.toBe(true)
     expect(previews.stopPreviewFileWatch).not.toHaveBeenCalled()
 
     await expect(bridge.watchPreviewFile?.('file:///srv/workspace/report.html')).resolves.toEqual({

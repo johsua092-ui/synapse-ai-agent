@@ -72,7 +72,7 @@ def _two_routes(tmp_path, monkeypatch, url, api_mode=None):
         'providers': {'route-a': {'base_url': url, 'api_key': 'a-token', 'default_model': 'm1', **mode},
                       'route-b': {'base_url': url, 'api_key': 'b-token', 'default_model': 'm1', **mode,
                                   'extra_headers': {'X-Org': 'b-org'}}}}))
-    monkeypatch.setenv('HERMES_HOME', str(home))
+    monkeypatch.setenv('SYNAPSE_HOME', str(home))
     for name in ('ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'OPENAI_API_KEY', 'OPENAI_BASE_URL'):
         monkeypatch.delenv(name, raising=False)
 

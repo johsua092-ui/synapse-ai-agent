@@ -70,6 +70,6 @@ def test_home_relative_search_answers_in_a_deleted_session_cwd(deleted_session_c
     """``~`` is expanded by asking the backend for ``$HOME``; that lookup needs no session directory.
     Nothing is written into anyone's home: the path the tool says it looked up is the evidence."""
     home = _call("terminal", command="echo $HOME", workdir=str(tmp_path))["output"].strip()
-    missing = f"hermes-no-such-entry-{tmp_path.name}"
+    missing = f"synapse-no-such-entry-{tmp_path.name}"
     answer = _call("search_files", pattern="NEEDLE", path=f"~/{missing}")
     assert home and f"{home}/{missing}" in answer.get("error", ""), answer

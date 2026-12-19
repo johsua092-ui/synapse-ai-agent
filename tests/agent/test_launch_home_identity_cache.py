@@ -1,17 +1,17 @@
 """Launch-home identity must not pay a Path.resolve() syscall per comparison.
 
-The gateway calls hermes_cli.profile_env.is_process_home on the event loop for every admitted
+The gateway calls synapse_cli.profile_env.is_process_home on the event loop for every admitted
 turn (gateway/session_ingress.py::_launch_body_if_launch_owner); an uncached resolve there is a
 filesystem round-trip on the loop — the second stall site reported in #145022. The comparison
-goes through hermes_constants.hermes_home_key, whose resolved-key cache the repo already trusts
+goes through synapse_constants.synapse_home_key, whose resolved-key cache the repo already trusts
 for process-wide profile identity (registry overlays, MCP discovery)."""
 
 import pathlib
 
 import pytest
 
-from hermes_cli.profile_env import is_process_home
-from hermes_constants import reset_hermes_home_key_cache
+from synapse_cli.profile_env import is_process_home
+from synapse_constants import reset_synapse_home_key_cache
 
 
 @pytest.fixture
@@ -31,8 +31,8 @@ def resolve_calls(monkeypatch):
 def _launch_home(tmp_path, monkeypatch, name="launch"):
     home = tmp_path / name
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
-    reset_hermes_home_key_cache()
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
+    reset_synapse_home_key_cache()
     return home
 
 
@@ -54,7 +54,7 @@ def test_symlinked_launch_home_keeps_symlink_identity(tmp_path, monkeypatch):
     real_home.mkdir()
     link = tmp_path / "link"
     link.symlink_to(real_home, target_is_directory=True)
-    monkeypatch.setenv("HERMES_HOME", str(link))
-    reset_hermes_home_key_cache()
+    monkeypatch.setenv("SYNAPSE_HOME", str(link))
+    reset_synapse_home_key_cache()
     assert is_process_home(real_home) is True
     assert is_process_home(link) is True

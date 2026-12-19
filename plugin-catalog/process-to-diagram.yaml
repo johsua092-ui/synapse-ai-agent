@@ -6,7 +6,7 @@ description: "Skills-only plugin. Turns a pasted process, architecture or data s
 maintainer: KellerAI
 tier: community
 category: general
-requires_hermes: ">=0.22.0"
+requires_synapse: ">=0.22.0"
 docs_url: https://github.com/KellerAI/process-to-diagram#readme
 version: "0.1.0"
 readme: true

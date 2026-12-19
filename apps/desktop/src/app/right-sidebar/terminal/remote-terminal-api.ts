@@ -1,21 +1,21 @@
-import { LOCAL_CONNECTION_ID } from '@hermes/shared'
+import { LOCAL_CONNECTION_ID } from '@synapse/shared'
 
-import type { DesktopConnectionsRegistry, HermesTerminalSession } from '@/global'
+import type { DesktopConnectionsRegistry, SynapseTerminalSession } from '@/global'
 import { createBrowserTerminal } from '@/lib/browser-terminal'
 import { hostHas } from '@/lib/host-capabilities'
 import { resolveSiblingWsUrl } from '@/lib/sibling-ws-url'
 
 import type { TerminalGateway } from './terminal-gateway'
 
-type TerminalApi = Window['hermesDesktop']['terminal']
+type TerminalApi = Window['synapseDesktop']['terminal']
 
 // The remote gateway's own host terminal (/api/host-terminal): a shell run by that gateway as its
 // user, opened with a one-use ticket the connection's own credential mints. The ticket rides the
 // socket's subprotocols, never its URL.
 const HOST_TERMINAL_PATH = '/api/host-terminal'
 const TICKET_PATH = '/api/webapp/socket-ticket?socket=host-terminal'
-const GATEWAY_PROTOCOL = 'hermes-gateway-v1'
-const TICKET_PROTOCOL_PREFIX = 'hermes-gateway-ticket.'
+const GATEWAY_PROTOCOL = 'synapse-gateway-v1'
+const TICKET_PROTOCOL_PREFIX = 'synapse-gateway-ticket.'
 
 /** A URL or Cloud gateway: no SSH tunnel, so its shell is the gateway's host terminal. */
 export function runsOnHostTerminal(
@@ -42,7 +42,7 @@ function isMissingRoute(error: unknown): boolean {
 class HostTerminalTooOld extends Error {}
 
 async function hostTerminalSocket(connectionId: string): Promise<{ url: string; protocols: string[] }> {
-  const bridge = window.hermesDesktop
+  const bridge = window.synapseDesktop
 
   const minted = await bridge
     .api<{ ticket?: string }>({ connectionId, method: 'POST', path: TICKET_PATH })
@@ -72,7 +72,7 @@ function createRemoteTerminalApi(connectionId: string): TerminalApi {
   })
 
   const start: TerminalApi['start'] = async options =>
-    api.start(options).catch((error: unknown): HermesTerminalSession => {
+    api.start(options).catch((error: unknown): SynapseTerminalSession => {
       if (error instanceof HostTerminalTooOld) {
         return { connectionId, cwd: '', id: '', shell: '', unavailable: 'too-old' }
       }
@@ -100,7 +100,7 @@ export function terminalApiFor(
   registry: DesktopConnectionsRegistry | null | undefined
 ): TerminalApi | undefined {
   if (!gateway || !runsOnHostTerminal(gateway, registry)) {
-    return window.hermesDesktop?.terminal
+    return window.synapseDesktop?.terminal
   }
 
   let api = remoteApis.get(gateway.connectionId)
@@ -120,7 +120,7 @@ export function forgetRemoteTerminalApi(connectionId: string): void {
 
 /** A tab whose machine cannot be resolved: every start reports why instead of opening a shell. */
 export function unavailableTerminalApi(
-  reason: NonNullable<HermesTerminalSession['unavailable']>,
+  reason: NonNullable<SynapseTerminalSession['unavailable']>,
   connectionId: string
 ): TerminalApi {
   return {

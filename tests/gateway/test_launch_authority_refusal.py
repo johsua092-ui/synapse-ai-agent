@@ -22,7 +22,7 @@ async def _refused_launch_build(tmp_path, monkeypatch, meta=_UNKNOWN_MARKER):
     from persistence_assembly import open_persistence, profile_scope
     home = (tmp_path / "home").resolve()
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     persistence = open_persistence(profile_scope(home=home), eager=True)
     with sqlite3.connect(home / "state.db") as conn:
         conn.execute("INSERT OR REPLACE INTO state_meta(key, value) VALUES(?, ?)", meta)

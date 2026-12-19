@@ -51,18 +51,18 @@ def registered():
 def test_foreground_child_env_strips_plugin_declared_keys(child_env, registered):  # health: allow F811 -- pytest resolves the fixture by its parameter name
     """The real child process observes the declared keys gone and other vars intact."""
     source = {key: "value-" + key for key in (*STRIP_KEYS, KEPT_KEY)}
-    observed = observe_child(local._make_run_env(source), [*STRIP_KEYS, KEPT_KEY, "HERMES_HOME"])
-    # HERMES_HOME also proves the child ran under the fixture's isolated home, not the operator's.
+    observed = observe_child(local._make_run_env(source), [*STRIP_KEYS, KEPT_KEY, "SYNAPSE_HOME"])
+    # SYNAPSE_HOME also proves the child ran under the fixture's isolated home, not the operator's.
     assert observed == {**dict.fromkeys(STRIP_KEYS), KEPT_KEY: "value-" + KEPT_KEY,
-                        "HERMES_HOME": str(child_env / "hermes")}
+                        "SYNAPSE_HOME": str(child_env / "synapse")}
 
 
 def test_foreground_child_env_keeps_operator_vars_without_a_provider(child_env):  # health: allow F811 -- pytest resolves the fixture by its parameter name
     """No registered provider: nothing plugin-declared is stripped, so the keys survive."""
     source = {key: "value-" + key for key in (*STRIP_KEYS, KEPT_KEY)}
-    observed = observe_child(local._make_run_env(source), [*STRIP_KEYS, KEPT_KEY, "HERMES_HOME"])
+    observed = observe_child(local._make_run_env(source), [*STRIP_KEYS, KEPT_KEY, "SYNAPSE_HOME"])
     assert observed == {**{key: "value-" + key for key in (*STRIP_KEYS, KEPT_KEY)},
-                        "HERMES_HOME": str(child_env / "hermes")}
+                        "SYNAPSE_HOME": str(child_env / "synapse")}
 
 
 def test_a_terminal_opened_before_registration_drops_the_key_it_captured(child_env):  # health: allow F811 -- pytest resolves the fixture by its parameter name
@@ -117,11 +117,11 @@ def test_execute_code_and_remote_passthrough_drop_declared_keys_even_when_opted_
     names = [STRIP_KEYS[0], lower, KEPT_KEY]
     assert observe_child({**_scrub_child_env(dict(os.environ)), "PATH": os.environ["PATH"]}, names) == {
         STRIP_KEYS[0]: None, lower: None, KEPT_KEY: "kept"}
-    forwarded, _unset = resolve_passthrough_env(hermes_env_loader=dict)
+    forwarded, _unset = resolve_passthrough_env(synapse_env_loader=dict)
     assert forwarded == {KEPT_KEY: "kept"}
     # docker_forward_env is the operator's explicit opt-in: it still forwards a declared key
     # (an iterator, as the signature's Iterable allows, must not be consumed before the check).
-    forwarded, _unset = resolve_passthrough_env(explicit_forward=iter([STRIP_KEYS[0]]), hermes_env_loader=dict)
+    forwarded, _unset = resolve_passthrough_env(explicit_forward=iter([STRIP_KEYS[0]]), synapse_env_loader=dict)
     assert forwarded == {STRIP_KEYS[0]: "s0", KEPT_KEY: "kept"}
     # A name only the routed profile's scope holds takes the scoped-additions path.
     from agent import secret_scope

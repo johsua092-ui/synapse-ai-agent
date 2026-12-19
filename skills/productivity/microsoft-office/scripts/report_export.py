@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# MIT License. Part of the Hermes microsoft-office skill.
+# MIT License. Part of the Synapse microsoft-office skill.
 """Export one cited Markdown report to Markdown, Word and PDF together.
 
 Usage:
@@ -392,7 +392,7 @@ def _check_chart_end(path, kind):
 
 
 def _decode_chart(path):
-    # Pillow ships with Hermes and the documents environment. Text-only exports
+    # Pillow ships with Synapse and the documents environment. Text-only exports
     # should still work in a standalone interpreter without it.
     try:
         from PIL import Image, ImageSequence

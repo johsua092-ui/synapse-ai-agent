@@ -1,6 +1,6 @@
 """A proxy set without a scheme (``HTTPS_PROXY=proxy.corp:3128``) is an HTTP proxy.
 
-curl, requests and httpx's own env reader all take a bare ``host:port`` as ``http://``. Hermes
+curl, requests and httpx's own env reader all take a bare ``host:port`` as ``http://``. Synapse
 hands the env value to clients explicitly (``proxy=`` on MCP transports, the messaging adapters'
 aiohttp/httpx sessions, the agent's pooled client), and an explicit ``proxy=`` refuses a bare
 value as an unknown scheme, so every remote MCP server and messaging adapter failed behind it.

@@ -43,7 +43,7 @@ afterEach((): void => {
   Reflect.deleteProperty(process, 'resourcesPath')
 })
 
-const IMAGE = '/home/u/Applications/Hermes-0.99.0-linux-arm64.AppImage'
+const IMAGE = '/home/u/Applications/Synapse-0.99.0-linux-arm64.AppImage'
 
 /** The packaged build's resources: electron-builder writes app-update.yml only when the build had a feed. */
 function packagedResources(feedUrl: string | null): void {
@@ -122,17 +122,17 @@ describe('AppImage client wiring', () => {
 })
 
 describe('relaunchUpdatedAppImage', () => {
-  const mount = '/tmp/.mount_HermesAb12'
+  const mount = '/tmp/.mount_SynapseAb12'
 
   function launch(env: NodeJS.ProcessEnv) {
     const dir: string = fs.mkdtempSync(path.join(os.tmpdir(), 'appimage-relaunch-'))
-    const target: string = path.join(dir, 'Hermes-0.99.1-linux-arm64.AppImage')
+    const target: string = path.join(dir, 'Synapse-0.99.1-linux-arm64.AppImage')
     fs.writeFileSync(target, '#!/bin/sh\n', { mode: 0o755 })
     const spawn = vi.fn() as unknown as RelaunchHost['spawn']
 
     relaunchUpdatedAppImage(target, env, {
-      argv: [`${mount}/hermes`, '--no-sandbox', '--remote-debugging-port=9222', 'hermes://open'],
-      execPath: `${mount}/hermes`,
+      argv: [`${mount}/synapse`, '--no-sandbox', '--remote-debugging-port=9222', 'synapse://open'],
+      execPath: `${mount}/synapse`,
       spawn
     })
 
@@ -145,18 +145,18 @@ describe('relaunchUpdatedAppImage', () => {
       APPDIR: mount,
       PATH: `${mount}/usr/bin:/usr/bin`,
       LD_LIBRARY_PATH: `${mount}/usr/lib`,
-      HERMES_DESKTOP_READY_FD: '5',
+      SYNAPSE_DESKTOP_READY_FD: '5',
       APPIMAGE_SILENT_INSTALL: 'true'
     })
 
     expect(spawn).toHaveBeenCalledTimes(1)
     const [file, args, env] = spawn.mock.calls[0]
     expect(file).toBe(target)
-    expect(args).toEqual(['--no-sandbox', 'hermes://open'])
+    expect(args).toEqual(['--no-sandbox', 'synapse://open'])
     expect(env).toMatchObject({ PATH: '/usr/bin', APPIMAGE_SILENT_INSTALL: 'true' })
     expect(env).not.toHaveProperty('APPDIR')
     expect(env).not.toHaveProperty('LD_LIBRARY_PATH')
-    expect(env).not.toHaveProperty('HERMES_DESKTOP_READY_FD')
+    expect(env).not.toHaveProperty('SYNAPSE_DESKTOP_READY_FD')
     expect(env).not.toHaveProperty('APPIMAGE_EXTRACT_AND_RUN')
   })
 
@@ -170,11 +170,11 @@ describe('relaunchUpdatedAppImage', () => {
     const spawn = vi.fn() as unknown as RelaunchHost['spawn']
     expect(() =>
       relaunchUpdatedAppImage(
-        '/nonexistent/Hermes.AppImage',
+        '/nonexistent/Synapse.AppImage',
         { APPIMAGE: IMAGE, APPDIR: mount },
         {
           argv: [],
-          execPath: `${mount}/hermes`,
+          execPath: `${mount}/synapse`,
           spawn
         }
       )

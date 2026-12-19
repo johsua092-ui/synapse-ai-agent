@@ -26,7 +26,7 @@ from cron.jobs import EMPTY_PAYLOAD_ERROR, job_payload_is_empty
 from cron.monitor import commit_staged_monitor_state, job_has_monitor
 from cron import scheduler_authority as authority
 from cron.scheduler_authority import journal_path
-from hermes_constants import get_hermes_home
+from synapse_constants import get_synapse_home
 
 def run_pre_agent_gates(job: dict, job_id: str, job_name: str, extra_prompt: Optional[str], cancel_event,
                         prepared: Optional[dict] = None, staged: Optional[list] = None,
@@ -36,10 +36,10 @@ def run_pre_agent_gates(job: dict, job_id: str, job_name: str, extra_prompt: Opt
     the run) the monitor source and the script are not run again and the staged monitor change is
     committed now. With *staged* (the firer) the monitor is only observed: its change is appended."""
     from cron import scheduler as s  # health: allow PLC0415 -- scheduler imports this module; its gate helpers stay patchable there
-    from hermes_cli.config import InvalidUserConfigError, require_parseable_user_config  # health: allow PLC0415 -- config stack loads on first fire, as in run_job
+    from synapse_cli.config import InvalidUserConfigError, require_parseable_user_config  # health: allow PLC0415 -- config stack loads on first fire, as in run_job
 
     # Fail closed on a corrupt config.yaml: defaults would let auto-detection bill a provider the
-    # user never chose. Escape hatch: HERMES_IGNORE_USER_CONFIG=1.
+    # user never chose. Escape hatch: SYNAPSE_IGNORE_USER_CONFIG=1.
     try:
         require_parseable_user_config()
     except InvalidUserConfigError as exc:
@@ -88,7 +88,7 @@ def run_pre_agent_gates(job: dict, job_id: str, job_name: str, extra_prompt: Opt
             silent_doc = (
                 f"# Cron Job: {job_name}\n\n"
                 f"**Job ID:** {job_id}\n"
-                f"**Run Time:** {s._hermes_now().strftime('%Y-%m-%d %H:%M:%S')}\n\n"
+                f"**Run Time:** {s._synapse_now().strftime('%Y-%m-%d %H:%M:%S')}\n\n"
                 "Script gate returned `wakeAgent=false` — agent skipped.\n"
             )
             return (True, silent_doc, s.SILENT_MARKER, None), None, None

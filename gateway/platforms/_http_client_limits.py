@@ -5,8 +5,8 @@ httpx's default ``keepalive_expiry`` (5s) lets peer-initiated FIN sit in
 adapters plus LLM/MCP clients that walks into the default 256 fd limit.
 ``platform_httpx_limits()`` returns tighter ``httpx.Limits``: 10 keepalive
 connections (platform APIs rarely parallelise beyond this), 2.0s expiry.
-Override via ``HERMES_GATEWAY_HTTPX_KEEPALIVE_EXPIRY`` / ``HERMES_GATEWAY_HTTPX_MAX_KEEPALIVE``;
-``HERMES_GATEWAY_HTTPX_MAX_KEEPALIVE=0`` disables keepalive (httpx keeps no idle connections).
+Override via ``SYNAPSE_GATEWAY_HTTPX_KEEPALIVE_EXPIRY`` / ``SYNAPSE_GATEWAY_HTTPX_MAX_KEEPALIVE``;
+``SYNAPSE_GATEWAY_HTTPX_MAX_KEEPALIVE=0`` disables keepalive (httpx keeps no idle connections).
 """
 
 from __future__ import annotations
@@ -42,7 +42,7 @@ def platform_httpx_limits() -> httpx.Limits | None:
     # max_connections stays at the httpx default (100) — plenty of headroom.
     return httpx.Limits(
         max_keepalive_connections=_positive_env(
-            "HERMES_GATEWAY_HTTPX_MAX_KEEPALIVE", _DEFAULT_MAX_KEEPALIVE, int, allow_zero=True),
+            "SYNAPSE_GATEWAY_HTTPX_MAX_KEEPALIVE", _DEFAULT_MAX_KEEPALIVE, int, allow_zero=True),
         keepalive_expiry=_positive_env(
-            "HERMES_GATEWAY_HTTPX_KEEPALIVE_EXPIRY", _DEFAULT_KEEPALIVE_EXPIRY_S, float),
+            "SYNAPSE_GATEWAY_HTTPX_KEEPALIVE_EXPIRY", _DEFAULT_KEEPALIVE_EXPIRY_S, float),
     )

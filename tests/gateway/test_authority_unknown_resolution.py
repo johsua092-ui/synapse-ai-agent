@@ -29,7 +29,7 @@ class Peer:
 
 async def _restarted_owner_with_unknown_head(tmp_path, monkeypatch, executed):
     """Real authority + SQLite: a started turn interrupted by an owner epoch change plus a queued follower."""
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SYNAPSE_HOME', str(tmp_path))
     store = SessionStore(tmp_path / 'sessions', GatewayConfig())
     db = store.persistence
 
@@ -172,7 +172,7 @@ async def test_discarded_lost_turn_is_closed_and_never_merged_into_the_follower_
     from agent.turn_failure_copy import FAILED_TURN_DISPLAY_KIND, PARTIAL_FAILED_TURN_NOTICE
     from run_agent import AIAgent
     from tests.acp_adapter.test_failed_turn_closure import _LoopbackProvider
-    monkeypatch.setenv('HERMES_DISABLE_PLUGINS', '1')
+    monkeypatch.setenv('SYNAPSE_DISABLE_PLUGINS', '1')
     monkeypatch.setenv('NO_PROXY', '127.0.0.1,localhost')
     store, authority, _ref, unknown, _follower = await _restarted_owner_with_unknown_head(tmp_path, monkeypatch, [])
     db = authority.persistence

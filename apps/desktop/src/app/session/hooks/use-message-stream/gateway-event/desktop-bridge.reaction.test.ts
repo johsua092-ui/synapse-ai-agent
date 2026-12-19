@@ -15,7 +15,7 @@ vi.mock('@/store/pane-focus', () => ({
   revealDesktopPaneForSession: vi.fn()
 }))
 vi.mock('@/store/reactions-local', async () => {
-  const { registryBackendScopeKey } = await import('@hermes/shared')
+  const { registryBackendScopeKey } = await import('@synapse/shared')
 
   return {
     recordAgentReaction: vi.fn(),

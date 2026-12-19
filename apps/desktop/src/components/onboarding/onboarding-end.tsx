@@ -21,7 +21,7 @@ import { $onboardingSettleFrom } from '@/store/onboarding-run'
 import { requestRoute } from '@/store/recovery-requests'
 import { $guideSettleFrom } from '@/store/setup-guide'
 import { $setupGuideOnboarding } from '@/store/shell-policy'
-import type { LocalCatalogModel } from '@/types/hermes'
+import type { LocalCatalogModel } from '@/types/synapse'
 
 function settleStart(settleFrom: null | number): null | number {
   if (settleFrom !== null) {

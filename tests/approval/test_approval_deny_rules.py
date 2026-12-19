@@ -29,9 +29,9 @@ def deny_config(monkeypatch):
 @pytest.fixture
 def clean_env(monkeypatch):
     """Non-interactive, non-gateway, non-cron, non-yolo baseline."""
-    for var in ("HERMES_YOLO_MODE", "HERMES_GATEWAY_SESSION",
-                "HERMES_CRON_SESSION", "HERMES_INTERACTIVE",
-                "HERMES_EXEC_ASK"):
+    for var in ("SYNAPSE_YOLO_MODE", "SYNAPSE_GATEWAY_SESSION",
+                "SYNAPSE_CRON_SESSION", "SYNAPSE_INTERACTIVE",
+                "SYNAPSE_EXEC_ASK"):
         monkeypatch.delenv(var, raising=False)
     monkeypatch.setattr(mod, "_YOLO_MODE_FROZEN", False)
 
@@ -52,7 +52,7 @@ class TestMatchUserDenyRule:
     def test_config_load_failure_fails_closed(self, monkeypatch):
         def boom(*_a, **_k):
             raise RuntimeError("config unavailable")
-        monkeypatch.setattr("hermes_cli.config.load_config_readonly", boom)
+        monkeypatch.setattr("synapse_cli.config.load_config_readonly", boom)
         assert mod._match_user_deny_rule("ls -la") == approval_floors._POLICY_UNVERIFIED_DESCRIPTION
 
     def test_quote_obfuscation_still_matches(self, deny_config):
@@ -342,7 +342,7 @@ class TestDenyOrdering:
         deny_config(["*chmod*"], mode="off")
         monkeypatch.setattr(mod, "_YOLO_MODE_FROZEN", True)
 
-        result = guard("chmod 600 /tmp/hermes-approval-deny-test", env_type)
+        result = guard("chmod 600 /tmp/synapse-approval-deny-test", env_type)
 
         assert result["approved"] is False
         assert result.get("user_deny") is True
@@ -372,17 +372,17 @@ class TestDenyOrdering:
 class TestDenyRulesSurviveUnreadableConfig:
     """#165098: a config.yaml the loader cannot read or parse, with no last-known-good to fall back
     to, made the loader serve defaults, so every ``approvals.deny`` rule silently read as absent.
-    Drives the real loader against a real file in a temp HERMES_HOME, under yolo."""
+    Drives the real loader against a real file in a temp SYNAPSE_HOME, under yolo."""
 
     DENY = 'approvals:\n  deny:\n    - "./scripts/deploy.sh*"\n'
     TYPO = "model: [unclosed\n"
 
     @pytest.fixture
     def config_file(self, tmp_path, monkeypatch, clean_env):
-        import hermes_cli.config as hc
-        home = tmp_path / "hermes"
+        import synapse_cli.config as hc
+        home = tmp_path / "synapse"
         home.mkdir()
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        monkeypatch.setenv("SYNAPSE_HOME", str(home))
         monkeypatch.setattr(mod, "_YOLO_MODE_FROZEN", True)
         hc._LOAD_CONFIG_CACHE.clear()
         hc._LAST_EXPANDED_CONFIG_BY_PATH.clear()
@@ -436,7 +436,7 @@ class TestDenyRulesSurviveUnreadableConfig:
     def test_absent_or_empty_earlier_file_is_no_last_known_good(self, config_file, earlier):
         """A process that loaded before the file existed (or while it held no settings) holds only defaults;
         so does a fresh process whose only good backup is such a file."""
-        import hermes_cli.config as hc
+        import synapse_cli.config as hc
         text, _, fresh = earlier.partition(", ")
         if earlier != "absent":
             config_file.write_text(text, encoding="utf-8")
@@ -450,7 +450,7 @@ class TestDenyRulesSurviveUnreadableConfig:
     @pytest.mark.parametrize("emptied", ("{}\n", ""))
     def test_emptied_file_replaces_the_last_known_good(self, config_file, emptied):
         """Settings, then a file with none, then a broken file: the removed settings never come back."""
-        import hermes_cli.config as hc
+        import synapse_cli.config as hc
         config_file.write_text(self.DENY + "model:\n  default: old-model\n", encoding="utf-8")
         assert mod._match_user_deny_rule("ls -la") is None
         config_file.write_text(emptied, encoding="utf-8")
@@ -463,7 +463,7 @@ class TestDenyRulesSurviveUnreadableConfig:
     def test_one_config_read_decides(self, config_file, monkeypatch):
         """The rules and the 'could they be read' verdict come from the same read: a second read that
         fails (or sees a different file) must not turn the rules into an empty list."""
-        import hermes_cli.config as hc
+        import synapse_cli.config as hc
         reads = iter([{"approvals": {"deny": ["./scripts/deploy.sh*"]}}])
 
         def load_once():

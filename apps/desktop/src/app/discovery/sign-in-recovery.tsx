@@ -45,7 +45,7 @@ const restart = () => startSignUp('recovery')
 
 /**
  * "Let's try signing in again" (Figma 18732:33066, with a held message 18695:19224): sign up came back
- * without signing the visitor in (`?hermes_sign_in=failed`, read once in store/visitor-access.ts).
+ * without signing the visitor in (`?synapse_sign_in=failed`, read once in store/visitor-access.ts).
  * It covers the chat like the welcome splash, in its column and card, and is the one place that says
  * so; a nav click or Escape puts it away and leaves the held message held.
  */

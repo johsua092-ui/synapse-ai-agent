@@ -1,6 +1,6 @@
 #!/usr/bin/env -S pnpm exec tsx
 // Emit <repo>/locales/_keys.tui.json: the sorted flat key list of the bundled
-// TUI English catalog. `hermes plugins validate` checks a pack's `<lang>.tui.yaml`
+// TUI English catalog. `synapse plugins validate` checks a pack's `<lang>.tui.yaml`
 // keys against this file, so it is regenerated on every `pnpm run build` and
 // committed. Run directly: `pnpm run i18n:keys` (add `--check` to verify only).
 

@@ -9,26 +9,26 @@ test('error page names the failure and carries a Reload button', () => {
     errorCode: -6,
     errorDescription: 'The desktop renderer bundle is incomplete after the last update (2 missing file(s)).',
     missingAssets: ['assets/app-C0ffee.js', 'assets/shiki-block-DeadBeef.js'],
-    repairHint: 'hermes desktop --force-build'
+    repairHint: 'synapse desktop --force-build'
   })
 
   assert.match(html, /incomplete after the last update \(2 missing file\(s\)\)/)
   assert.match(html, /-6/)
   assert.match(html, /assets\/app-C0ffee\.js/)
   assert.match(html, /assets\/shiki-block-DeadBeef\.js/)
-  assert.match(html, /hermes desktop --force-build/)
+  assert.match(html, /synapse desktop --force-build/)
   assert.match(html, /location\.reload\(\)/)
 })
 
 test('error page reload button targets the real renderer URL when provided', () => {
   const html = buildRendererLoadErrorPage({
     errorDescription: 'load failed',
-    reloadUrl: 'file:///C:/Hermes%20Agent/dist/index.html'
+    reloadUrl: 'file:///C:/Synapse%20Agent/dist/index.html'
   })
 
   // A data: page cannot recover with location.reload() (it would re-render
   // the error page) — the button must navigate back to the app URL.
-  assert.match(html, /location\.replace\("file:\/\/\/C:\/Hermes%20Agent\/dist\/index\.html"\)/)
+  assert.match(html, /location\.replace\("file:\/\/\/C:\/Synapse%20Agent\/dist\/index\.html"\)/)
   assert.doesNotMatch(html, /location\.reload\(\)/)
 })
 
@@ -89,7 +89,7 @@ test('the Reload button reloads the renderer through the main process, again aft
   // Chromium blocks a data: page's navigation to file: ("Not allowed to load local resource"), so the
   // page's own location.replace never leaves it on a packaged install. Run the page's real click
   // handler against a document whose navigation is refused and feed its title changes to the window.
-  const reloadUrl = 'file:///C:/Hermes%20Agent/dist/index.html'
+  const reloadUrl = 'file:///C:/Synapse%20Agent/dist/index.html'
   const loads: string[] = []
   const titleListeners: ((event: { preventDefault: () => void }, title: string) => void)[] = []
 
@@ -102,8 +102,8 @@ test('the Reload button reloads the renderer through the main process, again aft
     }
   }
 
-  await loadRendererLoadErrorPage(win, { title: 'Hermes desktop UI was terminated', reloadUrl })
-  await loadRendererLoadErrorPage(win, { title: 'Hermes desktop UI was terminated', reloadUrl })
+  await loadRendererLoadErrorPage(win, { title: 'Synapse desktop UI was terminated', reloadUrl })
+  await loadRendererLoadErrorPage(win, { title: 'Synapse desktop UI was terminated', reloadUrl })
   const html = decodeURIComponent(loads[0].slice('data:text/html;charset=utf-8,'.length))
   const script = /<script>([\s\S]*?)<\/script>/.exec(html)![1]
   let click = () => {}
@@ -124,14 +124,14 @@ test('the Reload button reloads the renderer through the main process, again aft
 
 test('a terminated-UI page never recommends a rebuild; a broken-install page names its repair', () => {
   const terminated = buildRendererLoadErrorPage({
-    title: 'Hermes desktop UI was terminated',
+    title: 'Synapse desktop UI was terminated',
     errorDescription: 'The desktop UI process was terminated unexpectedly (reason: oom).'
   })
 
   assert.doesNotMatch(terminated, /--force-build/)
   assert.match(terminated, /restart the app/)
   assert.match(
-    buildRendererLoadErrorPage({ repairHint: 'hermes desktop --force-build' }),
-    /hermes desktop --force-build/
+    buildRendererLoadErrorPage({ repairHint: 'synapse desktop --force-build' }),
+    /synapse desktop --force-build/
   )
 })

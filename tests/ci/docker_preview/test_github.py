@@ -91,7 +91,7 @@ def test_get_sends_the_api_headers_and_returns_the_parsed_body(api):
     assert request["headers"].get("accept") == "application/vnd.github+json"
     assert request["headers"].get("x-github-api-version") == "2022-11-28"
     assert request["headers"].get("authorization") == "Bearer tok"
-    assert request["headers"].get("user-agent") == "hermes-docker-preview"
+    assert request["headers"].get("user-agent") == "synapse-docker-preview"
     assert "content-type" not in request["headers"]
     assert request["body"] == b""
 

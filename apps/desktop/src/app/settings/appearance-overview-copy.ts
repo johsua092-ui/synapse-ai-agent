@@ -19,7 +19,7 @@ interface AppearanceOverviewCopy {
 
 const COPY: Record<BundledLocale, AppearanceOverviewCopy> = {
   en: {
-    intro: 'Choose how Hermes looks. The basics are below; everything else lives in Advanced.',
+    intro: 'Choose how Synapse looks. The basics are below; everything else lives in Advanced.',
     reading: 'Reading & display',
     size: 'Text size',
     sizeDescription: 'Scales chat text and the composer.',
@@ -34,7 +34,7 @@ const COPY: Record<BundledLocale, AppearanceOverviewCopy> = {
     advancedDescription: 'Themes, scale, fonts, chat details and window layout'
   },
   zh: {
-    intro: '选择 Hermes 的外观。下方是基本选项，其他设置都在「高级」中。',
+    intro: '选择 Synapse 的外观。下方是基本选项，其他设置都在「高级」中。',
     reading: '阅读与显示', size: '文字大小',
     sizeDescription: '调整对话文字和消息输入框的大小。',
     defaultBadge: '默认',
@@ -47,7 +47,7 @@ const COPY: Record<BundledLocale, AppearanceOverviewCopy> = {
     advancedDescription: '主题、缩放、字体、对话细节和窗口布局'
   },
   'zh-hant': {
-    intro: '選擇 Hermes 的外觀。下方是基本選項，其他設定都在「進階」中。',
+    intro: '選擇 Synapse 的外觀。下方是基本選項，其他設定都在「進階」中。',
     reading: '閱讀與顯示', size: '文字大小',
     sizeDescription: '調整對話文字和訊息輸入框的大小。',
     defaultBadge: '預設',
@@ -60,7 +60,7 @@ const COPY: Record<BundledLocale, AppearanceOverviewCopy> = {
     advancedDescription: '主題、縮放、字型、對話細節和視窗版面配置'
   },
   ja: {
-    intro: 'Hermes の外観を選びます。基本設定は以下に、その他の設定は「詳細」にあります。',
+    intro: 'Synapse の外観を選びます。基本設定は以下に、その他の設定は「詳細」にあります。',
     reading: '文字と表示', size: '文字サイズ',
     sizeDescription: 'チャットと入力欄の文字サイズを変更します。',
     defaultBadge: '標準',
@@ -73,7 +73,7 @@ const COPY: Record<BundledLocale, AppearanceOverviewCopy> = {
     advancedDescription: 'テーマ、拡大率、フォント、チャットの詳細、ウィンドウの配置'
   },
   ar: {
-    intro: 'اختر مظهر Hermes. الإعدادات الأساسية أدناه، والباقي ضمن الخيارات المتقدمة.',
+    intro: 'اختر مظهر Synapse. الإعدادات الأساسية أدناه، والباقي ضمن الخيارات المتقدمة.',
     reading: 'القراءة والعرض', size: 'حجم النص',
     sizeDescription: 'يضبط حجم نص المحادثة ومحرر الرسائل.',
     defaultBadge: 'افتراضي',
@@ -86,7 +86,7 @@ const COPY: Record<BundledLocale, AppearanceOverviewCopy> = {
     advancedDescription: 'السمات والتكبير والخطوط وتفاصيل المحادثة وتخطيط النافذة'
   },
   ru: {
-    intro: 'Выберите внешний вид Hermes. Основные настройки ниже, остальные — в разделе «Дополнительно».',
+    intro: 'Выберите внешний вид Synapse. Основные настройки ниже, остальные — в разделе «Дополнительно».',
     reading: 'Чтение и отображение', size: 'Размер текста',
     sizeDescription: 'Изменяет размер текста чата и поля ввода.',
     defaultBadge: 'Стандартный',
@@ -99,7 +99,7 @@ const COPY: Record<BundledLocale, AppearanceOverviewCopy> = {
     advancedDescription: 'Темы, масштаб, шрифты, детали чата и расположение окон'
   },
   fr: {
-    intro: 'Choisissez l’apparence de Hermes. Les réglages essentiels sont ci-dessous, les autres dans Avancé.',
+    intro: 'Choisissez l’apparence de Synapse. Les réglages essentiels sont ci-dessous, les autres dans Avancé.',
     reading: 'Lecture et affichage', size: 'Taille du texte',
     sizeDescription: 'Ajuste le texte des conversations et de la saisie.',
     defaultBadge: 'Par défaut',
@@ -112,7 +112,7 @@ const COPY: Record<BundledLocale, AppearanceOverviewCopy> = {
     advancedDescription: 'Thèmes, échelle, polices, détails des discussions et disposition des fenêtres'
   },
   de: {
-    intro: 'Wähle das Aussehen von Hermes. Die Grundlagen stehen unten, alles Weitere unter Erweitert.',
+    intro: 'Wähle das Aussehen von Synapse. Die Grundlagen stehen unten, alles Weitere unter Erweitert.',
     reading: 'Lesen und Anzeige', size: 'Textgröße',
     sizeDescription: 'Skaliert den Chattext und die Nachrichteneingabe.',
     defaultBadge: 'Standard',
@@ -125,7 +125,7 @@ const COPY: Record<BundledLocale, AppearanceOverviewCopy> = {
     advancedDescription: 'Themes, Skalierung, Schriften, Chatdetails und Fensterlayout'
   },
   es: {
-    intro: 'Elige el aspecto de Hermes. Los ajustes básicos están abajo; el resto, en Avanzado.',
+    intro: 'Elige el aspecto de Synapse. Los ajustes básicos están abajo; el resto, en Avanzado.',
     reading: 'Lectura y visualización', size: 'Tamaño del texto',
     sizeDescription: 'Ajusta el texto del chat y del editor de mensajes.',
     defaultBadge: 'Predeterminado',

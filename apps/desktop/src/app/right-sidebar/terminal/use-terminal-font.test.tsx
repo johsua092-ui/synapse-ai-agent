@@ -9,7 +9,7 @@ describe('useTerminalFontController', () => {
   afterEach(() => {
     setTerminalFontFamilyFromConfig('')
     window.document.documentElement.style.removeProperty('--browser-ui-scale')
-    delete (window as unknown as { hermesDesktop?: unknown }).hermesDesktop
+    delete (window as unknown as { synapseDesktop?: unknown }).synapseDesktop
     vi.restoreAllMocks()
   })
 
@@ -45,7 +45,7 @@ describe('useTerminalFontController', () => {
 
   it('scales fontSize and refits when Webapp UI scale changes, while staying a no-op when scale is 1', async () => {
     let onZoomChanged: (() => void) | null = null
-    ;(window as unknown as { hermesDesktop: unknown }).hermesDesktop = {
+    ;(window as unknown as { synapseDesktop: unknown }).synapseDesktop = {
       zoom: {
         onChanged: vi.fn((callback: () => void) => {
           onZoomChanged = callback

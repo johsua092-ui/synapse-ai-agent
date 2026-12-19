@@ -1,11 +1,11 @@
 """Whether the disk has room, and the emergency reserve that keeps a full disk recoverable.
 
-On a full disk Hermes cannot write a session row, a log line or a lock file, so it cannot start, say
+On a full disk Synapse cannot write a session row, a log line or a lock file, so it cannot start, say
 why, or run the command that would free space. While there is room the gateway keeps one file of
-real bytes in the Hermes root. Deleting a file still works on a full disk, so releasing the reserve
+real bytes in the Synapse root. Deleting a file still works on a full disk, so releasing the reserve
 gives back enough room to start, record what happened and clean up.
 
-Stdlib and ``hermes_constants`` only: every command runs ``release_reserve_if_full`` before anything else.
+Stdlib and ``synapse_constants`` only: every command runs ``release_reserve_if_full`` before anything else.
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from hermes_constants import DISK_RESERVE_NAME, get_default_hermes_root
+from synapse_constants import DISK_RESERVE_NAME, get_default_synapse_root
 
 NO_SPACE_ERRNOS = (errno.ENOSPC, errno.EDQUOT)  # a per-user quota is the same condition to the user
 # Arm only while this many times the reserve is free: arming must never be what fills the disk, and a
@@ -41,7 +41,7 @@ def no_space_at(directory: str | os.PathLike) -> bool:
 
 
 def _reserve() -> Path:
-    return get_default_hermes_root() / DISK_RESERVE_NAME  # one per root: its profiles share the filesystem
+    return get_default_synapse_root() / DISK_RESERVE_NAME  # one per root: its profiles share the filesystem
 
 
 def release_reserve() -> bool:

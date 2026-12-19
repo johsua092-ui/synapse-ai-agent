@@ -48,13 +48,13 @@ def test_compaction_restarts_only_the_target_tasks_repeat_guard(tmp_path, monkey
 def _bind_local(monkeypatch, tmp_path):
     monkeypatch.setenv("TERMINAL_ENV", "local")
     monkeypatch.setenv("TERMINAL_CWD", str(tmp_path))
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / ".synapse"))
 
 
 @pytest.mark.parametrize("width, tail", [(58, "next"), (59, "next"), (59, "")])
 def test_read_budget_distinguishes_clipping_from_paging(monkeypatch, tmp_path, width, tail):
     _bind_local(monkeypatch, tmp_path)
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".synapse"
     home.mkdir(exist_ok=True)
     (home / "config.yaml").write_text("file_read_max_chars: 60\n", encoding="utf-8")
     path = tmp_path / "boundary.txt"
@@ -159,7 +159,7 @@ def test_utf8_boundary_cut_never_classified_as_binary(tmp_path_factory, prefix_l
 
 @pytest.mark.parametrize("native", [True, False], ids=["native", "shell"])
 def test_utf16_and_binary_disclosure_and_raw_read_cap(tmp_path, monkeypatch, native):
-    monkeypatch.setenv("HERMES_NATIVE_FILE_READ", "1" if native else "0")
+    monkeypatch.setenv("SYNAPSE_NATIVE_FILE_READ", "1" if native else "0")
     ops = ShellFileOperations(LocalEnvironment(cwd=str(tmp_path)), cwd=str(tmp_path))
 
     # UTF-16 LE BOM, BE BOM, BOMless LE, CRLF normalized, mixed CJK.
@@ -217,7 +217,7 @@ def test_utf16_and_binary_disclosure_and_raw_read_cap(tmp_path, monkeypatch, nat
 
 
 def test_shell_monster_line_clamp_utf8_safe_and_past_eof_note(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_NATIVE_FILE_READ", "0")
+    monkeypatch.setenv("SYNAPSE_NATIVE_FILE_READ", "0")
     ops = ShellFileOperations(LocalEnvironment(cwd=str(tmp_path)), cwd=str(tmp_path))
 
     # Monster line is clamped with truncation suffix and zero U+FFFD mojibake; raw read is unclamped.
@@ -340,7 +340,7 @@ def test_read_views_tail_directory_unicode_retry_and_dedup_loop(tmp_path, monkey
     assert not r_found.get("error") and "appeared" in r_found["content"]
 
     # Char-budget truncation (multi-line & single-line clamping) via config.yaml.
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".synapse"
     home.mkdir(exist_ok=True)
     (home / "config.yaml").write_text(json.dumps({"file_read_max_chars": 60}), encoding="utf-8")
     big_txt = tmp_path / "budget.txt"
@@ -366,11 +366,11 @@ def test_read_views_tail_directory_unicode_retry_and_dedup_loop(tmp_path, monkey
 
 def test_secret_file_read_redaction_and_source_policy(tmp_path, monkeypatch):
     _bind_local(monkeypatch, tmp_path)
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".synapse"
     home.mkdir(exist_ok=True)
 
-    # Quoted YAML under HERMES_HOME masks secrets while keeping non-secret code examples;
-    # outside HERMES_HOME preserves plain examples.
+    # Quoted YAML under SYNAPSE_HOME masks secrets while keeping non-secret code examples;
+    # outside SYNAPSE_HOME preserves plain examples.
     secret_cfg = home / "config.yaml"
     synth = "3JcQ1UqZ8mNp4Rt6vWx2Yb9Ad0Ef7Gh5Ij2kS"
     secret_cfg.write_text(

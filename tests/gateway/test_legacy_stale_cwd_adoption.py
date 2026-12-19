@@ -21,7 +21,7 @@ async def _authority(tmp_path, monkeypatch, *, cwd=None):
     from gateway.session import SessionStore
     from gateway.session_authority import initialize_session_authority
 
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SYNAPSE_HOME', str(tmp_path))
     monkeypatch.setattr(run, '_load_gateway_config', lambda: {
         'model': {'default': 'profile-model', 'provider': 'custom', 'base_url': 'http://127.0.0.1:9/v1'},
         'platform_toolsets': {'cli': [], 'gui': []}})
@@ -68,7 +68,7 @@ async def test_a_bot_chat_with_a_deleted_cwd_still_opens_from_the_roster(tmp_pat
 @pytest.mark.asyncio
 async def test_a_bot_chat_saved_on_a_container_only_path_adopts_on_the_profile_cwd(tmp_path, monkeypatch):
     """A docker profile's ``terminal.cwd`` lives in the sandbox; the host has no such folder."""
-    container_only = '/nonexistent/hermes-container-workspace'
+    container_only = '/nonexistent/synapse-container-workspace'
     (store, authority) = await _authority(tmp_path, monkeypatch, cwd=container_only)
     connection = _connection(authority)
     try:

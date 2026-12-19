@@ -478,13 +478,13 @@ describe('code-keyed error card copy and actions', () => {
 })
 
 describe('disk-full error card folder action', () => {
-  const logsRoot = vi.fn(async () => '/home/me/.hermes/logs')
+  const logsRoot = vi.fn(async () => '/home/me/.synapse/logs')
   const openDir = vi.fn(async () => ({ ok: true }))
 
   beforeEach(() => {
     logsRoot.mockClear()
     openDir.mockClear()
-    Object.defineProperty(window, 'hermesDesktop', {
+    Object.defineProperty(window, 'synapseDesktop', {
       configurable: true,
       value: { logsRoot, openDir },
       writable: true
@@ -494,10 +494,10 @@ describe('disk-full error card folder action', () => {
 
   afterEach(() => {
     $connectionsRegistry.set(null)
-    Reflect.deleteProperty(window, 'hermesDesktop')
+    Reflect.deleteProperty(window, 'synapseDesktop')
   })
 
-  it('hides Open Hermes folder when the chat is owned by another machine', async () => {
+  it('hides Open Synapse folder when the chat is owned by another machine', async () => {
     $connectionsRegistry.set({
       connections: [{ id: 'homelab', kind: 'ssh', label: 'Homelab' }]
     } as unknown as DesktopConnectionsRegistry)
@@ -505,20 +505,20 @@ describe('disk-full error card folder action', () => {
     render(<Harness assistant={diskFullMessage()} connectionId="homelab" />)
 
     expect(await screen.findByText(copy(codes.disk_full.title))).toBeTruthy()
-    expect(screen.queryByRole('button', { name: en.assistant.thread.errorOpenHermesFolder })).toBeNull()
+    expect(screen.queryByRole('button', { name: en.assistant.thread.errorOpenSynapseFolder })).toBeNull()
     // Freeing space on the gateway is the only action left once Retry is promoted.
     expect(screen.getByRole('button', { name: en.assistant.thread.errorRetry })).toBeTruthy()
     expect(logsRoot).not.toHaveBeenCalled()
     expect(openDir).not.toHaveBeenCalled()
   })
 
-  it('still opens the local Hermes home for a chat on this machine', async () => {
+  it('still opens the local Synapse home for a chat on this machine', async () => {
     render(<Harness assistant={diskFullMessage()} />)
 
-    fireEvent.click(await screen.findByRole('button', { name: en.assistant.thread.errorOpenHermesFolder }))
+    fireEvent.click(await screen.findByRole('button', { name: en.assistant.thread.errorOpenSynapseFolder }))
 
     await waitFor(() => expect(logsRoot).toHaveBeenCalledTimes(1))
-    expect(openDir).toHaveBeenCalledWith('/home/me/.hermes')
+    expect(openDir).toHaveBeenCalledWith('/home/me/.synapse')
     expect(openDir).toHaveBeenCalledTimes(1)
   })
 })
@@ -933,7 +933,7 @@ describe('expired OAuth grant recovery', () => {
         <Harness
           assistant={failedMessage(
             { code: 'auth_permanent', layer: 'auth', retryable: false },
-            '⚠️ Hermes is not logged into Nous Portal.'
+            '⚠️ Synapse is not logged into Nous Portal.'
           )}
         />
       </MemoryRouter>

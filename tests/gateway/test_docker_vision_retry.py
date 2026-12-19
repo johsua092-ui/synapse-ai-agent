@@ -4,7 +4,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 
-import hermes_yaml as yaml
+import synapse_yaml as yaml
 import pytest
 
 from gateway.config import Platform

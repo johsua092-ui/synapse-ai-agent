@@ -8,7 +8,7 @@ description: "Spawn isolated child agents for parallel workstreams with delegate
 
 The `delegate_task` tool spawns child AIAgent instances with isolated context, inherited tool access, and their own terminal sessions. Each child gets a fresh conversation and works independently — only its final summary enters the parent's context.
 
-Top-level model calls run in the background wherever the session can receive a later message. Hermes returns a handle immediately so the conversation can continue, then posts the result back as a new message. One-shot runs, cron jobs, Kanban workers, stateless API requests and [inline gateway chats](#messaging-chats-without-interim-messages) wait for their children inside the call, as does a call made while the background pool is full. An orchestrator subagent waits for its own workers so it can synthesize their results before returning.
+Top-level model calls run in the background wherever the session can receive a later message. Synapse returns a handle immediately so the conversation can continue, then posts the result back as a new message. One-shot runs, cron jobs, Kanban workers, stateless API requests and [inline gateway chats](#messaging-chats-without-interim-messages) wait for their children inside the call, as does a call made while the background pool is full. An orchestrator subagent waits for its own workers so it can synthesize their results before returning.
 
 ## Completion delivery
 
@@ -89,7 +89,7 @@ Keep schemas forgiving: require only the fields you will actually read. Tasks wi
 Subagents start with a **completely fresh conversation**. They have zero knowledge of the parent's conversation history, prior tool calls, or anything discussed before delegation. The subagent's only context comes from the `goal` and `context` fields the parent agent populates when it calls `delegate_task`.
 :::
 
-One exception: when the parent has a resolved workspace directory, every subagent's system prompt embeds that workspace's **project context files** (`.hermes.md` > AGENTS.md chain > CLAUDE.md > `.cursorrules` — the same discovery and priority as the main agent's system prompt, each file capped at `context_file_max_chars` or 20,000 characters when that is unset; SOUL.md is excluded). Subagents working in a repo operate under the repo's own conventions without having to rediscover them.
+One exception: when the parent has a resolved workspace directory, every subagent's system prompt embeds that workspace's **project context files** (`.synapse.md` > AGENTS.md chain > CLAUDE.md > `.cursorrules` — the same discovery and priority as the main agent's system prompt, each file capped at `context_file_max_chars` or 20,000 characters when that is unset; SOUL.md is excluded). Subagents working in a repo operate under the repo's own conventions without having to rediscover them.
 
 The `context` and `goal` arrive as the subagent's first user message, context first. Its system prompt carries nothing task-specific, so the subagents of one parent send an identical prompt prefix and can read each other's prompt cache, including a context they share. That first message is kept verbatim through context compression.
 
@@ -191,7 +191,7 @@ delegate_task(
 
 ## Batch Mode Details
 
-When a top-level agent provides a `tasks` array in a session that can receive a later message, Hermes returns one background handle and runs the subagents in parallel. By default the call returns **one** consolidated message once every task has finished. Results are delivered only between the parent's turns: the parent should finish anything that does not depend on the children, then end its turn rather than polling transcripts, artifacts, or CI while it waits.
+When a top-level agent provides a `tasks` array in a session that can receive a later message, Synapse returns one background handle and runs the subagents in parallel. By default the call returns **one** consolidated message once every task has finished. Results are delivered only between the parent's turns: the parent should finish anything that does not depend on the children, then end its turn rather than polling transcripts, artifacts, or CI while it waits.
 
 ### Independent completions (opt-in)
 
@@ -227,9 +227,9 @@ Synchronous single-task delegation from an orchestrator runs directly without th
 
 ### Durable background completions
 
-When a background delegation finishes, Hermes stores its completion event in
+When a background delegation finishes, Synapse stores its completion event in
 the active agent's `state.db` before publishing it to the normal fresh-turn
-queue. If Hermes restarts after completion but before delivery, the pending
+queue. If Synapse restarts after completion but before delivery, the pending
 event is restored and routed through the same ownership checks. Competing
 consumers use a durable claim, so only the consumer that successfully accepts
 the synthetic turn acknowledges delivery; failed attempts release the claim for
@@ -237,7 +237,7 @@ retry.
 
 This does not resume child execution after a crash; resuming a child is `delegation.auto_resume`, off by default. A delegation whose owner
 process disappears while it is still running is recorded as `unknown`, because
-Hermes cannot prove whether its external side effects happened. Pending and
+Synapse cannot prove whether its external side effects happened. Pending and
 delivered records are bounded and agent-local.
 
 ### Child background-process notifications
@@ -275,7 +275,7 @@ A process that finishes while the child is still running needs no handoff: the c
 You can configure a different model for subagents via `config.yaml` — useful for delegating simple tasks to cheaper/faster models:
 
 ```yaml
-# In ~/.hermes/config.yaml
+# In ~/.synapse/config.yaml
 delegation:
   model: "google/gemini-flash-2.0"    # Cheaper model for subagents
   provider: "openrouter"              # Optional: route subagents to a different provider
@@ -290,7 +290,7 @@ In Desktop, set the same keys under **Settings → Model → Subagents** (see [D
 Decomposing a problem into well-specified subtasks takes frontier-level judgment; executing a subtask that already comes with a clear goal, full context, and an output contract usually doesn't. Meanwhile the children are where the tokens go — a parallel batch of subagents typically burns the large majority of a run's total tokens, so the worker model is where the cost actually lives. Pinning `delegation.model` to an inexpensive model while your main session stays on a frontier model keeps the planning quality where it matters and cuts spend where the volume is:
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.synapse/config.yaml
 model:
   default: "your-frontier-model"     # parent (planner) stays on the frontier model
 delegation:
@@ -306,10 +306,10 @@ Note that the pin is global: with the default strategy `delegate_task` has no pe
 
 `delegation.backend` selects how each task becomes a subagent. `default` (the default) is everything above. Strategy plugins can let the model choose per task, from options you define:
 
-- an **agent per subagent** (`profile_routes`): each child runs as one of your Hermes agents, with that agent's model, credentials, skills and persona;
+- an **agent per subagent** (`profile_routes`): each child runs as one of your Synapse agents, with that agent's model, credentials, skills and persona;
 - a **named model map** (`model_map`): you list titled options (`fast`, `deep`, ...) with a description and a provider/model each, and the model picks one per task.
 
-Both come from the official `advanced-delegation` plugin, which also adds `hermes delegation config` (create, edit and delete model routes, pick agents) and the `/delegation` slash command. While `model_map` or `profile_routes` is active, `delegation.model` / `delegation.provider` are inactive: the routes decide.
+Both come from the official `advanced-delegation` plugin, which also adds `synapse delegation config` (create, edit and delete model routes, pick agents) and the `/delegation` slash command. While `model_map` or `profile_routes` is active, `delegation.model` / `delegation.provider` are inactive: the routes decide.
 
 Each strategy's settings live under `delegation.backends.<backend name>`:
 
@@ -349,7 +349,7 @@ The model only ever sees the names and descriptions you configured, never raw pr
 
 **Failures are explicit, never a silent switch.** If the selected backend is missing (plugin not installed or disabled) or reports it cannot run, `delegate_task` returns a tool error naming the backend and the fix, and no subagent starts; it never quietly runs the children on the default route. Within a batch, a task its backend cannot route (an unknown option, a parameter the selected backend does not take, an agent that does not exist, a `service_tier` the route does not offer, an unknown `reasoning_effort`, missing credentials) is refused alone: its result entry has `status: "error"`, the reason, and `route.refused: true`, while the other tasks run. A model route without its own `fallback_providers` uses `delegation.fallback_providers`; `fallback_providers: []` on the route disables fallback for it. An agent route uses that agent's own fallback chain.
 
-**Switching back.** `/delegation default` (from the `advanced-delegation` plugin) saves `delegation.backend` to `config.yaml` and applies from the next session (`/new`): a running chat keeps routing on the backend it started with, because the per-task choices the model sees (option or agent names) are part of the cached tool list and the two switch together. A hand edit of `delegation.backend` behaves the same. `/delegation <backend> --now` also rebuilds the current chat's tools at its next turn, so it routes on and offers the new backend from there, at the cost of one prompt-cache miss (context compression, which rebuilds the tools anyway, picks up the saved backend too). A task that sends a parameter its chat's backend does not take is refused with a message naming the backend, the parameter and the fix (`/delegation <backend> --now`, or `/new`); it never runs on the backend's default route. Without the plugin, `hermes config set delegation.backend default` restores the default.
+**Switching back.** `/delegation default` (from the `advanced-delegation` plugin) saves `delegation.backend` to `config.yaml` and applies from the next session (`/new`): a running chat keeps routing on the backend it started with, because the per-task choices the model sees (option or agent names) are part of the cached tool list and the two switch together. A hand edit of `delegation.backend` behaves the same. `/delegation <backend> --now` also rebuilds the current chat's tools at its next turn, so it routes on and offers the new backend from there, at the cost of one prompt-cache miss (context compression, which rebuilds the tools anyway, picks up the saved backend too). A task that sends a parameter its chat's backend does not take is refused with a message naming the backend, the parameter and the fix (`/delegation <backend> --now`, or `/new`); it never runs on the backend's default route. Without the plugin, `synapse config set delegation.backend default` restores the default.
 
 :::note[Agent routes share credentials]
 Listing an agent in `delegation.backends.profile_routes` lets this agent's subagents use that agent's credentials, credential pool, `SOUL.md` and terminal policy. Only list agents whose keys and terminal access you are happy for this agent to use.
@@ -417,7 +417,7 @@ Subagents have **no iteration limit by default**, exactly like the main agent's 
 To cap every child, set `delegation.max_iterations` in `config.yaml`. It takes the same values as `agent.max_turns`: a positive integer is the cap, and `null`, `"unlimited"`, `"none"`, `"inf"`, `0` or `-1` mean no limit. It is not a per-call parameter of `delegate_task`:
 
 ```yaml
-# In ~/.hermes/config.yaml
+# In ~/.synapse/config.yaml
 delegation:
   max_iterations: 60   # optional cap, e.g. for cost control on fleets of simple tasks
 ```
@@ -428,7 +428,7 @@ A capped child that exhausts its budget returns with `exit_reason: max_iteration
 
 By default there is **no wall-clock timeout** on subagents, and no iteration cap either. Children fail only from what they're actually doing — API errors, tool errors, or an iteration cap you configured — never from a delegation-level stopwatch. Earlier releases shipped a hard cap (300s, later 600s), which kept killing legitimately busy children mid-task: deep code reviews, large research fan-outs, and slow reasoning models routinely need more than 10 minutes while making steady progress the whole time.
 
-Genuinely stuck children are still detected on every runtime, with or without a configured cap: the heartbeat staleness monitor watches each child's progress signals (API calls, tool starts, activity-timestamp ticks). A child whose progress is completely frozen past the stale threshold — 450s idle between turns, 1200s while inside a tool — is interrupted and its wait is **abandoned**: the parent gets a `status: "timeout"` entry whose error reads `Subagent stopped making progress after N API call(s) — no activity for 450s (heartbeat stale threshold); the pending worker was abandoned.` The wait ends even in one-shot runs (`hermes chat -Q`, Bot Chat one-shot, cron) that have no gateway inactivity watchdog behind them, so a wedged child can no longer hold the turn or its session lease forever. An in-flight model wait still counts as progress — subagents refresh the activity clock while waiting on the provider, so a slow local / long-prefill completion is not treated as stalled.
+Genuinely stuck children are still detected on every runtime, with or without a configured cap: the heartbeat staleness monitor watches each child's progress signals (API calls, tool starts, activity-timestamp ticks). A child whose progress is completely frozen past the stale threshold — 450s idle between turns, 1200s while inside a tool — is interrupted and its wait is **abandoned**: the parent gets a `status: "timeout"` entry whose error reads `Subagent stopped making progress after N API call(s) — no activity for 450s (heartbeat stale threshold); the pending worker was abandoned.` The wait ends even in one-shot runs (`synapse chat -Q`, Bot Chat one-shot, cron) that have no gateway inactivity watchdog behind them, so a wedged child can no longer hold the turn or its session lease forever. An in-flight model wait still counts as progress — subagents refresh the activity clock while waiting on the provider, so a slow local / long-prefill completion is not treated as stalled.
 
 If you want a cap anyway (e.g. cost control on unattended cron-driven delegation), opt in per-install:
 
@@ -464,7 +464,7 @@ A subagent that fails — non-retryable provider error (404/400), timeout, crash
 Error text is reduced to the single most informative line (the exception message, not a traceback wall) and capped in length.
 
 :::tip[Diagnostic dump on zero-call timeout]
-If a subagent times out having made **zero** API calls (usually: provider unreachable, auth failure, or tool-schema rejection), `delegate_task` writes a structured diagnostic to `~/.hermes/logs/subagent-timeout-<subagent_id>-<timestamp>.log` containing the subagent's config snapshot, toolsets, prompt and schema sizes, activity summary, and stack traces for the worker and other live threads (not just the child's own) — a child parked waiting on a nested helper thread is indistinguishable from a slow provider without the full picture.
+If a subagent times out having made **zero** API calls (usually: provider unreachable, auth failure, or tool-schema rejection), `delegate_task` writes a structured diagnostic to `~/.synapse/logs/subagent-timeout-<subagent_id>-<timestamp>.log` containing the subagent's config snapshot, toolsets, prompt and schema sizes, activity summary, and stack traces for the worker and other live threads (not just the child's own) — a child parked waiting on a nested helper thread is indistinguishable from a slow provider without the full picture.
 :::
 
 ## Stall Detection for Background Subagents
@@ -584,7 +584,7 @@ Control actions run synchronously in-turn (never backgrounded), are scoped to th
 | `REPAIR_THEN_CONTINUE` | the conversation no longer fits, or an image/reasoning part is rejected | the transcript needs repairing first |
 | `HANDOFF` | a provider safety refusal of this conversation | another model, or the parent takes the work over |
 
-A resumable child's worktree (where its terminal was when it stopped, plus any worktree it created) is kept from the startup worktree sweep while its record lives: `delegation.resumable_ttl_hours` (default 48), at most `delegation.max_resumable` (default 32) per agent; beyond the cap the oldest loses its pin first. When the pin ends the normal sweep archives the tree to `refs/hermes/archive/` before removing it. Completed children and children you stopped are not pinned. Nothing resumes on its own unless you opt in with `delegation.auto_resume: true` (default `false`, see below).
+A resumable child's worktree (where its terminal was when it stopped, plus any worktree it created) is kept from the startup worktree sweep while its record lives: `delegation.resumable_ttl_hours` (default 48), at most `delegation.max_resumable` (default 32) per agent; beyond the cap the oldest loses its pin first. When the pin ends the normal sweep archives the tree to `refs/synapse/archive/` before removing it. Completed children and children you stopped are not pinned. Nothing resumes on its own unless you opt in with `delegation.auto_resume: true` (default `false`, see below).
 
 ### Automatic resume (`delegation.auto_resume`, opt-in)
 
@@ -628,13 +628,13 @@ So the parent (or the operator driving it) can tell a steered child from one tha
 Every `delegate_task` dispatch also creates one **append-only, human-readable log per task** so you (or the parent agent) can watch a subagent work in real time instead of waiting for the consolidated summary:
 
 ```
-<hermes_home>/cache/delegation/live/<delegation_id>/task-<n>.log
+<synapse_home>/cache/delegation/live/<delegation_id>/task-<n>.log
 ```
 
 The dispatch response includes the paths as `live_transcripts`, and the files are pre-created at dispatch time, so this works immediately:
 
 ```bash
-tail -f ~/.hermes/cache/delegation/live/deleg_ab12cd34/task-0.log
+tail -f ~/.synapse/cache/delegation/live/deleg_ab12cd34/task-0.log
 ```
 
 Each line is timestamped and shows the child's assistant text, thinking snippets, tool calls (`-> tool_name({args})`), tool results, and a final status marker. A `manifest.json` in the same directory describes the batch (goals, task count, per-task status). The logs persist after completion — they are a compact operational record alongside the summary (long lines are truncated and credentials redacted; the child's stored session holds the full text) — and directories older than 7 days are pruned automatically on new dispatches. Because they live under `cache/delegation`, they are also readable from remote terminal backends (Docker/Modal/SSH).
@@ -656,7 +656,7 @@ delegation:
 
 **Cost warning:** With `max_spawn_depth: 3` and `max_concurrent_children: 3`, the tree can reach 3×3×3 = 27 concurrent leaf agents. Each extra level multiplies spend — raise `max_spawn_depth` intentionally.
 
-**One-shot runs are capped separately.** `hermes chat -q` / `--oneshot` sessions may spawn at most `delegation.oneshot_max_children` subagents in total (default `2`, `0` = unlimited). A one-shot run has no later turn to receive results, and in benchmark trajectories most of its spawns were "independently review my own work" rather than parallel work — each such child re-pays a cold system prompt and re-reads the repo. Interactive and gateway sessions are unaffected. Because a one-shot joins its children inside the `delegate_task` call, its schema leaves out the live-control parameters (`action` list/steer/stop, `subagent_id`, `message`).
+**One-shot runs are capped separately.** `synapse chat -q` / `--oneshot` sessions may spawn at most `delegation.oneshot_max_children` subagents in total (default `2`, `0` = unlimited). A one-shot run has no later turn to receive results, and in benchmark trajectories most of its spawns were "independently review my own work" rather than parallel work — each such child re-pays a cold system prompt and re-reads the repo. Interactive and gateway sessions are unaffected. Because a one-shot joins its children inside the `delegate_task` call, its schema leaves out the live-control parameters (`action` list/steer/stop, `subagent_id`, `message`).
 
 ## Finite chat runs
 
@@ -673,7 +673,7 @@ final response before the CLI exits.
   including when resuming an interactive session. It does not change that session's
   creation policy, sibling viewers, or the daemon environment.
 - **Existing safeguards:** delegation limits, timeouts, cancellation, and
-  `approvals.single_query_mode` (`-q` turns; `hermes -z` turns are unattended) still apply.
+  `approvals.single_query_mode` (`-q` turns; `synapse -z` turns are unattended) still apply.
   Joining does not auto-approve commands or guarantee successful child outcomes.
   Inspect results and verify artifacts. Managed/safe workers still reject child
   delegation until their child-registration contract is available.
@@ -733,7 +733,7 @@ change to `gateway_mode` or to `interim_assistant_messages` applies from the nex
 (`/new`). A running chat keeps the mode it started with across gateway restarts, agent
 cache evictions, context compaction and `/reload mcp`. A scheduled heartbeat turn mutes
 interim messages only for itself and does not change the chat's mode. One exception: the
-first turn after a Hermes update rebuilds the session's tool definitions from the new
+first turn after a Synapse update rebuilds the session's tool definitions from the new
 code, so the chat adopts the current setting at that turn.
 
 Listing `delegate_task` in `tools.tool_search.defer` turns inline off for that session:
@@ -743,15 +743,15 @@ and delegation follows the schema the model sees.
 ## Lifetime and Durability
 
 :::warning[Background completion durability is not durable execution]
-Top-level model-facing `delegate_task` calls run in the background automatically where the session supports later delivery. Hermes returns a handle immediately, and the result re-enters the conversation after the child or batch finishes. Orchestrator subagents wait for their workers in the current turn because they must synthesize those results before returning. Stateless request/response endpoints fall back to synchronous execution when they cannot deliver a detached result later.
+Top-level model-facing `delegate_task` calls run in the background automatically where the session supports later delivery. Synapse returns a handle immediately, and the result re-enters the conversation after the child or batch finishes. Orchestrator subagents wait for their workers in the current turn because they must synthesize those results before returning. Stateless request/response endpoints fall back to synchronous execution when they cannot deliver a detached result later.
 
 - Normal follow-up messages do not cancel background children, and neither does stopping the current turn: Ctrl+C, Esc, the Desktop/TUI Stop button and an ACP cancel end only the turn. The `/stop` command (gateway `/stop` — also when the session is idle after the dispatching turn ended — or CLI `/stop`) ends the session's running background delegations, and closing or resetting the owning session does the same.
 - Explicit session close/reset interrupts that session's background children. When the CLI or TUI connects to a gateway, the gateway owns the session. When the last viewer exits or runs `/new` (a TUI resume switch counts too), the gateway interrupts that session's background children at once and blocks new ones while the session is closing. A plain detach cancels nothing: closing Desktop, a dropped connection, or exiting while another viewer is still attached leaves the work running. Background processes (`terminal(background=true)`) end when their session ends, unless they were started with `persist_on_release=true`.
 - **Stop one child** with `delegate_task(action="stop", subagent_id=...)`. Its synchronous workers are interrupted first. An interrupted child returns `status="interrupted"` and `exit_reason="interrupted"`. If the child produced text, `summary` keeps its last message and the interrupt placeholder goes in `error`. The unit reports under the normal delivery rules once its other children finish.
-- **Stop the session.** When the gateway records an explicit stop (`/stop`, including from a connected CLI or TUI, `/new`, `/reset`, or the last viewer closing the session), it suppresses delivery for each still-running completion unit with at least one child registered in durable storage. Hermes saves the **whole unit's** late result without queuing a turn or note, even after a restart. A standalone CLI `/stop` interrupts children without suppressing delivery.
-- **Normal delivery.** A background completion or a `notify_on_complete` process exit can start a parent turn in a CLI, TUI, Desktop or web session even when no viewer is attached. If the chat has closed, results still eligible for delivery (for example, a completion queued before the close) become notes for the next turn to read after `hermes chat --resume`. A watch-pattern notice, the early per-task failure notice and a manual cron run's result (`cronjob_manage(action='run')`) are also notes while no viewer is attached. Messaging chats have no viewers: eligible completions start a turn.
+- **Stop the session.** When the gateway records an explicit stop (`/stop`, including from a connected CLI or TUI, `/new`, `/reset`, or the last viewer closing the session), it suppresses delivery for each still-running completion unit with at least one child registered in durable storage. Synapse saves the **whole unit's** late result without queuing a turn or note, even after a restart. A standalone CLI `/stop` interrupts children without suppressing delivery.
+- **Normal delivery.** A background completion or a `notify_on_complete` process exit can start a parent turn in a CLI, TUI, Desktop or web session even when no viewer is attached. If the chat has closed, results still eligible for delivery (for example, a completion queued before the close) become notes for the next turn to read after `synapse chat --resume`. A watch-pattern notice, the early per-task failure notice and a manual cron run's result (`cronjob_manage(action='run')`) are also notes while no viewer is attached. Messaging chats have no viewers: eligible completions start a turn.
 - A result with a failed child (an error, a timeout, a provider refusal, a stuck child a stall watchdog had to stop, or an unknown outcome after a restart) wakes the parent at most three times in a row while nobody is watching: a further failure is written as a note until you attach or send a message, so a parent that keeps re-dispatching into the same failure cannot loop. Successful results and `notify_on_complete` process exits (whatever their exit code) have no such limit. When a child failed for a reason that repeats on the same model (a safety-filter refusal `content_policy_blocked`, billing, authentication, an unknown model), the result tells the parent not to re-dispatch it unchanged: use a different model, or report it.
-- A Hermes process restart does **not** resume a running child unless `delegation.auto_resume` is on. Its attempt becomes `unknown` because Hermes cannot prove which side effects happened. The child stays continuable with `action="continue"` for `delegation.resumable_ttl_hours`.
+- A Synapse process restart does **not** resume a running child unless `delegation.auto_resume` is on. Its attempt becomes `unknown` because Synapse cannot prove which side effects happened. The child stays continuable with `action="continue"` for `delegation.resumable_ttl_hours`.
 - A child that completed before restart and whose result is still pending delivery is restored and routed back through the owning session's normal checks.
 
 For **durable execution** that must survive session closure or process restart, use:
@@ -786,7 +786,7 @@ delegation:
 With isolation on:
 
 - Each child starts its terminal in `<repo>/.worktrees/subagent-<id>` on its
-  own branch `hermes-subagent/subagent-<id>`, and its goal message tells it to
+  own branch `synapse-subagent/subagent-<id>`, and its goal message tells it to
   work and commit there.
 - The parent's checkout stays untouched; children can't clobber each other's
   edits.
@@ -795,8 +795,8 @@ With isolation on:
   reviews or merges each branch (`git log <branch>`, `git merge <branch>`).
 - A worktree left with **no commits and a clean tree is pruned automatically**
   (`pruned: true`). A worktree holding commits or uncommitted edits is
-  archived to a `refs/hermes/archive/…` ref and removed, with its branch kept;
-  the entry's `note` gives the `hermes worktree restore` command. With
+  archived to a `refs/synapse/archive/…` ref and removed, with its branch kept;
+  the entry's `note` gives the `synapse worktree restore` command. With
   `worktrees.archive_dirty: false` such a worktree stays on disk.
 - Pruning requires proof. If a git inspection probe fails — or finalization
   itself errors — the worktree and branch are kept and the entry carries
@@ -826,7 +826,7 @@ error.
 ## Configuration
 
 ```yaml
-# In ~/.hermes/config.yaml
+# In ~/.synapse/config.yaml
 delegation:
   # max_iterations: null                    # Max turns per child (default: null = unlimited; a positive int caps)
   # max_concurrent_children: 10             # Parallel children per batch (default: 10)

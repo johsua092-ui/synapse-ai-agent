@@ -129,7 +129,7 @@ def test_another_bot_in_the_channel_blocks_inference(allowed):
 
 
 @pytest.mark.parametrize("allowed", [{"5555"}, None])
-def test_another_bot_alone_with_hermes_is_not_inferred(allowed):
+def test_another_bot_alone_with_synapse_is_not_inferred(allowed):
     receiver = _receiver([_member(BOT_ID, bot=True), _member(5555, bot=True)], allowed=allowed)
 
     _capture(receiver, 100)

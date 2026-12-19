@@ -141,7 +141,7 @@ def _start_chromium(env, user, exe: str, udd: str, child_env: dict) -> tuple[int
     # spawn across processes sharing udd with flock on a sibling lockfile, closing fd 9 in Chromium itself.
     script = (
         f'u={shlex.quote(udd)}; mkdir -p "$u" && '
-        f'( {{ command -v flock >/dev/null 2>&1 && exec 9>"${{u%/}}.hermes-launch.lock" && flock -w 10 9 || true; }}; '
+        f'( {{ command -v flock >/dev/null 2>&1 && exec 9>"${{u%/}}.synapse-launch.lock" && flock -w 10 9 || true; }}; '
         f'rm -f "$u/DevToolsActivePort" && '
         f'{{ {_CLEAR_STALE_SINGLETON}; }} && '
         f'(setsid {shlex.join(argv)} >/dev/null 2>&1 9>&- & p=$!; echo "$p $({_START_TIME_OF_P})") )'
@@ -276,7 +276,7 @@ def _stop_launched(key: str) -> None:
         logger.warning("browser: leaving sandbox Chromium pid %s running: its start time could not be read at "
                        "launch, so the pid cannot be proven to still be that browser", pid)
         return
-    argv = ["bash", "-c", _STOP_SCRIPT, "hermes-sandbox-browser-stop", str(int(pid)), start, f"--user-data-dir={udd}"]
+    argv = ["bash", "-c", _STOP_SCRIPT, "synapse-sandbox-browser-stop", str(int(pid)), start, f"--user-data-dir={udd}"]
     try:
         proc = streams.run_in(env, argv, user=sandbox_host._user_for(env), timeout=15)
     except (OSError, RuntimeError, subprocess.TimeoutExpired) as exc:

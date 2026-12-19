@@ -12,9 +12,9 @@ NEW_YORK = ZoneInfo("America/New_York")
 
 
 @pytest.fixture
-def dst_cron_store(hermes_home):
-    hermes_home.set_timezone("America/New_York", via_env=True)
-    return hermes_home
+def dst_cron_store(synapse_home):
+    synapse_home.set_timezone("America/New_York", via_env=True)
+    return synapse_home
 
 
 def _instant(hour, minute):

@@ -1,12 +1,12 @@
 ---
 sidebar_position: 3
 title: "Nix & NixOS 安装配置"
-description: "使用 Nix 安装和部署 Hermes Agent——从快速 `nix run` 到完全声明式的 NixOS 模块（含容器模式）"
+description: "使用 Nix 安装和部署 Synapse Agent——从快速 `nix run` 到完全声明式的 NixOS 模块（含容器模式）"
 ---
 
 # Nix & NixOS 安装配置
 
-Hermes Agent 提供了一个 Nix flake，支持三个层级的集成：
+Synapse Agent 提供了一个 Nix flake，支持三个层级的集成：
 
 | 层级 | 适用对象 | 提供内容 |
 |-------|-------------|--------------|
@@ -17,9 +17,9 @@ Hermes Agent 提供了一个 Nix flake，支持三个层级的集成：
 :::info[与标准安装的区别]
 `curl | bash` 安装程序自行管理 Python、Node 及依赖项。Nix flake 替代了所有这些——每个 Python 依赖都是由 [uv2nix](https://github.com/pyproject-nix/uv2nix) 构建的 Nix derivation，运行时工具（Node.js、git、ripgrep、ffmpeg）已封装进二进制文件的 PATH 中。不需要运行时 pip，不需要激活 venv，不需要 `npm install`。
 
-**对于非 NixOS 用户**，这只影响安装步骤。之后的操作（`hermes setup`、`hermes gateway install`、编辑配置）与标准安装完全相同。
+**对于非 NixOS 用户**，这只影响安装步骤。之后的操作（`synapse setup`、`synapse gateway install`、编辑配置）与标准安装完全相同。
 
-**对于 NixOS 模块用户**，整个生命周期有所不同：配置存放在 `configuration.nix` 中，密钥通过 sops-nix/agenix 管理，服务是一个 systemd 单元，CLI 配置命令被屏蔽。管理 hermes 的方式与管理其他 NixOS 服务相同。
+**对于 NixOS 模块用户**，整个生命周期有所不同：配置存放在 `configuration.nix` 中，密钥通过 sops-nix/agenix 管理，服务是一个 systemd 单元，CLI 配置命令被屏蔽。管理 synapse 的方式与管理其他 NixOS 服务相同。
 :::
 
 ## PM 固定版本
@@ -46,25 +46,25 @@ uv2nix 环境、覆盖包、插件依赖和开发 shell 使用同一个解释器
 
 ```bash
 # 直接运行（首次使用时构建，之后使用缓存）
-nix run github:NousResearch/hermes-agent -- setup
-nix run github:NousResearch/hermes-agent -- chat
+nix run github:NousResearch/synapse-agent -- setup
+nix run github:NousResearch/synapse-agent -- chat
 
 # 或持久化安装
-nix profile install github:NousResearch/hermes-agent
-hermes setup
-hermes chat
+nix profile install github:NousResearch/synapse-agent
+synapse setup
+synapse chat
 ```
 
-执行 `nix profile install` 后，`hermes`、`hermes-agent` 和 `hermes-acp` 将出现在你的 PATH 中。之后的工作流与[标准安装](./installation.md)完全相同——`hermes setup` 引导你完成提供商选择，`hermes gateway install` 设置 launchd（macOS）或 systemd 用户服务，配置存放在 `~/.hermes/`。
+执行 `nix profile install` 后，`synapse`、`synapse-agent` 和 `synapse-acp` 将出现在你的 PATH 中。之后的工作流与[标准安装](./installation.md)完全相同——`synapse setup` 引导你完成提供商选择，`synapse gateway install` 设置 launchd（macOS）或 systemd 用户服务，配置存放在 `~/.synapse/`。
 
 <details>
 <summary><strong>从本地克隆构建</strong></summary>
 
 ```bash
-git clone https://github.com/NousResearch/hermes-agent.git
-cd hermes-agent
+git clone https://github.com/NousResearch/synapse-agent.git
+cd synapse-agent
 nix build
-./result/bin/hermes setup
+./result/bin/synapse setup
 ```
 
 </details>
@@ -86,14 +86,14 @@ nix build
 {
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    hermes-agent.url = "github:NousResearch/hermes-agent";
+    synapse-agent.url = "github:NousResearch/synapse-agent";
   };
 
-  outputs = { nixpkgs, hermes-agent, ... }: {
+  outputs = { nixpkgs, synapse-agent, ... }: {
     nixosConfigurations.your-host = nixpkgs.lib.nixosSystem {
       system = "x86_64-linux";
       modules = [
-        hermes-agent.nixosModules.default
+        synapse-agent.nixosModules.default
         ./configuration.nix
       ];
     };
@@ -106,54 +106,54 @@ nix build
 ```nix
 # configuration.nix
 { config, ... }: {
-  services.hermes-agent = {
+  services.synapse-agent = {
     enable = true;
     settings.model.default = "anthropic/claude-sonnet-4";
-    environmentFiles = [ config.sops.secrets."hermes-env".path ];
+    environmentFiles = [ config.sops.secrets."synapse-env".path ];
     addToSystemPackages = true;
   };
 }
 ```
 
-就这些。`nixos-rebuild switch` 会创建 `hermes` 用户、生成 `config.yaml`、连接密钥并启动 gateway——这是一个长期运行的服务，将 Agent 连接到消息平台（Telegram、Discord 等）并监听传入消息。
+就这些。`nixos-rebuild switch` 会创建 `synapse` 用户、生成 `config.yaml`、连接密钥并启动 gateway——这是一个长期运行的服务，将 Agent 连接到消息平台（Telegram、Discord 等）并监听传入消息。
 
 :::warning[密钥是必需的]
 上面的 `environmentFiles` 行假设你已配置 [sops-nix](https://github.com/Mic92/sops-nix) 或 [agenix](https://github.com/ryantm/agenix)。该文件至少应包含一个 LLM 提供商密钥（例如 `OPENROUTER_API_KEY=sk-or-...`）。完整设置请参阅[密钥管理](#密钥管理)。如果你还没有密钥管理器，可以先使用普通文件——只需确保它不是全局可读的：
 
 ```bash
-echo "OPENROUTER_API_KEY=sk-or-your-key" | sudo install -m 0600 -o hermes /dev/stdin /var/lib/hermes/env
+echo "OPENROUTER_API_KEY=sk-or-your-key" | sudo install -m 0600 -o synapse /dev/stdin /var/lib/synapse/env
 ```
 
 ```nix
-services.hermes-agent.environmentFiles = [ "/var/lib/hermes/env" ];
+services.synapse-agent.environmentFiles = [ "/var/lib/synapse/env" ];
 ```
 :::
 
 :::tip[addToSystemPackages]
-设置 `addToSystemPackages = true` 有两个作用：将 `hermes` CLI 添加到系统 PATH，**并**在系统范围内设置 `HERMES_HOME`，使交互式 CLI 与 gateway 服务共享状态（会话、技能、cron）。不设置此项时，在 shell 中运行 `hermes` 会创建独立的 `~/.hermes/` 目录。
+设置 `addToSystemPackages = true` 有两个作用：将 `synapse` CLI 添加到系统 PATH，**并**在系统范围内设置 `SYNAPSE_HOME`，使交互式 CLI 与 gateway 服务共享状态（会话、技能、cron）。不设置此项时，在 shell 中运行 `synapse` 会创建独立的 `~/.synapse/` 目录。
 :::
 
 ### 容器感知 CLI
 
 :::info
-当 `container.enable = true` 且 `addToSystemPackages = true` 时，主机上的**所有** `hermes` 命令都会自动路由到托管容器中执行。这意味着你的交互式 CLI 会话在与 gateway 服务相同的环境中运行——可以访问所有容器内安装的包和工具。
+当 `container.enable = true` 且 `addToSystemPackages = true` 时，主机上的**所有** `synapse` 命令都会自动路由到托管容器中执行。这意味着你的交互式 CLI 会话在与 gateway 服务相同的环境中运行——可以访问所有容器内安装的包和工具。
 
-- 路由是透明的：`hermes chat`、`hermes sessions list`、`hermes --version` 等命令都会在底层 exec 进容器
+- 路由是透明的：`synapse chat`、`synapse sessions list`、`synapse --version` 等命令都会在底层 exec 进容器
 - 所有 CLI 参数原样转发
 - 如果容器未运行，CLI 会短暂重试（交互式使用时显示 5 秒 spinner，脚本中静默等待 10 秒），然后以明确的错误退出——不会静默回退
-- 对于在 hermes 代码库上工作的开发者，设置 `HERMES_DEV=1` 可绕过容器路由，直接运行本地检出版本
+- 对于在 synapse 代码库上工作的开发者，设置 `SYNAPSE_DEV=1` 可绕过容器路由，直接运行本地检出版本
 
-设置 `container.hostUsers` 可创建 `~/.hermes` 到服务状态目录的符号链接，使主机 CLI 和容器共享会话、配置和记忆：
+设置 `container.hostUsers` 可创建 `~/.synapse` 到服务状态目录的符号链接，使主机 CLI 和容器共享会话、配置和记忆：
 
 ```nix
-services.hermes-agent = {
+services.synapse-agent = {
   container.enable = true;
   container.hostUsers = [ "your-username" ];
   addToSystemPackages = true;
 };
 ```
 
-`hostUsers` 中列出的用户会自动加入 `hermes` 组以获得文件权限访问。
+`hostUsers` 中列出的用户会自动加入 `synapse` 组以获得文件权限访问。
 
 **Podman 用户：** NixOS 服务以 root 身份运行容器。Docker 用户通过 `docker` 组 socket 获得访问权限，但 Podman 的 rootful 容器需要 sudo。为你的容器运行时授予免密 sudo：
 
@@ -167,7 +167,7 @@ security.sudo.extraRules = [{
 }];
 ```
 
-CLI 会自动检测何时需要 sudo 并透明地使用它。没有此配置，你需要手动运行 `sudo hermes chat`。
+CLI 会自动检测何时需要 sudo 并透明地使用它。没有此配置，你需要手动运行 `sudo synapse chat`。
 :::
 
 ### 验证运行状态
@@ -176,14 +176,14 @@ CLI 会自动检测何时需要 sudo 并透明地使用它。没有此配置，�
 
 ```bash
 # 检查服务状态
-systemctl status hermes-agent
+systemctl status synapse-agent
 
 # 查看日志（Ctrl+C 停止）
-journalctl -u hermes-agent -f
+journalctl -u synapse-agent -f
 
 # 如果 addToSystemPackages 为 true，测试 CLI
-hermes --version
-hermes config       # 显示生成的配置
+synapse --version
+synapse config       # 显示生成的配置
 ```
 
 ### 选择部署模式
@@ -202,7 +202,7 @@ hermes config       # 显示生成的配置
 
 ```nix
 {
-  services.hermes-agent = {
+  services.synapse-agent = {
     enable = true;
     container.enable = true;
     # ... 其余配置相同
@@ -224,14 +224,14 @@ hermes config       # 显示生成的配置
 
 ```nix
 # base.nix
-services.hermes-agent.settings = {
+services.synapse-agent.settings = {
   model.default = "anthropic/claude-sonnet-4";
   toolsets = [ "all" ];
   terminal = { backend = "local"; timeout = 180; };
 };
 
 # personality.nix
-services.hermes-agent.settings = {
+services.synapse-agent.settings = {
   display = { compact = false; personality = "kawaii"; };
   memory = { memory_enabled = true; user_profile_enabled = true; };
 };
@@ -240,7 +240,7 @@ services.hermes-agent.settings = {
 两者在求值时深度合并。Nix 声明的键始终优先于磁盘上现有 `config.yaml` 中的键，但 **Nix 未涉及的用户添加键会被保留**。这意味着如果 Agent 或手动编辑添加了 `skills.disabled` 或 `streaming.enabled` 等键，它们在 `nixos-rebuild switch` 后仍会保留。
 
 :::note[模型命名]
-`settings.model.default` 使用你的提供商所期望的模型标识符。使用 [OpenRouter](https://openrouter.ai)（默认）时，格式如 `"anthropic/claude-sonnet-4"` 或 `"google/gemini-3-flash"`。如果直接使用提供商（Anthropic、OpenAI），请将 `settings.model.base_url` 指向其 API，并使用其原生模型 ID（例如 `"claude-sonnet-4-20250514"`）。未设置 `base_url` 时，Hermes 默认使用 OpenRouter。
+`settings.model.default` 使用你的提供商所期望的模型标识符。使用 [OpenRouter](https://openrouter.ai)（默认）时，格式如 `"anthropic/claude-sonnet-4"` 或 `"google/gemini-3-flash"`。如果直接使用提供商（Anthropic、OpenAI），请将 `settings.model.base_url` 指向其 API，并使用其原生模型 ID（例如 `"claude-sonnet-4-20250514"`）。未设置 `base_url` 时，Synapse 默认使用 OpenRouter。
 :::
 
 :::tip[查找可用配置键]
@@ -252,7 +252,7 @@ services.hermes-agent.settings = {
 
 ```nix
 { config, ... }: {
-  services.hermes-agent = {
+  services.synapse-agent = {
     enable = true;
     container.enable = true;
 
@@ -276,7 +276,7 @@ services.hermes-agent.settings = {
     };
 
     # ── 密钥 ────────────────────────────────────────────────────────
-    environmentFiles = [ config.sops.secrets."hermes-env".path ];
+    environmentFiles = [ config.sops.secrets."synapse-env".path ];
 
     # ── 文档 ──────────────────────────────────────────────────────────
     documents = {
@@ -314,10 +314,10 @@ services.hermes-agent.settings = {
 如果你希望完全在 Nix 之外管理 `config.yaml`，请使用 `configFile`：
 
 ```nix
-services.hermes-agent.configFile = /etc/hermes/config.yaml;
+services.synapse-agent.configFile = /etc/synapse/config.yaml;
 ```
 
-这会完全绕过 `settings`——不合并，不生成。每次激活时，该文件会原样复制到 `$HERMES_HOME/config.yaml`。
+这会完全绕过 `settings`——不合并，不生成。每次激活时，该文件会原样复制到 `$SYNAPSE_HOME/config.yaml`。
 
 ### 自定义速查表
 
@@ -327,8 +327,8 @@ Nix 用户最常见自定义需求的快速参考：
 |---|---|---|
 | 更改 LLM 模型 | `settings.model.default` | `"anthropic/claude-sonnet-4"` |
 | 使用不同的提供商端点 | `settings.model.base_url` | `"https://openrouter.ai/api/v1"` |
-| 添加 API 密钥 | `environmentFiles` | `[ config.sops.secrets."hermes-env".path ]` |
-| 给 Agent 设置个性 | `${services.hermes-agent.stateDir}/.hermes/SOUL.md` | 直接管理该文件 |
+| 添加 API 密钥 | `environmentFiles` | `[ config.sops.secrets."synapse-env".path ]` |
+| 给 Agent 设置个性 | `${services.synapse-agent.stateDir}/.synapse/SOUL.md` | 直接管理该文件 |
 | 添加 MCP 工具服务器 | `mcpServers.<name>` | 参见 [MCP 服务器](#mcp-服务器) |
 | 将主机目录挂载到容器 | `container.extraVolumes` | `[ "/data:/data:rw" ]` |
 | 为容器传入 GPU 访问 | `container.extraOptions` | `[ "--gpus" "all" ]` |
@@ -336,8 +336,8 @@ Nix 用户最常见自定义需求的快速参考：
 | 在主机 CLI 和容器间共享状态 | `container.hostUsers` | `[ "sidbin" ]` |
 | 为 Agent 提供额外工具 | `extraPackages` | `[ pkgs.pandoc pkgs.imagemagick ]` |
 | 使用自定义基础镜像 | `container.image` | `"ubuntu:24.04"` |
-| 覆盖 hermes 包 | `package` | `inputs.hermes-agent.packages.${system}.default.override { ... }` |
-| 更改状态目录 | `stateDir` | `"/opt/hermes"` |
+| 覆盖 synapse 包 | `package` | `inputs.synapse-agent.packages.${system}.default.override { ... }` |
+| 更改状态目录 | `stateDir` | `"/opt/synapse"` |
 | 设置 Agent 的工作目录 | `workingDirectory` | `"/home/user/projects"` |
 
 ---
@@ -348,20 +348,20 @@ Nix 用户最常见自定义需求的快速参考：
 Nix 表达式中的值会进入 `/nix/store`，该目录是全局可读的。请始终使用带有密钥管理器的 `environmentFiles`。
 :::
 
-`environment`（非密钥变量）和 `environmentFiles`（密钥文件）在激活时（`nixos-rebuild switch`）都会合并到 `$HERMES_HOME/.env` 中。Hermes 在每次启动时读取此文件，因此更改在 `systemctl restart hermes-agent` 后生效——无需重建容器。
+`environment`（非密钥变量）和 `environmentFiles`（密钥文件）在激活时（`nixos-rebuild switch`）都会合并到 `$SYNAPSE_HOME/.env` 中。Synapse 在每次启动时读取此文件，因此更改在 `systemctl restart synapse-agent` 后生效——无需重建容器。
 
 ### sops-nix
 
 ```nix
 {
   sops = {
-    defaultSopsFile = ./secrets/hermes.yaml;
+    defaultSopsFile = ./secrets/synapse.yaml;
     age.keyFile = "/home/user/.config/sops/age/keys.txt";
-    secrets."hermes-env" = { format = "yaml"; };
+    secrets."synapse-env" = { format = "yaml"; };
   };
 
-  services.hermes-agent.environmentFiles = [
-    config.sops.secrets."hermes-env".path
+  services.synapse-agent.environmentFiles = [
+    config.sops.secrets."synapse-env".path
   ];
 }
 ```
@@ -369,8 +369,8 @@ Nix 表达式中的值会进入 `/nix/store`，该目录是全局可读的。请
 密钥文件包含键值对：
 
 ```yaml
-# secrets/hermes.yaml（使用 sops 加密）
-hermes-env: |
+# secrets/synapse.yaml（使用 sops 加密）
+synapse-env: |
     OPENROUTER_API_KEY=sk-or-...
     TELEGRAM_BOT_TOKEN=123456:ABC...
     ANTHROPIC_API_KEY=sk-ant-...
@@ -380,10 +380,10 @@ hermes-env: |
 
 ```nix
 {
-  age.secrets.hermes-env.file = ./secrets/hermes-env.age;
+  age.secrets.synapse-env.file = ./secrets/synapse-env.age;
 
-  services.hermes-agent.environmentFiles = [
-    config.age.secrets.hermes-env.path
+  services.synapse-agent.environmentFiles = [
+    config.age.secrets.synapse-env.path
   ];
 }
 ```
@@ -394,8 +394,8 @@ hermes-env: |
 
 ```nix
 {
-  services.hermes-agent = {
-    authFile = config.sops.secrets."hermes/auth.json".path;
+  services.synapse-agent = {
+    authFile = config.sops.secrets."synapse/auth.json".path;
     # authFileForceOverwrite = true;  # 每次激活时强制覆盖
   };
 }
@@ -407,16 +407,16 @@ hermes-env: |
 
 ## 文档
 
-`documents` 选项将文件安装到 Agent 的工作目录（即 `workingDirectory`，Agent 将其作为工作区读取）。Hermes 按约定查找特定文件名：
+`documents` 选项将文件安装到 Agent 的工作目录（即 `workingDirectory`，Agent 将其作为工作区读取）。Synapse 按约定查找特定文件名：
 
 - **`USER.md`** — 关于 Agent 正在交互的用户的上下文信息。
 - 你放置在此处的任何其他文件对 Agent 都可见，作为工作区文件。
 
-Agent 身份文件是独立的：Hermes 从 `$HERMES_HOME/SOUL.md` 加载其主要 `SOUL.md`，在 NixOS 模块中对应 `${services.hermes-agent.stateDir}/.hermes/SOUL.md`。将 `SOUL.md` 放入 `documents` 只会创建一个工作区文件，不会替换主角色文件。
+Agent 身份文件是独立的：Synapse 从 `$SYNAPSE_HOME/SOUL.md` 加载其主要 `SOUL.md`，在 NixOS 模块中对应 `${services.synapse-agent.stateDir}/.synapse/SOUL.md`。将 `SOUL.md` 放入 `documents` 只会创建一个工作区文件，不会替换主角色文件。
 
 ```nix
 {
-  services.hermes-agent.documents = {
+  services.synapse-agent.documents = {
     "USER.md" = ./documents/USER.md;  # 路径引用，从 Nix store 复制
   };
 }
@@ -434,7 +434,7 @@ Agent 身份文件是独立的：Hermes 从 `$HERMES_HOME/SOUL.md` 加载其主�
 
 ```nix
 {
-  services.hermes-agent.mcpServers = {
+  services.synapse-agent.mcpServers = {
     filesystem = {
       command = "npx";
       args = [ "-y" "@modelcontextprotocol/server-filesystem" "/data/workspace" ];
@@ -449,14 +449,14 @@ Agent 身份文件是独立的：Hermes 从 `$HERMES_HOME/SOUL.md` 加载其主�
 ```
 
 :::tip
-`env` 值中的环境变量在运行时从 `$HERMES_HOME/.env` 解析。使用 `environmentFiles` 注入密钥——切勿将 token 直接放入 Nix 配置。
+`env` 值中的环境变量在运行时从 `$SYNAPSE_HOME/.env` 解析。使用 `environmentFiles` 注入密钥——切勿将 token 直接放入 Nix 配置。
 :::
 
 ### HTTP 传输（远程服务器）
 
 ```nix
 {
-  services.hermes-agent.mcpServers.remote-api = {
+  services.synapse-agent.mcpServers.remote-api = {
     url = "https://mcp.example.com/v1/mcp";
     headers.Authorization = "Bearer \${MCP_REMOTE_API_KEY}";
     timeout = 180;
@@ -466,54 +466,54 @@ Agent 身份文件是独立的：Hermes 从 `$HERMES_HOME/SOUL.md` 加载其主�
 
 ### 带 OAuth 的 HTTP 传输
 
-对于使用 OAuth 2.1 的服务器，设置 `auth = "oauth"`。Hermes 实现了完整的 PKCE 流程——元数据发现、动态客户端注册、token 交换和自动刷新。
+对于使用 OAuth 2.1 的服务器，设置 `auth = "oauth"`。Synapse 实现了完整的 PKCE 流程——元数据发现、动态客户端注册、token 交换和自动刷新。
 
 ```nix
 {
-  services.hermes-agent.mcpServers.my-oauth-server = {
+  services.synapse-agent.mcpServers.my-oauth-server = {
     url = "https://mcp.example.com/mcp";
     auth = "oauth";
   };
 }
 ```
 
-只要保留 Hermes home 目录，OAuth 状态就在重启和 Nix 重建后持久保留。OAuth 的 JSON 状态存储在当前 profile 的 `$HERMES_HOME/mcp-tokens/` 目录中（默认 profile 为 `~/.hermes/mcp-tokens/`）：`<server>.json` 保存 token，`<server>.client.json` 保存客户端注册信息，`<server>.meta.json` 保存已发现的授权服务器元数据，包括 token 端点。这里的 `<server>` 指用于文件名的规范化服务器名称。文件按需创建，目录中还可能包含内部锁文件、标记文件或备份文件。
+只要保留 Synapse home 目录，OAuth 状态就在重启和 Nix 重建后持久保留。OAuth 的 JSON 状态存储在当前 profile 的 `$SYNAPSE_HOME/mcp-tokens/` 目录中（默认 profile 为 `~/.synapse/mcp-tokens/`）：`<server>.json` 保存 token，`<server>.client.json` 保存客户端注册信息，`<server>.meta.json` 保存已发现的授权服务器元数据，包括 token 端点。这里的 `<server>` 指用于文件名的规范化服务器名称。文件按需创建，目录中还可能包含内部锁文件、标记文件或备份文件。
 
 <details>
 <summary><strong>无头服务器上的初始 OAuth 授权</strong></summary>
 
-首次 OAuth 授权需要基于浏览器的同意流程。在无头部署中，Hermes 将授权 URL 打印到 stdout/日志，而不是打开浏览器。
+首次 OAuth 授权需要基于浏览器的同意流程。在无头部署中，Synapse 将授权 URL 打印到 stdout/日志，而不是打开浏览器。
 
-**方案 A：交互式引导** — 通过 `docker exec`（容器）或 `sudo -u hermes`（原生）运行一次流程：
+**方案 A：交互式引导** — 通过 `docker exec`（容器）或 `sudo -u synapse`（原生）运行一次流程：
 
 ```bash
 # 容器模式
-docker exec -it hermes-agent \
-  hermes mcp add my-oauth-server --url https://mcp.example.com/mcp --auth oauth
-docker exec -it hermes-agent hermes mcp login my-oauth-server
+docker exec -it synapse-agent \
+  synapse mcp add my-oauth-server --url https://mcp.example.com/mcp --auth oauth
+docker exec -it synapse-agent synapse mcp login my-oauth-server
 
 # 原生模式
-sudo -u hermes HERMES_HOME=/var/lib/hermes/.hermes \
-  hermes mcp add my-oauth-server --url https://mcp.example.com/mcp --auth oauth
-sudo -u hermes HERMES_HOME=/var/lib/hermes/.hermes \
-  hermes mcp login my-oauth-server
+sudo -u synapse SYNAPSE_HOME=/var/lib/synapse/.synapse \
+  synapse mcp add my-oauth-server --url https://mcp.example.com/mcp --auth oauth
+sudo -u synapse SYNAPSE_HOME=/var/lib/synapse/.synapse \
+  synapse mcp login my-oauth-server
 ```
 
 容器使用 `--network=host`，因此 `127.0.0.1` 上的 OAuth 回调监听器可从主机浏览器访问。
 
-**方案 B：预置 OAuth 状态。** 在工作站上完成授权，然后停止使用该服务器的 Hermes 进程，再复制实际存在的 JSON 状态文件。下面的 Bash 示例使用工作站的 `HERMES_HOME`，未设置时使用默认 profile；目标目录须已存在，且 SSH 账户对其有写入权限：
+**方案 B：预置 OAuth 状态。** 在工作站上完成授权，然后停止使用该服务器的 Synapse 进程，再复制实际存在的 JSON 状态文件。下面的 Bash 示例使用工作站的 `SYNAPSE_HOME`，未设置时使用默认 profile；目标目录须已存在，且 SSH 账户对其有写入权限：
 
 ```bash
-hermes mcp add my-oauth-server --url https://mcp.example.com/mcp --auth oauth
-hermes mcp login my-oauth-server
+synapse mcp add my-oauth-server --url https://mcp.example.com/mcp --auth oauth
+synapse mcp login my-oauth-server
 state_files=()
-for file in "${HERMES_HOME:-$HOME/.hermes}/mcp-tokens"/my-oauth-server{,.client,.meta,.client-binding}.json; do
+for file in "${SYNAPSE_HOME:-$HOME/.synapse}/mcp-tokens"/my-oauth-server{,.client,.meta,.client-binding}.json; do
   if [ -f "$file" ]; then
     state_files+=("$file")
   fi
 done
-scp "${state_files[@]}" server:/var/lib/hermes/.hermes/mcp-tokens/
-# 确保：chown hermes:hermes，chmod 0600
+scp "${state_files[@]}" server:/var/lib/synapse/.synapse/mcp-tokens/
+# 确保：chown synapse:synapse，chmod 0600
 ```
 
 </details>
@@ -524,7 +524,7 @@ scp "${state_files[@]}" server:/var/lib/hermes/.hermes/mcp-tokens/
 
 ```nix
 {
-  services.hermes-agent.mcpServers.analysis = {
+  services.synapse-agent.mcpServers.analysis = {
     command = "npx";
     args = [ "-y" "analysis-server" ];
     sampling = {
@@ -542,20 +542,20 @@ scp "${state_files[@]}" server:/var/lib/hermes/.hermes/mcp-tokens/
 
 ## 托管模式
 
-当 hermes 通过 NixOS 模块运行时，以下 CLI 命令会被**屏蔽**，并显示指向 `configuration.nix` 的描述性错误：
+当 synapse 通过 NixOS 模块运行时，以下 CLI 命令会被**屏蔽**，并显示指向 `configuration.nix` 的描述性错误：
 
 | 被屏蔽的命令 | 原因 |
 |---|---|
-| `hermes setup` | 配置是声明式的——请在 Nix 配置中编辑 `settings` |
-| `hermes config edit` | 配置由 `settings` 生成 |
-| `hermes config set <key> <value>` | 配置由 `settings` 生成 |
-| `hermes gateway install` | systemd 服务由 NixOS 管理 |
-| `hermes gateway uninstall` | systemd 服务由 NixOS 管理 |
+| `synapse setup` | 配置是声明式的——请在 Nix 配置中编辑 `settings` |
+| `synapse config edit` | 配置由 `settings` 生成 |
+| `synapse config set <key> <value>` | 配置由 `settings` 生成 |
+| `synapse gateway install` | systemd 服务由 NixOS 管理 |
+| `synapse gateway uninstall` | systemd 服务由 NixOS 管理 |
 
 这可以防止 Nix 声明的内容与磁盘上实际内容之间产生漂移。检测使用两个信号：
 
-1. **`HERMES_MANAGED=true`** 环境变量——由 systemd 服务设置，对 gateway 进程可见
-2. **`.managed` 标记文件**，位于 `HERMES_HOME` 中——由激活脚本设置，对交互式 shell 可见（例如 `docker exec -it hermes-agent hermes config set ...` 也会被屏蔽）
+1. **`SYNAPSE_MANAGED=true`** 环境变量——由 systemd 服务设置，对 gateway 进程可见
+2. **`.managed` 标记文件**，位于 `SYNAPSE_HOME` 中——由激活脚本设置，对交互式 shell 可见（例如 `docker exec -it synapse-agent synapse config set ...` 也会被屏蔽）
 
 要更改配置，请编辑你的 Nix 配置并运行 `sudo nixos-rebuild switch`。
 
@@ -567,25 +567,25 @@ scp "${state_files[@]}" server:/var/lib/hermes/.hermes/mcp-tokens/
 本节仅在使用 `container.enable = true` 时相关。原生模式部署可跳过。
 :::
 
-启用容器模式后，hermes 在持久化 Ubuntu 容器内运行，Nix 构建的二进制文件以只读方式从主机绑定挂载：
+启用容器模式后，synapse 在持久化 Ubuntu 容器内运行，Nix 构建的二进制文件以只读方式从主机绑定挂载：
 
 ```
 主机                                    容器
 ────                                    ─────────
-/nix/store/...-hermes-agent-0.1.0  ──►  /nix/store/... (ro)
-~/.hermes -> /var/lib/hermes/.hermes       （符号链接桥接，按 hostUsers）
-/var/lib/hermes/                    ──►  /data/          (rw)
+/nix/store/...-synapse-agent-0.1.0  ──►  /nix/store/... (ro)
+~/.synapse -> /var/lib/synapse/.synapse       （符号链接桥接，按 hostUsers）
+/var/lib/synapse/                    ──►  /data/          (rw)
   ├── current-package -> /nix/store/...    （符号链接，每次重建更新）
   ├── .gc-root -> /nix/store/...           （防止 nix-collect-garbage）
   ├── .container-identity                  （sha256 哈希，触发重建）
-  ├── .hermes/                             （HERMES_HOME）
+  ├── .synapse/                             （SYNAPSE_HOME）
   │   ├── .env                             （从 environment + environmentFiles 合并）
   │   ├── config.yaml                      （Nix 生成，激活时深度合并）
   │   ├── .managed                         （标记文件）
   │   ├── .container-mode                  （路由元数据：backend、exec_user 等）
   │   ├── state.db, sessions/, memories/   （运行时状态）
   │   └── mcp-tokens/                      （MCP 服务器的 OAuth token）
-  ├── home/                                ──►  /home/hermes    (rw)
+  ├── home/                                ──►  /home/synapse    (rw)
   └── workspace/                           （MESSAGING_CWD）
       ├── SOUL.md                          （来自 documents 选项）
       └── （Agent 创建的文件）
@@ -593,13 +593,13 @@ scp "${state_files[@]}" server:/var/lib/hermes/.hermes/mcp-tokens/
 容器可写层（apt/pip/npm）：   /usr, /usr/local, /tmp
 ```
 
-Nix 构建的二进制文件能在 Ubuntu 容器内运行，是因为 `/nix/store` 被绑定挂载——它携带自己的解释器和所有依赖，不依赖容器的系统库。容器入口点通过 `current-package` 符号链接解析：`/data/current-package/bin/hermes gateway run --replace`。执行 `nixos-rebuild switch` 时，只更新符号链接——容器继续运行。
+Nix 构建的二进制文件能在 Ubuntu 容器内运行，是因为 `/nix/store` 被绑定挂载——它携带自己的解释器和所有依赖，不依赖容器的系统库。容器入口点通过 `current-package` 符号链接解析：`/data/current-package/bin/synapse gateway run --replace`。执行 `nixos-rebuild switch` 时，只更新符号链接——容器继续运行。
 
 ### 各事件的持久性
 
-| 事件 | 容器重建？ | `/data`（状态） | `/home/hermes` | 可写层（`apt`/`pip`/`npm`） |
+| 事件 | 容器重建？ | `/data`（状态） | `/home/synapse` | 可写层（`apt`/`pip`/`npm`） |
 |---|---|---|---|---|
-| `systemctl restart hermes-agent` | 否 | 保留 | 保留 | 保留 |
+| `systemctl restart synapse-agent` | 否 | 保留 | 保留 | 保留 |
 | `nixos-rebuild switch`（代码变更） | 否（更新符号链接） | 保留 | 保留 | 保留 |
 | 主机重启 | 否 | 保留 | 保留 | 保留 |
 | `nix-collect-garbage` | 否（GC root） | 保留 | 保留 | 保留 |
@@ -607,76 +607,76 @@ Nix 构建的二进制文件能在 Ubuntu 容器内运行，是因为 `/nix/stor
 | 卷/选项变更 | **是** | 保留 | 保留 | **丢失** |
 | `environment`/`environmentFiles` 变更 | 否 | 保留 | 保留 | 保留 |
 
-仅当容器的**身份哈希**发生变化时才会重建容器。哈希涵盖：schema 版本、镜像、`extraVolumes`、`extraOptions` 和入口点脚本。环境变量、settings、文档或 hermes 包本身的变更**不会**触发重建。
+仅当容器的**身份哈希**发生变化时才会重建容器。哈希涵盖：schema 版本、镜像、`extraVolumes`、`extraOptions` 和入口点脚本。环境变量、settings、文档或 synapse 包本身的变更**不会**触发重建。
 
 :::warning[可写层丢失]
-当身份哈希发生变化（镜像升级、新卷、新容器选项）时，容器会被销毁并从 `container.image` 的全新拉取重建。可写层中通过 `apt install`、`pip install` 或 `npm install` 安装的包将丢失。`/data` 和 `/home/hermes` 中的状态会保留（这些是绑定挂载）。
+当身份哈希发生变化（镜像升级、新卷、新容器选项）时，容器会被销毁并从 `container.image` 的全新拉取重建。可写层中通过 `apt install`、`pip install` 或 `npm install` 安装的包将丢失。`/data` 和 `/home/synapse` 中的状态会保留（这些是绑定挂载）。
 
-如果 Agent 依赖特定包，考虑将其烘焙到自定义镜像中（`container.image = "my-registry/hermes-base:latest"`），或在 Agent 的 SOUL.md 中编写安装脚本。
+如果 Agent 依赖特定包，考虑将其烘焙到自定义镜像中（`container.image = "my-registry/synapse-base:latest"`），或在 Agent 的 SOUL.md 中编写安装脚本。
 :::
 
 ### GC Root 保护
 
-`preStart` 脚本在 `${stateDir}/.gc-root` 创建一个指向当前 hermes 包的 GC root。这可以防止 `nix-collect-garbage` 删除正在运行的二进制文件。如果 GC root 损坏，重启服务会重新创建它。
+`preStart` 脚本在 `${stateDir}/.gc-root` 创建一个指向当前 synapse 包的 GC root。这可以防止 `nix-collect-garbage` 删除正在运行的二进制文件。如果 GC root 损坏，重启服务会重新创建它。
 
 ---
 
 ## 插件
 
-NixOS 模块支持声明式插件安装——无需命令式的 `hermes plugins install`。
+NixOS 模块支持声明式插件安装——无需命令式的 `synapse plugins install`。
 
 ### 目录插件（`extraPlugins`）
 
-对于只包含 `plugin.yaml` + `__init__.py` 的源码树插件（例如 [hermes-lcm](https://github.com/stephenschoettler/hermes-lcm)）：
+对于只包含 `plugin.yaml` + `__init__.py` 的源码树插件（例如 [synapse-lcm](https://github.com/stephenschoettler/synapse-lcm)）：
 
 ```nix
-services.hermes-agent.extraPlugins = [
+services.synapse-agent.extraPlugins = [
   (pkgs.fetchFromGitHub {
     owner = "stephenschoettler";
-    repo = "hermes-lcm";
+    repo = "synapse-lcm";
     rev = "v0.7.0";
     hash = "sha256-...";
   })
 ];
 ```
 
-插件在激活时以符号链接方式安装到 `$HERMES_HOME/plugins/`。Hermes 通过其正常的目录扫描发现它们。从列表中移除插件并运行 `nixos-rebuild switch` 会删除符号链接。
+插件在激活时以符号链接方式安装到 `$SYNAPSE_HOME/plugins/`。Synapse 通过其正常的目录扫描发现它们。从列表中移除插件并运行 `nixos-rebuild switch` 会删除符号链接。
 
 ### 入口点插件（`extraPythonPackages`）
 
-对于通过 `[project.entry-points."hermes_agent.plugins"]` 注册的 pip 打包插件（例如 [rtk-hermes](https://github.com/ogallotti/rtk-hermes)）：
+对于通过 `[project.entry-points."synapse_agent.plugins"]` 注册的 pip 打包插件（例如 [rtk-synapse](https://github.com/ogallotti/rtk-synapse)）：
 
 ```nix
-services.hermes-agent.extraPythonPackages = [
-  (config.services.hermes-agent.package.python.pkgs.buildPythonPackage {
-    pname = "rtk-hermes";
+services.synapse-agent.extraPythonPackages = [
+  (config.services.synapse-agent.package.python.pkgs.buildPythonPackage {
+    pname = "rtk-synapse";
     version = "1.0.0";
     src = pkgs.fetchFromGitHub {
       owner = "ogallotti";
-      repo = "rtk-hermes";
+      repo = "rtk-synapse";
       rev = "v1.0.0";
       hash = "sha256-...";
     };
     format = "pyproject";
-    build-system = [ config.services.hermes-agent.package.python.pkgs.setuptools ];
+    build-system = [ config.services.synapse-agent.package.python.pkgs.setuptools ];
   })
 ];
 ```
 
-该包的 `site-packages` 会添加到 hermes wrapper 的 PYTHONPATH 中。`importlib.metadata` 在会话启动时发现入口点。
+该包的 `site-packages` 会添加到 synapse wrapper 的 PYTHONPATH 中。`importlib.metadata` 在会话启动时发现入口点。
 
 ### 可选依赖组（`extraDependencyGroups`）
 
-对于已在 hermes-agent 的 `pyproject.toml` 中声明、但所选包尚未附带的可选 extras，使用 `extraDependencyGroups` 在构建时将其包含到封闭的 venv 中：
+对于已在 synapse-agent 的 `pyproject.toml` 中声明、但所选包尚未附带的可选 extras，使用 `extraDependencyGroups` 在构建时将其包含到封闭的 venv 中：
 
 ```nix
 # 在包已附带的组之上添加 Mistral SDK
-services.hermes-agent.extraDependencyGroups = [ "mistral" ];
+services.synapse-agent.extraDependencyGroups = [ "mistral" ];
 ```
 
-这由 uv 与核心依赖在单次解析中完成——不需要 PYTHONPATH 补丁，没有冲突风险。可用的组与 `pyproject.toml` 中 `[project.optional-dependencies]` 的键对应（例如 `"voice"`、`"matrix"`、`"mistral"`、`"bedrock"`）。`google-meet` extra 已不存在，请将其从 `extraDependencyGroups` 中移除；Meet 支持由目录插件 [`google-meet`](https://github.com/NousResearch/hermes-official-plugins/tree/main/google-meet) 提供，它会自行安装所需的 Python 依赖（Playwright、`websockets`）。在 Nix 上仅有插件源码并不会带来这些依赖：请通过 [`extraPlugins`](#directory-plugins-extraplugins) 添加插件，并通过 `extraPythonPackages` 添加 Playwright（`websockets` 已随 Hermes 提供），例如 `extraPythonPackages = with config.services.hermes-agent.package.python.pkgs; [ playwright ];`。
+这由 uv 与核心依赖在单次解析中完成——不需要 PYTHONPATH 补丁，没有冲突风险。可用的组与 `pyproject.toml` 中 `[project.optional-dependencies]` 的键对应（例如 `"voice"`、`"matrix"`、`"mistral"`、`"bedrock"`）。`google-meet` extra 已不存在，请将其从 `extraDependencyGroups` 中移除；Meet 支持由目录插件 [`google-meet`](https://github.com/NousResearch/synapse-official-plugins/tree/main/google-meet) 提供，它会自行安装所需的 Python 依赖（Playwright、`websockets`）。在 Nix 上仅有插件源码并不会带来这些依赖：请通过 [`extraPlugins`](#directory-plugins-extraplugins) 添加插件，并通过 `extraPythonPackages` 添加 Playwright（`websockets` 已随 Synapse 提供），例如 `extraPythonPackages = with config.services.synapse-agent.package.python.pkgs; [ playwright ];`。
 
-`extraDependencyGroups` 和 `extraPythonPackages` 是在所选包已附带的组之上**追加**，从不替换它们。`default` 包已附带 `messaging`、`voice`、`exa` 等组，因此再写这些组不会有任何变化；`pkgs.hermes-agent.override { extraDependencyGroups = [ ... ]; }` 同理。如需更小的构建，请从更小的包开始：`package = inputs.hermes-agent.packages.${system}.minimal;`（或 `#messaging`），或使用 `.override { defaultDependencyGroups = [ ]; }` 去掉附带的组，只列出你需要的组。
+`extraDependencyGroups` 和 `extraPythonPackages` 是在所选包已附带的组之上**追加**，从不替换它们。`default` 包已附带 `messaging`、`voice`、`exa` 等组，因此再写这些组不会有任何变化；`pkgs.synapse-agent.override { extraDependencyGroups = [ ... ]; }` 同理。如需更小的构建，请从更小的包开始：`package = inputs.synapse-agent.packages.${system}.minimal;`（或 `#messaging`），或使用 `.override { defaultDependencyGroups = [ ]; }` 去掉附带的组，只列出你需要的组。
 
 **何时使用哪个：**
 
@@ -692,9 +692,9 @@ services.hermes-agent.extraDependencyGroups = [ "mistral" ];
 带有第三方 Python 依赖的目录插件需要同时使用两个选项：
 
 ```nix
-services.hermes-agent = {
+services.synapse-agent = {
   extraPlugins = [ my-plugin-src ];          # 插件源码
-  extraPythonPackages = [ config.services.hermes-agent.package.python.pkgs.redis ];  # 其 Python 依赖
+  extraPythonPackages = [ config.services.synapse-agent.package.python.pkgs.redis ];  # 其 Python 依赖
   extraPackages = [ pkgs.redis ];            # 其需要的系统二进制文件
 };
 ```
@@ -705,14 +705,14 @@ services.hermes-agent = {
 
 ```nix
 {
-  inputs.hermes-agent.url = "github:NousResearch/hermes-agent";
-  outputs = { hermes-agent, nixpkgs, ... }: {
-    nixpkgs.overlays = [ hermes-agent.overlays.default ];
+  inputs.synapse-agent.url = "github:NousResearch/synapse-agent";
+  outputs = { synapse-agent, nixpkgs, ... }: {
+    nixpkgs.overlays = [ synapse-agent.overlays.default ];
     # 然后：
-    #   pkgs.hermes-agent.override { extraPythonPackages = [...]; }
-    #   pkgs.hermes-agent.override { extraDependencyGroups = [ "mistral" ]; }
+    #   pkgs.synapse-agent.override { extraPythonPackages = [...]; }
+    #   pkgs.synapse-agent.override { extraDependencyGroups = [ "mistral" ]; }
     # 两者都是在 default 包附带的组之上追加。要去掉附带的组：
-    #   pkgs.hermes-agent.override { defaultDependencyGroups = [ ]; }
+    #   pkgs.synapse-agent.override { defaultDependencyGroups = [ ]; }
   };
 }
 ```
@@ -722,14 +722,14 @@ services.hermes-agent = {
 插件仍需在 `config.yaml` 中启用。通过声明式 settings 添加：
 
 ```nix
-services.hermes-agent.settings.plugins.enabled = [
-  "hermes-lcm"
+services.synapse-agent.settings.plugins.enabled = [
+  "synapse-lcm"
   "rtk-rewrite"
 ];
 ```
 
 :::note
-构建时冲突检查可防止插件包覆盖核心 hermes 依赖。如果插件提供了封闭 venv 中已有的包，`nixos-rebuild` 会以明确的错误失败。
+构建时冲突检查可防止插件包覆盖核心 synapse 依赖。如果插件提供了封闭 venv 中已有的包，`nixos-rebuild` 会以明确的错误失败。
 :::
 
 ---
@@ -739,15 +739,15 @@ services.hermes-agent.settings.plugins.enabled = [
 ### 开发 Shell
 
 该 flake 提供包含 `dev` 依赖组的可编辑 Python 环境，解释器主/次版本来自 PM 锁文件。
-`HERMES_PYTHON` 指向该解释器，不会把 Python 依赖安装到仓库内的 `.venv`。
+`SYNAPSE_PYTHON` 指向该解释器，不会把 Python 依赖安装到仓库内的 `.venv`。
 shell 还提供 Node.js 和运行时工具。pnpm hook 根据输入变更刷新 JS workspaces。
 
 ```bash
-cd hermes-agent
+cd synapse-agent
 nix develop
-"$HERMES_PYTHON" -c "import sys; print(sys.executable); print(sys.version)"
-hermes setup
-hermes chat
+"$SYNAPSE_PYTHON" -c "import sys; print(sys.executable); print(sys.version)"
+synapse setup
+synapse chat
 ```
 
 ### direnv（推荐）
@@ -755,7 +755,7 @@ hermes chat
 包含的 `.envrc` 会自动激活开发 shell：
 
 ```bash
-cd hermes-agent
+cd synapse-agent
 direnv allow    # 仅需一次
 # Nix 复用已构建的 Python 环境，pnpm hook 检查 JS 输入。
 ```
@@ -764,7 +764,7 @@ direnv allow    # 仅需一次
 
 flake 从一个 fixed-output pnpm store 构建所有 JavaScript 界面，其哈希保存在
 `nix/pnpm-deps-hash`。`pnpm-lock.yaml` 中新增、删除或重新解析某个包会改变这个哈希，
-在更新之前所有前端构建都会因哈希不匹配而失败。`hermes pm update --pnpm`、普通的
+在更新之前所有前端构建都会因哈希不匹配而失败。`synapse pm update --pnpm`、普通的
 `pnpm install` 和 `nix develop` 的 shell hook 只重写锁文件，不更新哈希。在仓库目录中运行：
 
 ```bash
@@ -787,7 +787,7 @@ nix flake check
 nix build .#checks.x86_64-linux.package-contents   # 二进制文件存在 + 版本
 nix build .#checks.x86_64-linux.entry-points-sync  # pyproject.toml ↔ Nix 包同步
 nix build .#checks.x86_64-linux.cli-commands        # gateway/config 子命令
-nix build .#checks.x86_64-linux.managed-guard       # HERMES_MANAGED 屏蔽变更操作
+nix build .#checks.x86_64-linux.managed-guard       # SYNAPSE_MANAGED 屏蔽变更操作
 nix build .#checks.x86_64-linux.bundled-skills      # 包中存在 skills
 nix build .#checks.x86_64-linux.config-roundtrip    # 合并脚本保留用户键
 ```
@@ -797,11 +797,11 @@ nix build .#checks.x86_64-linux.config-roundtrip    # 合并脚本保留用户�
 
 | 检查 | 测试内容 |
 |---|---|
-| `package-contents` | `hermes` 和 `hermes-agent` 二进制文件存在且 `hermes --version` 可运行 |
+| `package-contents` | `synapse` 和 `synapse-agent` 二进制文件存在且 `synapse --version` 可运行 |
 | `entry-points-sync` | `pyproject.toml` 中 `[project.scripts]` 的每个条目在 Nix 包中都有对应的封装二进制文件 |
-| `cli-commands` | `hermes --help` 暴露 `gateway` 和 `config` 子命令 |
-| `managed-guard` | `HERMES_MANAGED=true hermes config set ...` 打印 NixOS 错误 |
-| `bundled-skills` | skills 目录存在，包含 SKILL.md 文件，wrapper 中设置了 `HERMES_BUNDLED_SKILLS` |
+| `cli-commands` | `synapse --help` 暴露 `gateway` 和 `config` 子命令 |
+| `managed-guard` | `SYNAPSE_MANAGED=true synapse config set ...` 打印 NixOS 错误 |
+| `bundled-skills` | skills 目录存在，包含 SKILL.md 文件，wrapper 中设置了 `SYNAPSE_BUNDLED_SKILLS` |
 | `config-roundtrip` | 7 种合并场景：全新安装、Nix 覆盖、用户键保留、混合合并、MCP 累加合并、嵌套深度合并、幂等性 |
 
 </details>
@@ -814,14 +814,14 @@ nix build .#checks.x86_64-linux.config-roundtrip    # 合并脚本保留用户�
 
 | 选项 | 类型 | 默认值 | 描述 |
 |---|---|---|---|
-| `enable` | `bool` | `false` | 启用 hermes-agent 服务 |
-| `package` | `package` | `hermes-agent` | 使用的 hermes-agent 包 |
-| `user` | `str` | `"hermes"` | 系统用户 |
-| `group` | `str` | `"hermes"` | 系统组 |
+| `enable` | `bool` | `false` | 启用 synapse-agent 服务 |
+| `package` | `package` | `synapse-agent` | 使用的 synapse-agent 包 |
+| `user` | `str` | `"synapse"` | 系统用户 |
+| `group` | `str` | `"synapse"` | 系统组 |
 | `createUser` | `bool` | `true` | 自动创建用户/组 |
-| `stateDir` | `str` | `"/var/lib/hermes"` | 状态目录（`HERMES_HOME` 的父目录） |
+| `stateDir` | `str` | `"/var/lib/synapse"` | 状态目录（`SYNAPSE_HOME` 的父目录） |
 | `workingDirectory` | `str` | `"${stateDir}/workspace"` | Agent 工作目录（`MESSAGING_CWD`） |
-| `addToSystemPackages` | `bool` | `false` | 将 `hermes` CLI 添加到系统 PATH 并在系统范围内设置 `HERMES_HOME` |
+| `addToSystemPackages` | `bool` | `false` | 将 `synapse` CLI 添加到系统 PATH 并在系统范围内设置 `SYNAPSE_HOME` |
 
 ### 配置
 
@@ -834,7 +834,7 @@ nix build .#checks.x86_64-linux.config-roundtrip    # 合并脚本保留用户�
 
 | 选项 | 类型 | 默认值 | 描述 |
 |---|---|---|---|
-| `environmentFiles` | `listOf str` | `[]` | 包含密钥的 env 文件路径。激活时合并到 `$HERMES_HOME/.env` |
+| `environmentFiles` | `listOf str` | `[]` | 包含密钥的 env 文件路径。激活时合并到 `$SYNAPSE_HOME/.env` |
 | `environment` | `attrsOf str` | `{}` | 非密钥环境变量。**在 Nix store 中可见**——请勿在此放置密钥 |
 | `authFile` | `null` 或 `path` | `null` | OAuth 凭据预置文件。仅在首次部署时复制 |
 | `authFileForceOverwrite` | `bool` | `false` | 每次激活时始终从 `authFile` 覆盖 `auth.json` |
@@ -866,9 +866,9 @@ nix build .#checks.x86_64-linux.config-roundtrip    # 合并脚本保留用户�
 
 | 选项 | 类型 | 默认值 | 描述 |
 |---|---|---|---|
-| `extraArgs` | `listOf str` | `[]` | `hermes gateway` 的额外参数 |
-| `extraPackages` | `listOf package` | `[]` | Agent 可用的额外包。添加到 hermes 用户的每用户 profile，终端命令、skills 和 cron 任务均可见 |
-| `extraPlugins` | `listOf package` | `[]` | 以符号链接方式安装到 `$HERMES_HOME/plugins/` 的目录插件包。每个包必须包含 `plugin.yaml` |
+| `extraArgs` | `listOf str` | `[]` | `synapse gateway` 的额外参数 |
+| `extraPackages` | `listOf package` | `[]` | Agent 可用的额外包。添加到 synapse 用户的每用户 profile，终端命令、skills 和 cron 任务均可见 |
+| `extraPlugins` | `listOf package` | `[]` | 以符号链接方式安装到 `$SYNAPSE_HOME/plugins/` 的目录插件包。每个包必须包含 `plugin.yaml` |
 | `extraPythonPackages` | `listOf package` | `[]` | 添加到 PYTHONPATH 用于入口点插件发现的 Python 包。使用所选包的 `python.pkgs` 构建 |
 | `extraDependencyGroups` | `listOf str` | `[]` | 在 `package` 已附带的组之上追加的 pyproject.toml 可选 extras（例如 `["mistral"]`）。由 uv 解析——无冲突 |
 | `restart` | `str` | `"always"` | systemd `Restart=` 策略 |
@@ -883,7 +883,7 @@ nix build .#checks.x86_64-linux.config-roundtrip    # 合并脚本保留用户�
 | `container.image` | `str` | `"ubuntu:24.04"` | 基础镜像（运行时拉取） |
 | `container.extraVolumes` | `listOf str` | `[]` | 额外卷挂载（`host:container:mode`） |
 | `container.extraOptions` | `listOf str` | `[]` | 传递给 `docker create` 的额外参数 |
-| `container.hostUsers` | `listOf str` | `[]` | 获得 `~/.hermes` 符号链接（指向服务 stateDir）的交互式用户，自动加入 `hermes` 组 |
+| `container.hostUsers` | `listOf str` | `[]` | 获得 `~/.synapse` 符号链接（指向服务 stateDir）的交互式用户，自动加入 `synapse` 组 |
 
 ---
 
@@ -892,8 +892,8 @@ nix build .#checks.x86_64-linux.config-roundtrip    # 合并脚本保留用户�
 ### 原生模式
 
 ```
-/var/lib/hermes/                     # stateDir（归 hermes:hermes 所有，权限 0750）
-├── .hermes/                         # HERMES_HOME
+/var/lib/synapse/                     # stateDir（归 synapse:synapse 所有，权限 0750）
+├── .synapse/                         # SYNAPSE_HOME
 │   ├── config.yaml                  # Nix 生成（每次重建深度合并）
 │   ├── .managed                     # 标记：CLI 配置变更被屏蔽
 │   ├── .env                         # 从 environment + environmentFiles 合并
@@ -918,9 +918,9 @@ nix build .#checks.x86_64-linux.config-roundtrip    # 合并脚本保留用户�
 
 | 容器路径 | 主机路径 | 模式 | 说明 |
 |---|---|---|---|
-| `/nix/store` | `/nix/store` | `ro` | Hermes 二进制文件 + 所有 Nix 依赖 |
-| `/data` | `/var/lib/hermes` | `rw` | 所有状态、配置、工作区 |
-| `/home/hermes` | `${stateDir}/home` | `rw` | 持久化 Agent home——`pip install --user`、工具缓存 |
+| `/nix/store` | `/nix/store` | `ro` | Synapse 二进制文件 + 所有 Nix 依赖 |
+| `/data` | `/var/lib/synapse` | `rw` | 所有状态、配置、工作区 |
+| `/home/synapse` | `${stateDir}/home` | `rw` | 持久化 Agent home——`pip install --user`、工具缓存 |
 | `/usr`、`/usr/local`、`/tmp` | （可写层） | `rw` | `apt`/`pip`/`npm` 安装——重启后持久，重建后丢失 |
 
 ---
@@ -929,7 +929,7 @@ nix build .#checks.x86_64-linux.config-roundtrip    # 合并脚本保留用户�
 
 ```bash
 # 更新 flake 输入（在包含 flake.nix 的目录中运行）
-cd /etc/nixos && nix flake update hermes-agent
+cd /etc/nixos && nix flake update synapse-agent
 
 # 重建
 sudo nixos-rebuild switch
@@ -949,21 +949,21 @@ sudo nixos-rebuild switch
 
 ```bash
 # 两种模式使用相同的 systemd 单元
-journalctl -u hermes-agent -f
+journalctl -u synapse-agent -f
 
 # 容器模式：也可直接查看
-docker logs -f hermes-agent
+docker logs -f synapse-agent
 ```
 
 ### 容器检查
 
 ```bash
-systemctl status hermes-agent
-docker ps -a --filter name=hermes-agent
-docker inspect hermes-agent --format='{{.State.Status}}'
-docker exec -it hermes-agent bash
-docker exec hermes-agent readlink /data/current-package
-docker exec hermes-agent cat /data/.container-identity
+systemctl status synapse-agent
+docker ps -a --filter name=synapse-agent
+docker inspect synapse-agent --format='{{.State.Status}}'
+docker exec -it synapse-agent bash
+docker exec synapse-agent readlink /data/current-package
+docker exec synapse-agent cat /data/.container-identity
 ```
 
 ### 强制重建容器
@@ -971,10 +971,10 @@ docker exec hermes-agent cat /data/.container-identity
 如果需要重置可写层（全新 Ubuntu）：
 
 ```bash
-sudo systemctl stop hermes-agent
-docker rm -f hermes-agent
-sudo rm /var/lib/hermes/.container-identity
-sudo systemctl start hermes-agent
+sudo systemctl stop synapse-agent
+docker rm -f synapse-agent
+sudo rm /var/lib/synapse/.container-identity
+sudo systemctl start synapse-agent
 ```
 
 ### 验证密钥已加载
@@ -983,16 +983,16 @@ sudo systemctl start hermes-agent
 
 ```bash
 # 原生模式
-sudo -u hermes cat /var/lib/hermes/.hermes/.env
+sudo -u synapse cat /var/lib/synapse/.synapse/.env
 
 # 容器模式
-docker exec hermes-agent cat /data/.hermes/.env
+docker exec synapse-agent cat /data/.synapse/.env
 ```
 
 ### GC Root 验证
 
 ```bash
-nix-store --query --roots $(docker exec hermes-agent readlink /data/current-package)
+nix-store --query --roots $(docker exec synapse-agent readlink /data/current-package)
 ```
 
 ### 常见问题
@@ -1001,9 +1001,9 @@ nix-store --query --roots $(docker exec hermes-agent readlink /data/current-pack
 |---|---|---|
 | `Cannot save configuration: managed by NixOS` | CLI 守卫已激活 | 编辑 `configuration.nix` 并执行 `nixos-rebuild switch` |
 | 容器意外重建 | `extraVolumes`、`extraOptions` 或 `image` 发生变更 | 预期行为——可写层重置。重新安装包或使用自定义镜像 |
-| `hermes --version` 显示旧版本 | 容器未重启 | `systemctl restart hermes-agent` |
-| `/var/lib/hermes` 权限拒绝 | 状态目录为 `0750 hermes:hermes` | 使用 `docker exec` 或 `sudo -u hermes` |
-| `nix-collect-garbage` 删除了 hermes | GC root 缺失 | 重启服务（preStart 会重新创建 GC root） |
-| `no container with name or ID "hermes-agent"`（Podman） | Podman rootful 容器对普通用户不可见 | 为 podman 添加免密 sudo（参见[容器模式](#容器架构)章节） |
-| `unable to find user hermes` | 容器仍在启动中（入口点尚未创建用户） | 等待几秒后重试——CLI 会自动重试 |
-| 通过 `extraPackages` 添加的工具在终端中找不到 | 需要 `nixos-rebuild switch` 更新每用户 profile | 重建并重启：`nixos-rebuild switch && systemctl restart hermes-agent` |
+| `synapse --version` 显示旧版本 | 容器未重启 | `systemctl restart synapse-agent` |
+| `/var/lib/synapse` 权限拒绝 | 状态目录为 `0750 synapse:synapse` | 使用 `docker exec` 或 `sudo -u synapse` |
+| `nix-collect-garbage` 删除了 synapse | GC root 缺失 | 重启服务（preStart 会重新创建 GC root） |
+| `no container with name or ID "synapse-agent"`（Podman） | Podman rootful 容器对普通用户不可见 | 为 podman 添加免密 sudo（参见[容器模式](#容器架构)章节） |
+| `unable to find user synapse` | 容器仍在启动中（入口点尚未创建用户） | 等待几秒后重试——CLI 会自动重试 |
+| 通过 `extraPackages` 添加的工具在终端中找不到 | 需要 `nixos-rebuild switch` 更新每用户 profile | 重建并重启：`nixos-rebuild switch && systemctl restart synapse-agent` |

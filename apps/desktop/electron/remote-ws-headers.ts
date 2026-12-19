@@ -12,7 +12,7 @@ export interface RegistryGatewayWsConnection {
 
 interface RegistryGatewayWsUrlDependencies {
   ensureBackend: (connectionId: unknown, profile: unknown) => Promise<RegistryGatewayWsConnection>
-  /** *wake*: the user's own open of a Hermes Cloud machine, which waits out its cold start. */
+  /** *wake*: the user's own open of a Synapse Cloud machine, which waits out its cold start. */
   mintTicket: (baseUrl: string, headers?: Record<string, string>, wake?: boolean) => Promise<string>
   buildTicketUrl: (baseUrl: string, ticket: string) => string
   rememberHeaders: (wsUrl: string, headers?: Record<string, string>) => void
@@ -226,7 +226,7 @@ export function applyRemoteRequestHeaders(
 
 /**
  * The store's automatic dial of a connection (`wake: false`: a redial after the local gateway
- * restarted, a nudge) never wakes a sleeping Hermes Cloud machine: it is refused before any
+ * restarted, a nudge) never wakes a sleeping Synapse Cloud machine: it is refused before any
  * backend probe or ws-ticket mint reaches the machine, unless the machine listing confirms it
  * awake (*asleep*, the roster's own rule). The user's open (`wake: true`) and callers that name
  * no intent dial as before.
@@ -246,7 +246,7 @@ export async function refuseAutomaticDialWhileAsleep(
   const row = rows.find(entry => entry.id === connectionId)
 
   if (wake === false && row && (await asleep(row))) {
-    throw new Error(`The Hermes Cloud machine "${connectionId}" is asleep; open it to wake it.`)
+    throw new Error(`The Synapse Cloud machine "${connectionId}" is asleep; open it to wake it.`)
   }
 }
 

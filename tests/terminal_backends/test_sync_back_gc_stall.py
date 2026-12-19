@@ -37,12 +37,12 @@ def make_ssh_env(monkeypatch):
         env = ssh_mod.SSHEnvironment(host="h", user="u", probe_only=True)
         env._sync_manager = FileSyncManager(get_files_fn=list, upload_fn=env._run_ssh,
                                             delete_fn=env._run_ssh, bulk_download_fn=download)
-        env._sync_manager._pushed_hashes = {"/home/u/.hermes/skills/x.md": "0"}  # a prior push
+        env._sync_manager._pushed_hashes = {"/home/u/.synapse/skills/x.md": "0"}  # a prior push
         return env
 
     yield make
     for worker in threading.enumerate():  # a handed-off cleanup must not outlive the fakes
-        if worker.name.startswith("hermes-env-finalize-"):
+        if worker.name.startswith("synapse-env-finalize-"):
             worker.join(timeout=10)
 
 
@@ -57,7 +57,7 @@ def _write_empty_tar(dest) -> None:
 def test_collecting_an_ssh_env_on_the_event_loop_does_not_run_its_sync_back_there(make_ssh_env):
     release, finished, ran_on = threading.Event(), threading.Event(), []
 
-    def slow_download(dest):  # the SSH tar download of the remote .hermes
+    def slow_download(dest):  # the SSH tar download of the remote .synapse
         ran_on.append(threading.current_thread())
         release.wait(5)
         _write_empty_tar(dest)
@@ -149,7 +149,7 @@ def test_exit_drain_waits_for_a_docker_teardown_a_collected_env_started(monkeypa
 def test_collecting_an_env_while_the_profile_env_cache_is_locked_does_not_deadlock(make_ssh_env):
     """GC can fire on any thread, e.g. one inside ``load_env_file`` holding its cache lock; an
     inline cleanup there must not rebuild profile state through that same lock."""
-    from hermes_cli import profile_env
+    from synapse_cli import profile_env
 
     synced = threading.Event()
 
@@ -174,7 +174,7 @@ def test_collecting_an_env_while_the_profile_env_cache_is_locked_does_not_deadlo
 def test_a_finalizer_registering_while_its_thread_holds_the_drain_lock_does_not_deadlock(tmp_path):
     """A GC pass inside ``wait_for_finalizers`` (its thread holds the drain lock) can finalize an env
     that hands off; registering that worker must not wait on the lock its own thread holds."""
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from synapse_constants import reset_synapse_home_override, set_synapse_home_override
 
     cleaned = threading.Event()
 
@@ -185,11 +185,11 @@ def test_a_finalizer_registering_while_its_thread_holds_the_drain_lock_does_not_
         def cleanup(self):
             cleaned.set()
 
-    token = set_hermes_home_override(tmp_path / "profiles" / "other")
+    token = set_synapse_home_override(tmp_path / "profiles" / "other")
     try:
         env = OtherProfileEnv(cwd="/", timeout=1)
     finally:
-        reset_hermes_home_override(token)
+        reset_synapse_home_override(token)
 
     def finalize_under_the_drain_lock():
         with teardown_scope._FINALIZERS:
@@ -210,7 +210,7 @@ def test_a_worker_that_fails_to_start_is_not_awaited_at_exit(monkeypatch):
 
     monkeypatch.setattr(threading.Thread, "start", refuse)
     with pytest.raises(RuntimeError):
-        teardown_scope.start_finalizer_worker(lambda: None, name="hermes-env-finalize-refused", owner_home=None)
+        teardown_scope.start_finalizer_worker(lambda: None, name="synapse-env-finalize-refused", owner_home=None)
     monkeypatch.undo()
 
     assert teardown_scope.wait_for_finalizers(timeout=0.5)
@@ -230,7 +230,7 @@ def test_a_start_interrupted_after_launch_keeps_its_worker_counted_until_it_fini
 
     monkeypatch.setattr(threading.Thread, "start", start_then_interrupt)
     with pytest.raises(KeyboardInterrupt):
-        teardown_scope.start_finalizer_worker(cleanup, name="hermes-env-finalize-interrupted", owner_home=None)
+        teardown_scope.start_finalizer_worker(cleanup, name="synapse-env-finalize-interrupted", owner_home=None)
     monkeypatch.undo()
 
     assert entered.wait(10)

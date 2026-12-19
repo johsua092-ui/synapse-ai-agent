@@ -26,9 +26,9 @@ type RestartPreviewServer = NonNullable<ReturnType<typeof $restartPreviewServer.
 export function useOpenKeybindsListener(navigate: NavigateFunction) {
   useEffect(() => {
     const onOpenKeybinds = () => navigate(`${SETTINGS_ROUTE}?tab=keybinds`)
-    window.addEventListener('hermes:open-keybinds', onOpenKeybinds)
+    window.addEventListener('synapse:open-keybinds', onOpenKeybinds)
 
-    return () => window.removeEventListener('hermes:open-keybinds', onOpenKeybinds)
+    return () => window.removeEventListener('synapse:open-keybinds', onOpenKeybinds)
   }, [navigate])
 }
 
@@ -69,7 +69,7 @@ export function useFreshSessionRequest(startFreshSessionDraft: FreshSessionStart
   const freshSessionRequest = useStore($freshSessionRequest)
   const lastFreshRef = useRef(freshSessionRequest)
 
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
+  // eslint-disable-next-line synapse-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
   useEffect(() => {
     if (freshSessionRequest !== lastFreshRef.current) {
       lastFreshRef.current = freshSessionRequest
@@ -92,7 +92,7 @@ export function useBrowserDraftUrlSync(
   const served = useStore($freshSessionServed)
   const handledSequenceRef = useRef(0)
 
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- one-shot sequence watermark, not an atom mirror
+  // eslint-disable-next-line synapse-desktop/no-atom-mirrored-ref -- one-shot sequence watermark, not an atom mirror
   useEffect(() => {
     if (!committed || committed.sequence <= handledSequenceRef.current) {
       return
@@ -158,12 +158,12 @@ export function useGatewayScopeRefresh(
   activeConnectionId: null | string,
   activeGatewayProfile: string,
   refreshCurrentModel: (force: boolean) => Promise<unknown>,
-  refreshHermesConfig: (force: boolean) => Promise<unknown>
+  refreshSynapseConfig: (force: boolean) => Promise<unknown>
 ) {
   const gatewayScope = `${activeConnectionId ?? ''}\0${activeGatewayProfile}`
   const lastGatewayScopeRef = useRef(gatewayScope)
 
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
+  // eslint-disable-next-line synapse-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
   useEffect(() => {
     if (gatewayScope === lastGatewayScopeRef.current) {
       return
@@ -175,10 +175,10 @@ export function useGatewayScopeRefresh(
     // backend. These refreshes carry intent tokens so an in-flight picker
     // click still wins.
     void refreshCurrentModel(true)
-    void refreshHermesConfig(true)
+    void refreshSynapseConfig(true)
     void refreshActiveProfile()
     // Boot checks only the first agent; each pick has its own config.yaml.
     void warnIfConfigIssues()
     resetProjectTreeState()
-  }, [gatewayScope, refreshCurrentModel, refreshHermesConfig])
+  }, [gatewayScope, refreshCurrentModel, refreshSynapseConfig])
 }

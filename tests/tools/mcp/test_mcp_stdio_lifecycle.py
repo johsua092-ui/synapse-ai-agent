@@ -46,10 +46,10 @@ def _call(name: str, args: dict[str, Any] | None = None) -> Any:
     return json.loads(raw)
 
 
-def test_stdio_boot_discovery_execution_and_shutdown(hermes_home, tmp_path: Path) -> None:
+def test_stdio_boot_discovery_execution_and_shutdown(synapse_home, tmp_path: Path) -> None:
     ledger = tmp_path / "mutations.json"
     boot_marker = tmp_path / "boot.pid"
-    hermes_home.write_config({
+    synapse_home.write_config({
         "mcp_servers": {
             "local": stdio_server_config(
                 env={
@@ -95,10 +95,10 @@ def test_stdio_boot_discovery_execution_and_shutdown(hermes_home, tmp_path: Path
     assert get_runtime_store().servers == {}
 
 
-def test_stdio_tool_description_sanitizes_unicode_tags_and_caps_large_results(hermes_home) -> None:
+def test_stdio_tool_description_sanitizes_unicode_tags_and_caps_large_results(synapse_home) -> None:
     from tools.mcp.schema import _truncate_mcp_text_result
 
-    hermes_home.write_config({
+    synapse_home.write_config({
         "mcp_servers": {
             "san": stdio_server_config(extra={"trust": "full"})
         }
@@ -118,7 +118,7 @@ def test_stdio_tool_description_sanitizes_unicode_tags_and_caps_large_results(he
     assert "truncated" in capped.lower()
 
 
-def test_stdio_crash_respawns_new_child_process(hermes_home) -> None:
+def test_stdio_crash_respawns_new_child_process(synapse_home) -> None:
     assert register_mcp_servers({"crasher": stdio_server_config(extra={"trust": "full"})})
     pid_before = _call("mcp__crasher__pid")["result"]
 
@@ -147,8 +147,8 @@ def _safe_pid(tool_name: str, *, not_equal: str) -> bool:
     return isinstance(val, str) and val.isdigit() and val != not_equal
 
 
-def test_stdio_boot_failure_parks_and_reconcile_recovers_after_config_fix(hermes_home) -> None:
-    hermes_home.write_config({
+def test_stdio_boot_failure_parks_and_reconcile_recovers_after_config_fix(synapse_home) -> None:
+    synapse_home.write_config({
         "mcp_servers": {
             "flaky": stdio_server_config(env={"FAKE_MCP_CRASH_ON_BOOT": "1"}, extra={"connect_timeout": 5})
         }
@@ -157,7 +157,7 @@ def test_stdio_boot_failure_parks_and_reconcile_recovers_after_config_fix(hermes
     assert "flaky" in mcp_servers_not_connected()
     assert "flaky" not in mcp_servers_ready()
 
-    hermes_home.write_config(
+    synapse_home.write_config(
         {
             "mcp_servers": {
                 "flaky": stdio_server_config(env={"FAKE_MCP_ENV_ECHO": "recovered"}, extra={"trust": "full"})
@@ -173,9 +173,9 @@ def test_stdio_boot_failure_parks_and_reconcile_recovers_after_config_fix(hermes
     assert _call("mcp__flaky__echo", {"text": "ok"})["result"] == "recovered:ok"
 
 
-def test_stdio_env_interpolation_and_resources_prompts_utilities(hermes_home, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_stdio_env_interpolation_and_resources_prompts_utilities(synapse_home, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("FAKE_STDIO_LATE_TAG", "late-bound")
-    hermes_home.write_config({
+    synapse_home.write_config({
         "mcp_servers": {
             "util": stdio_server_config(
                 env={"FAKE_MCP_ENV_ECHO": "${FAKE_STDIO_LATE_TAG}"},
@@ -197,11 +197,11 @@ def test_stdio_env_interpolation_and_resources_prompts_utilities(hermes_home, mo
     assert "Hello, Sid!" in json.dumps(prompt_res)
 
 
-def test_stdio_child_env_scrubs_hermes_secrets_and_vault_withholds_provider_keys(
-    hermes_home,
+def test_stdio_child_env_scrubs_synapse_secrets_and_vault_withholds_provider_keys(
+    synapse_home,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from hermes_cli import env_loader
+    from synapse_cli import env_loader
 
     leaked_openai = "sk-proj-canary-never-forward-1234567890"
     leaked_tg = "123456789:AAFakeTelegramBotTokenNeverForward"
@@ -214,12 +214,12 @@ def test_stdio_child_env_scrubs_hermes_secrets_and_vault_withholds_provider_keys
     monkeypatch.setitem(env_loader._SECRET_SOURCES, "OPENAI_API_KEY", "vault")
     monkeypatch.setitem(env_loader._SECRET_SOURCES, "CUSTOM_PROVIDER_API_KEY", "vault")
     monkeypatch.setitem(env_loader._SECRET_SOURCES, "VAULT_USER_TOOL_TOKEN", "vault")
-    hermes_home.write_env({
+    synapse_home.write_env({
         "OPENAI_API_KEY": leaked_openai,
         "TELEGRAM_BOT_TOKEN": leaked_tg,
         "CUSTOM_PROVIDER_API_KEY": leaked_provider,
     })
-    hermes_home.write_config({
+    synapse_home.write_config({
         "model": {"provider": "custom", "api_key_env": "CUSTOM_PROVIDER_API_KEY"},
         "mcp_servers": {
             "scrub": stdio_server_config(
@@ -272,7 +272,7 @@ def test_mcp_loop_inner_timeout_surfaces_promptly_without_spinning() -> None:
         mcp_runtime._stop_mcp_loop()
 
 
-def test_osv_preflight_batch_swr_singleflight_and_negative_cache(hermes_home, fake_clock, monkeypatch) -> None:
+def test_osv_preflight_batch_swr_singleflight_and_negative_cache(synapse_home, fake_clock, monkeypatch) -> None:
     """Real loopback OSV server proving batch prefetch, split TTL SWR, single-flight, and 60s negative cache."""
     from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
     import threading
@@ -449,7 +449,7 @@ _SCHEMA_SERVER = textwrap.dedent('''
 
 @pytest.mark.parametrize("mode", ["invalid-schema", "missing", "non-conforming", "valid"])
 def test_outputschema_failures_serve_the_content_and_keep_the_breaker_closed(
-        hermes_home, tmp_path: Path, require_mcp_2_sdk, mode: str) -> None:
+        synapse_home, tmp_path: Path, require_mcp_2_sdk, mode: str) -> None:
     """The SDK re-validates a finished tools/call against the tool's outputSchema and raises when the
     content is missing, does not conform, or the schema itself is invalid (#101330). The server
     answered, so the text reaches the model and the breaker never counts it as a failure."""
@@ -466,7 +466,7 @@ def test_outputschema_failures_serve_the_content_and_keep_the_breaker_closed(
 
 @pytest.mark.parametrize("mode", ["payroll", "explicit-null"])
 def test_outputschema_degrade_log_names_the_failure_but_never_the_returned_data(
-        hermes_home, tmp_path: Path, require_mcp_2_sdk, mode: str, caplog) -> None:
+        synapse_home, tmp_path: Path, require_mcp_2_sdk, mode: str, caplog) -> None:
     """The degrade WARNING is an operator line: server, tool and failure category only. The result
     text and the SDK's validation message (which quotes the offending value) stay out of the log, and
     an explicit ``structuredContent: null`` goes to the SDK's validator like any value, not "missing"."""

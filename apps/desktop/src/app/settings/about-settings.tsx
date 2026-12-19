@@ -69,7 +69,7 @@ function AppUpdatesSettings({ includeUninstall }: AppUpdatesSettingsProps): Reac
   const clientStatus = useStore($updateStatus)
   const connection = useStore($connection)
   const remote = connection?.mode === 'remote'
-  // Hermes Cloud updates its agents itself: no checker, channel or Update button for what it owns.
+  // Synapse Cloud updates its agents itself: no checker, channel or Update button for what it owns.
   const cloudOwned = useStore($cloudOwnsUpdates)
   const showBackend = remote && !cloudOwned.backend
   const hasClientChannel =

@@ -1,7 +1,7 @@
-import { JsonRpcGatewayError } from '@hermes/shared'
+import { JsonRpcGatewayError } from '@synapse/shared'
 import { afterEach, beforeEach, describe, expect, it, type Mock, vi } from 'vitest'
 
-import { hermesApi } from '@/api/client'
+import { synapseApi } from '@/api/client'
 import { type ChatMessage, finalizeInterruptedMessages, textPart, toChatMessages } from '@/lib/chat-messages'
 import { createClientSessionState } from '@/lib/chat-runtime'
 import { readDesktopFileDataUrl } from '@/lib/desktop-fs'
@@ -28,7 +28,7 @@ import {
 
 vi.mock('@/api/client', async importOriginal => ({
   ...(await importOriginal<Record<string, unknown>>()),
-  hermesApi: vi.fn()
+  synapseApi: vi.fn()
 }))
 
 vi.mock('@/lib/desktop-fs', async importOriginal => ({
@@ -1115,7 +1115,7 @@ describe('failed-turn notice retry payload', () => {
   it('uploads a canonical image read through the session FS route', async () => {
     $connection.set({ mode: 'remote', wsUrl: 'wss://host.example/api/ws?native_dial=browser' } as never)
     vi.mocked(readDesktopFileDataUrl).mockResolvedValue('data:image/png;base64,AAAA')
-    vi.mocked(hermesApi).mockResolvedValue({ path: '/profile/cache/images/shot.png', mime_type: 'image/png' })
+    vi.mocked(synapseApi).mockResolvedValue({ path: '/profile/cache/images/shot.png', mime_type: 'image/png' })
 
     const plan = failedTurnPlan()
     const request = vi.fn(async () => ({ status: 'streaming' }))
@@ -1140,7 +1140,7 @@ describe('failed-turn notice retry payload', () => {
       '/tmp/shot.png',
       expect.objectContaining({ sessionId: 'session' })
     )
-    expect(hermesApi).toHaveBeenCalledWith(
+    expect(synapseApi).toHaveBeenCalledWith(
       expect.objectContaining({
         method: 'POST',
         path: '/api/chat/image-upload',
@@ -1156,7 +1156,7 @@ describe('failed-turn notice retry payload', () => {
   it('uses the image-only prompt when canonical attachment text is otherwise empty', async () => {
     $connection.set({ mode: 'remote', wsUrl: 'wss://host.example/api/ws?native_dial=browser' } as never)
     vi.mocked(readDesktopFileDataUrl).mockResolvedValue('data:image/png;base64,AAAA')
-    vi.mocked(hermesApi).mockResolvedValue({ path: '/profile/cache/images/shot.png', mime_type: 'image/png' })
+    vi.mocked(synapseApi).mockResolvedValue({ path: '/profile/cache/images/shot.png', mime_type: 'image/png' })
 
     const plan = planReload(
       [

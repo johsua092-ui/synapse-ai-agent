@@ -1,0 +1,17 @@
+name: synapse-terminal
+repo: https://github.com/Adolanium/synapse-terminal
+sha: c31f2b4953707f706eee2632ef4ba8e558330c44
+version: "0.0.6"
+requires_synapse: ">=0.21.6"
+image: https://raw.githubusercontent.com/Adolanium/synapse-terminal/c31f2b4953707f706eee2632ef4ba8e558330c44/assets/catalog-banner.png
+description: "Run the Synapse terminal interface in a Synapse Desktop workspace tab. Disclosure — opening the TUI connects to the selected gateway's /api/pty WebSocket through the Desktop SDK (resolveSiblingWsUrl). The dashboard runs synapse --tui and receives terminal input. The chat rail lists recent sessions with session.list. Settings stay in Synapse plugin storage. No tools are exposed to the model."
+maintainer: Adolanium
+tier: community
+category: desktop
+docs_url: https://github.com/Adolanium/synapse-terminal#readme
+capabilities:
+  provides_tools: []
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []
+subdir: catalog

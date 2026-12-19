@@ -62,9 +62,9 @@ def test_titled_admonition_becomes_bracket_form(norm):
     assert flagged == []
 
 def test_titled_admonition_title_with_markup_is_preserved_verbatim(norm):
-    text = ":::warning `--dev` and `HERMES_TUI_DIR` are mutually exclusive\nBody.\n:::\n"
+    text = ":::warning `--dev` and `SYNAPSE_TUI_DIR` are mutually exclusive\nBody.\n:::\n"
     result, _ = norm.normalize_fumadocs_syntax(text)
-    assert ":::warning[`--dev` and `HERMES_TUI_DIR` are mutually exclusive]\n" in result
+    assert ":::warning[`--dev` and `SYNAPSE_TUI_DIR` are mutually exclusive]\n" in result
 
 def test_titled_admonition_inside_code_fence_is_untouched(norm):
     text = "```\n:::tip Not an admonition\n```\n:::tip Real\n"

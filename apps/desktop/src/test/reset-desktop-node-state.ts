@@ -2,7 +2,7 @@ import { vi } from 'vitest'
 
 import {
   captureDescriptors,
-  clearHermesGlobalKeys,
+  clearSynapseGlobalKeys,
   clearTrackedTimers,
   createTrackedTimerState,
   flushNanostoresBatchQueue,
@@ -45,7 +45,7 @@ const GLOBAL_RESET_KEYS = [
 const URL_STATIC_KEYS = ['createObjectURL', 'revokeObjectURL'] as const
 const CRYPTO_RESET_KEYS = ['subtle'] as const
 
-// Stored on a non-`hermes.` symbol so `vi.resetModules()` never discards the pristine
+// Stored on a non-`synapse.` symbol so `vi.resetModules()` never discards the pristine
 // per-worker Node baseline or stacks duplicate timer wrappers across files.
 const BASELINE_SYMBOL = Symbol.for('vitest.desktopNodeTestBaseline')
 
@@ -151,7 +151,7 @@ export function resetDesktopNodeFileState(): void {
     }
   }
 
-  clearHermesGlobalKeys(globalThis)
+  clearSynapseGlobalKeys(globalThis)
   resetSharedDesktopTestCaches()
   flushNanostoresBatchQueue()
   vi.resetModules()

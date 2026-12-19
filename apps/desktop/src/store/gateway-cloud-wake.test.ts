@@ -7,8 +7,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 const sockets: Array<{ connectionState: string }> = []
 
-vi.mock('@/hermes', () => ({
-  HermesGateway: class {
+vi.mock('@/synapse', () => ({
+  SynapseGateway: class {
     constructor() {
       sockets.push(this)
     }
@@ -54,7 +54,7 @@ beforeEach(() => {
   answerDial = async ({ profile }) => ({ port: 6161, profile, token: 'registry-token' })
   configureGatewayRegistry({ onEvent: vi.fn() })
   closeSecondaryGateways()
-  ;(window as unknown as { hermesDesktop: unknown }).hermesDesktop = {
+  ;(window as unknown as { synapseDesktop: unknown }).synapseDesktop = {
     getConnection: vi.fn(async () => ({ port: 4242, token: 'primary-token' })),
     getConnectionFor: vi.fn(async (dial: Dial) => {
       dials.push(dial)
@@ -69,7 +69,7 @@ beforeEach(() => {
 afterEach(() => {
   closeSecondaryGateways()
   vi.clearAllMocks()
-  delete (window as unknown as { hermesDesktop?: unknown }).hermesDesktop
+  delete (window as unknown as { synapseDesktop?: unknown }).synapseDesktop
 })
 
 it('an activation (rail switch, session resume) is the user’s open: its dial may wake the machine', async () => {
@@ -175,12 +175,12 @@ it('the user’s Reconnect during the ladder’s own redial joins it, and redoes
 // A cached descriptor, then the ticket mint meets the refused Nous login (Desktop main's structured
 // IPC rejection): the user's open still ends in the one Sign in again prompt, never a generic toast.
 it('a refusal at the ticket mint, after a cached descriptor, is the one sign-in prompt', async () => {
-  const { cloudSignInIpcSentinel, unwrapCloudSignInIpc } = await import('@hermes/shared')
+  const { cloudSignInIpcSentinel, unwrapCloudSignInIpc } = await import('@synapse/shared')
   const { $notifications } = await import('@/store/notifications')
   const { listenForCloudSignIn } = await import('@/lib/cloud-signin')
   const stop = listenForCloudSignIn(() => undefined)
-  const desktop = (window as unknown as { hermesDesktop: { getGatewayWsUrlFor: ReturnType<typeof vi.fn> } })
-    .hermesDesktop
+  const desktop = (window as unknown as { synapseDesktop: { getGatewayWsUrlFor: ReturnType<typeof vi.fn> } })
+    .synapseDesktop
 
   desktop.getGatewayWsUrlFor.mockImplementation(async () =>
     unwrapCloudSignInIpc(cloudSignInIpcSentinel({ connectionId: 'owl', detail: 'x', reason: 'insufficient_scope' }))

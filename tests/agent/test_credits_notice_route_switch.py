@@ -53,7 +53,7 @@ def test_the_off_route_clear_is_scoped_to_the_session_that_left_nous(depleted_no
 
 def test_switch_between_nous_models_keeps_the_credits_line(depleted_nous_agent):
     agent, _shown, cleared = depleted_nous_agent
-    _switch(agent, "Hermes-4-405B", "nous", NOUS_URL)
+    _switch(agent, "Synapse-4-405B", "nous", NOUS_URL)
     assert cleared == [] and agent.get_credits_state().depleted
 
 
@@ -156,7 +156,7 @@ def test_a_usage_band_change_replaces_the_line_without_clearing_it():
 
 def test_a_legacy_one_argument_clear_callback_gets_every_clear_once():
     from types import SimpleNamespace
-    from hermes_cli.gateway_agent import GatewayAgent
+    from synapse_cli.gateway_agent import GatewayAgent
     keys = []
     relay = SimpleNamespace(notice_clear_callback=keys.append)
     GatewayAgent._on_notice_clear(relay, {"key": "credits.depleted", "scope": "session"}, None, None)
@@ -182,9 +182,9 @@ def test_a_scope_aware_callback_that_raises_is_not_called_again_without_scope():
 def test_shown_lines_are_remembered_per_profile_home(tmp_path, monkeypatch):
     """Two profiles served by one process can hold the same session id: B leaving Nous must not take A's lines."""
     from agent.credits_tracker import forget_session_notices, remember_shown_notices
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "a"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / "a"))
     remember_shown_notices("same-sid", ["credits.depleted"], [])
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "b"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / "b"))
     assert forget_session_notices("same-sid") == set()
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "a"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / "a"))
     assert forget_session_notices("same-sid") == {"credits.depleted"}

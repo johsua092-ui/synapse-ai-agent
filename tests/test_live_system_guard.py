@@ -16,7 +16,7 @@ import pytest
 
 def test_argv_arguments_are_not_treated_as_executables(tmp_path):
     """A file argument whose basename is a killer name must not trip the
-    guard (the path contains "hermes" via the pytest tmp root)."""
+    guard (the path contains "synapse" via the pytest tmp root)."""
     target = tmp_path / "skill"
     target.write_text("just a filename\n")
     result = subprocess.run(["cat", str(target)], capture_output=True, text=True, check=False)
@@ -26,36 +26,36 @@ def test_argv_arguments_are_not_treated_as_executables(tmp_path):
 
 def test_direct_killer_argv_is_still_blocked():
     with pytest.raises(RuntimeError, match="live-system guard"):
-        subprocess.run(["pkill", "-f", "hermes-guard-regression-nomatch"], check=False)
+        subprocess.run(["pkill", "-f", "synapse-guard-regression-nomatch"], check=False)
 
 
 def test_wrapped_killer_command_is_still_blocked():
     """argv[0]-only scanning must not exempt commands hidden behind a
     shell wrapper."""
     with pytest.raises(RuntimeError, match="live-system guard"):
-        subprocess.run(["bash", "-c", "pkill -f hermes-guard-regression-nomatch"], check=False)
+        subprocess.run(["bash", "-c", "pkill -f synapse-guard-regression-nomatch"], check=False)
 
 
 def test_env_wrapped_killer_command_is_still_blocked():
     with pytest.raises(RuntimeError, match="live-system guard"):
-        subprocess.run(["env", "GUARD_TEST=1", "pkill", "-f", "hermes-guard-regression-nomatch"], check=False)
+        subprocess.run(["env", "GUARD_TEST=1", "pkill", "-f", "synapse-guard-regression-nomatch"], check=False)
 
 
 def test_gateway_start_inside_a_container_exec_is_not_blocked():
-    """``docker exec <ctr> hermes gateway start`` launches the gateway INSIDE the container,
+    """``docker exec <ctr> synapse gateway start`` launches the gateway INSIDE the container,
     where it cannot reach the host's systemd unit or webhook port; tests/docker/ depends on it.
     The binary is a stub so the argv stays exact without needing a Docker daemon."""
     import os
     import stat
 
-    stub_dir = os.path.join(os.environ["HERMES_HOME"], "stub-bin")
+    stub_dir = os.path.join(os.environ["SYNAPSE_HOME"], "stub-bin")
     os.makedirs(stub_dir, exist_ok=True)
     stub = os.path.join(stub_dir, "docker")
     with open(stub, "w") as fh:
         fh.write("#!/bin/sh\nexit 0\n")
     os.chmod(stub, os.stat(stub).st_mode | stat.S_IXUSR)
     result = subprocess.run(
-        [stub, "exec", "-u", "hermes", "ctr", "sh", "-c", "hermes -p prof gateway start"],
+        [stub, "exec", "-u", "synapse", "ctr", "sh", "-c", "synapse -p prof gateway start"],
         capture_output=True,
         text=True,
         check=False,
@@ -65,7 +65,7 @@ def test_gateway_start_inside_a_container_exec_is_not_blocked():
 
 def test_gateway_start_on_the_host_is_still_blocked():
     with pytest.raises(RuntimeError, match="REAL.*gateway runtime"):
-        subprocess.run(["python", "-m", "hermes_cli.main", "gateway", "start"], check=False)
+        subprocess.run(["python", "-m", "synapse_cli.main", "gateway", "start"], check=False)
 
 
 @pytest.mark.platforms("posix")
@@ -139,8 +139,8 @@ def test_custom_home_tmpdir_is_relocated_before_pytest_uses_it(tmp_path):
     home = tmp_path / "custom-home"
     scratch = home / "cache" / "scratch"
     scratch.mkdir(parents=True)
-    env = dict(os.environ, HERMES_HOME=str(home), TMPDIR=str(scratch))
-    env.pop("HERMES_SCRATCH_DIR", None)
+    env = dict(os.environ, SYNAPSE_HOME=str(home), TMPDIR=str(scratch))
+    env.pop("SYNAPSE_SCRATCH_DIR", None)
     result = subprocess.run(
         [sys.executable, "-c", "import tempfile, tests.conftest; print(tempfile.gettempdir())"],
         env=env, capture_output=True, text=True, check=True,
@@ -149,18 +149,18 @@ def test_custom_home_tmpdir_is_relocated_before_pytest_uses_it(tmp_path):
 
 
 def test_default_home_unmarked_tmpdir_is_relocated_before_pytest_uses_it(tmp_path):
-    # Model the operator's default root with a disposable HOME, not ~/.hermes.
+    # Model the operator's default root with a disposable HOME, not ~/.synapse.
     operator_home = tmp_path / "operator"
-    scratch = operator_home / ".hermes" / "cache" / "scratch"
+    scratch = operator_home / ".synapse" / "cache" / "scratch"
     scratch.mkdir(parents=True)
     env = dict(os.environ, HOME=str(operator_home), TMPDIR=str(scratch))
-    env.pop("HERMES_HOME", None)
-    env.pop("HERMES_SCRATCH_DIR", None)
+    env.pop("SYNAPSE_HOME", None)
+    env.pop("SYNAPSE_SCRATCH_DIR", None)
     result = subprocess.run(
         [sys.executable, "-c", "import tempfile, tests.conftest; print(tempfile.gettempdir())"],
         env=env, capture_output=True, text=True, check=True,
     )
-    assert not result.stdout.strip().startswith(str(operator_home / ".hermes"))
+    assert not result.stdout.strip().startswith(str(operator_home / ".synapse"))
 
 
 def _linux_child_subreaper_flag() -> int:
@@ -187,7 +187,7 @@ def test_classic_tmux_teardown_kills_detached_home_process_inside_guard(tmp_path
         pytest.skip("needs tmux")
 
     ch = ClassicHome(tmp_path / "run")
-    ch.hermes_home.mkdir(parents=True)
+    ch.synapse_home.mkdir(parents=True)
     ch.work.mkdir(parents=True)
     stop_calls: list[tuple[str, ...]] = []
     pane_code = (
@@ -218,12 +218,12 @@ def test_classic_tmux_teardown_kills_detached_home_process_inside_guard(tmp_path
         try:
             pane.launch()
             wait_until(
-                lambda: "TMUX_CHILD_READY" in pane.scrollback() and bool(home_pids(ch.hermes_home)),
+                lambda: "TMUX_CHILD_READY" in pane.scrollback() and bool(home_pids(ch.synapse_home)),
                 timeout=15.0,
                 what="tmux pane child to start",
             )
             server_pid = int(pane.tmux("display-message", "-p", "#{pid}").strip())
-            pane_pids = home_pids(ch.hermes_home)
+            pane_pids = home_pids(ch.synapse_home)
         finally:
             pane.kill()
         wait_until(
@@ -231,11 +231,11 @@ def test_classic_tmux_teardown_kills_detached_home_process_inside_guard(tmp_path
             timeout=10.0,
             what="tmux server to exit after kill-server",
         )
-        assert home_pids(ch.hermes_home), "SIGHUP-ignoring pane child should still be alive for kill_home_processes"
+        assert home_pids(ch.synapse_home), "SIGHUP-ignoring pane child should still be alive for kill_home_processes"
     finally:
         ch.reap()
 
-    assert not home_pids(ch.hermes_home)
+    assert not home_pids(ch.synapse_home)
     assert stop_calls == [("gateway", "stop", "--yes")]
     assert _linux_child_subreaper_flag() == before_subreaper
     for pid in (*pane_pids, server_pid):
@@ -254,7 +254,7 @@ def test_adopt_tmux_orphans_keeps_double_forked_home_process_in_subtree(tmp_path
     from tests.e2e.core.cli_tmux._classic import adopt_tmux_orphans, home_pids, kill_home_processes
     from tests.waiting import wait_until
 
-    fake_home = tmp_path / "hermes-home"
+    fake_home = tmp_path / "synapse-home"
     fake_home.mkdir()
     pid_file = tmp_path / "daemon.pid"
     launcher_code = (
@@ -270,7 +270,7 @@ def test_adopt_tmux_orphans_keeps_double_forked_home_process_in_subtree(tmp_path
 
     with adopt_tmux_orphans():
         try:
-            env = {**os.environ, "HERMES_HOME": str(fake_home)}
+            env = {**os.environ, "SYNAPSE_HOME": str(fake_home)}
             subprocess.run([sys.executable, "-c", launcher_code], env=env, check=True, timeout=15)
             daemon_pid = wait_until(
                 lambda: int(pid_file.read_text(encoding="utf-8-sig")) if pid_file.exists() and pid_file.read_text(encoding="utf-8-sig").strip().isdigit() else 0,

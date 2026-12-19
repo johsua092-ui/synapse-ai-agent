@@ -12,7 +12,7 @@ from types import SimpleNamespace
 import pytest
 
 from run_agent import AIAgent
-from tests.fakes.fake_llm_provider import FakeLLMServer, Text, ToolCall, write_hermes_home
+from tests.fakes.fake_llm_provider import FakeLLMServer, Text, ToolCall, write_synapse_home
 from tools.registry import registry
 
 # A tool whose run is when the user speaks (or types) over the turn: each ``_ASIDE_STEERS`` entry is
@@ -48,13 +48,13 @@ def test_voice_turn_routes_then_restores(tmp_path, monkeypatch, voice_window_ok)
     with FakeLLMServer([Text("main one"), Text("main two")]) as main, \
             FakeLLMServer([Text("voice reply")]) as voice:
         context = "128000" if voice_window_ok else "1000"
-        home = write_hermes_home(tmp_path / ".hermes", main.base_url, extra_config=(
+        home = write_synapse_home(tmp_path / ".synapse", main.base_url, extra_config=(
             "auxiliary:\n  voice_chat:\n    provider: custom\n"
             f"    base_url: {voice.base_url}\n    model: voice-model\n    api_key: sk-fake-voice\n"
             "custom_providers:\n  - name: voice\n"
             f"    base_url: {voice.base_url}\n    models:\n      voice-model:\n        context_length: {context}\n"
         ))
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        monkeypatch.setenv("SYNAPSE_HOME", str(home))
         agent = _agent(home, main.base_url)
 
         agent.reasoning_config = {"enabled": True, "effort": "high"}
@@ -160,8 +160,8 @@ def test_mid_voice_turn_reports_the_sessions_own_route(tmp_path, monkeypatch, se
             extra += f"    reasoning_effort: {voice_effort}\n"
         elif not separate_voice_model:
             extra = ""  # exercise a truly unconfigured voice slot
-        home = write_hermes_home(tmp_path / ".hermes", main.base_url, extra_config=extra)
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        home = write_synapse_home(tmp_path / ".synapse", main.base_url, extra_config=extra)
+        monkeypatch.setenv("SYNAPSE_HOME", str(home))
         agent = _agent(home, main.base_url)
         agent.reasoning_config = {"enabled": True, "effort": "high"}
         agent._voice_turn_pending = True
@@ -193,8 +193,8 @@ def test_spoken_reply_note_rides_only_the_spoken_turns_user_message(tmp_path, mo
     mine = "Always reply in English."
     with FakeLLMServer([Text("one"), Text("two"), Text("three")]) as main:
         extra = f"voice:\n  instructions: {mine!r}\n" + ("" if concise else "  concise_responses: false\n")
-        home = write_hermes_home(tmp_path / ".hermes", main.base_url, extra_config=extra)
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        home = write_synapse_home(tmp_path / ".synapse", main.base_url, extra_config=extra)
+        monkeypatch.setenv("SYNAPSE_HOME", str(home))
         agent = _agent(home, main.base_url)
 
         first = agent.run_conversation("typed question")
@@ -223,10 +223,10 @@ def test_live_voice_delegation_takes_only_the_voice_reasoning(tmp_path, monkeypa
     from gateway.session_surface import arm_surface_turn, surface_turn_scope
 
     with FakeLLMServer([Text("one"), Text("two"), Text("three")]) as main, FakeLLMServer([]) as voice:
-        home = write_hermes_home(tmp_path / ".hermes", main.base_url, extra_config=(
+        home = write_synapse_home(tmp_path / ".synapse", main.base_url, extra_config=(
             "auxiliary:\n  voice_chat:\n    provider: custom\n"
             f"    base_url: {voice.base_url}\n    model: voice-model\n    api_key: sk-fake-voice\n"))
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        monkeypatch.setenv("SYNAPSE_HOME", str(home))
         agent = _agent(home, main.base_url)
         agent.reasoning_config = {"enabled": True, "effort": "high"}
         history = None
@@ -247,8 +247,8 @@ def _steered_turn(tmp_path, monkeypatch, steers, *, spoken_turn=True):
     """One turn whose tool run takes *steers*; returns (stored steer rows, the user text the model got)."""
     words = "Which of Lisbon, Madrid and Paris is warmest this weekend?"
     with FakeLLMServer([ToolCall(_ASIDE_TOOL), Text("Rome it is. Lisbon is warmest.")]) as main:
-        home = write_hermes_home(tmp_path / ".hermes", main.base_url)
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        home = write_synapse_home(tmp_path / ".synapse", main.base_url)
+        monkeypatch.setenv("SYNAPSE_HOME", str(home))
         agent = AIAgent(
             model="fake-model", provider="custom", base_url=main.base_url, api_key="sk-fake-e2e",
             quiet_mode=True, skip_context_files=True, skip_memory=True, enabled_toolsets=[_ASIDE_TOOL])
@@ -304,8 +304,8 @@ def test_asides_a_voice_turn_ended_before_taking_come_back_as_one_turn(tmp_path,
 
     asides = ("How far along are you?", "And does it fold?")
     with FakeLLMServer([Text("typed"), Text("Nearly done. It does not fold.")]) as main:
-        home = write_hermes_home(tmp_path / ".hermes", main.base_url)
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        home = write_synapse_home(tmp_path / ".synapse", main.base_url)
+        monkeypatch.setenv("SYNAPSE_HOME", str(home))
         agent = _agent(home, main.base_url)
         history = None
         for next_turn in ("a typed question", None):
@@ -326,12 +326,12 @@ def test_asides_a_voice_turn_ended_before_taking_come_back_as_one_turn(tmp_path,
 def test_a_follow_up_the_client_submits_as_spoken_is_a_voice_aside_turn(tmp_path, monkeypatch):
     """Chained Voice Chat sends words heard as a turn finished, its answer unheard, as ``prompt.submit``
     with ``voice_aside`` (``agent._voice_aside_pending``): the row is the words, flagged, and the model
-    gets the chained note (Hermes may still owe the unheard answer). The next turn is plain."""
+    gets the chained note (Synapse may still owe the unheard answer). The next turn is plain."""
     from agent.voice_turn_route import VOICE_ASIDE_NOTE
 
     with FakeLLMServer([Text("Rome replaces Paris."), Text("typed reply")]) as main:
-        home = write_hermes_home(tmp_path / ".hermes", main.base_url)
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        home = write_synapse_home(tmp_path / ".synapse", main.base_url)
+        monkeypatch.setenv("SYNAPSE_HOME", str(home))
         agent = _agent(home, main.base_url)
         agent._voice_aside_pending = "chained"
         first = agent.run_conversation("Actually, swap Paris for Rome.")["messages"]

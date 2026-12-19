@@ -1,7 +1,7 @@
 """A pooled profile's sessions land in THAT profile's workspace (#87584).
 
 The Desktop spawns every pooled backend with the app-global
-``TERMINAL_CWD: hermesCwd`` (the launch profile's workspace). When a named
+``TERMINAL_CWD: synapseCwd`` (the launch profile's workspace). When a named
 profile's own ``terminal.cwd`` is a placeholder (``"."``) or unset,
 ``_completion_cwd`` fell through the profile-aware branch to
 ``_launch_configured_cwd()``/``TERMINAL_CWD`` — the launch (or another)
@@ -27,7 +27,7 @@ def test_named_profile_placeholder_cwd_falls_back_to_own_home(monkeypatch, tmp_p
     stale_env.mkdir()
 
     monkeypatch.setenv("TERMINAL_CWD", str(stale_env))
-    monkeypatch.setattr(server, "_hermes_home", launch_home)
+    monkeypatch.setattr(server, "_synapse_home", launch_home)
     monkeypatch.setattr(server, "_profile_home", lambda name: home if name else None)
 
     assert server._completion_cwd({"profile": "beta"}) == str(home)

@@ -153,7 +153,7 @@ class _Dialed(Exception):
 ])
 def test_require_https_downloads_refuses_the_http_npm_mirror(tmp_path, monkeypatch, config, refused):
     """security.require_https_downloads opts out of the http npm mirror: its pinned URL is refused before any dial."""
-    from hermes_cli.config import get_config_path
+    from synapse_cli.config import get_config_path
     from pm.downloader import Download, Source
 
     get_config_path().write_text(config, encoding="utf-8")
@@ -175,7 +175,7 @@ _STRICT = "security:\n  require_https_downloads: true\n"
 
 def test_require_https_downloads_accepts_verified_cached_bytes(tmp_path, monkeypatch):
     """A cache hit is local bytes the pin already verified: strict mode refuses transport, not those."""
-    from hermes_cli.config import get_config_path
+    from synapse_cli.config import get_config_path
     from pm.artifact_mirror import pinned_source
     from pm.downloader import Download
 
@@ -195,7 +195,7 @@ def test_require_https_downloads_accepts_verified_cached_bytes(tmp_path, monkeyp
 
 def test_require_https_downloads_keeps_the_loopback_mirror_size_cap(tmp_path, monkeypatch):
     """Strict mode leaves a loopback http registry allowed, and still capped like any http mirror."""
-    from hermes_cli.config import get_config_path
+    from synapse_cli.config import get_config_path
     from pm.downloader import _HTTP_MIRROR_MAX_BYTES, Download, Source
 
     get_config_path().write_text(_STRICT, encoding="utf-8")

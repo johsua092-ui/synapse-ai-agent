@@ -22,12 +22,12 @@ from tests.pm._fixtures import (
 # Spawns children with a home it builds itself; the parent's must stay real.
 pytestmark = pytest.mark.real_machine_home
 
-ABSENT = "hermes-nix-absent-dist>=1"
+ABSENT = "synapse-nix-absent-dist>=1"
 
 
 def _nix_package(tmp_path, monkeypatch, isolated_python, import_path=None) -> Path:
     """The Nix layout: the executing tree carries no stamp, lockfile or project file of its own
-    that PM may use; the wrapper's HERMES_INSTALL_ROOT names the directory holding the stamp,
+    that PM may use; the wrapper's SYNAPSE_INSTALL_ROOT names the directory holding the stamp,
     which names the package's PM runtime and the import path its build closed over (by default
     this interpreter's, where ``packaging`` lives)."""
     import sys
@@ -37,12 +37,12 @@ def _nix_package(tmp_path, monkeypatch, isolated_python, import_path=None) -> Pa
     runtime = tmp_path / "pm-runtime"
     runtime.mkdir()
     (runtime / "pm-runtime.json").write_text(json.dumps({"python": str(isolated_python), "sitePackages": site}), encoding="utf-8")
-    share = tmp_path / "share" / "hermes-agent"
+    share = tmp_path / "share" / "synapse-agent"
     share.mkdir(parents=True)
     path = [str(entry) for entry in import_path] if import_path is not None else [p for p in sys.path if p]
     (share / "install-stamp.json").write_text(json.dumps(
         {"distribution": "nix", "baseVersion": "1.2.3", "pmRuntime": str(runtime), "pythonPath": path}), encoding="utf-8")
-    monkeypatch.setenv("HERMES_INSTALL_ROOT", str(share))
+    monkeypatch.setenv("SYNAPSE_INSTALL_ROOT", str(share))
     executing = Path(paths.__file__).resolve().parent.parent
     assert paths.repo_root() == executing and not (executing / "install-stamp.json").exists()
     return executing
@@ -125,11 +125,11 @@ def test_an_unsatisfied_plugin_enabled_earlier_does_not_block_other_changes(clie
 
 def test_an_unsatisfied_plugin_enabled_earlier_does_not_block_calls_that_leave_it_enabled(client, tmp_path, monkeypatch,
                                                                                          isolated_python):
-    """Memory setup, an extra's setup and `hermes pm install` change no selection: only what they bring is judged."""
+    """Memory setup, an extra's setup and `synapse pm install` change no selection: only what they bring is judged."""
     import sys
 
     site = tmp_path / "app-site"
-    _distribution(site, "hermes-agent", "1.2.3", ["Provides-Extra: web", "Requires-Dist: packaging>=20; extra == 'web'"])
+    _distribution(site, "synapse-agent", "1.2.3", ["Provides-Extra: web", "Requires-Dist: packaging>=20; extra == 'web'"])
     _nix_package(tmp_path, monkeypatch, isolated_python, import_path=[site, *(entry for entry in sys.path if entry)])
     home = _home(tmp_path, {"broken": [ABSENT], "provider": ["packaging>=20"], "needy": [ABSENT]},
                  enabled=["broken", "webby"])
@@ -186,9 +186,9 @@ def test_a_plugin_update_follows_the_same_rule(client, tmp_path, monkeypatch, is
 def test_extras_are_checked_through_the_worker(client, tmp_path, monkeypatch, isolated_python):
     _nix_package(tmp_path, monkeypatch, isolated_python)
     (tmp_path / "home").mkdir()
-    with pytest.raises(InstallError, match="extra 'no-such-extra' \\(no such extra in this Hermes\\)") as caught:
+    with pytest.raises(InstallError, match="extra 'no-such-extra' \\(no such extra in this Synapse\\)") as caught:
         client.sync_venv(["no-such-extra"], explicit=True)
-    assert caught.value.remedy == "nothing was changed"  # no rebuild adds an extra Hermes does not declare
+    assert caught.value.remedy == "nothing was changed"  # no rebuild adds an extra Synapse does not declare
     assert client.venv_is_current() is True
     assert client.venv_is_current(extras=["no-such-extra"]) is False
     with pytest.raises(InstallError, match="part of its Nix package"):
@@ -236,7 +236,7 @@ def test_a_plugin_is_admitted_by_what_the_package_build_added_whatever_path_the_
 
 
 def test_a_nix_package_owes_no_pm_tools_once_pm_has_installed_one(tmp_path, monkeypatch, isolated_python):
-    """`hermes pm install python` leaves a facts file, as a plugin sync before this fix did (#145208).
+    """`synapse pm install python` leaves a facts file, as a plugin sync before this fix did (#145208).
     The tools the package puts on PATH still are not PM's to report, so an extra's install is not
     stopped at "tools not on PATH" (#161632)."""
     from pm.install import drift
@@ -248,7 +248,7 @@ def test_a_nix_package_owes_no_pm_tools_once_pm_has_installed_one(tmp_path, monk
 
 
 def test_pm_repair_on_a_nix_package_says_what_repairs_it(tmp_path, monkeypatch, isolated_python, capsys):
-    """The plugin loader tells a user with a missing dependency to run `hermes pm repair`."""
+    """The plugin loader tells a user with a missing dependency to run `synapse pm repair`."""
     from pm import cli
 
     _nix_package(tmp_path, monkeypatch, isolated_python)
@@ -289,7 +289,7 @@ def test_a_nix_stamp_without_an_import_path_is_a_build_error(tmp_path, monkeypat
     share = tmp_path / "share"
     share.mkdir()
     (share / "install-stamp.json").write_text(json.dumps({"distribution": "nix"}), encoding="utf-8")
-    monkeypatch.setenv("HERMES_INSTALL_ROOT", str(share))
+    monkeypatch.setenv("SYNAPSE_INSTALL_ROOT", str(share))
     with pytest.raises(InstallError, match="names no Python import path"):
         nix_admission.nix_package()
 
@@ -309,13 +309,13 @@ def test_missing_reports_extras_against_the_installed_core(tmp_path, monkeypatch
     from pm import nix_admission
 
     site = tmp_path / "site"
-    _distribution(site, "hermes-agent", "1.2.3", [
+    _distribution(site, "synapse-agent", "1.2.3", [
         "Provides-Extra: web", "Provides-Extra: voice", "Provides-Extra: all",
         "Requires-Dist: present-dist>=1; extra == 'web'",
         "Requires-Dist: absent-dist>=2; extra == 'voice'",
         "Requires-Dist: other-os-dist; sys_platform == 'no-such-os' and extra == 'web'",
-        "Requires-Dist: hermes-agent[web]; extra == 'all'",
-        "Requires-Dist: hermes-agent[voice]; extra == 'all'",
+        "Requires-Dist: synapse-agent[web]; extra == 'all'",
+        "Requires-Dist: synapse-agent[voice]; extra == 'all'",
     ])
     _distribution(site, "present-dist", "1.5")
     _distribution(site, "odd-dist", "1.0-nix-unstable")
@@ -323,7 +323,7 @@ def test_missing_reports_extras_against_the_installed_core(tmp_path, monkeypatch
     assert package.missing(["web"]) == []
     assert package.missing(["voice"]) == ["absent-dist>=2 (extra 'voice')"]
     assert package.missing(["all"]) == ["absent-dist>=2 (extra 'all')"]
-    assert package.missing(["unknown"]) == ["extra 'unknown' (no such extra in this Hermes)"]
+    assert package.missing(["unknown"]) == ["extra 'unknown' (no such extra in this Synapse)"]
     plugin = tmp_path / "plugin"
     plugin.mkdir()
     (plugin / "plugin.yaml").write_text('name: plugin\npython_dependencies: ["odd-dist>=1", "present-dist>=2", '
@@ -366,7 +366,7 @@ def test_a_requested_extra_is_checked_for_every_plugin_declaring_it(tmp_path, mo
     from pm import nix_admission
 
     site = tmp_path / "site"
-    _distribution(site, "hermes-agent", "1.2.3", ["Provides-Extra: web", "Requires-Dist: present-dist>=1; extra == 'web'"])
+    _distribution(site, "synapse-agent", "1.2.3", ["Provides-Extra: web", "Requires-Dist: present-dist>=1; extra == 'web'"])
     _distribution(site, "present-dist", "1.5")
     package = nix_admission.NixPackage((str(site),))
     plugin = _project_plugin(tmp_path, "webby", f'dependencies = []\n[project.optional-dependencies]\nweb = ["{ABSENT}"]\n'
@@ -379,7 +379,7 @@ def test_an_enabled_member_is_judged_only_on_what_requested_extras_add(tmp_path,
     from pm import nix_admission
 
     site = tmp_path / "site"
-    _distribution(site, "hermes-agent", "1.2.3", ["Provides-Extra: web", "Requires-Dist: present-dist>=1; extra == 'web'"])
+    _distribution(site, "synapse-agent", "1.2.3", ["Provides-Extra: web", "Requires-Dist: present-dist>=1; extra == 'web'"])
     _distribution(site, "present-dist", "1.5")
     package = nix_admission.NixPackage((str(site),))
     plugin = _project_plugin(tmp_path, "webby", f'dependencies = ["{ABSENT}"]\n'
@@ -409,7 +409,7 @@ def test_only_the_executing_nix_tree_is_a_nix_package(tmp_path, monkeypatch):
     share.mkdir()
     (share / "install-stamp.json").write_text(json.dumps({"distribution": "nix", "pythonPath": ["/site"]}),
                                               encoding="utf-8")
-    monkeypatch.setenv("HERMES_INSTALL_ROOT", str(share))
+    monkeypatch.setenv("SYNAPSE_INSTALL_ROOT", str(share))
     assert nix_admission.nix_package() == nix_admission.NixPackage(("/site",))
     checkout = tmp_path / "checkout"
     checkout.mkdir()
@@ -424,7 +424,7 @@ def test_an_extra_gated_to_other_platforms_is_refused_rather_than_reported_prese
     from pm import nix_admission
 
     site = tmp_path / "site"
-    _distribution(site, "hermes-agent", "1.2.3", [
+    _distribution(site, "synapse-agent", "1.2.3", [
         "Provides-Extra: gated", "Provides-Extra: alias", "Provides-Extra: mixed",
         "Requires-Dist: other-os-dist>=1; sys_platform == 'no-such-os' and extra == 'gated'",
         "Requires-Dist: other-os-dist>=1; sys_platform == 'no-such-os' and extra == 'mixed'",

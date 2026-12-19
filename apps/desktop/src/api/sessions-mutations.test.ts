@@ -5,9 +5,9 @@ import type * as ClientApi from './client'
 vi.mock('@/lib/legacy-session-owner-backfill', () => ({ maybeBackfillLegacySessionOwners: vi.fn() }))
 vi.mock('@/store/transcript-tail', () => ({ recordTranscriptTail: vi.fn() }))
 vi.mock('./client', async importOriginal => ({
-  ...await importOriginal<typeof ClientApi>(), hermesApi: vi.fn()
+  ...await importOriginal<typeof ClientApi>(), synapseApi: vi.fn()
 }))
-import { hermesApi, setApiRequestConnection, setApiRequestProfile, setSessionOwnerResolver } from './client'
+import { synapseApi, setApiRequestConnection, setApiRequestProfile, setSessionOwnerResolver } from './client'
 import {
   deleteSession,
   getSessionMutationSnapshot,
@@ -17,7 +17,7 @@ import {
   setSessionUnreadRemote
 } from './sessions'
 
-beforeEach(() => { vi.mocked(hermesApi).mockReset(); setApiRequestConnection('owner'); setApiRequestProfile('work') })
+beforeEach(() => { vi.mocked(synapseApi).mockReset(); setApiRequestConnection('owner'); setApiRequestProfile('work') })
 
 it.each([null, 'machine-a'])('keeps queued untagged unread writes on the clicked route %s', async connectionId => {
   const { markSessionUnread } = await import('@/store/session-unread-remote')
@@ -26,7 +26,7 @@ it.each([null, 'machine-a'])('keeps queued untagged unread writes on the clicked
   const gate = Promise.withResolvers<void>()
   setApiRequestConnection(connectionId)
   setSessionOwnerResolver(null)
-  vi.mocked(hermesApi).mockImplementation(async request => {
+  vi.mocked(synapseApi).mockImplementation(async request => {
     await gate.promise
 
     return (request.method === 'PATCH' ? { ok: true } : { exists: true, runtime_revision: 2, runtime_generation: 1 }) as never
@@ -36,11 +36,11 @@ it.each([null, 'machine-a'])('keeps queued untagged unread writes on the clicked
   setApiRequestConnection('machine-b')
   gate.resolve()
   await Promise.all([first, second])
-  expect(vi.mocked(hermesApi).mock.calls.map(([r]) => r.connectionId)).toEqual(Array(4).fill(connectionId))
+  expect(vi.mocked(synapseApi).mock.calls.map(([r]) => r.connectionId)).toEqual(Array(4).fill(connectionId))
 })
 
 it('concurrent equal sidebar edits share the missing-snapshot verdict on older standalone servers', async () => {
-  vi.mocked(hermesApi).mockImplementation(async request => {
+  vi.mocked(synapseApi).mockImplementation(async request => {
     if (!request.method || request.method === 'GET') {
       throw new Error('404: {"detail":"No such API endpoint: /api/sessions/shared-old/mutation-snapshot"}')
     }
@@ -54,13 +54,13 @@ it('concurrent equal sidebar edits share the missing-snapshot verdict on older s
   ])
 
   expect(results.map(result => result.status)).toEqual(['fulfilled', 'fulfilled'])
-  expect(vi.mocked(hermesApi).mock.calls.filter(([request]) => !request.method || request.method === 'GET')).toHaveLength(1)
+  expect(vi.mocked(synapseApi).mock.calls.filter(([request]) => !request.method || request.method === 'GET')).toHaveLength(1)
 })
 
 it('a missing-route response from a write never selects an unfenced retry', async () => {
   const missing = new Error('404: {"detail":"No such API endpoint: /api/sessions/write-only"}')
   const writes: unknown[] = []
-  vi.mocked(hermesApi).mockImplementation(async request => {
+  vi.mocked(synapseApi).mockImplementation(async request => {
     if (!request.method || request.method === 'GET') {
       return { exists: true, runtime_revision: 2, runtime_generation: 1 } as never
     }
@@ -77,7 +77,7 @@ it('a missing-route response from a write never selects an unfenced retry', asyn
 it('uses owner snapshots and preserves the exact delete identity after a lost reply', async () => {
   let lost = true
   const writes: unknown[] = []
-  vi.mocked(hermesApi).mockImplementation(async request => {
+  vi.mocked(synapseApi).mockImplementation(async request => {
     if (!request.method || request.method === 'GET') {
       return { exists: true, runtime_revision: 12, runtime_generation: 8 } as never
     }
@@ -107,7 +107,7 @@ it('all sidebar mutations use real counters and surface conflicts without a blin
     () => setSessionArchived('sidebar', true, 'work'), () => setSessionPinnedRemote('sidebar', false, 'work'),
     () => setSessionUnreadRemote('sidebar', true, 'work')]
 
-  vi.mocked(hermesApi).mockImplementation(async request => {
+  vi.mocked(synapseApi).mockImplementation(async request => {
     if (!request.method || request.method === 'GET') {
       return { exists: true, runtime_revision: 19, runtime_generation: 4 } as never
     }
@@ -118,9 +118,9 @@ it('all sidebar mutations use real counters and surface conflicts without a blin
   })
 
   for (const invoke of calls) { await expect(invoke()).rejects.toThrow('revision_conflict') }
-  vi.mocked(hermesApi).mockReset().mockResolvedValue({ exists: true } as never)
+  vi.mocked(synapseApi).mockReset().mockResolvedValue({ exists: true } as never)
   await expect(renameSession('unknown-counter', 'name')).rejects.toThrow(/snapshot/)
-  expect(hermesApi).toHaveBeenCalledTimes(1)
+  expect(synapseApi).toHaveBeenCalledTimes(1)
 })
 
 // R12: an older standalone runtime has no fencing route (its SPA catch-all answers the exact
@@ -129,7 +129,7 @@ it('all sidebar mutations use real counters and surface conflicts without a blin
 it('sidebar edits fall back to the base write only when the backend lacks the fencing route', async () => {
   const routeMissing = '404: {"detail":"No such API endpoint: /api/sessions/old/mutation-snapshot"}'
   const writes: Array<{ path: string; method?: string; body?: unknown }> = []
-  vi.mocked(hermesApi).mockImplementation(async request => {
+  vi.mocked(synapseApi).mockImplementation(async request => {
     if (!request.method || request.method === 'GET') { throw new Error(routeMissing) }
     writes.push(request as never)
 
@@ -149,7 +149,7 @@ it('sidebar edits fall back to the base write only when the backend lacks the fe
   for (const refusal of ['404: {"detail":"Profile \'work\' does not exist."}', '403: permission_denied',
     '503: {"detail":"session_authority_unavailable"}', 'Request timed out']) {
     writes.length = 0
-    vi.mocked(hermesApi).mockReset().mockImplementation(async request => {
+    vi.mocked(synapseApi).mockReset().mockImplementation(async request => {
       if (!request.method || request.method === 'GET') { throw new Error(refusal) }
       writes.push(request as never)
 
@@ -160,12 +160,12 @@ it('sidebar edits fall back to the base write only when the backend lacks the fe
   }
 })
 
-// N21: an older headless `hermes serve` (SSH remotes) answers an unmatched GET with its own fixed
+// N21: an older headless `synapse serve` (SSH remotes) answers an unmatched GET with its own fixed
 // catch-all body, formatted by Electron's httpStatusError. That is the same route verdict.
 it('sidebar edits on an older headless serve fall back to the base write', async () => {
-  const headless = '404: {"error":"Headless backend (hermes serve): web UI disabled \u2014 use `hermes dashboard` for the browser UI."}'
+  const headless = '404: {"error":"Headless backend (synapse serve): web UI disabled \u2014 use `synapse dashboard` for the browser UI."}'
   const writes: Array<{ method?: string; body?: unknown }> = []
-  vi.mocked(hermesApi).mockReset().mockImplementation(async request => {
+  vi.mocked(synapseApi).mockReset().mockImplementation(async request => {
     if (!request.method || request.method === 'GET') { throw new Error(headless) }
     writes.push(request as never)
 
@@ -183,7 +183,7 @@ it('sidebar edits on an older headless serve fall back to the base write', async
 
   // FastAPI's bare 404 is no route verdict: it keeps the fenced path and writes nothing.
   writes.length = 0
-  vi.mocked(hermesApi).mockReset().mockImplementation(async request => {
+  vi.mocked(synapseApi).mockReset().mockImplementation(async request => {
     if (!request.method || request.method === 'GET') { throw new Error('404: {"detail":"Not Found"}') }
     writes.push(request as never)
 
@@ -195,7 +195,7 @@ it('sidebar edits on an older headless serve fall back to the base write', async
 
 it('routes setSessionPinnedRemote and renameSession with a ProfileScope connectionId onto the owning gateway', async () => {
   const seen: Array<{ connectionId?: null | string; method?: string; path: string; profile?: null | string }> = []
-  vi.mocked(hermesApi).mockImplementation(async request => {
+  vi.mocked(synapseApi).mockImplementation(async request => {
     seen.push({
       connectionId: request.connectionId,
       method: request.method,
@@ -243,7 +243,7 @@ it('routes setSessionPinnedRemote and renameSession with a ProfileScope connecti
 
 it('pins mutation-snapshot and mutateSessionHttp to the known remote owner when caller passes only a bare profile', async () => {
   const seen: Array<{ connectionId?: null | string; method?: string; path: string; profile?: null | string }> = []
-  vi.mocked(hermesApi).mockImplementation(async request => {
+  vi.mocked(synapseApi).mockImplementation(async request => {
     seen.push({
       connectionId: request.connectionId,
       method: request.method,
@@ -293,7 +293,7 @@ it('pins mutation-snapshot and mutateSessionHttp to the known remote owner when 
 
 it('does not redirect a bare-profile edit onto another profile owner sharing the same session id', async () => {
   const seen: Array<{ connectionId?: null | string; method?: string; path: string; profile?: null | string }> = []
-  vi.mocked(hermesApi).mockImplementation(async request => {
+  vi.mocked(synapseApi).mockImplementation(async request => {
     seen.push({
       connectionId: request.connectionId,
       method: request.method,
@@ -350,7 +350,7 @@ it('uses the cached owner targetProfile on snapshot query and PATCH body when pr
     path: string
     profile?: null | string
   }> = []
-  vi.mocked(hermesApi).mockImplementation(async request => {
+  vi.mocked(synapseApi).mockImplementation(async request => {
     seen.push({
       body: request.body,
       connectionId: request.connectionId,
@@ -401,7 +401,7 @@ it('translates bare profile to targetProfile even when the owning connection is 
     path: string
     profile?: null | string
   }> = []
-  vi.mocked(hermesApi).mockImplementation(async request => {
+  vi.mocked(synapseApi).mockImplementation(async request => {
     seen.push({
       body: request.body,
       connectionId: request.connectionId,
@@ -446,7 +446,7 @@ it('translates bare profile to targetProfile even when the owning connection is 
 
 it('still pins a known local owner when the ambient connection is unknown (untagged remote primary)', async () => {
   const seen: Array<{ connectionId?: null | string; method?: string; path: string; profile?: null | string }> = []
-  vi.mocked(hermesApi).mockImplementation(async request => {
+  vi.mocked(synapseApi).mockImplementation(async request => {
     seen.push({
       connectionId: request.connectionId,
       method: request.method,

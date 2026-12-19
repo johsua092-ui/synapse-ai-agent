@@ -103,7 +103,7 @@ const pinButton = () => screen.queryByRole('button', { name: 'Pin prompts' })
 const expandButton = () => screen.queryByRole('button', { name: 'Expand message' })
 
 beforeEach(() => {
-  window.document.documentElement.dataset.hermesDesktopHost = 'browser'
+  window.document.documentElement.dataset.synapseDesktopHost = 'browser'
   $shellChoice.set(true)
   $widthClass.set('compact')
   $touchPointer.set(true)
@@ -116,7 +116,7 @@ afterEach(() => {
   $shellChoice.set(null)
   $touchPointer.set(false)
   $widthClass.set('wide')
-  delete window.document.documentElement.dataset.hermesDesktopHost
+  delete window.document.documentElement.dataset.synapseDesktopHost
   vi.restoreAllMocks()
 })
 

@@ -441,7 +441,7 @@ export function useKeybinds(deps: KeybindRuntimeDeps): void {
       setWorkspaceScope('sessions')
       $newChatProfile.set(null)
       deps.startFreshSession()
-      window.dispatchEvent(new CustomEvent('hermes:new-session-shortcut'))
+      window.dispatchEvent(new CustomEvent('synapse:new-session-shortcut'))
     },
     'session.newTab': () => deps.openNewSessionTab(),
     'session.newWindow': () => void openNewWindow(),
@@ -602,7 +602,7 @@ export function useKeybinds(deps: KeybindRuntimeDeps): void {
   useEffect(() => {
     const updateF12Ownership = () => {
       const hasF12Binding = [...$comboIndex.get().keys()].some(combo => combo === 'f12' || combo.endsWith('+f12'))
-      window.hermesDesktop?.setF12ShortcutActive?.(hasF12Binding || $capture.get() !== null)
+      window.synapseDesktop?.setF12ShortcutActive?.(hasF12Binding || $capture.get() !== null)
     }
 
     const stopBindings = $comboIndex.subscribe(updateF12Ownership)
@@ -611,7 +611,7 @@ export function useKeybinds(deps: KeybindRuntimeDeps): void {
     return () => {
       stopBindings()
       stopCapture()
-      window.hermesDesktop?.setF12ShortcutActive?.(false)
+      window.synapseDesktop?.setF12ShortcutActive?.(false)
     }
   }, [])
 
@@ -619,13 +619,13 @@ export function useKeybinds(deps: KeybindRuntimeDeps): void {
     // The Linux main process forwards Ctrl/Cmd+F because some compositors grab
     // it before the renderer sees the keydown (#81727). Run the registered
     // action, so the IPC path and the chord share one Settings-aware handler.
-    return window.hermesDesktop?.onOpenFindBarRequested?.(() => {
+    return window.synapseDesktop?.onOpenFindBarRequested?.(() => {
       handlersRef.current['view.findInPage']?.()
     })
   }, [])
 
   useEffect(() => {
-    const stopF12Shortcut = window.hermesDesktop?.onF12Shortcut?.(input => {
+    const stopF12Shortcut = window.synapseDesktop?.onF12Shortcut?.(input => {
       const target = document.activeElement ?? document.body ?? document.documentElement
       target.dispatchEvent(
         new KeyboardEvent('keydown', {
@@ -650,7 +650,7 @@ export function useKeybinds(deps: KeybindRuntimeDeps): void {
   // outside a text field does — everything else keeps native text undo.
   useEffect(() => {
     const publish = () => {
-      window.hermesDesktop?.setArchiveUndoShortcutActive?.(
+      window.synapseDesktop?.setArchiveUndoShortcutActive?.(
         $archiveUndoPending.get() && !isEditableTarget(document.activeElement)
       )
     }
@@ -668,13 +668,13 @@ export function useKeybinds(deps: KeybindRuntimeDeps): void {
       document.removeEventListener('focusout', publish)
       window.removeEventListener('blur', publish)
       window.removeEventListener('focus', publish)
-      window.hermesDesktop?.setArchiveUndoShortcutActive?.(false)
+      window.synapseDesktop?.setArchiveUndoShortcutActive?.(false)
     }
   }, [])
 
   useEffect(
     () =>
-      window.hermesDesktop?.onUndoShortcut?.(source => {
+      window.synapseDesktop?.onUndoShortcut?.(source => {
         // Edit → Undo names the archive restore, not whatever owns ⌘Z now: a
         // reassigned archive chord or cleared undo binding must not decide what
         // the menu item does. Text focus and an active capture still keep it.

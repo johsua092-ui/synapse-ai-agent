@@ -1,6 +1,6 @@
 """Gateway ``plugins.manage`` — manifest ``config_schema`` rendered as settings fields (#46600, #87934).
 
-Drives the real discovery + config writer against a temp HERMES_HOME: ``list`` carries each user
+Drives the real discovery + config writer against a temp SYNAPSE_HOME: ``list`` carries each user
 plugin's schema with the current values, and ``settings`` writes through the same
 ``plugins.entries.<id>.settings`` namespace ``ctx.get_config`` reads — never a secret into config.yaml.
 """
@@ -23,12 +23,12 @@ config_schema:
 
 @pytest.fixture
 def plugins_home(tmp_path, monkeypatch):
-    home = tmp_path / "hermes-home"
+    home = tmp_path / "synapse-home"
     (home / "plugins" / "demo-plugin").mkdir(parents=True)
     (home / "plugins" / "demo-plugin" / "plugin.yaml").write_text(MANIFEST, encoding="utf-8")
     (home / "config.yaml").write_text(
         "plugins:\n  entries:\n    demo-plugin:\n      settings:\n        retries: 7\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     return home
 
 
@@ -55,7 +55,7 @@ def test_settings_writes_the_plugin_namespace_and_refuses_secrets_and_bad_types(
     resp = _manage(action="settings", key="demo-plugin", values={"api_url": "https://real.invalid", "retries": 2, "mode": "careful"})
 
     assert resp["result"]["ok"] is True and sorted(resp["result"]["written"]) == ["api_url", "mode", "retries"]
-    from hermes_cli.config import load_config_readonly
+    from synapse_cli.config import load_config_readonly
     assert load_config_readonly()["plugins"]["entries"]["demo-plugin"]["settings"] == {
         "api_url": "https://real.invalid", "retries": 2, "mode": "careful"}
     refreshed = {f["key"]: f["value"] for f in resp["result"]["plugin"]["settings_schema"] if "value" in f}
@@ -71,7 +71,7 @@ PORTABLE_MANIFEST = """\
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "portable-demo",
   "version": "1.0.0",
-  "extensions": {"com.nousresearch.hermes": {"config_schema": {
+  "extensions": {"com.nousresearch.synapse": {"config_schema": {
     "show_chip": {"type": "bool", "default": true},
     "api_key": {"type": "secret", "env": "PORTABLE_DEMO_KEY"}
   }}}
@@ -81,7 +81,7 @@ PORTABLE_MANIFEST = """\
 
 def test_portable_plugin_json_schema_lists_and_saves_like_a_native_one(plugins_home, monkeypatch):
     """Agent Plugins v1 forbids unknown top-level fields, so a portable package declares its form under
-    ``extensions.com.nousresearch.hermes.config_schema``; it must get the same list + save path, and a
+    ``extensions.com.nousresearch.synapse.config_schema``; it must get the same list + save path, and a
     save tells the plugin's Desktop half (``plugin.<id>.settings.changed``) so it applies without polling."""
     sent = []
     monkeypatch.setattr(server, "_broadcast_global_event", lambda name, payload: sent.append((name, payload)))
@@ -95,7 +95,7 @@ def test_portable_plugin_json_schema_lists_and_saves_like_a_native_one(plugins_h
 
     resp = _manage(action="settings", key="portable-demo", values={"show_chip": False})
     assert resp["result"]["written"] == ["show_chip"]
-    from hermes_cli.config import load_config_readonly
+    from synapse_cli.config import load_config_readonly
     assert load_config_readonly()["plugins"]["entries"]["portable-demo"]["settings"] == {"show_chip": False}
     assert sent == [("plugin.portable-demo.settings.changed", {"written": ["show_chip"]})]
     assert _manage(action="settings", key="portable-demo", values={"api_key": "leak"})["error"]["code"] == 4021

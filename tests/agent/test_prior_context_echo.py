@@ -10,14 +10,14 @@ from pathlib import Path
 
 from run_agent import AIAgent
 from session_rules.turns import _MERGED_PRIOR_CONTEXT_HEADER
-from tests.fakes.fake_llm_provider import FakeLLMServer, Text, write_hermes_home
+from tests.fakes.fake_llm_provider import FakeLLMServer, Text, write_synapse_home
 
 
 def test_an_echoed_prior_context_header_is_reasked_and_never_streamed():
     echo = _MERGED_PRIOR_CONTEXT_HEADER + "\nI already fixed the parser earlier."
     answer = "The parser bug is fixed."
     with FakeLLMServer([Text(echo, chunk_chars=6), Text(answer, chunk_chars=6)]) as srv:
-        write_hermes_home(Path(os.environ["HERMES_HOME"]), srv.base_url)
+        write_synapse_home(Path(os.environ["SYNAPSE_HOME"]), srv.base_url)
         agent = AIAgent(base_url=srv.base_url, api_key="sk-fake-e2e", provider="custom", model="fake-model",
                         quiet_mode=True, skip_context_files=True, skip_memory=True, enabled_toolsets=["todo"])
         shown: list = []

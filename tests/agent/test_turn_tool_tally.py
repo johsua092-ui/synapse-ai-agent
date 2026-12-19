@@ -13,10 +13,10 @@ def test_turn_counts_attempts_and_real_dispatch(monkeypatch, policy):
     dispatch = MagicMock(return_value="probe ok")
     monkeypatch.setattr("tools.calls.handle_function_call", dispatch)
     if policy == "plugin":
-        monkeypatch.setattr("hermes_cli.plugins._dispatch_pre_tool_call_hooks",
+        monkeypatch.setattr("synapse_cli.plugins._dispatch_pre_tool_call_hooks",
                             lambda *_a, **_k: ("HTTP 401 invalid API key", None))
     elif policy == "middleware":
-        from hermes_cli.plugins import get_plugin_manager
+        from synapse_cli.plugins import get_plugin_manager
         monkeypatch.setattr(get_plugin_manager(), "_middleware",
                             {"tool_request": [], "tool_execution": [lambda **kw: "cached result"]})
     replies = MagicMock(side_effect=[
@@ -41,7 +41,7 @@ def test_a_malformed_call_is_an_attempt_not_a_refusal(monkeypatch, segment):
 
     agent = _loop_agent()
     monkeypatch.setattr("tools.calls.handle_function_call", MagicMock(return_value="probe ok"))
-    monkeypatch.setattr("hermes_cli.plugins._dispatch_pre_tool_call_hooks",
+    monkeypatch.setattr("synapse_cli.plugins._dispatch_pre_tool_call_hooks",
                         lambda *_a, **_k: ("policy says no", None))
     monkeypatch.setattr("agent.tool_executor._plan_tool_batch_segments",
                         lambda calls, **_k: [(segment, list(calls))])

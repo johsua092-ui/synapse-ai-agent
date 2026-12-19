@@ -13,18 +13,18 @@ import type { ConfigSettings as ConfigSettingsType } from './config-settings'
 // built from the backend's Speech-to-Text rows. Kept apart from the autosave suite so their provider
 // mocks and Radix patches stay here.
 
-const getHermesConfigRecord = vi.fn()
-const getHermesConfigSchema = vi.fn()
-const saveHermesConfig = vi.fn()
+const getSynapseConfigRecord = vi.fn()
+const getSynapseConfigSchema = vi.fn()
+const saveSynapseConfig = vi.fn()
 const getToolsetConfig = vi.fn()
 const selectToolsetProvider = vi.fn()
 
-vi.mock('@/hermes', async () => ({
+vi.mock('@/synapse', async () => ({
   ...(await vi.importActual<typeof ConfigApi>('@/api/config')),
   profileScopeKey: (scope?: unknown) => (typeof scope === 'string' && scope.trim()) || 'default',
-  getHermesConfigRecord: (profile?: string) => getHermesConfigRecord(profile),
-  getHermesConfigSchema: () => getHermesConfigSchema(),
-  saveHermesConfig: (config: unknown, profile?: string) => saveHermesConfig(config, profile),
+  getSynapseConfigRecord: (profile?: string) => getSynapseConfigRecord(profile),
+  getSynapseConfigSchema: () => getSynapseConfigSchema(),
+  saveSynapseConfig: (config: unknown, profile?: string) => saveSynapseConfig(config, profile),
   getElevenLabsVoices: () => Promise.resolve({ available: false }),
   getTerminalBackends: () => Promise.resolve({ backends: [] }),
   getStatus: () => Promise.resolve({ config_unset: [] }),
@@ -57,8 +57,8 @@ beforeAll(async () => {
 }, 60_000)
 
 beforeEach(() => {
-  getHermesConfigSchema.mockResolvedValue({ fields: {} })
-  saveHermesConfig.mockResolvedValue({ ok: true })
+  getSynapseConfigSchema.mockResolvedValue({ fields: {} })
+  saveSynapseConfig.mockResolvedValue({ ok: true })
   getToolsetConfig.mockRejectedValue(new Error('no toolset config'))
 })
 
@@ -92,8 +92,8 @@ describe('ConfigSettings voice providers', () => {
   })
 
   it('offers a plugin-registered TTS provider from the backend schema (#136485)', async () => {
-    getHermesConfigRecord.mockResolvedValue({ tts: { provider: 'edge' } })
-    getHermesConfigSchema.mockResolvedValue({
+    getSynapseConfigRecord.mockResolvedValue({ tts: { provider: 'edge' } })
+    getSynapseConfigSchema.mockResolvedValue({
       fields: { 'tts.provider': { type: 'select', options: ['edge', 'openai', 'fish-audio'] } }
     })
 
@@ -116,7 +116,7 @@ describe('ConfigSettings voice providers', () => {
       tag: ''
     })
 
-    getHermesConfigRecord.mockResolvedValue({ stt: { enabled: true } })
+    getSynapseConfigRecord.mockResolvedValue({ stt: { enabled: true } })
     getToolsetConfig.mockResolvedValue({
       name: 'stt',
       has_category: true,
@@ -145,11 +145,11 @@ describe('ConfigSettings voice providers', () => {
     // The pick still needs its key: the field to add it opens right below the picker.
     expect(await screen.findByText('GROQ_API_KEY')).toBeTruthy()
     // The backend wrote stt.provider; the page never re-saves it as a draft edit.
-    expect(saveHermesConfig).not.toHaveBeenCalled()
+    expect(saveSynapseConfig).not.toHaveBeenCalled()
   })
   it('keeps the schema-driven select against a backend whose rows carry no stt_provider', async () => {
-    getHermesConfigRecord.mockResolvedValue({ stt: { enabled: true, provider: 'groq' } })
-    getHermesConfigSchema.mockResolvedValue({
+    getSynapseConfigRecord.mockResolvedValue({ stt: { enabled: true, provider: 'groq' } })
+    getSynapseConfigSchema.mockResolvedValue({
       fields: { 'stt.provider': { type: 'select', options: ['local', 'groq', 'openai'] } }
     })
     // An older backend: the managed row still carries managed_nous_feature, nothing names stt_provider.
@@ -183,7 +183,7 @@ describe('ConfigSettings voice providers', () => {
   })
 
   it('names what autodetect runs for an unset provider and warns only when nothing can run', async () => {
-    getHermesConfigRecord.mockResolvedValue({ stt: { enabled: true } })
+    getSynapseConfigRecord.mockResolvedValue({ stt: { enabled: true } })
     getToolsetConfig.mockResolvedValue({
       name: 'stt',
       has_category: true,
@@ -219,7 +219,7 @@ describe('ConfigSettings voice providers', () => {
     ]
 
     const show = async (config: Record<string, unknown>, auto: string, providers = rows) => {
-      getHermesConfigRecord.mockResolvedValue({ stt: config })
+      getSynapseConfigRecord.mockResolvedValue({ stt: config })
       getToolsetConfig.mockResolvedValue({ name: 'stt', has_category: true, stt_auto_provider: auto, providers })
       const view = renderVoiceSettings()
       const picker = await fieldCombobox('stt.provider')
@@ -255,7 +255,7 @@ describe('ConfigSettings voice providers', () => {
   })
 
   it('offers plans, not sign-in, to a signed-in Nous user whose plan lacks it; xAI also takes a key', async () => {
-    getHermesConfigRecord.mockResolvedValue({ stt: { enabled: true, provider: 'nous' } })
+    getSynapseConfigRecord.mockResolvedValue({ stt: { enabled: true, provider: 'nous' } })
     getToolsetConfig.mockResolvedValue({
       name: 'stt',
       has_category: true,
@@ -273,7 +273,7 @@ describe('ConfigSettings voice providers', () => {
     expect(screen.queryByRole('button', { name: 'Sign in' })).toBeNull()
     unmount()
 
-    getHermesConfigRecord.mockResolvedValue({ stt: { enabled: true, provider: 'xai' } })
+    getSynapseConfigRecord.mockResolvedValue({ stt: { enabled: true, provider: 'xai' } })
     getToolsetConfig.mockResolvedValue({
       name: 'stt',
       has_category: true,

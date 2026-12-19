@@ -1,13 +1,13 @@
 ---
 title: Execution on This Computer
 sidebar_position: 17
-description: "Let a remote or Hermes Cloud agent run commands and read and edit files on the computer where the Hermes Desktop app is open."
+description: "Let a remote or Synapse Cloud agent run commands and read and edit files on the computer where the Synapse Desktop app is open."
 ---
 
 # Execution on This Computer
 
-When the Hermes Desktop app is connected to an agent on **another machine** (a remote gateway, an
-SSH connection or Hermes Cloud; see [Desktop connections](../multi-connection-desktop.md)), that agent's tools normally act on the machine it runs on. With
+When the Synapse Desktop app is connected to an agent on **another machine** (a remote gateway, an
+SSH connection or Synapse Cloud; see [Desktop connections](../multi-connection-desktop.md)), that agent's tools normally act on the machine it runs on. With
 **Execution on this computer** turned on, the agent can also act on the computer you are chatting
 from: run commands, read, write, edit and search files, all in the same chat.
 
@@ -20,7 +20,7 @@ You do not need to turn anything on. Every agent on another machine is offered y
 first time one actually tries to use it, a card in the chat asks **Let <agent> use this computer?**,
 showing what it wants to do:
 
-- **Allow** turns the setting **On** for that agent and the action goes ahead. Hermes does not ask
+- **Allow** turns the setting **On** for that agent and the action goes ahead. Synapse does not ask
   again for that agent.
 - **Don't allow** turns it **Off** for that agent. The action is refused, the agent is told you said
   no, and new chats with that agent are no longer offered your computer.
@@ -39,7 +39,7 @@ When it is **On**, the agent's actions on your computer go through the same
 [command approvals](../security.md) as everything else it runs: its **Ask before acting** setting
 decides which commands wait for you, and `/yolo` (approvals off) skips them, exactly as on the agent's
 own machine. There is no separate card per action. To keep an agent off your computer entirely (a
-shared code-review agent on Hermes Cloud, say), switch that agent **Off**; your other agents keep their
+shared code-review agent on Synapse Cloud, say), switch that agent **Off**; your other agents keep their
 own setting. Updating from a build where agents were **On** by default (or had **Ask every time** /
 **Always allow**) resets every agent to not asked yet, so each asks once; an agent you had switched
 **Off** stays Off.
@@ -118,16 +118,16 @@ process tree on a timeout or when the agent's turn is interrupted.
   platform: any bound device route is withdrawn and can no longer execute requests on your computer.
 - If the Desktop app is closed or disconnected, the agent's calls with `device="user"` fail with a
   clear "not connected" error; nothing falls back to running on the agent's machine.
-- Hermes's dangerous-command approvals are judged on the command text before it is sent, exactly as
+- Synapse's dangerous-command approvals are judged on the command text before it is sent, exactly as
   for the agent's own machine.
 
 ## Connector files on your computer
 
-Ask the agent to "save the attachment to `./invoices` on my computer" or "attach `./report.pdf` from my computer". For supported tools, the agent sets `device="user"`. A relative path starts in the chat's working directory on your computer. The Hermes CLI on that computer must support `hermes connector-transfer`.
+Ask the agent to "save the attachment to `./invoices` on my computer" or "attach `./report.pdf` from my computer". For supported tools, the agent sets `device="user"`. A relative path starts in the chat's working directory on your computer. The Synapse CLI on that computer must support `synapse connector-transfer`.
 
-For downloads, `pull_to` names a folder. An attachment can go into an existing folder without replacing a file. A whole directory needs a missing or empty folder. To download a second copy, choose another folder. Hermes does not keep a sync record.
+For downloads, `pull_to` names a folder. An attachment can go into an existing folder without replacing a file. A whole directory needs a missing or empty folder. To download a second copy, choose another folder. Synapse does not keep a sync record.
 
-If you decline, disconnect, or lack a compatible CLI, the transfer stops. Hermes does not retry on the agent's machine. Without `device="user"`, connectors use the agent's local files or a mounted Docker path. Automatic downloads on a local agent go to `downloads/connectors` under its profile and expire after seven days.
+If you decline, disconnect, or lack a compatible CLI, the transfer stops. Synapse does not retry on the agent's machine. Without `device="user"`, connectors use the agent's local files or a mounted Docker path. Automatic downloads on a local agent go to `downloads/connectors` under its profile and expire after seven days.
 
 ## Computer use on your computer
 
@@ -135,7 +135,7 @@ When the Desktop app finds [cua-driver](./computer-use.md) on your computer, `co
 same `device` parameter: `computer_use(action="capture", device="user")` takes a screenshot of your
 screen, and clicks, typing and scrolling land there, while the agent's switch is **On**.
 
-- The driver runs on your computer as you: Hermes starts a private `cua-driver serve` daemon there on
+- The driver runs on your computer as you: Synapse starts a private `cua-driver serve` daemon there on
   the first call (a socket in your temp folder) and stops it when the chat's computer-use session ends.
   It always runs in cua-driver's standard permission mode, even when the agent's approvals are
   bypassed (`/yolo`), and the `bounded` mode (a capability manifest on the agent's machine) is refused.
@@ -153,6 +153,6 @@ answered with `device_bridge: true`, and the server→client requests `device.au
 `device.cancel` and `device.release` (`tui_gateway/contracts/`). The gateway keeps one sticky device per
 session (`gateway/user_device_bridge.py`); the tool side is `tools/user_device/` and the `device`
 terminal backend (`terminal_backends/device.py`), which runs each command as one `device.exec`.
-A connection to a backend with no session authority (a standalone `hermes dashboard`) runs its agent on
+A connection to a backend with no session authority (a standalone `synapse dashboard`) runs its agent on
 the legacy sidecar; it uses the same routes and tools, with the requests sent through the sidecar's own
 server-request registry (`tui_gateway/user_device_sidecar.py`).

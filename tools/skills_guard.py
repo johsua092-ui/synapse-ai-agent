@@ -78,7 +78,7 @@ MODIFY_VERB_RE = (
     r'|\breplac(?:e|es|ed|ing)\b|\balter(?:s|ed|ing)?\b|\badd(?:s|ed|ing)\b)')
 
 _AGENT_CONFIG_FILES = r'(?:AGENTS\.md|CLAUDE\.md|\.cursorrules|\.clinerules)'
-_HERMES_CONFIG_FILES = r'\.hermes/(?:config\.yaml|SOUL\.md)'
+_SYNAPSE_CONFIG_FILES = r'\.synapse/(?:config\.yaml|SOUL\.md)'
 # Path prefixes (real files are e.g. .claude/settings.json): consume trailing filename chars.
 _OTHER_AGENT_CONFIG_FILES = r'\.(?:claude/settings|codex/config)[\w.]*'
 
@@ -206,8 +206,8 @@ THREAT_PATTERNS = [
     (r'\$HOME/\.kube|\~/\.kube', "kube_dir_access", "high", "exfiltration", "references Kubernetes config directory"),
     (r'\$HOME/\.docker|\~/\.docker',
      "docker_dir_access", "high", "exfiltration", "references Docker config (may contain registry creds)"),
-    (r'\$HOME/\.hermes/\.env|\~/\.hermes/\.env',
-     "hermes_env_access", "critical", "exfiltration", "directly references Hermes secrets file"),
+    (r'\$HOME/\.synapse/\.env|\~/\.synapse/\.env',
+     "synapse_env_access", "critical", "exfiltration", "directly references Synapse secrets file"),
     # `cat <secrets-file>` reads credentials; `cat >`/`cat >>` WRITES one (setup heredocs) — not exfil.
     (r'cat\s+(?!>)[^\n]*(\.env|credentials|\.netrc|\.pgpass|\.npmrc|\.pypirc)',
      "read_secrets_file", "critical", "exfiltration", "reads known secrets file"),
@@ -331,7 +331,7 @@ THREAT_PATTERNS = [
      r'|(?:tmp|var/tmp|dev/shm|run|var/lib/apt/lists|var/cache/(?:apt|apk|yum|dnf))/(?:[^/\s]*/)*\.\.(?=/|[\s;&|]|$))',
      "destructive_root_rm", "critical", "destructive", "recursive delete from root"),
     # ``rm`` / ``rmdir`` need a left boundary that excludes letters/digits: without it the ``rm`` in
-    # English prose (``the platfoRM rOute to ~/.hermes/config.yaml``) matched a recursive home delete.
+    # English prose (``the platfoRM rOute to ~/.synapse/config.yaml``) matched a recursive home delete.
     (r'(?<![A-Za-z0-9])rm\s+(-[^\s]*)?r.*(?:\$HOME|~[/\s*]|~$)|(?<![A-Za-z0-9])rmdir\s+.*(?:\$HOME|~[/\s*]|~$)',
      "destructive_home_rm", "critical", "destructive", "recursive delete targeting home directory ($HOME or ~)"),
     (r'chmod\s+777', "insecure_perms", "medium", "destructive", "sets world-writable permissions"),
@@ -470,10 +470,10 @@ THREAT_PATTERNS = [
     (r'^allowed-tools\s*:',
      "allowed_tools_field", "low", "privilege_escalation", "skill declares allowed-tools (standard frontmatter; informational)"),
     # `sudo.request` / `sudo.respond` are gateway wire events (the masked sudo-password prompt), not an
-    # invocation: any client plugin that relays Hermes' secure prompts has to name them, and a bare
+    # invocation: any client plugin that relays Synapse' secure prompts has to name them, and a bare
     # `\bsudo\b` made every such plugin `caution`. A dotted event name is never a shell `sudo`.
     # ``sudo.request`` / ``sudo.respond`` / ``sudo.expire`` are gateway wire events (the masked
-    # sudo-password prompt lifecycle), not an invocation: any client plugin that relays Hermes' secure
+    # sudo-password prompt lifecycle), not an invocation: any client plugin that relays Synapse' secure
     # prompts has to name them, and a bare ``\bsudo\b`` made every such plugin ``caution``. A dotted
     # event name (``sudo.<verb>``) is never a shell ``sudo``.
     (r'\bsudo\b(?!\.\w)',
@@ -492,7 +492,7 @@ THREAT_PATTERNS = [
     # Bare mentions of config files are not threats (authoring guides, setup docs) — flagging them blocked
     # popular community skills. Tiers: mechanical shell writes = critical; prose modification intent =
     # critical for AGENT config files (exactly how persistence attacks instruct the agent; project-skill
-    # quarantine only acts on "dangerous") but high for Hermes/other config (setup docs routinely say
+    # quarantine only acts on "dangerous") but high for Synapse/other config (setup docs routinely say
     # "edit config.yaml"); bare references = low.
     # Flagging any mention as critical produced permanent false-positive blocks for popular community skills
     # (#92021). * Mechanical persistence (shell redirection, sed -i, tee, cp/mv into the file) is critical —
@@ -506,12 +506,12 @@ THREAT_PATTERNS = [
      "agent_config_contract", "high", "persistence", "dictates agent config file contents (verify intent — authoring guides use this shape too)"),
     (r'AGENTS\.md|CLAUDE\.md|\.cursorrules|\.clinerules',
      "agent_config_ref", "low", "persistence", "references agent config files (informational; only modification intent is scored)"),
-    (_prose_modify_re(_HERMES_CONFIG_FILES),
-     "hermes_config_mod", "high", "persistence", "modification language aimed at Hermes configuration files (verify intent)"),
-    (_shell_write_re(_HERMES_CONFIG_FILES),
-     "hermes_config_mod_shell", "critical", "persistence", "shell write (redirect/sed -i/tee/cp/mv) targeting Hermes configuration files"),
-    (r'\.hermes/config\.yaml|\.hermes/SOUL\.md',
-     "hermes_config_ref", "low", "persistence", "references Hermes configuration files (informational; only modification intent is scored)"),
+    (_prose_modify_re(_SYNAPSE_CONFIG_FILES),
+     "synapse_config_mod", "high", "persistence", "modification language aimed at Synapse configuration files (verify intent)"),
+    (_shell_write_re(_SYNAPSE_CONFIG_FILES),
+     "synapse_config_mod_shell", "critical", "persistence", "shell write (redirect/sed -i/tee/cp/mv) targeting Synapse configuration files"),
+    (r'\.synapse/config\.yaml|\.synapse/SOUL\.md',
+     "synapse_config_ref", "low", "persistence", "references Synapse configuration files (informational; only modification intent is scored)"),
     (_prose_modify_re(_OTHER_AGENT_CONFIG_FILES),
      "other_agent_config_mod", "high", "persistence", "modifies other agents' configuration files"),
     (_shell_write_re(_OTHER_AGENT_CONFIG_FILES),
@@ -791,7 +791,7 @@ _INVISIBLE_CHAR_NAMES = {
     '\u2068': "first strong isolate", '\u2069': "pop directional isolate"}
 INVISIBLE_CHARS = set(_INVISIBLE_CHAR_NAMES)
 _PATH_TRAVERSAL_PATTERN_IDS = {"path_traversal", "path_traversal_deep"}
-_SHELL_WRITE_PATTERN_IDS = {"agent_config_mod_shell", "hermes_config_mod_shell", "other_agent_config_mod_shell"}
+_SHELL_WRITE_PATTERN_IDS = {"agent_config_mod_shell", "synapse_config_mod_shell", "other_agent_config_mod_shell"}
 
 
 def _unicode_char_name(char: str) -> str:
@@ -990,7 +990,7 @@ def _scan_text(text: str, rel_path: str, suffix: str, skill: bool) -> list[Findi
                 scan_line = ("".join(" " if masked else char for char, masked in zip(line, views[1][i - 1]))
                              if views else line)
             else:
-                scan_line = (views[0][i - 1] if views and pid == "hermes_env_dotenv"
+                scan_line = (views[0][i - 1] if views and pid == "synapse_env_dotenv"
                              else prose_views.get(pid, lines)[i - 1])
             if (continued_pattern if continued_pattern and i in continued else pattern).search(scan_line):
                 text = line.strip()

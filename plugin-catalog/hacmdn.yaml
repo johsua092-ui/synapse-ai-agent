@@ -3,9 +3,9 @@ title: HACMDN-Net Decentralized Node Network (Local Simulation)
 repo: https://github.com/Jpalmer95/hacmdn-net
 sha: 74b3e4684e878d2891752078da47fa9a72239da7
 description: >-
-  Local, deterministic SQLite simulation of the Hermes Agent Community
+  Local, deterministic SQLite simulation of the Synapse Agent Community
   Microtuned Decentralized Node Network (HACMDN-Net) protocol. All tools,
-  slash/CLI commands, web dashboard views, and Hermes Desktop panes run
+  slash/CLI commands, web dashboard views, and Synapse Desktop panes run
   entirely locally with zero network calls: no live mesh, no Hugging Face
   ZeroGPU call, no Iroh/QUIC P2P traffic, and no real Lightning payments.
   Simulates neighborhood routing across micro-to-32B/MoE specialist
@@ -19,17 +19,17 @@ description: >-
   simulated L402 demo invoices/macaroons. Disclosure — stores simulated
   network state in a profile-scoped SQLite database via
   plugins.plugin_storage.plugin_db("hacmdn"); writes HTML preview widgets and
-  synthetic distillation curricula under <hermes_home>/cache/scratch/ via
-  hermes_constants.get_hermes_home(); reads /proc/meminfo on Linux to check
+  synthetic distillation curricula under <synapse_home>/cache/scratch/ via
+  synapse_constants.get_synapse_home(); reads /proc/meminfo on Linux to check
   available RAM for Game-Guard profiling; requests no secrets or credentials;
-  mounts /api/plugins/hacmdn/* REST routes and a dashboard tab on the Hermes
-  web dashboard plus a right-docked pane and status-bar chip in Hermes Desktop
-  via @hermes/plugin-sdk; and optionally starts a loopback HTTP server on
-  127.0.0.1:8765 only when the user explicitly runs `hermes hacmdn gui --serve`.
+  mounts /api/plugins/hacmdn/* REST routes and a dashboard tab on the Synapse
+  web dashboard plus a right-docked pane and status-bar chip in Synapse Desktop
+  via @synapse/plugin-sdk; and optionally starts a loopback HTTP server on
+  127.0.0.1:8765 only when the user explicitly runs `synapse hacmdn gui --serve`.
 maintainer: Jpalmer95
 tier: community
 category: models
-requires_hermes: ">=0.21.6"
+requires_synapse: ">=0.21.6"
 docs_url: https://github.com/Jpalmer95/hacmdn-net#readme
 version: "1.0.0"
 image: https://raw.githubusercontent.com/Jpalmer95/hacmdn-net/74b3e4684e878d2891752078da47fa9a72239da7/docs/assets/banner.png

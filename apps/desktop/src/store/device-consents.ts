@@ -3,7 +3,7 @@
  * (store/user-device.ts parks and answers them). Its own module so the blocking-prompt checks
  * (store/prompts.ts) can read it without loading the bridge.
  */
-import type { DeviceAuthorizeRequestParams, UserDeviceAgent } from '@hermes/shared'
+import type { DeviceAuthorizeRequestParams, UserDeviceAgent } from '@synapse/shared'
 import { atom } from 'nanostores'
 
 export interface DeviceConsentRequest {

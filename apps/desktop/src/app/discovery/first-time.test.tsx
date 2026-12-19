@@ -20,7 +20,7 @@ import { $sessions, $sessionsLoadError, $sessionsLoading } from '@/store/session
 import { $shellChoice } from '@/store/shell-variant'
 import { $signInFailed, $visitorAccess } from '@/store/visitor-access'
 import { ThemeProvider } from '@/themes/context'
-import type { SessionInfo } from '@/types/hermes'
+import type { SessionInfo } from '@/types/synapse'
 
 import { ComposerModelRow } from '../chat/composer/controls'
 import type { ChatBarState } from '../chat/composer/types'
@@ -129,7 +129,7 @@ afterEach(() => {
 })
 
 describe('the first-time splash in the shell', () => {
-  it('appears over an inert chat for a new install, and not for someone who used Hermes before', () => {
+  it('appears over an inert chat for a new install, and not for someone who used Synapse before', () => {
     renderShell()
     expect(splash()).toBeNull()
 
@@ -331,7 +331,7 @@ describe('the first-time splash in the shell', () => {
   })
 
   it('makes it yours: auto, light or dark, and the artworks, as radio groups that change the app at once', () => {
-    window.localStorage.setItem('hermes-boot-color-scheme', 'dark')
+    window.localStorage.setItem('synapse-boot-color-scheme', 'dark')
     const disposeArtwork = installArtworkAttributes(window.document.createElement('html'))
     renderShell()
     settle([])
@@ -356,7 +356,7 @@ describe('the first-time splash in the shell', () => {
 
     const spacing = screen.getByRole('group', { name: 'Spacing' })
     fireEvent.click(within(spacing).getByRole('radio', { name: 'Compact' }))
-    expect(window.localStorage.getItem('hermes.desktop.portalDensity.v1')).toBe('compact')
+    expect(window.localStorage.getItem('synapse.desktop.portalDensity.v1')).toBe('compact')
     fireEvent.click(within(spacing).getByRole('radio', { name: 'Comfortable' }))
 
     const artworks = screen.getByRole('group', { name: copy.splash.theme.artwork.title })
@@ -409,7 +409,7 @@ describe('the first-time splash in the shell', () => {
     $sessionsLoading.set(true)
     $visitorAccess.set(SIGN_UP)
     const assign = vi.fn()
-    vi.stubGlobal('location', { href: 'https://hermes.example/#/', assign })
+    vi.stubGlobal('location', { href: 'https://synapse.example/#/', assign })
     renderShell()
     settle([])
     fireEvent.click(screen.getByRole('button', { name: copy.splash.style.action }))
@@ -470,7 +470,7 @@ describe('the first-time splash in the shell', () => {
 })
 
 describe('the tray for a first-timer', () => {
-  it('carries sign up with the bell’s dot while it is required, then Meet Hermes once the splash was seen', () => {
+  it('carries sign up with the bell’s dot while it is required, then Meet Synapse once the splash was seen', () => {
     $visitorAccess.set(SIGN_UP)
     renderShell()
     const bell = screen.getByRole('button', { name: tray.title })
@@ -493,7 +493,7 @@ describe('the tray for a first-timer', () => {
     expect($firstTimeSplash.get()).toBe('reopened')
   })
 
-  it('keeps a way back to Meet Hermes after its row is cleared', () => {
+  it('keeps a way back to Meet Synapse after its row is cleared', () => {
     renderShell()
     settle([])
     fireEvent.keyDown(window, { key: 'Escape' })
@@ -542,7 +542,7 @@ describe('a newcomer’s landing as they settle in (Onboarding 03)', () => {
     $guidanceLedger.set({ renameSplash: 'not_applicable' })
     const { container } = renderLanding()
 
-    expect(heading()).toBe('Welcome to Hermes Agent')
+    expect(heading()).toBe('Welcome to Synapse Agent')
     expect(screen.getByText('What would you like your agent to work on?')).toBeTruthy()
     // The retired eyebrow would be a redundant third line: the name is the heading's own last words.
     expect(container.querySelector('.discovery-welcome-eyebrow')).toBeNull()
@@ -554,7 +554,7 @@ describe('a newcomer’s landing as they settle in (Onboarding 03)', () => {
     $guidanceLedger.set({ renameSplash: 'not_applicable' })
     const { container } = renderLanding()
 
-    expect(heading()).toBe('Welcome to Hermes Portal')
+    expect(heading()).toBe('Welcome to Synapse Portal')
     expect(screen.getByText(copy.landing.subtitleRetired)).toBeTruthy()
     expect(container.querySelector('.discovery-welcome-eyebrow')).toBeNull()
   })
@@ -600,7 +600,7 @@ describe('a newcomer’s landing as they settle in (Onboarding 03)', () => {
     $guidanceLedger.set({ renameSplash: 'not_applicable', firstTimeSplash: 'seen', finishedTaskChats: ['a', 'b'] })
     const sent = vi.fn()
     const listener = (event: Event) => sent((event as CustomEvent<{ text: string }>).detail.text)
-    window.addEventListener('hermes:composer-submit', listener)
+    window.addEventListener('synapse:composer-submit', listener)
     render(
       <MemoryRouter>
         <div data-composer-surface-id="surface-1" data-composer-target="main">
@@ -614,7 +614,7 @@ describe('a newcomer’s landing as they settle in (Onboarding 03)', () => {
     expect(sent).toHaveBeenCalledWith(copy.checkIn.video)
     fireEvent.click(within(rows).getByRole('button', { name: new RegExp(copy.checkIn.tour) }))
     expect($firstTimeSplash.get()).toBe('reopened')
-    window.removeEventListener('hermes:composer-submit', listener)
+    window.removeEventListener('synapse:composer-submit', listener)
   })
 
   it('comes back from the tray once dismissed', () => {
@@ -648,7 +648,7 @@ describe('the developer-view offer in a chat about code (C6)', () => {
 
     fireEvent.pointerEnter(preview)
     expect($interfaceMode.get()).toBe('advanced')
-    expect(window.localStorage.getItem('hermes.desktop.interfaceMode.v1')).toBe('simple')
+    expect(window.localStorage.getItem('synapse.desktop.interfaceMode.v1')).toBe('simple')
     fireEvent.pointerLeave(preview)
     expect($interfaceMode.get()).toBe('simple')
 
@@ -706,7 +706,7 @@ describe('the return from a sign up that did not sign the visitor in', () => {
     $visitorAccess.set(SIGN_UP)
     $signInFailed.set(true)
     const assign = vi.fn()
-    vi.stubGlobal('location', { href: 'https://hermes.example/#/', assign })
+    vi.stubGlobal('location', { href: 'https://synapse.example/#/', assign })
     renderShell()
 
     expect(recovery()).not.toBeNull()
@@ -764,7 +764,7 @@ describe('the composer while sign up is required', () => {
   it('offers sign up where the model row would be', () => {
     $visitorAccess.set(SIGN_UP)
     const assign = vi.fn()
-    vi.stubGlobal('location', { href: 'https://hermes.example/#/', assign })
+    vi.stubGlobal('location', { href: 'https://synapse.example/#/', assign })
     render(<ComposerModelRow disabled={false} model={{} as ChatBarState['model']} redesigned />)
 
     fireEvent.click(screen.getByRole('button', { name: copy.landing.signUp }))
@@ -773,17 +773,17 @@ describe('the composer while sign up is required', () => {
 })
 
 describe('a message held until sign up', () => {
-  it('shows the message and Hermes’ local answer, with sign up', () => {
+  it('shows the message and Synapse’ local answer, with sign up', () => {
     $visitorAccess.set(SIGN_UP)
     holdPrompt('Compare the top 5 standing desks')
     const assign = vi.fn()
-    vi.stubGlobal('location', { href: 'https://hermes.example/#/', assign })
+    vi.stubGlobal('location', { href: 'https://synapse.example/#/', assign })
     render(<HeldExchange primary routed={false} />)
 
     const yours = screen.getByRole('article', { name: copy.held.you })
     expect(within(yours).getByText('Compare the top 5 standing desks')).toBeTruthy()
     expect(within(yours).getByText(copy.held.justNow)).toBeTruthy()
-    const reply = screen.getByRole('article', { name: copy.held.hermes })
+    const reply = screen.getByRole('article', { name: copy.held.synapse })
     expect(within(reply).getByText(copy.held.title)).toBeTruthy()
     expect(within(reply).getByText(copy.held.body)).toBeTruthy()
 

@@ -2,11 +2,11 @@ import { atom } from 'nanostores'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { DesktopRegistryConnection, DesktopUpdateStatus } from '@/global'
-import type { BackendUpdateCheckResponse } from '@/types/hermes'
+import type { BackendUpdateCheckResponse } from '@/types/synapse'
 
-const checkHermesUpdate = vi.fn<(force: boolean, owner?: { connectionId: null | string }) => Promise<unknown>>()
+const checkSynapseUpdate = vi.fn<(force: boolean, owner?: { connectionId: null | string }) => Promise<unknown>>()
 
-vi.mock('@/api/system', () => ({ checkHermesUpdate: (...args: [boolean, never]) => checkHermesUpdate(...args) }))
+vi.mock('@/api/system', () => ({ checkSynapseUpdate: (...args: [boolean, never]) => checkSynapseUpdate(...args) }))
 
 const { $connectionsRegistry } = await import('@/store/connection-registry-state')
 
@@ -32,7 +32,7 @@ const check = (over: Partial<BackendUpdateCheckResponse> = {}): BackendUpdateChe
   message: null,
   source_version: '1.0.3',
   update_available: false,
-  update_command: 'hermes update',
+  update_command: 'synapse update',
   ...over
 })
 
@@ -51,7 +51,7 @@ const row = (id: string, over: Partial<DesktopRegistryConnection> = {}): Desktop
 const noSleep = () => Promise.resolve()
 
 beforeEach(() => {
-  checkHermesUpdate.mockReset()
+  checkSynapseUpdate.mockReset()
   $machineVersions.set({})
   $connectionsRegistry.set(null)
 })
@@ -83,7 +83,7 @@ describe('each machine reports its own version', () => {
     })
   })
 
-  it('a Hermes Cloud machine shows its version but is never updatable from the app', () => {
+  it('a Synapse Cloud machine shows its version but is never updatable from the app', () => {
     expect(machineVersionFrom(mapBackendCheck(BEHIND), true)).toMatchObject({
       cloud: true,
       current: '1.0.2',
@@ -92,16 +92,16 @@ describe('each machine reports its own version', () => {
   })
 
   it('asks the machine itself, through its own connection, and degrades to unknown after bounded retries', async () => {
-    checkHermesUpdate.mockRejectedValue(new Error('offline'))
+    checkSynapseUpdate.mockRejectedValue(new Error('offline'))
 
     await expect(probeMachineVersion('studio', false, { sleep: noSleep })).resolves.toEqual({ state: 'unknown' })
-    expect(checkHermesUpdate).toHaveBeenCalledTimes(PROBE_ATTEMPTS)
-    expect(checkHermesUpdate.mock.calls.every(([, owner]) => owner?.connectionId === 'studio')).toBe(true)
+    expect(checkSynapseUpdate).toHaveBeenCalledTimes(PROBE_ATTEMPTS)
+    expect(checkSynapseUpdate.mock.calls.every(([, owner]) => owner?.connectionId === 'studio')).toBe(true)
   })
 
   it('a slower, older probe never overwrites a newer answer', async () => {
     let finishOld: (value: unknown) => void = () => undefined
-    checkHermesUpdate
+    checkSynapseUpdate
       .mockImplementationOnce(() => new Promise(resolve => (finishOld = resolve)))
       .mockResolvedValueOnce(check())
 
@@ -134,7 +134,7 @@ describe('each machine reports its own version', () => {
     const clientStatus = atom<DesktopUpdateStatus | null>({ behind: 2, supported: true, updateAvailable: true })
 
     $connectionsRegistry.set({ connections: [local], launchMode: 'primary', primary: 'local', version: 2 } as never)
-    checkHermesUpdate.mockResolvedValue(check({ behind: null, can_apply: false, current_version: '1.0.2' }))
+    checkSynapseUpdate.mockResolvedValue(check({ behind: null, can_apply: false, current_version: '1.0.2' }))
     startMachineVersionWatch({ backendStatus: atom<DesktopUpdateStatus | null>(null), clientStatus })
     await refreshMachineVersion(local, { sleep: noSleep })
 
@@ -149,8 +149,8 @@ describe('each machine reports its own version', () => {
     const registry = (connections: DesktopRegistryConnection[]) =>
       ({ connections, launchMode: 'primary', primary: 'local', version: 2 }) as never
 
-    checkHermesUpdate.mockImplementationOnce(() => new Promise(resolve => (finishOld = resolve)))
-    checkHermesUpdate.mockResolvedValue(check())
+    checkSynapseUpdate.mockImplementationOnce(() => new Promise(resolve => (finishOld = resolve)))
+    checkSynapseUpdate.mockResolvedValue(check())
     $connectionsRegistry.set(registry([before]))
     const old = refreshMachineVersion(before, { sleep: noSleep })
 

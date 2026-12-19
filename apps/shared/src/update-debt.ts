@@ -1,4 +1,4 @@
-// Owed post-commit work of a dashboard-started `hermes update`, read from the
+// Owed post-commit work of a dashboard-started `synapse update`, read from the
 // receipt summary the action status route attaches. Shared by the web
 // dashboard toast and the Desktop backend-apply store so both surfaces name
 // the same debt with the same rules as the managed SSH result.
@@ -19,16 +19,16 @@ export interface UpdateDebtReceipt {
 // token blocks gateway_migration until the user resolves it and runs the migrate command).
 const SELF_REMEDIED_FOLLOWUPS: ReadonlySet<string> = new Set(['gateway_migration'])
 
-/** Whether rerunning `hermes update` finishes this owed follow-up. */
+/** Whether rerunning `synapse update` finishes this owed follow-up. */
 export function rerunFinishesFollowup(step: string): boolean {
   return !SELF_REMEDIED_FOLLOWUPS.has(step)
 }
 
 export interface UpdateDebt {
-  /** Follow-ups a rerun of `hermes update` finishes, as `step (reason); step`; '' when none. */
+  /** Follow-ups a rerun of `synapse update` finishes, as `step (reason); step`; '' when none. */
   followups: string
   /** What only the user can do (e.g. re-apply a parked stash) as `step: <producer's instruction>`;
-   *  '' when none. Never phrase this as "re-run hermes update": a rerun does not restore it. */
+   *  '' when none. Never phrase this as "re-run synapse update": a rerun does not restore it. */
   userAction: string
 }
 

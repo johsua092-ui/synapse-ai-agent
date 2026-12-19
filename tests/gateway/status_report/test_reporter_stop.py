@@ -595,7 +595,7 @@ _STOPPING_GATEWAY = textwrap.dedent("""
     sys.path.insert(0, sys.argv[1])
     from gateway.status_report.reporter import StatusReporter
     from gateway.status_report.target import report_target_from_env
-    from hermes_constants import get_process_hermes_home
+    from synapse_constants import get_process_synapse_home
 
     class Stored:
         status, headers = 204, {}
@@ -610,7 +610,7 @@ _STOPPING_GATEWAY = textwrap.dedent("""
 
     async def gateway():
         running = [True]
-        reporter = StatusReporter(report_target_from_env(), launch_home=get_process_hermes_home(),
+        reporter = StatusReporter(report_target_from_env(), launch_home=get_process_synapse_home(),
                                   read_source=lambda: {"gateway_running": True, "gateway_state": "running"},
                                   opener=receiver)
         watcher = asyncio.create_task(reporter.run(lambda: running[0], tick=60))
@@ -630,7 +630,7 @@ async def test_a_gateway_process_that_stops_and_exits_at_once_has_delivered_its_
     seen = tmp_path / "seen.jsonl"
     home = tmp_path / "gateway-home"
     home.mkdir()
-    env = {**os.environ, "HERMES_HOME": str(home), STATUS_REPORT_URL_ENV: stamped_url(new_credential())}
+    env = {**os.environ, "SYNAPSE_HOME": str(home), STATUS_REPORT_URL_ENV: stamped_url(new_credential())}
 
     child = await asyncio.to_thread(
         subprocess.run, [sys.executable, "-c", _STOPPING_GATEWAY, str(ROOT), str(seen)], env=env,

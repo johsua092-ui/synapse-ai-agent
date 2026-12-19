@@ -1,10 +1,10 @@
 name: gemini-proxy
 title: Gemini via Proxy (native)
-repo: https://github.com/thewulf7/hermes-gemini-proxy
+repo: https://github.com/thewulf7/synapse-gemini-proxy
 sha: 1f0480660edf0832fd46f584112720c6d02245be
 description: >-
   Native Gemini generateContent through any proxy or gateway that mirrors the Gemini REST API
-  (LiteLLM /gemini pass-through, Cloudflare AI Gateway, Portkey, Kong, a corporate gateway). Hermes
+  (LiteLLM /gemini pass-through, Cloudflare AI Gateway, Portkey, Kong, a corporate gateway). Synapse
   routes only generativelanguage.googleapis.com and Vertex hosts to its native Gemini client, so a
   proxy root otherwise falls back to the OpenAI client and 404s on /chat/completions. This model
   provider reuses the bundled google plugin's client, forced to generateContent, and delegates
@@ -16,9 +16,9 @@ description: >-
 maintainer: thewulf7
 tier: community
 category: models
-requires_hermes: ">=0.23.6"
+requires_synapse: ">=0.23.6"
 version: "1.0.0"
-docs_url: https://github.com/thewulf7/hermes-gemini-proxy/blob/1f0480660edf0832fd46f584112720c6d02245be/README.md
+docs_url: https://github.com/thewulf7/synapse-gemini-proxy/blob/1f0480660edf0832fd46f584112720c6d02245be/README.md
 platforms: []
 capabilities:
   provides_tools: []

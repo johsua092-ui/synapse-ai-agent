@@ -1,7 +1,7 @@
 """The max-iterations summary call treats ``reasoning_details`` per api_mode: the
 anthropic_messages converter rebuilds signed thinking blocks from it, so the summary messages
 must keep it; a strict chat-completions route drops it on the wire via the same kwargs
-builder the main loop uses (hermes-agent#70233)."""
+builder the main loop uses (synapse-agent#70233)."""
 
 import copy
 import json
@@ -27,7 +27,7 @@ _HISTORY: list[dict] = [
 
 @pytest.fixture
 def make_agent(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
 
     def _make(base_url, provider, model="m"):
         agent = AIAgent(api_key="k", base_url=base_url, provider=provider, model=model, quiet_mode=True,
@@ -105,7 +105,7 @@ class TestSummaryPrefixParity:
     path applies (assemble_api_request): canonical tool-call argument JSON and
     stripped string content — otherwise the summary's prefix diverges from every
     prior request and prefix-caching providers re-read the whole conversation
-    (hermes-agent#123002)."""
+    (synapse-agent#123002)."""
 
     def test_canonicalizes_tool_call_arguments_and_strips_content(self, make_agent):
         agent = make_agent("https://api.groq.com/openai/v1", "custom")
@@ -207,7 +207,7 @@ class TestAnthropicSummaryThinkingBinding:
     rejected-thinking suppression, and it also keeps the loop's tool_choice and prompt-cache parts
     so that it reads the loop's cached prefix."""
 
-    _STATIC = "You are Hermes.\n\nStable instructions."
+    _STATIC = "You are Synapse.\n\nStable instructions."
     _VOLATILE = "\n\nSession details."
     _SCAFFOLD = "[Skill: triage]\n\nInspect the report carefully.\n\n"
     _TAIL = "ticket=42"

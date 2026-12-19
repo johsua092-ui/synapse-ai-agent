@@ -1,6 +1,6 @@
 """Print why an update owes the desktop build, when its receipt says it does.
 
-Usage: owed-build.py HERMES_HOME
+Usage: owed-build.py SYNAPSE_HOME
 
 An in-app update's build error is only in logs/desktop-update-handoff.log. When the latest
 update receipt's last build stage failed, this prints the receipt's follow-up and the end of
@@ -39,7 +39,7 @@ def _built_since(home: Path, record: dict) -> bool:
     """Whether a later launch finished the tail this update owed. Nothing amends the receipt when
     it does, but the tail writes a fresh install stamp (an adoption's stamp builds nothing)."""
     try:
-        stamp = json.loads((home / "hermes-agent" / "install-stamp.json").read_text(encoding="utf-8"))
+        stamp = json.loads((home / "synapse-agent" / "install-stamp.json").read_text(encoding="utf-8"))
         return "adoptedAt" not in stamp and (
             datetime.fromisoformat(stamp["builtAt"]) > datetime.fromisoformat(record["finished_at"]))
     except (OSError, ValueError, KeyError, TypeError):

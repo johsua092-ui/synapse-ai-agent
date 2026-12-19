@@ -2,10 +2,10 @@
 sidebar_position: 5
 ---
 
-# Connecting Desktop to Many Hermes Instances
+# Connecting Desktop to Many Synapse Instances
 
-Register every Hermes backend you own — the local runtime, remote machines on
-your LAN or VPS, SSH hosts, and Hermes Cloud instances — in one desktop app,
+Register every Synapse backend you own — the local runtime, remote machines on
+your LAN or VPS, SSH hosts, and Synapse Cloud instances — in one desktop app,
 and use the agents on all of them side by side. Every registered machine is
 connected all the time: Desktop dials each one when it starts, keeps its
 connection open, and redials it if it drops, so there is no switching cost and
@@ -26,7 +26,7 @@ redirect there). Three doors lead to it:
   **Machines** in the settings nav). The connections registry is a section
   of that page, below the machine-level connection-mode controls.
 - **The sidebar agent rail** — the plug button at the right end of the rail
-  (tooltip: **"Connect another Hermes gateway…"**) deep-links straight to
+  (tooltip: **"Connect another Synapse gateway…"**) deep-links straight to
   the Machines page. It is always visible, even before you have created
   a second agent or a second connection.
 - **The command palette** — **Cmd/Ctrl+K**, then type *Machines* (also
@@ -35,16 +35,16 @@ redirect there). Three doors lead to it:
 ## The machine registry [#the-gateway-registry]
 
 The **Saved connections** page of **Settings → Machines** manages a named
-list of machines running Hermes. Its intro says it plainly: *"Manage this device and
-every machine running Hermes it can reach through remote, SSH, or Cloud connections."*
+list of machines running Synapse. Its intro says it plainly: *"Manage this device and
+every machine running Synapse it can reach through remote, SSH, or Cloud connections."*
 Each entry is a *connection*:
 
 | Kind | What it is | Auth |
 |---|---|---|
-| **Local** | "The Hermes runtime managed by this app." | automatic |
-| **Remote machine** | "A machine running Hermes reachable over HTTP(S) — LAN, Tailscale, or the internet." | session token or sign-in |
-| **SSH** | "A Hermes install reached over SSH." The app opens the tunnel and attaches to the host's gateway (starting it if needed) | SSH key + per-request gateway tickets |
-| **Hermes Cloud** | "A hosted instance discovered through your Hermes Cloud account." | portal sign-in |
+| **Local** | "The Synapse runtime managed by this app." | automatic |
+| **Remote machine** | "A machine running Synapse reachable over HTTP(S) — LAN, Tailscale, or the internet." | session token or sign-in |
+| **SSH** | "A Synapse install reached over SSH." The app opens the tunnel and attaches to the host's gateway (starting it if needed) | SSH key + per-request gateway tickets |
+| **Synapse Cloud** | "A hosted instance discovered through your Synapse Cloud account." | portal sign-in |
 
 Rules worth knowing:
 
@@ -68,7 +68,7 @@ Rules worth knowing:
   (the *"Reachable"* toast) means chat will actually work — not just that the
   host pinged. In the Webapp, **Test** on an SSH row opens the same managed
   tunnel the gateway uses to reach that host, which starts (or reuses)
-  `hermes serve` on the remote machine without cleaning it up afterwards. It
+  `synapse serve` on the remote machine without cleaning it up afterwards. It
   stops when you remove the connection or stop the gateway, or on its own after
   the remote idle timeout (`dashboard.ssh_isolated_idle_grace_s`, 15 minutes by
   default) while no client is connected and no work is running.
@@ -78,8 +78,8 @@ Rules worth knowing:
   kinds, so a cloud entry and a remote entry can't point at the same URL);
   **SSH** entries are deduplicated on the normalized `user@host:port` plus
   remote agent.
-- Cloud entries normally come from the Hermes Cloud sign-in/discovery flow at
-  the top of the Machines page — the **Hermes Cloud** kind in the add-connection
+- Cloud entries normally come from the Synapse Cloud sign-in/discovery flow at
+  the top of the Machines page — the **Synapse Cloud** kind in the add-connection
   editor points you there.
 
 Every registered machine stays connected, and the **Sessions** sidebar can
@@ -106,7 +106,7 @@ are remembered on this desktop. Collapsing a machine preserves its agents'
 individual collapse states. Each agent's new-session action targets that
 agent on its owning machine.
 
-The Hermes Cloud panel also lists **Saved Cloud machines** when portal discovery
+The Synapse Cloud panel also lists **Saved Cloud machines** when portal discovery
 is signed out. **Use machine** selects an existing saved connection without
 changing the default machine; **Active in this window** identifies the current
 one. Adding a new instance uses its friendly Cloud name, while existing custom
@@ -118,15 +118,15 @@ authentication; manage sign-in from the registered connection controls.
 1. Open **Settings → Machines → Saved connections** (or click the plug in the
    agent rail).
 2. Click **Add connection**.
-3. Pick the kind: **Local**, **Hermes Cloud**, **Remote machine**, or **SSH**.
+3. Pick the kind: **Local**, **Synapse Cloud**, **Remote machine**, or **SSH**.
    (**Local** is disabled while the app-managed local entry exists — which is
-   almost always; **Hermes Cloud** directs you to the cloud sign-in/discovery
+   almost always; **Synapse Cloud** directs you to the cloud sign-in/discovery
    flow above.)
 4. Fill the fields:
    - **Name** — required, unique; the "device name" shown everywhere this
      instance appears (placeholder: `Homelab`). Max 64 characters.
    - *Remote machine only:*
-     - **Machine URL** — the base URL of a running Hermes gateway Webapp
+     - **Machine URL** — the base URL of a running Synapse gateway Webapp
        listener (default port `9120`, or an HTTPS URL fronted by Tailscale
        Serve / Cloudflare Tunnel — e.g. `https://homelab.tailnet.ts.net` or
        `http://homelab.lan:9120`). Reverse-proxy path prefixes work.
@@ -151,19 +151,19 @@ authentication; manage sign-in from the registered connection controls.
        shell; on a `zsh` login shell the probe watchdog cannot kill the whole
        process group, so a hung probe's grandchildren may linger on the remote
        (bash/sh remotes reap them).
-     - **Hermes path (optional)** — full path to the `hermes` executable on
-       the remote (for example `/opt/hermes/bin/hermes`). Leave blank to
+     - **Synapse path (optional)** — full path to the `synapse` executable on
+       the remote (for example `/opt/synapse/bin/synapse`). Leave blank to
        auto-detect. Set it when the remote's non-interactive shell does not
-       have `hermes` on its `PATH` and **Test** reports *"Hermes is not
+       have `synapse` on its `PATH` and **Test** reports *"Synapse is not
        installed on the remote host"*; clearing the field restores
        auto-detection.
 
-     On a Linux or macOS host whose Hermes has `hermes gateway tickets`, the
-     app attaches to that host's own gateway (`hermes gateway attach --start`)
-     instead of starting a private `hermes serve --isolated` there. Chats then
+     On a Linux or macOS host whose Synapse has `synapse gateway tickets`, the
+     app attaches to that host's own gateway (`synapse gateway attach --start`)
+     instead of starting a private `synapse serve --isolated` there. Chats then
      run in the host's gateway: they keep running when you quit Desktop or the
      SSH link drops, and Desktop picks them up again when it reconnects. An
-     older Hermes without that command, and every Windows host, keeps the
+     older Synapse without that command, and every Windows host, keeps the
      private `serve --isolated` path. On an attached host, each named agent
      you open gets its own SSH connection attached as that agent, so its
      chats and settings are that agent's. If the host does not answer
@@ -180,9 +180,9 @@ Edit any non-local entry later with the pencil button, or remove it with the
 trash button — removal asks for confirmation and reminds you that *"The
 instance itself is not touched — you can add it again any time."*
 
-:::info[The remote backend is a running Hermes gateway]
-Nothing here works unless the remote **Hermes gateway** is running with its
-Webapp listener enabled (`hermes webapp --no-open`, default port `9120`,
+:::info[The remote backend is a running Synapse gateway]
+Nothing here works unless the remote **Synapse gateway** is running with its
+Webapp listener enabled (`synapse webapp --no-open`, default port `9120`,
 fronted by **Tailscale Serve** or **Cloudflare Tunnel** for HTTPS). The desktop
 app attaches to it; it does not start it for you (except for SSH connections,
 where the app opens the tunnel and attaches to the host's gateway when Desktop
@@ -225,7 +225,7 @@ The union roster is what multi-machine surfaces (and the built-in
   Machines page) follows that connection: green while it is open, orange while
   it dials, grey once it drops. An unreachable machine reports per-row instead
   of breaking the roster. With a
-  remote primary, **This device** is kept connected too when Hermes is
+  remote primary, **This device** is kept connected too when Synapse is
   installed here, so its local gateway starts with Desktop. Terminals and
   running work on a machine keep going when you pick another one.
 - **Terminals run on the machine you pick.** A new terminal opens on the
@@ -238,7 +238,7 @@ The union roster is what multi-machine surfaces (and the built-in
   is that gateway's own host terminal: the shell runs as the remote gateway's
   user under its `terminal` settings, opened with a one-use ticket that the
   connection's own sign-in mints and the socket presents outside its URL. A
-  remote whose Hermes predates host terminals says so in the tab instead of
+  remote whose Synapse predates host terminals says so in the tab instead of
   opening a shell here. Removing a machine closes its terminals and ends their
   shells on it first.
 - Opening an agent dials **its own machine** — chats, sessions, and memory
@@ -249,11 +249,11 @@ Each `(connection, profile)` pair gets its own socket, and Desktop caches the
 gateway descriptor it dialed so the next open joins the same connection —
 background agents keep streaming while you look at another machine. Desktop
 never spawns or reaps a *remote* gateway; each one owns its own lifetime. For a
-**local** agent, the first open runs `hermes gateway ensure`, which attaches
+**local** agent, the first open runs `synapse gateway ensure`, which attaches
 to that agent's running gateway or, when there is none, installs and starts a
 persistent per-agent gateway (a systemd/launchd service where one exists,
 otherwise a detached daemon). That gateway keeps running after you close the
-app — it has no idle shutdown — until you stop it with `hermes gateway stop`.
+app — it has no idle shutdown — until you stop it with `synapse gateway stop`.
 
 Approval buttons route back to the session's owning backend, not whichever
 agent is currently selected. For a local secondary agent, Desktop can use
@@ -297,7 +297,7 @@ others and lives on one machine.
   square offers **Open**, **Color**, **Rename**, **Edit SOUL.md** and
   **Delete**, all executed on the square's own machine; the delete
   confirmation names the machine. Picking **This device** asks for
-  confirmation only when Hermes is not installed on this computer yet.
+  confirmation only when Synapse is not installed on this computer yet.
 - A machine the last enumeration could not reach keeps its squares, marked
   with an amber dot on its glyph — a sleeping box is still yours. Two
   registrations of one backend collapse to a single group. Past thirteen
@@ -358,15 +358,15 @@ side effect of sharing one Desktop window.
 
 ## Seeing which machine is behind
 
-Every row on **Settings → Machines** shows the Hermes version that machine is
+Every row on **Settings → Machines** shows the Synapse version that machine is
 running (for example `v1.0.3`), read from the machine itself. A machine with an
 update waiting carries an **Update available (v1.0.2 → v1.0.3)** badge and its
-own **Update** button, so you can update just that one. A Hermes Cloud machine
-shows its version with **Updated by Hermes Cloud** and no button: the platform
-updates it. A machine Hermes cannot reach right now reads **Version unknown**
+own **Update** button, so you can update just that one. A Synapse Cloud machine
+shows its version with **Updated by Synapse Cloud** and no button: the platform
+updates it. A machine Synapse cannot reach right now reads **Version unknown**
 rather than claiming it is up to date.
 
-These background checks never wake a machine: Hermes asks only machines it
+These background checks never wake a machine: Synapse asks only machines it
 already has a connection open to, so it does not open an SSH tunnel or start a
 backend just to read a version. A machine you have not opened since launch
 reads **Version unknown** until you open it, or until **Update all** or its
@@ -377,12 +377,12 @@ which is what updates it.
 order as Settings → Machines, whichever machine the window is on: each row
 shows the machine's name, its version and its status (**Up to date**,
 **Update available (v1.0.2 → v1.0.3)**, **Version unknown** or **Updated by
-Hermes Cloud**), and its own **Update** button when it is behind. The machine
+Synapse Cloud**), and its own **Update** button when it is behind. The machine
 this window is on wears a **This window** tag; switching windows moves the
-tag, never the row. **This device** is the desktop app and the Hermes agent it
+tag, never the row. **This device** is the desktop app and the Synapse agent it
 runs: its version is the app's, and its **Update** is the app's own update,
 which brings the local agent current too (a packaged app ships the agent
-inside it; a source checkout's update runs `hermes update` on the tree the app
+inside it; a source checkout's update runs `synapse update` on the tree the app
 is built from). Its row also keeps **What's new**. Above the list,
 **Check for updates** asks every machine again, and **Update all** updates
 every machine that is behind (the same plan as Settings → Machines). The
@@ -399,19 +399,19 @@ box: update available — Currently on v1.0.2. Updating installs v1.0.3.*
 connection is registered) first asks every machine for its version, then lists
 each one with what will happen to it — `v1.0.2 → v1.0.3`, **Up to date**, or
 left as is when it could not be checked. Only the machines that are behind are
-updated; when none are, Hermes says so and updates nothing (or names each
+updated; when none are, Synapse says so and updates nothing (or names each
 machine it could not check). Each machine gets one bounded check, so one that
 is asleep or offline does not hold up the rest. It dispatches
-`hermes update` to those connections in parallel:
+`synapse update` to those connections in parallel:
 
 - **Local** updates through the app's own update pipeline (the same flow as
   Settings → Updates).
 - **Remote and SSH** connections are told to update themselves via their own
   backend — the update runs on *that* machine. An SSH connection attached to
   the host's gateway is skipped with a note: Desktop does not stop or restart
-  that gateway, so run `hermes update` on the host and Desktop reconnects when
+  that gateway, so run `synapse update` on the host and Desktop reconnects when
   its gateway is back.
-- **Hermes Cloud** instances are skipped with a *"Managed by Hermes Cloud"*
+- **Synapse Cloud** instances are skipped with a *"Managed by Synapse Cloud"*
   note: the platform manages their versions.
 
 Each instance reports independently, so one unreachable box never wedges the
@@ -420,7 +420,7 @@ with their own message, per row.
 
 You rarely need the Settings button, though: once more than one update target
 exists, the app's regular update affordances (**Update now** on the About
-panel, ⌘K **Update Hermes**, the update-ready toast) run the same fan-out
+panel, ⌘K **Update Synapse**, the update-ready toast) run the same fan-out
 automatically — active backend first, then every other eligible machine, then
 the desktop app itself last. See
 [Updating](./desktop.md#updating) in the desktop guide.
@@ -428,7 +428,7 @@ the desktop app itself last. See
 ## Security notes
 
 - **Where connections and tokens live.** The saved list is
-  `gateway-connections.json` in your Hermes home (beside `ui-preferences.json`):
+  `gateway-connections.json` in your Synapse home (beside `ui-preferences.json`):
   labels, URLs, SSH hosts, and each connection's session token and extra
   headers. Sign-in (OAuth) credentials, keyed by connection, are in
   `gateway-connection-tokens.json` next to it. Both are owner-only (0600)
@@ -470,8 +470,8 @@ plugin's multi-machine roster is the reference consumer.
 ## Troubleshooting
 
 - **"Connection test failed"** — the gateway Webapp isn't reachable at that URL
-  from this machine. Check that the Hermes gateway is running with the Webapp
-  listener enabled (`hermes webapp --status`) on the remote host, your
+  from this machine. Check that the Synapse gateway is running with the Webapp
+  listener enabled (`synapse webapp --status`) on the remote host, your
   Tailscale Serve / Cloudflare Tunnel / TLS reverse proxy is forwarding to it,
   and (for token auth) the token is current. Re-run **Test** after fixing.
 - **An agent shows but won't open** — run **Test** on its connection. The
@@ -480,7 +480,7 @@ plugin's multi-machine roster is the reference consumer.
 - **A remote machine is missing from the roster** — its backend is down or
   unreachable; the roster lists it under machines with the error, and Desktop
   keeps redialing it in the background.
-- **"Update Hermes Desktop to chat with agents on other connections"** — the
+- **"Update Synapse Desktop to chat with agents on other connections"** — the
   app predates the multi-connection stack; update the desktop app itself.
 - **Duplicate device names** — not possible; names are enforced unique at
   save time. If a migrated name collided, it was suffixed (`Homelab 2`).

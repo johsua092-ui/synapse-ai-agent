@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
-import type { HermesApiRequest } from '@/global'
+import type { SynapseApiRequest } from '@/global'
 
 import { NO_GATEWAY_CODE, toLocalGateway } from './cloud-gateway-route'
 
 describe('toLocalGateway', () => {
   it('asks only the local gateway, passively, and never another connection', async () => {
-    const requests: HermesApiRequest[] = []
+    const requests: SynapseApiRequest[] = []
 
-    const api = async <T>(request: HermesApiRequest): Promise<T> => {
+    const api = async <T>(request: SynapseApiRequest): Promise<T> => {
       requests.push(request)
 
       if (request.method === 'POST') {
@@ -33,7 +33,7 @@ describe('toLocalGateway', () => {
   it("passes a gateway's own refusal through as it is", async () => {
     const refusal = new Error('404: {"detail":"Not Found"}')
 
-    const api = async <T>(_request: HermesApiRequest): Promise<T> => {
+    const api = async <T>(_request: SynapseApiRequest): Promise<T> => {
       throw refusal
     }
 

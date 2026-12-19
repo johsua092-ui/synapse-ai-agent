@@ -76,17 +76,17 @@ class _TinyImageHandler(http.server.BaseHTTPRequestHandler):
 
 @pytest.fixture
 def http_server(tmp_path, monkeypatch):
-    """Spin up a localhost HTTP server and isolate HERMES_HOME under tmp_path.
+    """Spin up a localhost HTTP server and isolate SYNAPSE_HOME under tmp_path.
 
-    ``HERMES_ALLOW_PRIVATE_URLS`` opts the loopback test server into private-IP
+    ``SYNAPSE_ALLOW_PRIVATE_URLS`` opts the loopback test server into private-IP
     reach (the same toggle a LAN-hosted provider would set) — save_url now
     refuses private targets by default.
     """
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
-    monkeypatch.setenv("HERMES_ALLOW_PRIVATE_URLS", "1")
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / ".synapse"))
+    monkeypatch.setenv("SYNAPSE_ALLOW_PRIVATE_URLS", "1")
     from utils import url_safety
     url_safety._reset_allow_private_cache()
-    (tmp_path / ".hermes").mkdir()
+    (tmp_path / ".synapse").mkdir()
 
     httpd = socketserver.TCPServer(("127.0.0.1", 0), _TinyImageHandler)
     port = httpd.server_address[1]
@@ -94,12 +94,12 @@ def http_server(tmp_path, monkeypatch):
     thread.start()
     yield f"http://127.0.0.1:{port}", httpd
     httpd.shutdown()
-    monkeypatch.delenv("HERMES_ALLOW_PRIVATE_URLS", raising=False)
+    monkeypatch.delenv("SYNAPSE_ALLOW_PRIVATE_URLS", raising=False)
     url_safety._reset_allow_private_cache()
 
 
 class TestSaveUrlImage:
-    def test_writes_real_bytes_to_hermes_home_cache(self, http_server):
+    def test_writes_real_bytes_to_synapse_home_cache(self, http_server):
         base, _ = http_server
         from agent.image_gen_provider import save_url_image
 
@@ -107,7 +107,7 @@ class TestSaveUrlImage:
 
         assert path.exists()
         assert path.read_bytes() == PNG_1PX
-        # Durable generated-media dir: under HERMES_HOME but OUTSIDE the swept
+        # Durable generated-media dir: under SYNAPSE_HOME but OUTSIDE the swept
         # inbound caches — gateway cleanup must never delete the only copy of a
         # generated deliverable (#126445).
         assert os.path.join("cache", "generated", "images") in str(path)

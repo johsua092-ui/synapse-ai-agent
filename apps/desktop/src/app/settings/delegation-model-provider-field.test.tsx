@@ -11,7 +11,7 @@ beforeAll(() => {
 
 const getGlobalModelOptions = vi.fn()
 
-vi.mock('@/hermes', async () => ({
+vi.mock('@/synapse', async () => ({
   ...(await vi.importActual('@/api/client')),
   getGlobalModelOptions: (...args: unknown[]) => getGlobalModelOptions(...args)
 }))

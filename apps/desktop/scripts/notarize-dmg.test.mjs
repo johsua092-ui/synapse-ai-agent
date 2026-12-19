@@ -41,7 +41,7 @@ const NOTARY_TIMEOUT = `Error: HTTPError(statusCode: nil, error: Error Domain=NS
 const SWIFT_CONNECT_TIMEOUT = 'Error: HTTPClientError.connectTimeout'
 const CONNECTION_LOST = 'error is Error Domain=NSURLErrorDomain Code=-1005 "The network connection was lost."\nThe staple and validate action failed! Error 68.'
 const MISSING_TICKET = Object.assign(
-  new Error('CloudKit query for Hermes.dmg failed due to "Record not found".\nThe staple and validate action failed! Error 65.'),
+  new Error('CloudKit query for Synapse.dmg failed due to "Record not found".\nThe staple and validate action failed! Error 65.'),
   { code: 65 }
 )
 
@@ -242,7 +242,7 @@ test('unsigned local builds skip outer DMG signing even when valid Developer ID 
 
 test('DMG reuses the exact identity and keychain recorded by createMacSigner when multiple certificates exist', async () => {
   const f = await createBuilderFixture()
-  const appPath = path.join(f.outDir, 'Hermes Fixture.app')
+  const appPath = path.join(f.outDir, 'Synapse Fixture.app')
   fs.mkdirSync(path.join(appPath, 'Contents', 'Resources', 'agent-payload'), { recursive: true })
   const signer = createMacSigner(
     { hardenedRuntime: true, entitlements: 'ent.plist', entitlementsInherit: 'ent.plist', ignore: () => false },
@@ -449,7 +449,7 @@ test('misconfigured signing or Gatekeeper/stapler validation failures fail loudl
   const f = await createBuilderFixture({ keychainFile: null })
   const noIdentityRun = vi.fn(async () => ({ stdout: '  0 valid identities found\n', stderr: '' }))
   const inlineKey = '-----BEGIN PRIVATE KEY-----\ntest-inline-fixture\n-----END PRIVATE KEY-----'
-  const beforeTempKeys = new Set(fs.readdirSync(os.tmpdir()).filter(n => n.startsWith('hermes-notary-')))
+  const beforeTempKeys = new Set(fs.readdirSync(os.tmpdir()).filter(n => n.startsWith('synapse-notary-')))
   await expect(
     notarizeDmg(
       { file: f.dmgPath, target: f.dmgTarget, packager: f.packager },
@@ -466,7 +466,7 @@ test('misconfigured signing or Gatekeeper/stapler validation failures fail loudl
       }
     )
   ).rejects.toThrow(/without a Developer ID Application signing identity/)
-  const afterTempKeys = new Set(fs.readdirSync(os.tmpdir()).filter(n => n.startsWith('hermes-notary-')))
+  const afterTempKeys = new Set(fs.readdirSync(os.tmpdir()).filter(n => n.startsWith('synapse-notary-')))
   expect([...afterTempKeys].filter(n => !beforeTempKeys.has(n))).toEqual([])
 
   await expect(

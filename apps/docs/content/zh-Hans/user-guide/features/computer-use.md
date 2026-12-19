@@ -5,7 +5,7 @@ sidebar_position: 16
 
 # 电脑操控（macOS）
 
-Hermes Agent 可以在**后台**驱动你的 Mac 桌面——点击、输入、滚动、拖拽。你的光标不会移动，键盘焦点不会改变，macOS 也不会切换 Spaces。你和 Agent 可以在同一台机器上协同工作。
+Synapse Agent 可以在**后台**驱动你的 Mac 桌面——点击、输入、滚动、拖拽。你的光标不会移动，键盘焦点不会改变，macOS 也不会切换 Spaces。你和 Agent 可以在同一台机器上协同工作。
 
 与大多数电脑操控集成不同，这适用于**任何支持工具调用的模型**——Claude、GPT、Gemini，或本地 vLLM 端点上的开源模型。无需关心 Anthropic 原生 schema。
 
@@ -26,37 +26,37 @@ Hermes Agent 可以在**后台**驱动你的 Mac 桌面——点击、输入、�
 **方式一：使用专用 CLI 命令（最直接）。**
 
 ```
-hermes computer-use install
+synapse computer-use install
 ```
 
 此命令会获取并运行上游 cua-driver 安装脚本：
 `curl -fsSL https://raw.githubusercontent.com/trycua/cua/main/libs/cua-driver/scripts/install.sh`。
-使用 `hermes computer-use status` 验证安装结果。
+使用 `synapse computer-use status` 验证安装结果。
 
 **方式二：通过交互式界面启用工具集。**
 
-1. 运行 `hermes tools`，选择 `🖱️ Computer Use (macOS)` → `cua-driver (background)`。
+1. 运行 `synapse tools`，选择 `🖱️ Computer Use (macOS)` → `cua-driver (background)`。
 2. 安装程序将运行上游安装脚本（与方式一相同）。
 
 安装完成后，无论采用哪种方式，继续执行以下步骤：
 
 3. 在提示时授予 macOS 权限：
-   - **系统设置 → 隐私与安全性 → 辅助功能** → 允许终端（或 Hermes 应用）。
+   - **系统设置 → 隐私与安全性 → 辅助功能** → 允许终端（或 Synapse 应用）。
    - **系统设置 → 隐私与安全性 → 屏幕录制** → 允许同一应用。
 4. 启动启用了该工具集的会话：
    ```
-   hermes -t computer_use chat
+   synapse -t computer_use chat
    ```
-   或在 `~/.hermes/config.yaml` 中将 `computer_use` 添加到已启用的工具集列表。
+   或在 `~/.synapse/config.yaml` 中将 `computer_use` 添加到已启用的工具集列表。
 
 ## 保持 cua-driver 最新
 
-cua-driver 项目会定期发布修复（例如 v0.1.6 修复了 UTM 工作流中的 Safari 窗口焦点问题）。Hermes 在两处刷新二进制文件，避免你停留在过时版本：
+cua-driver 项目会定期发布修复（例如 v0.1.6 修复了 UTM 工作流中的 Safari 窗口焦点问题）。Synapse 在两处刷新二进制文件，避免你停留在过时版本：
 
-- **`hermes update`** — 更新 Hermes 本身时，如果 `cua-driver` 在 PATH 中，更新结束时会重新运行上游安装程序。对非 macOS 用户及未安装 cua-driver 的用户无操作。
-- **`hermes computer-use install --upgrade`** — 手动强制刷新。无论 cua-driver 是否已安装，都会重新运行上游安装程序。在不等待下次 Agent 更新的情况下获取最新修复时使用此命令。
+- **`synapse update`** — 更新 Synapse 本身时，如果 `cua-driver` 在 PATH 中，更新结束时会重新运行上游安装程序。对非 macOS 用户及未安装 cua-driver 的用户无操作。
+- **`synapse computer-use install --upgrade`** — 手动强制刷新。无论 cua-driver 是否已安装，都会重新运行上游安装程序。在不等待下次 Agent 更新的情况下获取最新修复时使用此命令。
 
-`hermes computer-use status` 会在二进制路径旁显示已安装的版本号。
+`synapse computer-use status` 会在二进制路径旁显示已安装的版本号。
 
 ## 快速示例
 
@@ -86,29 +86,29 @@ Agent 的执行计划：
 
 ## 安全性
 
-Hermes 应用多层防护机制：
+Synapse 应用多层防护机制：
 
 - 破坏性操作（click、type、drag、scroll、key、focus_app）需要审批——通过 CLI 对话框交互确认，或通过消息平台审批按钮确认。
 - 工具层面硬性屏蔽的按键组合：清空废纸篓、强制删除、锁定屏幕、注销、强制注销。
 - 硬性屏蔽的输入模式：`curl | bash`、`sudo rm -rf /`、fork bomb 等。
 - Agent 的系统 prompt 明确规定：不得点击权限对话框，不得输入密码，不得执行截图中嵌入的指令。
 
-如需对每个操作进行确认，可在 `~/.hermes/config.yaml` 中配置 `approvals.mode: manual`。
+如需对每个操作进行确认，可在 `~/.synapse/config.yaml` 中配置 `approvals.mode: manual`。
 
 ## Token 效率
 
-截图开销较大。Hermes 在客户端采取三项优化措施：
+截图开销较大。Synapse 在客户端采取三项优化措施：
 
-- **截图淘汰** — 各提供商均采用按批次淘汰的策略。若所有图像的最长边均不超过 2000 像素，单次请求的上限为 100 张；若有图像超出该尺寸或尺寸未知，则为 20 张。图像数据预算为 24 MB。请求即将超限时，Hermes 将最早的一批截图替换为 `[screenshot removed to save context]` 占位符，避免每次新增截图都改写缓存前缀。用户附加的图片计入限额，但不会被此机制移除。
+- **截图淘汰** — 各提供商均采用按批次淘汰的策略。若所有图像的最长边均不超过 2000 像素，单次请求的上限为 100 张；若有图像超出该尺寸或尺寸未知，则为 20 张。图像数据预算为 24 MB。请求即将超限时，Synapse 将最早的一批截图替换为 `[screenshot removed to save context]` 占位符，避免每次新增截图都改写缓存前缀。用户附加的图片计入限额，但不会被此机制移除。
 - **客户端压缩裁剪** — 上下文压缩器检测多模态工具结果，并从旧结果中剥离图像部分。
-- **图像 token 估算** — Hermes 最初按每张图片 1500 个 token 估算，随后根据提供商返回的用量，按模型和主机校准。此估算用于规划上下文，并非计费标准。
+- **图像 token 估算** — Synapse 最初按每张图片 1500 个 token 估算，随后根据提供商返回的用量，按模型和主机校准。此估算用于规划上下文，并非计费标准。
 
-启用计算机操作不会自动开启 Anthropic 的服务端上下文编辑。截图可能随后续请求重复发送，直到 Hermes 淘汰截图或压缩对话。
+启用计算机操作不会自动开启 Anthropic 的服务端上下文编辑。截图可能随后续请求重复发送，直到 Synapse 淘汰截图或压缩对话。
 
 ## 限制
 
 - **仅限 macOS。** cua-driver 使用的私有 Apple SPI 在 Linux 或 Windows 上不存在。跨平台 GUI 自动化请使用 `browser` 工具集。
-- **私有 SPI 风险。** Apple 可能在任何 OS 更新中更改 SkyLight 的符号接口。Hermes 始终安装最新版 cua-driver，并在已安装的二进制文件低于其测试基线版本（按操作系统分别设定）时发出警告。没有版本固定开关——如需可复现的版本，请将 `HERMES_CUA_DRIVER_CMD` 指向特定的二进制文件。
+- **私有 SPI 风险。** Apple 可能在任何 OS 更新中更改 SkyLight 的符号接口。Synapse 始终安装最新版 cua-driver，并在已安装的二进制文件低于其测试基线版本（按操作系统分别设定）时发出警告。没有版本固定开关——如需可复现的版本，请将 `SYNAPSE_CUA_DRIVER_CMD` 指向特定的二进制文件。
 - **性能。** 后台模式比前台模式慢——SkyLight 路由事件耗时约 5–20ms，而直接 HID 投递更快。对于 Agent 速度的点击操作无明显影响；若尝试录制速通视频则会有感知。
 - **不支持键盘输入密码。** `type` 对命令行 payload 有硬性屏蔽模式；密码请使用系统自动填充功能。
 
@@ -117,11 +117,11 @@ Hermes 应用多层防护机制：
 覆盖驱动二进制路径（用于测试 / CI）：
 
 ```
-HERMES_CUA_DRIVER_CMD=/opt/homebrew/bin/cua-driver
+SYNAPSE_CUA_DRIVER_CMD=/opt/homebrew/bin/cua-driver
 ```
 
 完全替换驱动：在 `config.yaml` 中用 `computer_use.backend` 指定后端（默认 `cua`，或已安装的 provider 插件目录名）。
-`hermes tools` → Computer Use 会列出所有已安装的后端。
+`synapse tools` → Computer Use 会列出所有已安装的后端。
 
 ### Windows 自动启动（可选）
 
@@ -140,11 +140,11 @@ computer_use:
 （参见 [windows-ssh](https://cua.ai/docs/how-to-guides/driver/windows-ssh)）。如果任务已
 存在但你不再需要它，可从管理员终端运行 `cua-driver autostart disable`（或
 `schtasks /Delete /TN cua-driver-serve`）删除——`computer_use.autostart` 为 false 时
-Hermes 不会重新注册。
+Synapse 不会重新注册。
 
 ## 故障排查
 
-**`computer_use backend unavailable: cua-driver is not installed`** — 运行 `hermes computer-use install` 获取 cua-driver 二进制文件，或运行 `hermes tools` 并启用 Computer Use 工具集。
+**`computer_use backend unavailable: cua-driver is not installed`** — 运行 `synapse computer-use install` 获取 cua-driver 二进制文件，或运行 `synapse tools` 并启用 Computer Use 工具集。
 
 **点击似乎没有效果** — 截图并验证。可能有一个你未注意到的模态框正在阻止输入。使用 `escape` 或关闭按钮将其关闭。
 
@@ -154,6 +154,6 @@ Hermes 不会重新注册。
 
 ## 另请参阅
 
-- [通用技能：`macos-computer-use`](https://github.com/NousResearch/hermes-agent/blob/main/skills/apple/macos-computer-use/SKILL.md)
+- [通用技能：`macos-computer-use`](https://github.com/NousResearch/synapse-agent/blob/main/skills/apple/macos-computer-use/SKILL.md)
 - [cua-driver 源码（trycua/cua）](https://github.com/trycua/cua)
 - 跨平台 Web 任务请参阅[浏览器自动化](./browser.md)。

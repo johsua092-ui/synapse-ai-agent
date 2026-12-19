@@ -46,8 +46,8 @@ describe('ingestBackendSkin', () => {
     expect($pendingSkinApply.get()).toBeNull()
 
     // The activation event was missed (skin set while disconnected / backend
-    // restarted). Hermes re-affirms it — `hermes config set display.skin neon`
-    // or a `hermes skin set` recolor. That explicit event must repaint even
+    // restarted). Synapse re-affirms it — `synapse config set display.skin neon`
+    // or a `synapse skin set` recolor. That explicit event must repaint even
     // though the name matches the seed.
     ingestBackendSkin(skin('neon'), { apply: true })
     expect($pendingSkinApply.get()).toBe('neon')
@@ -58,7 +58,7 @@ describe('ingestBackendSkin', () => {
     expect($pendingSkinApply.get()).toBeNull()
 
     // ...and a genuine switch still applies.
-    ingestBackendSkin(skin('forest'), { apply: true }) // Hermes authored a new skin
+    ingestBackendSkin(skin('forest'), { apply: true }) // Synapse authored a new skin
     expect($pendingSkinApply.get()).toBe('forest')
   })
 
@@ -88,7 +88,7 @@ describe('ingestBackendSkin', () => {
 
   it('applies a runtime switch back to default (repaints the desktop to its own default)', () => {
     ingestBackendSkin(skin('neon'), { apply: false }) // gateway.ready seed on some skin
-    ingestBackendSkin(skin('default'), { apply: true }) // Hermes switched back to default
+    ingestBackendSkin(skin('default'), { apply: true }) // Synapse switched back to default
 
     expect($pendingSkinApply.get()).toBe('default')
   })
@@ -153,7 +153,7 @@ describe('ingestBackendSkin', () => {
 
   it('hydrates the registry from storage on load, so a persisted pick resolves before the gateway connects', async () => {
     ingestBackendSkin(skin('neon'), { apply: false })
-    expect(JSON.parse(window.localStorage.getItem('hermes-desktop-backend-themes-v1') ?? '{}').neon?.name).toBe('neon')
+    expect(JSON.parse(window.localStorage.getItem('synapse-desktop-backend-themes-v1') ?? '{}').neon?.name).toBe('neon')
 
     // Relaunch: a fresh module instance with the same storage.
     vi.resetModules()
@@ -164,7 +164,7 @@ describe('ingestBackendSkin', () => {
 
   it('drops junk and built-in names from the cached registry', async () => {
     const mono = { name: 'mono', label: 'x', colors: { background: '#000', foreground: '#fff', primary: '#f0f' } }
-    window.localStorage.setItem('hermes-desktop-backend-themes-v1', JSON.stringify({ mono, bad: { name: 'bad' } }))
+    window.localStorage.setItem('synapse-desktop-backend-themes-v1', JSON.stringify({ mono, bad: { name: 'bad' } }))
 
     vi.resetModules()
     const fresh = await import('./backend-sync')
@@ -178,16 +178,16 @@ describe('ingestBackendSkin', () => {
     $pendingSkinApply.set(null)
 
     // Another profile applying the same skin name must not be suppressed by default's baseline.
-    ingestBackendSkin(skin('neon'), { apply: true, profile: 'hermes-contributor' })
+    ingestBackendSkin(skin('neon'), { apply: true, profile: 'synapse-contributor' })
     expect($pendingSkinApply.get()).toBe('neon')
     expect($backendProfileSkins.get()).toEqual({
       default: 'neon',
-      'hermes-contributor': 'neon'
+      'synapse-contributor': 'neon'
     })
 
     // Switching back to stock default removes that profile's backend fallback without touching others.
     $pendingSkinApply.set(null)
-    ingestBackendSkin(skin('default'), { apply: true, profile: 'hermes-contributor' })
+    ingestBackendSkin(skin('default'), { apply: true, profile: 'synapse-contributor' })
     expect($pendingSkinApply.get()).toBe('default')
     expect($backendProfileSkins.get()).toEqual({ default: 'neon' })
   })
@@ -198,11 +198,11 @@ describe('ingestBackendSkin', () => {
 
     ingestBackendSkin(skinWithCSS('mono', '.other { color: red; }'), {
       apply: false,
-      profile: 'hermes-contributor',
+      profile: 'synapse-contributor',
       background: true
     })
     expect($backendCustomCSS.get().mono).toBe('.active { color: gold; }')
-    expect($backendProfileSkins.get()['hermes-contributor']).toBe('mono')
+    expect($backendProfileSkins.get()['synapse-contributor']).toBe('mono')
   })
 
   it("registers another connection's palette but never its built-in skin CSS", () => {
@@ -254,7 +254,7 @@ describe('ingestBackendSkin', () => {
     ingestBackendSkin(white, { apply: false, profile: 'default', activeConnection: false })
 
     expect($backendThemes.get().neon?.colors).toEqual(activePalette)
-    expect(JSON.parse(window.localStorage.getItem('hermes-desktop-backend-themes-v1') ?? '{}').neon.colors).toEqual(
+    expect(JSON.parse(window.localStorage.getItem('synapse-desktop-backend-themes-v1') ?? '{}').neon.colors).toEqual(
       activePalette
     )
   })
@@ -299,10 +299,10 @@ describe('ingestBackendSkin', () => {
     expect($pendingSkinApply.get()).toBe('neon')
   })
 
-  // Electron's boot seed: `window.hermesDesktop.localSkin`, read once when the module loads.
+  // Electron's boot seed: `window.synapseDesktop.localSkin`, read once when the module loads.
   async function bootWith(localSkin: ReturnType<typeof skin> & { customCSS?: string }, bootProfile = 'default') {
     vi.resetModules()
-    vi.stubGlobal('hermesDesktop', { localSkin: { skin: localSkin, profile: bootProfile } })
+    vi.stubGlobal('synapseDesktop', { localSkin: { skin: localSkin, profile: bootProfile } })
 
     try {
       const [sync, profile] = await Promise.all([import('./backend-sync'), import('@/store/profile')])

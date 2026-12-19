@@ -80,7 +80,7 @@ import {
   unbindTileRuntime
 } from '@/store/session-states'
 import { $portalShell, usePortalShell } from '@/store/shell-variant'
-import type { SessionInfo } from '@/types/hermes'
+import type { SessionInfo } from '@/types/synapse'
 
 import type { SessionDragPayload } from './composer/inline-refs'
 import { type ComposerScope, ComposerScopeProvider } from './composer/scope'
@@ -531,7 +531,7 @@ export function SessionTilePane({ storedSessionId }: { storedSessionId: string }
 
   // Reset the held binding when this pane is reused for another session (a
   // respawned backend can recycle runtime ids).
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- pane identity, not an atom mirror
+  // eslint-disable-next-line synapse-desktop/no-atom-mirrored-ref -- pane identity, not an atom mirror
   useEffect(() => {
     if (heldSessionRef.current !== storedSessionId) {
       heldSessionRef.current = storedSessionId
@@ -630,7 +630,7 @@ export function SessionTilePane({ storedSessionId }: { storedSessionId: string }
   }, [hasMessages, ownerRoute, runtimeId, storedSessionId, storedSessionStillExists])
 
   // Gating lives in shouldResumeSessionTile (unit-tested there).
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
+  // eslint-disable-next-line synapse-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
   useEffect(() => {
     if (
       !shouldResumeSessionTile({

@@ -3,7 +3,7 @@
 // the launch profile's authority, which refuses a secondary profile's session:
 // llm.oneshot and the session YOLO toggle failed outright, session.title fell
 // back to REST and model.options to the launch profile's catalog.
-import type { ModelOptionsResult } from '@hermes/shared'
+import type { ModelOptionsResult } from '@synapse/shared'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, render, waitFor } from '@testing-library/react'
 import { atom } from 'nanostores'

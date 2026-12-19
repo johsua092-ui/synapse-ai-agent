@@ -18,9 +18,9 @@ _Usage = namedtuple("_Usage", "total used free")
 
 @pytest.fixture
 def reserve(tmp_path, monkeypatch):
-    root = tmp_path / "hermes-root"
+    root = tmp_path / "synapse-root"
     root.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SYNAPSE_HOME", str(root))
     return root / ".disk_reserve"
 
 
@@ -63,7 +63,7 @@ def test_a_store_write_that_finds_the_disk_full_releases_the_reserve(reserve, ca
     ensure_reserve(1)
     store = sqlite3.connect(reserve.parent / "full.db")
     store.execute("PRAGMA max_page_count = 2")
-    with caplog.at_level("WARNING", logger="hermes_state"), pytest.raises(DiskFull), translated():
+    with caplog.at_level("WARNING", logger="synapse_state"), pytest.raises(DiskFull), translated():
         store.execute("CREATE TABLE t (x)")
         store.execute("INSERT INTO t VALUES (zeroblob(1 << 20))")
     store.close()
@@ -90,7 +90,7 @@ def test_inspecting_another_file_keeps_the_current_roots_reserve(reserve, tmp_pa
 
 def test_gateway_housekeeping_arms_the_reserve_at_the_root_profiles_configured_size(reserve):
     from gateway.run_housekeeping_disk import tend_reserve
-    from hermes_cli.resource_limits import configured_disk_reserve_mb
+    from synapse_cli.resource_limits import configured_disk_reserve_mb
 
     assert configured_disk_reserve_mb() == 16  # the documented default
     (reserve.parent / "config.yaml").write_text("runtime:\n  disk_reserve_mb: 1\n", encoding="utf-8")
@@ -104,8 +104,8 @@ def test_gateway_housekeeping_arms_the_reserve_at_the_root_profiles_configured_s
 def test_gateway_housekeeping_outlives_an_unavailable_config_backend(reserve, monkeypatch):
     """``ConfigBackendUnavailable`` is a ``SystemExit``: the chore runner's ``except Exception`` lets it through."""
     from gateway.run_housekeeping_disk import tend_reserve
-    from hermes_cli import resource_limits
-    from hermes_cli.config_backend import ConfigBackendUnavailable
+    from synapse_cli import resource_limits
+    from synapse_cli.config_backend import ConfigBackendUnavailable
 
     def unavailable():
         raise ConfigBackendUnavailable("backend down")
@@ -126,13 +126,13 @@ def test_the_space_probe_says_no_for_a_writable_directory_and_for_a_missing_one(
 def test_the_reserve_stays_with_its_root_out_of_backups_and_clones(tmp_path, monkeypatch):
     """It is 16 MB of random bytes only the root's own release path manages: a backup would carry
     it on every run, and a --clone-all copy would hold it in a profile where nothing releases it."""
-    from hermes_cli.backup import run_backup
-    from hermes_cli.profiles import create_profile
+    from synapse_cli.backup import run_backup
+    from synapse_cli.profiles import create_profile
 
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".synapse"
     root.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SYNAPSE_HOME", str(root))
     (root / "config.yaml").write_text("model: test\n", encoding="utf-8")
     ensure_reserve(1)
     assert (root / ".disk_reserve").exists()

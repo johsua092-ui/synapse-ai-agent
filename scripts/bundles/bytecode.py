@@ -30,7 +30,7 @@ stall on first launch. Baking turns that into a warm read:
   scripts/build/launcher_wrapper.py), so imports read the source-
   adjacent baked pycs, which is Python's default multi-root lookup:
   payload modules read theirs; plugin/user modules keep caching beside
-  their own sources under HERMES_HOME.
+  their own sources under SYNAPSE_HOME.
 
 Coverage is the performance contract: every parseable module under
 the baked roots must have a pyc. Unparseable fixtures (deliberately
@@ -42,7 +42,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-MARKER = ".hermes-baked-pycache"
+MARKER = ".synapse-baked-pycache"
 
 # Run by the staged interpreter: the magic number, the marshal format and the grammar
 # an archived module must satisfy are those of the interpreter that will import it.
@@ -110,7 +110,7 @@ def _interpreter_stdlib(root: Path, python: Path) -> Path:
 
 def _import_roots(root: Path, python: Path) -> list[Path]:
     """The payload's import roots, in launcher order (repo, venv site, PM), then the stdlib."""
-    roots = [root / "hermes-agent"]
+    roots = [root / "synapse-agent"]
     for source_root in roots + [root / "venv", root / "pm-runtime"]:
         if not source_root.is_dir():
             raise FileNotFoundError(f"missing import root: {source_root}")

@@ -17,7 +17,7 @@ import {
 const tempDirs: string[] = []
 
 function makeTempDir(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hermes-linux-guard-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'synapse-linux-guard-'))
   tempDirs.push(dir)
 
   return dir
@@ -51,8 +51,8 @@ function makeStableStamp(tag = 'v0.25.0'): InstallStamp {
 
 function makeDeps(overrides: Partial<LinuxAppImageGuardDeps> = {}) {
   const homeDir = makeTempDir()
-  const appImagePath = path.join(homeDir, 'Downloads', 'HermesBundled-0.25.0-linux-x86_64.AppImage')
-  const appDir = '/tmp/.mount_HermesNew'
+  const appImagePath = path.join(homeDir, 'Downloads', 'SynapseBundled-0.25.0-linux-x86_64.AppImage')
+  const appDir = '/tmp/.mount_SynapseNew'
   const logs: string[] = []
   const dialog = {
     showMessageBox: vi.fn(async () => ({ response: 0, checkboxChecked: false }))
@@ -60,14 +60,14 @@ function makeDeps(overrides: Partial<LinuxAppImageGuardDeps> = {}) {
 
   const deps: LinuxAppImageGuardDeps = {
     dialog,
-    appName: 'Hermes Agent',
+    appName: 'Synapse Agent',
     isPackaged: true,
     installStamp: makeStableStamp('v0.25.0'),
-    execPath: `${appDir}/hermes-desktop`,
+    execPath: `${appDir}/synapse-desktop`,
     homeDir,
     platform: 'linux',
     env: { APPDIR: appDir, APPIMAGE: appImagePath },
-    argv: ['hermes-desktop'],
+    argv: ['synapse-desktop'],
     runningBuildKey: '0.25.0-newbuild',
     log: line => logs.push(line),
     ...overrides
@@ -103,7 +103,7 @@ describe('guardLinuxAppImageLaunch', () => {
   it('upgrades an unversioned Stable AppImage in place, verifies payload first, updates CLI/service, and relaunches', async () => {
     const order: string[] = []
     const { deps, dialog, homeDir, appImagePath } = makeDeps()
-    const installedAppImage = path.join(homeDir, 'Apps', 'Hermes.AppImage')
+    const installedAppImage = path.join(homeDir, 'Apps', 'Synapse.AppImage')
 
     fs.mkdirSync(path.dirname(appImagePath), { recursive: true })
     fs.mkdirSync(path.dirname(installedAppImage), { recursive: true })
@@ -113,7 +113,7 @@ describe('guardLinuxAppImageLaunch', () => {
     const existing: ExistingLinuxBundleInfo = {
       version: '0.24.0',
       buildKey: '0.24.0-oldbuild',
-      payloadDir: path.join(homeDir, '.local', 'share', 'hermes', 'bundles', '0.24.0-oldbuild', 'agent-payload'),
+      payloadDir: path.join(homeDir, '.local', 'share', 'synapse', 'bundles', '0.24.0-oldbuild', 'agent-payload'),
       appImagePath: installedAppImage,
       source: 'cli-link'
     }
@@ -128,7 +128,7 @@ describe('guardLinuxAppImageLaunch', () => {
     }
     deps.prepareNewPayload = async () => {
       order.push('prepare')
-      const buildDir = path.join(homeDir, '.local', 'share', 'hermes', 'bundles', '0.25.0-newbuild')
+      const buildDir = path.join(homeDir, '.local', 'share', 'synapse', 'bundles', '0.25.0-newbuild')
       const payloadRoot = path.join(buildDir, 'agent-payload')
       fs.mkdirSync(payloadRoot, { recursive: true })
       fs.writeFileSync(path.join(buildDir, 'complete.json'), JSON.stringify({ key: '0.25.0-newbuild', staged: true }))
@@ -162,7 +162,7 @@ describe('guardLinuxAppImageLaunch', () => {
 
     expect(dialog.showMessageBox).toHaveBeenCalledWith(
       expect.objectContaining({
-        message: 'Update installed Hermes Agent from 0.24.0 to 0.25.0?'
+        message: 'Update installed Synapse Agent from 0.24.0 to 0.25.0?'
       })
     )
     expect(order).toEqual(['prepare', 'stop', 'replace', 'cli', 'service', 'prune', 'relaunch'])
@@ -173,7 +173,7 @@ describe('guardLinuxAppImageLaunch', () => {
 
   it('removes a superseded versioned AppImage file after verifying the new payload without relaunching primary launch', async () => {
     const { deps, homeDir, appImagePath } = makeDeps()
-    const oldVersioned = path.join(homeDir, 'Downloads', 'HermesBundled-0.24.0-linux-x86_64.AppImage')
+    const oldVersioned = path.join(homeDir, 'Downloads', 'SynapseBundled-0.24.0-linux-x86_64.AppImage')
 
     fs.mkdirSync(path.dirname(appImagePath), { recursive: true })
     fs.writeFileSync(appImagePath, 'new-binary-0.25.0', { mode: 0o755 })
@@ -186,7 +186,7 @@ describe('guardLinuxAppImageLaunch', () => {
       appImagePath: oldVersioned,
       source: 'cli-link'
     })
-    const newBuildDir = path.join(homeDir, '.local', 'share', 'hermes', 'bundles', '0.25.0-new')
+    const newBuildDir = path.join(homeDir, '.local', 'share', 'synapse', 'bundles', '0.25.0-new')
     const newPayloadRoot = path.join(newBuildDir, 'agent-payload')
     fs.mkdirSync(newPayloadRoot, { recursive: true })
     fs.writeFileSync(path.join(newBuildDir, 'complete.json'), JSON.stringify({ key: '0.25.0-new', staged: true }))
@@ -223,8 +223,8 @@ describe('guardLinuxAppImageLaunch', () => {
     deps.detectInstalledBundle = async () => ({
       version: '0.25.0',
       buildKey: '0.25.0-newer',
-      payloadDir: '/home/u/.local/share/hermes/bundles/0.25.0-newer/agent-payload',
-      appImagePath: '/home/u/Apps/Hermes.AppImage',
+      payloadDir: '/home/u/.local/share/synapse/bundles/0.25.0-newer/agent-payload',
+      appImagePath: '/home/u/Apps/Synapse.AppImage',
       source: 'cli-link'
     })
     deps.prepareNewPayload = prepare
@@ -256,7 +256,7 @@ describe('guardLinuxAppImageLaunch', () => {
   it('pauses upgrade if running older AppImage cannot stop (e.g. busy turn)', async () => {
     const { deps, homeDir } = makeDeps()
     const replaceSpy = vi.fn()
-    const newBuildDir = path.join(homeDir, '.local', 'share', 'hermes', 'bundles', '0.25.0-new')
+    const newBuildDir = path.join(homeDir, '.local', 'share', 'synapse', 'bundles', '0.25.0-new')
     const newPayloadRoot = path.join(newBuildDir, 'agent-payload')
     fs.mkdirSync(newPayloadRoot, { recursive: true })
     fs.writeFileSync(path.join(newBuildDir, 'complete.json'), JSON.stringify({ key: '0.25.0-new', staged: true }))
@@ -265,7 +265,7 @@ describe('guardLinuxAppImageLaunch', () => {
       version: '0.24.0',
       buildKey: '0.24.0-old',
       payloadDir: null,
-      appImagePath: '/home/u/Apps/Hermes.AppImage',
+      appImagePath: '/home/u/Apps/Synapse.AppImage',
       source: 'cli-link'
     })
     deps.prepareNewPayload = async () => ({
@@ -283,15 +283,15 @@ describe('guardLinuxAppImageLaunch', () => {
     expect(replaceSpy).not.toHaveBeenCalled()
   })
 
-  it('detects installed Stable bundle from ~/.local/bin/hermes and ignores Canary builds', async () => {
+  it('detects installed Stable bundle from ~/.local/bin/synapse and ignores Canary builds', async () => {
     const homeDir = makeTempDir()
-    const bundlesRoot = path.join(homeDir, '.local', 'share', 'hermes', 'bundles')
+    const bundlesRoot = path.join(homeDir, '.local', 'share', 'synapse', 'bundles')
 
     // Canary build (more recent mtime, MUST be ignored!)
     const canaryDir = path.join(bundlesRoot, '0.26.0-canary')
-    fs.mkdirSync(path.join(canaryDir, 'agent-payload', 'hermes-agent'), { recursive: true })
+    fs.mkdirSync(path.join(canaryDir, 'agent-payload', 'synapse-agent'), { recursive: true })
     fs.writeFileSync(
-      path.join(canaryDir, 'agent-payload', 'hermes-agent', 'install-stamp.json'),
+      path.join(canaryDir, 'agent-payload', 'synapse-agent', 'install-stamp.json'),
       JSON.stringify(makeStableStamp('v0.26.0-canary.20261209T120000Z'))
     )
     fs.writeFileSync(
@@ -299,14 +299,14 @@ describe('guardLinuxAppImageLaunch', () => {
       JSON.stringify({ key: '0.26.0-canary', version: '0.26.0-canary.20261209T120000Z', channel: 'canary' })
     )
 
-    // Stable build linked by ~/.local/bin/hermes
+    // Stable build linked by ~/.local/bin/synapse
     const stableDir = path.join(bundlesRoot, '0.24.0-stable')
     const stableBin = path.join(stableDir, 'agent-payload', 'bin')
     fs.mkdirSync(stableBin, { recursive: true })
-    fs.mkdirSync(path.join(stableDir, 'agent-payload', 'hermes-agent'), { recursive: true })
-    fs.writeFileSync(path.join(stableBin, 'hermes'), '#!/bin/sh\n', { mode: 0o755 })
+    fs.mkdirSync(path.join(stableDir, 'agent-payload', 'synapse-agent'), { recursive: true })
+    fs.writeFileSync(path.join(stableBin, 'synapse'), '#!/bin/sh\n', { mode: 0o755 })
     fs.writeFileSync(
-      path.join(stableDir, 'agent-payload', 'hermes-agent', 'install-stamp.json'),
+      path.join(stableDir, 'agent-payload', 'synapse-agent', 'install-stamp.json'),
       JSON.stringify(makeStableStamp('v0.24.0'))
     )
     fs.writeFileSync(
@@ -314,31 +314,31 @@ describe('guardLinuxAppImageLaunch', () => {
       JSON.stringify({
         key: '0.24.0-stable',
         version: '0.24.0',
-        appImagePath: '/home/u/Apps/Hermes.AppImage',
+        appImagePath: '/home/u/Apps/Synapse.AppImage',
         channel: 'stable'
       })
     )
 
     const localBin = path.join(homeDir, '.local', 'bin')
     fs.mkdirSync(localBin, { recursive: true })
-    fs.symlinkSync(path.join(stableBin, 'hermes'), path.join(localBin, 'hermes'))
+    fs.symlinkSync(path.join(stableBin, 'synapse'), path.join(localBin, 'synapse'))
 
     const detected = await detectInstalledLinuxStableBundle({
       homeDir,
       env: {},
       runningBuildKey: '0.25.0-new',
-      runningAppImage: '/home/u/Downloads/Hermes-0.25.0.AppImage'
+      runningAppImage: '/home/u/Downloads/Synapse-0.25.0.AppImage'
     })
 
     expect(detected).toEqual({
       version: '0.24.0',
       buildKey: '0.24.0-stable',
       payloadDir: path.join(stableDir, 'agent-payload'),
-      appImagePath: '/home/u/Apps/Hermes.AppImage',
+      appImagePath: '/home/u/Apps/Synapse.AppImage',
       source: 'cli-link'
     })
-    expect(isVersionedAppImageFilename('/tmp/HermesBundled-0.24.0-linux-x86_64.AppImage')).toBe(true)
-    expect(isVersionedAppImageFilename('/tmp/Hermes.AppImage')).toBe(false)
+    expect(isVersionedAppImageFilename('/tmp/SynapseBundled-0.24.0-linux-x86_64.AppImage')).toBe(true)
+    expect(isVersionedAppImageFilename('/tmp/Synapse.AppImage')).toBe(false)
   })
 
   it('aborts upgrade without stopping the installed app or touching files when prepareNewPayload fails', async () => {
@@ -354,20 +354,20 @@ describe('guardLinuxAppImageLaunch', () => {
 
     const result = await guardLinuxAppImageLaunch({
       dialog: { showMessageBox },
-      appName: 'Hermes',
+      appName: 'Synapse',
       isPackaged: true,
       installStamp: makeStableStamp(),
-      execPath: '/tmp/.mount_HermesNew/hermes-desktop',
+      execPath: '/tmp/.mount_SynapseNew/synapse-desktop',
       homeDir,
       platform: 'linux',
-      env: { APPDIR: '/tmp/.mount_HermesNew', APPIMAGE: '/home/u/Downloads/Hermes-0.25.0.AppImage' },
-      argv: ['hermes-desktop'],
+      env: { APPDIR: '/tmp/.mount_SynapseNew', APPIMAGE: '/home/u/Downloads/Synapse-0.25.0.AppImage' },
+      argv: ['synapse-desktop'],
       runningBuildKey: '0.25.0-new',
       detectInstalledBundle: async () => ({
         version: '0.24.0',
         buildKey: '0.24.0-old',
-        payloadDir: '/home/u/.local/share/hermes/bundles/0.24.0-old/agent-payload',
-        appImagePath: '/home/u/Apps/Hermes.AppImage',
+        payloadDir: '/home/u/.local/share/synapse/bundles/0.24.0-old/agent-payload',
+        appImagePath: '/home/u/Apps/Synapse.AppImage',
         source: 'cli-link'
       }),
       stopInstalledApp: stopSpy,
@@ -387,7 +387,7 @@ describe('guardLinuxAppImageLaunch', () => {
 
   it('updates complete.json appImagePath to the active path after in-place AppImage replacement', async () => {
     const homeDir = makeTempDir()
-    const buildDir = path.join(homeDir, '.local', 'share', 'hermes', 'bundles', '0.25.0-new')
+    const buildDir = path.join(homeDir, '.local', 'share', 'synapse', 'bundles', '0.25.0-new')
     const payloadRoot = path.join(buildDir, 'agent-payload')
     fs.mkdirSync(payloadRoot, { recursive: true })
     fs.writeFileSync(
@@ -395,7 +395,7 @@ describe('guardLinuxAppImageLaunch', () => {
       JSON.stringify({
         key: '0.25.0-new',
         version: '0.25.0',
-        appImagePath: '/home/u/Downloads/Hermes-0.25.0.AppImage',
+        appImagePath: '/home/u/Downloads/Synapse-0.25.0.AppImage',
         channel: 'stable'
       })
     )
@@ -403,61 +403,61 @@ describe('guardLinuxAppImageLaunch', () => {
     const gatewaySpy = vi.fn()
     const result = await guardLinuxAppImageLaunch({
       dialog: { showMessageBox: vi.fn().mockResolvedValue({ response: 0 }) },
-      appName: 'Hermes',
+      appName: 'Synapse',
       isPackaged: true,
       installStamp: makeStableStamp(),
-      execPath: '/tmp/.mount_HermesNew/hermes-desktop',
+      execPath: '/tmp/.mount_SynapseNew/synapse-desktop',
       homeDir,
       platform: 'linux',
-      env: { APPDIR: '/tmp/.mount_HermesNew', APPIMAGE: '/home/u/Downloads/Hermes-0.25.0.AppImage' },
-      argv: ['hermes-desktop'],
+      env: { APPDIR: '/tmp/.mount_SynapseNew', APPIMAGE: '/home/u/Downloads/Synapse-0.25.0.AppImage' },
+      argv: ['synapse-desktop'],
       runningBuildKey: '0.25.0-new',
       detectInstalledBundle: async () => ({
         version: '0.24.0',
         buildKey: '0.24.0-old',
-        payloadDir: '/home/u/.local/share/hermes/bundles/0.24.0-old/agent-payload',
-        appImagePath: '/home/u/Apps/Hermes.AppImage',
+        payloadDir: '/home/u/.local/share/synapse/bundles/0.24.0-old/agent-payload',
+        appImagePath: '/home/u/Apps/Synapse.AppImage',
         source: 'cli-link'
       }),
       prepareNewPayload: async () => ({ payloadRoot, buildDir }),
-      replaceAppImageFile: () => ({ activeAppImage: '/home/u/Apps/Hermes.AppImage', replaced: true }),
+      replaceAppImageFile: () => ({ activeAppImage: '/home/u/Apps/Synapse.AppImage', replaced: true }),
       refreshGatewayService: gatewaySpy,
       relaunchTarget: () => undefined,
       log: () => undefined
     })
 
-    expect(result).toEqual({ action: 'relaunching', target: '/home/u/Apps/Hermes.AppImage', upgraded: true })
+    expect(result).toEqual({ action: 'relaunching', target: '/home/u/Apps/Synapse.AppImage', upgraded: true })
     const marker = JSON.parse(fs.readFileSync(path.join(buildDir, 'complete.json'), 'utf8')) as {
       appImagePath: string
     }
-    expect(marker.appImagePath).toBe('/home/u/Apps/Hermes.AppImage')
+    expect(marker.appImagePath).toBe('/home/u/Apps/Synapse.AppImage')
     expect(gatewaySpy).toHaveBeenCalledWith(
       payloadRoot,
-      '/home/u/.local/share/hermes/bundles/0.24.0-old/agent-payload'
+      '/home/u/.local/share/synapse/bundles/0.24.0-old/agent-payload'
     )
   })
 
   it('warns on downgrade even when the older AppImage overwrote the same filename in place', async () => {
     const homeDir = makeTempDir()
-    const sharedPath = path.join(homeDir, 'Hermes.AppImage')
+    const sharedPath = path.join(homeDir, 'Synapse.AppImage')
     fs.writeFileSync(sharedPath, 'older-0.23.0-binary')
 
     const showMessageBox = vi.fn().mockResolvedValue({ response: 0 }) // Close
     const result = await guardLinuxAppImageLaunch({
       dialog: { showMessageBox },
-      appName: 'Hermes',
+      appName: 'Synapse',
       isPackaged: true,
       installStamp: makeStableStamp('v0.23.0'),
-      execPath: '/tmp/.mount_HermesOld/hermes-desktop',
+      execPath: '/tmp/.mount_SynapseOld/synapse-desktop',
       homeDir,
       platform: 'linux',
-      env: { APPDIR: '/tmp/.mount_HermesOld', APPIMAGE: sharedPath },
-      argv: ['hermes-desktop'],
+      env: { APPDIR: '/tmp/.mount_SynapseOld', APPIMAGE: sharedPath },
+      argv: ['synapse-desktop'],
       runningBuildKey: '0.23.0-old',
       detectInstalledBundle: async () => ({
         version: '0.24.0',
         buildKey: '0.24.0-newer',
-        payloadDir: '/home/u/.local/share/hermes/bundles/0.24.0-newer/agent-payload',
+        payloadDir: '/home/u/.local/share/synapse/bundles/0.24.0-newer/agent-payload',
         appImagePath: sharedPath,
         source: 'cli-link'
       }),
@@ -470,11 +470,11 @@ describe('guardLinuxAppImageLaunch', () => {
 
   it('detects a same-path installed build via the real bundle-store detector without a CLI symlink', async () => {
     const homeDir = makeTempDir()
-    const sharedPath = path.join(homeDir, 'Apps', 'Hermes.AppImage')
+    const sharedPath = path.join(homeDir, 'Apps', 'Synapse.AppImage')
     fs.mkdirSync(path.dirname(sharedPath), { recursive: true })
     fs.writeFileSync(sharedPath, 'older-0.23.0-binary')
 
-    const stableDir = path.join(homeDir, '.local', 'share', 'hermes', 'bundles', '0.24.0-newer')
+    const stableDir = path.join(homeDir, '.local', 'share', 'synapse', 'bundles', '0.24.0-newer')
     fs.mkdirSync(path.join(stableDir, 'agent-payload'), { recursive: true })
     fs.writeFileSync(
       path.join(stableDir, 'agent-payload', 'install-stamp.json'),
@@ -493,14 +493,14 @@ describe('guardLinuxAppImageLaunch', () => {
     const showMessageBox = vi.fn().mockResolvedValue({ response: 0 }) // Close
     const result = await guardLinuxAppImageLaunch({
       dialog: { showMessageBox },
-      appName: 'Hermes',
+      appName: 'Synapse',
       isPackaged: true,
       installStamp: makeStableStamp('v0.23.0'),
-      execPath: '/tmp/.mount_HermesOld/hermes-desktop',
+      execPath: '/tmp/.mount_SynapseOld/synapse-desktop',
       homeDir,
       platform: 'linux',
-      env: { APPDIR: '/tmp/.mount_HermesOld', APPIMAGE: sharedPath },
-      argv: ['hermes-desktop'],
+      env: { APPDIR: '/tmp/.mount_SynapseOld', APPIMAGE: sharedPath },
+      argv: ['synapse-desktop'],
       runningBuildKey: '0.23.0-old',
       log: () => undefined
     })
@@ -511,11 +511,11 @@ describe('guardLinuxAppImageLaunch', () => {
 
   it('returns already-active when the current build is most recent at the AppImage path even if an older build is retained', async () => {
     const homeDir = makeTempDir()
-    const sharedPath = path.join(homeDir, 'Apps', 'Hermes.AppImage')
+    const sharedPath = path.join(homeDir, 'Apps', 'Synapse.AppImage')
     fs.mkdirSync(path.dirname(sharedPath), { recursive: true })
     fs.writeFileSync(sharedPath, 'current-0.25.0-binary')
 
-    const bundlesRoot = path.join(homeDir, '.local', 'share', 'hermes', 'bundles')
+    const bundlesRoot = path.join(homeDir, '.local', 'share', 'synapse', 'bundles')
     const oldDir = path.join(bundlesRoot, '0.24.0-retained')
     const currentDir = path.join(bundlesRoot, '0.25.0-current')
     fs.mkdirSync(path.join(oldDir, 'agent-payload'), { recursive: true })
@@ -541,14 +541,14 @@ describe('guardLinuxAppImageLaunch', () => {
     const showMessageBox = vi.fn()
     const result = await guardLinuxAppImageLaunch({
       dialog: { showMessageBox },
-      appName: 'Hermes',
+      appName: 'Synapse',
       isPackaged: true,
       installStamp: makeStableStamp('v0.25.0'),
-      execPath: '/tmp/.mount_HermesCurrent/hermes-desktop',
+      execPath: '/tmp/.mount_SynapseCurrent/synapse-desktop',
       homeDir,
       platform: 'linux',
-      env: { APPDIR: '/tmp/.mount_HermesCurrent', APPIMAGE: sharedPath },
-      argv: ['hermes-desktop'],
+      env: { APPDIR: '/tmp/.mount_SynapseCurrent', APPIMAGE: sharedPath },
+      argv: ['synapse-desktop'],
       runningBuildKey: '0.25.0-current',
       log: () => undefined
     })
@@ -559,10 +559,10 @@ describe('guardLinuxAppImageLaunch', () => {
 
   it('repairs the active build gateway unit on an already-active launch without changing the result', async () => {
     const homeDir = makeTempDir()
-    const sharedPath = path.join(homeDir, 'Apps', 'Hermes.AppImage')
+    const sharedPath = path.join(homeDir, 'Apps', 'Synapse.AppImage')
     fs.mkdirSync(path.dirname(sharedPath), { recursive: true })
     fs.writeFileSync(sharedPath, 'current-0.25.0-binary')
-    const currentDir = path.join(homeDir, '.local', 'share', 'hermes', 'bundles', '0.25.0-current')
+    const currentDir = path.join(homeDir, '.local', 'share', 'synapse', 'bundles', '0.25.0-current')
     fs.mkdirSync(path.join(currentDir, 'agent-payload'), { recursive: true })
     fs.writeFileSync(path.join(currentDir, 'agent-payload', 'install-stamp.json'), JSON.stringify(makeStableStamp('v0.25.0')))
     fs.writeFileSync(
@@ -573,14 +573,14 @@ describe('guardLinuxAppImageLaunch', () => {
 
     const result = await guardLinuxAppImageLaunch({
       dialog: { showMessageBox: vi.fn() },
-      appName: 'Hermes',
+      appName: 'Synapse',
       isPackaged: true,
       installStamp: makeStableStamp('v0.25.0'),
-      execPath: '/tmp/.mount_HermesCurrent/hermes-desktop',
+      execPath: '/tmp/.mount_SynapseCurrent/synapse-desktop',
       homeDir,
       platform: 'linux',
-      env: { APPDIR: '/tmp/.mount_HermesCurrent', APPIMAGE: sharedPath },
-      argv: ['hermes-desktop'],
+      env: { APPDIR: '/tmp/.mount_SynapseCurrent', APPIMAGE: sharedPath },
+      argv: ['synapse-desktop'],
       runningBuildKey: '0.25.0-current',
       repairGatewayService,
       log: () => undefined
@@ -592,11 +592,11 @@ describe('guardLinuxAppImageLaunch', () => {
 
   it('continues warning and suppressing CLI links across consecutive launches of an older AppImage without a CLI symlink', async () => {
     const homeDir = makeTempDir()
-    const olderAppImage = path.join(homeDir, 'Apps', 'Hermes.AppImage')
+    const olderAppImage = path.join(homeDir, 'Apps', 'Synapse.AppImage')
     fs.mkdirSync(path.dirname(olderAppImage), { recursive: true })
     fs.writeFileSync(olderAppImage, 'older-0.23.0-binary')
 
-    const bundlesRoot = path.join(homeDir, '.local', 'share', 'hermes', 'bundles')
+    const bundlesRoot = path.join(homeDir, '.local', 'share', 'synapse', 'bundles')
     const newerDir = path.join(bundlesRoot, '0.24.0-newer')
     const olderDir = path.join(bundlesRoot, '0.23.0-older')
     fs.mkdirSync(path.join(newerDir, 'agent-payload'), { recursive: true })
@@ -628,14 +628,14 @@ describe('guardLinuxAppImageLaunch', () => {
     const runLaunch = () =>
       guardLinuxAppImageLaunch({
         dialog: { showMessageBox },
-        appName: 'Hermes',
+        appName: 'Synapse',
         isPackaged: true,
         installStamp: makeStableStamp('v0.23.0'),
-        execPath: '/tmp/.mount_HermesOlder/hermes-desktop',
+        execPath: '/tmp/.mount_SynapseOlder/synapse-desktop',
         homeDir,
         platform: 'linux',
-        env: { APPDIR: '/tmp/.mount_HermesOlder', APPIMAGE: olderAppImage },
-        argv: ['hermes-desktop'],
+        env: { APPDIR: '/tmp/.mount_SynapseOlder', APPIMAGE: olderAppImage },
+        argv: ['synapse-desktop'],
         runningBuildKey: '0.23.0-older',
         log: () => undefined
       })
@@ -651,11 +651,11 @@ describe('guardLinuxAppImageLaunch', () => {
 
   it('ignores a newer cached payload marker whose downloaded AppImage was deleted (aborted upgrade)', async () => {
     const homeDir = makeTempDir()
-    const installedAppImage = path.join(homeDir, 'Apps', 'Hermes.AppImage')
+    const installedAppImage = path.join(homeDir, 'Apps', 'Synapse.AppImage')
     fs.mkdirSync(path.dirname(installedAppImage), { recursive: true })
     fs.writeFileSync(installedAppImage, 'installed-0.24.0-binary')
 
-    const bundlesRoot = path.join(homeDir, '.local', 'share', 'hermes', 'bundles')
+    const bundlesRoot = path.join(homeDir, '.local', 'share', 'synapse', 'bundles')
     const currentDir = path.join(bundlesRoot, '0.24.0-installed')
     const orphanedNewerDir = path.join(bundlesRoot, '0.25.0-aborted')
     fs.mkdirSync(path.join(currentDir, 'agent-payload'), { recursive: true })
@@ -695,14 +695,14 @@ describe('guardLinuxAppImageLaunch', () => {
     const showMessageBox = vi.fn()
     const result = await guardLinuxAppImageLaunch({
       dialog: { showMessageBox },
-      appName: 'Hermes',
+      appName: 'Synapse',
       isPackaged: true,
       installStamp: makeStableStamp('v0.24.0'),
-      execPath: '/tmp/.mount_Hermes24/hermes-desktop',
+      execPath: '/tmp/.mount_Synapse24/synapse-desktop',
       homeDir,
       platform: 'linux',
-      env: { APPDIR: '/tmp/.mount_Hermes24', APPIMAGE: installedAppImage },
-      argv: ['hermes-desktop'],
+      env: { APPDIR: '/tmp/.mount_Synapse24', APPIMAGE: installedAppImage },
+      argv: ['synapse-desktop'],
       runningBuildKey: '0.24.0-installed',
       log: () => undefined
     })
@@ -714,14 +714,14 @@ describe('guardLinuxAppImageLaunch', () => {
     fs.utimesSync(orphanedMarker, new Date('2026-12-10T00:00:00Z'), new Date('2026-12-10T00:00:00Z'))
     const resultNewerOrphan = await guardLinuxAppImageLaunch({
       dialog: { showMessageBox },
-      appName: 'Hermes',
+      appName: 'Synapse',
       isPackaged: true,
       installStamp: makeStableStamp('v0.24.0'),
-      execPath: '/tmp/.mount_Hermes24/hermes-desktop',
+      execPath: '/tmp/.mount_Synapse24/synapse-desktop',
       homeDir,
       platform: 'linux',
-      env: { APPDIR: '/tmp/.mount_Hermes24', APPIMAGE: installedAppImage },
-      argv: ['hermes-desktop'],
+      env: { APPDIR: '/tmp/.mount_Synapse24', APPIMAGE: installedAppImage },
+      argv: ['synapse-desktop'],
       runningBuildKey: '0.24.0-installed',
       log: () => undefined
     })

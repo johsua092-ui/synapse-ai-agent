@@ -28,7 +28,7 @@ _PLAN_STATUS = {"pending": "pending", "in_progress": "in_progress", "completed":
 
 
 def _build_plan_update_from_todo_result(result: Any) -> AgentPlanUpdate | None:
-    """Translate Hermes' todo tool result into ACP's native plan update.
+    """Translate Synapse' todo tool result into ACP's native plan update.
 
     Zed renders ``sessionUpdate: plan`` as its first-class task panel, so the
     todo state is exposed natively rather than only as a tool-call transcript."""
@@ -80,7 +80,7 @@ def close_tool_call(
     tool_call_meta: dict[str, dict[str, Any]], name: str, result: Any = None, is_error: bool = False,
     call_id: str | None = None,
 ) -> str | None:
-    """Close the open ACP tool call ``tool.started`` opened for Hermes ``call_id``, else the oldest open
+    """Close the open ACP tool call ``tool.started`` opened for Synapse ``call_id``, else the oldest open
     one for ``name`` that carries no call id (a runtime that projects none); returns its id, or None when
     none matches. Parallel same-name calls need not complete oldest first, and a completion whose start
     was never projected must not close another call's card."""
@@ -136,7 +136,7 @@ def make_tool_progress_cb(
 
     Signature: ``tool_progress_callback(event_type, name, preview, args, **kwargs)``.
     Emits ``ToolCallStart`` for ``tool.started`` and tracks IDs per tool name, each with the
-    Hermes call id it carries, so parallel same-name calls complete against the right ACP tool
+    Synapse call id it carries, so parallel same-name calls complete against the right ACP tool
     call whatever order they finish in. ``tool.completed`` closes that call with its own
     result — the step callback only fires on the *next* step, which leaves a turn's last tools open."""
 
@@ -232,7 +232,7 @@ def _make_text_cb(
     conn: acp.Client, session_id: str, loop: asyncio.AbstractEventLoop, wrap: Callable[[str], Any],
     message_ids: AssistantMessageIdAllocator | None = None,
 ) -> Callable:
-    # ``None`` is the flush sentinel Hermes core sends between assistant messages
+    # ``None`` is the flush sentinel Synapse core sends between assistant messages
     # (before tool execution / at end of stream): it closes the active messageId so
     # the next delta opens a new bubble instead of merging into the previous one.
     def _cb(text: str | None) -> None:

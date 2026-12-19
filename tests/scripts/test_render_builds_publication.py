@@ -10,7 +10,7 @@ from urllib.request import urlopen
 
 import pytest
 
-from hermes_cli.update_channel import release_version
+from synapse_cli.update_channel import release_version
 
 from scripts.releases.downloads_page import recorded_build
 from tests.scripts.test_release_r2 import r2_server
@@ -24,7 +24,7 @@ _SPEC.loader.exec_module(rbt)
 
 @pytest.fixture
 def release_body(monkeypatch):
-    state = {'body': '# Notes\n\n<!-- HERMES_BUILDS_TABLE -->\n\n## Changes\n- x\n', 'edits': []}
+    state = {'body': '# Notes\n\n<!-- SYNAPSE_BUILDS_TABLE -->\n\n## Changes\n- x\n', 'edits': []}
 
     # gh as PATH and PATHEXT resolve it (gh.cmd on Windows); both calls must run that path.
     resolved = '/fake/bin/gh.cmd'
@@ -44,22 +44,22 @@ def release_body(monkeypatch):
 
 @pytest.mark.parametrize('tag', ['v1.2.3', 'canary.20260818T101010Z-v1.2.3'])
 def test_tag_publication_pending_rerun_stale_and_dry_run(monkeypatch, r2_server, release_body, tag):
-    base = f'http://127.0.0.1:{r2_server.server_port}/hermes-releases'
-    from hermes_cli.update_channel import release_version
+    base = f'http://127.0.0.1:{r2_server.server_port}/synapse-releases'
+    from synapse_cli.update_channel import release_version
 
     version = release_version(tag)
     prefix = f'releases/tag/{tag}/'
-    visible = [f'HermesBundled-{version}-mac-arm64.dmg', f'HermesBundled-{version}-win-x64.msix',
-               f'HermesBundled-{version}-win-arm64.msix', f'HermesBundled-{version}-linux-x86_64.AppImage',
-               f'HermesBundled-{version}-linux-arm64.AppImage', f'HermesLight-{version}-win-x64.msix']
-    hidden = [f'HermesBundled-{version}-mac-arm64.zip', f'HermesBundled-{version}-win.msixbundle',
-              f'HermesBundled-{version}-win-x64.msix.blockmap', 'latest.yml',
-              'HermesBundled-9.9.9-win-x64.msix', f'HermesBundled-{version}-mac-x86_64.dmg',
-              f'HermesBundled-{version}-linux-x64.dmg', 'canary-linux.yml', 'canary-linux-arm64.yml',
+    visible = [f'SynapseBundled-{version}-mac-arm64.dmg', f'SynapseBundled-{version}-win-x64.msix',
+               f'SynapseBundled-{version}-win-arm64.msix', f'SynapseBundled-{version}-linux-x86_64.AppImage',
+               f'SynapseBundled-{version}-linux-arm64.AppImage', f'SynapseLight-{version}-win-x64.msix']
+    hidden = [f'SynapseBundled-{version}-mac-arm64.zip', f'SynapseBundled-{version}-win.msixbundle',
+              f'SynapseBundled-{version}-win-x64.msix.blockmap', 'latest.yml',
+              'SynapseBundled-9.9.9-win-x64.msix', f'SynapseBundled-{version}-mac-x86_64.dmg',
+              f'SynapseBundled-{version}-linux-x64.dmg', 'canary-linux.yml', 'canary-linux-arm64.yml',
               'stable-linux.yml']
     for name in visible + hidden:
         r2_server.store[prefix + name] = (name.encode(), '"e"')
-    r2_server.store['releases/tag/v9.9.9/HermesBundled-9.9.9-win-x64.msix'] = (b'neighbor', '"e"')
+    r2_server.store['releases/tag/v9.9.9/SynapseBundled-9.9.9-win-x64.msix'] = (b'neighbor', '"e"')
     monkeypatch.setenv('RELEASE_NEEDS', '{"build-win32":{"result":"success"}}')
     args = ['render-builds-table.py', '--tag', tag, '--repo', 'o/r', '--r2-base-url', base + '/']
 
@@ -96,8 +96,8 @@ def test_tag_publication_pending_rerun_stale_and_dry_run(monkeypatch, r2_server,
     appinstaller_url = rbt.r2.public_url_for(base, f'releases/win32/{channel}/{channel}.appinstaller')
     assert '.appinstaller' not in page
     assert 'App Installer (automatic updates)' not in page
-    assert 'Hermes Agent Canary' not in page
-    assert '<!-- hermes-linux-rows -->' not in page
+    assert 'Synapse Agent Canary' not in page
+    assert '<!-- synapse-linux-rows -->' not in page
     assert '.appinstaller' not in body
 
     channel_page = r2_server.store[channel_key][0].decode()
@@ -105,8 +105,8 @@ def test_tag_publication_pending_rerun_stale_and_dry_run(monkeypatch, r2_server,
     assert set(re.findall(r'href="(http[^"]+)"', channel_page)) == expected | {release_url, appinstaller_url}
     assert '<td>Windows</td><td>Universal (x64 + ARM64)</td>' in channel_page
     assert f'<a href="{appinstaller_url}">App Installer (automatic updates)</a>' in channel_page
-    assert ('Hermes Agent Canary — nightly preview builds' in channel_page) == (channel == 'canary')
-    assert '<!-- hermes-linux-rows -->' not in channel_page
+    assert ('Synapse Agent Canary — nightly preview builds' in channel_page) == (channel == 'canary')
+    assert '<!-- synapse-linux-rows -->' not in channel_page
     render()
     assert release_body['body'] == body
 
@@ -139,8 +139,8 @@ def test_tag_publication_pending_rerun_stale_and_dry_run(monkeypatch, r2_server,
 @pytest.mark.parametrize('result', ['failure', 'cancelled', 'skipped'])
 def test_incomplete_tag_keeps_channel_and_links_diagnostics(monkeypatch, r2_server, release_body, asset_present, result):
     tag = 'canary.20260818T101010Z-v1.2.3'
-    base = f'http://127.0.0.1:{r2_server.server_port}/hermes-releases'
-    key = f'releases/tag/{tag}/HermesBundled-{release_version(tag)}-win-x64.msix'
+    base = f'http://127.0.0.1:{r2_server.server_port}/synapse-releases'
+    key = f'releases/tag/{tag}/SynapseBundled-{release_version(tag)}-win-x64.msix'
     r2_server.store['releases/canary/index.html'] = (b'previous good page', '"e"')
     if asset_present:
         r2_server.store[key] = (b'transport fixture', '"e"')
@@ -159,11 +159,11 @@ def test_incomplete_tag_keeps_channel_and_links_diagnostics(monkeypatch, r2_serv
 
 
 def test_failed_linux_builds_still_advance_the_channel_page(monkeypatch, r2_server, release_body):  # health: allow F811 -- pytest injects the imported r2_server fixture by parameter name
-    from hermes_cli.update_channel import release_version
+    from synapse_cli.update_channel import release_version
 
     tag = 'canary.20260818T101010Z-v1.2.3'
-    base = f'http://127.0.0.1:{r2_server.server_port}/hermes-releases'
-    key = f'releases/tag/{tag}/HermesBundled-{release_version(tag)}-win-x64.msix'
+    base = f'http://127.0.0.1:{r2_server.server_port}/synapse-releases'
+    key = f'releases/tag/{tag}/SynapseBundled-{release_version(tag)}-win-x64.msix'
     r2_server.store[key] = (b'transport fixture', '"e"')
     r2_server.store['releases/canary/index.html'] = (b'previous good page', '"e"')
     monkeypatch.setenv('RELEASE_NEEDS', json.dumps({
@@ -198,35 +198,35 @@ def test_attempt_page_warns_and_canary_page_does_not():
 
 
 @pytest.mark.parametrize('version,name', [
-    ('1.2.3', 'HermesBundled-1.2.3-win-x64.msix'),
-    ('1.2.3+canary.20260818T000000Z', 'HermesBundled-1.2.3_canary.20260818T000000Z-win-x64.msix'),
-    ('1.2.3+canary.20260818T000000Z', 'HermesBundled-1.2.3+canary.20260818T000000Z-win-x64.msix'),
-    ('1.2.3+commit.20260818T000000Z', 'HermesBundled-1.2.3_commit.20260818T000000Z-win-x64.msix'),
+    ('1.2.3', 'SynapseBundled-1.2.3-win-x64.msix'),
+    ('1.2.3+canary.20260818T000000Z', 'SynapseBundled-1.2.3_canary.20260818T000000Z-win-x64.msix'),
+    ('1.2.3+canary.20260818T000000Z', 'SynapseBundled-1.2.3+canary.20260818T000000Z-win-x64.msix'),
+    ('1.2.3+commit.20260818T000000Z', 'SynapseBundled-1.2.3_commit.20260818T000000Z-win-x64.msix'),
 ])
 def test_exact_version_and_flat_name_boundaries(version, name):
     names = [
         name,
-        'HermesBundled-1.2.3_canary.20260817T000000Z-win-x64.msix',
-        'HermesBundled-1.2.3+canary.20260817T000000Z-win-x64.msix',
-        'HermesBundled-1.2.4-win-x64.msix',
+        'SynapseBundled-1.2.3_canary.20260817T000000Z-win-x64.msix',
+        'SynapseBundled-1.2.3+canary.20260817T000000Z-win-x64.msix',
+        'SynapseBundled-1.2.4-win-x64.msix',
         name + '.blockmap',
     ]
     assert rbt.filter_names_for_version(names, version) == [name]
-    assert rbt.parse_assets([name])['HermesBundled'][('win', 'x64')] == (name, 'msix')
+    assert rbt.parse_assets([name])['SynapseBundled'][('win', 'x64')] == (name, 'msix')
 
 
 def test_linux_rows_list_only_the_appimage_names_the_build_produces():
-    produced = 'HermesBundled-1.2.3-linux-x86_64.AppImage'
-    unproduced = 'HermesBundled-1.2.3-linux-x64.AppImage'
-    assert rbt.parse_assets([produced, unproduced])['HermesBundled'][('linux', 'x64')] == (produced, 'AppImage')
+    produced = 'SynapseBundled-1.2.3-linux-x86_64.AppImage'
+    unproduced = 'SynapseBundled-1.2.3-linux-x64.AppImage'
+    assert rbt.parse_assets([produced, unproduced])['SynapseBundled'][('linux', 'x64')] == (produced, 'AppImage')
     assert rbt.filter_names_for_version([produced, unproduced], '1.2.3') == [produced]
 
 
 def test_attempt_archive_objects_are_listed_by_their_plain_version(monkeypatch):
-    keys = ['releases/tag/rc.2-v1.2.3/HermesBundled-1.2.3-win-x64.msix',
-            'releases/tag/rc.2-v1.2.3/HermesBundled-1.2.3-win-x64.msix.blockmap',
+    keys = ['releases/tag/rc.2-v1.2.3/SynapseBundled-1.2.3-win-x64.msix',
+            'releases/tag/rc.2-v1.2.3/SynapseBundled-1.2.3-win-x64.msix.blockmap',
             'releases/tag/rc.2-v1.2.3/latest.yml',
-            'releases/tag/rc.2-v1.2.3/HermesBundled-1.2.4-win-x64.msix']
+            'releases/tag/rc.2-v1.2.3/SynapseBundled-1.2.4-win-x64.msix']
     monkeypatch.setattr(rbt, 'r2_object_names_under', lambda prefix: keys)
     assert rbt.r2_object_names('rc.2-v1.2.3') == [keys[0]]
 
@@ -242,8 +242,8 @@ def test_channel_order_boundaries(current, tag, allowed):
     assert rbt.supersedes(page, tag) is allowed
 
 
-def _parse_hermes_build_metas(html_text: str) -> list[str]:
-    from hermes_cli.source_releases import _BuildMetadata
+def _parse_synapse_build_metas(html_text: str) -> list[str]:
+    from synapse_cli.source_releases import _BuildMetadata
 
     parser = _BuildMetadata()
     parser.feed(html_text)
@@ -271,12 +271,12 @@ def test_channel_pages_emit_appinstaller_row_first_under_desktop_and_match_acros
     from scripts.releases import downloads_page
 
     server = request.getfixturevalue('r2_server')
-    base = f'http://127.0.0.1:{server.server_port}/hermes-releases'
+    base = f'http://127.0.0.1:{server.server_port}/synapse-releases'
     file_names = [
-        f'HermesBundled-{file_version}-mac-arm64.dmg',
-        f'HermesBundled-{file_version}-win-x64.msixbundle',
-        f'HermesBundled-{file_version}-win-arm64.msixbundle',
-        f'HermesLight-{file_version}-win-x64.msixbundle',
+        f'SynapseBundled-{file_version}-mac-arm64.dmg',
+        f'SynapseBundled-{file_version}-win-x64.msixbundle',
+        f'SynapseBundled-{file_version}-win-arm64.msixbundle',
+        f'SynapseLight-{file_version}-win-x64.msixbundle',
     ]
     manifest = {
         'tag': tag,
@@ -292,19 +292,19 @@ def test_channel_pages_emit_appinstaller_row_first_under_desktop_and_match_acros
     from_writer = server.store[f'releases/{channel}/index.html'][0].decode()
     assert from_manifest == from_writer
 
-    assert _parse_hermes_build_metas(from_manifest) == [tag]
-    assert from_manifest.count('<!-- hermes-linux-rows -->') == 1
+    assert _parse_synapse_build_metas(from_manifest) == [tag]
+    assert from_manifest.count('<!-- synapse-linux-rows -->') == 1
 
-    desktop_section = _section_html(from_manifest, 'Hermes Desktop')
-    light_section = _section_html(from_manifest, 'Hermes Light (remote-only client)')
+    desktop_section = _section_html(from_manifest, 'Synapse Desktop')
+    light_section = _section_html(from_manifest, 'Synapse Light (remote-only client)')
     appinstaller_url = rbt.r2.public_url_for(base, f'releases/win32/{channel}/{channel}.appinstaller')
     appinstaller_row = (
         f'<tr><td>Windows</td><td>Universal (x64 + ARM64)</td>'
         f'<td><a href="{appinstaller_url}">App Installer (automatic updates)</a></td></tr>'
     )
-    x64_url = rbt.r2.public_url_for(base, rbt.r2.staging_key_for(archive, f'HermesBundled-{file_version}-win-x64.msixbundle'))
-    arm64_url = rbt.r2.public_url_for(base, rbt.r2.staging_key_for(archive, f'HermesBundled-{file_version}-win-arm64.msixbundle'))
-    dmg_url = rbt.r2.public_url_for(base, rbt.r2.staging_key_for(archive, f'HermesBundled-{file_version}-mac-arm64.dmg'))
+    x64_url = rbt.r2.public_url_for(base, rbt.r2.staging_key_for(archive, f'SynapseBundled-{file_version}-win-x64.msixbundle'))
+    arm64_url = rbt.r2.public_url_for(base, rbt.r2.staging_key_for(archive, f'SynapseBundled-{file_version}-win-arm64.msixbundle'))
+    dmg_url = rbt.r2.public_url_for(base, rbt.r2.staging_key_for(archive, f'SynapseBundled-{file_version}-mac-arm64.dmg'))
 
     assert appinstaller_row in desktop_section
     assert desktop_section.index(dmg_url) < desktop_section.index(appinstaller_url)
@@ -312,32 +312,32 @@ def test_channel_pages_emit_appinstaller_row_first_under_desktop_and_match_acros
     assert desktop_section.index(x64_url) < desktop_section.index(arm64_url)
     assert desktop_section.count('MSIXBUNDLE (manual install and updates)') == 2
     assert 'MSIXBUNDLE (automatic updates)' not in from_manifest
-    assert '\n<!-- hermes-linux-rows -->\n</tbody>' in desktop_section
+    assert '\n<!-- synapse-linux-rows -->\n</tbody>' in desktop_section
 
     assert '.appinstaller' not in light_section
     assert 'App Installer (automatic updates)' not in light_section
-    assert '<!-- hermes-linux-rows -->' not in light_section
+    assert '<!-- synapse-linux-rows -->' not in light_section
     assert (
         f'The Windows App Installer link follows the {channel} channel feed for automatic updates; '
         'direct package downloads below list only objects this release actually staged in the bucket.'
     ) in from_manifest
 
     if channel == 'canary':
-        assert 'Hermes Agent Canary — nightly preview builds' in from_manifest
+        assert 'Synapse Agent Canary — nightly preview builds' in from_manifest
         assert 'side by side' in from_manifest
-        assert 'hermes-canary' in from_manifest
-        assert '~/.hermes/' in from_manifest
-        assert r'%LOCALAPPDATA%\hermes' + '\\' in from_manifest
-        assert r'%USERPROFILE%\.hermes' + '\\' in from_manifest
-        assert 'HERMES_HOME' in from_manifest
+        assert 'synapse-canary' in from_manifest
+        assert '~/.synapse/' in from_manifest
+        assert r'%LOCALAPPDATA%\synapse' + '\\' in from_manifest
+        assert r'%USERPROFILE%\.synapse' + '\\' in from_manifest
+        assert 'SYNAPSE_HOME' in from_manifest
         assert 'Reopening Stable restores the older app, not older data.' in from_manifest
     else:
-        assert 'Hermes Agent Canary' not in from_manifest
-        assert 'hermes-canary' not in from_manifest
-        assert '~/.hermes/' not in from_manifest
-        assert r'%LOCALAPPDATA%\hermes' not in from_manifest
-        assert r'%USERPROFILE%\.hermes' not in from_manifest
-        assert 'HERMES_HOME' not in from_manifest
+        assert 'Synapse Agent Canary' not in from_manifest
+        assert 'synapse-canary' not in from_manifest
+        assert '~/.synapse/' not in from_manifest
+        assert r'%LOCALAPPDATA%\synapse' not in from_manifest
+        assert r'%USERPROFILE%\.synapse' not in from_manifest
+        assert 'SYNAPSE_HOME' not in from_manifest
 
 
 @pytest.mark.parametrize('channel,tag,archive,file_version', [
@@ -354,10 +354,10 @@ def test_channel_pages_without_bundled_windows_assets_omit_appinstaller_even_wit
     from scripts.releases import downloads_page
 
     server = request.getfixturevalue('r2_server')
-    base = f'http://127.0.0.1:{server.server_port}/hermes-releases'
+    base = f'http://127.0.0.1:{server.server_port}/synapse-releases'
     file_names = [
-        f'HermesBundled-{file_version}-mac-arm64.dmg',
-        f'HermesLight-{file_version}-win-x64.msixbundle',
+        f'SynapseBundled-{file_version}-mac-arm64.dmg',
+        f'SynapseLight-{file_version}-win-x64.msixbundle',
     ]
     manifest = {
         'tag': tag,
@@ -372,14 +372,14 @@ def test_channel_pages_without_bundled_windows_assets_omit_appinstaller_even_wit
     from_writer = server.store[f'releases/{channel}/index.html'][0].decode()
     assert from_manifest == from_writer
 
-    assert _parse_hermes_build_metas(from_manifest) == [tag]
+    assert _parse_synapse_build_metas(from_manifest) == [tag]
     assert '.appinstaller' not in from_manifest
     assert 'App Installer (automatic updates)' not in from_manifest
     assert 'Only objects this release actually staged in the bucket are listed.' in from_manifest
     assert 'follows the' not in from_manifest
-    assert '\n<!-- hermes-linux-rows -->\n</tbody>' in _section_html(from_manifest, 'Hermes Desktop')
-    assert '<!-- hermes-linux-rows -->' not in _section_html(from_manifest, 'Hermes Light (remote-only client)')
-    assert ('Hermes Agent Canary — nightly preview builds' in from_manifest) == (channel == 'canary')
+    assert '\n<!-- synapse-linux-rows -->\n</tbody>' in _section_html(from_manifest, 'Synapse Desktop')
+    assert '<!-- synapse-linux-rows -->' not in _section_html(from_manifest, 'Synapse Light (remote-only client)')
+    assert ('Synapse Agent Canary — nightly preview builds' in from_manifest) == (channel == 'canary')
 
 
 def test_per_tag_attempt_and_commit_pages_omit_appinstaller_and_canary_intro():
@@ -388,15 +388,15 @@ def test_per_tag_attempt_and_commit_pages_omit_appinstaller_and_canary_intro():
     base = 'https://cdn.example'
     canary_tag = 'canary.20261208T064730Z-v1.0.0'
     canary_assets = downloads_page.parse_assets([
-        f'releases/tag/{canary_tag}/HermesBundled-1.0.0_canary.20261208T064730Z-win-arm64.msixbundle',
+        f'releases/tag/{canary_tag}/SynapseBundled-1.0.0_canary.20261208T064730Z-win-arm64.msixbundle',
     ])
     per_tag_canary = downloads_page.render_page(canary_tag, canary_assets, base)
     assert '.appinstaller' not in per_tag_canary
     assert 'App Installer (automatic updates)' not in per_tag_canary
-    assert 'Hermes Agent Canary' not in per_tag_canary
+    assert 'Synapse Agent Canary' not in per_tag_canary
     assert 'Only objects this release actually staged in the bucket are listed.' in per_tag_canary
     assert 'follows the' not in per_tag_canary
-    assert '\n<!-- hermes-linux-rows -->\n</tbody>' in _section_html(per_tag_canary, 'Hermes Desktop')
+    assert '\n<!-- synapse-linux-rows -->\n</tbody>' in _section_html(per_tag_canary, 'Synapse Desktop')
 
     per_tag_with_key = downloads_page.render_page(
         canary_tag,
@@ -409,7 +409,7 @@ def test_per_tag_attempt_and_commit_pages_omit_appinstaller_and_canary_intro():
     assert 'App Installer (automatic updates)' not in per_tag_with_key
 
     attempt_assets = downloads_page.parse_assets([
-        'releases/tag/rc.1-v1.0.0/HermesBundled-1.0.0-win-x64.msixbundle',
+        'releases/tag/rc.1-v1.0.0/SynapseBundled-1.0.0-win-x64.msixbundle',
     ])
     attempt_page = downloads_page.render_page(
         'rc.1-v1.0.0',
@@ -422,7 +422,7 @@ def test_per_tag_attempt_and_commit_pages_omit_appinstaller_and_canary_intro():
     assert 'App Installer (automatic updates)' not in attempt_page
 
     commit_tag = 'commit.20261208T064730Z-v1.0.0'
-    commit_files = [f'releases/tag/{commit_tag}/HermesBundled-1.0.0_commit.20261208T064730Z-win-x64.msix']
+    commit_files = [f'releases/tag/{commit_tag}/SynapseBundled-1.0.0_commit.20261208T064730Z-win-x64.msix']
     commit_page = downloads_page.render_page(
         commit_tag,
         {},
@@ -433,15 +433,15 @@ def test_per_tag_attempt_and_commit_pages_omit_appinstaller_and_canary_intro():
         channel_page=True,
     )
     assert '.appinstaller' not in commit_page
-    assert 'Hermes Agent Canary' not in commit_page
-    assert '<!-- hermes-linux-rows -->' not in commit_page
+    assert 'Synapse Agent Canary' not in commit_page
+    assert '<!-- synapse-linux-rows -->' not in commit_page
 
     arm64_only_rows = dict(
         downloads_page.table_rows(
             canary_assets,
             windows_appinstaller_key='releases/win32/canary/canary.appinstaller',
         )
-    )['Hermes Desktop']
+    )['Synapse Desktop']
     assert arm64_only_rows[0] == (
         'Windows',
         'Universal (x64 + ARM64)',
@@ -449,11 +449,11 @@ def test_per_tag_attempt_and_commit_pages_omit_appinstaller_and_canary_intro():
         'releases/win32/canary/canary.appinstaller',
     )
     assert arm64_only_rows[1][0] == 'Windows' and arm64_only_rows[1][1] == 'ARM (arm64 / aarch64)'
-    default_rows = dict(downloads_page.table_rows(canary_assets))['Hermes Desktop']
+    default_rows = dict(downloads_page.table_rows(canary_assets))['Synapse Desktop']
     assert len(default_rows) == 1 and default_rows[0][1] == 'ARM (arm64 / aarch64)'
 
     light_only = downloads_page.parse_assets([
-        f'releases/tag/{canary_tag}/HermesLight-1.0.0_canary.20261208T064730Z-win-x64.msixbundle',
+        f'releases/tag/{canary_tag}/SynapseLight-1.0.0_canary.20261208T064730Z-win-x64.msixbundle',
     ])
     light_sections = dict(
         downloads_page.table_rows(
@@ -461,10 +461,10 @@ def test_per_tag_attempt_and_commit_pages_omit_appinstaller_and_canary_intro():
             windows_appinstaller_key='releases/win32/canary/canary.appinstaller',
         )
     )
-    assert 'Hermes Desktop' not in light_sections
+    assert 'Synapse Desktop' not in light_sections
     assert all(
         row[2] != 'App Installer (automatic updates)'
-        for row in light_sections['Hermes Light (remote-only client)']
+        for row in light_sections['Synapse Light (remote-only client)']
     )
 
 
@@ -491,9 +491,9 @@ def test_channel_appinstaller_row_preserves_exact_vm_proof_gate_on_msixbundle_ro
             {'platform': 'windows', 'arch': 'arm64', 'version': win_ver},
         ],
         'files': [
-            {'path': f'HermesBundled-{file_version}-win-x64.msixbundle', 'sha256': x64_sha},
-            {'path': f'HermesBundled-{file_version}-win-arm64.msixbundle', 'sha256': arm64_sha},
-            {'path': f'HermesLight-{file_version}-win-x64.msixbundle', 'sha256': 'c' * 64},
+            {'path': f'SynapseBundled-{file_version}-win-x64.msixbundle', 'sha256': x64_sha},
+            {'path': f'SynapseBundled-{file_version}-win-arm64.msixbundle', 'sha256': arm64_sha},
+            {'path': f'SynapseLight-{file_version}-win-x64.msixbundle', 'sha256': 'c' * 64},
         ],
         'windowsAutoUpdate': {
             'channel': channel,
@@ -519,7 +519,7 @@ def test_channel_appinstaller_row_preserves_exact_vm_proof_gate_on_msixbundle_ro
     assert verified.count('App Installer (automatic updates)') == 1
     assert verified.count(downloads_page.VERIFIED_MSIXBUNDLE_LABEL) == 2
     assert verified.count('MSIXBUNDLE (manual install and updates)') == 1
-    desktop_verified = _section_html(verified, 'Hermes Desktop')
+    desktop_verified = _section_html(verified, 'Synapse Desktop')
     assert desktop_verified.index('App Installer (automatic updates)') < desktop_verified.index(
         downloads_page.VERIFIED_MSIXBUNDLE_LABEL
     )

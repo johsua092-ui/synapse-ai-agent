@@ -34,7 +34,7 @@ describe('voice answers to a card', () => {
     expect(spokenApproval(said)).toBe('deny')
   })
 
-  it.each(['Okay, run it.', 'Yeah, go ahead and do it.', 'Sure, please.', 'Hermes, approve it.', 'Yes please'])(
+  it.each(['Okay, run it.', 'Yeah, go ahead and do it.', 'Sure, please.', 'Synapse, approve it.', 'Yes please'])(
     'a clearly affirmative answer approves: %j',
     said => {
       expect(spokenApproval(said)).toBe('once')

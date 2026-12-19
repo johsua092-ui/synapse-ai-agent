@@ -22,15 +22,15 @@ from tools.builtin.files.guards import _request_protected_instruction_approval
 @pytest.fixture
 def isolated_session(monkeypatch, tmp_path):
     """Give each test a fresh session_key, clean approval-state, and isolated
-    HERMES_HOME so the real user's command_allowlist doesn't leak in."""
+    SYNAPSE_HOME so the real user's command_allowlist doesn't leak in."""
     import approval.gate as _am
     from approval import context as approval_context
 
     session_key = "test:session:approval_hooks"
     token = set_current_session_key(session_key)
-    monkeypatch.setenv("HERMES_SESSION_KEY", session_key)
+    monkeypatch.setenv("SYNAPSE_SESSION_KEY", session_key)
     # Make sure we don't skip guards via yolo / approvals.mode=off
-    monkeypatch.delenv("HERMES_YOLO_MODE", raising=False)
+    monkeypatch.delenv("SYNAPSE_YOLO_MODE", raising=False)
     # Isolate from the real user's permanent allowlist + session state
     _saved_permanent = _am._permanent_approved.copy()
     _saved_session = {k: v.copy() for k, v in _am._session_approved.items()}
@@ -49,15 +49,15 @@ def isolated_session(monkeypatch, tmp_path):
 
 
 class TestCliPathFiresHooks:
-    """CLI-interactive approval path: HERMES_INTERACTIVE is set, the
+    """CLI-interactive approval path: SYNAPSE_INTERACTIVE is set, the
     prompt_dangerous_approval() result decides the outcome."""
 
     def test_pre_and_post_fire_with_expected_kwargs(
         self, isolated_session, monkeypatch
     ):
-        monkeypatch.setenv("HERMES_INTERACTIVE", "1")
-        monkeypatch.delenv("HERMES_GATEWAY_SESSION", raising=False)
-        monkeypatch.delenv("HERMES_EXEC_ASK", raising=False)
+        monkeypatch.setenv("SYNAPSE_INTERACTIVE", "1")
+        monkeypatch.delenv("SYNAPSE_GATEWAY_SESSION", raising=False)
+        monkeypatch.delenv("SYNAPSE_EXEC_ASK", raising=False)
         # approvals.mode=manual so we actually reach the prompt site
         monkeypatch.setattr(approval_context, "_get_approval_mode", lambda: "manual")
 
@@ -71,7 +71,7 @@ class TestCliPathFiresHooks:
         def cb(command, description, *, allow_permanent=True):
             return "once"
 
-        with patch("hermes_cli.plugins.invoke_hook", side_effect=fake_invoke_hook):
+        with patch("synapse_cli.plugins.invoke_hook", side_effect=fake_invoke_hook):
             result = check_all_command_guards(
                 "rm -rf /tmp/test-hook", "local", approval_callback=cb,
             )
@@ -96,9 +96,9 @@ class TestCliPathFiresHooks:
         assert post_kwargs["command"] == "rm -rf /tmp/test-hook"
 
     def test_deny_reported_to_post_hook(self, isolated_session, monkeypatch):
-        monkeypatch.setenv("HERMES_INTERACTIVE", "1")
-        monkeypatch.delenv("HERMES_GATEWAY_SESSION", raising=False)
-        monkeypatch.delenv("HERMES_EXEC_ASK", raising=False)
+        monkeypatch.setenv("SYNAPSE_INTERACTIVE", "1")
+        monkeypatch.delenv("SYNAPSE_GATEWAY_SESSION", raising=False)
+        monkeypatch.delenv("SYNAPSE_EXEC_ASK", raising=False)
         monkeypatch.setattr(approval_context, "_get_approval_mode", lambda: "manual")
 
         captured = []
@@ -110,7 +110,7 @@ class TestCliPathFiresHooks:
         def cb(command, description, *, allow_permanent=True):
             return "deny"
 
-        with patch("hermes_cli.plugins.invoke_hook", side_effect=fake_invoke_hook):
+        with patch("synapse_cli.plugins.invoke_hook", side_effect=fake_invoke_hook):
             result = check_all_command_guards(
                 "rm -rf /tmp/test-deny", "local", approval_callback=cb,
             )
@@ -125,9 +125,9 @@ class TestCliPathFiresHooks:
         """A crashing plugin must never prevent the approval flow from
         reaching the user. Hooks are observer-only and safety-critical
         behavior must be preserved."""
-        monkeypatch.setenv("HERMES_INTERACTIVE", "1")
-        monkeypatch.delenv("HERMES_GATEWAY_SESSION", raising=False)
-        monkeypatch.delenv("HERMES_EXEC_ASK", raising=False)
+        monkeypatch.setenv("SYNAPSE_INTERACTIVE", "1")
+        monkeypatch.delenv("SYNAPSE_GATEWAY_SESSION", raising=False)
+        monkeypatch.delenv("SYNAPSE_EXEC_ASK", raising=False)
         monkeypatch.setattr(approval_context, "_get_approval_mode", lambda: "manual")
 
         def boom(hook_name, **kwargs):
@@ -136,7 +136,7 @@ class TestCliPathFiresHooks:
         def cb(command, description, *, allow_permanent=True):
             return "once"
 
-        with patch("hermes_cli.plugins.invoke_hook", side_effect=boom):
+        with patch("synapse_cli.plugins.invoke_hook", side_effect=boom):
             result = check_all_command_guards(
                 "rm -rf /tmp/test-crash", "local", approval_callback=cb,
             )
@@ -147,10 +147,10 @@ class TestCliPathFiresHooks:
 
 class TestSmartModeFiresHooks:
     def _configure(self, monkeypatch, verdict):
-        monkeypatch.setenv("HERMES_INTERACTIVE", "1")
-        monkeypatch.setenv("HERMES_EXEC_ASK", "1")
-        monkeypatch.delenv("HERMES_GATEWAY_SESSION", raising=False)
-        monkeypatch.delenv("HERMES_CRON_SESSION", raising=False)
+        monkeypatch.setenv("SYNAPSE_INTERACTIVE", "1")
+        monkeypatch.setenv("SYNAPSE_EXEC_ASK", "1")
+        monkeypatch.delenv("SYNAPSE_GATEWAY_SESSION", raising=False)
+        monkeypatch.delenv("SYNAPSE_CRON_SESSION", raising=False)
         monkeypatch.setattr(approval_module, "_YOLO_MODE_FROZEN", False)
         monkeypatch.setattr(approval_context, "_get_approval_mode", lambda: "smart")
         monkeypatch.setattr(approval_smart, "_smart_approve", lambda *_: verdict)
@@ -173,7 +173,7 @@ class TestSmartModeFiresHooks:
         captured = []
 
         with patch(
-            "hermes_cli.plugins.invoke_hook",
+            "synapse_cli.plugins.invoke_hook",
             side_effect=lambda name, **kwargs: captured.append((name, kwargs)),
         ):
             result = guard(value, "local")
@@ -213,7 +213,7 @@ class TestSmartModeFiresHooks:
 
         monkeypatch.setattr(approval_smart, "_smart_approve", decide)
         with patch(
-            "hermes_cli.plugins.invoke_hook",
+            "synapse_cli.plugins.invoke_hook",
             side_effect=lambda name, **kwargs: events.append(name),
         ):
             result = guard(value, "local")
@@ -241,7 +241,7 @@ class TestSmartModeFiresHooks:
 
         with (
             patch("agent.redact.redact_sensitive_text", side_effect=redact),
-            patch("hermes_cli.plugins.invoke_hook"),
+            patch("synapse_cli.plugins.invoke_hook"),
         ):
             result = guard(value, "local")
 
@@ -258,7 +258,7 @@ class TestSmartModeFiresHooks:
     ):
         self._configure(monkeypatch, verdict)
         with patch(
-            "hermes_cli.plugins.invoke_hook",
+            "synapse_cli.plugins.invoke_hook",
             side_effect=RuntimeError("observer failed"),
         ):
             result = guard(value, "local")
@@ -283,7 +283,7 @@ class TestSmartModeFiresHooks:
         with (
             patch("agent.redact.redact_sensitive_text", side_effect=fail_observer_redaction),
             patch(
-                "hermes_cli.plugins.invoke_hook",
+                "synapse_cli.plugins.invoke_hook",
                 side_effect=lambda name, **kwargs: captured.append((name, kwargs)),
             ),
         ):
@@ -307,15 +307,15 @@ class TestSmartModeFiresHooks:
         self, isolated_session, monkeypatch, guard, first_value, second_value
     ):
         verdicts = iter(("approve", "deny"))
-        monkeypatch.setenv("HERMES_INTERACTIVE", "1")
-        monkeypatch.setenv("HERMES_EXEC_ASK", "1")
-        monkeypatch.delenv("HERMES_GATEWAY_SESSION", raising=False)
+        monkeypatch.setenv("SYNAPSE_INTERACTIVE", "1")
+        monkeypatch.setenv("SYNAPSE_EXEC_ASK", "1")
+        monkeypatch.delenv("SYNAPSE_GATEWAY_SESSION", raising=False)
         monkeypatch.setattr(approval_module, "_YOLO_MODE_FROZEN", False)
         monkeypatch.setattr(approval_context, "_get_approval_mode", lambda: "smart")
         monkeypatch.setattr(approval_smart, "_smart_approve", lambda *_: next(verdicts))
         captured = []
         with patch(
-            "hermes_cli.plugins.invoke_hook",
+            "synapse_cli.plugins.invoke_hook",
             side_effect=lambda name, **kwargs: captured.append((name, kwargs)),
         ):
             first = guard(first_value, "local")
@@ -333,7 +333,7 @@ def _capture_hooks(run):
     """Run ``run()`` with the approval hook dispatch captured; drop the per-turn ids
     every surface adds, so only the prompt payload is compared."""
     captured = []
-    with patch("hermes_cli.plugins.invoke_hook",
+    with patch("synapse_cli.plugins.invoke_hook",
                side_effect=lambda name, **kw: captured.append((name, kw)) or []):
         result = run()
     # on_human_input_* fire around the same prompts with their own payload contract
@@ -364,7 +364,7 @@ class TestClassicCliPromptsFireGatewayTwinHooks:
         monkeypatch.setattr(approval_context, "_get_approval_config",
                             lambda: {"mode": "manual", "timeout": 60})
         # Gateway twin: the notifier answers "once" as soon as the card is sent.
-        monkeypatch.setenv("HERMES_GATEWAY_SESSION", "1")
+        monkeypatch.setenv("SYNAPSE_GATEWAY_SESSION", "1")
         approval_module.register_gateway_notify(
             isolated_session, lambda _data: approval_module.resolve_gateway_approval(isolated_session, "once"))
         try:
@@ -374,7 +374,7 @@ class TestClassicCliPromptsFireGatewayTwinHooks:
         assert result == approved
 
         # Classic CLI: the prompt_toolkit panel callback registered on the agent thread answers "once".
-        monkeypatch.delenv("HERMES_GATEWAY_SESSION")
+        monkeypatch.delenv("SYNAPSE_GATEWAY_SESSION")
         set_approval_callback(lambda *_a, **_kw: "once")
         try:
             result, cli_hooks = _capture_hooks(run)
@@ -388,7 +388,7 @@ class TestClassicCliPromptsFireGatewayTwinHooks:
 
     def test_protected_write_without_a_human_channel_fires_no_hooks(self, isolated_session, monkeypatch):
         """Fail-closed with no panel callback: nobody is waiting, so observers hear nothing."""
-        monkeypatch.delenv("HERMES_GATEWAY_SESSION", raising=False)
+        monkeypatch.delenv("SYNAPSE_GATEWAY_SESSION", raising=False)
         monkeypatch.setattr("tools.terminal_tool._get_approval_callback", lambda: None)
         result, captured = _capture_hooks(lambda: _request_protected_instruction_approval(["AGENTS.md"]))
         assert result is not None and "has NOT consented" in result

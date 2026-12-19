@@ -15,7 +15,7 @@ from typing import Any, Dict, NamedTuple, Optional, Tuple
 
 from agent.error_classifier import FailoverReason
 from agent.stream_max_lifetime import StreamLifetimeExceeded
-from hermes_constants import display_hermes_home
+from synapse_constants import display_synapse_home
 from persistence.conversation.messages import (
     CONTENT_REFUSED_DISPLAY_KIND, CONTENT_REFUSED_METADATA_KEY, CONTENT_REFUSED_NOTICE,
 )
@@ -52,7 +52,7 @@ def stamp_failure(result: dict[str, Any], reason: str, retryable: bool) -> dict[
 
 
 # ---- failed-turn transcript boundary ----------------------------------------------------------
-# The Hermes-authored assistant row that closes a durable turn which ended without one. A
+# The Synapse-authored assistant row that closes a durable turn which ended without one. A
 # transcript boundary, NOT the model's answer: no provider/model error or refusal detail is
 # ever interpolated (that rides ``final_response``). Owned here so the core closer
 # (``agent/conversation_loop.py::run_conversation``) and the gateway's own writer
@@ -103,7 +103,7 @@ def failed_turn_notice(turn_messages: Any) -> str:
 
 def provider_label_for(provider: Any) -> str:
     """Human-friendly provider name for chat copy (``"OpenRouter"``, ``"Nous Portal"``…)."""
-    from hermes_cli.models import provider_label
+    from synapse_cli.models import provider_label
 
     return provider_label(str(provider or ""))
 
@@ -198,7 +198,7 @@ def is_max_iteration_handoff(result: Any) -> bool:
 _NEXT_STEPS_RETRY = "Wait a minute and send /retry, or switch models with /model."
 _NEXT_STEPS_LOOP = (
     "Your message is saved. Send `continue` to try again, or start a new session with /new. "
-    "If it happens again, run `hermes doctor` and share the error details."
+    "If it happens again, run `synapse doctor` and share the error details."
 )
 
 # Lead sentence per classifier reason once retries and fallback are exhausted.
@@ -224,18 +224,18 @@ _NONRETRYABLE_COPY: dict[str, str] = {
     ),
     FailoverReason.model_not_found.value: (
         "Model '{model}' isn't available on {label}. Pick a different model with /model "
-        "(or `hermes model` in a terminal).{prefix_hint}"
+        "(or `synapse model` in a terminal).{prefix_hint}"
     ),
     FailoverReason.format_error.value: (
         "{label} rejected this request as malformed, so the model didn't answer. Start a clean "
-        "session with /new or switch models with /model; if it keeps happening, run `hermes doctor`."
+        "session with /new or switch models with /model; if it keeps happening, run `synapse doctor`."
     ),
     FailoverReason.role_alternation.value: (
         "{label} requires user and assistant turns to strictly alternate and rejected this "
         "conversation's shape. Start a clean session with /new or switch models with /model."
     ),
     FailoverReason.ssl_cert_verification.value: (
-        "Hermes couldn't verify {label}'s security certificate, so the connection was refused. "
+        "Synapse couldn't verify {label}'s security certificate, so the connection was refused. "
         "This is usually a corporate proxy or an outdated certificate store on this computer — "
         "see the terminal or `{home}/logs/agent.log` for the exact fix, or try another provider "
         "with /model."
@@ -247,7 +247,7 @@ _NONRETRYABLE_COPY: dict[str, str] = {
         "models with /model."
     ),
     FailoverReason.data_policy_denied.value: (
-        "This chat holds a result from a connected app, and Hermes only sends that to models that "
+        "This chat holds a result from a connected app, and Synapse only sends that to models that "
         "do not train on your data. '{model}' on {label} may train on it, so nothing was sent. Switch "
         "to a no-training model with /model, or start a new chat with /new; retrying here is refused "
         "the same way."
@@ -271,7 +271,7 @@ _NONRETRYABLE_COPY: dict[str, str] = {
     ),
 }
 DATA_POLICY_FREE_MODEL_COPY = (
-    "This chat holds a result from a connected app, and Hermes only sends that to models that do not "
+    "This chat holds a result from a connected app, and Synapse only sends that to models that do not "
     "train on your data. Free models like '{model}' may train on what they receive, so no free model "
     "can take this chat. Upgrade with /billing upgrade to use a no-training model, or start a new chat "
     "with /new."
@@ -290,7 +290,7 @@ _AUTH_COPY: dict[str, str] = {
     "oauth": "{label} rejected your sign-in, so the model can't be reached. Sign in again: `{relogin}`.",
     "api_key": (
         "{label} rejected your API key, so the model can't be reached. Update it in "
-        "Settings → Providers, or run `hermes setup` in a terminal."
+        "Settings → Providers, or run `synapse setup` in a terminal."
     ),
 }
 
@@ -348,13 +348,13 @@ def failure_cause_gloss(reason: Any, *, subject: str = "it", possessive: str = "
 # (``empty_response`` is worded by agent/turn_explainers.py, ``session_busy`` by the lease).
 _FAILURE_CODE_COPY: dict[str, str] = {
     "context_overflow": (
-        "This conversation has grown too long for {model} to read, and Hermes couldn't shrink "
+        "This conversation has grown too long for {model} to read, and Synapse couldn't shrink "
         "it enough automatically. Start a new session with /new (your history is kept), or try "
         "/compress once more. Switching to a model with a bigger context window also works."
     ),
     "truncated": (
         "The model's reply was cut off before it finished (it hit its output length limit), so "
-        "Hermes didn't run the incomplete action. Nothing was changed. Send `continue`, ask for "
+        "Synapse didn't run the incomplete action. Nothing was changed. Send `continue`, ask for "
         "the work in smaller steps, or raise max_tokens for this model."
     ),
     "invalid_response": (
@@ -362,11 +362,11 @@ _FAILURE_CODE_COPY: dict[str, str] = {
         "or rate-limiting you. " + _NEXT_STEPS_RETRY + "\n\nDetails: {detail}"
     ),
     "loop_error": (
-        "Hermes hit repeated errors and stopped this turn so it wouldn't keep retrying. "
+        "Synapse hit repeated errors and stopped this turn so it wouldn't keep retrying. "
         + _NEXT_STEPS_LOOP + "\n\nDetails: {detail}"
     ),
     "interpreter_shutdown": (
-        "Hermes was shutting down and stopped this turn. Your conversation is saved — reopen "
+        "Synapse was shutting down and stopped this turn. Your conversation is saved — reopen "
         "it{resume} and send your message again."
     ),
 }
@@ -376,7 +376,7 @@ _FAILURE_CODE_COPY: dict[str, str] = {
 _ONE_OFF_COPY: dict[str, str] = {
     "payload_too_large": (
         "This conversation (including attachments) has grown too large to send to {model}, and "
-        "Hermes couldn't shrink it enough automatically. Start a new session with /new (your "
+        "Synapse couldn't shrink it enough automatically. Start a new session with /new (your "
         "history is kept), or try /compress once more."
     ),
     "compression_disabled": (
@@ -388,16 +388,16 @@ _ONE_OFF_COPY: dict[str, str] = {
     # message in the transcript and does not auto-reset the session.
     "server_context_rejection": (
         "The model server rejected this request as too large, but this conversation is only "
-        "about {tokens:,} tokens — well under the {window:,}-token window Hermes knows for "
+        "about {tokens:,} tokens — well under the {window:,}-token window Synapse knows for "
         "{model} — so shrinking it would not help. Another request on the same server (for "
         "example a background memory review from an earlier session) was probably holding its "
-        "capacity, or the server runs {model} with a smaller window than Hermes assumes. Wait a "
+        "capacity, or the server runs {model} with a smaller window than Synapse assumes. Wait a "
         "moment and send /retry; if it keeps happening, check the server's context setting."
     ),
     # Rides failure_reason="truncated": args were cut mid-JSON but the model never reported
     # an output-length stop, so don't claim it hit one (#91717).
     "truncated_unreported": (
-        "The model's action arrived cut off partway through, so Hermes didn't run it. Nothing was changed. The model didn't report hitting its output "
+        "The model's action arrived cut off partway through, so Synapse didn't run it. Nothing was changed. The model didn't report hitting its output "
         "limit, so this was most likely a dropped connection or a provider/router cutting the "
         "reply short. Send /retry; if it keeps happening, ask for the work in smaller steps."
     ),
@@ -415,7 +415,7 @@ _ONE_OFF_COPY: dict[str, str] = {
     ),
     # Rides failure_reason="loop_error" (advisory; the turn is incomplete, not failed).
     "local_processing_error": (
-        "Hermes hit an internal error while handling the model's reply and stopped this turn. "
+        "Synapse hit an internal error while handling the model's reply and stopped this turn. "
         + _NEXT_STEPS_LOOP + "\n\nDetails: {detail}"
     ),
     "max_iterations_no_summary": (
@@ -424,7 +424,7 @@ _ONE_OFF_COPY: dict[str, str] = {
     ),
     "nous_rate_limit": (
         "Wait for the reset and send /retry, or switch models with /model. To avoid waits, add "
-        "a backup provider with `hermes fallback add`."
+        "a backup provider with `synapse fallback add`."
     ),
 }
 _SITE_COPY: dict[str, str] = {**_FAILURE_CODE_COPY, **_ONE_OFF_COPY}
@@ -432,7 +432,7 @@ _SITE_COPY: dict[str, str] = {**_FAILURE_CODE_COPY, **_ONE_OFF_COPY}
 
 def site_copy(code: str, **fields: Any) -> str:
     """Chat copy for a failure code or one-off loop outcome; unknown fields default to empty strings."""
-    fields.setdefault("home", display_hermes_home())
+    fields.setdefault("home", display_synapse_home())
     return _SITE_COPY[code].format_map(_Defaults(fields))
 
 
@@ -458,7 +458,7 @@ def exhausted_copy(reason: str, *, label: str, attempts: int, summary: str, rese
         situation = f"it looks temporarily unavailable. {_NEXT_STEPS_RETRY}"
     return (
         f"{lead} — {situation} To avoid this in future, "
-        f"add a backup provider with `hermes fallback add`.\n\nProvider said: {summary}"
+        f"add a backup provider with `synapse fallback add`.\n\nProvider said: {summary}"
     )
 
 
@@ -477,22 +477,22 @@ def limit_reset_copy(resets_at: float, now: Optional[float] = None) -> str:
 
 def oauth_relogin_command(provider: Any) -> str:
     """The exact re-login command for a rejected OAuth grant, naming the provider slug and the active
-    named profile: a profile's credentials are its own (93889b770da), so a bare ``hermes auth`` from
+    named profile: a profile's credentials are its own (93889b770da), so a bare ``synapse auth`` from
     the root profile re-signs the wrong store and the goal judge, reading a bare 401, guesses which
     service revoked the token (#114012)."""
-    from hermes_constants import profile_cli_selector
+    from synapse_constants import profile_cli_selector
 
     slug = str(provider or "").strip().lower()
     if slug == "nous":
-        return f"hermes {profile_cli_selector()}portal"
+        return f"synapse {profile_cli_selector()}portal"
     if slug == QWEN_OAUTH_PROVIDER:
-        # `auth add` only re-reads the discontinued login's token file; `hermes model` picks a replacement.
-        return f"hermes {profile_cli_selector()}model"
-    return external_cli_relogin_command(slug) or f"hermes {profile_cli_selector()}auth add {slug} --type oauth"
+        # `auth add` only re-reads the discontinued login's token file; `synapse model` picks a replacement.
+        return f"synapse {profile_cli_selector()}model"
+    return external_cli_relogin_command(slug) or f"synapse {profile_cli_selector()}auth add {slug} --type oauth"
 
 
 # Qwen OAuth was discontinued upstream (2026-04-15): no sign-in renews its token, so every
-# surface names one remedy, an API-key Qwen provider picked in `hermes model` (#161244).
+# surface names one remedy, an API-key Qwen provider picked in `synapse model` (#161244).
 QWEN_OAUTH_PROVIDER = "qwen-oauth"
 _QWEN_API_KEY_PROVIDERS = ("alibaba-token-plan", "alibaba-coding-plan", "alibaba")
 _DISCONTINUED_LOGIN_COPY = "{label} rejected your saved sign-in, so the model can't be reached. {remedy}"
@@ -501,13 +501,13 @@ _DISCONTINUED_LOGIN_COPY = "{label} rejected your saved sign-in, so the model ca
 def discontinued_login_remedy(provider: Any, *, command: str = "") -> str:
     """The switch-provider sentence for a provider whose sign-in can no longer be renewed, else "".
     ``command`` names the setting the failing run actually reads when it is not ``model.provider``
-    (``hermes model`` writes only that), e.g. ``cron.model_provider`` for an unpinned cron job."""
+    (``synapse model`` writes only that), e.g. ``cron.model_provider`` for an unpinned cron job."""
     if str(provider or "").strip().lower() != QWEN_OAUTH_PROVIDER:
         return ""
     # A config key takes the slug, not the label: name both when the remedy is a `config set`.
     *rest, last = (provider_label_for(slug) + (f" (`{slug}`)" if command else "") for slug in _QWEN_API_KEY_PROVIDERS)
     return (
-        "Qwen OAuth sign-in was discontinued, so Hermes can't sign you in again: switch to an "
+        "Qwen OAuth sign-in was discontinued, so Synapse can't sign you in again: switch to an "
         f"API-key Qwen provider with `{command or oauth_relogin_command(provider)}`: {', '.join(rest)} or {last}."
     )
 
@@ -520,7 +520,7 @@ def declared_login_command(profile: Any) -> str:
     login_args = tuple(getattr(profile, "login_args", ()) or ())
     if profile is None or not login_args:
         return ""
-    from hermes_cli.auth_external_process import external_process_command_and_path
+    from synapse_cli.auth_external_process import external_process_command_and_path
 
     command, resolved = external_process_command_and_path(profile)
     binary = resolved or command
@@ -576,12 +576,12 @@ def external_cli_relogin_command(slug: str) -> str:
     """The re-login for an ``external_process`` plugin whose vendor CLI owns the sign-in, else "".
 
     A declared CLI login wins even when the plugin also ships an ``auth_handler``: the handler's
-    ``hermes auth add`` fills a credential pool, which does not renew the CLI's own expired login.
-    With no declaration, a handler-less plugin gets ``hermes model`` (``auth add`` refuses it, and
+    ``synapse auth add`` fills a credential pool, which does not renew the CLI's own expired login.
+    With no declaration, a handler-less plugin gets ``synapse model`` (``auth add`` refuses it, and
     the picker runs the CLI login, though it also saves the provider as the default) while a
-    handler-shipping one keeps its ``hermes auth add`` command ("" here)."""
-    from hermes_cli.auth_plugin_providers import plugin_auth_handler, plugin_profile
-    from hermes_constants import profile_cli_selector
+    handler-shipping one keeps its ``synapse auth add`` command ("" here)."""
+    from synapse_cli.auth_plugin_providers import plugin_auth_handler, plugin_profile
+    from synapse_constants import profile_cli_selector
 
     profile = plugin_profile(slug)
     if getattr(profile, "auth_type", "") != "external_process":
@@ -589,20 +589,20 @@ def external_cli_relogin_command(slug: str) -> str:
     declared = declared_login_command(profile)
     if declared or plugin_auth_handler(slug) is not None:
         return declared
-    return f"hermes {profile_cli_selector()}model"
+    return f"synapse {profile_cli_selector()}model"
 
 
 def auth_add_command(slug: str, *, auth_type: Optional[str] = None) -> str:
-    """``hermes [-p <profile> ]auth add <slug>[ --type <auth_type>]`` for the active profile's store."""
-    from hermes_constants import profile_cli_selector
+    """``synapse [-p <profile> ]auth add <slug>[ --type <auth_type>]`` for the active profile's store."""
+    from synapse_constants import profile_cli_selector
 
-    return f"hermes {profile_cli_selector()}auth add {slug}" + (f" --type {auth_type}" if auth_type else "")
+    return f"synapse {profile_cli_selector()}auth add {slug}" + (f" --type {auth_type}" if auth_type else "")
 
 
 def relogin_command_hint(provider: Any, agent: Any = None) -> str:
     """Re-sign-in command for a rejected credential on surfaces that may not know the provider:
     the exact OAuth command for a known OAuth slug (or when ``agent``'s live credential is a sign-in),
-    ``hermes auth add <slug>`` for a known API-key slug, and the ``<provider>`` placeholder when the
+    ``synapse auth add <slug>`` for a known API-key slug, and the ``<provider>`` placeholder when the
     slug is unknown — always carrying the ``-p <profile>`` selector so a profile user never re-signs
     the ROOT store (#114012)."""
     slug = str(provider or "").strip().lower()
@@ -646,7 +646,7 @@ def nonretryable_copy(
     if remedy:
         template = _DISCONTINUED_LOGIN_COPY
     relogin = oauth_relogin_command(provider) if "{relogin}" in template else ""
-    body = template.format(label=label, model=model, home=display_hermes_home(), prefix_hint=prefix_hint,
+    body = template.format(label=label, model=model, home=display_synapse_home(), prefix_hint=prefix_hint,
                            relogin=relogin, remedy=remedy)
     return f"{body}\n\nProvider said: {summary}"
 

@@ -16,7 +16,7 @@ from urllib.parse import urlsplit
 from gateway.platforms._shared import coerce_port as _coerce_int, get_scoped_secret as _get_scoped_secret
 
 from . import protocol, security
-from hermes_cli.urllib_security import open_credentialed_url
+from synapse_cli.urllib_security import open_credentialed_url
 
 logger = logging.getLogger(__name__)
 
@@ -26,7 +26,7 @@ _ORCHESTRATE_MAX_WORKERS = 6  # max parallel peers for fan-out
 
 def _load_config() -> dict:
     """Read-only view of config.yaml; peers are only read, never mutated (cache-safe)."""
-    from hermes_cli.config import load_config_readonly
+    from synapse_cli.config import load_config_readonly
     return load_config_readonly() or {}
 
 

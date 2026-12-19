@@ -128,7 +128,7 @@ export function useQuickEntryBridge({ submitText, submitTextToNewSession }: Quic
         }
 
         acknowledged = true
-        window.hermesDesktop?.quickEntry?.ackSubmit(correlationId, result)
+        window.synapseDesktop?.quickEntry?.ackSubmit(correlationId, result)
       }
 
       if (target === QUICK_TARGET_NEW) {
@@ -262,7 +262,7 @@ export function useQuickEntryBridge({ submitText, submitTextToNewSession }: Quic
       return
     }
 
-    const api = window.hermesDesktop?.quickEntry
+    const api = window.synapseDesktop?.quickEntry
 
     if (!api?.pushState) {
       return

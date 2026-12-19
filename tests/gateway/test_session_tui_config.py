@@ -4,7 +4,7 @@ per-TUI sidecar ``config.set`` — never refused, never inference."""
 import asyncio
 import json
 
-import hermes_yaml as yaml
+import synapse_yaml as yaml
 import pytest
 
 from tests.gateway.test_session_busy_controls import owner, admissions, settled
@@ -155,7 +155,7 @@ def test_personality_persists_to_the_profile_and_drives_the_next_turn(tmp_path):
                 await settled(home)
                 systems = [' '.join(str(m.get('content')) for m in body['messages'] if m['role'] == 'system')
                            for body in peer.requests]
-                assert 'Captain Hermes' not in systems[0] and 'Captain Hermes' in systems[-1], systems
+                assert 'Captain Synapse' not in systems[0] and 'Captain Synapse' in systems[-1], systems
                 assert (await rpc(ws, 'config.set', key='personality', value='nobody', session_id=sid)
                         ).get('error', {}).get('message') == 'unknown_personality'
                 result = await rpc(ws, 'config.set', key='personality', value='none', session_id=sid)
@@ -210,7 +210,7 @@ _SESSION_GET_KEYS = ('busy', 'verbose', 'yolo', 'show_reasoning', 'service_tier'
 def test_every_config_get_reply_satisfies_the_contract_under_strict_checks(tmp_path):
     # The marker turns the owner's contract checks strict: a reply the contract does not admit
     # answers -32603 instead of a logged error.
-    with owner(tmp_path, {'agent': {'daybreak': True}}, env_extra={'HERMES_TEST_ISOLATION': '1'}) as (home, _peer, desc):
+    with owner(tmp_path, {'agent': {'daybreak': True}}, env_extra={'SYNAPSE_TEST_ISOLATION': '1'}) as (home, _peer, desc):
         async def probe():
             async with websocket(home, desc) as ws:
                 profile = {key: await rpc(ws, 'config.get', key=key) for key in _PROFILE_GET_KEYS}

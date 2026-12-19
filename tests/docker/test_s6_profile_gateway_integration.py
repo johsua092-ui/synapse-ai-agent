@@ -1,6 +1,6 @@
 """Harness: in-container integration tests for S6ServiceManager.
 
-The unit tests in tests/hermes_cli/test_service_manager.py exercise the
+The unit tests in tests/synapse_cli/test_service_manager.py exercise the
 class against a tmp-path scandir with a stubbed ``subprocess.run``.
 These tests run the real class inside a real container against the
 real s6-svc / s6-svscanctl binaries, validating end-to-end.
@@ -11,11 +11,11 @@ valid profile config). The full register → start → supervised-restart
 → unregister cycle is covered by Phase 4 once profile create/delete
 hooks land.
 
-Every ``docker exec`` here runs as the unprivileged ``hermes`` user
+Every ``docker exec`` here runs as the unprivileged ``synapse`` user
 (via :func:`docker_exec` in conftest); see the conftest module
-docstring. The gateway scandir ``/run/hermes-service`` is created
-hermes-owned by the ``02-reconcile-profiles`` cont-init.d script and
-watched by a hermes s6-svscan, so register/unregister operations work
+docstring. The gateway scandir ``/run/synapse-service`` is created
+synapse-owned by the ``02-reconcile-profiles`` cont-init.d script and
+watched by a synapse s6-svscan, so register/unregister operations work
 under UID 10000 while the root ``/run/service`` stays root-owned.
 """
 from __future__ import annotations
@@ -25,8 +25,8 @@ from tests.docker.conftest import docker_exec, start_container
 
 _REGISTER_SCRIPT = """
 import sys
-sys.path.insert(0, "/opt/hermes")
-from hermes_cli.service_manager import S6ServiceManager
+sys.path.insert(0, "/opt/synapse")
+from synapse_cli.service_manager import S6ServiceManager
 S6ServiceManager().register_profile_gateway("phase3test")
 # Don't worry about whether the gateway actually starts — we only care
 # that the supervision slot was created. The gateway run script will
@@ -40,7 +40,7 @@ def test_s6_register_creates_service_dir_in_live_container(
     built_image: str, container_name: str,
 ) -> None:
     """S6ServiceManager.register_profile_gateway must create
-    ``/run/hermes-service/gateway-<profile>/`` and trigger s6-svscan rescan
+    ``/run/synapse-service/gateway-<profile>/`` and trigger s6-svscan rescan
     against the real s6 supervision tree."""
     start_container(built_image, container_name, cmd="sleep 120")
 
@@ -50,26 +50,26 @@ def test_s6_register_creates_service_dir_in_live_container(
     )
 
     # Service directory exists with the expected structure.
-    r = docker_exec(container_name, "test", "-d", "/run/hermes-service/gateway-phase3test")
+    r = docker_exec(container_name, "test", "-d", "/run/synapse-service/gateway-phase3test")
     assert r.returncode == 0, "service directory not created"
 
-    r = docker_exec(container_name, "test", "-f", "/run/hermes-service/gateway-phase3test/run")
+    r = docker_exec(container_name, "test", "-f", "/run/synapse-service/gateway-phase3test/run")
     assert r.returncode == 0, "run script not created"
 
     r = docker_exec(container_name, "test", "-f",
-              "/run/hermes-service/gateway-phase3test/log/run")
+              "/run/synapse-service/gateway-phase3test/log/run")
     assert r.returncode == 0, "log/run script not created"
 
     # s6-svscan picked it up — s6-svstat works against the dir.
     # `docker exec` doesn't put /command/ on PATH (only the supervision
     # tree does), so call s6-svstat by absolute path.
     r = docker_exec(container_name, "/command/s6-svstat",
-              "/run/hermes-service/gateway-phase3test")
+              "/run/synapse-service/gateway-phase3test")
     assert r.returncode == 0, f"s6-svstat failed: {r.stderr or r.stdout}"
 
     # list_profile_gateways picks it up.
     r = docker_exec(container_name, "python3", "-c", (
-        "from hermes_cli.service_manager import S6ServiceManager;"
+        "from synapse_cli.service_manager import S6ServiceManager;"
         "print(S6ServiceManager().list_profile_gateways())"
     ))
     assert "phase3test" in r.stdout, f"list output: {r.stdout!r}"

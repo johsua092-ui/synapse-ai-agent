@@ -31,7 +31,7 @@ _spec.loader.exec_module(base)
 
 AGENT = "ops"
 
-JOBS = """(async () => { const api = await import('/src/hermes.ts');
+JOBS = """(async () => { const api = await import('/src/synapse.ts');
   try { const jobs = await api.getCronJobs('all');
     return jobs.filter(j => (j.name || '').includes(%s)).map(j => ({ id: j.id, profile: j.profile, state: j.state,
       enabled: j.enabled, next_run_at: j.next_run_at ?? null, last_run_at: j.last_run_at ?? null,

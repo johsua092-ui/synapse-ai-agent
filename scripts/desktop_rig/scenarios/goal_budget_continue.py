@@ -19,7 +19,7 @@ MENU_ITEMS = """[...document.querySelectorAll('[role="menuitem"]')].map(e => e.i
 
 
 def _db(leg):
-    return leg.out_dir.parent / "legs" / leg.name / "home" / ".hermes" / "state.db"
+    return leg.out_dir.parent / "legs" / leg.name / "home" / ".synapse" / "state.db"
 
 
 def _key(leg) -> str:

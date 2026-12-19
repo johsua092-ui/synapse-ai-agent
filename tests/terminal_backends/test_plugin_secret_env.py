@@ -40,9 +40,9 @@ MANIFEST = (
 
 @pytest.fixture
 def isolated_home(_isolated_child_env, monkeypatch):  # health: allow F811 -- pytest fixture name doubles as the test parameter, the shape every file in tests/tools uses
-    home = _isolated_child_env / "hermes"
+    home = _isolated_child_env / "synapse"
     home.mkdir(parents=True, exist_ok=True)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     for name in PLUGIN_SECRETS:
         monkeypatch.setenv(name, VALUE)
     for name in KEPT:
@@ -61,7 +61,7 @@ EXPECTED = {**dict.fromkeys(PLUGIN_SECRETS), **{k: KEPT_VALUE for k in KEPT}}
 
 
 def test_foreground_command_does_not_see_plugin_secrets(isolated_home):
-    _install_plugin(isolated_home / "hermes")
+    _install_plugin(isolated_home / "synapse")
     env = local.LocalEnvironment(cwd=str(isolated_home), timeout=30)
     try:
         assert observe_terminal(env, PLUGIN_SECRETS + KEPT) == EXPECTED
@@ -72,7 +72,7 @@ def test_foreground_command_does_not_see_plugin_secrets(isolated_home):
 @pytest.mark.parametrize("manifest_name", ["plugin.yaml", "plugin.yml"])
 def test_background_and_script_children_do_not_see_plugin_secrets(isolated_home, manifest_name):
     """``_sanitize_subprocess_env`` builds background/PTY commands and cron/user script envs."""
-    _install_plugin(isolated_home / "hermes", manifest_name)
+    _install_plugin(isolated_home / "synapse", manifest_name)
     before = dict(os.environ)
     assert observe_child(local._sanitize_subprocess_env(dict(os.environ)), PLUGIN_SECRETS + KEPT) == EXPECTED
     assert dict(os.environ) == before
@@ -83,7 +83,7 @@ def test_installing_a_plugin_mid_session_drops_its_secret_from_captured_shell_st
     env = local.LocalEnvironment(cwd=str(isolated_home), timeout=30)
     try:
         assert observe_terminal(env, PLUGIN_SECRETS) == {k: VALUE for k in PLUGIN_SECRETS}
-        _install_plugin(isolated_home / "hermes")
+        _install_plugin(isolated_home / "synapse")
         assert observe_terminal(env, PLUGIN_SECRETS + KEPT) == EXPECTED
         assert VALUE not in Path(env._snapshot_path).read_text(encoding="utf-8")
     finally:
@@ -92,7 +92,7 @@ def test_installing_a_plugin_mid_session_drops_its_secret_from_captured_shell_st
 
 def test_env_passthrough_opts_a_plugin_secret_back_in(isolated_home):
     from terminal_backends.env_passthrough import register_env_passthrough
-    _install_plugin(isolated_home / "hermes")
+    _install_plugin(isolated_home / "synapse")
     register_env_passthrough([PLUGIN_SECRETS[0]])
     expected = {**EXPECTED, PLUGIN_SECRETS[0]: VALUE}
     assert observe_child(local._sanitize_subprocess_env(dict(os.environ)), PLUGIN_SECRETS + KEPT) == expected
@@ -104,7 +104,7 @@ def test_env_passthrough_opts_a_plugin_secret_back_in(isolated_home):
 
 
 def test_retry_incomplete_plugin_scan(isolated_home, monkeypatch):
-    home = isolated_home / "hermes"
+    home = isolated_home / "synapse"
     _install_plugin(home)
     other = home / "plugins" / "group" / "other"
     other.mkdir(parents=True)
@@ -130,10 +130,10 @@ def test_retry_incomplete_plugin_scan(isolated_home, monkeypatch):
 
 
 def test_plugin_editor_and_discovery_secret_names(isolated_home, monkeypatch):
-    home = isolated_home / "hermes"
+    home = isolated_home / "synapse"
     _install_plugin(home, "plugin.yml")
     (home / "plugins" / "example-plugin" / "plugin.json").write_text(
-        '{"name":"example-plugin","extensions":{"com.nousresearch.hermes":{"config_schema":'
+        '{"name":"example-plugin","extensions":{"com.nousresearch.synapse":{"config_schema":'
         '{"token":{"type":"secret","env":"EDITOR_TOKEN"}}}}}', encoding="utf-8",
     )
     monkeypatch.setenv("EDITOR_TOKEN", VALUE)

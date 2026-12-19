@@ -407,12 +407,12 @@ async def test_fire_passes_live_adapters_to_provider(adapter, monkeypatch):
 
 @pytest.mark.asyncio
 async def test_estop_refuses_fire_before_admission_and_lifts_on_resume(adapter, monkeypatch, tmp_path):
-    """`hermes pause` must stop the NAS-driven door too: 503 + Retry-After (NAS redelivers
-    after `hermes resume`) and no ``claim_fire`` — a claim followed by a 503 would leave a
+    """`synapse pause` must stop the NAS-driven door too: 503 + Retry-After (NAS redelivers
+    after `synapse resume`) and no ``claim_fire`` — a claim followed by a 503 would leave a
     claimed job that the retry and the misfire backstop both race for."""
     from agent import estop
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     estop._logged_components.clear()
     provider = _SpyProvider()
     monkeypatch.setattr("cron.scheduler_provider.resolve_cron_scheduler", lambda: provider)
@@ -460,9 +460,9 @@ async def test_redelivered_fire_for_a_slot_already_run_does_not_run_it_again(ada
 
     from cron import jobs
     from cron.scheduler_provider import InProcessCronScheduler
-    from hermes_time import now
+    from synapse_time import now
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     effect = tmp_path / "effects.txt"
     (tmp_path / "scripts").mkdir()
     script = tmp_path / "scripts" / "effect.py"

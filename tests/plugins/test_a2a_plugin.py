@@ -48,7 +48,7 @@ class TestConnectionGateScope:
         """A→B→A under multiplex: profile A (own A2A_PORT) connects, profile B (none) does not even though
         os.environ carries the launch value, then A again. The tools gate follows the same scope."""
         import agent.secret_scope as ss
-        import hermes_constants
+        import synapse_constants
         from plugins.platforms import a2a
 
         monkeypatch.setenv("A2A_PORT", "9902")  # the launch profile's value, bridged into os.environ
@@ -59,13 +59,13 @@ class TestConnectionGateScope:
         try:
             seen = []
             for home in (home_a, home_b, home_a):
-                home_tok = hermes_constants.set_hermes_home_override(str(home))
+                home_tok = synapse_constants.set_synapse_home_override(str(home))
                 tok = ss.set_secret_scope(ss.build_profile_secret_scope(home), profile_home=str(home))
                 try:
                     seen.append((a2a.is_connected(SimpleNamespace(extra={})), tools._a2a_tools_available()))
                 finally:
                     ss.reset_secret_scope(tok)
-                    hermes_constants.reset_hermes_home_override(home_tok)
+                    synapse_constants.reset_synapse_home_override(home_tok)
         finally:
             ss.set_multiplex_active(prev)
         assert seen == [(True, True), (False, False), (True, True)]
@@ -299,7 +299,7 @@ class TestOutboundRedaction:
 
 class TestAudit:
     def test_audit_writes_jsonl(self, monkeypatch, tmp_path):
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
         security.audit("inbound", "peer-y", "task-1", "hello world")
         audit_file = tmp_path / "a2a_audit.jsonl"
         assert audit_file.exists()
@@ -313,7 +313,7 @@ class TestAudit:
         from tests.fixtures.dead_profile_home import dead_named_home
 
         home = dead_named_home(tmp_path, move)
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        monkeypatch.setenv("SYNAPSE_HOME", str(home))
         security.audit("inbound", "peer-y", "task-1", "hello world")  # never raises
         assert not home.exists()
 
@@ -325,10 +325,10 @@ class TestAudit:
 class TestAgentCardV1:
     def test_card_shape(self):
         card = protocol.build_agent_card(
-            name="hermes-test", url="http://localhost:9900/",
+            name="synapse-test", url="http://localhost:9900/",
             description="test", skills=[], streaming=False, auth_required=False,
         )
-        assert card["name"] == "hermes-test"
+        assert card["name"] == "synapse-test"
         # v1.0: no top-level protocolVersion / preferredTransport —
         # consolidated into supportedInterfaces[].
         assert "protocolVersion" not in card
@@ -473,7 +473,7 @@ class TestV1Task:
 
 class TestPersistence:
     def test_persist_and_load(self, monkeypatch, tmp_path):
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
         protocol.persist_message("ctx-abc", "user", "hello", "task-1")
         protocol.persist_message("ctx-abc", "agent", "hi back", "task-1")
         convo = protocol.load_conversation("ctx-abc")
@@ -482,13 +482,13 @@ class TestPersistence:
         assert convo[1]["text"] == "hi back"
 
     def test_list_conversations(self, monkeypatch, tmp_path):
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
         protocol.persist_message("ctx-1", "user", "a", "t")
         protocol.persist_message("ctx-2", "user", "b", "t")
         assert set(protocol.list_conversations()) == {"ctx-1", "ctx-2"}
 
     def test_load_missing_is_empty(self, monkeypatch, tmp_path):
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
         assert protocol.load_conversation("nope") == []
 
     @pytest.mark.parametrize("move", ("delete", "rename"))
@@ -497,7 +497,7 @@ class TestPersistence:
         from tests.fixtures.dead_profile_home import dead_named_home
 
         home = dead_named_home(tmp_path, move)
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        monkeypatch.setenv("SYNAPSE_HOME", str(home))
         monkeypatch.setattr(tools, "_fetch_card", lambda *a: None)
         monkeypatch.setattr(tools, "_http_post_json", lambda url, body, *a: {"result": protocol.build_task(
             "task-1", "ctx-abc", protocol.STATE_COMPLETED, "ok")})
@@ -506,7 +506,7 @@ class TestPersistence:
 
     def test_a2a_history_tool_recalls_conversation(self, monkeypatch, tmp_path):
         """load_conversation is wired to production via the a2a_history tool."""
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
         protocol.persist_message("ctx-recall", "user", "what is 2+2", "t1")
         protocol.persist_message("ctx-recall", "agent", "4", "t1")
         out = tools.a2a_history({"context_id": "ctx-recall"})
@@ -601,7 +601,7 @@ class TestRegistryDispatchConvention:
     uses (`entry.handler(args, **kwargs)`), not keyword params."""
 
     def test_register_then_dispatch_via_registry(self, monkeypatch, tmp_path):
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
         monkeypatch.setattr(tools, "_load_config", dict)
         from tools.registry import registry
 
@@ -1982,7 +1982,7 @@ class TestMultiplexConstructionScope:
 def test_load_conversation_skips_non_dict_lines(monkeypatch, tmp_path):
     """A scalar line in a conversation file must not break replay or pollute
     the list[dict] contract."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     protocol.persist_message("ctx-mixed", "user", "hello", "t1")
     path = protocol._conv_path("ctx-mixed")
     with open(path, "a", encoding="utf-8") as f:

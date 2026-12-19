@@ -17,7 +17,7 @@ import pytest
 
 from agent import tool_executor
 from agent.interrupt_compat import request_hard_interrupt
-from hermes_state import SessionDB
+from synapse_state import SessionDB
 from run_agent import AIAgent
 from tests.agent.test_run_agent import _make_tool_defs, _mock_response, _mock_tool_call
 from tools.context import set_interrupt

@@ -14,7 +14,7 @@ from agent.title_generator import _TITLE_RESPONSE_FORMAT
 
 def _mock_nous_mandatory_caps(monkeypatch, model: str) -> None:
     monkeypatch.setattr(
-        "hermes_cli.models_reasoning_caps.nous_model_reasoning_capabilities",
+        "synapse_cli.models_reasoning_caps.nous_model_reasoning_capabilities",
         lambda m: {"supports_reasoning": True, "supported_efforts": ["xhigh", "high", "medium", "low"], "mandatory": True}
         if m == model else None,
     )

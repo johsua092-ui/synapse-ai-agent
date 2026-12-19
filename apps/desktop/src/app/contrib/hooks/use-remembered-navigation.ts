@@ -2,7 +2,7 @@ import { useStore } from '@nanostores/react'
 import { useEffect, useRef, useState } from 'react'
 
 import { $diskPluginsScanPending } from '@/contrib/runtime-loader'
-import { getSession } from '@/hermes'
+import { getSession } from '@/synapse'
 import { browserDraftOwnerFromHash } from '@/lib/browser-session-url'
 import { announceNewSessionDraftKey } from '@/store/composer'
 import {
@@ -34,7 +34,7 @@ import {
   windowConnectionOverride,
   windowProfileOverride
 } from '@/store/windows'
-import type { SessionInfo } from '@/types/hermes'
+import type { SessionInfo } from '@/types/synapse'
 
 import { appViewForPath, isOverlayView, NEW_CHAT_ROUTE, routeSessionId, sessionRoute } from '../../routes'
 
@@ -501,7 +501,7 @@ export function useRememberedNavigation({
   // navigation exactly once. The same effect owns subsequent writes so the
   // initial `/` cannot overwrite remembered history before it is read.
   // This ref is a one-time lifecycle latch, not a mirror of reactive atom state.
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref
+  // eslint-disable-next-line synapse-desktop/no-atom-mirrored-ref
   useEffect(() => {
     if (locationPathname !== NEW_CHAT_ROUTE) {
       leftNewChatRef.current = true

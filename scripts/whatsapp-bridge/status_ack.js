@@ -5,7 +5,7 @@
  * <message from="status@broadcast">. rc13 registers no `CB:status` handler, so the stanza is never
  * acked; while that ack is outstanding the server holds back the rest of the inbound queue, then
  * ends the stream ~50 min later with <stream:error><ack class="status"/></stream:error> and
- * redelivers the same status after the reconnect (WhiskeySockets/Baileys#2858, Hermes #162565).
+ * redelivers the same status after the reconnect (WhiskeySockets/Baileys#2858, Synapse #162565).
  *
  * The ack is Baileys' own `sendMessageAck` (buildAckStanza: id, to=from, class=status, plus type,
  * participant and recipient when present). Status content is not decrypted or surfaced: the bridge

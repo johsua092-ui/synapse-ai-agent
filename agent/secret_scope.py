@@ -17,12 +17,12 @@ from contextvars import ContextVar, Token
 from pathlib import Path
 from typing import Callable, Dict, Mapping, Optional, Tuple
 
-from hermes_cli import profile_env
+from synapse_cli import profile_env
 # Kept importable from here: old updaters load load_env_file and _is_global_env after the checkout swap
 # (tests/compat/old_updater_surface.json), and catalog plugins import all three
 # (scripts/ci/catalog_core_imports/).
-from hermes_cli.profile_env import invalidate_env_file_cache, load_env_file
-from hermes_cli.profile_env import is_global_env as _is_global_env
+from synapse_cli.profile_env import invalidate_env_file_cache, load_env_file
+from synapse_cli.profile_env import is_global_env as _is_global_env
 
 
 # Process-global (describes the deployment mode, not a per-task value): set once
@@ -44,26 +44,26 @@ def set_multiplex_active(active: bool) -> None:
     """Mark whether the process is a profile multiplexer (get_secret fails closed).
 
     Activation also pins the launch home for routed-profile decisions
-    (``hermes_constants.pin_process_hermes_home``) unless an embedding host already pinned one:
+    (``synapse_constants.pin_process_synapse_home``) unless an embedding host already pinned one:
     from here on "is this task routed" compares the override against the home the process was
-    launched with, not against whatever a host later mirrors into ``os.environ["HERMES_HOME"]``.
+    launched with, not against whatever a host later mirrors into ``os.environ["SYNAPSE_HOME"]``.
     Deactivation releases only the pin activation itself created — a transient toggle
     (``gateway_migrate._multiplex_read_mode``, a cron worker restoring the caller's mode) must not
     drop the host's explicit pin (#119242)."""
     global _MULTIPLEX_ACTIVE, _AUTO_PINNED_HOME
-    from hermes_constants import (
-        get_routing_process_hermes_home,
-        pin_process_hermes_home,
-        process_hermes_home_is_pinned,
+    from synapse_constants import (
+        get_routing_process_synapse_home,
+        pin_process_synapse_home,
+        process_synapse_home_is_pinned,
     )
     _MULTIPLEX_ACTIVE = bool(active)
     if _MULTIPLEX_ACTIVE:
-        if not process_hermes_home_is_pinned():
-            _AUTO_PINNED_HOME = get_routing_process_hermes_home()
-            pin_process_hermes_home(_AUTO_PINNED_HOME)
+        if not process_synapse_home_is_pinned():
+            _AUTO_PINNED_HOME = get_routing_process_synapse_home()
+            pin_process_synapse_home(_AUTO_PINNED_HOME)
     elif _AUTO_PINNED_HOME is not None:
-        if get_routing_process_hermes_home() == _AUTO_PINNED_HOME:
-            pin_process_hermes_home(None)
+        if get_routing_process_synapse_home() == _AUTO_PINNED_HOME:
+            pin_process_synapse_home(None)
         _AUTO_PINNED_HOME = None
 
 
@@ -84,41 +84,41 @@ def is_multiplex_active() -> bool:
 
 def serves_routed_profile() -> bool:
     """True when the current task runs for a profile other than the process's own: always under
-    multiplexing, else when a HERMES_HOME override names another home (dashboard/desktop backend,
+    multiplexing, else when a SYNAPSE_HOME override names another home (dashboard/desktop backend,
     per-profile cron ticker) or a secret scope stamped with a foreign home is bound. The MCP
     registry scope and the check_fn cache key both follow this predicate so a served profile's
     view never aliases the launch profile's (#111151). A host that mirrors the turn's profile into
-    ``HERMES_HOME`` pins its own home with ``hermes_constants.pin_process_hermes_home`` so the
+    ``SYNAPSE_HOME`` pins its own home with ``synapse_constants.pin_process_synapse_home`` so the
     mirror cannot flip this predicate."""
     if is_multiplex_active():
         return True
-    from hermes_constants import get_routing_process_hermes_home, hermes_home_key
+    from synapse_constants import get_routing_process_synapse_home, synapse_home_key
     bound = _bound_secrets()
     if bound is not None and bound.profile_home and (
-            hermes_home_key(bound.profile_home) != hermes_home_key(get_routing_process_hermes_home())):
+            synapse_home_key(bound.profile_home) != synapse_home_key(get_routing_process_synapse_home())):
         return True
     return override_names_routed_home()
 
 
 def override_names_routed_home() -> bool:
-    """True when a HERMES_HOME override names a home other than the process's launch home."""
-    from hermes_constants import get_hermes_home_override, get_routing_process_hermes_home, hermes_home_key
-    override = get_hermes_home_override()
-    return override is not None and hermes_home_key(override) != hermes_home_key(get_routing_process_hermes_home())
+    """True when a SYNAPSE_HOME override names a home other than the process's launch home."""
+    from synapse_constants import get_synapse_home_override, get_routing_process_synapse_home, synapse_home_key
+    override = get_synapse_home_override()
+    return override is not None and synapse_home_key(override) != synapse_home_key(get_routing_process_synapse_home())
 
 
 def override_home_secret(name: str) -> Optional[str]:
-    """*name* as the HERMES_HOME override's own scope would hold it (its ``.env``, secret sources,
+    """*name* as the SYNAPSE_HOME override's own scope would hold it (its ``.env``, secret sources,
     managed ``.env`` last), for a read that runs under that override with no scope bound; None when
     that profile does not hold it, never the launch profile's ``os.environ`` value."""
-    from hermes_constants import get_hermes_home_override, hermes_home_key
-    override = get_hermes_home_override()
+    from synapse_constants import get_synapse_home_override, synapse_home_key
+    override = get_synapse_home_override()
     if not override:
         return None
     memo = _OVERRIDE_SCOPE_MEMO.get()
     if memo is None:
         return build_profile_secret_scope(Path(override)).get(name)
-    key = hermes_home_key(override)
+    key = synapse_home_key(override)
     if key not in memo:
         memo[key] = build_profile_secret_scope(Path(override))
     return memo[key].get(name)
@@ -144,7 +144,7 @@ def override_scope_read():
 
 def _bound_secrets():
     """The installed secret scope: the ``secrets`` field of the runtime scope state."""
-    from hermes_scope import current_state
+    from synapse_scope import current_state
     return current_state().secrets
 
 
@@ -181,9 +181,9 @@ class UnscopedSecretError(RuntimeError):
             secret_name, developer_detail = "", secret_name
         what = f"this profile's {secret_name}" if secret_name else "this profile's API key"
         super().__init__(
-            f"Hermes could not read {what} (an internal profile-scoping bug on the multiplexed "
-            "gateway, not your configuration). Run `hermes gateway restart`; if it keeps happening, "
-            "report it with `hermes debug share`."
+            f"Synapse could not read {what} (an internal profile-scoping bug on the multiplexed "
+            "gateway, not your configuration). Run `synapse gateway restart`; if it keeps happening, "
+            "report it with `synapse debug share`."
         )
         self.secret_name = secret_name
         self.developer_detail = developer_detail
@@ -197,14 +197,14 @@ def set_secret_scope(secrets: Optional[Mapping[str, str]], *, profile_home: Opti
 
     ``profile_home`` stamps the home the mapping was built for so
     ``serves_routed_profile`` detects a foreign-home scope even when the binder
-    deliberately skips the HERMES_HOME override.
+    deliberately skips the SYNAPSE_HOME override.
 
     Legacy setter: new code binds a scope (``agent.runtime_scope.bind_profile_scope``). With a
     scope bound, a mapping for another profile (``profile_home``; unstamped means the process
     home) moves the whole scope to that profile with *secrets* as its secret scope (local) or
     raises ``ScopeSwitchRefused`` (hosted); clearing raises ``ScopeSwitchRefused`` too, since the
     scope's home and terminal policy would stay behind."""
-    from hermes_scope import BoundSecrets, ScopeSwitchRefused, current_scope, push_state
+    from synapse_scope import BoundSecrets, ScopeSwitchRefused, current_scope, push_state
     scope = current_scope()
     if scope is not None:
         if secrets is None:
@@ -212,9 +212,9 @@ def set_secret_scope(secrets: Optional[Mapping[str, str]], *, profile_home: Opti
                 "set_secret_scope(None) inside a bound scope would leave its home and terminal "
                 "policy without their secrets; bind a scope at the activity's entry point")
         from agent.runtime_scope import legacy_switch
-        from hermes_constants import get_routing_process_hermes_home
+        from synapse_constants import get_routing_process_synapse_home
         # Unstamped marks the launch profile, by the same identity serves_routed_profile uses.
-        switched = legacy_switch(profile_home or get_routing_process_hermes_home(), secrets=secrets)
+        switched = legacy_switch(profile_home or get_routing_process_synapse_home(), secrets=secrets)
         if switched is not None:
             return switched
     bound = None if secrets is None else BoundSecrets(secrets, str(profile_home) if profile_home else None)
@@ -279,7 +279,7 @@ def get_secret(name: str, default: Optional[str] = None) -> Optional[str]:
 def secret_source_label(name: str) -> str:
     """``" (from Bitwarden)"``-style suffix naming the external secret source (a secret-source plugin)
     that supplied env var *name*; ``""`` for ``.env`` / shell values. Public for plugins' status lines."""
-    from hermes_cli.env_loader import format_secret_source_suffix
+    from synapse_cli.env_loader import format_secret_source_suffix
 
     return format_secret_source_suffix(name)
 
@@ -292,7 +292,7 @@ def get_secret_str(name: str, default: str = "") -> str:
 
 
 def _parse_env_value(raw_value: str) -> str:
-    """Parse the small .env value subset Hermes writes itself (bare, 'single', or "double" with
+    """Parse the small .env value subset Synapse writes itself (bare, 'single', or "double" with
     ``\\"`` / ``\\\\`` escapes)."""
     value = raw_value.strip()
     if len(value) >= 2 and value[0] == value[-1] == '"':
@@ -309,37 +309,37 @@ def _parse_env_value(raw_value: str) -> str:
     return value
 
 
-def build_profile_secret_scope(hermes_home: Path, *, process_home: Optional[bool] = None,
+def build_profile_secret_scope(synapse_home: Path, *, process_home: Optional[bool] = None,
                                template_env: Optional[dict[str, str]] = None) -> dict[str, str]:
     """A profile's secret mapping: its ``.env``, external secret sources and the managed ``.env``, in
-    ``hermes_cli.secret_snapshot.PROFILE_SECRET_PRECEDENCE``. Process-global names enter only through the
+    ``synapse_cli.secret_snapshot.PROFILE_SECRET_PRECEDENCE``. Process-global names enter only through the
     profile's own ``.env`` (sources and the managed layer add none; ``get_secret`` reads them from
     ``os.environ``). Every multiplex-authoritative scope (routed turn, routed cron fire, external worker,
     the launch body's ``launch_secret_scope``) is built by ``build_profile_secret_snapshot``, so managed
     authority is composed once, not restored by each consumer (#111187 review).
 
     *process_home* and *template_env* are ``build_profile_secret_snapshot``'s."""
-    from hermes_cli.secret_snapshot import build_profile_secret_snapshot
-    return build_profile_secret_snapshot(Path(hermes_home), process_home=process_home,
+    from synapse_cli.secret_snapshot import build_profile_secret_snapshot
+    return build_profile_secret_snapshot(Path(synapse_home), process_home=process_home,
                                          template_env=template_env).as_env()
 
 
-def refresh_installed_secret_scope(hermes_home: Path) -> bool:
-    """Fold a fresh build of *hermes_home*'s secrets into the INSTALLED scope, in place.
+def refresh_installed_secret_scope(synapse_home: Path) -> bool:
+    """Fold a fresh build of *synapse_home*'s secrets into the INSTALLED scope, in place.
 
     A scope is frozen when installed, but a fire can learn of new values afterwards: a routed cron
     fire's first agent build discovers plugin secret sources, and under multiplex semantics the
     reload that follows is hydrate-only (never ``os.environ``), so nothing else would carry those
     values into the scope this fire already holds. True when a scope was updated; False when none
-    is installed, or when the installed scope belongs to another home than *hermes_home* (its stamp;
+    is installed, or when the installed scope belongs to another home than *synapse_home* (its stamp;
     unstamped means the process home): another home's secrets never replace it."""
     bound = _bound_secrets()
     scope = bound.mapping if bound is not None else None
     if not isinstance(scope, dict):
         return False
-    from hermes_constants import get_routing_process_hermes_home, hermes_home_key
-    owner = bound.profile_home or get_routing_process_hermes_home()
-    if hermes_home_key(owner) != hermes_home_key(hermes_home):
+    from synapse_constants import get_routing_process_synapse_home, synapse_home_key
+    owner = bound.profile_home or get_routing_process_synapse_home()
+    if synapse_home_key(owner) != synapse_home_key(synapse_home):
         return False
     # REPLACE, don't merge: the rebuild is the profile's current truth, so a name a source has
     # stopped supplying (rotated, revoked, source removed) must disappear from the fire's scope
@@ -347,7 +347,7 @@ def refresh_installed_secret_scope(hermes_home: Path) -> bool:
     # ``owner_secret_scope``: the process home's scope also carries the env frozen at activation
     # (systemd / ``op run`` / docker ``-e`` keys, YAML-bridged allowlists) that no file can rebuild.
     from tui_gateway.launch_profile_policy import owner_secret_scope
-    rebuilt = owner_secret_scope(hermes_home)
+    rebuilt = owner_secret_scope(synapse_home)
     # Update first, then drop what is gone: a concurrent reader never sees an emptied scope.
     scope.update(rebuilt)
     for name in [n for n in scope if n not in rebuilt]:

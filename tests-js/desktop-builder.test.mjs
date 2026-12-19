@@ -61,8 +61,8 @@ function fixture() {
   put(join(app, 'electron/entry.ts'), "await import('./main')")
   put(join(app, 'electron/main.ts'), `
     console.log(JSON.stringify({
-      stamp: __HERMES_INSTALL_STAMP__, identity: __HERMES_PRODUCT_IDENTITY__,
-      fonts: typeof __HERMES_CALLBACK_FONTS__ === 'undefined' ? '' : __HERMES_CALLBACK_FONTS__
+      stamp: __SYNAPSE_INSTALL_STAMP__, identity: __SYNAPSE_PRODUCT_IDENTITY__,
+      fonts: typeof __SYNAPSE_CALLBACK_FONTS__ === 'undefined' ? '' : __SYNAPSE_CALLBACK_FONTS__
     }))
   `)
   put(join(app, 'src/fonts/Oswald.ttf'), 'fixture heading font')
@@ -143,7 +143,7 @@ test('desktop compiler consumes explicit immutable inputs, replaces variants, an
   put(input.stamp, JSON.stringify({ schemaVersion: 1, payload: 'bundled', updateMechanism: 'microsoft-store', commit: 'b'.repeat(40), tag: null }))
   // Ambient variant/tag must not override explicit stamp inputs or cached CJS identity.
   execFileSync(process.execPath, [join(repo, 'scripts/build/desktop.mjs'), ...Object.entries(input).flatMap(([key, value]) => [`--${key === 'nativeDeps' ? 'native-deps' : key}`, value])], {
-    cwd: tmpdir(), env: { ...process.env, PATH: '', HERMES_DESKTOP_VARIANT: 'light', HERMES_PAYLOAD_TAG: 'canary.20260911T000000Z-v1.0.0' }, stdio: 'pipe',
+    cwd: tmpdir(), env: { ...process.env, PATH: '', SYNAPSE_DESKTOP_VARIANT: 'light', SYNAPSE_PAYLOAD_TAG: 'canary.20260911T000000Z-v1.0.0' }, stdio: 'pipe',
   })
   expect(run().identity.store).toBe(true)
   expect(run().identity.light).toBe(false)
@@ -224,7 +224,7 @@ test('in-tree desktop products rebuild after build exists without replacing prep
   // even when that input itself is an earlier builder-owned product.
   const built = files(input.out)
   for (const prepared of [
-    { stamp: join(input.out, 'hermes-build.json') },
+    { stamp: join(input.out, 'synapse-build.json') },
     { nativeDeps: join(input.out, 'node_modules') },
     { icons: input.out },
   ]) {
@@ -238,7 +238,7 @@ test('a stamp-only change reuses the renderer bytes and rebakes only main/preloa
   const { productCurrent } = await import('../scripts/build/freshness.mjs')
   const input = fixture()
   expect((await buildDesktop(input)).reusedRenderer).toBe(false)
-  const renderer = () => files(input.out).filter(([name]) => !/electron-|preload|hermes-build\.json/.test(name))
+  const renderer = () => files(input.out).filter(([name]) => !/electron-|preload|synapse-build\.json/.test(name))
   const before = renderer()
   put(input.stamp, JSON.stringify({ ...JSON.parse(readFileSync(input.stamp, 'utf8')), commit: 'c'.repeat(40) }))
   expect(productCurrent({ ...input, product: 'desktop' })).toBe(false)
@@ -321,7 +321,7 @@ test('a desktop build that another build restamps mid-compile still publishes, a
   const { buildDesktop } = await import('../scripts/build/desktop.mjs')
   const input = fixture()
   const raced = { ...JSON.parse(readFileSync(input.stamp, 'utf8')), builtAt: '2027-03-03T00:00:00.000Z' }
-  // The issue's actual shape: a second `hermes desktop` runs write-build-stamp.mjs
+  // The issue's actual shape: a second `synapse desktop` runs write-build-stamp.mjs
   // while this build is compiling, so recordProduct() re-hashes a stamp whose only
   // difference is the build clock. Provenance racing in must still fail the build.
   put(join(input.source, 'apps/desktop/vite.config.mjs'), `
@@ -331,7 +331,7 @@ test('a desktop build that another build restamps mid-compile still publishes, a
     }}] }
   `)
   await expect(buildDesktop(input)).resolves.toBeTruthy()
-  expect(existsSync(join(input.out, 'hermes-build.json'))).toBe(true)
+  expect(existsSync(join(input.out, 'synapse-build.json'))).toBe(true)
   // The guard itself: a PROVENANCE change during compilation must still throw, or
   // this test would pass simply because recordProduct stopped guarding anything.
   const swapped = { ...JSON.parse(readFileSync(input.stamp, 'utf8')), commit: 'e'.repeat(40) }
@@ -369,7 +369,7 @@ test('the pre-build gate still notices a restamp, so packaging cannot ship a bun
   const restamped = { ...JSON.parse(readFileSync(input.stamp, 'utf8')), builtAt: '2027-04-04T00:00:00.000Z' }
   put(input.stamp, JSON.stringify(restamped))
   expect(productCurrent({ ...input, product: 'desktop' })).toBe(false)
-  // And rebuilding restores agreement, which is what the next `hermes desktop` does.
+  // And rebuilding restores agreement, which is what the next `synapse desktop` does.
   await buildDesktop(input)
   expect(productCurrent({ ...input, product: 'desktop' })).toBe(true)
   const rebaked = readBakedMainBundle(input.out)
@@ -392,7 +392,7 @@ test('the receipt records the clock the output BAKED, so a restamp between the b
   expect(() => recordProduct({
     source: input.source, product: 'desktop', out: input.out, inputs, stampClock: baked,
   })).not.toThrow()
-  const receipt = JSON.parse(readFileSync(join(input.out, 'hermes-build.json'), 'utf8'))
+  const receipt = JSON.parse(readFileSync(join(input.out, 'synapse-build.json'), 'utf8'))
   expect(receipt.stampClock).toBe(baked)
   expect(productCurrent({ ...input, product: 'desktop' })).toBe(false)
 }, 60000)

@@ -1,7 +1,7 @@
 import '@/store/session-states'
 
 import { EditorView } from '@codemirror/view'
-import { LOCAL_CONNECTION_ID } from '@hermes/shared'
+import { LOCAL_CONNECTION_ID } from '@synapse/shared'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { atom } from 'nanostores'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -27,7 +27,7 @@ vi.mock('@/components/chat/shiki-highlighter', () => ({
 }))
 
 // WA-5: a Docker agent's /workspace is its own session's sandbox, so a Webapp file request names
-// the session it belongs to. The gateway half is tests/hermes_cli/test_web_server_fs_session_workspace.py.
+// the session it belongs to. The gateway half is tests/synapse_cli/test_web_server_fs_session_workspace.py.
 const OWNER = { connectionId: LOCAL_CONNECTION_ID, profile: 'default' }
 const CLIP = '/workspace/clip.mp4'
 const SHOT = '/workspace/screenshot.png'
@@ -88,8 +88,8 @@ afterEach(() => {
   _resetSessionOwnerHintsForTests({ storage: true })
   $previewTabs.set([])
   clearWebappSession()
-  Reflect.deleteProperty(win, 'hermesDesktop')
-  globalThis.document.documentElement.removeAttribute('data-hermes-desktop-host')
+  Reflect.deleteProperty(win, 'synapseDesktop')
+  globalThis.document.documentElement.removeAttribute('data-synapse-desktop-host')
   setApiRequestConnection(null)
   setApiRequestProfile(null)
   $connection.set(null)
@@ -299,9 +299,9 @@ describe('a session owned by another profile than the window', () => {
 
 describe('native Desktop reads', () => {
   it('keeps a local save to its path', async () => {
-    globalThis.document.documentElement.removeAttribute('data-hermes-desktop-host')
+    globalThis.document.documentElement.removeAttribute('data-synapse-desktop-host')
     const writeTextFile = vi.fn(async () => ({ path: NOTE }))
-    Object.defineProperty(win, 'hermesDesktop', { configurable: true, value: { writeTextFile } })
+    Object.defineProperty(win, 'synapseDesktop', { configurable: true, value: { writeTextFile } })
     $connection.set({ mode: 'local' } as never)
 
     await writeDesktopFileText(NOTE, 'edited', { sessionId: 'sess-1' })
@@ -311,9 +311,9 @@ describe('native Desktop reads', () => {
   })
 
   it('keeps a local read to its path', async () => {
-    globalThis.document.documentElement.removeAttribute('data-hermes-desktop-host')
+    globalThis.document.documentElement.removeAttribute('data-synapse-desktop-host')
     const readFileText = vi.fn(async () => ({ path: NOTE, text: 'local' }))
-    Object.defineProperty(win, 'hermesDesktop', { configurable: true, value: { readFileText } })
+    Object.defineProperty(win, 'synapseDesktop', { configurable: true, value: { readFileText } })
     $connection.set({ mode: 'local' } as never)
 
     await readDesktopFileText(NOTE, { sessionId: 'sess-1' })
@@ -323,10 +323,10 @@ describe('native Desktop reads', () => {
   })
 
   it('keeps local Electron image reads on the native reader when the session belongs to the local connection', async () => {
-    globalThis.document.documentElement.removeAttribute('data-hermes-desktop-host')
+    globalThis.document.documentElement.removeAttribute('data-synapse-desktop-host')
     const readFileDataUrl = vi.fn(async () => SHOT_DATA_URL)
     const api = vi.fn(async () => ({ dataUrl: 'data:image/png;base64,R0FURVdBWQ==' }))
-    Object.defineProperty(win, 'hermesDesktop', { configurable: true, value: { api, readFileDataUrl } })
+    Object.defineProperty(win, 'synapseDesktop', { configurable: true, value: { api, readFileDataUrl } })
     $connection.set({ connectionId: LOCAL_CONNECTION_ID, mode: 'local', profile: 'default' } as never)
     setSessionOwnerHint('remote-sess', { connectionId: 'mini', profile: 'ops' })
 

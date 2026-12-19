@@ -1,4 +1,4 @@
-import type { ModelOptionProvider } from '@hermes/shared'
+import type { ModelOptionProvider } from '@synapse/shared'
 import type { ReactElement, ReactNode } from 'react'
 
 import { useWakingClock } from '@/hooks/use-waking-clock'

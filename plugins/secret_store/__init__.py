@@ -9,15 +9,15 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
-from hermes_cli.plugin_identity import _manifest_name
-from hermes_cli.plugin_isolation import in_process_import_refusal
-from hermes_cli.plugins_cmd_catalog import installed_plugin_removal
-from hermes_secret_port import SecretStoreProvider
+from synapse_cli.plugin_identity import _manifest_name
+from synapse_cli.plugin_isolation import in_process_import_refusal
+from synapse_cli.plugins_cmd_catalog import installed_plugin_removal
+from synapse_secret_port import SecretStoreProvider
 from plugins import plugin_loader as _loader
 
 logger = logging.getLogger(__name__)
 _PLUGINS_DIR = Path(__file__).parent
-_USER_NAMESPACE = "_hermes_user_secret_store"
+_USER_NAMESPACE = "_synapse_user_secret_store"
 _KIND = "Secret store provider"
 
 
@@ -60,7 +60,7 @@ def load_secret_store(name: str) -> SecretStoreProvider | None:
         if removed is not None:
             reason = removed.reason or "no reason recorded"
             raise SecretStoreRefused(
-                f"secret store provider {name!r} is removed from the Hermes plugin catalog: {reason}"
+                f"secret store provider {name!r} is removed from the Synapse plugin catalog: {reason}"
             )
         refusal = in_process_import_refusal(f"secret store provider {name!r}")
         if refusal:

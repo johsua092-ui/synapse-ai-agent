@@ -85,7 +85,7 @@ WORKER_CONSTRUCTOR_CONFIG_KEYS = frozenset({"max_iterations", "max_tokens", "rea
 
 #: The largest encoded payload one worker receipt accepts. A prune or compaction hands the whole
 #: kept transcript over in one receipt, so this bounds a real session, not one message: it stays well
-#: inside the owner listener's frame cap (384 MiB, ``hermes_cli/web_server_boundary.py``) and the
+#: inside the owner listener's frame cap (384 MiB, ``synapse_cli/web_server_boundary.py``) and the
 #: worker journal holds two such entries (``agent/runtime_session_store.py``). No row-count cap: a
 #: long transcript is no larger for having more rows (#150588).
 RECEIPT_PAYLOAD_MAX_BYTES = 64 * 1024 * 1024

@@ -6,21 +6,21 @@
 # new job. The driver's phases share state via the workroot, and every leg
 # runs the REAL user surface for its methods:
 #
-#   desktop-installer@latest    the website's Hermes-Setup.exe, downloaded and
+#   desktop-installer@latest    the website's Synapse-Setup.exe, downloaded and
 #                               run headed, AutoHotkey clicks Install ->
 #                               Launch, the real Electron window must appear.
 #   installer-script            the irm | iex one-liner: the install.ps1
 #                               shipped AT the OLD ref, headless.
 #   installer-script+desktop    the same one-liner with -IncludeDesktop:
-#                               builds Hermes.exe AND registers Start Menu /
+#                               builds Synapse.exe AND registers Start Menu /
 #                               Desktop shortcuts.
-#   hermes-update               venv hermes.exe update.
+#   synapse-update               venv synapse.exe update.
 #   open-app-update             the app's own Update button, app launched
 #                               from the installed exe under Playwright's
 #                               Electron driver (Settings -> About ->
 #                               "Update now"); the production hand-off chain
 #                               runs untouched.
-#   hermes-desktop-app-update   the same button, app launched via `hermes
+#   synapse-desktop-app-update   the same button, app launched via `synapse
 #                               desktop`: the driver captures the product's
 #                               own spawn (argv/cwd/env) and re-executes it
 #                               under Playwright.
@@ -58,7 +58,7 @@ on:
         required: true
         type: string
       update-method:
-        description: 'How the install updates to HEAD. Supported: open-app-update (Update button under Playwright, from a desktop-bearing install), hermes-desktop-app-update (same button, app launched via hermes desktop), hermes-update, installer-script, installer-script+desktop, desktop-installer@latest (re-download Hermes-Setup.exe, AHK clicks Install over the existing install).'
+        description: 'How the install updates to HEAD. Supported: open-app-update (Update button under Playwright, from a desktop-bearing install), synapse-desktop-app-update (same button, app launched via synapse desktop), synapse-update, installer-script, installer-script+desktop, desktop-installer@latest (re-download Synapse-Setup.exe, AHK clicks Install over the existing install).'
         required: true
         type: string
       install-ref:
@@ -84,7 +84,7 @@ on:
         description: 'Bootstrap installer to install OLD with. Default: the latest published one — what a user downloads today.'
         required: false
         type: string
-        default: https://hermes-assets.nousresearch.com/Hermes-Setup.exe
+        default: https://synapse-assets.nousresearch.com/Synapse-Setup.exe
       timeout-minutes:
         description: 'Job timeout. The install leg does real toolchain work and the update leg a full Electron rebuild.'
         required: false
@@ -94,7 +94,7 @@ on:
         # end a hung or retried leg first; this cap only has to clear setup and evidence upload.
         default: 50
       inputs-artifact:
-        description: "Artifact holding Hermes-Setup.exe and the AutoHotkey zip fetched once for the run (install-e2e.yml prepare-inputs). Empty or missing: the leg downloads them itself."
+        description: "Artifact holding Synapse-Setup.exe and the AutoHotkey zip fetched once for the run (install-e2e.yml prepare-inputs). Empty or missing: the leg downloads them itself."
         required: false
         type: string
         default: ''
@@ -114,7 +114,7 @@ permissions:
 
 env:
   # A stable run is on the default branch, so GITHUB_SHA is not the commit under test.
-  HERMES_TESTED_COMMIT: ${{ inputs.commit || github.sha }}
+  SYNAPSE_TESTED_COMMIT: ${{ inputs.commit || github.sha }}
 
 jobs:
   e2e:
@@ -130,8 +130,8 @@ jobs:
     if: >-
       (inputs.install-method == 'installer-script'
         || (contains(fromJSON('["installer-script+desktop", "desktop-installer@latest"]'), inputs.install-method) && inputs.tag-has-desktop))
-      && (contains(fromJSON('["hermes-update", "installer-script"]'), inputs.update-method)
-        || (contains(fromJSON('["installer-script+desktop", "hermes-desktop-app-update", "desktop-installer@latest"]'), inputs.update-method) && inputs.tag-has-desktop)
+      && (contains(fromJSON('["synapse-update", "installer-script"]'), inputs.update-method)
+        || (contains(fromJSON('["installer-script+desktop", "synapse-desktop-app-update", "desktop-installer@latest"]'), inputs.update-method) && inputs.tag-has-desktop)
         || (inputs.update-method == 'open-app-update' && inputs.tag-has-desktop
             && contains(fromJSON('["desktop-installer@latest", "installer-script+desktop"]'), inputs.install-method)))
     # Extra cores save little time on installs and updates.
@@ -139,12 +139,12 @@ jobs:
     timeout-minutes: ${{ inputs.timeout-minutes }}
 
     env:
-      # Sibling of the checkout (D:\a\hermes-agent\hermes-desktop-gui-e2e):
+      # Sibling of the checkout (D:\a\synapse-agent\synapse-desktop-gui-e2e):
       # outside the repo so the staged bare clone and the install never
       # collide with the checkout itself. NOTE: ${{ runner.temp }} is NOT
       # available in job-level env (only github/inputs/matrix/needs/
       # secrets/strategy/vars).
-      HERMES_E2E_WORKROOT: ${{ github.workspace }}\..\hermes-desktop-gui-e2e
+      SYNAPSE_E2E_WORKROOT: ${{ github.workspace }}\..\synapse-desktop-gui-e2e
 
     steps:
       # The leg's own timers (--budget) must fire before the job timeout, and setup runs on the
@@ -210,7 +210,7 @@ jobs:
       # The driver therefore runs that turn under e2e-assets/pty-run.py, which uses
       # pywinpty: the same ConPTY spawner the product uses on Windows, pinned to the
       # version pyproject.toml requires. Install it with uv (the toolchain python ships
-      # without pip) out of HERMES_RUNTIME_DIR, which is the tools directory itself and
+      # without pip) out of SYNAPSE_RUNTIME_DIR, which is the tools directory itself and
       # is not on PATH for workflow steps; the import check proves it landed.
       # py-spy lands beside it: the driver's hang watchdog dumps the stack of
       # every Python process of a stuck install or update before stopping it.
@@ -224,13 +224,13 @@ jobs:
           UV_HTTP_TIMEOUT: '20'
           UV_HTTP_RETRIES: '5'
         run: |
-          $uvDir = Get-ChildItem $env:HERMES_RUNTIME_DIR -Filter 'uv-*' -Directory | Select-Object -First 1
-          if (-not $uvDir) { throw "uv not found under $env:HERMES_RUNTIME_DIR" }
-          & (Join-Path $uvDir.FullName 'uv.exe') pip install --system --python $env:HERMES_PYTHON --quiet "pywinpty==3.1.2" "py-spy==0.4.2" "psutil==7.2.2"
+          $uvDir = Get-ChildItem $env:SYNAPSE_RUNTIME_DIR -Filter 'uv-*' -Directory | Select-Object -First 1
+          if (-not $uvDir) { throw "uv not found under $env:SYNAPSE_RUNTIME_DIR" }
+          & (Join-Path $uvDir.FullName 'uv.exe') pip install --system --python $env:SYNAPSE_PYTHON --quiet "pywinpty==3.1.2" "py-spy==0.4.2" "psutil==7.2.2"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -c "import winpty; print('pty-run dependency ready')"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & (Join-Path (Split-Path $env:HERMES_PYTHON) 'py-spy.exe') --version
+          & (Join-Path (Split-Path $env:SYNAPSE_PYTHON) 'py-spy.exe') --version
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       # One recording mechanism on every OS: the composite action verifies
@@ -243,17 +243,17 @@ jobs:
           mode: start
           output: ${{ github.workspace }}\gui-e2e-proof\recording.mkv
 
-      # Product steps below never see setup-pm's HERMES_RUNTIME_DIR or
-      # HERMES_PYTHON: windows-e2e.ps1 drops both on entry, so the installer,
-      # the app, `hermes update` and every chat turn share the leg's one store
-      # (<HERMES_HOME>\tools), as on a user's machine. setup-pm reaches the
-      # driver's own tooling only through HERMES_PYTHON (and PATH for older
+      # Product steps below never see setup-pm's SYNAPSE_RUNTIME_DIR or
+      # SYNAPSE_PYTHON: windows-e2e.ps1 drops both on entry, so the installer,
+      # the app, `synapse update` and every chat turn share the leg's one store
+      # (<SYNAPSE_HOME>\tools), as on a user's machine. setup-pm reaches the
+      # driver's own tooling only through SYNAPSE_PYTHON (and PATH for older
       # installers' uv/ripgrep).
       # The whole leg is ONE step: stage -> install -> update -> verify-stamp share the workroot,
       # so e2e-assets/leg_retry.py reruns all four from a clean workroot when any fails, and the
       # leg passes only when a whole pass does (a pass on the retry is flagged FLAKY). The
       # gateway the first pass's desktop detached outside the job is stopped by the identity its
-      # hermes-home records (it keeps the first pass's mock URL), then the first pass's workroot
+      # synapse-home records (it keeps the first pass's mock URL), then the first pass's workroot
       # moves to <workroot>-attempt-1 and is collected below as attempt-1/. A
       # known failure exits 0, so it is never retried and verify-stamp does not run after it
       # (known-failure legs legitimately never reach the new HEAD). verify-stamp runs last on
@@ -269,19 +269,19 @@ jobs:
           UPDATE_REF: ${{ inputs.update-ref }}
           SETUP_EXE_URL: ${{ inputs.setup-exe-url }}
         run: |
-          $work = [System.IO.Path]::GetFullPath($env:HERMES_E2E_WORKROOT)
+          $work = [System.IO.Path]::GetFullPath($env:SYNAPSE_E2E_WORKROOT)
           # The run's shared copies (prepare-inputs), when the leg uses the published defaults.
           $setupExeUrl = $env:SETUP_EXE_URL
           $ahkZipUrl = 'https://github.com/AutoHotkey/AutoHotkey/releases/download/v2.0.19/AutoHotkey_2.0.19.zip'
           $shared = Join-Path $env:RUNNER_TEMP 'e2e-inputs'
-          if ($setupExeUrl -eq 'https://hermes-assets.nousresearch.com/Hermes-Setup.exe' -and (Test-Path -LiteralPath (Join-Path $shared 'Hermes-Setup.exe'))) {
-            $setupExeUrl = ([System.Uri](Join-Path $shared 'Hermes-Setup.exe')).AbsoluteUri
+          if ($setupExeUrl -eq 'https://synapse-assets.nousresearch.com/Synapse-Setup.exe' -and (Test-Path -LiteralPath (Join-Path $shared 'Synapse-Setup.exe'))) {
+            $setupExeUrl = ([System.Uri](Join-Path $shared 'Synapse-Setup.exe')).AbsoluteUri
           }
           if (Test-Path -LiteralPath (Join-Path $shared 'AutoHotkey_2.0.19.zip')) {
             $ahkZipUrl = ([System.Uri](Join-Path $shared 'AutoHotkey_2.0.19.zip')).AbsoluteUri
           }
-          $shortcuts = @([Environment]::GetFolderPath('Programs'), [Environment]::GetFolderPath('Desktop')) | ForEach-Object { Join-Path $_ 'Hermes.lnk' }
-          python tests\install\e2e-assets\leg_retry.py --pass-timeout 1500 --budget 2400 --job-deadline $env:LEG_JOB_DEADLINE --archive "$work=$work-attempt-1" --gateway-home (Join-Path $work 'hermes-home') `
+          $shortcuts = @([Environment]::GetFolderPath('Programs'), [Environment]::GetFolderPath('Desktop')) | ForEach-Object { Join-Path $_ 'Synapse.lnk' }
+          python tests\install\e2e-assets\leg_retry.py --pass-timeout 1500 --budget 2400 --job-deadline $env:LEG_JOB_DEADLINE --archive "$work=$work-attempt-1" --gateway-home (Join-Path $work 'synapse-home') `
             --absent $shortcuts[0] --absent $shortcuts[1] --user-env Path `
             --phase stage --phase install --phase update --phase verify-stamp -- `
             powershell -NoProfile -ExecutionPolicy Bypass -File tests\install\windows-e2e.ps1 -Phase '{phase}' -InstallMethod $env:INSTALL_METHOD -Route $env:UPDATE_METHOD -InstallRef $env:INSTALL_REF -UpdateRef $env:UPDATE_REF -SetupExeUrl $setupExeUrl -AhkZipUrl $ahkZipUrl
@@ -292,7 +292,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Path gui-e2e-proof -Force | Out-Null
-          Copy-Item -LiteralPath (Join-Path $env:HERMES_E2E_WORKROOT 'known-failure.json') -Destination gui-e2e-proof/known-failure.json
+          Copy-Item -LiteralPath (Join-Path $env:SYNAPSE_E2E_WORKROOT 'known-failure.json') -Destination gui-e2e-proof/known-failure.json
 
       - name: Upload known-failure receipt
         if: steps.update.outputs.known_failure != ''
@@ -325,18 +325,18 @@ jobs:
         run: |
           $out = "gui-e2e-proof"
           New-Item -ItemType Directory -Path $out -Force | Out-Null
-          $work = [System.IO.Path]::GetFullPath($env:HERMES_E2E_WORKROOT)
+          $work = [System.IO.Path]::GetFullPath($env:SYNAPSE_E2E_WORKROOT)
           # A leg that passed on retry (leg_retry.py) left its first pass in <workroot>-attempt-1.
           foreach ($root in @(@{ work = $work; out = $out }, @{ work = "$work-attempt-1"; out = (Join-Path $out "attempt-1") })) {
             if (-not (Test-Path -LiteralPath $root.work)) { continue }
             New-Item -ItemType Directory -Path $root.out -Force | Out-Null
-            $home_ = Join-Path $root.work "hermes-home"
+            $home_ = Join-Path $root.work "synapse-home"
             foreach ($pair in @(
               @{ src = (Join-Path $root.work "proof");                     dst = "proof" },
               @{ src = (Join-Path $root.work "logs");                      dst = "driver-logs" },
               @{ src = (Join-Path $root.work "shas.json");                 dst = "shas.json" },
               @{ src = (Join-Path $home_ "logs");                          dst = "logs" },
-              @{ src = (Join-Path $home_ ".hermes-update-result.json");    dst = ".hermes-update-result.json" }
+              @{ src = (Join-Path $home_ ".synapse-update-result.json");    dst = ".synapse-update-result.json" }
             )) {
               if (Test-Path $pair.src) { Copy-Item $pair.src (Join-Path $root.out $pair.dst) -Recurse -Force }
             }

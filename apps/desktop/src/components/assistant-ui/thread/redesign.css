@@ -1699,12 +1699,12 @@
    Restore leaves its desktop seat beside the bubble for the row's reserved end slot
    (TouchUserBubble), and the reply's plates drop their fill so both rows read the same. */
 @media (hover: none), (pointer: coarse) {
-  html[data-hermes-desktop-host='browser'][data-shell='portal'] [data-slot='aui_user-bubble-tail'] {
+  html[data-synapse-desktop-host='browser'][data-shell='portal'] [data-slot='aui_user-bubble-tail'] {
     inset: auto 0 0 auto;
     height: auto;
   }
 
-  html[data-hermes-desktop-host='browser'][data-shell='portal']
+  html[data-synapse-desktop-host='browser'][data-shell='portal']
     #root
     [data-slot='aui_thread-content']
     [data-slot='aui_msg-actions']
@@ -1712,7 +1712,7 @@
     background: transparent;
   }
 
-  html[data-hermes-desktop-host='browser'][data-shell='portal']
+  html[data-synapse-desktop-host='browser'][data-shell='portal']
     #root
     [data-slot='aui_thread-content']
     :is([data-slot='aui_msg-actions'], [data-slot='aui_user-bubble-actions'])

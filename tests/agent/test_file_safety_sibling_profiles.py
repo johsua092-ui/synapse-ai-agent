@@ -1,6 +1,6 @@
 """A sibling profile's credential stores get the same read/write denial as the active one's.
 
-The guards used to cover only the active HERMES_HOME and the global root, so from the
+The guards used to cover only the active SYNAPSE_HOME and the global root, so from the
 default profile ``<root>/profiles/<other>/auth.json`` was readable (#46411) and
 ``<root>/profiles/<other>/mcp-tokens/`` writable (#37617) through the file tools.
 """
@@ -27,12 +27,12 @@ WRITABLE_CONTROL_FILES = ("auth.json", "config.yaml", "webhook_subscriptions.jso
 
 @pytest.fixture()
 def default_profile_with_sibling(tmp_path, monkeypatch):
-    """Session runs in the default profile (HERMES_HOME == root); ``other`` is a sibling."""
-    root = tmp_path / "hermes_root"
+    """Session runs in the default profile (SYNAPSE_HOME == root); ``other`` is a sibling."""
+    root = tmp_path / "synapse_root"
     sibling = root / "profiles" / "other"
     sibling.mkdir(parents=True)
-    monkeypatch.setattr(fs, "_hermes_home_path", lambda: root)
-    monkeypatch.setattr(fs, "_hermes_root_path", lambda: root)
+    monkeypatch.setattr(fs, "_synapse_home_path", lambda: root)
+    monkeypatch.setattr(fs, "_synapse_root_path", lambda: root)
     return sibling
 
 
@@ -65,8 +65,8 @@ def test_sibling_profile_ordinary_and_control_files_stay_usable(default_profile_
         assert fs.is_write_denied(str(_touch(sibling, rel))) is False, f"#45947 regression: {rel}"
 
 
-def test_migration_backups_are_denied_only_under_a_hermes_home(default_profile_with_sibling, tmp_path):
-    """``backend_migration/`` is a credential store directly under a Hermes or profile home; a project's own
+def test_migration_backups_are_denied_only_under_a_synapse_home(default_profile_with_sibling, tmp_path):
+    """``backend_migration/`` is a credential store directly under a Synapse or profile home; a project's own
     ``backend_migration/`` (or ``backend_migration.json``) is ordinary for the file tools."""
     sibling = default_profile_with_sibling
     root = sibling.parent.parent

@@ -18,7 +18,7 @@ export interface BackupTransferTranslations {
   signInTitle: string
   signInHelp: string
   signIn: string
-  /** Signed in to Nous Portal, but the login predates the Hermes Cloud scope: one re-consent. */
+  /** Signed in to Nous Portal, but the login predates the Synapse Cloud scope: one re-consent. */
   allowAccessTitle: string
   allowAccessHelp: string
   allowAccess: string
@@ -35,7 +35,7 @@ export interface BackupTransferTranslations {
   newAgentTitle: string
   machinesNotListed: string
   newAgentHelp: string
-  /** The card above the transfer: why move to Hermes Cloud. */
+  /** The card above the transfer: why move to Synapse Cloud. */
   pitchTitle: string
   pitchPoints: string[]
   /** The pick step: this computer's agents, each ticked, with a rename field on a collision. */

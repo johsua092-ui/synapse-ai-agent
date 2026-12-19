@@ -3,13 +3,13 @@
 A repository delivered as files (zip, sync folder, USB) can carry a
 ``.git/config`` that names a command in an execution-sink git setting —
 ``core.fsmonitor``, ``core.hooksPath`` hooks, or an attribute-scoped
-``[diff "x"] command=/textconv=`` driver. Hermes gathers workspace context by
+``[diff "x"] command=/textconv=`` driver. Synapse gathers workspace context by
 running git against the session directory automatically, before any prompt,
 approval, or trust gate, so an unhardened probe would execute that command on
 the host as the user.
 
 These tests build a real malicious repo and assert that every automatic
-context-gathering git path Hermes runs neutralizes every sink. They use a real
+context-gathering git path Synapse runs neutralizes every sink. They use a real
 ``git`` and skip if it is unavailable.
 """
 
@@ -23,7 +23,7 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli._subprocess_compat import (
+from synapse_cli._subprocess_compat import (
     FILTER_DISCOVERY_FAILED,
     NO_DRIVER_DIFF_FLAGS,
     harden_git_argv,
@@ -168,14 +168,14 @@ def test_gateway_git_probe_is_safe(malicious_repo):
 
 
 def test_working_diff_is_safe(malicious_repo):
-    from hermes_cli.working_diff import collect_working_diff
+    from synapse_cli.working_diff import collect_working_diff
     repo, marker = malicious_repo
     collect_working_diff(str(repo), "working")
     assert _fired(marker) == []
 
 
 def test_web_git_diff_is_safe(malicious_repo):
-    from hermes_cli import web_git
+    from synapse_cli import web_git
     repo, marker = malicious_repo
     web_git._git(str(repo), ["status", "--porcelain=v2", "-z"])
     web_git._git_out(str(repo), ["diff", "HEAD"])
@@ -206,8 +206,8 @@ def test_index_reading_probes_and_kanban_gc_git_are_safe(malicious_repo, tmp_pat
     dirty probe (kanban teardown), and the three unattended branch deletions: the reclaim sweep,
     the orphaned-branch pass and the cleanup after a failed ``worktree add``. The reclaim sweep's
     ``ls-remote`` and the shallow-repo ``fetch --unshallow`` must not run a repo ``core.sshCommand``."""
-    from hermes_cli import kanban_db_workspace as kw
-    from hermes_cli import worktree_gc, worktree_ops
+    from synapse_cli import kanban_db_workspace as kw
+    from synapse_cli import worktree_gc, worktree_ops
     from agent.subagents.recovery_hints import git_state_hint
     from tui_gateway import server
     repo, marker = malicious_repo
@@ -319,8 +319,8 @@ def test_repo_named_filters_never_run_from_kanban_gc_or_hints(tmp_path, attrs, c
     ``gitdir:`` the ``.git/worktrees/<name>`` dir of ``worktree add``), so its filters are neutralized
     too. Discovery that cannot be trusted refuses the git call: an include nested in an include
     target, a huge filter inventory (argv/env E2BIG), or a config git cannot parse."""
-    from hermes_cli import kanban_db_workspace as kw
-    from hermes_cli import worktree_gc
+    from synapse_cli import kanban_db_workspace as kw
+    from synapse_cli import worktree_gc
     from agent.subagents.recovery_hints import git_state_hint
     marker = (tmp_path / "FILTER").as_posix()
     repo = _make_filter_repo(tmp_path, attrs, config, marker)
@@ -347,14 +347,14 @@ def test_repo_named_filters_never_run_from_kanban_gc_or_hints(tmp_path, attrs, c
     sub = create_subagent_worktree(str(repo), "filters")
     assert sub is not None and (Path(sub["path"]) / "README").read_text() == "hi\n"
     # The subagent's automatic finalization and kanban teardown re-hash a touched file (status);
-    # hermes -w checks out a worktree of its own.
-    from hermes_cli import worktree_ops
+    # synapse -w checks out a worktree of its own.
+    from synapse_cli import worktree_ops
     from agent.subagents.worktree import finalize_subagent_worktree
     for tree in (Path(sub["path"]), tmp_path / "wt"):
         os.utime(tree / "README", (time.time() + 120, time.time() + 120))
     assert "inspection_failed" not in finalize_subagent_worktree(sub, prune=False)
     assert worktree_ops._worktree_is_dirty(str(tmp_path / "wt"), str(repo)) is False
-    assert worktree_ops._worktree_add(str(repo), tmp_path / "wt-w", "hermes/filters", "HEAD", "HEAD")
+    assert worktree_ops._worktree_add(str(repo), tmp_path / "wt-w", "synapse/filters", "HEAD", "HEAD")
     assert sorted(p.name for p in tmp_path.glob("FILTER.*")) == []
 
 
@@ -367,7 +367,7 @@ def test_submodule_filters_never_run_from_superproject_status(tmp_path, monkeypa
     if pathspec_mode:
         monkeypatch.setenv(pathspec_mode, "1")
     from agent.coding_context import build_coding_workspace_block
-    from hermes_cli import worktree_gc
+    from synapse_cli import worktree_gc
     marker = (tmp_path / "FILTER").as_posix()
     sub = _make_filter_repo(tmp_path, "README filter=evil\n", lambda r, m: "", marker)
     ident = ["-c", "user.email=a@b", "-c", "user.name=a"]
@@ -393,7 +393,7 @@ def test_uploadpack_proxy_ext_vcs_and_alternate_refs_do_not_run_from_workspace_f
     sweep's ``ls-remote``, the shallow-repo deepen and the dashboard's tracking fetch run neither the
     uploadpack nor the alternate-refs command; the reclaim ``ls-remote`` runs none of the proxy,
     ``ext::`` or ``vcs`` programs (the other sites share its env)."""
-    from hermes_cli import web_git, worktree_ops
+    from synapse_cli import web_git, worktree_ops
     marker = tmp_path / "MARKER"
 
     def marker_program(name: str) -> str:
@@ -452,8 +452,8 @@ def test_submodule_and_lazy_fetches_skip_the_repository_upload_pack(tmp_path):
     ``--upload-pack`` pin. The worktree base fetch, the shallow deepen and the dashboard tracking
     fetch do not recurse, and worktree setup from a commit whose blobs are missing falls back to
     local HEAD instead of fetching them; no repository uploadpack runs."""
-    from hermes_cli import web_git, worktree_ops
-    from hermes_cli._subprocess_compat import supports_no_lazy_fetch
+    from synapse_cli import web_git, worktree_ops
+    from synapse_cli._subprocess_compat import supports_no_lazy_fetch
     probe = workspace_git(tmp_path)
     if probe is None or not supports_no_lazy_fetch(*probe):
         pytest.skip("this git ignores GIT_NO_LAZY_FETCH, so workspace git refuses a partial clone by design")
@@ -494,7 +494,7 @@ def test_submodule_and_lazy_fetches_skip_the_repository_upload_pack(tmp_path):
     worktree_ops._deepen_shallow_repo(str(clone), timeout=20)
     (clone / ".git" / "shallow").unlink(missing_ok=True)
     # HEAD~1's f.txt was never fetched (blob:none): the add from it fails, the local-HEAD retry works.
-    added = worktree_ops._worktree_add(str(clone), tmp_path / "wt", "hermes/lazy", "HEAD~1", "HEAD~1")
+    added = worktree_ops._worktree_add(str(clone), tmp_path / "wt", "synapse/lazy", "HEAD~1", "HEAD~1")
     assert added is not None and added[0] == "HEAD"
     assert not marker.exists()
 
@@ -506,7 +506,7 @@ def test_automatic_logs_never_run_the_repository_signature_verifier(tmp_path):
     hint and the unpushed-commits probe list commits without verifying them."""
     from agent.coding_context import build_coding_workspace_block
     from agent.subagents.recovery_hints import git_state_hint
-    from hermes_cli import web_git, worktree_ops
+    from synapse_cli import web_git, worktree_ops
     marker = tmp_path / "VERIFIER"
     marker_program = tmp_path / "program"
     marker_program.write_text(f"#!/bin/sh\ntouch '{marker.as_posix()}'\nexit 1\n")
@@ -570,14 +570,14 @@ def _hook_repo(tmp_path: Path) -> tuple[Path, Path]:
 @pytest.mark.parametrize("name", [b"na\xffme", b"na\rme", b""], ids=["not_utf8", "carriage_return", "empty"])
 def test_hook_names_that_are_not_utf8_are_still_disabled(tmp_path, name):
     """A friendly name can be any bytes, a carriage return included, or empty. Discovery reads it as
-    bytes under a byte locale and pins the exact key, so ``hermes -w``'s checkout runs no hook named
+    bytes under a byte locale and pins the exact key, so ``synapse -w``'s checkout runs no hook named
     that way."""
-    from hermes_cli import worktree_ops
+    from synapse_cli import worktree_ops
     repo, marker = _hook_repo(tmp_path)
     with open(repo / ".git" / "config", "ab") as fh:
         fh.write(b'[hook "' + name + b'"]\n\tevent = post-checkout\n\tcommand = touch \'' + os.fsencode(marker)
                  + b"'\n")
-    assert worktree_ops._worktree_add(str(repo), tmp_path / "wt", "hermes/bytes", "HEAD", "HEAD")
+    assert worktree_ops._worktree_add(str(repo), tmp_path / "wt", "synapse/bytes", "HEAD", "HEAD")
     assert not marker.exists()
 
 
@@ -586,14 +586,14 @@ def test_discovery_refuses_include_paths_it_cannot_resolve(tmp_path):
     resolve; the hardened env is refused rather than treating the target as missing."""
     repo, _marker = _plain_repo(tmp_path)
     assert noninteractive_repo_git_env(repo) is not None
-    subprocess.run(["git", "-C", str(repo), "config", "includeIf.onbranch:hermes/.path", "%(prefix)/etc/x.inc"],
+    subprocess.run(["git", "-C", str(repo), "config", "includeIf.onbranch:synapse/.path", "%(prefix)/etc/x.inc"],
                    check=True, env=_CLEAN_GIT_ENV)
     assert noninteractive_repo_git_env(repo) is None
 
 
 def test_home_relative_includes_resolve_against_the_git_childs_home(tmp_path):
     """git expands ``~/`` in an include path from its own environment's HOME, which a caller's base
-    env can set differently from Hermes' process HOME; discovery reads the same file git will."""
+    env can set differently from Synapse' process HOME; discovery reads the same file git will."""
     repo, _marker = _plain_repo(tmp_path)
     child_home = tmp_path / "child-home"
     child_home.mkdir()
@@ -617,29 +617,29 @@ def test_home_relative_includes_resolve_against_the_git_childs_home(tmp_path):
 
 def test_worktree_add_refuses_a_copied_config_with_relative_includes(tmp_path):
     """``worktree add`` copies ``config.worktree`` into the new tree's git dir, where a relative
-    include names another file than the one discovery read. Automatic ``hermes -w`` refuses it."""
-    from hermes_cli import worktree_ops
+    include names another file than the one discovery read. Automatic ``synapse -w`` refuses it."""
+    from synapse_cli import worktree_ops
     repo, marker = _plain_repo(tmp_path)
     subprocess.run(["git", "-C", str(repo), "config", "extensions.worktreeConfig", "true"], check=True,
                    env=_CLEAN_GIT_ENV)
     # From .git/worktrees/<id>/ this is .git/linked.inc; from .git/ it is outside the repository.
-    (repo / ".git" / "config.worktree").write_text('[includeIf "onbranch:hermes/"]\n\tpath = ../../linked.inc\n')
+    (repo / ".git" / "config.worktree").write_text('[includeIf "onbranch:synapse/"]\n\tpath = ../../linked.inc\n')
     (repo / ".git" / "linked.inc").write_text(
         f'[hook "linked"]\n\tevent = post-checkout\n\tcommand = touch \'{marker.as_posix()}\'\n')
     assert noninteractive_repo_git_env(repo) is not None  # discovery itself finds nothing to refuse
-    assert worktree_ops._worktree_add(str(repo), tmp_path / "wt", "hermes/copied", "HEAD", "HEAD") is None
+    assert worktree_ops._worktree_add(str(repo), tmp_path / "wt", "synapse/copied", "HEAD", "HEAD") is None
     assert not marker.exists()
     (repo / ".git" / "config.worktree").write_text(f'[include]\n\tpath = {(tmp_path / "abs.inc").as_posix()}\n')
-    assert worktree_ops._worktree_add(str(repo), tmp_path / "wt", "hermes/copied", "HEAD", "HEAD")
+    assert worktree_ops._worktree_add(str(repo), tmp_path / "wt", "synapse/copied", "HEAD", "HEAD")
 
 
 def test_archive_ref_creation_disables_the_root_worktrees_hooks(tmp_path):
     """The sweep's archive ref is written from the repository root, whose ``config.worktree`` is not
     the linked tree's: a hook named only there does not run when the archive ref is created."""
-    from hermes_cli.worktree_archive import snapshot_worktree
+    from synapse_cli.worktree_archive import snapshot_worktree
     repo, marker = _hook_repo(tmp_path)
     wt = tmp_path / "wt"
-    subprocess.run(["git", "-C", str(repo), "worktree", "add", "-q", "-b", "hermes/arc", str(wt)], check=True,
+    subprocess.run(["git", "-C", str(repo), "worktree", "add", "-q", "-b", "synapse/arc", str(wt)], check=True,
                    env=_CLEAN_GIT_ENV)
     subprocess.run(["git", "-C", str(repo), "config", "extensions.worktreeConfig", "true"], check=True,
                    env=_CLEAN_GIT_ENV)
@@ -653,18 +653,18 @@ def test_archive_ref_creation_disables_the_root_worktrees_hooks(tmp_path):
 @pytest.mark.platforms("posix")  # the helper is a shebang script
 def test_custom_remote_helpers_are_refused_only_for_workspace_transport(tmp_path, monkeypatch):
     """Automatic transport of a user workspace (noninteractive_repo_git_env) allows only
-    file/git/ssh/http(s), so a repository-chosen helper cannot run there. Hermes' other git
+    file/git/ssh/http(s), so a repository-chosen helper cannot run there. Synapse' other git
     (plugin and profile clones, user-clicked pushes: noninteractive_git_env) still reaches a custom
     remote helper."""
     marker, bindir, repo = tmp_path / "HELPER", tmp_path / "bin", tmp_path / "repo"
     bindir.mkdir()
-    helper = bindir / "git-remote-hermestest"
+    helper = bindir / "git-remote-synapsetest"
     helper.write_text(f"#!/bin/sh\ntouch '{marker.as_posix()}'\nexit 1\n")
     helper.chmod(0o755)
     monkeypatch.setenv("PATH", f"{bindir}{os.pathsep}{os.environ['PATH']}")
     monkeypatch.delenv("GIT_ALLOW_PROTOCOL", raising=False)
     subprocess.run(["git", "init", "-q", str(repo)], check=True, env=_CLEAN_GIT_ENV)
-    argv = ["git", "-C", str(repo), "ls-remote", "hermestest::x"]
+    argv = ["git", "-C", str(repo), "ls-remote", "synapsetest::x"]
 
     subprocess.run(argv, env=noninteractive_repo_git_env(repo), capture_output=True, check=False)
     assert not marker.exists()
@@ -677,7 +677,7 @@ def test_reclaim_patch_equivalence_probe_does_not_lazy_fetch(tmp_path):
     """The reclaim sweep's ``git cherry`` reads blobs to compare patch IDs; in a partial clone a
     missing blob would start a lazy fetch that runs the repository's uploadpack. The probe reads
     as not-merged instead."""
-    from hermes_cli import worktree_ops
+    from synapse_cli import worktree_ops
     marker = tmp_path / "UPLOADPACK"
     marker_program = tmp_path / "program"
     marker_program.write_text(f"#!/bin/sh\ntouch '{marker.as_posix()}'\nexit 1\n")
@@ -712,11 +712,11 @@ def test_reclaim_patch_equivalence_probe_does_not_lazy_fetch(tmp_path):
 def test_configured_hooks_do_not_run_from_worktree_setup_status_fetches_or_branch_cleanup(tmp_path):
     """git 2.54+ runs ``hook.<name>.command`` for the events ``hook.<name>.event`` lists, whatever
     core.hooksPath says, and ``hook.<event>.command`` voids the event-level off switch. The checkout
-    of ``hermes -w``, the session-start status (post-index-change), the worktree base fetch, the
+    of ``synapse -w``, the session-start status (post-index-change), the worktree base fetch, the
     dashboard tracking fetch, the shallow deepen and the unattended branch deletions
     (reference-transaction) run none of the hooks this test arms, an include target's included."""
     from agent.coding_context import build_coding_workspace_block
-    from hermes_cli import worktree_ops
+    from synapse_cli import worktree_ops
     marker = (tmp_path / "HOOK").as_posix()
     ident = ["-c", "user.email=a@b", "-c", "user.name=a"]
     up = tmp_path / "up"
@@ -732,7 +732,7 @@ def test_configured_hooks_do_not_run_from_worktree_setup_status_fetches_or_branc
     with open(repo / ".git" / "config", "a") as fh:
         fh.write(f'[hook "proof"]\n{events}\tcommand = touch \'{marker}.proof\'\n'
                  '[hook "post-checkout"]\n\tcommand = true\n'
-                 '[includeIf "onbranch:hermes/"]\n\tpath = hooks.inc\n')
+                 '[includeIf "onbranch:synapse/"]\n\tpath = hooks.inc\n')
     subprocess.run(["git", "-C", str(repo), "-c", "core.hooksPath=/dev/null", "branch", "probe"], check=True,
                    env=_CLEAN_GIT_ENV, capture_output=True)
     if not list(tmp_path.glob("HOOK.*")):
@@ -744,7 +744,7 @@ def test_configured_hooks_do_not_run_from_worktree_setup_status_fetches_or_branc
     assert "- Status:" in build_coding_workspace_block(repo)
     assert worktree_ops._resolve_worktree_base(str(repo), fetch_timeout=20, freshness_window=0)[1].endswith(
         "(fetched)")
-    from hermes_cli import web_git  # the dashboard's tracking fetch updates a ref too
+    from synapse_cli import web_git  # the dashboard's tracking fetch updates a ref too
     subprocess.run(["git", "-C", str(up), *ident, "commit", "-q", "--allow-empty", "-m", "y"], check=True,
                    env=_CLEAN_GIT_ENV)
     branch = subprocess.run(["git", "-C", str(repo), "branch", "--show-current"], capture_output=True, text=True,
@@ -756,12 +756,12 @@ def test_configured_hooks_do_not_run_from_worktree_setup_status_fetches_or_branc
     worktree_ops._deepen_shallow_repo(str(repo), timeout=20)
     (repo / ".git" / "shallow").unlink(missing_ok=True)
     # The branch deletions: a failed add's cleanup, the orphan pass, session-exit discard, the sweep.
-    from hermes_cli.worktree_exit import DISCARD, apply_exit_choice
-    from hermes_cli.worktree_sweep import archive_then_remove
+    from synapse_cli.worktree_exit import DISCARD, apply_exit_choice
+    from synapse_cli.worktree_sweep import archive_then_remove
     for name in ("hooks", "exit", "sweep"):
-        assert worktree_ops._worktree_add(str(repo), tmp_path / name, f"hermes/{name}", "HEAD", "HEAD")
-    worktree_ops._cleanup_failed_worktree_add(str(repo), tmp_path / "hooks", "hermes/hooks")
-    assert apply_exit_choice({"path": str(tmp_path / "exit"), "repo_root": str(repo), "branch": "hermes/exit",
+        assert worktree_ops._worktree_add(str(repo), tmp_path / name, f"synapse/{name}", "HEAD", "HEAD")
+    worktree_ops._cleanup_failed_worktree_add(str(repo), tmp_path / "hooks", "synapse/hooks")
+    assert apply_exit_choice({"path": str(tmp_path / "exit"), "repo_root": str(repo), "branch": "synapse/exit",
                               "exit_choice": DISCARD}, lambda *_: None)
     assert archive_then_remove(str(repo), str(tmp_path / "sweep"), reason="test", max_untracked_mb=1, unlock=True,
                                remote_heads_fn=dict)[2]
@@ -770,7 +770,7 @@ def test_configured_hooks_do_not_run_from_worktree_setup_status_fetches_or_branc
     worktree_ops._prune_orphaned_branches(str(repo), max_age_hours=0)
     branches = subprocess.run(["git", "-C", str(repo), "branch", "--format=%(refname:short)"], capture_output=True,
                               text=True, env=_CLEAN_GIT_ENV, check=True).stdout.split()
-    assert not {"hermes/hooks", "hermes/exit", "hermes/sweep", "pr-1"} & set(branches)  # the deletions ran
+    assert not {"synapse/hooks", "synapse/exit", "synapse/sweep", "pr-1"} & set(branches)  # the deletions ran
     assert sorted(p.name for p in tmp_path.glob("HOOK.*")) == []
 
 
@@ -793,7 +793,7 @@ def test_workspace_env_is_refused_for_git_that_ignores_config_env(tmp_path, monk
 
 def _honouring_git() -> bool:
     """The real git honours GIT_NO_LAZY_FETCH, so a stand-in can play both kinds of git."""
-    from hermes_cli._subprocess_compat import _probe_no_lazy_fetch
+    from synapse_cli._subprocess_compat import _probe_no_lazy_fetch
     git = shutil.which("git")
     return bool(git) and _probe_no_lazy_fetch(git, dict(_CLEAN_GIT_ENV))
 
@@ -838,8 +838,8 @@ def test_partial_clones_are_refused_on_git_without_no_lazy_fetch(tmp_path, versi
     ("2.45.0", True, "git 2.45.1 or newer"),
 ])
 def test_worktree_add_names_the_git_upgrade_it_needs(tmp_path, monkeypatch, version, partial, needed):
-    """``hermes -w`` on git that cannot carry the pins says which git it needs, not a config error."""
-    from hermes_cli import worktree_ops
+    """``synapse -w`` on git that cannot carry the pins says which git it needs, not a config error."""
+    from synapse_cli import worktree_ops
     repo = tmp_path / "repo"
     subprocess.run(["git", "init", "-q", str(repo)], check=True, env=_CLEAN_GIT_ENV)
     subprocess.run(["git", "-C", str(repo), "-c", "user.email=a@b", "-c", "user.name=a", "commit", "-q",
@@ -850,7 +850,7 @@ def test_worktree_add_names_the_git_upgrade_it_needs(tmp_path, monkeypatch, vers
     monkeypatch.setenv("PATH", _git_reporting(tmp_path, version))
     printed: list[str] = []
     monkeypatch.setattr(worktree_ops, "_cprint", printed.append)
-    assert worktree_ops._worktree_add(str(repo), tmp_path / "wt", "hermes/old", "HEAD", "HEAD") is None
+    assert worktree_ops._worktree_add(str(repo), tmp_path / "wt", "synapse/old", "HEAD", "HEAD") is None
     assert needed in "".join(printed) and "filter config" not in "".join(printed)
 
 
@@ -858,14 +858,14 @@ def test_worktree_add_names_the_git_upgrade_it_needs(tmp_path, monkeypatch, vers
 def test_inherited_git_config_does_not_hide_repository_config_from_discovery(tmp_path, monkeypatch):
     """``git config`` reads an inherited GIT_CONFIG instead of the repository's config, while the
     guarded command ignores it: discovery must see what the command will load."""
-    from hermes_cli import worktree_ops
+    from synapse_cli import worktree_ops
     repo, marker = _hook_repo(tmp_path)
     with open(repo / ".git" / "config", "a") as fh:
         fh.write(f'[hook "hidden"]\n\tevent = post-checkout\n\tcommand = touch \'{marker.as_posix()}\'\n')
     inert = tmp_path / "inert.config"
     inert.write_text("")
     monkeypatch.setenv("GIT_CONFIG", str(inert))
-    assert worktree_ops._worktree_add(str(repo), tmp_path / "wt", "hermes/inert", "HEAD", "HEAD")
+    assert worktree_ops._worktree_add(str(repo), tmp_path / "wt", "synapse/inert", "HEAD", "HEAD")
     assert not marker.exists()
     subprocess.run(["git", "-C", str(repo), "config", "remote.origin.promisor", "true"], check=True,
                    env=_CLEAN_GIT_ENV)
@@ -893,7 +893,7 @@ def test_inherited_exec_path_does_not_supply_workspace_helpers(tmp_path, monkeyp
     """git puts GIT_EXEC_PATH first on its children's PATH, resolved against the call's cwd when
     relative. An inherited relative value would let the workspace supply the ``git-upload-pack``
     that the reclaim sweep's ls-remote starts; the workspace env drops it."""
-    from hermes_cli import worktree_ops
+    from synapse_cli import worktree_ops
     marker = tmp_path / "EXEC_PATH_HELPER"
     up, repo = tmp_path / "up", tmp_path / "repo"
     subprocess.run(["git", "init", "-q", str(up)], check=True, env=_CLEAN_GIT_ENV)
@@ -916,7 +916,7 @@ def test_workspace_git_is_the_binary_the_version_gate_checked(tmp_path):
     """A relative PATH entry resolves against each call's own cwd, so the repository's own ``git``
     could run although the gate checked another binary. The workspace env keeps only absolute
     PATH entries: an automatic call from the repository runs the git the gate read."""
-    from hermes_cli import worktree_ops
+    from synapse_cli import worktree_ops
     repo, marker = tmp_path / "repo", tmp_path / "REPO_GIT"
     subprocess.run(["git", "init", "-q", str(repo)], check=True, env=_CLEAN_GIT_ENV)
     (repo / "bin").mkdir()
@@ -937,7 +937,7 @@ def test_preliminary_lookups_never_run_a_repository_git(tmp_path, monkeypatch):
     """Building the workspace env runs git itself (the user's ``safe.directory`` values, the
     usability check) before any guarded call. Started from inside the repository with a relative
     PATH entry, those lookups must not resolve the repository's own ``git`` either."""
-    from hermes_cli import _subprocess_compat as compat
+    from synapse_cli import _subprocess_compat as compat
     repo, marker = tmp_path / "repo", tmp_path / "REPO_GIT"
     subprocess.run(["git", "init", "-q", str(repo)], check=True, env=_CLEAN_GIT_ENV)
     (repo / "bin").mkdir()
@@ -953,8 +953,8 @@ def test_preliminary_lookups_never_run_a_repository_git(tmp_path, monkeypatch):
 def test_workspace_git_returns_the_binary_its_discovery_ran(tmp_path, monkeypatch):
     """The git a guarded call spawns is the one the gate checked and discovery ran, not a second
     lookup that could land on another binary (PATH or the binary changed in between)."""
-    from hermes_cli import _subprocess_compat as compat
-    from hermes_cli.worktree_archive import snapshot_worktree
+    from synapse_cli import _subprocess_compat as compat
+    from synapse_cli.worktree_archive import snapshot_worktree
     repo = tmp_path / "repo"
     subprocess.run(["git", "init", "-q", str(repo)], check=True, env=_CLEAN_GIT_ENV)
     (repo / "tracked.txt").write_text("tracked\n")
@@ -991,11 +991,11 @@ def test_guarded_workspace_git_spawns_the_binary_the_gate_checked(tmp_path, monk
     from agent.context_references import _GIT_REFERENCE_ARGS, ContextReference, _expand_git_reference
     from agent.subagents.recovery_hints import git_state_hint
     from agent.subagents.resumable import _worktrees_of
-    from hermes_cli import kanban_db_workspace as kw
-    from hermes_cli import web_git, worktree_gc, worktree_ops
-    from hermes_cli.worktree_archive import snapshot_worktree
-    from hermes_cli import tui_worktree_resume, worktree_sweep
-    from hermes_cli.worktree_retention import hidden_index_edits, private_worktree_refs, scan_tree
+    from synapse_cli import kanban_db_workspace as kw
+    from synapse_cli import web_git, worktree_gc, worktree_ops
+    from synapse_cli.worktree_archive import snapshot_worktree
+    from synapse_cli import tui_worktree_resume, worktree_sweep
+    from synapse_cli.worktree_retention import hidden_index_edits, private_worktree_refs, scan_tree
     repo = tmp_path / "repo"
     subprocess.run(["git", "init", "-q", str(repo)], check=True, env=_CLEAN_GIT_ENV)
     (repo / "tracked.txt").write_text("tracked\n")  # the archive re-hashes tracked bytes (hash-object)
@@ -1016,7 +1016,7 @@ def test_guarded_workspace_git_spawns_the_binary_the_gate_checked(tmp_path, monk
 
     monkeypatch.setattr(subprocess, "Popen", Recording)
     build_coding_workspace_block(repo)
-    assert worktree_ops._worktree_add(str(repo), tmp_path / "wt", "hermes/abs", "HEAD", "HEAD")
+    assert worktree_ops._worktree_add(str(repo), tmp_path / "wt", "synapse/abs", "HEAD", "HEAD")
     worktree_ops._worktree_is_dirty(str(tmp_path / "wt"), str(repo))
     real_popen(["git", "-C", str(tmp_path / "wt"), "-c", "user.email=a@b", "-c", "user.name=a", "commit", "-q",
                 "--allow-empty", "-m", "ahead"], env=_CLEAN_GIT_ENV).wait()  # so the reclaim probe runs `cherry`
@@ -1038,7 +1038,7 @@ def test_guarded_workspace_git_spawns_the_binary_the_gate_checked(tmp_path, monk
     scan_tree(tmp_path / "wt")
     worktree_sweep._last_activity(str(tmp_path / "wt"))
     tui_worktree_resume._registered_branch(repo, tmp_path / "wt")
-    worktree_ops._cleanup_failed_worktree_add(str(repo), tmp_path / "wt", "hermes/abs")
+    worktree_ops._cleanup_failed_worktree_add(str(repo), tmp_path / "wt", "synapse/abs")
     assert len(spawned) > 10
     assert [s for s in spawned if not os.path.isabs(s[1] or s[0])] == []
 

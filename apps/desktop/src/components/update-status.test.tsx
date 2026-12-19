@@ -428,8 +428,8 @@ describe('VersionHero bundle banners', () => {
 
   const stubRelaunch = () => {
     const relaunchApp = vi.fn().mockResolvedValue(undefined)
-    const original = window.hermesDesktop
-    Object.defineProperty(window, 'hermesDesktop', {
+    const original = window.synapseDesktop
+    Object.defineProperty(window, 'synapseDesktop', {
       configurable: true,
       value: { ...original, openExternal: vi.fn(), relaunchApp }
     })

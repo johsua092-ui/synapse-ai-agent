@@ -53,7 +53,7 @@ function requestPreviewNav(window: BrowserWindow, command: 'back' | 'forward') {
   const requestId = nextPreviewNavRequest++
 
   pendingPreviewNav.set(window.webContents.id, { command, requestId, window })
-  window.webContents.send('hermes:preview-nav', command, requestId)
+  window.webContents.send('synapse:preview-nav', command, requestId)
 }
 
 /** The renderer's verdict for one swipe request. False = no preview pane claimed it, so the window

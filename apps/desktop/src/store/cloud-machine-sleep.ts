@@ -5,7 +5,7 @@ import { $fleetRoster } from '@/store/fleet-roster'
 import { cloudMachineLink } from '../../electron/cloud-machines-types'
 
 /**
- * Whether a BACKGROUND dial must treat a Hermes Cloud row (any row with the machine link,
+ * Whether a BACKGROUND dial must treat a Synapse Cloud row (any row with the machine link,
  * `cloudMachineLink`: an adopted hand-saved `remote` row too) as asleep. One rule: the row is awake
  * only while the roster's current report enumerated it; Electron's roster asks a Cloud machine for
  * its agents only when the gateway's current listing says it is awake, and defers it
@@ -41,6 +41,6 @@ export function assertCloudMachineAwake(connectionId: null | string, userAction:
   }
 
   if (cloudMachineAsleep(connectionId)) {
-    throw new Error(`The Hermes Cloud machine "${connectionId}" is asleep; open it to wake it.`)
+    throw new Error(`The Synapse Cloud machine "${connectionId}" is asleep; open it to wake it.`)
   }
 }

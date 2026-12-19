@@ -5,10 +5,10 @@
  * dashboard basic-auth) remote gateways (#92183).
  *
  * Historically every cookie-mode remote rode ONE Electron session partition
- * (`persist:hermes-remote-oauth`) — the jar was keyed on the auth *mode*, not
+ * (`persist:synapse-remote-oauth`) — the jar was keyed on the auth *mode*, not
  * on the connection's identity. Chromium cookie jars scope by host and ignore
  * the port, so two registered gateways on the same host (the #92183 VPN
- * setup: one box, two dashboards) fought over the same `hermes_session*`
+ * setup: one box, two dashboards) fought over the same `synapse_session*`
  * cookies: signing in to gateway B evicted gateway A's session, and A's
  * cookie was silently PRESENTED to B on every request — a cross-connection
  * credential leak.
@@ -25,7 +25,7 @@
  *   - The registry PRIMARY and the v1 single-connection remote stay on the
  *     LEGACY shared partition, so existing signed-in users are not signed out
  *     by the upgrade.
- *   - `cloud` entries stay on the legacy partition. Hermes Cloud agents
+ *   - `cloud` entries stay on the legacy partition. Synapse Cloud agents
  *     authenticate with exchanged bearer tokens (no portal cookies); the
  *     legacy jar only matters for cookies an older build left behind.
  *   - Token-auth remotes, portal URLs, and anything unmatched or malformed
@@ -42,7 +42,7 @@
  * project; main.ts owns session.fromPartition() and injects nothing here.
  */
 
-export const LEGACY_OAUTH_PARTITION = 'persist:hermes-remote-oauth'
+export const LEGACY_OAUTH_PARTITION = 'persist:synapse-remote-oauth'
 
 // Colon-free ON PURPOSE: Electron escapes ':' in a partition name to '%3A' in
 // the on-disk profile folder, and a Windows profile folder whose name contains
@@ -57,7 +57,7 @@ export const LEGACY_OAUTH_PARTITION = 'persist:hermes-remote-oauth'
 // The name used to be `${LEGACY_OAUTH_PARTITION}:conn:<id>` (#92183). That
 // jar never worked on Windows; on macOS/Linux a non-primary remote signed in
 // under the old name is re-prompted ONCE after this change (the old
-// `Partitions/hermes-remote-oauth%3Aconn%3A<id>` folder is left on disk,
+// `Partitions/synapse-remote-oauth%3Aconn%3A<id>` folder is left on disk,
 // inert). One name on every platform beats a per-OS partition scheme.
 const CONNECTION_PARTITION_PREFIX = `${LEGACY_OAUTH_PARTITION}-conn-`
 

@@ -11,7 +11,7 @@ sections current in the conversation (``core/src/context/world_state/persistent_
   first request at least ``refresh_interval_seconds`` after the start/last renewal renews it
   (deadline-only update); leaving Persistent says the budget no longer applies.
 
-Codex records those updates into history once. Hermes rebuilds ``input`` from its transcript on
+Codex records those updates into history once. Synapse rebuilds ``input`` from its transcript on
 every request, so this module keeps a per-session ledger of the update items and the position they
 were first sent at, replays them byte-identically (prompt cache stays warm), and appends only the
 diff for this request. The ledger is durable session data (``state_meta`` key
@@ -98,7 +98,7 @@ def _tool_names(kwargs: dict[str, Any]) -> set[str]:
 
 
 def render_persistent_instructions(template: str, kwargs: dict[str, Any]) -> str:
-    """Codex ``PersistentModeState::new`` substitutions, mapped to Hermes' own tools (the live catalog
+    """Codex ``PersistentModeState::new`` substitutions, mapped to Synapse' own tools (the live catalog
     text has no placeholders; the bundled fallback does)."""
     tools = _tool_names(kwargs)
     approval = " via clarify" if "clarify" in tools else ""
@@ -317,7 +317,7 @@ def apply_codex_persistent_turn(api_kwargs: dict[str, Any], agent: Any, *, model
         catalog_instructions, catalog_budget = _resolve_catalog(agent, effective_model, state)
         template = BUNDLED_PERSISTENT_INSTRUCTIONS if catalog_instructions is None else catalog_instructions
         instructions = render_persistent_instructions(template, api_kwargs) if template.strip() else ""
-        # Codex sets no deadline for restricted children (Hermes subagents).
+        # Codex sets no deadline for restricted children (Synapse subagents).
         budget = None if getattr(agent, "_delegate_depth", 0) else catalog_budget
 
     updates = [text for text in (_mode_update(state, instructions), _budget_update(state, budget, now)) if text]

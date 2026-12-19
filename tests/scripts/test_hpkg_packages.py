@@ -40,7 +40,7 @@ def _make_baked_lark_site(tmp_path: Path) -> Path:
 
 def test_pack_lark_oapi_hpkg_is_deterministic_importable_and_audited_by_bytecode(tmp_path: Path):
     """Packing lark_oapi produces a deterministic ZIP_STORED .hpkg with adjacent unchecked-hash
-    .pyc files + .dist-info, writes _hermes_hpkg.pth, removes loose files, imports via zipimporter
+    .pyc files + .dist-info, writes _synapse_hpkg.pth, removes loose files, imports via zipimporter
     under site.addsitedir with metadata + inspect.getsource, and passes bytecode coverage checks."""
     from scripts.bundles import bytecode, hpkg_packages
 

@@ -15,13 +15,13 @@ import pytest
 
 def _harness(tmp_path, monkeypatch):
     """A launch home plus one secondary profile that owns a secret the launch home does not."""
-    launch = tmp_path / ".hermes"
+    launch = tmp_path / ".synapse"
     sec = launch / "profiles" / "ledgersec"
     sec.mkdir(parents=True)
     (launch / ".env").write_text("OPENROUTER_API_KEY=LAUNCH-or\n")
     (sec / ".env").write_text("OPENROUTER_API_KEY=SEC-or\nLEDGER_ONLY_TOKEN=SEC-ledger\n")
     monkeypatch.setenv("HOME", str(tmp_path))
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("SYNAPSE_HOME", str(launch))
     monkeypatch.delenv("LEDGER_ONLY_TOKEN", raising=False)
     return launch, sec
 

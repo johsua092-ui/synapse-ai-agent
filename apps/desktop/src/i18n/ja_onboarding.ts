@@ -1,12 +1,12 @@
 import type { TranslationOverrides } from './define-locale'
 
 export const jaOnboarding: TranslationOverrides['onboarding'] = {
-  headerTitle: 'Hermes Agent のセットアップをしましょう',
+  headerTitle: 'Synapse Agent のセットアップをしましょう',
   headerDesc: 'チャットを始めるにはモデルプロバイダーを接続してください。ほとんどのオプションはワンクリックです。',
-  preparingInstall: 'Hermes はインストールを完了中です。初回実行では通常 1 分以内に完了します。',
-  starting: 'Hermes を起動中…',
+  preparingInstall: 'Synapse はインストールを完了中です。初回実行では通常 1 分以内に完了します。',
+  starting: 'Synapse を起動中…',
   setupSlowTitle: 'セットアップにいつもより時間がかかっています。',
-  setupSlowBody: 'Hermes はバックグラウンドで起動を続けています。',
+  setupSlowBody: 'Synapse はバックグラウンドで起動を続けています。',
   continueWithoutSetup: 'セットアップせずに続行',
   lookingUpProviders: 'プロバイダーを検索中...',
   collapse: '折りたたむ',
@@ -15,7 +15,7 @@ export const jaOnboarding: TranslationOverrides['onboarding'] = {
   chooseLater: '後でプロバイダーを選択します',
   recommended: '推奨',
   connected: '接続済み',
-  featuredPitch: '1 つのサブスクリプションで 300 以上の最先端モデル — Hermes を実行するための推奨方法',
+  featuredPitch: '1 つのサブスクリプションで 300 以上の最先端モデル — Synapse を実行するための推奨方法',
   fireworksPitch: '直接モデル API — Fireworks がホストする最先端モデル',
   localModelsTitle: 'モデルをローカルで実行',
   localModelsPitch: 'アカウント不要——モデルをダウンロードしてこのマシンで実行',
@@ -35,7 +35,7 @@ export const jaOnboarding: TranslationOverrides['onboarding'] = {
     local: {
       short: 'セルフホスト',
       description:
-        'ローカルまたはセルフホストの OpenAI 互換エンドポイント（vLLM、llama.cpp、Ollama など）に Hermes を接続。'
+        'ローカルまたはセルフホストの OpenAI 互換エンドポイント（vLLM、llama.cpp、Ollama など）に Synapse を接続。'
     }
   },
   backToSignIn: 'サインインに戻る',
@@ -47,7 +47,7 @@ export const jaOnboarding: TranslationOverrides['onboarding'] = {
   update: '更新',
   flowSubtitles: {
     pkce: 'ブラウザーを開いてサインインし、ここに戻ります',
-    device_code: 'ブラウザーで確認ページを開きます — Hermes が自動接続します',
+    device_code: 'ブラウザーで確認ページを開きます — Synapse が自動接続します',
     external: 'ターミナルで一度サインインして、チャットに戻ります'
   },
   startingSignIn: provider => `${provider} のサインインを開始中...`,
@@ -60,7 +60,7 @@ export const jaOnboarding: TranslationOverrides['onboarding'] = {
   pickDifferentProvider: '別のプロバイダーを選択',
   signInWith: provider => `${provider} でサインイン`,
   openedBrowser: provider => `${provider} をブラウザーで開きました。`,
-  authorizeThere: 'そこで Hermes を承認してください。',
+  authorizeThere: 'そこで Synapse を承認してください。',
   copyAuthCode: 'ブラウザが自動的に戻らない場合は、ブラウザのアドレスバーから認証コードまたはコールバック URL 全体をコピーして以下に貼り付けてください。',
   pasteAuthCode: '認証コードまたはコールバック URL を貼り付け',
   reopenAuthPage: '認証ページを再度開く',
@@ -82,7 +82,7 @@ export const jaOnboarding: TranslationOverrides['onboarding'] = {
   startChatting: '始める',
   docs: provider => `${provider} ドキュメント`,
   cliSignIn: {
-    intro: 'ブラウザでサインインページが開きます。そこで承認すれば、残りは Hermes が行います。',
+    intro: 'ブラウザでサインインページが開きます。そこで承認すれば、残りは Synapse が行います。',
     runYourself: 'ターミナルを使う場合は、コマンドを自分で実行',
     starting: 'サインインページを開いています…',
     opened:
@@ -96,10 +96,10 @@ export const jaOnboarding: TranslationOverrides['onboarding'] = {
     accountAddedTitle: 'アカウントを追加しました',
     signedInAgainTitle: 'サインインしました',
     accountAdded: provider =>
-      `${provider} のアカウントをもう 1 つ追加しました。プランの上限に達すると、Hermes は次のアカウントに切り替えます。`,
+      `${provider} のアカウントをもう 1 つ追加しました。プランの上限に達すると、Synapse は次のアカウントに切り替えます。`,
     signedInAgain: provider => `${provider} のアカウントに再度サインインしました。`,
     accountsTitle: 'アカウント',
-    accountsIntro: 'Hermes は一度に 1 つのアカウントを使い、プランの上限に達すると次に切り替えます。',
+    accountsIntro: 'Synapse は一度に 1 つのアカウントを使い、プランの上限に達すると次に切り替えます。',
     addAccount: provider => `${provider} のアカウントを追加`,
     stateActive: '使用中',
     stateReady: '待機中',
@@ -108,6 +108,6 @@ export const jaOnboarding: TranslationOverrides['onboarding'] = {
     signInAgain: '再度サインイン',
     remove: label => `${label} を削除`,
     removeDetail:
-      'Hermes はこのアカウントの使用をやめ、このコンピューター上のサインイン情報を削除します。アカウント自体は変更されません。'
+      'Synapse はこのアカウントの使用をやめ、このコンピューター上のサインイン情報を削除します。アカウント自体は変更されません。'
   }
 }

@@ -20,7 +20,7 @@ const { getLocalHardware } = vi.hoisted(() => ({
   })
 }))
 
-vi.mock('@/hermes', () => ({ getLocalHardware }))
+vi.mock('@/synapse', () => ({ getLocalHardware }))
 
 import { useSystemResourcesStatusbarItem } from './system-resources-statusbar'
 

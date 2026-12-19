@@ -3,7 +3,7 @@ import { type RefObject, useEffect, useMemo, useRef, useState } from 'react'
 import { type CodeEditorApi } from '@/components/chat/code-editor'
 import { type McpImportEntry } from '@/lib/mcp-import'
 import { getServers, type McpServers } from '@/lib/mcp-servers'
-import type { HermesConfigRecord } from '@/types/hermes'
+import type { SynapseConfigRecord } from '@/types/synapse'
 
 import { parseServersDoc, scanServerBlocks, type ServerBlock, STARTER_ENTRY, uniqueServerKey, wrapDoc } from './mcp-doc'
 
@@ -27,7 +27,7 @@ export interface McpDraft {
 }
 
 export interface UseMcpDraftOptions {
-  config: HermesConfigRecord | null | undefined
+  config: SynapseConfigRecord | null | undefined
   names: string[]
   profilePending: boolean
   servers: McpServers
@@ -75,7 +75,7 @@ export function useMcpDraft({ config, names, profilePending, servers, writable }
 
   const draftSeeded = useRef(false)
 
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
+  // eslint-disable-next-line synapse-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
   useEffect(() => {
     if (!config || profilePending) {
       return

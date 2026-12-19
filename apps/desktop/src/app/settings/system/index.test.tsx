@@ -2,7 +2,7 @@ import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-import type * as HermesModule from '@/hermes'
+import type * as SynapseModule from '@/synapse'
 import { $connection } from '@/store/session'
 import { $shellChoice } from '@/store/shell-variant'
 
@@ -25,15 +25,15 @@ const mocks = vi.hoisted(() => ({
     gateway_running: true,
     gateway_state: 'open',
     gateway_updated_at: null,
-    hermes_home: '',
+    synapse_home: '',
     latest_config_version: 1,
     release_date: '',
     version: '1.2.3'
   }))
 }))
 
-vi.mock('@/hermes', async importOriginal => ({
-  ...(await importOriginal<typeof HermesModule>()),
+vi.mock('@/synapse', async importOriginal => ({
+  ...(await importOriginal<typeof SynapseModule>()),
   getActionStatus: vi.fn(async () => ({ exit_code: 0, lines: [], name: '', pid: null, running: false })),
   getCuratorStatus: mocks.getCuratorStatus,
   getLogs: mocks.getLogs,
@@ -105,7 +105,7 @@ it('draws Status, Troubleshooting and Logs in that order, logs collapsed', () =>
 it('keeps the update door and the old Maintenance name out of System', () => {
   renderPage()
 
-  expect(screen.queryByText('Update Hermes')).toBeNull()
+  expect(screen.queryByText('Update Synapse')).toBeNull()
   expect(screen.queryByText('Maintenance')).toBeNull()
 })
 
@@ -129,8 +129,8 @@ it('opens the Logs section from a #logs link', () => {
 })
 
 it('renders Startup between Status and Troubleshooting on local native installs', () => {
-  const originalDesktop = window.hermesDesktop
-  window.hermesDesktop = {
+  const originalDesktop = window.synapseDesktop
+  window.synapseDesktop = {
     ...originalDesktop,
     gatewayService: {
       get: vi.fn(async () => ({
@@ -157,7 +157,7 @@ it('renders Startup between Status and Troubleshooting on local native installs'
     expect(status.compareDocumentPosition(startup) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(startup.compareDocumentPosition(troubleshooting) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   } finally {
-    window.hermesDesktop = originalDesktop
+    window.synapseDesktop = originalDesktop
     $connection.set(null)
   }
 })

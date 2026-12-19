@@ -490,7 +490,7 @@ def test_local_reset_during_turn_marker_write_keeps_new_route_stored(tmp_path, m
         routing.rows[entry["session_key"]] = json.dumps(entry)
 
     handle = SimpleNamespace(bindings=SimpleNamespace(reset_target=reset_target),
-                             scope=SimpleNamespace(hermes_home_key="home"))
+                             scope=SimpleNamespace(synapse_home_key="home"))
     monkeypatch.setattr(store, "_persistence_for_key", lambda _key: handle)
     marker = threading.Thread(target=store.mark_turn_active, args=(key,), daemon=True)
     marker.start()

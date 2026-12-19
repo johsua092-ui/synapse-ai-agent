@@ -71,7 +71,7 @@ installSelectionCopyColorGuard()
 // Browser host only: the tab carries session status while the user is away.
 installBrowserTabTitle()
 // One preferences store per machine, shared by native Desktop and its Webapp (#145213).
-startUiPreferencesSync(window.hermesDesktop?.uiPreferences)
+startUiPreferencesSync(window.synapseDesktop?.uiPreferences)
 // <html data-shell> gates every redesign rule, including body-portalled surfaces;
 // set it before the first render and keep it in step with runtime toggles.
 installShellAttribute()
@@ -104,7 +104,7 @@ if (import.meta.env.MODE !== 'production' || import.meta.env.VITE_PERF_PROBE ===
 const winParam = new URLSearchParams(window.location.search).get('win')
 
 if (winParam === 'hud') {
-  document.title = 'Hermes HUD'
+  document.title = 'Synapse HUD'
 }
 
 // Each transparent root used to force its host layers see-through when it
@@ -169,6 +169,6 @@ if (winParam === 'overlay') {
     </StrictMode>
   )
 
-  // Say once what Hermes recovered from (window reload, abnormal last quit); never uploads anything.
+  // Say once what Synapse recovered from (window reload, abnormal last quit); never uploads anything.
   void showCrashRecoveryNotices()
 }

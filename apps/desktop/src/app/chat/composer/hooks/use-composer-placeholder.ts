@@ -64,7 +64,7 @@ function movedConversation(prev: Identity, next: Identity, created: null | strin
  * only the send's create handoff, reporting the scope it created through
  * `sessionCreated`, tells them apart. While the transport is down, it swaps to a reconnecting / starting
  * message instead. A newcomer's new chat in the redesign says one fixed thing instead of rotating: to
- * give Hermes a task before their first finished one, else to give the agent a task.
+ * give Synapse a task before their first finished one, else to give the agent a task.
  */
 export function useComposerPlaceholder({
   disabled,
@@ -102,7 +102,7 @@ export function useComposerPlaceholder({
   const prevSessionIdRef = useRef(sessionId)
   const createdScopeRef = useRef<null | string>(null)
 
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
+  // eslint-disable-next-line synapse-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
   useEffect(() => {
     const prev = prevSessionIdRef.current
     prevSessionIdRef.current = sessionId
@@ -112,7 +112,7 @@ export function useComposerPlaceholder({
     }
   }, [sessionId])
 
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
+  // eslint-disable-next-line synapse-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
   useEffect(() => {
     const prev = prevIdentityRef.current
     prevIdentityRef.current = identity
@@ -129,7 +129,7 @@ export function useComposerPlaceholder({
   }, [followUpPlaceholders, newSessionPlaceholders, identity, redesign])
 
   // When the transport is disabled it's because the gateway isn't open.
-  // Distinguish a cold start ("Starting Hermes...") from a dropped connection
+  // Distinguish a cold start ("Starting Synapse...") from a dropped connection
   // we're trying to restore. During reconnect, keep the textbox editable so a
   // flaky network doesn't block drafting; only submit/backend actions stay
   // disabled until the gateway is open again. A plugin-run profile's planned

@@ -29,7 +29,7 @@ afterEach((): void => {
 function app(): AppAdapter {
   return {
     version: '0.99.0',
-    name: 'Hermes',
+    name: 'Synapse',
     isPackaged: true,
     appUpdateConfigPath: path.join(dir, 'app-update.yml'),
     userDataPath: dir,
@@ -89,8 +89,8 @@ function crossDevice(): void {
   })
 }
 
-it('replaces an unversioned AppImage in place and relaunches it through Hermes, not a direct spawn', () => {
-  const { old, installed, relaunch, errors } = install('Hermes.AppImage', 'Hermes-0.99.1-linux-arm64.AppImage')
+it('replaces an unversioned AppImage in place and relaunches it through Synapse, not a direct spawn', () => {
+  const { old, installed, relaunch, errors } = install('Synapse.AppImage', 'Synapse-0.99.1-linux-arm64.AppImage')
   expect(errors).toEqual([])
   expect(installed).toBe(true)
   expect(fs.readFileSync(old, 'utf8')).toBe('new build')
@@ -99,11 +99,11 @@ it('replaces an unversioned AppImage in place and relaunches it through Hermes, 
 
 it('relaunches the new file when a versioned AppImage takes the new name', () => {
   const { old, installed, relaunch } = install(
-    'Hermes-0.99.0-linux-arm64.AppImage',
-    'Hermes-0.99.1-linux-arm64.AppImage'
+    'Synapse-0.99.0-linux-arm64.AppImage',
+    'Synapse-0.99.1-linux-arm64.AppImage'
   )
 
-  const renamed: string = path.join(path.dirname(old), 'Hermes-0.99.1-linux-arm64.AppImage')
+  const renamed: string = path.join(path.dirname(old), 'Synapse-0.99.1-linux-arm64.AppImage')
   expect(installed).toBe(true)
   expect(fs.existsSync(old)).toBe(false)
   expect(fs.readFileSync(renamed, 'utf8')).toBe('new build')
@@ -111,7 +111,7 @@ it('relaunches the new file when a versioned AppImage takes the new name', () =>
 })
 
 it('installs over an APPIMAGE path spelled with ./ that already has the download name', () => {
-  const name = 'Hermes-0.99.1-linux-arm64.AppImage'
+  const name = 'Synapse-0.99.1-linux-arm64.AppImage'
   const { old, installed, relaunch, errors } = install(name, name, 'dotted-path')
 
   expect(errors).toEqual([])
@@ -122,8 +122,8 @@ it('installs over an APPIMAGE path spelled with ./ that already has the download
 
 it('keeps the previous AppImage when the cached download disappears before install', () => {
   const { old, installed, relaunch, errors } = install(
-    'Hermes.AppImage',
-    'Hermes-0.99.1-linux-arm64.AppImage',
+    'Synapse.AppImage',
+    'Synapse-0.99.1-linux-arm64.AppImage',
     'missing-download'
   )
 
@@ -135,8 +135,8 @@ it('keeps the previous AppImage when the cached download disappears before insta
 })
 
 it('keeps the previous AppImage when replacing the destination fails with the download present', () => {
-  const oldName = 'Hermes-0.99.0-linux-arm64.AppImage'
-  const newName = 'Hermes-0.99.1-linux-arm64.AppImage'
+  const oldName = 'Synapse-0.99.0-linux-arm64.AppImage'
+  const newName = 'Synapse-0.99.1-linux-arm64.AppImage'
   const { old, downloaded, installed, relaunch, errors } = install(oldName, newName, 'blocked-destination')
 
   expect(installed).toBe(false)
@@ -152,8 +152,8 @@ it('copies a download from another filesystem beside the AppImage, then swaps it
   crossDevice()
 
   const { old, downloaded, installed, relaunch, errors } = install(
-    'Hermes.AppImage',
-    'Hermes-0.99.1-linux-arm64.AppImage'
+    'Synapse.AppImage',
+    'Synapse-0.99.1-linux-arm64.AppImage'
   )
 
   expect(errors).toEqual([])
@@ -161,7 +161,7 @@ it('copies a download from another filesystem beside the AppImage, then swaps it
   expect(fs.readFileSync(old, 'utf8')).toBe('new build')
   expect(fs.statSync(old).mode & 0o111).toBe(0o111)
   expect(fs.existsSync(downloaded)).toBe(false)
-  expect(fs.readdirSync(path.dirname(old))).toEqual(['Hermes.AppImage'])
+  expect(fs.readdirSync(path.dirname(old))).toEqual(['Synapse.AppImage'])
   expect(relaunch).toHaveBeenCalledWith(old, expect.any(Object))
 })
 
@@ -173,8 +173,8 @@ it('keeps the AppImage whole when the disk fills while copying from another file
   })
 
   const { old, downloaded, installed, relaunch, errors } = install(
-    'Hermes.AppImage',
-    'Hermes-0.99.1-linux-arm64.AppImage'
+    'Synapse.AppImage',
+    'Synapse-0.99.1-linux-arm64.AppImage'
   )
 
   expect(installed).toBe(false)
@@ -182,13 +182,13 @@ it('keeps the AppImage whole when the disk fills while copying from another file
   expect(relaunch).not.toHaveBeenCalled()
   expect(fs.readFileSync(old, 'utf8')).toBe('old build')
   expect(fs.readFileSync(downloaded, 'utf8')).toBe('new build')
-  expect(fs.readdirSync(path.dirname(old))).toEqual(['Hermes.AppImage'])
+  expect(fs.readdirSync(path.dirname(old))).toEqual(['Synapse.AppImage'])
 })
 
 it('keeps the AppImage and the download, and no staging copy, when a cross-filesystem swap fails', () => {
   crossDevice()
-  const oldName = 'Hermes-0.99.0-linux-arm64.AppImage'
-  const newName = 'Hermes-0.99.1-linux-arm64.AppImage'
+  const oldName = 'Synapse-0.99.0-linux-arm64.AppImage'
+  const newName = 'Synapse-0.99.1-linux-arm64.AppImage'
   const { old, downloaded, installed, relaunch, errors } = install(oldName, newName, 'blocked-destination')
 
   expect(installed).toBe(false)

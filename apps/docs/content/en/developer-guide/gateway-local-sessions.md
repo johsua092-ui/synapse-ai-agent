@@ -41,10 +41,10 @@ Add `kind` only when the owner also lists `client-identity-v1` in its capabiliti
 
 The name is stored with the frozen creation request, so it is part of the exact-retry identity
 and survives a restart. `session.info` returns it as `client` (absent when none was sent), and
-plugins read it through `hermes_cli.plugin_session.session_client()` and the `client` /
+plugins read it through `synapse_cli.plugin_session.session_client()` and the `client` /
 `client_version` keys of prompt-section session info. It is attribution only: `source` still
 picks the session policy (send `source: "tui"` for terminal-client behaviour), and no toolset,
-approval, permission, prompt text or telemetry reads `client`. Hermes does not verify the name,
+approval, permission, prompt text or telemetry reads `client`. Synapse does not verify the name,
 so any client can claim any name: never grant anything based on it.
 
 The same label also names the connection, not just one session: after its
@@ -53,15 +53,15 @@ The same label also names the connection, not just one session: after its
 every reconnect, and ignores an error reply (an older owner refuses the unknown param for that
 call only). An owner listing `client-identity-v1` in `runtime.describe` capabilities keeps it for
 the connection's life; a malformed label leaves the earlier one in place and answers `4001` (an
-unknown key in it `4000`, like any unknown param). The Desktop app sends `hermes-desktop` /
-`desktop` and the Webapp `hermes-webapp` / `webapp`.
+unknown key in it `4000`, like any unknown param). The Desktop app sends `synapse-desktop` /
+`desktop` and the Webapp `synapse-webapp` / `webapp`.
 
 An owner listing `client-activity-v1` answers `client.capabilities` with `client_activity: true`
 on a connection that keeps presence (a WebSocket; stdio answers `false`), and only then does a
 client send `client.activity {sessions, idle_seconds, basis, can_alert?,
 away?}`: the sessions it has in view (at most 16 ids, each at most 256 characters), how long
 ago the user's last input was,
-whether that comes from the OS idle clock (`basis: "system"`) or from input inside the Hermes
+whether that comes from the OS idle clock (`basis: "system"`) or from input inside the Synapse
 window (`"page"`), whether it can get the user's attention for those sessions itself, and
 `away: true` when the screen locks. The owner keeps, per connection and session, the newest of
 that report and the input it sees itself (prompts, answers to its requests, interrupts, steers), in
@@ -81,7 +81,7 @@ nothing.
 
 Each turn a connection submits is stamped with its label (`surface_v1.client` on the admission,
 never a `prompt.submit` field; a retry from another or no label is the same request). Plugins read
-the turn's label with `hermes_cli.plugin_session.turn_client()`, the Hermes producer of a turn no
+the turn's label with `synapse_cli.plugin_session.turn_client()`, the Synapse producer of a turn no
 connection submitted (a process notification or a delegation result) with `turn_origin()`, the
 attached connections for the calling session with `session_viewers()`, and all live client
 connections across the gateway with `active_clients()`.
@@ -118,19 +118,19 @@ The server issues `session:operator` only at these existing trusted boundaries:
   legacy session token when that authentication path is enabled. With `webapp.enabled`, that
   session token is the browser-hosted Desktop's credential: the gateway keeps it in its home so
   Webapp tabs survive a restart, hands it out only through a one-use link minted for a same-user
-  control-socket peer, and replaces it on `hermes webapp --sign-out` and whenever the Webapp's
+  control-socket peer, and replaces it on `synapse webapp --sign-out` and whenever the Webapp's
   listener fails to start, since its port then belongs to someone else. Behind the sign-in gate a
-  Webapp login is bound to that token by the `hermes_webapp_signin_<gateway>` cookie (HMAC-SHA256 of
+  Webapp login is bound to that token by the `synapse_webapp_signin_<gateway>` cookie (HMAC-SHA256 of
   `webapp-sign-in` keyed with the token), so replacing it ends those logins too; sign-out closes
   every socket the token or a bound login opened, Desktop Agents-view viewers included. The Webapp's listener
-  names every sign-in cookie it sets that way (`hermes_session_at_<gateway>` and the rest; `<gateway>`
+  names every sign-in cookie it sets that way (`synapse_session_at_<gateway>` and the rest; `<gateway>`
   comes from a digest of the gateway home), so two gateways' Webapps on one hostname keep their own
   logins, whatever their sign-in providers, and leave the standalone dashboard's cookies alone. The provider tokens
   such a login keeps in its cookies never work there on their own: the Webapp's listener accepts a
   bearer token or a socket's `?token=`, and renews a refresh token, only when it gave that token to a
   native app's RFC 8252 sign-in (digests kept in `webapp/native-sign-in-tokens.json` in the gateway home until they
   expire), so native apps stay signed in across a sign-out and a restart. The deployment session
-  token (`HERMES_DASHBOARD_SESSION_TOKEN`) also works there as a bearer token or `?token=` while the
+  token (`SYNAPSE_DASHBOARD_SESSION_TOKEN`) also works there as a bearer token or `?token=` while the
   session-token provider is enabled; it has no refresh token.
 - The HTTP mutation gate, after a verified dashboard Session, native HTTP owner grant,
   or permitted legacy session token has been accepted.
@@ -164,7 +164,7 @@ listener keeps working.
   The native local routing identity remains server-owned `Platform.LOCAL`; source never
   grants messaging/native trust. Default TUI selection folds in `project`; GUI folds in
   the client-surface toolsets (`project`, `desktop_ui`, `catalog`). GUI policy is
-  independent of `HERMES_DESKTOP` and of the attaching viewer's identity. Without explicit
+  independent of `SYNAPSE_DESKTOP` and of the attaching viewer's identity. Without explicit
   `toolsets`, the gateway applies the coding posture (`agent.coding_context: focus` in a
   code workspace, `agent/coding_context.py`) from the `cwd` a `session.create` names,
   decided once at creation; clients never send it as a pick. Only `session.create` applies
@@ -172,7 +172,7 @@ listener keeps working.
   legacy rows keep the agent's toolsets.
 - `session.create` also takes two aliases of `gui` that wire clients send for the Desktop
   surface: `desktop` (its platform name) and `webui` (the dashboard chat's label, which the
-  Hermes-Relay mobile app sends). Both are created as `gui` and grant nothing `gui` does not
+  Synapse-Relay mobile app sends). Both are created as `gui` and grant nothing `gui` does not
   (`gateway.session_policy.CREATE_SOURCE_ALIASES`). They are not advertised:
   `runtime.describe` lists only the canonical sources under `session_create.sources`, and
   any other label is refused with `invalid_params` (`fields: ["source"]`).
@@ -180,7 +180,7 @@ listener keeps working.
   from the session that spawned it (a Kanban worker's `kanban`, `cron`, `webui`) is not that
   run's own, so a finite `chat -q` / `-Q` run falls back to `oneshot` and an interactive run
   to `cli`. An explicit `--source` the owner cannot serve is refused by the client before
-  `session.create` is sent (`hermes_cli/gateway_session_store.py`).
+  `session.create` is sent (`synapse_cli/gateway_session_store.py`).
 - Optional flat creation fields: `cwd` (existing absolute gateway-local directory),
   `model` (nonempty model identifier on the daemon's configured provider), and `toolsets`
   (explicit array of established toolset names, including an empty array). Unknown or
@@ -210,7 +210,7 @@ listener keeps working.
   excludes hidden/archived/internal and foreign-owned rows, and never adopts a session merely
   by listing it. Explicit resume performs adoption; the default live feed is unchanged.
   Both scopes take `workspace`: only conversations whose first row is in that folder, by
-  `hermes -c`'s rule (`persistence.conversation.sessions.workspace_key`): the row's git repo root equals it, or
+  `synapse -c`'s rule (`persistence.conversation.sessions.workspace_key`): the row's git repo root equals it, or
   (no root recorded) its cwd is the folder or under it. Pass the caller's repo root (else its cwd).
   With `picker: true` each row also carries what a picker shows (`gateway/session_picker_fields.py`):
   `cwd` and `workspace` from the same first row the filter reads, and from the conversation's current
@@ -222,7 +222,7 @@ listener keeps working.
   advertise `session-list-cursor-v1` in `runtime.describe.capabilities`:
   - `query`: only conversations whose title or id contains this text (case-insensitive; a title
     also matches with `-`, `_`, `.` and spaces removed, and every segment of a compression chain
-    counts). The same rule as `hermes sessions list --search`. It must be 1 to 200 characters and
+    counts). The same rule as `synapse sessions list --search`. It must be 1 to 200 characters and
     not only spaces.
   - Each stored result carries `next_cursor`: an opaque string when more rows may follow, `null` when
     the listing is exhausted. A last page may be empty. Send it back as `cursor` to read the next
@@ -344,7 +344,7 @@ fixtures described below provide separate coverage; their results must not be pr
 a new end-to-end cross-authentication gateway-crash test.
 
 `tests/gateway/test_local_session.py` launches a disposable process with temporary HOME
-and HERMES_HOME, the production composed HTTP/WS listener, real single-use authenticated
+and SYNAPSE_HOME, the production composed HTTP/WS listener, real single-use authenticated
 tickets, a loopback OpenAI-compatible model, the real TurnRunner/AIAgent, and the real
 terminal tool. It proves persisted identity and same-agent reattachment; closes both
 viewers while approval is pending; reconnects and consents before deleting only an owned

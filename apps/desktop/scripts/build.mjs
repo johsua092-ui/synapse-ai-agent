@@ -22,7 +22,7 @@ export function buildSourceDesktop({ source = repoRoot, icons, run = execFileSyn
     cpSync(join(icons, 'apps/desktop/assets'), join(app, 'assets'), { recursive: true })
   }
   // locales/_keys.desktop.json is a committed artifact (i18n-keys.test.mjs pins it to en.ts);
-  // the build must not write into the checkout — a dirty tree breaks `hermes update`.
+  // the build must not write into the checkout — a dirty tree breaks `synapse update`.
   // The native inputs carry their own receipt (inputs identity + tree digest): restaging the
   // same sources recompiles two universal helpers for identical bytes on every update.
   const nativeDeps = join(app, 'build/native-deps')

@@ -23,7 +23,7 @@ pytestmark = pytest.mark.platforms("linux")
 
 
 def test_digest_and_format_bind_both_lanes_to_packaged_x64(tmp_path):
-    image = tmp_path / "Hermes.AppImage"
+    image = tmp_path / "Synapse.AppImage"
     header = bytearray(64)
     header[:6] = b"\x7fELF\x02\x01"
     header[8:11] = b"AI\x02"
@@ -201,7 +201,7 @@ def test_floor_refuses_attempt_even_if_app_swallows_error(tmp_path, attempt):
 
 
 def test_desktop_that_dropped_the_chromium_sandbox_is_refused(tmp_path):
-    app = "/tmp/appimage_extracted_1/Hermes Agent"
+    app = "/tmp/appimage_extracted_1/Synapse Agent"
     (tmp_path / "desktop.9").write_text(
         f'execve("{app}", ["{app}", "--disable-setuid-sandbox"], 0x10 /* 2 vars */) = 0\n'
         f'execve("{app}", ["{app}", "--no-sandbox"], 0x10 /* 2 vars */) = -1 ENOENT (No such file or directory)\n')
@@ -280,7 +280,7 @@ def test_check_payload_rejects_leaked_llamacpp_and_verifies_on_demand_runtime(tm
     work.mkdir()
     payload = tmp_path / "payload"
     tools = payload / "tools"
-    repo = payload / "hermes-agent"
+    repo = payload / "synapse-agent"
     site = payload / "venv/lib/python3.14/site-packages"
     python_bin = tools / "python-3.14-linux-x64/bin/python3"
     node_bin = tools / "node-26-linux-x64/bin/node"
@@ -294,7 +294,7 @@ def test_check_payload_rejects_leaked_llamacpp_and_verifies_on_demand_runtime(tm
         "target": "linux-x64",
         "runtime": {
             "storePython": "tools/python-3.14-linux-x64/bin/python3",
-            "repoDir": "hermes-agent",
+            "repoDir": "synapse-agent",
             "sitePackages": "venv/lib/python3.14/site-packages",
             "toolsDir": "tools",
         },

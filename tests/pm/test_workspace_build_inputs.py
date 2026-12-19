@@ -362,21 +362,21 @@ def test_a_facts_file_without_published_entries_hides_nothing(tmp_path):
 
 def test_a_package_root_named_in_where_travels_into_the_snapshot(tmp_path):
     """With packages under ``src/`` (``where = [".", "src"]``), the snapshot dropped ``src/`` because
-    no include pattern names it, and the generation's editable install had no ``hermes_agent``."""
+    no include pattern names it, and the generation's editable install had no ``synapse_agent``."""
     core = tmp_path / "core"
-    (core / "src" / "hermes_agent").mkdir(parents=True)
-    (core / "src" / "hermes_agent" / "__init__.py").write_text("MOVED = 1\n", encoding="utf-8")
+    (core / "src" / "synapse_agent").mkdir(parents=True)
+    (core / "src" / "synapse_agent" / "__init__.py").write_text("MOVED = 1\n", encoding="utf-8")
     (core / "agent").mkdir()
     (core / "pyproject.toml").write_text(
         '[project]\nname="core"\nversion="1"\nrequires-python=">=3.11"\n'
-        '[tool.setuptools.packages.find]\nwhere=[".", "src"]\ninclude=["agent", "hermes_agent*"]\n',
+        '[tool.setuptools.packages.find]\nwhere=[".", "src"]\ninclude=["agent", "synapse_agent*"]\n',
         encoding="utf-8",
     )
 
     destination = tmp_path / "stage"
     workspace._copy_core_inputs(core, destination)
 
-    assert (destination / "src/hermes_agent/__init__.py").read_text(encoding="utf-8") == "MOVED = 1\n"
+    assert (destination / "src/synapse_agent/__init__.py").read_text(encoding="utf-8") == "MOVED = 1\n"
     assert (destination / "agent").is_dir()
 
 
@@ -386,7 +386,7 @@ def test_a_packaging_change_without_a_lock_change_needs_a_new_environment(tmp_pa
     from pm import paths
     from pm.packages import Venv
 
-    root = tmp_path / "hermes"
+    root = tmp_path / "synapse"
     root.mkdir()
     (root / "uv.lock").write_text("version = 1\n", encoding="utf-8")
     pyproject = root / "pyproject.toml"
@@ -396,7 +396,7 @@ def test_a_packaging_change_without_a_lock_change_needs_a_new_environment(tmp_pa
     before = Venv(root).expected_stamp([], plugin_dirs=[])
     assert Venv(root).expected_stamp([], plugin_dirs=[]) == before
     pyproject.write_text('[project]\nname="core"\n[tool.setuptools.packages.find]\nwhere=[".", "src"]\n'
-                         'include=["agent", "hermes_agent*"]\n', encoding="utf-8")
+                         'include=["agent", "synapse_agent*"]\n', encoding="utf-8")
     assert Venv(root).expected_stamp([], plugin_dirs=[]) != before
 
 
@@ -405,7 +405,7 @@ def test_each_packaging_file_is_part_of_the_environment_stamp(tmp_path, monkeypa
     from pm import paths
     from pm.packages import Venv
 
-    root = tmp_path / "hermes"
+    root = tmp_path / "synapse"
     root.mkdir()
     (root / "uv.lock").write_text("version = 1\n", encoding="utf-8")
     (root / "pyproject.toml").write_text('[project]\nname="core"\n', encoding="utf-8")

@@ -1,29 +1,29 @@
 ---
 sidebar_position: 10
 title: "语音模式"
-description: "与 Hermes Agent 进行实时语音对话 — CLI、Telegram、Discord（私信、文字频道和语音频道）"
+description: "与 Synapse Agent 进行实时语音对话 — CLI、Telegram、Discord（私信、文字频道和语音频道）"
 ---
 
 # 语音模式
 
-Hermes Agent 支持在 CLI 和消息平台上进行完整的语音交互。通过麦克风与 Agent 对话，听取语音回复，并在 Discord 语音频道中进行实时语音对话。
+Synapse Agent 支持在 CLI 和消息平台上进行完整的语音交互。通过麦克风与 Agent 对话，听取语音回复，并在 Discord 语音频道中进行实时语音对话。
 
-如需包含推荐配置和实际使用模式的实践指南，请参阅 [使用 Hermes 的语音模式](../../guides/use-voice-mode-with-hermes.md)。
+如需包含推荐配置和实际使用模式的实践指南，请参阅 [使用 Synapse 的语音模式](../../guides/use-voice-mode-with-synapse.md)。
 
 ## 前提条件
 
 使用语音功能前，请确保已完成以下准备：
 
-1. **已安装 Hermes Agent** — 通过安装脚本（参见 [安装](../../getting-started/installation.md)）
-2. **已配置 LLM 提供商** — 运行 `hermes model` 或在 `~/.hermes/.env` 中设置首选提供商的凭据
-3. **基础设置正常** — 运行 `hermes` 验证 Agent 能够响应文字消息，再启用语音功能
+1. **已安装 Synapse Agent** — 通过安装脚本（参见 [安装](../../getting-started/installation.md)）
+2. **已配置 LLM 提供商** — 运行 `synapse model` 或在 `~/.synapse/.env` 中设置首选提供商的凭据
+3. **基础设置正常** — 运行 `synapse` 验证 Agent 能够响应文字消息，再启用语音功能
 
 :::tip
-`~/.hermes/` 目录和默认的 `config.yaml` 会在首次运行 `hermes` 时自动创建。只需手动创建 `~/.hermes/.env` 来存放 API 密钥。
+`~/.synapse/` 目录和默认的 `config.yaml` 会在首次运行 `synapse` 时自动创建。只需手动创建 `~/.synapse/.env` 来存放 API 密钥。
 :::
 
 :::tip[Nous Portal 同时覆盖两项]
-付费的 [Nous Portal](./tool-gateway.md) 订阅通过 Tool Gateway 同时提供 LLM（第 2 步）**和** OpenAI TTS — 无需单独的 OpenAI 密钥。全新安装时，`hermes setup --portal` 可一次性完成两项配置。
+付费的 [Nous Portal](./tool-gateway.md) 订阅通过 Tool Gateway 同时提供 LLM（第 2 步）**和** OpenAI TTS — 无需单独的 OpenAI 密钥。全新安装时，`synapse setup --portal` 可一次性完成两项配置。
 :::
 
 ## 概览
@@ -38,8 +38,8 @@ Hermes Agent 支持在 CLI 和消息平台上进行完整的语音交互。通�
 
 ### Python 包
 
-通过 `hermes tools` 配置语音提供商。缺失的内置功能依赖由 PM 按策略和目标平台支持准备。
-如果选择的环境改变，请按提示重启 Hermes。
+通过 `synapse tools` 配置语音提供商。缺失的内置功能依赖由 PM 按策略和目标平台支持准备。
+如果选择的环境改变，请按提示重启 Synapse。
 桌面包预装其支持的引擎；Docker 使用较小集合并关闭按需安装。
 不要修改签名载荷或系统 Python。手动开发环境参见[开发配置](../../developer-guide/contributing.md)。
 
@@ -78,7 +78,7 @@ sudo apt install espeak-ng   # for NeuTTS
 
 ### API 密钥
 
-添加到 `~/.hermes/.env`：
+添加到 `~/.synapse/.env`：
 
 ```bash
 # 语音转文字（STT）— 本地提供商完全不需要密钥
@@ -99,14 +99,14 @@ ELEVENLABS_API_KEY=***           # ElevenLabs — 高级音质
 
 ## CLI 语音模式
 
-语音模式在**经典 CLI**（`hermes chat`）和 **TUI**（`hermes --tui`）中均可使用。两者行为完全一致 — 相同的斜杠命令、相同的 VAD（语音活动检测）静音检测、相同的流式 TTS、相同的幻觉过滤器。TUI 额外将崩溃诊断日志转发至 `~/.hermes/logs/`，以便在异常音频后端出现按键录音失败时提供完整堆栈跟踪，而非静默消失。
+语音模式在**经典 CLI**（`synapse chat`）和 **TUI**（`synapse --tui`）中均可使用。两者行为完全一致 — 相同的斜杠命令、相同的 VAD（语音活动检测）静音检测、相同的流式 TTS、相同的幻觉过滤器。TUI 额外将崩溃诊断日志转发至 `~/.synapse/logs/`，以便在异常音频后端出现按键录音失败时提供完整堆栈跟踪，而非静默消失。
 
 ### 快速开始
 
 启动 CLI 并启用语音模式：
 
 ```bash
-hermes                # 启动交互式 CLI
+synapse                # 启动交互式 CLI
 ```
 
 然后在 CLI 中使用以下命令：
@@ -121,7 +121,7 @@ hermes                # 启动交互式 CLI
 
 ### 工作原理
 
-1. 使用 `hermes` 启动 CLI，并通过 `/voice on` 启用语音模式
+1. 使用 `synapse` 启动 CLI，并通过 `/voice on` 启用语音模式
 2. **按下 Ctrl+B** — 播放提示音（880Hz），开始录音
 3. **开始说话** — 实时音频电平条显示输入状态：`● [▁▂▃▅▇▇▅▂] ❯`
 4. **停止说话** — 静音 3 秒后自动停止录音
@@ -133,12 +133,12 @@ hermes                # 启动交互式 CLI
 此循环持续进行，直到在录音过程中按下 **Ctrl+B**（退出连续模式），或连续 3 次录音均未检测到语音为止。
 
 :::tip
-录音键可通过 `~/.hermes/config.yaml` 中的 `voice.record_key` 配置（默认：`ctrl+b`）。
+录音键可通过 `~/.synapse/config.yaml` 中的 `voice.record_key` 配置（默认：`ctrl+b`）。
 :::
 
 ### 回复指引
 
-当回复会被朗读而不是阅读时，Hermes 会在这一条消息上附加一条简短说明，让模型像说话一样作答：几句短句，不用表格或代码块，开始耗时较长的工具操作前用一句话预告，最后给出简短的口头答复。适用于：
+当回复会被朗读而不是阅读时，Synapse 会在这一条消息上附加一条简短说明，让模型像说话一样作答：几句短句，不用表格或代码块，开始耗时较长的工具操作前用一句话预告，最后给出简短的口头答复。适用于：
 
 - CLI、TUI 或 Desktop 语音对话中的语音轮次；
 - 回复以音频发出的消息平台聊天（`/voice tts`、`/voice on` 下的语音消息，或聊天未设置 `/voice` 模式时的 `voice.auto_tts`）。
@@ -154,7 +154,7 @@ voice:
 
 ### 语音指令
 
-用你自己的话告诉 Hermes 在每次语音对话中如何与你交谈。它们随每个语音轮次发送（位于上面的回复指引之后，冲突时以它们为准），在 `gpt-live` 模式下也会追加到 GPT-Live 人设中。键入的消息不会带上它们。
+用你自己的话告诉 Synapse 在每次语音对话中如何与你交谈。它们随每个语音轮次发送（位于上面的回复指引之后，冲突时以它们为准），在 `gpt-live` 模式下也会追加到 GPT-Live 人设中。键入的消息不会带上它们。
 
 ```yaml
 voice:
@@ -163,7 +163,7 @@ voice:
 
 可以用来指定回答语言、朗读时需要多少细节，或名字的读法。`concise_responses: false` 时 `voice.instructions` 依然生效；`voice.gpt_live.instructions` 仍是仅用于 GPT-Live 的补充。在 Desktop 应用中，这两项设置位于 **设置 → 语音 → 对话**。
 
-**订阅还是 API 密钥：** GPT-Live 和 Grok Voice 可以使用消费级订阅登录（GPT-Live 用 ChatGPT 登录，Grok Voice 用 `hermes auth add xai-oauth` 的 SuperGrok / X Premium+ 登录），也可以使用你自己的 API 密钥。`voice.gpt_live.auth` 与 `voice.grok_live.auth` 按引擎选择：`auto`（默认）先用订阅，当套餐拒绝通话或语音额度用完时改用 API 密钥（按分钟计费）并提示；`subscription` 只用订阅，失败时提示可一键切换到 API 密钥；`api_key` 只用 API 密钥。Desktop 应用的 **设置 → 语音 → 对话** 在引擎选择器下方显示每个引擎的登录与密钥状态、这一选择，以及下次通话将使用哪种凭据。Gemini Live 没有订阅选项：没有任何 Google 套餐包含 Live API，必须使用 Gemini API 密钥。
+**订阅还是 API 密钥：** GPT-Live 和 Grok Voice 可以使用消费级订阅登录（GPT-Live 用 ChatGPT 登录，Grok Voice 用 `synapse auth add xai-oauth` 的 SuperGrok / X Premium+ 登录），也可以使用你自己的 API 密钥。`voice.gpt_live.auth` 与 `voice.grok_live.auth` 按引擎选择：`auto`（默认）先用订阅，当套餐拒绝通话或语音额度用完时改用 API 密钥（按分钟计费）并提示；`subscription` 只用订阅，失败时提示可一键切换到 API 密钥；`api_key` 只用 API 密钥。Desktop 应用的 **设置 → 语音 → 对话** 在引擎选择器下方显示每个引擎的登录与密钥状态、这一选择，以及下次通话将使用哪种凭据。Gemini Live 没有订阅选项：没有任何 Google 套餐包含 Live API，必须使用 Gemini API 密钥。
 
 ### 静音检测
 
@@ -199,8 +199,8 @@ Whisper 有时会从静音或背景噪音中生成幻觉文字（如"Thank you f
 启动 gateway 以连接到消息平台：
 
 ```bash
-hermes gateway        # 启动 gateway（连接到已配置的平台）
-hermes gateway setup  # 首次配置的交互式设置向导
+synapse gateway        # 启动 gateway（连接到已配置的平台）
+synapse gateway setup  # 首次配置的交互式设置向导
 ```
 
 ### Discord：频道与私信
@@ -214,10 +214,10 @@ Bot 在 Discord 上支持两种交互模式：
 
 **私信（个人使用推荐）：** 直接与 Bot 开启私信并发送消息 — 无需 @提及。语音回复和所有命令与在频道中使用完全相同。
 
-**服务器频道：** Bot 仅在被 @提及时响应（例如 `@hermesbyt4 你好`）。请确保从提及弹窗中选择 **Bot 用户**，而非同名角色。
+**服务器频道：** Bot 仅在被 @提及时响应（例如 `@synapsebyt4 你好`）。请确保从提及弹窗中选择 **Bot 用户**，而非同名角色。
 
 :::tip
-如需在服务器频道中禁用提及要求，在 `~/.hermes/.env` 中添加：
+如需在服务器频道中禁用提及要求，在 `~/.synapse/.env` 中添加：
 ```bash
 DISCORD_REQUIRE_MENTION=false
 ```
@@ -328,7 +328,7 @@ Bot 会从以下路径自动加载编解码器：
 #### 4. 环境变量
 
 ```bash
-# ~/.hermes/.env
+# ~/.synapse/.env
 
 # Discord bot（已为文字功能配置）
 DISCORD_BOT_TOKEN=your-bot-token
@@ -345,7 +345,7 @@ DISCORD_ALLOWED_USERS=your-user-id
 ### 启动 Gateway
 
 ```bash
-hermes gateway        # 使用现有配置启动
+synapse gateway        # 使用现有配置启动
 ```
 
 Bot 应在几秒内在 Discord 中上线。
@@ -393,7 +393,7 @@ Bot 在播放 TTS 回复时会自动暂停音频监听，防止听到并重复�
 只有 `DISCORD_ALLOWED_USERS` 或 `DISCORD_ALLOWED_ROLES` 允许的用户才能通过语音进行交互；每次说话时都会为说话者检查身份组。其他用户的音频会被静默忽略。
 
 ```bash
-# ~/.hermes/.env
+# ~/.synapse/.env
 DISCORD_ALLOWED_USERS=284102345871466496
 ```
 
@@ -514,7 +514,7 @@ Bot 在服务器频道中默认需要 @提及。请确认：
 
 1. 输入 `@` 后选择 **Bot 用户**（带有 #discriminator），而非同名**角色**
 2. 或改用私信 — 无需提及
-3. 或在 `~/.hermes/.env` 中设置 `DISCORD_REQUIRE_MENTION=false`
+3. 或在 `~/.synapse/.env` 中设置 `DISCORD_REQUIRE_MENTION=false`
 
 ### Bot 加入语音频道但听不到我说话
 
@@ -526,7 +526,7 @@ Bot 在服务器频道中默认需要 @提及。请确认：
 
 - 验证 STT 是否可用：安装 `faster-whisper`（无需密钥）或设置 `GROQ_API_KEY` / `VOICE_TOOLS_OPENAI_KEY`
 - 检查 LLM 模型是否已配置且可访问
-- 查看 gateway 日志：`tail -f ~/.hermes/logs/gateway.log`
+- 查看 gateway 日志：`tail -f ~/.synapse/logs/gateway.log`
 
 ### Bot 有文字回复但语音频道中没有声音
 

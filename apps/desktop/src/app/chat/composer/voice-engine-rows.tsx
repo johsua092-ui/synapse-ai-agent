@@ -27,8 +27,8 @@ function isVoiceChatMode(value: string): value is VoiceChatMode {
 
 /**
  * Which engine the next voice conversation mounts: Auto (the first live
- * engine with a key, else chained), the chained speech-to-text → Hermes →
- * speech loop, or one live speech-to-speech engine delegating to Hermes.
+ * engine with a key, else chained), the chained speech-to-text → Synapse →
+ * speech loop, or one live speech-to-speech engine delegating to Synapse.
  *
  * Radio rows, not a toggle: the user is choosing between named things and the
  * checked row tells them which one the next press starts; the Auto row names

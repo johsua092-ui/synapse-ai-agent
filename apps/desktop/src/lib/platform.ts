@@ -6,7 +6,7 @@
  * definition so they can't disagree.
  *
  * Win10 vs Win11 is not visible here (both report NT 10.0). The real glass
- * gate is `hermesDesktop.glassSupported`, which main/preload compute from
+ * gate is `synapseDesktop.glassSupported`, which main/preload compute from
  * `os.release()`.
  */
 
@@ -31,24 +31,24 @@ export function rendererOsFamily(): 'linux' | 'macos' | 'windows' | undefined {
   return isWindowsPlatform() ? 'windows' : isMacPlatform() ? 'macos' : isLinuxPlatform() ? 'linux' : undefined
 }
 
-/** Globals the Hermes web server injects into the page it serves. */
+/** Globals the Synapse web server injects into the page it serves. */
 export interface BrowserHostGlobals {
-  __HERMES_AUTH_REQUIRED__?: boolean
-  __HERMES_BASE_PATH__?: string
-  __HERMES_DASHBOARD_PROFILE__?: string
+  __SYNAPSE_AUTH_REQUIRED__?: boolean
+  __SYNAPSE_BASE_PATH__?: string
+  __SYNAPSE_DASHBOARD_PROFILE__?: string
   /** Where a visitor with no account signs up; its presence means nothing runs until they do
    *  (lib/visitor-access.ts). Injected by the hosting that serves signed-out visitors. */
-  __HERMES_SIGN_UP_URL__?: string
-  __HERMES_UI_SURFACE__?: string
+  __SYNAPSE_SIGN_UP_URL__?: string
+  __SYNAPSE_UI_SURFACE__?: string
 }
 
 /**
  * The profile the server that served this page runs as: its gateway socket and its REST answer for
  * this profile when a request names none. Empty when the server cannot name its own home (a custom
- * HERMES_HOME), which the browser host reads as `default`.
+ * SYNAPSE_HOME), which the browser host reads as `default`.
  */
 export function browserLaunchProfile(): string {
-  return String((window as Window & BrowserHostGlobals).__HERMES_DASHBOARD_PROFILE__ ?? '').trim()
+  return String((window as Window & BrowserHostGlobals).__SYNAPSE_DASHBOARD_PROFILE__ ?? '').trim()
 }
 
 /** The profile a request that names none reaches: the one the server runs as, else `default`. */
@@ -66,7 +66,7 @@ export function browserLaunchProfileOrDefault(): string {
 export function hasBrowserHostBootstrap(): boolean {
   const win = window as Window & BrowserHostGlobals
 
-  return win.__HERMES_AUTH_REQUIRED__ === true || win.__HERMES_UI_SURFACE__ === 'webapp'
+  return win.__SYNAPSE_AUTH_REQUIRED__ === true || win.__SYNAPSE_UI_SURFACE__ === 'webapp'
 }
 
 /** Renderer host, independent of the OS or the gateway's connection mode. */
@@ -78,8 +78,8 @@ export function isBrowserHostedDesktop() {
   // The bridge writes the marker once it installs. During static module
   // evaluation, use the browser bootstrap globals too; otherwise an OS check
   // can classify a browser page as native before the marker is written.
-  return document.documentElement.dataset.hermesDesktopHost === 'browser' ||
-    (!window.hermesDesktop && hasBrowserHostBootstrap())
+  return document.documentElement.dataset.synapseDesktopHost === 'browser' ||
+    (!window.synapseDesktop && hasBrowserHostBootstrap())
 }
 
 /**

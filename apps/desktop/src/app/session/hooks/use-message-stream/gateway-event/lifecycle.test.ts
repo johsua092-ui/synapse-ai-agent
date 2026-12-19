@@ -4,7 +4,7 @@ import { act, cleanup, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { useStatusSnapshot } from '@/app/shell/hooks/use-status-snapshot'
-import { getStatus } from '@/hermes'
+import { getStatus } from '@/synapse'
 import { modelOptionsQueryKey } from '@/lib/model-options'
 import { $setupReadyTick } from '@/store/live-sync'
 import { $activeGatewayProfile } from '@/store/profile'
@@ -19,7 +19,7 @@ import {
 import { handleLifecycleEvent } from './lifecycle'
 import type { GatewayEventContext } from './types'
 
-vi.mock(import('@/hermes'), async importOriginal => ({
+vi.mock(import('@/synapse'), async importOriginal => ({
   ...(await importOriginal()),
   getStatus: vi.fn()
 }))
@@ -135,7 +135,7 @@ describe('handleLifecycleEvent multiplexed profile skins (HADESK-628)', () => {
 
   const synthwave = {
     name: 'synthwave-84',
-    profile: 'hermes-contributor',
+    profile: 'synapse-contributor',
     colors: { background: '#262335', ui_accent: '#ff7edb', banner_text: '#f4eee4' },
     customCSS: ':root { --portal-skin-window: #1c1528; }'
   }
@@ -143,7 +143,7 @@ describe('handleLifecycleEvent multiplexed profile skins (HADESK-628)', () => {
   beforeEach(() => {
     window.localStorage.clear()
     __resetBackendSkinSync()
-    $activeGatewayProfile.set('hermes-contributor')
+    $activeGatewayProfile.set('synapse-contributor')
   })
 
   afterEach(() => {
@@ -153,22 +153,22 @@ describe('handleLifecycleEvent multiplexed profile skins (HADESK-628)', () => {
   })
 
   it('seeds served secondary profile skins from gateway.ready without misattributing launch-home skin', () => {
-    // Primary socket stamps event.profile to the active profile (hermes-contributor),
+    // Primary socket stamps event.profile to the active profile (synapse-contributor),
     // while ready.skin belongs to default (skin_profile: 'default').
     const readyPayload = {
       skin: { name: 'ares', colors: { background: '#111111', ui_accent: '#ff0000' }, customCSS: '.def {}' },
       skin_profile: 'default',
       profile_skins: {
-        'hermes-contributor': synthwave
+        'synapse-contributor': synthwave
       }
     }
 
     expect(
-      handleLifecycleEvent(skinEventCtx('gateway.ready', readyPayload, { eventProfile: 'hermes-contributor' }))
+      handleLifecycleEvent(skinEventCtx('gateway.ready', readyPayload, { eventProfile: 'synapse-contributor' }))
     ).toBe(true)
 
     expect($backendThemes.get()['synthwave-84']?.name).toBe('synthwave-84')
-    expect($backendProfileSkins.get()['hermes-contributor']).toBe('synthwave-84')
+    expect($backendProfileSkins.get()['synapse-contributor']).toBe('synthwave-84')
     expect($backendProfileSkins.get().default).toBe('ares')
     expect($pendingSkinApply.get()).toBeNull()
     // Default's built-in customCSS must not clobber the active secondary profile's CSS store.
@@ -176,7 +176,7 @@ describe('handleLifecycleEvent multiplexed profile skins (HADESK-628)', () => {
   })
 
   it('applies skin.changed for the active secondary profile on the shared primary socket', () => {
-    expect(handleLifecycleEvent(skinEventCtx('skin.changed', synthwave, { eventProfile: 'hermes-contributor' }))).toBe(
+    expect(handleLifecycleEvent(skinEventCtx('skin.changed', synthwave, { eventProfile: 'synapse-contributor' }))).toBe(
       true
     )
 
@@ -192,10 +192,10 @@ describe('handleLifecycleEvent multiplexed profile skins (HADESK-628)', () => {
       customCSS: '.default-only {}'
     }
 
-    // Even though use-gateway-boot stamps event.profile='hermes-contributor' on session-less
-    // shared-primary events, payload.profile='default' must keep it off hermes-contributor.
+    // Even though use-gateway-boot stamps event.profile='synapse-contributor' on session-less
+    // shared-primary events, payload.profile='default' must keep it off synapse-contributor.
     expect(
-      handleLifecycleEvent(skinEventCtx('skin.changed', defaultChanged, { eventProfile: 'hermes-contributor' }))
+      handleLifecycleEvent(skinEventCtx('skin.changed', defaultChanged, { eventProfile: 'synapse-contributor' }))
     ).toBe(true)
 
     expect($pendingSkinApply.get()).toBeNull()
@@ -210,9 +210,9 @@ describe('handleLifecycleEvent multiplexed profile skins (HADESK-628)', () => {
 
     expect($pendingSkinApply.get()).toBeNull()
     expect($backendThemes.get()['synthwave-84']).toBeUndefined()
-    expect($backendProfileSkins.get()['hermes-contributor']).toBe('synthwave-84')
+    expect($backendProfileSkins.get()['synapse-contributor']).toBe('synthwave-84')
 
-    $activeGatewayProfile.set('hermes-contributor')
+    $activeGatewayProfile.set('synapse-contributor')
     expect($backendThemes.get()['synthwave-84']?.name).toBe('synthwave-84')
   })
 
@@ -233,7 +233,7 @@ describe('handleLifecycleEvent multiplexed profile skins (HADESK-628)', () => {
         {
           skin: neon('#101010', 'default'),
           skin_profile: 'default',
-          profile_skins: { 'hermes-contributor': neon('#202020', 'hermes-contributor') }
+          profile_skins: { 'synapse-contributor': neon('#202020', 'synapse-contributor') }
         },
         { eventProfile: 'default' }
       )
@@ -241,11 +241,11 @@ describe('handleLifecycleEvent multiplexed profile skins (HADESK-628)', () => {
     expect(background()).toBe('#101010')
 
     handleLifecycleEvent(
-      skinEventCtx('skin.changed', neon('#303030', 'hermes-contributor'), { eventProfile: 'default' })
+      skinEventCtx('skin.changed', neon('#303030', 'synapse-contributor'), { eventProfile: 'default' })
     )
     expect(background()).toBe('#101010')
 
-    $activeGatewayProfile.set('hermes-contributor')
+    $activeGatewayProfile.set('synapse-contributor')
     expect(background()).toBe('#303030')
 
     $activeGatewayProfile.set('default')
@@ -257,18 +257,18 @@ describe('handleLifecycleEvent multiplexed profile skins (HADESK-628)', () => {
       skinEventCtx(
         'gateway.ready',
         { skin: { name: 'default' }, skin_profile: 'default', ...(profileSkins && { profile_skins: profileSkins }) },
-        { eventProfile: 'hermes-contributor' }
+        { eventProfile: 'synapse-contributor' }
       )
 
-    handleLifecycleEvent(ready({ 'hermes-contributor': synthwave }))
-    expect($backendProfileSkins.get()['hermes-contributor']).toBe('synthwave-84')
+    handleLifecycleEvent(ready({ 'synapse-contributor': synthwave }))
+    expect($backendProfileSkins.get()['synapse-contributor']).toBe('synthwave-84')
 
     // A ready without the host-scoped list (a profile-bound socket, an older backend) says nothing.
     handleLifecycleEvent(ready())
-    expect($backendProfileSkins.get()['hermes-contributor']).toBe('synthwave-84')
+    expect($backendProfileSkins.get()['synapse-contributor']).toBe('synthwave-84')
 
     handleLifecycleEvent(ready({}))
-    expect($backendProfileSkins.get()['hermes-contributor']).toBeUndefined()
+    expect($backendProfileSkins.get()['synapse-contributor']).toBeUndefined()
   })
 
   it('repaints a skin a reconnect reported back on stock when that profile switches to it again', () => {
@@ -276,16 +276,16 @@ describe('handleLifecycleEvent multiplexed profile skins (HADESK-628)', () => {
       skinEventCtx(
         'gateway.ready',
         { skin: { name: 'default' }, skin_profile: 'default', profile_skins: profileSkins },
-        { eventProfile: 'hermes-contributor' }
+        { eventProfile: 'synapse-contributor' }
       )
 
-    handleLifecycleEvent(skinEventCtx('skin.changed', synthwave, { eventProfile: 'hermes-contributor' }))
+    handleLifecycleEvent(skinEventCtx('skin.changed', synthwave, { eventProfile: 'synapse-contributor' }))
     expect($pendingSkinApply.get()).toBe('synthwave-84')
     $pendingSkinApply.set(null) // the provider consumed it
 
     // Back on stock while disconnected, then switched to synthwave again after the reconnect.
     handleLifecycleEvent(ready({}))
-    handleLifecycleEvent(skinEventCtx('skin.changed', synthwave, { eventProfile: 'hermes-contributor' }))
+    handleLifecycleEvent(skinEventCtx('skin.changed', synthwave, { eventProfile: 'synapse-contributor' }))
     expect($pendingSkinApply.get()).toBe('synthwave-84')
   })
 
@@ -299,14 +299,14 @@ describe('handleLifecycleEvent multiplexed profile skins (HADESK-628)', () => {
           skin: { name: 'default' },
           skin_profile: 'default',
           profile_skins: {
-            'hermes-contributor': { name: 'mono', profile: 'hermes-contributor', customCSS: '.work-mono {}' }
+            'synapse-contributor': { name: 'mono', profile: 'synapse-contributor', customCSS: '.work-mono {}' }
           }
         },
         { eventProfile: 'default' }
       )
     )
 
-    $activeGatewayProfile.set('hermes-contributor')
+    $activeGatewayProfile.set('synapse-contributor')
     expect($backendCustomCSS.get().mono).toBe('.work-mono {}')
 
     // default never reported mono: a saved Desktop mono pick there paints stock Mono.
@@ -324,7 +324,7 @@ describe('handleLifecycleEvent multiplexed profile skins (HADESK-628)', () => {
           skin: { name: 'mono', customCSS: '.default-mono {}' },
           skin_profile: 'default',
           profile_skins: {
-            'hermes-contributor': { name: 'mono', profile: 'hermes-contributor', customCSS: '.work-mono {}' }
+            'synapse-contributor': { name: 'mono', profile: 'synapse-contributor', customCSS: '.work-mono {}' }
           }
         },
         { eventProfile: 'default' }
@@ -332,7 +332,7 @@ describe('handleLifecycleEvent multiplexed profile skins (HADESK-628)', () => {
     )
     expect($backendCustomCSS.get().mono).toBe('.default-mono {}')
 
-    $activeGatewayProfile.set('hermes-contributor')
+    $activeGatewayProfile.set('synapse-contributor')
     expect($backendCustomCSS.get().mono).toBe('.work-mono {}')
 
     $activeGatewayProfile.set('default')
@@ -344,45 +344,45 @@ describe('handleLifecycleEvent multiplexed profile skins (HADESK-628)', () => {
       skinEventCtx(
         'gateway.ready',
         { skin: launchSkin, skin_profile: 'default', profile_skins: profileSkins },
-        { eventProfile: 'hermes-contributor' }
+        { eventProfile: 'synapse-contributor' }
       )
 
-    const stockCSS = { name: 'default', profile: 'hermes-contributor', customCSS: '.work-stock {}' }
+    const stockCSS = { name: 'default', profile: 'synapse-contributor', customCSS: '.work-stock {}' }
     const launchStockCSS = { name: 'default', customCSS: '.launch-stock {}' }
 
     // On screen: the stylesheet of its old `default` skin goes, and so does its fallback. Its mono
     // overlay stays for a saved mono pick, as it does after a live switch to stock.
-    handleLifecycleEvent(skinEventCtx('skin.changed', stockCSS, { eventProfile: 'hermes-contributor' }))
+    handleLifecycleEvent(skinEventCtx('skin.changed', stockCSS, { eventProfile: 'synapse-contributor' }))
     handleLifecycleEvent(
-      ready({ 'hermes-contributor': { name: 'mono', profile: 'hermes-contributor', customCSS: '.work-mono {}' } })
+      ready({ 'synapse-contributor': { name: 'mono', profile: 'synapse-contributor', customCSS: '.work-mono {}' } })
     )
     expect($backendCustomCSS.get().nous).toBe('.work-stock {}')
     $pendingSkinApply.set(null)
 
     handleLifecycleEvent(ready({}))
     expect($backendCustomCSS.get().nous).toBeUndefined()
-    expect($backendProfileSkins.get()['hermes-contributor']).toBeUndefined()
+    expect($backendProfileSkins.get()['synapse-contributor']).toBeUndefined()
     expect($backendCustomCSS.get().mono).toBe('.work-mono {}')
 
     // In the background: the profile on screen keeps its own `default` stylesheet, and switching back
     // never brings the left-out profile's old one back.
-    handleLifecycleEvent(ready({ 'hermes-contributor': stockCSS }))
+    handleLifecycleEvent(ready({ 'synapse-contributor': stockCSS }))
     $activeGatewayProfile.set('default')
     handleLifecycleEvent(ready({}, launchStockCSS))
     expect($backendCustomCSS.get().nous).toBe('.launch-stock {}')
-    $activeGatewayProfile.set('hermes-contributor')
+    $activeGatewayProfile.set('synapse-contributor')
     expect($backendCustomCSS.get().nous).toBeUndefined()
 
     // The backend never left `default`: a later CSS edit there repaints the stylesheet without an
     // activation over a saved pick, while a switch back to mono repaints.
-    handleLifecycleEvent(skinEventCtx('skin.changed', stockCSS, { eventProfile: 'hermes-contributor' }))
+    handleLifecycleEvent(skinEventCtx('skin.changed', stockCSS, { eventProfile: 'synapse-contributor' }))
     $pendingSkinApply.set(null)
     handleLifecycleEvent(ready({}))
     handleLifecycleEvent(
       skinEventCtx(
         'skin.changed',
         { ...stockCSS, customCSS: '.work-stock-v2 {}' },
-        { eventProfile: 'hermes-contributor' }
+        { eventProfile: 'synapse-contributor' }
       )
     )
     expect($backendCustomCSS.get().nous).toBe('.work-stock-v2 {}')
@@ -391,8 +391,8 @@ describe('handleLifecycleEvent multiplexed profile skins (HADESK-628)', () => {
     handleLifecycleEvent(
       skinEventCtx(
         'skin.changed',
-        { name: 'mono', profile: 'hermes-contributor' },
-        { eventProfile: 'hermes-contributor' }
+        { name: 'mono', profile: 'synapse-contributor' },
+        { eventProfile: 'synapse-contributor' }
       )
     )
     expect($pendingSkinApply.get()).toBe('mono')

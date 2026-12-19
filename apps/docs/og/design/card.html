@@ -171,10 +171,10 @@ function ramp(t){
 
 function footer(t){
   ctx.fillStyle = 'rgba(138,138,242,0.28)'; ctx.fillRect(100, 458, 1000, 1);
-  mono('hermesagent.com/docs', 100, 516, 27, INK, 500);
+  mono('synapseagent.com/docs', 100, 516, 27, INK, 500);
   ctx.font = '500 27px "DM Mono"';
-  const lw = ctx.measureText('$ hermes').width, cw = ctx.measureText('M').width, x = 1100 - lw - cw - 8;
-  mono('$', x, 516, 27, META, 500); mono('  hermes', x, 516, 27, INK, 500);
+  const lw = ctx.measureText('$ synapse').width, cw = ctx.measureText('M').width, x = 1100 - lw - cw - 8;
+  mono('$', x, 516, 27, META, 500); mono('  synapse', x, 516, 27, INK, 500);
   const on = t === null ? true : ((t*5) % 1) < 0.55;           // 5 blinks per loop -> seamless
   if (on){ ctx.fillStyle = RAMP[2]; ctx.fillRect(x + lw + 8, 494, cw, 28); }
 }
@@ -207,7 +207,7 @@ function render(t){
     let size = 168;
     do { ctx.font = `300 ${size}px Oswald`; size -= 4; } while (ctx.measureText(TITLE).width > 740 && size > 64);
     ctx.fillStyle = INK; ctx.textAlign = 'left'; ctx.fillText(TITLE, 94, ty + (sec ? 18 : 30));
-    const desc = DESC || 'Hermes Agent documentation — the self-improving AI agent';
+    const desc = DESC || 'Synapse Agent documentation — the self-improving AI agent';
     ctx.font = '400 29px "Mona Sans"';
     const lines = wrap(desc, 1000).slice(0, 2);
     ctx.fillStyle = RAMP[6];

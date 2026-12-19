@@ -10,7 +10,7 @@ import queue
 import threading
 from types import SimpleNamespace
 
-import hermes_yaml as yaml
+import synapse_yaml as yaml
 import pytest
 
 from agent.completion_notices.rendering import format_process_notification

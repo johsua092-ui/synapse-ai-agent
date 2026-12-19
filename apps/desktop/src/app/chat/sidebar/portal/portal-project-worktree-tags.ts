@@ -1,4 +1,4 @@
-import type { SessionInfo } from '@/hermes'
+import type { SessionInfo } from '@/synapse'
 import type { PortalProject } from '@/store/portal-projects'
 
 import { kanbanWorktreeDir, type SidebarProjectTree, type SidebarSessionGroup } from '../projects/workspace-groups'

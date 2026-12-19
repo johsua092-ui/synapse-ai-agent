@@ -26,13 +26,13 @@ from tests.e2e.core.windows import _helpers as H
 
 @pytest.fixture
 def gateway(tmp_path):
-    root = tmp_path / "hermes-e2e-reuse"
-    (root / "hermes").mkdir(parents=True)
+    root = tmp_path / "synapse-e2e-reuse"
+    (root / "synapse").mkdir(parents=True)
     since = time.time() - 5.0
     proc = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)", str(root / "gateway"), "run"],
                             cwd=root, stdin=subprocess.DEVNULL)
     try:
-        yield SimpleNamespace(root=root, hermes_home=root / "hermes"), since, proc
+        yield SimpleNamespace(root=root, synapse_home=root / "synapse"), since, proc
     finally:
         proc.kill()
         proc.wait(timeout=30)

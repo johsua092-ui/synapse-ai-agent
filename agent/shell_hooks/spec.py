@@ -81,7 +81,7 @@ class ShellHookSpec(_ToolMatcherMixin):
 
 
 def iter_configured_hooks(cfg: Optional[dict[str, Any]]) -> list[ShellHookSpec]:
-    """Parse config hooks without registering (``hermes hooks list`` / doctor)."""
+    """Parse config hooks without registering (``synapse hooks list`` / doctor)."""
     return _parse_hooks_block(cfg.get("hooks")) if isinstance(cfg, dict) else []
 
 
@@ -93,7 +93,7 @@ def _parse_hooks_block(hooks_cfg: Any) -> list[ShellHookSpec]:
 def _parse_hooks(hooks_cfg: Any) -> tuple[list[ShellHookSpec], bool]:
     """``(specs, complete)``: ``complete`` is False when an entry was dropped as malformed (a typo
     must not read as a deliberate removal); an absent or empty ``hooks:`` is complete."""
-    from hermes_cli.plugins import SHELL_UNSUPPORTED_HOOKS, VALID_HOOKS
+    from synapse_cli.plugins import SHELL_UNSUPPORTED_HOOKS, VALID_HOOKS
     if hooks_cfg is None:
         return [], True
     if not isinstance(hooks_cfg, dict):

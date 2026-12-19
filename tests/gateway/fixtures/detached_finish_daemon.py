@@ -10,7 +10,7 @@ from gateway import session_worker
 
 
 request = session_worker.worker_request
-home = Path(os.environ['HERMES_HOME'])
+home = Path(os.environ['SYNAPSE_HOME'])
 is_successor = (home / 'before-finish.json').exists()
 
 

@@ -161,7 +161,7 @@ describe('the sidebar’s foot while sign up is required', () => {
   it('offers Create an Account first, and the usage-stats question only once sign up is behind them', async () => {
     $visitorAccess.set({ kind: 'sign_up_required', signUpUrl: 'https://portal.example/sign-up' })
     const assign = vi.fn()
-    vi.stubGlobal('location', { href: 'https://hermes.example/#/', assign })
+    vi.stubGlobal('location', { href: 'https://synapse.example/#/', assign })
     const first = renderApp()
 
     const offer = await screen.findByRole('button', { name: name => name.startsWith(account.title) })

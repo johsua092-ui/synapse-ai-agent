@@ -1,4 +1,4 @@
-import { contrastRatio } from '@hermes/shared/color'
+import { contrastRatio } from '@synapse/shared/color'
 import { describe, expect, it } from 'vitest'
 
 import { portalTheme } from './portal'

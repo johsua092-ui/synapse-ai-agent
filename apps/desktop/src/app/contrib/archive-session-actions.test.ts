@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { SessionInfo } from '@/hermes'
+import type { SessionInfo } from '@/synapse'
 import { rememberArchivedSession, resetArchiveUndoHistory } from '@/store/archive-undo'
 import { setSelectedStoredSessionId } from '@/store/session'
 

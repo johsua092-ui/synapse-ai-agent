@@ -57,13 +57,13 @@ def test_registered_sandbox_keeps_shell_exports_off_disk(tmp_path: Path) -> None
         assert result["cwd"] == str(tmp_path / "scratch") and env.cwd == str(tmp_path)
         reply = env.execute('echo "$BOX_login:$BOX_command:$BOX_READY:$TEST_TOKEN"')
         assert reply["output"].strip() == "1:1:yes:synthetic-value"
-        snapshots = "".join(p.read_text() for p in tmp_path.glob("hermes-snap-*.sh"))
+        snapshots = "".join(p.read_text() for p in tmp_path.glob("synapse-snap-*.sh"))
         assert "ordinary" in snapshots and "synthetic-value" not in snapshots
         service = env.start_process("check", ["sh", "-c", 'echo "$BOX_service"'])
         assert service.stdout.readline() == b"0\n"
     finally:
         env.cleanup()
-    assert not list(tmp_path.glob("hermes-snap-*.sh"))
+    assert not list(tmp_path.glob("synapse-snap-*.sh"))
 
 
 def test_missing_prefix_never_runs_an_unwrapped_command(tmp_path: Path) -> None:

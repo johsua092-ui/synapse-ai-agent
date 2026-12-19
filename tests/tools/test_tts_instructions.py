@@ -12,7 +12,7 @@ import pytest
 
 @pytest.fixture(autouse=True)
 def clean_env(monkeypatch):
-    for key in ("OPENAI_API_KEY", "HERMES_SESSION_PLATFORM"):
+    for key in ("OPENAI_API_KEY", "SYNAPSE_SESSION_PLATFORM"):
         monkeypatch.delenv(key, raising=False)
 
 # ---------------------------------------------------------------------------
@@ -48,7 +48,7 @@ class TestOpenaiBackendInstructions:
         voice than alloy; a per-call instruction still wins."""
         import copy
 
-        from hermes_cli.config_defaults import DEFAULT_CONFIG
+        from synapse_cli.config_defaults import DEFAULT_CONFIG
         stock = copy.deepcopy(DEFAULT_CONFIG["tts"])
 
         sent = self._run(tmp_path, monkeypatch, tts_config=stock).call_args[1]
@@ -68,7 +68,7 @@ class TestOpenaiBackendInstructions:
         compatible servers get alloy when the user never chose a voice; a chosen voice is kept."""
         import copy
 
-        from hermes_cli.config_defaults import DEFAULT_CONFIG
+        from synapse_cli.config_defaults import DEFAULT_CONFIG
         stock = copy.deepcopy(DEFAULT_CONFIG["tts"])
         stock["openai"].update(openai_section)
 

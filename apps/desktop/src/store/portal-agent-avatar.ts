@@ -67,11 +67,11 @@ export function formatOrbShape(index: number, inverted = false): string {
   return inverted ? `orb:${clamped}:inv` : `orb:${clamped}`
 }
 
-/** Deterministic avatar index in 0..255 for a profile name; default/hermes gets avatar-031 (index 30). */
+/** Deterministic avatar index in 0..255 for a profile name; default/synapse gets avatar-031 (index 30). */
 export function defaultAvatarIndexFor(profile: null | string | undefined): number {
   const key = normalizeProfileKey(profile)
 
-  if (key === 'default' || key === 'hermes') {
+  if (key === 'default' || key === 'synapse') {
     return DEFAULT_AGENT_AVATAR_INDEX
   }
 
@@ -110,7 +110,7 @@ function sanitizePersistedAvatarConfig(value: unknown): Omit<PortalAgentAvatarCo
 
 /** Compact per-agent orb preferences persisted in localStorage (base64 photos stay in memory below). */
 export const $portalAgentAvatars = persistentAtom<Record<string, PortalAgentAvatarConfig>>(
-  'hermes.desktop.portalAgentAvatars.v1',
+  'synapse.desktop.portalAgentAvatars.v1',
   {},
   Codecs.json(value => {
     if (!value || typeof value !== 'object' || Array.isArray(value)) {

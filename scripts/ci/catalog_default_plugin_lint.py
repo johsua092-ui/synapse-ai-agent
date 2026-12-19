@@ -19,9 +19,9 @@ _DEFAULT_REBUILD_GUIDANCE = (
     "rebuild forces `uv lock`/`uv sync` and a ~1 GB `uv-cache` seed copy on Windows (minutes on "
     "first launch). How to avoid triggering a rebuild: "
     "(1) drop `[build-system]` / `tool.uv.package = true` if the plugin does not need wheel installation; "
-    "(2) use dependencies already shipped in Hermes core (e.g. `httpx`, `PyJWT[crypto]`, "
+    "(2) use dependencies already shipped in Synapse core (e.g. `httpx`, `PyJWT[crypto]`, "
     "`cryptography`, `fastapi`, `pydantic`) instead of introducing new third-party packages; or "
-    "(3) if the dependency is genuinely required for a default plugin, add it to Hermes core's "
+    "(3) if the dependency is genuinely required for a default plugin, add it to Synapse core's "
     "`pyproject.toml` first."
 )
 
@@ -52,7 +52,7 @@ def _pinned_python_version(project_root: Path | None = None) -> tuple[str, str]:
 def _default_plugin_check_targets(
     project_root: Path | None = None,
 ) -> tuple[tuple[str, str, dict[str, str]], ...]:
-    """Representative desktop targets using Hermes's pinned Python version from ``pm/lock.json``."""
+    """Representative desktop targets using Synapse's pinned Python version from ``pm/lock.json``."""
     full_ver, minor_ver = _pinned_python_version(project_root)
     return (
         ("linux", "linux-x64", {
@@ -185,7 +185,7 @@ def check_default_plugin_venv_rebuild(
     reasons = list(other_reasons)
     if unsat_ordered:
         reasons.append(
-            "unsatisfied Python requirement(s) not in Hermes core base environment: "
+            "unsatisfied Python requirement(s) not in Synapse core base environment: "
             + ", ".join(unsat_ordered)
         )
     reason = "; ".join(reasons) or "triggers PM workspace membership"

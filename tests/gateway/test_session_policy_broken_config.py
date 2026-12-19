@@ -17,7 +17,7 @@ DENY = 'approvals:\n  deny:\n    - "./scripts/deploy.sh*"\n'
 def config(tmp_path, monkeypatch):
     home = tmp_path / "home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     path = home / "config.yaml"
     yield path
     path.chmod(0o600)

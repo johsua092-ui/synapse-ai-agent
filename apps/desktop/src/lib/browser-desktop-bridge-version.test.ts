@@ -7,10 +7,10 @@ import { clearWebappSession } from '@/test/webapp-session'
 import { installBrowserDesktopBridge } from './browser-desktop-bridge'
 
 type RelayWindow = Window & {
-  __HERMES_AUTH_REQUIRED__?: boolean
-  __HERMES_BASE_PATH__?: string
-  __HERMES_UI_SURFACE__?: string
-  hermesDesktop?: Window['hermesDesktop']
+  __SYNAPSE_AUTH_REQUIRED__?: boolean
+  __SYNAPSE_BASE_PATH__?: string
+  __SYNAPSE_UI_SURFACE__?: string
+  synapseDesktop?: Window['synapseDesktop']
 }
 
 const win = window as unknown as RelayWindow
@@ -29,11 +29,11 @@ const MINI: DesktopRegistryConnection = {
 const json = (body: unknown) => new Response(JSON.stringify(body), { headers: { 'content-type': 'application/json' } })
 
 afterEach(() => {
-  delete win.__HERMES_AUTH_REQUIRED__
-  delete win.__HERMES_BASE_PATH__
-  delete win.__HERMES_UI_SURFACE__
+  delete win.__SYNAPSE_AUTH_REQUIRED__
+  delete win.__SYNAPSE_BASE_PATH__
+  delete win.__SYNAPSE_UI_SURFACE__
   clearWebappSession()
-  Reflect.deleteProperty(win, 'hermesDesktop')
+  Reflect.deleteProperty(win, 'synapseDesktop')
   vi.unstubAllGlobals()
 })
 
@@ -43,12 +43,12 @@ it("labels the app with the serving host's version and a relayed gateway's backe
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: URL, init?: RequestInit) => {
-      if (new Headers(init?.headers).get('X-Hermes-Background') === '1') {
+      if (new Headers(init?.headers).get('X-Synapse-Background') === '1') {
         backgroundReads.push(url.pathname)
       }
 
       const routes: Record<string, unknown> = {
-        '/hermes/api/gateway-connections': {
+        '/synapse/api/gateway-connections': {
           connections: [{ id: 'local', kind: 'local', label: 'Hub', tokenPreview: null, tokenSet: false }, MINI],
           lastUsed: 'local',
           launchMode: 'primary',
@@ -56,18 +56,18 @@ it("labels the app with the serving host's version and a relayed gateway's backe
           secureTokenStorage: true,
           version: 2
         },
-        '/hermes/api/health': { version: '1.0.3' },
-        '/hermes/api/relay/mini/api/health': { version: '1.0.2' }
+        '/synapse/api/health': { version: '1.0.3' },
+        '/synapse/api/relay/mini/api/health': { version: '1.0.2' }
       }
 
       return json(routes[url.pathname] ?? {})
     })
   )
-  win.__HERMES_AUTH_REQUIRED__ = true
-  win.__HERMES_BASE_PATH__ = '/hermes'
-  win.__HERMES_UI_SURFACE__ = 'webapp'
+  win.__SYNAPSE_AUTH_REQUIRED__ = true
+  win.__SYNAPSE_BASE_PATH__ = '/synapse'
+  win.__SYNAPSE_UI_SURFACE__ = 'webapp'
   expect(installBrowserDesktopBridge()).toBe(true)
-  const desktop = win.hermesDesktop!
+  const desktop = win.synapseDesktop!
   await desktop.connections!.list()
 
   await expect(desktop.getVersion({ connectionId: 'mini' })).resolves.toMatchObject({
@@ -76,5 +76,5 @@ it("labels the app with the serving host's version and a relayed gateway's backe
   })
   await expect(desktop.getVersion()).resolves.toMatchObject({ appVersion: '1.0.3', backendVersion: '1.0.3' })
   // A label refresh never wakes a sleeping Cloud machine or prompts a sign-in.
-  expect(backgroundReads).toContain('/hermes/api/relay/mini/api/health')
+  expect(backgroundReads).toContain('/synapse/api/relay/mini/api/health')
 })

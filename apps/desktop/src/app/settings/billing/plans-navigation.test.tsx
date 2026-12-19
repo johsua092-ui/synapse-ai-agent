@@ -35,7 +35,7 @@ vi.mock('./api', () => ({
   })
 }))
 
-const originalDesktop = window.hermesDesktop
+const originalDesktop = window.synapseDesktop
 
 function LocationHarness() {
   const { search } = useLocation()
@@ -73,10 +73,10 @@ beforeEach(() => {
   const fixture = billingDevFixtures['free-personal']
   apiMocks.fetchBillingState.mockResolvedValue(fixture.billing)
   apiMocks.fetchSubscriptionState.mockResolvedValue(fixture.subscription)
-  window.hermesDesktop = {
+  window.synapseDesktop = {
     ...originalDesktop,
     api: vi.fn(async () => ({ ok: false, status: 503, error: 'offline' }))
-  } as typeof window.hermesDesktop
+  } as typeof window.synapseDesktop
 })
 
 afterEach(() => {
@@ -84,7 +84,7 @@ afterEach(() => {
   $shellChoice.set(null)
   $profiles.set([])
   vi.clearAllMocks()
-  window.hermesDesktop = originalDesktop
+  window.synapseDesktop = originalDesktop
 })
 
 describe('Settings Plans back arrow navigation (HADESK-424)', () => {

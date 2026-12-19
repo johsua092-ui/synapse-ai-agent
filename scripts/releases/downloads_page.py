@@ -8,10 +8,10 @@ from urllib.parse import quote
 
 from scripts.releases import r2, semver, stable, versioning
 
-DEFAULT_REPO = "NousResearch/hermes-agent"
+DEFAULT_REPO = "NousResearch/synapse-agent"
 
 _ASSET_RE = re.compile(
-    r"^(?P<app>HermesBundled|HermesLight)-(?P<version>[^-]+)"
+    r"^(?P<app>SynapseBundled|SynapseLight)-(?P<version>[^-]+)"
     r"-(?P<os>mac|win|linux)-(?P<arch>x86_64|x64|arm64)\.(?P<ext>dmg|msixbundle|msix|AppImage)$"
 )
 _VALID_ASSETS = frozenset({
@@ -38,12 +38,12 @@ _KIND_LABEL = {
     "msix": "MSIX",
     "AppImage": "AppImage",
 }
-_BUNDLED_SECTION_TITLE = "Hermes Desktop"
-_LIGHT_SECTION_TITLE = "Hermes Light (remote-only client)"
+_BUNDLED_SECTION_TITLE = "Synapse Desktop"
+_LIGHT_SECTION_TITLE = "Synapse Light (remote-only client)"
 VERIFIED_MSIXBUNDLE_LABEL = "MSIXBUNDLE (automatic updates)"
 WINDOWS_APPINSTALLER_ARCH_LABEL = "Universal (x64 + ARM64)"
 WINDOWS_APPINSTALLER_LABEL = "App Installer (automatic updates)"
-LINUX_ROWS_MARKER = "<!-- hermes-linux-rows -->"
+LINUX_ROWS_MARKER = "<!-- synapse-linux-rows -->"
 _EXT_PRIORITY = {"msixbundle": 2, "msix": 1}
 _ROW_ORDER = [("mac", "arm64"), ("win", "x64"), ("win", "arm64"),
               ("linux", "x64"), ("linux", "arm64")]
@@ -65,23 +65,23 @@ _PAGE_STYLE = (
     "th{font-weight:600}a{color:#0a58ca}code{font-size:.95em;white-space:pre-wrap;overflow-wrap:anywhere}"
 )
 
-_BUILD_META_RE = re.compile(r'<meta name="hermes-build" content="([^"]*)"')
+_BUILD_META_RE = re.compile(r'<meta name="synapse-build" content="([^"]*)"')
 
 _COMMIT_CLAIM_ASSETS = (
-    ("Windows", "Universal (x64 + arm64)", "MSIXBUNDLE", r"^HermesBundled-[^-]+-win\.msixbundle$"),
-    ("Windows", "x86 (64-bit)", "MSIXBUNDLE", r"^HermesBundled-[^-]+-win-x64\.msixbundle$"),
-    ("Windows", "ARM (arm64 / aarch64)", "MSIXBUNDLE", r"^HermesBundled-[^-]+-win-arm64\.msixbundle$"),
-    ("Windows", "x86 (64-bit)", "MSIX", r"^HermesBundled-[^-]+-win-x64\.msix$"),
-    ("Windows", "ARM (arm64 / aarch64)", "MSIX", r"^HermesBundled-[^-]+-win-arm64\.msix$"),
-    ("macOS", "Apple Silicon (M-series)", "DMG", r"^HermesBundled-[^-]+-mac-arm64\.dmg$"),
-    ("macOS", "Apple Silicon (M-series)", "ZIP", r"^HermesBundled-[^-]+-mac-arm64\.zip$"),
+    ("Windows", "Universal (x64 + arm64)", "MSIXBUNDLE", r"^SynapseBundled-[^-]+-win\.msixbundle$"),
+    ("Windows", "x86 (64-bit)", "MSIXBUNDLE", r"^SynapseBundled-[^-]+-win-x64\.msixbundle$"),
+    ("Windows", "ARM (arm64 / aarch64)", "MSIXBUNDLE", r"^SynapseBundled-[^-]+-win-arm64\.msixbundle$"),
+    ("Windows", "x86 (64-bit)", "MSIX", r"^SynapseBundled-[^-]+-win-x64\.msix$"),
+    ("Windows", "ARM (arm64 / aarch64)", "MSIX", r"^SynapseBundled-[^-]+-win-arm64\.msix$"),
+    ("macOS", "Apple Silicon (M-series)", "DMG", r"^SynapseBundled-[^-]+-mac-arm64\.dmg$"),
+    ("macOS", "Apple Silicon (M-series)", "ZIP", r"^SynapseBundled-[^-]+-mac-arm64\.zip$"),
     ("Termux (Android)", "ARM64 (aarch64)", ".deb", r"^.*\.deb$"),
 )
 
 
 def parse_assets(names: list[str]) -> dict[str, dict[tuple[str, str], tuple[str, str]]]:
     """{app: {(os, arch): (full_key, ext)}} for table-shaped assets only."""
-    out: dict[str, dict[tuple[str, str], tuple[str, str]]] = {"HermesBundled": {}, "HermesLight": {}}
+    out: dict[str, dict[tuple[str, str], tuple[str, str]]] = {"SynapseBundled": {}, "SynapseLight": {}}
     for name in names:
         base = name.rsplit("/", 1)[-1]
         match = _ASSET_RE.match(base)
@@ -100,7 +100,7 @@ def parse_assets(names: list[str]) -> dict[str, dict[tuple[str, str], tuple[str,
 
 
 def _has_bundled_windows_assets(assets_by_app: dict) -> bool:
-    bundled = assets_by_app.get("HermesBundled") or {}
+    bundled = assets_by_app.get("SynapseBundled") or {}
     return any(slot in bundled for slot in (("win", "x64"), ("win", "arm64")))
 
 
@@ -119,7 +119,7 @@ def table_rows(
 ) -> list[tuple[str, list[tuple[str, str, str, str]]]]:
     """[(section title, [(os label, arch label, kind label, object key), ...]), ...]."""
     sections: list[tuple[str, list[tuple[str, str, str, str]]]] = []
-    for app, title in (("HermesBundled", _BUNDLED_SECTION_TITLE), ("HermesLight", _LIGHT_SECTION_TITLE)):
+    for app, title in (("SynapseBundled", _BUNDLED_SECTION_TITLE), ("SynapseLight", _LIGHT_SECTION_TITLE)):
         rows = []
         appinstaller_added = False
         for key in _ROW_ORDER:
@@ -128,7 +128,7 @@ def table_rows(
                 continue
             if (
                 windows_appinstaller_key
-                and app == "HermesBundled"
+                and app == "SynapseBundled"
                 and key[0] == "win"
                 and not appinstaller_added
             ):
@@ -142,7 +142,7 @@ def table_rows(
             name, ext = entry
             kind = (
                 VERIFIED_MSIXBUNDLE_LABEL
-                if windows_autoupdate_verified and app == "HermesBundled" and ext == "msixbundle"
+                if windows_autoupdate_verified and app == "SynapseBundled" and ext == "msixbundle"
                 else _KIND_LABEL[ext]
             )
             rows.append((_OS_LABEL[key[0]], _ARCH_LABEL[key], kind, name))
@@ -157,7 +157,7 @@ def filter_names_for_version(names: list[str], version: str) -> list[str]:
     Accepts both the canonical filename-safe form (``+`` -> ``_``) and legacy
     ``+`` filenames so historical canary/commit archives render cleanly.
     """
-    from hermes_cli.update_channel import artifact_version
+    from synapse_cli.update_channel import artifact_version
 
     accepted = {version, artifact_version(version)}
     out = []
@@ -206,7 +206,7 @@ def _page(title: str, build: str, body: list[str]) -> str:
     return (
         '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-        f'<meta name="hermes-build" content="{html.escape(build, quote=True)}">\n'
+        f'<meta name="synapse-build" content="{html.escape(build, quote=True)}">\n'
         f"<title>{html.escape(title)}</title>\n<style>{_PAGE_STYLE}</style>\n</head>\n<body>\n"
         + "\n".join(body)
         + "\n</body>\n</html>\n"
@@ -261,7 +261,7 @@ def _page_intro(
         if not commit or not re.fullmatch(r"[0-9a-f]{40}", commit):
             raise ValueError("A commit build page needs its exact source commit")
         commit_url = f"https://github.com/{quote(repo, safe='/')}/commit/{commit}"
-        title = "Hermes Desktop commit build"
+        title = "Synapse Desktop commit build"
         return title, [
             f"<h1>{html.escape(title)}</h1>",
             f"<p>Commit build <code>{html.escape(tag)}</code> of {_link(commit_url)}<code>{commit}</code></a>. "
@@ -285,20 +285,20 @@ def _page_intro(
             "actually staged in the bucket are listed.</p>"
         )
     if channel_page and not is_attempt and channel == "canary":
-        title = "Hermes Agent Canary — nightly preview builds"
+        title = "Synapse Agent Canary — nightly preview builds"
         return title, [
             f"<h1>{html.escape(title)}</h1>",
-            "<p>Hermes Agent Canary installs side by side with Hermes Agent Stable as a separate app "
-            "and provides the <code>hermes-canary</code> CLI, without replacing your Stable installation.</p>",
-            '<p class="caution"><strong>Back up your Hermes home directory before switching:</strong> '
-            "Stable and Canary share the same Hermes home (<code>~/.hermes/</code> on macOS/Linux, "
-            r"<code>%LOCALAPPDATA%\hermes\</code> on fresh Windows installs, "
-            r"<code>%USERPROFILE%\.hermes\</code> on Windows installs still using the legacy directory, "
-            "or <code>HERMES_HOME</code> if set) "
+            "<p>Synapse Agent Canary installs side by side with Synapse Agent Stable as a separate app "
+            "and provides the <code>synapse-canary</code> CLI, without replacing your Stable installation.</p>",
+            '<p class="caution"><strong>Back up your Synapse home directory before switching:</strong> '
+            "Stable and Canary share the same Synapse home (<code>~/.synapse/</code> on macOS/Linux, "
+            r"<code>%LOCALAPPDATA%\synapse\</code> on fresh Windows installs, "
+            r"<code>%USERPROFILE%\.synapse\</code> on Windows installs still using the legacy directory, "
+            "or <code>SYNAPSE_HOME</code> if set) "
             "for sessions, config, and state. Reopening Stable restores the older app, not older data.</p>",
             release_line,
         ]
-    title = f"Hermes Desktop {channel} builds"
+    title = f"Synapse Desktop {channel} builds"
     return title, [f"<h1>{html.escape(title)}</h1>", release_line]
 
 
@@ -333,7 +333,7 @@ def render_page(tag: str, assets_by_app: dict, base_url: str,
                 windows_appinstaller_key: str | None = None,
                 channel_page: bool = False) -> str:
     """The tag/channel page: the release-body download table as HTML."""
-    from hermes_cli.update_channel import is_commit_tag
+    from synapse_cli.update_channel import is_commit_tag
 
     commit_page = is_commit_tag(tag)
     attempt = versioning.parse_attempt_ref(tag)
@@ -405,7 +405,7 @@ def render_channel_page_from_manifest(
     vm_proofs: object = None,
 ) -> str:
     """Render a channel downloads page purely from receipt-backed candidate manifest files."""
-    from hermes_cli.update_channel import release_version
+    from synapse_cli.update_channel import release_version
     from scripts.bundles.msix_autoupdate import has_verified_windows_autoupdate
 
     tag = manifest["tag"]
@@ -449,7 +449,7 @@ def supersedes(existing_page: str | None, tag: str) -> bool:
     recorded = recorded_build(existing_page)
     if not recorded:
         return True
-    from hermes_cli.update_channel import canary_timestamp, published_canary_timestamp
+    from synapse_cli.update_channel import canary_timestamp, published_canary_timestamp
 
     recorded_stamp = published_canary_timestamp(recorded)
     tag_stamp = canary_timestamp(tag)
@@ -464,7 +464,7 @@ def supersedes(existing_page: str | None, tag: str) -> bool:
 
 
 _DESKTOP_TBODY_RE = re.compile(
-    r"(<h2>Hermes Desktop</h2>(?:(?!<h2\b|</table>).)*?<tbody>)(.*?)(</tbody>)",
+    r"(<h2>Synapse Desktop</h2>(?:(?!<h2\b|</table>).)*?<tbody>)(.*?)(</tbody>)",
     re.DOTALL,
 )
 
@@ -475,7 +475,7 @@ def _validated_linux_rows(
     tag: str,
     base_url: str,
 ) -> list[tuple[str, str]] | None:
-    from hermes_cli.update_channel import release_version
+    from synapse_cli.update_channel import release_version
 
     version = release_version(tag)
     if not version:
@@ -490,17 +490,17 @@ def _validated_linux_rows(
     if len(matched) != len(keys):
         return None
     assets = parse_assets(matched)
-    bundled = assets["HermesBundled"]
+    bundled = assets["SynapseBundled"]
     if (
         len(keys) != 2
-        or assets["HermesLight"]
+        or assets["SynapseLight"]
         or set(bundled) != {("linux", "x64"), ("linux", "arm64")}
         or bundled[("linux", "x64")][1] != "AppImage"
         or bundled[("linux", "arm64")][1] != "AppImage"
     ):
         return None
     sections = table_rows(assets)
-    if len(sections) != 1 or sections[0][0] != "Hermes Desktop":
+    if len(sections) != 1 or sections[0][0] != "Synapse Desktop":
         return None
     return [
         (
@@ -537,7 +537,7 @@ def insert_linux_rows_into_channel_page(
     missing_rows = [row for href_tag, row in rendered_rows if href_tag not in tbody_inner]
     if not missing_rows:
         return html_text
-    marker = "<!-- hermes-linux-rows -->"
+    marker = "<!-- synapse-linux-rows -->"
     marker_count = tbody_inner.count(marker)
     if marker_count > 1:
         return None

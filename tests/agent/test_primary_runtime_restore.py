@@ -10,7 +10,7 @@ Verifies that:
 """
 
 import time
-from hermes_time import deadline_clock
+from synapse_time import deadline_clock
 import pytest
 from unittest.mock import MagicMock, patch
 

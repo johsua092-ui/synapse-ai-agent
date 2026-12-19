@@ -27,7 +27,7 @@ THREAD = "54287"
 PARENT, CHILD = "20261014_020931_3881b279", "20261014_040222_5d0bcc"
 
 
-def _seed(db_path, uid: str, key: str, leg: str, hermes_home, marked: bool) -> None:
+def _seed(db_path, uid: str, key: str, leg: str, synapse_home, marked: bool) -> None:
     with open_persistence(profile_scope(home=db_path.parent)) as db:
         seed_session(db, PARENT, "telegram", user_id=uid, session_key=key, chat_id=uid, chat_type="dm",
                      thread_id=THREAD)
@@ -47,8 +47,8 @@ def _seed(db_path, uid: str, key: str, leg: str, hermes_home, marked: bool) -> N
                      "origin": {"platform": "telegram", "chat_id": uid, "chat_type": "dm", "user_id": uid,
                                 "thread_id": THREAD}}
             db.routing.upsert_routing_entry(key, json.dumps(entry))
-            (hermes_home / "sessions").mkdir(parents=True, exist_ok=True)
-            (hermes_home / "sessions" / "sessions.json").write_text(json.dumps({key: entry}))
+            (synapse_home / "sessions").mkdir(parents=True, exist_ok=True)
+            (synapse_home / "sessions" / "sessions.json").write_text(json.dumps({key: entry}))
 
 
 @pytest.mark.parametrize("marked", [True, False], ids=["marked", "markerless"])
@@ -61,8 +61,8 @@ def test_a_thread_left_naming_a_delegate_child_answers_in_its_own_conversation(t
     gw = GatewayUnderTest(tmp_path / "rig", llm_base_url=llm.base_url, config=drv.gateway_config(),
                           env=drv.gateway_env(), ready=drv.connected)
     uid = drv.user_id
-    gw.hermes_home.mkdir(parents=True, exist_ok=True)
-    _seed(gw.db_path, uid, f"agent:main:telegram:dm:{uid}:{THREAD}", leg, gw.hermes_home, marked)
+    gw.synapse_home.mkdir(parents=True, exist_ok=True)
+    _seed(gw.db_path, uid, f"agent:main:telegram:dm:{uid}:{THREAD}", leg, gw.synapse_home, marked)
     chat = {"id": int(uid), "type": "private", "first_name": "Tester", "username": f"user{uid}"}
     try:
         gw.start()

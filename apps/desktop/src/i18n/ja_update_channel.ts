@@ -7,7 +7,7 @@ export const jaUpdateChannel = {
   main: 'すべてのコミット',
   stableConfirmTitle: '安定版リリースに切り替えますか？',
   stableConfirmBody:
-    'Hermes は最新の公開リリースに移動します。現在のコードより古い場合があります。新しいコードが書き込んだデータは正しく読めない可能性があるため、先にバックアップしてください。',
+    'Synapse は最新の公開リリースに移動します。現在のコードより古い場合があります。新しいコードが書き込んだデータは正しく読めない可能性があるため、先にバックアップしてください。',
   stableConfirm: '安定版に切り替え',
   failed: 'アップデートチャンネルを変更できませんでした',
   detailsLabel: 'チャンネル',
@@ -16,9 +16,9 @@ export const jaUpdateChannel = {
   latestRelease: (v: string) => `最新の安定版リリース（${v}）を使用しています。`,
   rollbackTitle: (v: string) => `リリース ${v} に戻す`,
   rollbackBody: (v: string) =>
-    `このビルドはリリース ${v} より新しいです。インストールすると Hermes はそのリリースに戻ります。`,
+    `このビルドはリリース ${v} より新しいです。インストールすると Synapse はそのリリースに戻ります。`,
   heldBody: (v: string) =>
-    `このビルドはリリース ${v} より新しく、セッションはすでに ${v} では開けないゲートウェイ ランタイムを使っています。新しいリリースが出るまで、Hermes はこのビルドのままです。`,
+    `このビルドはリリース ${v} より新しく、セッションはすでに ${v} では開けないゲートウェイ ランタイムを使っています。新しいリリースが出るまで、Synapse はこのビルドのままです。`,
   rollbackAction: (v: string) => `${v} に戻す`,
   allChanges: 'すべての変更を見る',
   packagedStableDescription:

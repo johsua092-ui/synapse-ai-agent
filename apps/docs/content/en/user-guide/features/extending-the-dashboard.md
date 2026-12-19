@@ -2,21 +2,21 @@
 sidebar_position: 17
 title: "Extending the Dashboard"
 sidebar_label: "Extending the Dashboard (Deprecated)"
-description: "Deprecated — build themes and plugins for the legacy Hermes web dashboard; new extensions should target the Desktop Plugin SDK"
+description: "Deprecated — build themes and plugins for the legacy Synapse web dashboard; new extensions should target the Desktop Plugin SDK"
 ---
 
 # Extending the Dashboard
 
 :::warning[Deprecated — slated for removal]
-The standalone web dashboard (`hermes dashboard`) and its UI/theme extension surface (`window.__HERMES_PLUGIN_SDK__`)
-are **deprecated and being removed**. For new UI extensions — which work in both Hermes Desktop and the gateway
+The standalone web dashboard (`synapse dashboard`) and its UI/theme extension surface (`window.__SYNAPSE_PLUGIN_SDK__`)
+are **deprecated and being removed**. For new UI extensions — which work in both Synapse Desktop and the gateway
 [Webapp](../desktop.md#use-the-desktop-workspace-from-a-browser) — build against the
 [Desktop Plugin SDK](../../developer-guide/desktop-plugin-sdk.md) instead.
 :::
 
-The Hermes web dashboard (`hermes dashboard`) is built to be reskinned and extended without forking the codebase. Three layers are exposed:
+The Synapse web dashboard (`synapse dashboard`) is built to be reskinned and extended without forking the codebase. Three layers are exposed:
 
-1. **Themes** — YAML files that repaint the dashboard's palette, typography, layout, and per-component chrome. Drop a file in `~/.hermes/dashboard-themes/`; it appears in the theme switcher.
+1. **Themes** — YAML files that repaint the dashboard's palette, typography, layout, and per-component chrome. Drop a file in `~/.synapse/dashboard-themes/`; it appears in the theme switcher.
 2. **UI plugins** — a directory with `manifest.json` + a JavaScript bundle that registers a tab, replaces a built-in page, augments one via page-scoped slots, or injects components into named shell slots.
 3. **Backend plugins** — a Python file inside that plugin directory that exposes a FastAPI `router`; routes are mounted under `/api/plugins/<name>/` and called from the plugin's UI.
 
@@ -25,11 +25,11 @@ All three are **drop-in at runtime**: no repo clone, no `pnpm run build`, no pat
 If you just want to use the dashboard, see [Web Dashboard](./web-dashboard). If you want to reskin the terminal CLI (not the web dashboard), see [Skins & Themes](./skins) — the CLI skin system is unrelated to dashboard themes.
 
 :::note[Not the desktop app]
-This page covers the **web dashboard** (`hermes dashboard`) plugin system — `window.__HERMES_PLUGIN_SDK__`, a `manifest.json`, and a pre-built JS bundle. The **native desktop app** (`hermes desktop`) has its own, unrelated SDK — `@hermes/plugin-sdk`, a single ESM file, no build step — documented at [Desktop Plugin SDK](../../developer-guide/desktop-plugin-sdk.md). Only the backend `plugin_api.py` namespace (`/api/plugins/<name>`) is shared between them.
+This page covers the **web dashboard** (`synapse dashboard`) plugin system — `window.__SYNAPSE_PLUGIN_SDK__`, a `manifest.json`, and a pre-built JS bundle. The **native desktop app** (`synapse desktop`) has its own, unrelated SDK — `@synapse/plugin-sdk`, a single ESM file, no build step — documented at [Desktop Plugin SDK](../../developer-guide/desktop-plugin-sdk.md). Only the backend `plugin_api.py` namespace (`/api/plugins/<name>`) is shared between them.
 :::
 
 :::note[How the pieces compose]
-Themes and plugins are independent but synergistic. A theme can stand alone (just a YAML file). A plugin can stand alone (just a tab). Together they let you build a complete visual reskin with custom HUDs — the example `strike-freedom-cockpit` demo (lives in the `hermes-example-plugins` companion repo — see [Combined theme + plugin demo](#combined-theme--plugin-demo) for install steps) does exactly that.
+Themes and plugins are independent but synergistic. A theme can stand alone (just a YAML file). A plugin can stand alone (just a tab). Together they let you build a complete visual reskin with custom HUDs — the example `strike-freedom-cockpit` demo (lives in the `synapse-example-plugins` companion repo — see [Combined theme + plugin demo](#combined-theme--plugin-demo) for install steps) does exactly that.
 :::
 
 ---
@@ -66,16 +66,16 @@ Themes and plugins are independent but synergistic. A theme can stand alone (jus
 
 ## Themes
 
-Themes are YAML files stored in `~/.hermes/dashboard-themes/`. The file name doesn't matter (the theme's `name:` field is what the system uses), but convention is `<name>.yaml`. Every field is optional — missing keys fall back to the built-in `default` theme, so a theme can be as small as one color.
+Themes are YAML files stored in `~/.synapse/dashboard-themes/`. The file name doesn't matter (the theme's `name:` field is what the system uses), but convention is `<name>.yaml`. Every field is optional — missing keys fall back to the built-in `default` theme, so a theme can be as small as one color.
 
 ### Quick start — your first theme
 
 ```bash
-mkdir -p ~/.hermes/dashboard-themes
+mkdir -p ~/.synapse/dashboard-themes
 ```
 
 ```yaml
-# ~/.hermes/dashboard-themes/neon.yaml
+# ~/.synapse/dashboard-themes/neon.yaml
 name: neon
 label: Neon
 description: Pure magenta on black
@@ -284,7 +284,7 @@ customCSS: |
   }
 ```
 
-The CSS is injected as a single scoped `<style data-hermes-theme-css>` tag on theme apply and cleaned up on theme switch. **Capped at 32 KiB per theme.**
+The CSS is injected as a single scoped `<style data-synapse-theme-css>` tag on theme apply and cleaned up on theme switch. **Capped at 32 KiB per theme.**
 
 ### Built-in themes
 
@@ -292,22 +292,22 @@ Each built-in ships its own palette, typography, and layout — switching produc
 
 | Theme | Palette | Typography | Layout |
 |-------|---------|------------|--------|
-| **Hermes Teal** (`default`) | Dark teal + cream | System stack, 15px | 0.5rem radius, comfortable |
-| **Hermes Teal (Large)** (`default-large`) | Same as default | System stack, 18px, line-height 1.65 | 0.5rem radius, spacious |
+| **Synapse Teal** (`default`) | Dark teal + cream | System stack, 15px | 0.5rem radius, comfortable |
+| **Synapse Teal (Large)** (`default-large`) | Same as default | System stack, 18px, line-height 1.65 | 0.5rem radius, spacious |
 | **Midnight** (`midnight`) | Deep blue-violet | Inter + JetBrains Mono, 14px | 0.75rem radius, comfortable |
 | **Ember** (`ember`) | Warm crimson + bronze | Spectral (serif) + IBM Plex Mono, 15px | 0.25rem radius, comfortable |
 | **Mono** (`mono`) | Grayscale | IBM Plex Sans + IBM Plex Mono, 13px | 0 radius, compact |
 | **Cyberpunk** (`cyberpunk`) | Neon green on black | Share Tech Mono everywhere, 14px | 0 radius, compact |
 | **Rosé** (`rose`) | Pink + ivory | Fraunces (serif) + DM Mono, 16px | 1rem radius, spacious |
 
-Themes that reference Google Fonts (all except Hermes Teal) load the stylesheet on demand — the first time you switch to them a `<link>` tag is injected into `<head>`.
+Themes that reference Google Fonts (all except Synapse Teal) load the stylesheet on demand — the first time you switch to them a `<link>` tag is injected into `<head>`.
 
 ### Full theme YAML reference
 
 Every knob in one file — copy and trim what you don't need:
 
 ```yaml
-# ~/.hermes/dashboard-themes/ocean.yaml
+# ~/.synapse/dashboard-themes/ocean.yaml
 name: ocean
 label: Ocean Deep
 description: Deep sea blues with coral accents
@@ -369,22 +369,22 @@ Refresh the dashboard after creating the file. Switch themes live from the heade
 
 ## Plugins
 
-A dashboard plugin is a directory with a `manifest.json`, a pre-built JS bundle, and optionally a CSS file and a Python file with FastAPI routes. Plugins live next to other Hermes plugins in `~/.hermes/plugins/<name>/` — the dashboard extension is a `dashboard/` subfolder inside that plugin directory, so one plugin can extend both the CLI/gateway and the dashboard from a single install.
+A dashboard plugin is a directory with a `manifest.json`, a pre-built JS bundle, and optionally a CSS file and a Python file with FastAPI routes. Plugins live next to other Synapse plugins in `~/.synapse/plugins/<name>/` — the dashboard extension is a `dashboard/` subfolder inside that plugin directory, so one plugin can extend both the CLI/gateway and the dashboard from a single install.
 
-Plugins don't bundle React or UI components. They use the **Plugin SDK** exposed on `window.__HERMES_PLUGIN_SDK__`. This keeps plugin bundles tiny (typically a few KB) and avoids version conflicts.
+Plugins don't bundle React or UI components. They use the **Plugin SDK** exposed on `window.__SYNAPSE_PLUGIN_SDK__`. This keeps plugin bundles tiny (typically a few KB) and avoids version conflicts.
 
 ### Quick start — your first plugin
 
 Create the directory structure:
 
 ```bash
-mkdir -p ~/.hermes/plugins/my-plugin/dashboard/dist
+mkdir -p ~/.synapse/plugins/my-plugin/dashboard/dist
 ```
 
 Write the manifest:
 
 ```json
-// ~/.hermes/plugins/my-plugin/dashboard/manifest.json
+// ~/.synapse/plugins/my-plugin/dashboard/manifest.json
 {
   "name": "my-plugin",
   "label": "My Plugin",
@@ -401,11 +401,11 @@ Write the manifest:
 Write the JS bundle (a plain IIFE — no build step needed):
 
 ```javascript
-// ~/.hermes/plugins/my-plugin/dashboard/dist/index.js
+// ~/.synapse/plugins/my-plugin/dashboard/dist/index.js
 (function () {
   "use strict";
 
-  const SDK = window.__HERMES_PLUGIN_SDK__;
+  const SDK = window.__SYNAPSE_PLUGIN_SDK__;
   const { React } = SDK;
   const { Card, CardHeader, CardTitle, CardContent } = SDK.components;
 
@@ -422,7 +422,7 @@ Write the JS bundle (a plain IIFE — no build step needed):
     );
   }
 
-  window.__HERMES_PLUGINS__.register("my-plugin", MyPage);
+  window.__SYNAPSE_PLUGINS__.register("my-plugin", MyPage);
 })();
 ```
 
@@ -435,7 +435,7 @@ If you prefer JSX, use any bundler (esbuild, Vite, rollup) with React as an exte
 ### Directory layout
 
 ```
-~/.hermes/plugins/my-plugin/
+~/.synapse/plugins/my-plugin/
 ├── plugin.yaml              # optional — existing CLI/gateway plugin manifest
 ├── __init__.py              # optional — existing CLI/gateway hooks
 └── dashboard/               # dashboard extension
@@ -502,10 +502,10 @@ Need a different icon? Open a PR to `web/src/App.tsx`'s `ICON_MAP` — pure addi
 
 ### The Plugin SDK
 
-Everything a plugin needs is on `window.__HERMES_PLUGIN_SDK__`. Plugins should never import React directly.
+Everything a plugin needs is on `window.__SYNAPSE_PLUGIN_SDK__`. Plugins should never import React directly.
 
 ```javascript
-const SDK = window.__HERMES_PLUGIN_SDK__;
+const SDK = window.__SYNAPSE_PLUGIN_SDK__;
 
 // React + hooks
 SDK.React                    // the React instance
@@ -534,7 +534,7 @@ SDK.components.TabsList
 SDK.components.TabsTrigger
 SDK.components.PluginSlot    // render a named slot (useful for nested plugin UIs)
 
-// Hermes API client + raw fetcher
+// Synapse API client + raw fetcher
 SDK.api                      // typed client — getStatus, getSessions, getConfig, ...
 SDK.fetchJSON                // raw fetch for custom endpoints (plugin-registered routes)
 
@@ -557,7 +557,7 @@ SDK.fetchJSON("/api/plugins/my-plugin/data")
 
 `fetchJSON` injects the session auth token, surfaces errors as thrown exceptions, and parses JSON automatically. `fetchJSON` and `authedFetch` only call this dashboard's own origin: an absolute URL to another host is rejected rather than sent the session token, so fetch third-party URLs (CDN assets, a game server) with plain `fetch`.
 
-#### Calling built-in Hermes endpoints
+#### Calling built-in Synapse endpoints
 
 ```javascript
 // Agent status
@@ -576,8 +576,8 @@ Slots let a plugin inject components into named locations of the app shell — t
 Register from inside the plugin bundle:
 
 ```javascript
-window.__HERMES_PLUGINS__.registerSlot("my-plugin", "sidebar", MySidebar);
-window.__HERMES_PLUGINS__.registerSlot("my-plugin", "header-left", MyCrest);
+window.__SYNAPSE_PLUGINS__.registerSlot("my-plugin", "sidebar", MySidebar);
+window.__SYNAPSE_PLUGINS__.registerSlot("my-plugin", "header-left", MyCrest);
 ```
 
 #### Slot catalogue
@@ -587,7 +587,7 @@ window.__HERMES_PLUGINS__.registerSlot("my-plugin", "header-left", MyCrest);
 | Slot | Location |
 |------|----------|
 | `backdrop` | Inside the `<Backdrop />` layer stack, above the noise layer. |
-| `header-left` | Before the Hermes brand in the top bar. |
+| `header-left` | Before the Synapse brand in the top bar. |
 | `header-right` | Before the theme/language switchers in the top bar. |
 | `header-banner` | Full-width strip below the nav. |
 | `sidebar` | Cockpit sidebar rail — **only rendered when `layoutVariant === "cockpit"`**. |
@@ -621,7 +621,7 @@ function PinnedSessionsBanner() {
   );
 }
 
-window.__HERMES_PLUGINS__.registerSlot("my-plugin", "sessions:top", PinnedSessionsBanner);
+window.__SYNAPSE_PLUGINS__.registerSlot("my-plugin", "sessions:top", PinnedSessionsBanner);
 ```
 
 Combine page-scoped slots with `tab.hidden: true` if your plugin only augments existing pages and doesn't need a sidebar tab of its own.
@@ -670,7 +670,7 @@ Available slots: `sessions:*`, `analytics:*`, `logs:*`, `cron:*`, `skills:*`, `c
 Minimal example — pin a banner to the top of the Sessions page:
 
 ```json
-// ~/.hermes/plugins/session-notes/dashboard/manifest.json
+// ~/.synapse/plugins/session-notes/dashboard/manifest.json
 {
   "name": "session-notes",
   "label": "Session Notes",
@@ -681,9 +681,9 @@ Minimal example — pin a banner to the top of the Sessions page:
 ```
 
 ```javascript
-// ~/.hermes/plugins/session-notes/dashboard/dist/index.js
+// ~/.synapse/plugins/session-notes/dashboard/dist/index.js
 (function () {
-  const SDK = window.__HERMES_PLUGIN_SDK__;
+  const SDK = window.__SYNAPSE_PLUGIN_SDK__;
   const { React } = SDK;
   const { Card, CardContent } = SDK.components;
 
@@ -695,10 +695,10 @@ Minimal example — pin a banner to the top of the Sessions page:
   }
 
   // Placeholder for the hidden tab.
-  window.__HERMES_PLUGINS__.register("session-notes", function () { return null; });
+  window.__SYNAPSE_PLUGINS__.register("session-notes", function () { return null; });
 
   // The real work.
-  window.__HERMES_PLUGINS__.registerSlot("session-notes", "sessions:top", Banner);
+  window.__SYNAPSE_PLUGINS__.registerSlot("session-notes", "sessions:top", Banner);
 })();
 ```
 
@@ -709,7 +709,7 @@ Key points:
 - Multiple plugins can claim the same page-scoped slot. They render stacked in registration order.
 - Zero footprint when no plugin registers: the built-in page renders exactly as before.
 
-A reference plugin (`example-dashboard` in [`hermes-example-plugins`](https://github.com/NousResearch/hermes-example-plugins/tree/main/example-dashboard)) ships a live demo that injects a banner into `sessions:top` — install it to see the pattern end-to-end.
+A reference plugin (`example-dashboard` in [`synapse-example-plugins`](https://github.com/NousResearch/synapse-example-plugins/tree/main/example-dashboard)) ships a live demo that injects a banner into `sessions:top` — install it to see the pattern end-to-end.
 
 ### Slot-only plugins (`tab.hidden`)
 
@@ -740,7 +740,7 @@ The result includes session IDs, titles, sources and message counts, not message
 
 ```python
 from fastapi import APIRouter
-from hermes_cli.plugin_events import DashboardServices
+from synapse_cli.plugin_events import DashboardServices
 
 class Panel:
     def build_router(self, services: DashboardServices) -> APIRouter:
@@ -759,7 +759,7 @@ dashboard_backend = Panel()
 Plugins can register FastAPI routes by setting `api` in the manifest. Create the file and export a `router`:
 
 ```python
-# ~/.hermes/plugins/my-plugin/dashboard/plugin_api.py
+# ~/.synapse/plugins/my-plugin/dashboard/plugin_api.py
 from fastapi import APIRouter
 
 router = APIRouter()
@@ -791,13 +791,13 @@ also runs in a worker thread). `plugins.isolation: host` runs the handlers in a 
 ([plugin host](plugins.md#running-plugins-out-of-process-pluginsisolation)): a slow handler there
 delays only that agent's hosted plugin requests, and one with no answer after 60 s gets HTTP 504.
 
-#### Accessing Hermes internals
+#### Accessing Synapse internals
 
-Backend routes run inside the dashboard process, so they can import from the hermes-agent codebase directly. Session history is read through the storage interface (`persistence_assembly`, see [Session Storage](../../developer-guide/session-storage.md#common-operations)); a reader handle never creates or migrates the store, and a plain `def` route keeps the read off the event loop:
+Backend routes run inside the dashboard process, so they can import from the synapse-agent codebase directly. Session history is read through the storage interface (`persistence_assembly`, see [Session Storage](../../developer-guide/session-storage.md#common-operations)); a reader handle never creates or migrates the store, and a plain `def` route keeps the read off the event loop:
 
 ```python
 from fastapi import APIRouter
-from hermes_cli.config import load_config
+from synapse_cli.config import load_config
 from persistence_assembly import open_persistence_reader, profile_scope
 
 router = APIRouter()
@@ -846,20 +846,20 @@ The dashboard scans three directories for `dashboard/manifest.json`:
 
 | Priority | Directory | Source label |
 |----------|-----------|--------------|
-| 1 (wins on conflict) | `~/.hermes/plugins/<name>/dashboard/` | `user` |
+| 1 (wins on conflict) | `~/.synapse/plugins/<name>/dashboard/` | `user` |
 | 2 | `<repo>/plugins/memory/<name>/dashboard/` | `bundled` |
 | 2 | `<repo>/plugins/<name>/dashboard/` | `bundled` |
-| 3 | `./.hermes/plugins/<name>/dashboard/` | `project` — only when `HERMES_ENABLE_PROJECT_PLUGINS` is set |
+| 3 | `./.synapse/plugins/<name>/dashboard/` | `project` — only when `SYNAPSE_ENABLE_PROJECT_PLUGINS` is set |
 
-A user plugin's tab, files and backend are served only while it is turned on with `hermes plugins enable <directory name>` (its `plugin.yaml` name or its dashboard `name` also counts, each only when no other installed plugin has that name), and a plugin in `plugins.disabled` is never served. A dashboard `name` that is another installed plugin's name is not registered, so give each plugin its own `name` in `dashboard/manifest.json`.
+A user plugin's tab, files and backend are served only while it is turned on with `synapse plugins enable <directory name>` (its `plugin.yaml` name or its dashboard `name` also counts, each only when no other installed plugin has that name), and a plugin in `plugins.disabled` is never served. A dashboard `name` that is another installed plugin's name is not registered, so give each plugin its own `name` in `dashboard/manifest.json`.
 
 :::note[Upgrading]
-A dashboard `name` must be the plugin's own name. The names of plugins that ship with Hermes (including its platform, provider and backend plugins, such as `telegram`, `openai` or `kanban`) and of other installed plugins are not registered as another plugin's dashboard name, and the log says which plugin has the name. If a plugin's tab disappeared after an update, change `name` in its `dashboard/manifest.json` and turn it on by its directory name: `hermes plugins enable <directory name>`.
+A dashboard `name` must be the plugin's own name. The names of plugins that ship with Synapse (including its platform, provider and backend plugins, such as `telegram`, `openai` or `kanban`) and of other installed plugins are not registered as another plugin's dashboard name, and the log says which plugin has the name. If a plugin's tab disappeared after an update, change `name` in its `dashboard/manifest.json` and turn it on by its directory name: `synapse plugins enable <directory name>`.
 :::
 
 On a gateway serving several agents, a request for an agent other than the one the gateway started
-with sees that agent's own `plugins/<name>/dashboard/`, then the root `~/.hermes/plugins/<name>/dashboard/`
-(as a standalone `hermes --profile <name> dashboard` did; the agent's own copy wins a same-name
+with sees that agent's own `plugins/<name>/dashboard/`, then the root `~/.synapse/plugins/<name>/dashboard/`
+(as a standalone `synapse --profile <name> dashboard` did; the agent's own copy wins a same-name
 conflict), then the bundled ones, gated by that agent's `plugins.enabled` / `plugins.disabled`. Its
 plugin API, a root plugin's included, runs in that agent's [plugin host](plugins.md#running-plugins-out-of-process-pluginsisolation),
 never inside the gateway.
@@ -871,14 +871,14 @@ Discovery results are cached per dashboard process. After adding a new plugin, e
 curl http://127.0.0.1:9119/api/dashboard/plugins/rescan
 ```
 
-…or restart `hermes dashboard`.
+…or restart `synapse dashboard`.
 
 #### Plugin load lifecycle
 
-1. Dashboard loads. `main.tsx` exposes the SDK on `window.__HERMES_PLUGIN_SDK__` and the registry on `window.__HERMES_PLUGINS__`.
+1. Dashboard loads. `main.tsx` exposes the SDK on `window.__SYNAPSE_PLUGIN_SDK__` and the registry on `window.__SYNAPSE_PLUGINS__`.
 2. `App.tsx` calls `usePlugins()` → fetches `GET /api/dashboard/plugins`.
 3. For each manifest: CSS `<link>` is injected (if declared), then a `<script>` tag loads the JS bundle.
-4. The plugin's IIFE runs and calls `window.__HERMES_PLUGINS__.register(name, Component)` — and optionally `.registerSlot(name, slot, Component)` for each slot.
+4. The plugin's IIFE runs and calls `window.__SYNAPSE_PLUGINS__.register(name, Component)` — and optionally `.registerSlot(name, slot, Component)` for each slot.
 5. The dashboard resolves the registered component against the manifest, adds the tab to navigation (unless `hidden`), and mounts the component as a route.
 
 Plugins have up to **2 seconds** after their script loads to call `register()`. After that the dashboard stops waiting and finishes initial render. If a plugin later registers, it still appears — the nav is reactive.
@@ -889,7 +889,7 @@ If a plugin's script fails to load (404, syntax error, exception during IIFE), t
 
 ## Combined theme + plugin demo
 
-The [`strike-freedom-cockpit`](https://github.com/NousResearch/hermes-example-plugins/tree/main/strike-freedom-cockpit) plugin (companion repo `hermes-example-plugins`) is a complete reskin demo. It pairs a theme YAML with a slot-only plugin to produce a cockpit-style HUD without forking the dashboard.
+The [`strike-freedom-cockpit`](https://github.com/NousResearch/synapse-example-plugins/tree/main/strike-freedom-cockpit) plugin (companion repo `synapse-example-plugins`) is a complete reskin demo. It pairs a theme YAML with a slot-only plugin to produce a cockpit-style HUD without forking the dashboard.
 
 **What it demonstrates:**
 
@@ -903,17 +903,17 @@ The [`strike-freedom-cockpit`](https://github.com/NousResearch/hermes-example-pl
 **Install:**
 
 ```bash
-git clone https://github.com/NousResearch/hermes-example-plugins.git
+git clone https://github.com/NousResearch/synapse-example-plugins.git
 
 # Theme
-cp hermes-example-plugins/strike-freedom-cockpit/theme/strike-freedom.yaml \
-   ~/.hermes/dashboard-themes/
+cp synapse-example-plugins/strike-freedom-cockpit/theme/strike-freedom.yaml \
+   ~/.synapse/dashboard-themes/
 
 # Plugin
-cp -r hermes-example-plugins/strike-freedom-cockpit ~/.hermes/plugins/
+cp -r synapse-example-plugins/strike-freedom-cockpit ~/.synapse/plugins/
 ```
 
-Open the dashboard, pick **Strike Freedom** from the theme switcher. The cockpit sidebar appears, the crest shows in the header, the tagline replaces the footer. Switch back to **Hermes Teal** and the plugin remains installed but invisible (the `sidebar` slot only renders under the `cockpit` layout variant).
+Open the dashboard, pick **Strike Freedom** from the theme switcher. The cockpit sidebar appears, the crest shows in the header, the tagline replaces the footer. Switch back to **Synapse Teal** and the plugin remains installed but invisible (the `sidebar` slot only renders under the `cockpit` layout variant).
 
 Read the plugin source (`strike-freedom-cockpit/dashboard/dist/index.js` in the companion repo) to see how it reads CSS vars, guards against older dashboards without slot support, and registers three slots from one bundle.
 
@@ -941,32 +941,32 @@ Read the plugin source (`strike-freedom-cockpit/dashboard/dist/index.js` in the 
 
 | Global | Type | Provider |
 |--------|------|----------|
-| `window.__HERMES_PLUGIN_SDK__` | object | `registry.ts` — React, hooks, UI components, API client, utils. |
-| `window.__HERMES_PLUGINS__.register(name, Component)` | function | Register a plugin's main component. |
-| `window.__HERMES_PLUGINS__.registerSlot(name, slot, Component)` | function | Register into a named shell slot. |
+| `window.__SYNAPSE_PLUGIN_SDK__` | object | `registry.ts` — React, hooks, UI components, API client, utils. |
+| `window.__SYNAPSE_PLUGINS__.register(name, Component)` | function | Register a plugin's main component. |
+| `window.__SYNAPSE_PLUGINS__.registerSlot(name, slot, Component)` | function | Register into a named shell slot. |
 
 ---
 
 ## Troubleshooting
 
 **My theme doesn't appear in the picker.**
-Check that the file is in `~/.hermes/dashboard-themes/` and ends in `.yaml` or `.yml`. Refresh the page. Run `curl http://127.0.0.1:9119/api/dashboard/themes` — your theme should be in the response. If the YAML has a parse error, the dashboard logs to `errors.log` under `~/.hermes/logs/`.
+Check that the file is in `~/.synapse/dashboard-themes/` and ends in `.yaml` or `.yml`. Refresh the page. Run `curl http://127.0.0.1:9119/api/dashboard/themes` — your theme should be in the response. If the YAML has a parse error, the dashboard logs to `errors.log` under `~/.synapse/logs/`.
 
 **My plugin's tab doesn't show up.**
-1. Check the manifest is at `~/.hermes/plugins/<name>/dashboard/manifest.json` (note the `dashboard/` subdirectory).
+1. Check the manifest is at `~/.synapse/plugins/<name>/dashboard/manifest.json` (note the `dashboard/` subdirectory).
 2. `curl http://127.0.0.1:9119/api/dashboard/plugins/rescan` to force re-discovery.
 3. Open browser dev tools → Network — confirm `manifest.json`, `index.js`, and any CSS loaded without 404s.
-4. Open browser dev tools → Console — look for errors during the IIFE or `window.__HERMES_PLUGINS__ is undefined` (indicates the SDK didn't initialize, usually a React render crash earlier).
-5. Verify your bundle calls `window.__HERMES_PLUGINS__.register(...)` with the **same name** as `manifest.json:name`.
+4. Open browser dev tools → Console — look for errors during the IIFE or `window.__SYNAPSE_PLUGINS__ is undefined` (indicates the SDK didn't initialize, usually a React render crash earlier).
+5. Verify your bundle calls `window.__SYNAPSE_PLUGINS__.register(...)` with the **same name** as `manifest.json:name`.
 
 **Slot-registered components don't render.**
 The `sidebar` slot only renders when the active theme has `layoutVariant: cockpit`. Other slots always render. If you're registering into a slot with no hits, add `console.log` inside `registerSlot` to confirm the plugin bundle ran at all.
 
 **Plugin backend routes return 404.**
 1. Confirm the manifest has `"api": "plugin_api.py"` pointing to an existing file inside `dashboard/`.
-2. Restart `hermes dashboard` — plugin API routes are mounted once at startup, **not** on rescan.
+2. Restart `synapse dashboard` — plugin API routes are mounted once at startup, **not** on rescan.
 3. Check that `plugin_api.py` exports a module-level `router = APIRouter()`. Other export names are not picked up.
-4. Tail `~/.hermes/logs/errors.log` for `Failed to load plugin <name> API routes` — import errors are logged there.
+4. Tail `~/.synapse/logs/errors.log` for `Failed to load plugin <name> API routes` — import errors are logged there.
 
 **Theme change drops my color overrides.**
 `colorOverrides` are scoped to the active theme and cleared on theme switch — that's by design. If you want overrides that persist, put them in your theme's YAML, not in the live switcher.
@@ -975,4 +975,4 @@ The `sidebar` slot only renders when the active theme has `layoutVariant: cockpi
 The `customCSS` block is capped at 32 KiB per theme. Split large stylesheets across multiple themes, or switch to a plugin that injects a full stylesheet via its `css` field (no size cap).
 
 **I want to ship a plugin on PyPI.**
-Dashboard plugins are installed by directory layout, not by pip entry point. The cleanest distribution path today is a git repo the user clones into `~/.hermes/plugins/`. A pip-based installer for dashboard plugins is not currently wired up.
+Dashboard plugins are installed by directory layout, not by pip entry point. The cleanest distribution path today is a git repo the user clones into `~/.synapse/plugins/`. A pip-based installer for dashboard plugins is not currently wired up.

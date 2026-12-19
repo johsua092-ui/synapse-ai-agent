@@ -6,7 +6,7 @@ import { persistBoolean, storedBoolean } from '@/lib/storage'
 import { $showsAdvancedChrome, modeBound } from '@/store/interface-mode'
 import { $portalShell } from '@/store/shell-variant'
 
-const TAKEOVER_KEY = 'hermes.desktop.terminalTakeover'
+const TAKEOVER_KEY = 'synapse.desktop.terminalTakeover'
 
 // Simple mode rests the terminal closed without touching this preference; ⌃`
 // still brings it up for the session.

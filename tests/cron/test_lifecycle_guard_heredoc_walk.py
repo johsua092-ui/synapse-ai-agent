@@ -43,13 +43,13 @@ def test_prefixed_inert_heredoc_body_path_not_walked_as_script(tmp_path):
     ("python3 - <<'PY' | grep x | sh", "x = 1\nbash {big}", True),
     ("python3 - <<'PY'; bash <<'SH'", "print(1)\nPY\nbash {big}\nSH", True),
     ("env -S 'bash -s' python3 <<'PY'", "bash {big}", True),
-    ("cat <<'PY' | sort --compress-program=sh", "hermes gateway restart", True),
-    ("timeout 600 python3 - <<'PY' 2>&1 | grep -v x", "import os\nos.system('hermes gateway restart')", True),
+    ("cat <<'PY' | sort --compress-program=sh", "synapse gateway restart", True),
+    ("timeout 600 python3 - <<'PY' 2>&1 | grep -v x", "import os\nos.system('synapse gateway restart')", True),
     # A later command on the line may run what the first one wrote, and a path-qualified filter is
     # whatever that file is (an earlier revision of this fix allowed all three).
-    ("cat <<'PY' > run.sh; f=run.sh; bash \"$f\"", "hermes gateway restart", True),
-    ("cat <<'PY' | cat > run.sh && bash run.sh", "hermes gateway restart", True),
-    ("cat <<'PY' | ./grep", "hermes gateway restart", True),
+    ("cat <<'PY' > run.sh; f=run.sh; bash \"$f\"", "synapse gateway restart", True),
+    ("cat <<'PY' | cat > run.sh && bash run.sh", "synapse gateway restart", True),
+    ("cat <<'PY' | ./grep", "synapse gateway restart", True),
 ])
 def test_heredoc_body_belongs_to_its_owner_through_wrappers_and_pipes(tmp_path, opener, body, blocked):
     """A wrapped (`timeout 600 python3 - <<'PY'`) or filter-piped Python heredoc that only reads a
@@ -60,7 +60,7 @@ def test_heredoc_body_belongs_to_its_owner_through_wrappers_and_pipes(tmp_path, 
 
 
 def test_allowlisted_name_function_heredoc_stays_visible(tmp_path):
-    command = "python3() { bash; }; python3 <<'PY'\nhermes gateway restart\nPY"
+    command = "python3() { bash; }; python3 <<'PY'\nsynapse gateway restart\nPY"
     assert guard(command, cwd=str(tmp_path)) is True
 
 
@@ -79,7 +79,7 @@ class TestCodeConsumerBodyVisibleToLifecycleScan:
         command = (
             "python3 - <<'PY'\n"
             "import os\n"
-            'os.system("launchctl bootout gui/$(id -u)/ai.hermes.gateway")\n'
+            'os.system("launchctl bootout gui/$(id -u)/ai.synapse.gateway")\n'
             "PY"
         )
         assert guard(command, cwd="/tmp") is True
@@ -87,7 +87,7 @@ class TestCodeConsumerBodyVisibleToLifecycleScan:
     def test_osascript_do_shell_script_blocks(self):
         command = (
             "osascript <<'EOF'\n"
-            'do shell script "launchctl bootout gui/501/ai.hermes.gateway"\n'
+            'do shell script "launchctl bootout gui/501/ai.synapse.gateway"\n'
             "EOF"
         )
         assert guard(command, cwd="/tmp") is True
@@ -102,7 +102,7 @@ class TestCodeConsumerBodyVisibleToLifecycleScan:
         """#88336 semantics unchanged: a cat-owned body is documentation, not a command."""
         command = (
             "cat > /tmp/runbook.txt <<'EOF'\n"
-            "a human can run: hermes gateway restart\n"
+            "a human can run: synapse gateway restart\n"
             "EOF"
         )
         assert guard(command, cwd="/tmp") is False
@@ -112,7 +112,7 @@ def test_inert_heredoc_body_script_path_still_read(tmp_path):
     """Masking hides the body from the *executed* view only: a lifecycle script named inside a
     Python body is still handed to ``os.system`` at runtime, so its contents must still be read."""
     script = tmp_path / "restart.sh"
-    script.write_text("#!/bin/sh\nhermes gateway restart\n", encoding="utf-8")
+    script.write_text("#!/bin/sh\nsynapse gateway restart\n", encoding="utf-8")
     command = f"python3 - <<'PY'\nimport os\nos.system('{script}')\nPY"
     assert guard(command, cwd=str(tmp_path)) is True
 
@@ -122,7 +122,7 @@ def test_mentioned_data_file_that_cannot_be_scanned_is_not_a_verdict(tmp_path, m
     in 64+ remote-read misses (a markdown table of paths) or be a live SQLite database: each is
     "nothing to scan", never a block (#113944). The same file *executed* still fails closed."""
     from cron import lifecycle_guard
-    from hermes_cli.sqlite_safe_read import connect_tracked
+    from synapse_cli.sqlite_safe_read import connect_tracked
 
     minified = tmp_path / "minified.json"
     minified.write_text("[" + "1," * 40000 + "1]", encoding="utf-8")
@@ -155,7 +155,7 @@ def test_mentioned_script_with_lifecycle_command_still_blocks(tmp_path):
     from cron import lifecycle_guard
 
     script = tmp_path / "restart.sh"
-    script.write_text("#!/bin/sh\nhermes gateway restart\n", encoding="utf-8")
+    script.write_text("#!/bin/sh\nsynapse gateway restart\n", encoding="utf-8")
     command = f"cd {tmp_path} && python3 - <<'PY'\nimport os\nos.system('{script}')\nPY"
     assert lifecycle_guard.scan_gateway_lifecycle(command, cwd=str(tmp_path)) == (True, None)
 
@@ -165,7 +165,7 @@ def test_unscannable_own_cron_script_raises_named_refusal(tmp_path, shape):
     """A cron job whose OWN script is oversized or a live SQLite database fails closed with the
     named "could not scan" refusal, never the misattributed "contains a gateway lifecycle command"."""
     from cron.lifecycle_guard import GatewayLifecycleBlocked, check_gateway_lifecycle
-    from hermes_cli.sqlite_safe_read import connect_tracked
+    from synapse_cli.sqlite_safe_read import connect_tracked
 
     if shape == "oversized":
         script, conn = _big_file(tmp_path), None

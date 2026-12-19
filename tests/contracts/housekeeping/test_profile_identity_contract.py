@@ -354,7 +354,7 @@ def test_rehome_paths_reaches_every_stored_copy_in_the_form_it_is_stored(backend
     store = backend.open(scope_a)
     sid = SessionId("media-2")
     store.sessions.create(NewSession(session_id=sid, source=NS))
-    win, accented = "C:\\Users\\bob\\.hermes\\images\\", "/home/jos\u00e9/.hermes/images/"
+    win, accented = "C:\\Users\\bob\\.synapse\\images\\", "/home/jos\u00e9/.synapse/images/"
     store.messages.append(sid, NewMessage(role="user", content=f"@image:{accented}a.png",
                                           api_content=f"[context]\n@image:{accented}a.png"))
     store.messages.append(sid, NewMessage(role="user", content=[

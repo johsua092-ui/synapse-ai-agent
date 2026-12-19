@@ -15,7 +15,7 @@ import {
   $settingsScopeProfile,
   setSettingsScope
 } from '@/store/settings-scope'
-import type { ProfileInfo } from '@/types/hermes'
+import type { ProfileInfo } from '@/types/synapse'
 export interface SettingsOwner {
   connectionId?: string
   profile: string
@@ -42,7 +42,7 @@ export function settingsScopeProfile<T extends null | string | undefined>(scope:
 }
 
 // Settings-chip label: the Bot Mode title the Bots roster shows when set
-// (ui_meta['hermes-bots'].title), else the app-wide profileLabel
+// (ui_meta['synapse-bots'].title), else the app-wide profileLabel
 // (display_name → slug). Scoped to this selector on purpose — the profile
 // rail and Profiles page keep naming profiles by display_name.
 export function settingsScopeLabel(profile: Pick<ProfileInfo, 'bot_title' | 'display_name' | 'name'>): string {

@@ -387,7 +387,7 @@ describe('submissionCore.submitPrompt — OSC 7577 saved-session signal', () => 
   beforeEach(() => {
     resetUiState()
     resetProgramResumeStateForTests()
-    consumeProgramResumeEnv({ HERMES_TUI_RESUME_ARGV: JSON.stringify(['hermes', '--tui']), OSC7577_TOKEN: 'dummy-token-replace-me' })
+    consumeProgramResumeEnv({ SYNAPSE_TUI_RESUME_ARGV: JSON.stringify(['synapse', '--tui']), OSC7577_TOKEN: 'dummy-token-replace-me' })
     patchUiState({ info: { model: 'm', skills: {}, stored_session_id: 'stored-1', tools: {} }, sid: 'sess-1' })
   })
 

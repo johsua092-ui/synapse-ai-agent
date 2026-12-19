@@ -34,7 +34,7 @@ export function installHudModifierTap({
   const status = (): HudModifierStatus => ({ enabled, state, ...(reason ? { reason } : {}) })
 
   const publish = () => {
-    sendToEveryWindow(BrowserWindow.getAllWindows(), 'hermes:hud-modifier:status', status())
+    sendToEveryWindow(BrowserWindow.getAllWindows(), 'synapse:hud-modifier:status', status())
   }
 
   const stop = () => {
@@ -122,7 +122,7 @@ export function installHudModifierTap({
   }
 
   for (const [name, handler] of Object.entries(handlers)) {
-    ipcMain.handle(`hermes:hud-modifier:${name}`, async (event, value) => {
+    ipcMain.handle(`synapse:hud-modifier:${name}`, async (event, value) => {
       if (!trusted(event)) {
         throw new Error('HUD gesture request from an untrusted frame')
       }
@@ -151,7 +151,7 @@ export function installHudModifierTap({
   const dispose = () => {
     disposed = true
     stop()
-    Object.keys(handlers).forEach(name => ipcMain.removeHandler(`hermes:hud-modifier:${name}`))
+    Object.keys(handlers).forEach(name => ipcMain.removeHandler(`synapse:hud-modifier:${name}`))
     powerMonitor.removeListener('suspend', suspend)
     powerMonitor.removeListener('lock-screen', suspend)
     powerMonitor.removeListener('resume', resume)

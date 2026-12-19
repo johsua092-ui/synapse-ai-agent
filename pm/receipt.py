@@ -1,15 +1,15 @@
 """Receipt engine for PM and update operations.
 
 Every pm venv sync — startup, plugin install, update rebuild — and every
-``hermes update`` writes its receipt through this module into
-``<HERMES_HOME>/logs/update_receipts/`` (root home for updates) under one
+``synapse update`` writes its receipt through this module into
+``<SYNAPSE_HOME>/logs/update_receipts/`` (root home for updates) under one
 shared lock (``.pm-write.lock``) and one atomic writer/rotator.
 
 Two pointer files separate general PM status from update history:
 - ``latest.json`` — the newest operation of ANY kind (PM sync, plugin check,
-  ``pm update``, or ``hermes update``), read by ``hermes pm status`` and
-  Desktop ``hermes:sync-status``.
-- ``latest-update.json`` — the newest ``hermes update`` receipt ONLY, read by
+  ``pm update``, or ``synapse update``), read by ``synapse pm status`` and
+  Desktop ``synapse:sync-status``.
+- ``latest-update.json`` — the newest ``synapse update`` receipt ONLY, read by
   the dashboard, fleet catch-up, and serve-obligation readers. PM syncs and
   plugin checks never touch ``latest-update.json``.
 
@@ -117,13 +117,13 @@ def accept_worker_receipt(data: Optional[dict[str, Any]], update_id: Optional[st
 def _ambient_update_id() -> Optional[str]:
     """The update correlation id in force in this context, or None.
 
-    Lazy import: hermes_cli.update_receipt imports pm.receipt at embed
+    Lazy import: synapse_cli.update_receipt imports pm.receipt at embed
     time, so this direction must stay function-scoped. Never raises."""
     worker = _worker_update.get()
     if worker is not None:
         return worker[0]
     try:
-        from hermes_cli.update_receipt import current_correlation_id
+        from synapse_cli.update_receipt import current_correlation_id
 
         return current_correlation_id()
     except Exception:
@@ -137,9 +137,9 @@ def _utc_now_iso() -> str:
 def _receipt_dir() -> Path:
     """The receipts dir — a pure path computation, NO mkdir side
     effect: readers (latest()) must not create state."""
-    from hermes_constants import get_hermes_home
+    from synapse_constants import get_synapse_home
 
-    return get_hermes_home() / "logs" / "update_receipts"
+    return get_synapse_home() / "logs" / "update_receipts"
 
 
 def begin(kind: str) -> contextvars.Token:
@@ -149,7 +149,7 @@ def begin(kind: str) -> contextvars.Token:
     outer receipt survives the inner finalize.
 
     The receipt is stamped with the ambient update correlation id (the
-    ``hermes update`` this sync belongs to), or None for a standalone
+    ``synapse update`` this sync belongs to), or None for a standalone
     sync — the id is what makes the updater's embed selective."""
     return _current.set(
         {
@@ -370,7 +370,7 @@ def publish_receipt(
 
 def latest() -> Optional[dict[str, Any]]:
     """The newest receipt (any kind) — the reader surface for
-    ``hermes pm status`` + the desktop. Pure read: never creates the
+    ``synapse pm status`` + the desktop. Pure read: never creates the
     receipts dir."""
     return read_receipt_file(_receipt_dir() / LATEST_FILENAME)
 

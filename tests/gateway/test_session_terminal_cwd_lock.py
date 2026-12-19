@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 
-import hermes_constants
+import synapse_constants
 from gateway.config import GatewayConfig, Platform
 from gateway.session import SessionSource, SessionStore
 from gateway.session_terminal_cwd import persist_turn_cwd
@@ -15,7 +15,7 @@ from tools.terminal_tool import clear_session_cwd, record_session_cwd
 
 @pytest.fixture
 def cwd_turn(tmp_path, monkeypatch):
-    monkeypatch.setattr(hermes_constants, "get_hermes_home", lambda: tmp_path)
+    monkeypatch.setattr(synapse_constants, "get_synapse_home", lambda: tmp_path)
     config = GatewayConfig(write_sessions_json=False)
     sessions_dir = tmp_path / "sessions"
     store = SessionStore(sessions_dir, config)

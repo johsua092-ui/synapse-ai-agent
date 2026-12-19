@@ -12,7 +12,7 @@ import { SimplifiedPinnedSessions } from './simplified-pinned-sessions'
 import { sessionRowKey } from './simplified-session-identity'
 import { sessionAgentLabeler, type SimplifiedAgent } from './use-simplified-agents'
 
-const STORAGE_KEY = 'hermes.desktop.portalSidebar.pinnedDetails.global.v1'
+const STORAGE_KEY = 'synapse.desktop.portalSidebar.pinnedDetails.global.v1'
 
 const noop = () => {}
 
@@ -20,7 +20,7 @@ const agent = (connectionId: string, gateway: string): SimplifiedAgent => ({
   connectionId,
   gateway,
   id: JSON.stringify([connectionId, 'default']),
-  label: 'Hermes',
+  label: 'Synapse',
   profile: 'default'
 })
 
@@ -72,7 +72,7 @@ describe('Pinned eye: agent and machine on each row', () => {
 
   it('hides each row’s agent and machine and brings them back', () => {
     renderPinned()
-    expect(rowDetails()).toEqual(['Hermes · Laptop', 'Hermes · Build server'])
+    expect(rowDetails()).toEqual(['Synapse · Laptop', 'Synapse · Build server'])
     const hideLabel = eye()?.getAttribute('aria-label')
 
     fireEvent.click(eye() as HTMLElement)
@@ -82,7 +82,7 @@ describe('Pinned eye: agent and machine on each row', () => {
     expect(localStorage.getItem(STORAGE_KEY)).toBe('false')
 
     fireEvent.click(eye() as HTMLElement)
-    expect(rowDetails()).toEqual(['Hermes · Laptop', 'Hermes · Build server'])
+    expect(rowDetails()).toEqual(['Synapse · Laptop', 'Synapse · Build server'])
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull()
   })
 

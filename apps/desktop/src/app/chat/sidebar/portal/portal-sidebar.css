@@ -2445,7 +2445,7 @@ button.portal-section-title:hover {
    the end actions (already shown, above) become 44px squares at the row's end; section headings
    and the agent disclosure grow to the target too. Native Desktop keeps Figma's density. */
 @media (hover: none), (pointer: coarse) {
-  html[data-hermes-desktop-host='browser'][data-shell='portal'] .portal-sidebar {
+  html[data-synapse-desktop-host='browser'][data-shell='portal'] .portal-sidebar {
     --portal-sidebar-row: var(--portal-touch-target);
     --portal-sidebar-pin-row: var(--portal-touch-target);
     --portal-sidebar-chat-row: var(--portal-touch-target);
@@ -2454,24 +2454,24 @@ button.portal-section-title:hover {
 
   /* The field's text is 16px on touch (no iOS zoom), and a shortcut is rarely typed there: the
      placeholder keeps the row. */
-  html[data-hermes-desktop-host='browser'][data-shell='portal'] .portal-sidebar .portal-sidebar-search .portal-kbd {
+  html[data-synapse-desktop-host='browser'][data-shell='portal'] .portal-sidebar .portal-sidebar-search .portal-kbd {
     display: none;
   }
 
-  html[data-hermes-desktop-host='browser'][data-shell='portal'] .portal-sidebar .portal-row-action {
+  html[data-synapse-desktop-host='browser'][data-shell='portal'] .portal-sidebar .portal-row-action {
     inset-inline-end: 0;
     width: var(--portal-touch-target);
     height: var(--portal-touch-target);
   }
 
-  html[data-hermes-desktop-host='browser'][data-shell='portal']
+  html[data-synapse-desktop-host='browser'][data-shell='portal']
     .portal-sidebar
     .portal-session-item[data-actions]
     .portal-session-row {
     padding-inline-end: var(--portal-touch-target);
   }
 
-  html[data-hermes-desktop-host='browser'][data-shell='portal']
+  html[data-synapse-desktop-host='browser'][data-shell='portal']
     .portal-sidebar
     :is(.portal-agent-collapse, .portal-agent-menu-trigger, .portal-section-action) {
     width: var(--portal-touch-target);
@@ -2480,7 +2480,7 @@ button.portal-section-title:hover {
     margin-block: 0;
   }
 
-  html[data-hermes-desktop-host='browser'][data-shell='portal']
+  html[data-synapse-desktop-host='browser'][data-shell='portal']
     .portal-sidebar
     :is(
       .portal-section-title,
@@ -2677,17 +2677,17 @@ button.portal-section-title:hover {
     padding-inline-end: 2.5rem;
   }
 
-  html[data-hermes-desktop-host='browser'][data-shell='portal'] .portal-sidebar .portal-project-actions {
+  html[data-synapse-desktop-host='browser'][data-shell='portal'] .portal-sidebar .portal-project-actions {
     inset-inline-end: 0;
   }
 
-  html[data-hermes-desktop-host='browser'][data-shell='portal'] .portal-sidebar .portal-project-menu-trigger {
+  html[data-synapse-desktop-host='browser'][data-shell='portal'] .portal-sidebar .portal-project-menu-trigger {
     width: var(--portal-touch-target);
     min-width: var(--portal-touch-target);
     height: var(--portal-touch-target);
   }
 
-  html[data-hermes-desktop-host='browser'][data-shell='portal'] .portal-sidebar .portal-project-row {
+  html[data-synapse-desktop-host='browser'][data-shell='portal'] .portal-sidebar .portal-project-row {
     padding-inline-end: var(--portal-touch-target);
   }
 }

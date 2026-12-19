@@ -11,7 +11,7 @@ import { isSubmitEnter } from '@/lib/ime'
 import { cn } from '@/lib/utils'
 import { $settingsRequestProfile } from '@/store/settings-scope'
 import { usePortalShell } from '@/store/shell-variant'
-import type { EnvVarInfo } from '@/types/hermes'
+import type { EnvVarInfo } from '@/types/synapse'
 
 import {
   CREDENTIAL_CONTROL_CLASS,
@@ -53,7 +53,7 @@ const credentialElementId = (key: string) => `credential-key-${key}`
 const customKeyInputId = 'settings-custom-key-name'
 const customKeyFeedbackId = 'settings-custom-key-feedback'
 
-// Mirror of the backend env-name guard (hermes_cli/config.py `_ENV_VAR_NAME_RE`).
+// Mirror of the backend env-name guard (synapse_cli/config.py `_ENV_VAR_NAME_RE`).
 // The server also keeps a name denylist; the client validates the shape only —
 // a denylisted name simply surfaces the server's rejection on save.
 const ENV_VAR_NAME_RE = /^[A-Za-z_][A-Za-z0-9_]*$/

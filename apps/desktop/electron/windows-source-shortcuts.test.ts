@@ -11,21 +11,21 @@ import {
   type SourceShortcutRepairDeps
 } from './windows-source-shortcuts'
 
-const ROOT = 'C:\\Users\\u\\AppData\\Local\\hermes\\hermes-agent'
+const ROOT = 'C:\\Users\\u\\AppData\\Local\\synapse\\synapse-agent'
 const UNPACKED = `${ROOT}\\apps\\desktop\\release\\win-unpacked`
-const EXE = `${UNPACKED}\\Hermes.exe`
+const EXE = `${UNPACKED}\\Synapse.exe`
 const DESKTOP = 'C:\\Users\\u\\Desktop'
 const PROGRAMS = 'C:\\Users\\u\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs'
 const ENV = { USERPROFILE: 'C:\\Users\\u', SystemRoot: 'C:\\Windows' }
-const FAMILY = 'NousResearch.HermesBundled_e60prshbsznhj'
-const ACTIVATION_ARGS = `shell:AppsFolder\\${FAMILY}!HermesBundled`
+const FAMILY = 'NousResearch.SynapseBundled_e60prshbsznhj'
+const ACTIVATION_ARGS = `shell:AppsFolder\\${FAMILY}!SynapseBundled`
 
 vi.mock('./updater/channel-native', () => ({
-  runChannelPowerShell: vi.fn(async () => ({ stdout: JSON.stringify({ familyName: FAMILY, appId: 'HermesBundled' }) }))
+  runChannelPowerShell: vi.fn(async () => ({ stdout: JSON.stringify({ familyName: FAMILY, appId: 'SynapseBundled' }) }))
 }))
 
 // Exact shapes measured on the switched-over VM (Desktop uses %USERPROFILE%, Start Menu the exe dir).
-const desktopShortcut = (): ShortcutDetails => ({ target: EXE, args: '', cwd: ENV.USERPROFILE, description: 'Hermes Agent' })
+const desktopShortcut = (): ShortcutDetails => ({ target: EXE, args: '', cwd: ENV.USERPROFILE, description: 'Synapse Agent' })
 const programsShortcut = (): ShortcutDetails => ({ target: EXE, args: '', cwd: UNPACKED, icon: `${UNPACKED}\\resources\\icon.ico` })
 
 function harness(
@@ -42,7 +42,7 @@ function harness(
   const writes: string[] = []
   const resolve = vi.fn(async () => ({
     familyName: FAMILY,
-    appId: 'HermesBundled',
+    appId: 'SynapseBundled',
     desktopFolders: [DESKTOP],
     startMenuFolders: [PROGRAMS]
   }))
@@ -53,7 +53,7 @@ function harness(
     sourceRoot: ROOT,
     desktopFolders: [DESKTOP],
     startMenuFolders: [PROGRAMS],
-    prepareIcon: () => 'C:\\Users\\u\\AppData\\Roaming\\Hermes\\Hermes.ico',
+    prepareIcon: () => 'C:\\Users\\u\\AppData\\Roaming\\Synapse\\Synapse.ico',
     exists: candidate => candidate in files,
     readShortcutLink: candidate => {
       if (!(candidate in files)) {
@@ -94,23 +94,23 @@ describe('isInstallerSourceShortcut', () => {
       target: EXE,
       args: '',
       cwd: UNPACKED,
-      description: 'Hermes',
+      description: 'Synapse',
       icon: '',
       iconIndex: 0,
-      appUserModelId: 'com.nousresearch.hermes'
+      appUserModelId: 'com.nousresearch.synapse'
     }
 
     expect(isInstallerSourceShortcut(stamped, ROOT, ENV)).toBe(true)
     expect(isInstallerSourceShortcut({ ...stamped, appUserModelId: 'com.example.custom' }, ROOT, ENV)).toBe(false)
-    expect(isInstallerSourceShortcut({ ...stamped, description: 'My Hermes' }, ROOT, ENV)).toBe(false)
+    expect(isInstallerSourceShortcut({ ...stamped, description: 'My Synapse' }, ROOT, ENV)).toBe(false)
     expect(isInstallerSourceShortcut({ ...stamped, args: '--profile work' }, ROOT, ENV)).toBe(false)
-    expect(isInstallerSourceShortcut({ ...stamped, target: 'D:\\dev\\hermes-agent\\apps\\desktop\\release\\win-unpacked\\Hermes.exe' }, ROOT, ENV)).toBe(false)
+    expect(isInstallerSourceShortcut({ ...stamped, target: 'D:\\dev\\synapse-agent\\apps\\desktop\\release\\win-unpacked\\Synapse.exe' }, ROOT, ENV)).toBe(false)
   })
 
   it('rejects custom arguments, other checkouts, foreign descriptions and AUMIDs', () => {
     expect(isInstallerSourceShortcut({ ...desktopShortcut(), args: '--profile work' }, ROOT, ENV)).toBe(false)
-    expect(isInstallerSourceShortcut({ ...desktopShortcut(), target: 'D:\\dev\\hermes-agent\\apps\\desktop\\release\\win-unpacked\\Hermes.exe' }, ROOT, ENV)).toBe(false)
-    expect(isInstallerSourceShortcut({ ...desktopShortcut(), description: 'My Hermes' }, ROOT, ENV)).toBe(false)
+    expect(isInstallerSourceShortcut({ ...desktopShortcut(), target: 'D:\\dev\\synapse-agent\\apps\\desktop\\release\\win-unpacked\\Synapse.exe' }, ROOT, ENV)).toBe(false)
+    expect(isInstallerSourceShortcut({ ...desktopShortcut(), description: 'My Synapse' }, ROOT, ENV)).toBe(false)
     expect(isInstallerSourceShortcut({ ...desktopShortcut(), appUserModelId: 'x!y' }, ROOT, ENV)).toBe(false)
     expect(isInstallerSourceShortcut({ ...desktopShortcut(), cwd: 'C:\\work' }, ROOT, ENV)).toBe(false)
     expect(isInstallerSourceShortcut({ ...desktopShortcut(), icon: 'C:\\icons\\custom.ico' }, ROOT, ENV)).toBe(false)
@@ -119,7 +119,7 @@ describe('isInstallerSourceShortcut', () => {
   it('accepts the ia32 and ARM64 unpacked folders install.ps1 can target, and nothing else', () => {
     for (const dir of ['win-ia32-unpacked', 'win-arm64-unpacked']) {
       const unpacked = `${ROOT}\\apps\\desktop\\release\\${dir}`
-      const exe = `${unpacked}\\Hermes.exe`
+      const exe = `${unpacked}\\Synapse.exe`
 
       expect(isInstallerSourceShortcut({ ...desktopShortcut(), target: exe }, ROOT, ENV)).toBe(true)
       expect(isInstallerSourceShortcut({ target: exe, args: '', cwd: unpacked, icon: `${unpacked}\\resources\\icon.ico` }, ROOT, ENV)).toBe(true)
@@ -128,15 +128,15 @@ describe('isInstallerSourceShortcut', () => {
     }
 
     for (const dir of ['win-x64-unpacked', 'win-arm64', 'win-arm64-unpacked-old', 'mac-arm64', 'win']) {
-      const exe = `${ROOT}\\apps\\desktop\\release\\${dir}\\Hermes.exe`
+      const exe = `${ROOT}\\apps\\desktop\\release\\${dir}\\Synapse.exe`
 
       expect(isInstallerSourceShortcut({ ...desktopShortcut(), target: exe }, ROOT, ENV)).toBe(false)
     }
   })
 })
 
-const DESKTOP_LNK = `${DESKTOP}\\Hermes.lnk`
-const PROGRAMS_LNK = `${PROGRAMS}\\Hermes.lnk`
+const DESKTOP_LNK = `${DESKTOP}\\Synapse.lnk`
+const PROGRAMS_LNK = `${PROGRAMS}\\Synapse.lnk`
 
 describe('repairSourceDesktopShortcuts', () => {
   it('removes the owned Start Menu shortcut and retargets the owned Desktop one (no versioned path)', async () => {
@@ -154,11 +154,11 @@ describe('repairSourceDesktopShortcuts', () => {
       target: 'C:\\Windows\\explorer.exe',
       args: ACTIVATION_ARGS,
       cwd: ENV.USERPROFILE,
-      description: 'Hermes Agent',
-      icon: 'C:\\Users\\u\\AppData\\Roaming\\Hermes\\Hermes.ico',
+      description: 'Synapse Agent',
+      icon: 'C:\\Users\\u\\AppData\\Roaming\\Synapse\\Synapse.ico',
       iconIndex: 0
     })
-    expect(JSON.stringify(h.files[DESKTOP_LNK])).not.toMatch(/WindowsApps|hermes-agent/i)
+    expect(JSON.stringify(h.files[DESKTOP_LNK])).not.toMatch(/WindowsApps|synapse-agent/i)
     expect(h.logs.join('\n')).toMatch(/removed source Start Menu shortcut .*package provides its own Start Menu entry/)
   })
 
@@ -183,7 +183,7 @@ describe('repairSourceDesktopShortcuts', () => {
   it('fails the Desktop retarget if the written shortcut reads back with an AppUserModelID', async () => {
     const h = harness({ [DESKTOP_LNK]: desktopShortcut() })
     h.deps.writeShortcutLink = (candidate, _op, options) => {
-      h.files[candidate] = { ...options, appUserModelId: `${FAMILY}!HermesBundled` }
+      h.files[candidate] = { ...options, appUserModelId: `${FAMILY}!SynapseBundled` }
 
       return true
     }
@@ -200,10 +200,10 @@ describe('repairSourceDesktopShortcuts', () => {
       target: EXE,
       args: '',
       cwd: UNPACKED,
-      description: 'Hermes',
+      description: 'Synapse',
       icon: '',
       iconIndex: 0,
-      appUserModelId: 'com.nousresearch.hermes'
+      appUserModelId: 'com.nousresearch.synapse'
     }
 
     const h = harness({ [PROGRAMS_LNK]: stamped })
@@ -266,7 +266,7 @@ describe('repairSourceDesktopShortcuts', () => {
   })
 
   it('does nothing without a current migrated source root', async () => {
-    for (const sourceRoot of [null, '', 'relative\\hermes-agent', '/home/u/hermes-agent']) {
+    for (const sourceRoot of [null, '', 'relative\\synapse-agent', '/home/u/synapse-agent']) {
       const h = harness({ [DESKTOP_LNK]: desktopShortcut(), [PROGRAMS_LNK]: programsShortcut() }, { sourceRoot })
       const result = await repairSourceDesktopShortcuts(h.deps)
 
@@ -279,8 +279,8 @@ describe('repairSourceDesktopShortcuts', () => {
   it('hands off ARM64 installer shortcuts', async () => {
     const unpacked = `${ROOT}\\apps\\desktop\\release\\win-arm64-unpacked`
     const h = harness({
-      [DESKTOP_LNK]: { ...desktopShortcut(), target: `${unpacked}\\Hermes.exe` },
-      [PROGRAMS_LNK]: { target: `${unpacked}\\Hermes.exe`, args: '', cwd: unpacked, icon: `${unpacked}\\resources\\icon.ico` }
+      [DESKTOP_LNK]: { ...desktopShortcut(), target: `${unpacked}\\Synapse.exe` },
+      [PROGRAMS_LNK]: { target: `${unpacked}\\Synapse.exe`, args: '', cwd: unpacked, icon: `${unpacked}\\resources\\icon.ico` }
     })
     const result = await repairSourceDesktopShortcuts(h.deps)
 
@@ -309,7 +309,7 @@ describe('repairSourceDesktopShortcuts', () => {
   })
 
   it('keeps an unowned Desktop shortcut (never rewritten) while removing the owned Start Menu one', async () => {
-    const other = { ...desktopShortcut(), target: 'D:\\dev\\hermes-agent\\apps\\desktop\\release\\win-unpacked\\Hermes.exe' }
+    const other = { ...desktopShortcut(), target: 'D:\\dev\\synapse-agent\\apps\\desktop\\release\\win-unpacked\\Synapse.exe' }
     const h = harness({ [DESKTOP_LNK]: other, [PROGRAMS_LNK]: programsShortcut() })
     const result = await repairSourceDesktopShortcuts(h.deps)
 
@@ -319,7 +319,7 @@ describe('repairSourceDesktopShortcuts', () => {
   })
 
   it('leaves both unowned shortcuts untouched', async () => {
-    const desktopCustom = { ...desktopShortcut(), description: 'My Hermes' }
+    const desktopCustom = { ...desktopShortcut(), description: 'My Synapse' }
     const programsCustom = { ...programsShortcut(), appUserModelId: 'com.example.custom' }
     const removeShortcut = vi.fn()
     const h = harness({ [DESKTOP_LNK]: desktopCustom, [PROGRAMS_LNK]: programsCustom }, { removeShortcut })
@@ -354,7 +354,7 @@ describe('repairSourceDesktopShortcuts', () => {
   it('rejects a malformed activation identity instead of guessing', async () => {
     const h = harness(
       { [DESKTOP_LNK]: desktopShortcut(), [PROGRAMS_LNK]: programsShortcut() },
-      { resolveActivation: async () => ({ familyName: 'NousResearch.HermesBundled_2026.1.0.0_x64__e60prshbsznhj', appId: 'HermesBundled' }) }
+      { resolveActivation: async () => ({ familyName: 'NousResearch.SynapseBundled_2026.1.0.0_x64__e60prshbsznhj', appId: 'SynapseBundled' }) }
     )
 
     expect((await repairSourceDesktopShortcuts(h.deps)).status).toBe('unsupported')
@@ -365,12 +365,12 @@ describe('repairSourceDesktopShortcuts', () => {
   it('hands off shell-reported UNC shortcuts without probing malformed folders', async () => {
     const desktop = String.raw`\\server\Desktop$`
     const programs = String.raw`\\server\profiles\u\Start Menu\Programs`
-    const link = `${desktop}\\Hermes.lnk`
-    const menu = `${programs}\\Hermes.lnk`
+    const link = `${desktop}\\Synapse.lnk`
+    const menu = `${programs}\\Synapse.lnk`
     const h = harness({ [link]: desktopShortcut(), [menu]: programsShortcut() }, { desktopFolders: [], startMenuFolders: [] })
     h.resolve.mockResolvedValue({
       familyName: FAMILY,
-      appId: 'HermesBundled',
+      appId: 'SynapseBundled',
       desktopFolders: [desktop, '\\\\', '\\\\server', '\\\\server\\', '\\\\server\\\\Desktop'],
       startMenuFolders: [programs, '\\\\.\\C:\\Programs', '\\\\server\\..\\Programs']
     })
@@ -392,13 +392,13 @@ describe('repairSourceDesktopShortcuts', () => {
     const h = harness(
       {
         [PROGRAMS_LNK]: programsShortcut(),
-        [`${redirectedDesktop}\\Hermes.lnk`]: desktopShortcut(),
-        [`${redirectedProgramsDrive}\\Hermes.lnk`]: programsShortcut()
+        [`${redirectedDesktop}\\Synapse.lnk`]: desktopShortcut(),
+        [`${redirectedProgramsDrive}\\Synapse.lnk`]: programsShortcut()
       },
       {
         resolveActivation: async () => ({
           familyName: FAMILY,
-          appId: 'HermesBundled',
+          appId: 'SynapseBundled',
           desktopFolders: [redirectedDesktop],
           startMenuFolders: [redirectedProgramsDrive, redirectedPrograms]
         })
@@ -406,9 +406,9 @@ describe('repairSourceDesktopShortcuts', () => {
     )
     const result = await repairSourceDesktopShortcuts(h.deps)
 
-    expect(result.retargeted).toEqual([`${redirectedDesktop}\\Hermes.lnk`])
-    expect(result.removed.sort()).toEqual([PROGRAMS_LNK, `${redirectedProgramsDrive}\\Hermes.lnk`].sort())
-    expect(h.writes).toEqual([`${redirectedDesktop}\\Hermes.lnk`])
+    expect(result.retargeted).toEqual([`${redirectedDesktop}\\Synapse.lnk`])
+    expect(result.removed.sort()).toEqual([PROGRAMS_LNK, `${redirectedProgramsDrive}\\Synapse.lnk`].sort())
+    expect(h.writes).toEqual([`${redirectedDesktop}\\Synapse.lnk`])
   })
 
   it('treats a folder listed as both Desktop and Start Menu as Start Menu (never stamps a wrapper there)', async () => {
@@ -443,13 +443,13 @@ describe('repairSourceDesktopShortcuts', () => {
     const redirectedPrograms = 'E:\\P'
     const h = harness(
       {
-        [`${oneDriveDesktop}\\Hermes.lnk`]: desktopShortcut(),
-        [`${redirectedPrograms}\\Hermes.lnk`]: programsShortcut()
+        [`${oneDriveDesktop}\\Synapse.lnk`]: desktopShortcut(),
+        [`${redirectedPrograms}\\Synapse.lnk`]: programsShortcut()
       },
       {
         resolveActivation: vi.fn(async () => ({
           familyName: FAMILY,
-          appId: 'HermesBundled',
+          appId: 'SynapseBundled',
           desktopFolders: [oneDriveDesktop],
           startMenuFolders: [redirectedPrograms]
         }))
@@ -460,12 +460,12 @@ describe('repairSourceDesktopShortcuts', () => {
     expect(h.deps.resolveActivation).toHaveBeenCalledTimes(1)
     expect(result).toMatchObject({
       status: 'repaired',
-      retargeted: [`${oneDriveDesktop}\\Hermes.lnk`],
-      removed: [`${redirectedPrograms}\\Hermes.lnk`],
+      retargeted: [`${oneDriveDesktop}\\Synapse.lnk`],
+      removed: [`${redirectedPrograms}\\Synapse.lnk`],
       failed: []
     })
-    expect(`${redirectedPrograms}\\Hermes.lnk` in h.files).toBe(false)
-    expect(h.files[`${oneDriveDesktop}\\Hermes.lnk`]).toMatchObject({ args: ACTIVATION_ARGS })
+    expect(`${redirectedPrograms}\\Synapse.lnk` in h.files).toBe(false)
+    expect(h.files[`${oneDriveDesktop}\\Synapse.lnk`]).toMatchObject({ args: ACTIVATION_ARGS })
   })
 
   it('reports none (not unsupported) when nothing is owned locally and the shell folders cannot be resolved', async () => {
@@ -528,8 +528,8 @@ describe('scheduleSourceShortcutRepair (launch gate)', () => {
     vi.stubEnv('SystemRoot', ENV.SystemRoot)
     vi.stubEnv('USERPROFILE', ENV.USERPROFILE)
     const links: Record<string, ShortcutDetails> = {
-      [`${DESKTOP}\\Hermes.lnk`]: desktopShortcut(),
-      [`${PROGRAMS}\\Hermes.lnk`]: programsShortcut()
+      [`${DESKTOP}\\Synapse.lnk`]: desktopShortcut(),
+      [`${PROGRAMS}\\Synapse.lnk`]: programsShortcut()
     }
     const realExists = fs.existsSync
     vi.spyOn(fs, 'existsSync').mockImplementation(candidate => String(candidate) in links || realExists(candidate))
@@ -549,7 +549,7 @@ describe('scheduleSourceShortcutRepair (launch gate)', () => {
       log: () => undefined
     } as unknown as BundleLaunchGuardsDeps
 
-    await scheduleSourceShortcutRepair(deps, result, 'C:\\Users\\u\\AppData\\Roaming\\Hermes')
+    await scheduleSourceShortcutRepair(deps, result, 'C:\\Users\\u\\AppData\\Roaming\\Synapse')
 
     return {
       writes: writeShortcutLink.mock.calls.map(call => call[0]),

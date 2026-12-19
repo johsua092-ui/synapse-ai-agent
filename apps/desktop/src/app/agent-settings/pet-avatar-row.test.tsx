@@ -8,7 +8,7 @@ import { en } from '@/i18n/en'
 import { $portalAgentAvatars, $portalAgentPhotos, setPortalAgentAvatar } from '@/store/portal-agent-avatar'
 import type * as AvatarSync from '@/store/portal-agent-avatar-sync'
 import type * as ShellVariant from '@/store/shell-variant'
-import type { ProfileInfo } from '@/types/hermes'
+import type { ProfileInfo } from '@/types/synapse'
 
 import { AgentGeneralSettings } from './settings-general'
 

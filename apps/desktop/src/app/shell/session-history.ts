@@ -37,7 +37,7 @@ import { isWorkspacePageRoute, NEW_CHAT_ROUTE, routeSessionId, sessionRoute } fr
  * still holds focus, so Back visibly returns to the chat the entry shows.
  */
 
-export const SESSION_VISIT_STATE_KEY = 'hermesSessionVisit'
+export const SESSION_VISIT_STATE_KEY = 'synapseSessionVisit'
 
 export interface SessionHistoryVisit {
   /** The stored id of the chat the user was working in when this entry was current. */
@@ -250,7 +250,7 @@ export function useSessionHistoryReplay(navigate: NavigateFunction): void {
 
   useEffect(() => registerSessionHistoryNavigate(navigate), [navigate])
 
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- one-shot per-entry replay latch, not an atom mirror
+  // eslint-disable-next-line synapse-desktop/no-atom-mirrored-ref -- one-shot per-entry replay latch, not an atom mirror
   useEffect(() => {
     if (replayedKey.current === location.key) {
       return

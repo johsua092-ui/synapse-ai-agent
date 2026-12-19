@@ -99,7 +99,7 @@ def _emit_on_tool_start_hook(
 ) -> None:
     """Emit the non-blocking ``on_tool_start`` observer hook right after authorization (fail-open)."""
     try:
-        from hermes_cli.lifecycle import has_hook, invoke_hook  # health: allow PLC0415 -- keep hermes_cli.lifecycle lazy, matching _emit_post_tool_call_hook
+        from synapse_cli.lifecycle import has_hook, invoke_hook  # health: allow PLC0415 -- keep synapse_cli.lifecycle lazy, matching _emit_post_tool_call_hook
         if not has_hook("on_tool_start"):
             return
         invoke_hook(
@@ -124,7 +124,7 @@ def _emit_post_tool_call_hook(
     if _post_tool_call_hook_suppressed.get():
         return
     try:
-        from hermes_cli.lifecycle import has_hook, invoke_hook
+        from synapse_cli.lifecycle import has_hook, invoke_hook
         if not has_hook("post_tool_call"):
             return
         if status is None:
@@ -244,7 +244,7 @@ def _apply_request_middleware(
 ) -> tuple[dict[str, Any], dict[str, Any], list[dict[str, Any]]]:
     """tool_request middleware: returns (args, original_args, trace); fail-open."""
     try:
-        from hermes_cli.middleware import apply_tool_request_middleware
+        from synapse_cli.middleware import apply_tool_request_middleware
         mw = apply_tool_request_middleware(function_name, function_args, **ids.hook_kwargs())
         return mw.payload, mw.original_payload, mw.trace
     except Exception as _mw_err:
@@ -265,7 +265,7 @@ def _pre_dispatch_guards(function_name: str, function_args: dict[str, Any], skip
     if not skip_pre_tool_call_hook:
         block_message: Optional[str] = None
         try:
-            from hermes_cli.plugins import _dispatch_pre_tool_call_hooks
+            from synapse_cli.plugins import _dispatch_pre_tool_call_hooks
             block_message, modified_args = _dispatch_pre_tool_call_hooks(
                 function_name, function_args, middleware_trace=list(middleware_trace), **ids.hook_kwargs(),
             )
@@ -369,7 +369,7 @@ def _execute_tool(function_name: str, function_args: dict[str, Any], original_ar
     with _approval_observability(ids):
         if skip_tool_execution_middleware:
             return _dispatch(function_args)
-        from hermes_cli.middleware import run_tool_execution_middleware
+        from synapse_cli.middleware import run_tool_execution_middleware
         return run_tool_execution_middleware(function_name, function_args, _dispatch, original_args=original_args,
                                              **ids.hook_kwargs())
 
@@ -382,7 +382,7 @@ def _apply_transform_tool_result_hook(function_name: str, function_args: dict[st
     first string return wins. Gated on has_hook so the no-listener path is cheap.
     """
     try:
-        from hermes_cli.lifecycle import has_hook, invoke_hook
+        from synapse_cli.lifecycle import has_hook, invoke_hook
         if has_hook("transform_tool_result"):
             status, error_type, error_message = _tool_result_observer_fields(function_name, result)
             hook_results = invoke_hook("transform_tool_result", tool_name=function_name, args=function_args,

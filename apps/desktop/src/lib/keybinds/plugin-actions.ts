@@ -92,7 +92,7 @@ export function runPluginAppAction(pluginId: string, id: unknown): PluginRunActi
 
     return known
       ? refuse(pluginId, 'denied', `${label} is not available to plugins. See ctx.listActions() for the allowed ids.`)
-      : refuse(pluginId, 'unknown', `${label} is not a Hermes app action. See ctx.listActions() for the allowed ids.`)
+      : refuse(pluginId, 'unknown', `${label} is not a Synapse app action. See ctx.listActions() for the allowed ids.`)
   }
 
   // The same availability the shortcut map and the palette honour: an action this window's shell

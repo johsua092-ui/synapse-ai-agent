@@ -13,7 +13,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  delete document.documentElement.dataset.hermesDesktopHost
+  delete document.documentElement.dataset.synapseDesktopHost
   document.head.innerHTML = ''
   $shellChoice.set(null)
 })
@@ -22,7 +22,7 @@ const viewport = () => document.querySelector<HTMLMetaElement>('meta[name="viewp
 const theme = () => document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content
 
 it('lays the redesign under the safe areas in the browser, and gives classic its own viewport back', async () => {
-  document.documentElement.dataset.hermesDesktopHost = 'browser'
+  document.documentElement.dataset.synapseDesktopHost = 'browser'
   const stop = installPortalBrowserChrome()
 
   expect(viewport()).toBe(`${CLASSIC_VIEWPORT}, viewport-fit=cover`)

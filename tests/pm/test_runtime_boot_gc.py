@@ -7,11 +7,11 @@ import sys
 
 def test_bootstrap_lease_survives_selection_change(tmp_path, monkeypatch):
     from pm.environments import install_state_dir, runtime_facts_path, site_packages
-    from hermes_cli.runtime_state import collect_generations
+    from synapse_cli.runtime_state import collect_generations
 
     repo = tmp_path / "repo"
     repo.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / "home"))
     state = install_state_dir(repo)
     for name in ("first", "second", "unused"):
         venv = state / "environments" / name / "venv"
@@ -60,11 +60,11 @@ def test_leased_generation_is_reported_instead_of_silently_kept(tmp_path, monkey
     """``pm gc`` printed "removed 0" while leased generations pinned the volume full (#137116):
     a generation skipped for a live lease must surface to the caller, not vanish from the report."""
     from pm.environments import install_state_dir, runtime_facts_path, site_packages
-    from hermes_cli.runtime_state import collect_generations
+    from synapse_cli.runtime_state import collect_generations
 
     repo = tmp_path / "repo"
     repo.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / "home"))
     state = install_state_dir(repo)
     for name in ("held", "selected", "unused"):
         venv = state / "environments" / name / "venv"
@@ -118,7 +118,7 @@ def test_cmd_gc_prints_leased_generation_skips(tmp_path, monkeypatch, capsys):
             leased_generations.append(tmp_path / "980a1ba1c0ffee")
         return [tmp_path / "gone"]
 
-    monkeypatch.setattr("hermes_cli.runtime_state.collect_generations", fake_collect)
+    monkeypatch.setattr("synapse_cli.runtime_state.collect_generations", fake_collect)
     monkeypatch.setattr("pm.runtime.collect_runtime_generations", lambda root: [object()])
     monkeypatch.setattr("pm.install_states.collect_orphan_install_states", lambda root: [])
     monkeypatch.setattr(pm_cli, "_gc_store", lambda store, facts: (1, 2))

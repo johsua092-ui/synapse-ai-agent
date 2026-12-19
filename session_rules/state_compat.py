@@ -1,4 +1,4 @@
-"""Saved-state compatibility: whether a Hermes build may take over a profile store another build left.
+"""Saved-state compatibility: whether a Synapse build may take over a profile store another build left.
 
 A build that cannot read some saved state in a store must not become its owner: its recovery and dispatch would
 drop, replay or misread that work. A build cannot probe for state it does not know, so a feature whose saved state an

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import type { OnboardingStartParams } from '@hermes/shared'
+import type { OnboardingStartParams } from '@synapse/shared'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { setPrimaryGatewayConnectionId } from './gateway'
@@ -276,7 +276,7 @@ describe('onboarding run', () => {
     }
 
     const launch = (assumeFreshInstall: boolean): void => {
-      Object.defineProperty(window, 'hermesDesktop', { configurable: true, value: { assumeFreshInstall } })
+      Object.defineProperty(window, 'synapseDesktop', { configurable: true, value: { assumeFreshInstall } })
     }
 
     try {
@@ -286,7 +286,7 @@ describe('onboarding run', () => {
       await startOnboarding(request, resume, { ensureProfile })
       await startOnboarding(request, resume, { ensureProfile, rerun: true })
     } finally {
-      Object.defineProperty(window, 'hermesDesktop', { configurable: true, value: undefined })
+      Object.defineProperty(window, 'synapseDesktop', { configurable: true, value: undefined })
     }
 
     // Only the fresh-install launch carries the field at all.

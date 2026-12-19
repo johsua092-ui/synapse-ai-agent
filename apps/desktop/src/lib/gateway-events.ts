@@ -258,7 +258,7 @@ export function buildGatewayLogItems(lines: readonly string[]): readonly Statusb
         className: 'text-muted-foreground',
         disabled: true,
         id: 'gateway-log-empty',
-        label: shellCopy({ classic: 'No recent gateway log lines', redesign: 'No recent Hermes service log lines' })
+        label: shellCopy({ classic: 'No recent gateway log lines', redesign: 'No recent Synapse service log lines' })
       }
     ]
   }

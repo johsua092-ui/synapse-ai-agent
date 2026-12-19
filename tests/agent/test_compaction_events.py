@@ -1,4 +1,4 @@
-"""``hermes.compaction`` v1 records: one content-free record per history rewrite, on every path.
+"""``synapse.compaction`` v1 records: one content-free record per history rewrite, on every path.
 
 The record is the contract a Relay consumer reads, so these tests pin the field set, the closed enums,
 the ``compaction`` vs ``compaction.attempt`` name rule, and that publishing can never change what a
@@ -114,7 +114,7 @@ def test_committed_summary_publishes_one_compaction_mark_with_the_v1_shape(publi
     [(session_id, name, payload)] = published
     assert (session_id, name) == ("session-events-test", "compaction")
     assert set(payload) == V1_FIELDS
-    assert payload["harness"] == "hermes"
+    assert payload["harness"] == "synapse"
     assert (payload["kind"], payload["scope"], payload["official"]) == ("summarize", "history", True)
     assert (payload["method"], payload["outcome"], payload["failure_class"]) == ("llm_summary", "committed", "none")
     assert (payload["trigger"], payload["trigger_class"]) == ("pre_api", "auto")
@@ -241,8 +241,8 @@ def _codex_agent(result, auto_mode):
     ("auto_mode", "force", "result", "name", "outcome"),
     [
         ("native", False, TurnResult(thread_id="t1"), "compaction.attempt", "skipped"),
-        ("hermes", True, TurnResult(thread_id="t1", turn_id="c1"), "compaction", "committed"),
-        ("hermes", True, TurnResult(thread_id="t1", error="boom"), "compaction.attempt", "failed"),
+        ("synapse", True, TurnResult(thread_id="t1", turn_id="c1"), "compaction", "committed"),
+        ("synapse", True, TurnResult(thread_id="t1", error="boom"), "compaction.attempt", "failed"),
     ],
 )
 def test_codex_route_publishes_one_provider_record_per_exit(published, auto_mode, force, result, name, outcome):
@@ -258,13 +258,13 @@ def _raising_codex_agent():
     def _compact_thread():
         raise RuntimeError(f"boom {SECRET}")
 
-    agent = _codex_agent(None, "hermes")
+    agent = _codex_agent(None, "synapse")
     agent._codex_session = SimpleNamespace(compact_thread=_compact_thread, close=lambda: None)
     return agent
 
 
 def _checkpoint_required_codex_agent():
-    agent = _codex_agent(TurnResult(thread_id="t1"), "hermes")
+    agent = _codex_agent(TurnResult(thread_id="t1"), "synapse")
     agent.compression_checkpoint_required = True
     return agent
 
@@ -286,7 +286,7 @@ def test_codex_route_that_raises_publishes_one_failed_attempt_mark(published, ma
     assert SECRET not in json.dumps(payload) and "boom" not in json.dumps(payload)
 
 
-def test_codex_native_compaction_observed_by_hermes_is_an_unofficial_provider_compaction(published):
+def test_codex_native_compaction_observed_by_synapse_is_an_unofficial_provider_compaction(published):
     from agent.codex_runtime import _record_codex_app_server_compaction
 
     agent = _codex_agent(None, "native")

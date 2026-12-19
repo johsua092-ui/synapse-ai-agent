@@ -110,7 +110,7 @@ class ReloadEnvResult(Result):
 
 
 method("reload.env", params=ReloadEnvParams, result=ReloadEnvResult,
-       doc="Re-read ~/.hermes/.env (CLI /reload parity); built agents keep their pool until /new.")
+       doc="Re-read ~/.synapse/.env (CLI /reload parity); built agents keep their pool until /new.")
 
 
 class ReloadMcpParams(Params):
@@ -189,7 +189,7 @@ class SkillHubHit(Result):
 
 
 class SkillBrowseItem(OpenModel):
-    """``hermes_cli.skills_hub.browse_skills`` row."""
+    """``synapse_cli.skills_hub.browse_skills`` row."""
 
     name: str = ""
     description: str = ""
@@ -199,7 +199,7 @@ class SkillBrowseItem(OpenModel):
 
 
 class SkillInspectInfo(OpenModel):
-    """``hermes_cli.skills_hub.inspect_skill``; ``{}`` when the identifier resolves nowhere."""
+    """``synapse_cli.skills_hub.inspect_skill``; ``{}`` when the identifier resolves nowhere."""
 
     name: str | None = None
     description: str | None = None
@@ -707,7 +707,7 @@ class PluginSettingFieldType(WireEnum):
 
 class PluginSettingField(Result):
     """One ``config_schema`` key of a plugin manifest, rendered by the Plugins hub
-    (``hermes_cli.plugins_settings.plugin_settings_fields``). ``secret`` fields carry no value: ``env``
+    (``synapse_cli.plugins_settings.plugin_settings_fields``). ``secret`` fields carry no value: ``env``
     names the ``.env`` variable and ``has_value`` whether it is set."""
 
     key: str
@@ -725,7 +725,7 @@ class PluginSettingField(Result):
 class PluginServerState(WireEnum):
     connected = "connected"
     app_not_running = "app_not_running"
-    hermes_not_connected = "hermes_not_connected"
+    synapse_not_connected = "synapse_not_connected"
     endpoint_unavailable = "endpoint_unavailable"
     no_interactive_session = "no_interactive_session"
     version_too_old = "version_too_old"
@@ -799,7 +799,7 @@ class PluginRestartTarget(WireEnum):
 
 
 class PluginActivation(Result):
-    """What a plugin loaded mid-run does NOW vs later (``hermes_cli.plugins_activation``). ``activated_now``
+    """What a plugin loaded mid-run does NOW vs later (``synapse_cli.plugins_activation``). ``activated_now``
     kinds (``{kind: [names]}``): ``gateway_commands`` (slash names), ``locales`` (``<lang>.<surface>``
     language-pack layers), ``gateway_transforms`` / ``hooks`` (hook
     names), ``callbacks`` (platforms / ``slack:<action_id>``) — live in the running gateway once it reloaded
@@ -851,7 +851,7 @@ class CatalogPluginPresence(Result):
 
 
 class PluginScanFinding(Result):
-    """One security-scan finding (``hermes_cli.plugins_install_scan``) on a plugin tree the scan blocked."""
+    """One security-scan finding (``synapse_cli.plugins_install_scan``) on a plugin tree the scan blocked."""
 
     pattern_id: str
     severity: str
@@ -883,7 +883,7 @@ class PluginUpdateAllSkip(Result):
 
 
 class PluginCheckRow(Result):
-    """``hermes_cli.plugins_updates.CheckResult.to_json()`` — one plugin's read-only update check
+    """``synapse_cli.plugins_updates.CheckResult.to_json()`` — one plugin's read-only update check
     (``plugins.manage check``); ``update_available`` is None when the check could not tell."""
 
     name: str
@@ -892,13 +892,13 @@ class PluginCheckRow(Result):
     latest: str | None = None
     update_available: bool | None = None
     needs_fixing: str | None = None
-    min_hermes: str | None = None
+    min_synapse: str | None = None
     reason: str = ""
 
 
 class PluginsManageResult(Result):
     """``list`` → ``plugins`` + counts; ``toggle`` → ``ok``/``unchanged``/``restart_required``/``name``
-    (the canonical key written)/``plugin``; ``install`` → ``hermes_cli.plugins_cmd.dashboard_install_plugin``'s
+    (the canonical key written)/``plugin``; ``install`` → ``synapse_cli.plugins_cmd.dashboard_install_plugin``'s
     ok payload; ``inspect`` → ``ok``/``agent``/``desktop``/``agent_name``/``desktop_name``/``sha`` (the commit
     read)/``warnings``/``insecure`` or ``ok=false`` + ``error``; ``toggle``/``install``/``update`` that loaded a plugin also carry ``gateway_reloaded`` (the
     running gateway picked it up and re-wired its handlers) and ``activation`` — the honest split of what is
@@ -949,7 +949,7 @@ class PluginsManageResult(Result):
     presence: list[CatalogPluginPresence] | None = None
     # ``inspect`` → which halves the source ships (``ok`` + ``warnings``, or ``ok=false`` + ``error``),
     # the commit it read (``sha``) and whether its URL scheme is insecure; nothing was installed
-    # (``hermes_cli.plugins_cmd_inspect``).
+    # (``synapse_cli.plugins_cmd_inspect``).
     agent: bool | None = None
     desktop: bool | None = None
     agent_name: str | None = None
@@ -1010,4 +1010,4 @@ class PluginCatalogLookupResult(Result):
 
 method("plugins.catalog.lookup", params=PluginCatalogLookupParams, result=PluginCatalogLookupResult,
        doc="One curated plugin-catalog entry by name, from the backend's live catalog (cached, with the "
-           "in-tree fallback and kill list); backs hermes://plugin/install?catalog= deep links.")
+           "in-tree fallback and kill list); backs synapse://plugin/install?catalog= deep links.")

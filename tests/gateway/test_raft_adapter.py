@@ -186,7 +186,7 @@ class TestRaftConfig:
     ):
         env_path = tmp_path / ".env"
         env_path.write_text("RAFT_PROFILE=existing\n", encoding="utf-8")
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
         monkeypatch.setenv("RAFT_PROFILE", "existing")
         monkeypatch.setattr("builtins.input", lambda _prompt: "n")
 

@@ -59,7 +59,7 @@ def packaged_tools(tmp_path, monkeypatch):
     monkeypatch.setattr(paths, "store_root", lambda: shipped)
     monkeypatch.setattr(paths, "writable_store_root", lambda: writable)
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / "home"))
     monkeypatch.setattr(pm.install, "lazy_installs_allowed", lambda: True)
     monkeypatch.setattr(
         pm, "ensure", lambda name, **kwargs: Runner(name, pm.env_for(name))
@@ -117,11 +117,11 @@ def setup_path(request, tmp_path, monkeypatch):
         adapter = Mock(name="whatsapp", _set_fatal_error=Mock())
         return lambda: WhatsAppAdapter._ensure_bridge_deps(adapter, bridge)
     if name == "whatsapp_cli":
-        from hermes_cli.main_platform_setup import _whatsapp_install_bridge
+        from synapse_cli.main_platform_setup import _whatsapp_install_bridge
 
         return lambda: _whatsapp_install_bridge(bridge)
     if name == "whatsapp_web":
-        from hermes_cli.web_routers.messaging import (
+        from synapse_cli.web_routers.messaging import (
             _ensure_whatsapp_bridge_dependencies,
         )
 
@@ -140,7 +140,7 @@ def setup_path(request, tmp_path, monkeypatch):
         from agent.lsp import install as lsp_install
 
         monkeypatch.setattr(lsp_install, "_node_package_manager", lambda: "npm")
-        monkeypatch.setattr(lsp_install, "hermes_lsp_bin_dir", lambda: bridge / "bin")
+        monkeypatch.setattr(lsp_install, "synapse_lsp_bin_dir", lambda: bridge / "bin")
         return lambda: lsp_install._install_npm(
             "synthetic-language-server", "synthetic-lsp"
         )

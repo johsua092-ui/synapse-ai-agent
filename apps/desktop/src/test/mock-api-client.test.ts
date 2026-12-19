@@ -21,18 +21,18 @@ describe('MockApiClient', () => {
       path: /^\/api\/sessions/g
     })
 
-    const profiles = await window.hermesDesktop.api<{ profiles: string[] }>({
+    const profiles = await window.synapseDesktop.api<{ profiles: string[] }>({
       path: '/api/profiles?include_hidden=1',
       profile: 'work'
     })
 
-    const createdFirst = await window.hermesDesktop.api<{ ok: boolean }>({
+    const createdFirst = await window.synapseDesktop.api<{ ok: boolean }>({
       body: { title: 'Draft 1' },
       method: 'POST',
       path: '/api/sessions'
     })
 
-    const createdSecond = await window.hermesDesktop.api<{ ok: boolean }>({
+    const createdSecond = await window.synapseDesktop.api<{ ok: boolean }>({
       body: { title: 'Draft 2' },
       method: 'POST',
       path: '/api/sessions'
@@ -49,12 +49,12 @@ describe('MockApiClient', () => {
   it('rejects unregistered routes and clears routes on resetDesktopTestState', async () => {
     installMockApiClient()
     MockApiClient.addMockResponse({ body: { ok: true }, path: '/api/status' })
-    await expect(window.hermesDesktop.api({ path: '/api/status' })).resolves.toEqual({ ok: true })
+    await expect(window.synapseDesktop.api({ path: '/api/status' })).resolves.toEqual({ ok: true })
 
     resetDesktopTestState()
     installMockApiClient()
 
-    await expect(window.hermesDesktop.api({ path: '/api/status' })).rejects.toThrow(
+    await expect(window.synapseDesktop.api({ path: '/api/status' })).rejects.toThrow(
       'MockApiClient: unexpected GET /api/status'
     )
     expect(MockApiClient.getRequests()).toHaveLength(1)
@@ -64,31 +64,31 @@ describe('MockApiClient', () => {
 describe('resetDesktopTestState and resetDesktopFileState', () => {
   it('preserves file-level root dataset in per-test reset and restores globals, listeners, and storage on file reset', () => {
     const listener = vi.fn()
-    const hmrKey = Symbol.for('hermes.desktop.testResetProbe')
+    const hmrKey = Symbol.for('synapse.desktop.testResetProbe')
 
-    document.documentElement.dataset.hermesDesktopHost = 'browser'
+    document.documentElement.dataset.synapseDesktopHost = 'browser'
     document.body.setAttribute('data-scroll-locked', '1')
     document.body.style.pointerEvents = 'none'
     Object.defineProperty(navigator, 'platform', { configurable: true, value: 'Win32' })
     window.localStorage.setItem('probe-key', 'value')
-    window.addEventListener('hermes-reset-probe', listener)
+    window.addEventListener('synapse-reset-probe', listener)
     ;(globalThis as Record<symbol, unknown>)[hmrKey] = { dirty: true }
-    ;(window as unknown as Record<string, unknown>).__HERMES_PROBE__ = 'dirty'
+    ;(window as unknown as Record<string, unknown>).__SYNAPSE_PROBE__ = 'dirty'
 
     resetDesktopTestState()
-    expect(document.documentElement.dataset.hermesDesktopHost).toBe('browser')
+    expect(document.documentElement.dataset.synapseDesktopHost).toBe('browser')
     expect(document.body.hasAttribute('data-scroll-locked')).toBe(false)
     expect(document.body.style.pointerEvents).toBe('')
 
     resetDesktopFileState()
-    window.dispatchEvent(new Event('hermes-reset-probe'))
+    window.dispatchEvent(new Event('synapse-reset-probe'))
 
     expect(listener).not.toHaveBeenCalled()
-    expect(document.documentElement.dataset.hermesDesktopHost).toBeUndefined()
+    expect(document.documentElement.dataset.synapseDesktopHost).toBeUndefined()
     expect(navigator.platform).not.toBe('Win32')
     expect(window.localStorage.getItem('probe-key')).toBeNull()
     expect(hmrKey in globalThis).toBe(false)
-    expect('__HERMES_PROBE__' in window).toBe(false)
+    expect('__SYNAPSE_PROBE__' in window).toBe(false)
   })
 
   it('skips a requestAnimationFrame callback canceled by an earlier callback in the same frame', async () => {

@@ -22,33 +22,33 @@ def _render_canary_page(
     with_marker: bool = False,
     include_light: bool = True,
 ) -> str:
-    from hermes_cli.update_channel import artifact_version, release_version
+    from synapse_cli.update_channel import artifact_version, release_version
 
     version = release_version(tag)
     assert version
     fv = artifact_version(version)
     prefix = f"releases/tag/{tag}/"
     names = [
-        f"{prefix}HermesBundled-{fv}-mac-arm64.dmg",
-        f"{prefix}HermesBundled-{fv}-win-x64.msixbundle",
-        f"{prefix}HermesBundled-{fv}-win-arm64.msixbundle",
+        f"{prefix}SynapseBundled-{fv}-mac-arm64.dmg",
+        f"{prefix}SynapseBundled-{fv}-win-x64.msixbundle",
+        f"{prefix}SynapseBundled-{fv}-win-arm64.msixbundle",
     ]
     if include_light:
-        names.append(f"{prefix}HermesLight-{fv}-win-x64.msix")
+        names.append(f"{prefix}SynapseLight-{fv}-win-x64.msix")
     if include_linux:
         names.extend([
-            f"{prefix}HermesBundled-{fv}-linux-x86_64.AppImage",
-            f"{prefix}HermesBundled-{fv}-linux-arm64.AppImage",
+            f"{prefix}SynapseBundled-{fv}-linux-x86_64.AppImage",
+            f"{prefix}SynapseBundled-{fv}-linux-arm64.AppImage",
         ])
     page = downloads_page.render_page(tag, downloads_page.parse_assets(names), base_url)
-    page = page.replace("<!-- hermes-linux-rows -->\n", "").replace("<!-- hermes-linux-rows -->", "")
+    page = page.replace("<!-- synapse-linux-rows -->\n", "").replace("<!-- synapse-linux-rows -->", "")
     if with_marker and not include_linux:
-        page = page.replace("</tbody>\n</table>", "<!-- hermes-linux-rows -->\n</tbody>\n</table>", 1)
+        page = page.replace("</tbody>\n</table>", "<!-- synapse-linux-rows -->\n</tbody>\n</table>", 1)
     return page
 
 
 def _meta_build_tags(page_html: str) -> list[str | None]:
-    from hermes_cli.source_releases import _BuildMetadata
+    from synapse_cli.source_releases import _BuildMetadata
 
     parser = _BuildMetadata()
     parser.feed(page_html)
@@ -60,11 +60,11 @@ def test_insert_linux_rows_supports_marker_and_tbody_fallback_and_is_idempotent(
     tag = "canary.20261208T064730Z-v1.0.0"
     base_url = "https://cdn.example"
     fv = "1.0.0_canary.20261208T064730Z"
-    x64_key = f"releases/tag/{tag}/HermesBundled-{fv}-linux-x86_64.AppImage"
-    arm64_key = f"releases/tag/{tag}/HermesBundled-{fv}-linux-arm64.AppImage"
+    x64_key = f"releases/tag/{tag}/SynapseBundled-{fv}-linux-x86_64.AppImage"
+    arm64_key = f"releases/tag/{tag}/SynapseBundled-{fv}-linux-arm64.AppImage"
 
     initial = _render_canary_page(tag, base_url, include_linux=False, with_marker=with_marker)
-    assert initial.count("<!-- hermes-linux-rows -->") == (1 if with_marker else 0)
+    assert initial.count("<!-- synapse-linux-rows -->") == (1 if with_marker else 0)
     expected = _render_canary_page(tag, base_url, include_linux=True)
 
     updated = downloads_page.insert_linux_rows_into_channel_page(
@@ -74,7 +74,7 @@ def test_insert_linux_rows_supports_marker_and_tbody_fallback_and_is_idempotent(
         base_url=base_url,
     )
     assert updated == expected
-    assert "<!-- hermes-linux-rows -->" not in updated
+    assert "<!-- synapse-linux-rows -->" not in updated
     assert _meta_build_tags(updated) == [tag]
     assert updated.index(x64_key) < updated.index(arm64_key)
 
@@ -93,20 +93,20 @@ def test_insert_linux_rows_preserves_pr1_intro_appinstaller_row_and_sibling_sect
     tag = "canary.20261208T064730Z-v1.0.0"
     base_url = "https://cdn.example"
     fv = "1.0.0_canary.20261208T064730Z"
-    x64_key = f"releases/tag/{tag}/HermesBundled-{fv}-linux-x86_64.AppImage"
-    arm64_key = f"releases/tag/{tag}/HermesBundled-{fv}-linux-arm64.AppImage"
+    x64_key = f"releases/tag/{tag}/SynapseBundled-{fv}-linux-x86_64.AppImage"
+    arm64_key = f"releases/tag/{tag}/SynapseBundled-{fv}-linux-arm64.AppImage"
 
     page = _render_canary_page(tag, base_url, include_linux=False, with_marker=True)
     intro = (
-        "<p><strong>Hermes Agent Canary — nightly preview builds.</strong> "
-        "Installs side by side with Stable and shares <code>~/.hermes/</code>.</p>\n"
+        "<p><strong>Synapse Agent Canary — nightly preview builds.</strong> "
+        "Installs side by side with Stable and shares <code>~/.synapse/</code>.</p>\n"
     )
     appinstaller_row = (
         '<tr><td>Windows</td><td>Universal (x64 + ARM64)</td>'
         f'<td><a href="{base_url}/releases/win32/canary/canary.appinstaller">'
         'App Installer (automatic updates)</a></td></tr>\n'
     )
-    page = page.replace("<h2>Hermes Desktop</h2>", f"{intro}<h2>Hermes Desktop</h2>", 1)
+    page = page.replace("<h2>Synapse Desktop</h2>", f"{intro}<h2>Synapse Desktop</h2>", 1)
     page = page.replace("<tr><td>Windows</td>", appinstaller_row + "<tr><td>Windows</td>", 1)
 
     updated = downloads_page.insert_linux_rows_into_channel_page(
@@ -118,11 +118,11 @@ def test_insert_linux_rows_preserves_pr1_intro_appinstaller_row_and_sibling_sect
     assert updated is not None
     assert intro in updated
     assert appinstaller_row in updated
-    assert "<!-- hermes-linux-rows -->" not in updated
+    assert "<!-- synapse-linux-rows -->" not in updated
     assert _meta_build_tags(updated) == [tag]
     assert updated.index(appinstaller_row) < updated.index(x64_key) < updated.index(arm64_key)
-    assert updated.index(arm64_key) < updated.index("<h2>Hermes Light (remote-only client)</h2>")
-    assert updated.endswith(page[page.index("<h2>Hermes Light (remote-only client)</h2>"):])
+    assert updated.index(arm64_key) < updated.index("<h2>Synapse Light (remote-only client)</h2>")
+    assert updated.endswith(page[page.index("<h2>Synapse Light (remote-only client)</h2>"):])
 
 
 @pytest.mark.parametrize(
@@ -145,24 +145,24 @@ def test_insert_linux_rows_fails_closed_on_invalid_page_or_keys(case):
     tag = "canary.20261208T064730Z-v1.0.0"
     base_url = "https://cdn.example"
     fv = "1.0.0_canary.20261208T064730Z"
-    x64_key = f"releases/tag/{tag}/HermesBundled-{fv}-linux-x86_64.AppImage"
-    arm64_key = f"releases/tag/{tag}/HermesBundled-{fv}-linux-arm64.AppImage"
+    x64_key = f"releases/tag/{tag}/SynapseBundled-{fv}-linux-x86_64.AppImage"
+    arm64_key = f"releases/tag/{tag}/SynapseBundled-{fv}-linux-arm64.AppImage"
 
     base_page = _render_canary_page(tag, base_url, with_marker=True)
-    meta = f'<meta name="hermes-build" content="{tag}">'
-    light_only = downloads_page.parse_assets([f"releases/tag/{tag}/HermesLight-{fv}-win-x64.msix"])
+    meta = f'<meta name="synapse-build" content="{tag}">'
+    light_only = downloads_page.parse_assets([f"releases/tag/{tag}/SynapseLight-{fv}-win-x64.msix"])
     cases = {
         "wrong-tag": (_render_canary_page("canary.20261209T064730Z-v1.0.0", base_url, with_marker=True), [x64_key, arm64_key]),
         "missing-meta": (base_page.replace(meta, ""), [x64_key, arm64_key]),
         "duplicate-meta": (base_page.replace(meta, f"{meta}\n{meta}", 1), [x64_key, arm64_key]),
         "no-desktop-table": (downloads_page.render_page(tag, light_only, base_url), [x64_key, arm64_key]),
         "missing-arm64": (base_page, [x64_key]),
-        "wrong-arch-token": (base_page, [f"releases/tag/{tag}/HermesBundled-{fv}-linux-x64.AppImage", arm64_key]),
-        "light-app": (base_page, [f"releases/tag/{tag}/HermesLight-{fv}-linux-x86_64.AppImage", arm64_key]),
-        "non-linux-key": (base_page, [f"releases/tag/{tag}/HermesBundled-{fv}-mac-arm64.dmg", arm64_key]),
-        "wrong-version": (base_page, [f"releases/tag/{tag}/HermesBundled-0.9.0_canary.20261208T064730Z-linux-x86_64.AppImage", arm64_key]),
-        "path-traversal": (base_page, [f"../escape/HermesBundled-{fv}-linux-x86_64.AppImage", arm64_key]),
-        "duplicate-marker": (base_page.replace("<!-- hermes-linux-rows -->", "<!-- hermes-linux-rows -->\n<!-- hermes-linux-rows -->", 1), [x64_key, arm64_key]),
+        "wrong-arch-token": (base_page, [f"releases/tag/{tag}/SynapseBundled-{fv}-linux-x64.AppImage", arm64_key]),
+        "light-app": (base_page, [f"releases/tag/{tag}/SynapseLight-{fv}-linux-x86_64.AppImage", arm64_key]),
+        "non-linux-key": (base_page, [f"releases/tag/{tag}/SynapseBundled-{fv}-mac-arm64.dmg", arm64_key]),
+        "wrong-version": (base_page, [f"releases/tag/{tag}/SynapseBundled-0.9.0_canary.20261208T064730Z-linux-x86_64.AppImage", arm64_key]),
+        "path-traversal": (base_page, [f"../escape/SynapseBundled-{fv}-linux-x86_64.AppImage", arm64_key]),
+        "duplicate-marker": (base_page.replace("<!-- synapse-linux-rows -->", "<!-- synapse-linux-rows -->\n<!-- synapse-linux-rows -->", 1), [x64_key, arm64_key]),
     }
     page, keys = cases[case]
     assert downloads_page.insert_linux_rows_into_channel_page(page, tag=tag, linux_keys=keys, base_url=base_url) is None

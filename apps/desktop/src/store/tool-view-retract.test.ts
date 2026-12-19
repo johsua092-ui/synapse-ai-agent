@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const STORAGE_KEY = 'hermes.desktop.toolDisclosure.v1'
+const STORAGE_KEY = 'synapse.desktop.toolDisclosure.v1'
 
 beforeEach(() => {
   window.localStorage.clear()

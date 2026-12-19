@@ -13,7 +13,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+from synapse_constants import reset_synapse_home_override, set_synapse_home_override
 from bots.desktop import runtime as desktop
 from browser import desktop_profile as browser
 from tools.computer_use import tool as cu
@@ -24,11 +24,11 @@ from tests.computer_use_fakes import NoopBackend, reset_backend
 
 @contextmanager
 def _profile(home):
-    token = set_hermes_home_override(str(home))
+    token = set_synapse_home_override(str(home))
     try:
         yield
     finally:
-        reset_hermes_home_override(token)
+        reset_synapse_home_override(token)
 
 
 def _call(sid="s"):
@@ -46,7 +46,7 @@ def _home(path, idle_minutes):
 
 @pytest.fixture
 def backends(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(_home(tmp_path / "main", 1)))
+    monkeypatch.setenv("SYNAPSE_HOME", str(_home(tmp_path / "main", 1)))
     monkeypatch.setattr(desktop, "_launcher_pid", lambda: 1)  # the device boundary only
     monkeypatch.setattr(browser, "executable", lambda: None)
     created = []
@@ -60,8 +60,8 @@ def backends(tmp_path, monkeypatch):
             created.append(self)
 
         def stop(self):
-            from hermes_constants import get_hermes_home_override
-            self.stopped, self.stopped_in = True, get_hermes_home_override()
+            from synapse_constants import get_synapse_home_override
+            self.stopped, self.stopped_in = True, get_synapse_home_override()
 
         def list_apps(self):
             self.during_call()

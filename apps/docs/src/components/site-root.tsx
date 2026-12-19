@@ -16,7 +16,7 @@ export function SiteRoot({ children, locale }: { children: ReactNode; locale: Lo
       <link
         rel="search"
         type="application/opensearchdescription+xml"
-        title="Hermes Agent"
+        title="Synapse Agent"
         href={publicHref(localizedHref('/opensearch.xml', locale))}
       />
       <body className="flex min-h-screen flex-col">

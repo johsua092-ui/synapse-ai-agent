@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """X Search tool backed by xAI's built-in ``x_search`` Responses API tool.
 
-Registers when either xAI credential path is available (``XAI_API_KEY`` or ``hermes auth add
+Registers when either xAI credential path is available (``XAI_API_KEY`` or ``synapse auth add
 xai-oauth``). When ``x_search.provider`` is unset or ``"xai"``, an explicit ``XAI_API_KEY`` wins
 (``prefer_api_key=True``) because OAuth answers ``/v1/responses`` without citations (#88040);
 setting ``x_search.provider: "xai-oauth"`` honors OAuth first.
@@ -21,8 +21,8 @@ from typing import Any, Dict, List, Optional, Tuple
 import requests
 
 from tools.registry import tool_error
-from hermes_cli.auth_xai import resolve_xai_http_credentials
-from hermes_cli.version_info import hermes_user_agent
+from synapse_cli.auth_xai import resolve_xai_http_credentials
+from synapse_cli.version_info import synapse_user_agent
 
 logger = logging.getLogger(__name__)
 
@@ -37,7 +37,7 @@ MAX_HANDLES = 10
 
 def _load_x_search_config() -> dict[str, Any]:
     try:
-        from hermes_cli.config import load_config
+        from synapse_cli.config import load_config
         raw = load_config().get("x_search")
         return raw if isinstance(raw, dict) else {}
     except Exception:
@@ -75,7 +75,7 @@ def _resolve_xai_bearer() -> tuple[str, str, str]:
     api_key = str(creds.get("api_key") or "").strip()
     if not api_key:
         raise RuntimeError(
-            "No xAI credentials available. Run `hermes auth add xai-oauth` "
+            "No xAI credentials available. Run `synapse auth add xai-oauth` "
             "to sign in with your SuperGrok subscription, or set XAI_API_KEY."
         )
     base_url = str(creds.get("base_url") or DEFAULT_XAI_OAUTH_BASE_URL).strip().rstrip("/")
@@ -252,7 +252,7 @@ def x_search_tool(
             payload["reasoning"] = {"effort": reasoning_effort}
         headers = {
             "Authorization": f"Bearer {api_key}", "Content-Type": "application/json",
-            "User-Agent": hermes_user_agent("Hermes-Agent"),
+            "User-Agent": synapse_user_agent("Synapse-Agent"),
         }
         data = _post_with_retries(f"{base_url}/responses", headers, payload).json()
         citations = list(data.get("citations") or [])

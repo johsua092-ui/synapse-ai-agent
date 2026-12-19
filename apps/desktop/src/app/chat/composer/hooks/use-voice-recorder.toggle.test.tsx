@@ -31,7 +31,7 @@ vi.mock('../scope', () => ({
   useComposerScope: () => ({ connectionId: null, profile: null, target: 'main' })
 }))
 
-vi.mock('@/hermes', () => ({
+vi.mock('@/synapse', () => ({
   resolveOwnerNow: () => ({ connectionId: null, profile: 'default' })
 }))
 

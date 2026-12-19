@@ -23,7 +23,7 @@ from agent import anthropic_adapter, anthropic_credentials
 from agent.credential_pool import STATUS_DEAD, CredentialPool, PooledCredential, load_pool
 from agent.credential_pool_bound_refresh import refresh_bound_entry
 from agent.runtime_scope import bind_profile_scope
-from hermes_cli.auth import _auth_store_lock, read_credential_pool, write_credential_pool
+from synapse_cli.auth import _auth_store_lock, read_credential_pool, write_credential_pool
 from run_agent import AIAgent
 
 
@@ -36,7 +36,7 @@ RENEWED = "sk-ant-oat01-bound-account-renewed-test-only"
 def _entry(entry_id: str, token: str, priority: int, **overrides) -> PooledCredential:
     entry = PooledCredential(
         provider="anthropic", id=entry_id, label=entry_id, auth_type="oauth", priority=priority,
-        source="manual:hermes_pkce", access_token=token, refresh_token=f"fake-refresh-{entry_id}",
+        source="manual:synapse_pkce", access_token=token, refresh_token=f"fake-refresh-{entry_id}",
         expires_at_ms=int((time.time() + 3600) * 1000), base_url="https://api.anthropic.com",
     )
     return replace(entry, **overrides)
@@ -51,7 +51,7 @@ def pool(tmp_path, monkeypatch):
     (cli_dir / ".credentials.json").write_text(json.dumps({
         "claudeAiOauth": {"accessToken": CLI, "expiresAt": int((time.time() + 3600) * 1000)},
     }), encoding="utf-8")
-    home = Path(os.environ["HERMES_HOME"])
+    home = Path(os.environ["SYNAPSE_HOME"])
     (home / "config.yaml").write_text("model:\n  provider: anthropic\n", encoding="utf-8")
     (home / "auth.json").write_text(json.dumps({
         "credential_pool": {"anthropic": [_entry("first", OTHER, 0).to_dict(), _entry("second", BOUND, 1).to_dict()]},
@@ -211,14 +211,14 @@ def test_borrowed_claude_code_entry_follows_its_own_file(pool, no_refresh_post, 
 def test_bound_claude_code_respects_peer_changes(tmp_path, monkeypatch, no_refresh_post, change):
     from types import SimpleNamespace
 
-    from hermes_cli.auth_commands import auth_remove_command
+    from synapse_cli.auth_commands import auth_remove_command
 
     def login(token, refresh, expires_in):
         (tmp_path / ".credentials.json").write_text(json.dumps({"claudeAiOauth": {
             "accessToken": token, "refreshToken": refresh, "expiresAt": int((time.time() + expires_in) * 1000),
         }}), encoding="utf-8")
 
-    home = Path(os.environ["HERMES_HOME"])
+    home = Path(os.environ["SYNAPSE_HOME"])
     (home / "config.yaml").write_text("model:\n  provider: anthropic\n", encoding="utf-8")
     monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path))
     login(CLI, "fake-refresh-cli", 3600 if change == "disable" else -1)
@@ -343,7 +343,7 @@ def test_bound_row_does_not_inherit_the_previous_pairs_bench(pool, no_refresh_po
 
 def test_peer_process_rotation_of_the_bound_row_goes_out_on_the_next_request(pool, wire, no_refresh_post):
     """Another process renewed the bound row in auth.json: send its token, not the revoked one."""
-    home = Path(os.environ["HERMES_HOME"])
+    home = Path(os.environ["SYNAPSE_HOME"])
     store = json.loads((home / "auth.json").read_text(encoding="utf-8-sig"))
     for row in store["credential_pool"]["anthropic"]:
         if row["id"] == "second":
@@ -356,17 +356,17 @@ def test_peer_process_rotation_of_the_bound_row_goes_out_on_the_next_request(poo
 
 
 def test_bound_row_removed_by_another_process_is_not_renewed_or_resurrected(pool, monkeypatch):
-    """`hermes auth remove` in another process deleted the bound account: no grant is spent and the row stays gone."""
+    """`synapse auth remove` in another process deleted the bound account: no grant is spent and the row stays gone."""
     refresh = Mock(return_value={"access_token": RENEWED, "refresh_token": "fake-refresh-second-next",
                                  "expires_at_ms": int((time.time() + 3600) * 1000)})
     monkeypatch.setattr(anthropic_credentials, "refresh_anthropic_oauth_pure", refresh)
     entry = next(e for e in pool.entries() if e.id == "second")
     pool._replace_entry(entry, replace(entry, expires_at_ms=int(time.time() * 1000) - 1))
     agent = _agent(pool, "second")
-    assert load_pool("anthropic").remove_index(2).id == "second"  # the peer process's `hermes auth remove`
+    assert load_pool("anthropic").remove_index(2).id == "second"  # the peer process's `synapse auth remove`
     assert agent._try_refresh_anthropic_client_credentials() is False
     refresh.assert_not_called()
-    store = json.loads((Path(os.environ["HERMES_HOME"]) / "auth.json").read_text(encoding="utf-8-sig"))
+    store = json.loads((Path(os.environ["SYNAPSE_HOME"]) / "auth.json").read_text(encoding="utf-8-sig"))
     assert [row["id"] for row in store["credential_pool"]["anthropic"]] == ["first"]
     assert "second" not in [e.id for e in pool.entries()]
     agent._anthropic_client.close()
@@ -383,7 +383,7 @@ def _use_previous_refresh_signature(pool, monkeypatch):
 
 
 @pytest.mark.parametrize("previous", [False, True], ids=["current", "previous"])
-@pytest.mark.parametrize("source", ["claude_code", "manual:hermes_pkce"])
+@pytest.mark.parametrize("source", ["claude_code", "manual:synapse_pkce"])
 @pytest.mark.parametrize("change", ["remove", "bench", "rotate_bench", "rotate", "unchanged"])
 def test_bound_renewal_observes_peer_commit_while_waiting(tmp_path, monkeypatch, source, change, previous):
     """The peer owns the store lock until renewal has passed its unlocked read."""
@@ -392,7 +392,7 @@ def test_bound_renewal_observes_peer_commit_while_waiting(tmp_path, monkeypatch,
             "accessToken": access, "refreshToken": refresh, "expiresAt": expiry,
         }}), encoding="utf-8")
 
-    home = Path(os.environ["HERMES_HOME"])
+    home = Path(os.environ["SYNAPSE_HOME"])
     (home / "config.yaml").write_text("model:\n  provider: anthropic\n", encoding="utf-8")
     monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path))
     due = int(time.time() * 1000) - 1
@@ -460,7 +460,7 @@ def test_bound_renewal_observes_peer_commit_while_waiting(tmp_path, monkeypatch,
 @pytest.mark.parametrize("change", [
     "removed", "removed_after", "retained", "benched", "dead", "benched_previous", "benched_other"])
 def test_bound_login_save_respects_concurrent_removal(tmp_path, monkeypatch, borrowed, due, change):
-    root = Path(os.environ["HERMES_HOME"])
+    root = Path(os.environ["SYNAPSE_HOME"])
     config = "model:\n  provider: anthropic\n"
     (root / "config.yaml").write_text(config, encoding="utf-8")
     monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path))

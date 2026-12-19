@@ -27,7 +27,7 @@ import logging
 import os
 from pathlib import Path
 from typing import Any, Callable, Iterable, Optional
-from hermes_cli.profile_env import load_env_file
+from synapse_cli.profile_env import load_env_file
 
 logger = logging.getLogger(__name__)
 
@@ -55,9 +55,9 @@ def _env_names(home: Optional[Path]) -> set[str]:
             names.update(k for k, v in load_env_file(home / ".env").items() if str(v).strip())
             # Values an external secret source (Bitwarden, 1Password) resolved for this home, and
             # the administrator-managed .env: both feed the profile scope the adapters read.
-            from hermes_cli.env_loader import get_secret_source_values
+            from synapse_cli.env_loader import get_secret_source_values
             names.update(k for k, v in get_secret_source_values(home).items() if str(v).strip())
-        from hermes_cli.managed_scope import load_managed_env
+        from synapse_cli.managed_scope import load_managed_env
         names.update(k for k, v in load_managed_env().items() if str(v).strip())
     except Exception:
         logger.debug("platform activation: env scan degraded", exc_info=True)
@@ -104,11 +104,11 @@ def activation_predicate(
 
     *yaml_cfg* is the loaded config.yaml layer (read from *home* when omitted), *platform_names*
     any already-merged platform keys (``GatewayConfig.platforms``). *home* defaults to the active
-    Hermes home.
+    Synapse home.
     """
     if home is None:
-        from hermes_constants import get_hermes_home
-        home = get_hermes_home()
+        from synapse_constants import get_synapse_home
+        home = get_synapse_home()
     if yaml_cfg is None and home is not None:
         try:
             from gateway.config_loader import read_yaml_layers

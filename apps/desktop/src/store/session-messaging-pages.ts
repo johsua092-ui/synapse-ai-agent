@@ -1,5 +1,5 @@
 import { normalizeSessionSource } from '@/lib/session-source'
-import type { SessionInfo } from '@/types/hermes'
+import type { SessionInfo } from '@/types/synapse'
 
 import { normalizeProfileKey } from './profile'
 

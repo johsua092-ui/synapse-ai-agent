@@ -12,7 +12,7 @@ from gateway.platforms.base import CachedMedia
 from gateway.platforms.event import MessageEvent
 from gateway.run import GatewayRunner
 from gateway.session import SessionSource
-from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+from synapse_constants import reset_synapse_home_override, set_synapse_home_override
 from plugins.platforms.telegram.adapter import TelegramAdapter
 from tools.computer_use.backend import CaptureResult, UIElement
 from tools.computer_use.tool import _capture_response
@@ -20,7 +20,7 @@ from tools.computer_use.tool import _capture_response
 
 @pytest.fixture(params=['session', 'persistent', 'local'])
 def backend(request, tmp_path, monkeypatch):
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SYNAPSE_HOME', str(tmp_path))
     monkeypatch.setenv('TERMINAL_ENV', 'local' if request.param == 'local' else 'docker')
     monkeypatch.setenv('TERMINAL_CONTAINER_PERSISTENT', str(request.param == 'persistent'))
     return request.param
@@ -56,7 +56,7 @@ async def test_telegram_note(tmp_path, backend, kind, monkeypatch):
     if backend == 'session':
         assert 'unavailable' in text and 'saved at:' not in text and str(path) not in text
     else:
-        assert (str(path) if backend == 'local' else '/root/.hermes/cache/') in text
+        assert (str(path) if backend == 'local' else '/root/.synapse/cache/') in text
 
 
 def test_launch_home_paste(tmp_path, backend):
@@ -65,11 +65,11 @@ def test_launch_home_paste(tmp_path, backend):
     path.write_text('line\n' * 4000)
     routed = tmp_path / 'profiles/second'
     routed.mkdir(parents=True)
-    token = set_hermes_home_override(routed)
+    token = set_synapse_home_override(routed)
     try:
         text = preprocess_context_references(f'Check @file:{path}', cwd=routed, context_length=1000).message
     finally:
-        reset_hermes_home_override(token)
+        reset_synapse_home_override(token)
     if backend == 'session':
         assert 'unavailable' in text and str(path) not in text and 'read_file' not in text
     else:

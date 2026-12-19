@@ -86,8 +86,8 @@ def _loading_secondary_under_multiplexer() -> bool:
     """True while a multiplexer loads a NON-default profile's config (``_profile_runtime_scope`` sets the
     home override; the runner sets the multiplex flag). Same signal ``gateway.config`` uses for scoped reads."""
     from agent.secret_scope import is_multiplex_active
-    from hermes_constants import get_hermes_home_override, profile_name_for_home
-    override = get_hermes_home_override()
+    from synapse_constants import get_synapse_home_override, profile_name_for_home
+    override = get_synapse_home_override()
     return bool(override) and is_multiplex_active() and profile_name_for_home(override) != "default"
 
 
@@ -241,7 +241,7 @@ def _configured_plugin_entries(config: GatewayConfig) -> list:
     config.yaml blocks already materialized their adapters in load_yaml_layer (and every merged
     block is in config.platforms), so the YAML is not parsed a second time here."""
     try:
-        from hermes_cli.plugins import discover_plugins
+        from synapse_cli.plugins import discover_plugins
         discover_plugins()  # idempotent
         from gateway.platform_registry import platform_registry
         from gateway.platform_activation import configured_plugin_entries
@@ -407,8 +407,8 @@ def builtin_platform_status(platform_id: str, yaml_cfg: dict) -> Optional[tuple[
         _apply_managed_extra, bridge_platform_shared_keys, merge_platform_sections, snapshot_authored_extra,
         with_yaml_fallback,
     )
-    from hermes_cli.managed_scope import apply_managed_overlay
-    from hermes_constants import get_hermes_home
+    from synapse_cli.managed_scope import apply_managed_overlay
+    from synapse_constants import get_synapse_home
 
     platform = Platform(platform_id)
     names = {platform_id, Platform.RELAY.value}
@@ -426,7 +426,7 @@ def builtin_platform_status(platform_id: str, yaml_cfg: dict) -> Optional[tuple[
 
     # A block that makes the gateway's own load drop config.yaml (user or managed layer) leaves this
     # verdict to env alone, as there; the fallback must not re-read the managed layer that may have raised.
-    config = with_yaml_fallback(get_hermes_home(), yaml_platforms, lambda: GatewayConfig.from_dict({}))
+    config = with_yaml_fallback(get_synapse_home(), yaml_platforms, lambda: GatewayConfig.from_dict({}))
     token = _STATUS_READ.set(True)
     try:
         _apply_env_overrides(config, only=platform)

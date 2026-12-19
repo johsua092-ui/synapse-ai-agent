@@ -1,4 +1,4 @@
-import type { StatusResponse } from '@/types/hermes'
+import type { StatusResponse } from '@/types/synapse'
 
 /** The reason shown with a disabled real-profile switch: a default browser that was never launched
  *  only needs opening once; anything else (no supported default Chromium) cannot be fixed from here. */

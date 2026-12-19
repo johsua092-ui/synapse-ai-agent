@@ -13,8 +13,8 @@ from persistence.core.errors import PersistenceError
 from persistence.sqlite import _registry
 from persistence.sqlite._state.readpool import _read_budget_for
 
-# caplog tests pin the "hermes_state" logger name.
-logger = logging.getLogger("hermes_state")
+# caplog tests pin the "synapse_state" logger name.
+logger = logging.getLogger("synapse_state")
 
 
 @contextmanager

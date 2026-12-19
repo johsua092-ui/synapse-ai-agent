@@ -1,4 +1,4 @@
-"""CodeQL detection canaries for hermes/py/credential-in-output. Never imported.
+"""CodeQL detection canaries for synapse/py/credential-in-output. Never imported.
 
 ``EXPECT ALERT`` functions must be flagged; ``EXPECT CLEAN`` functions must not.
 """

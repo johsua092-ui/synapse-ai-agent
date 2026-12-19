@@ -84,7 +84,7 @@ describe('SharedMetricsConsentDialog', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
     unmount()
 
-    // An answer given in `hermes setup` is the same config keys: no offer at all.
+    // An answer given in `synapse setup` is the same config keys: no offer at all.
     backend({ enabled: false, send: false, decided: true })
     render(<SharedMetricsConsentDialog enabled profile="work" />)
     await waitFor(() => expect($sharedMetricsConsent.get()?.decided).toBe(true))

@@ -1,6 +1,6 @@
 """Subagent iteration budget: unlimited by default (like ``agent.max_turns``), a positive int caps.
 
-Drives the real ``delegate_task`` spawn path against a temp HERMES_HOME config.yaml; only the child
+Drives the real ``delegate_task`` spawn path against a temp SYNAPSE_HOME config.yaml; only the child
 ``AIAgent`` class is replaced so no provider is called.
 """
 
@@ -11,8 +11,8 @@ import pytest
 
 import run_agent  # the patch target, imported up front rather than inside the patched call
 from agent.subagents.spawn import delegate_task
-from hermes_cli.config import TURN_LIMIT_UNLIMITED
-from hermes_constants import get_hermes_home
+from synapse_cli.config import TURN_LIMIT_UNLIMITED
+from synapse_constants import get_synapse_home
 
 
 def _parent():
@@ -35,7 +35,7 @@ def _parent():
 
 
 def _spawned_child_budget(config_text: str) -> int:
-    (get_hermes_home() / "config.yaml").write_text(config_text, encoding="utf-8")
+    (get_synapse_home() / "config.yaml").write_text(config_text, encoding="utf-8")
     with patch("run_agent.AIAgent") as agent_cls:
         child = MagicMock()
         child.run_conversation.return_value = {"final_response": "done", "completed": True, "api_calls": 1}

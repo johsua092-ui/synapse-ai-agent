@@ -1,8 +1,8 @@
 """Qwen OAuth is discontinued upstream: every auth-failure surface names one remedy (#161244).
 
 The rendered text of each surface is checked, not only the helper: a rejected or unusable Qwen
-OAuth login is fixed by switching to an API-key Qwen provider in ``hermes model``, never by the
-``hermes auth add qwen-oauth --type oauth`` re-login, which only re-reads the old token file.
+OAuth login is fixed by switching to an API-key Qwen provider in ``synapse model``, never by the
+``synapse auth add qwen-oauth --type oauth`` re-login, which only re-reads the old token file.
 """
 
 from types import SimpleNamespace
@@ -17,11 +17,11 @@ from agent.primary_auth_fallback import primary_auth_failure_from_exc, primary_a
 from agent.turn_failure_copy import nonretryable_copy
 from agent.turn_recovery import _print_nonretryable_auth_guidance
 from cron.scheduler import _summarize_cron_failure_for_delivery
-from hermes_constants import get_hermes_home
-from hermes_cli import auth_qwen
-from hermes_cli.web_routers.oauth import _build_oauth_catalog
+from synapse_constants import get_synapse_home
+from synapse_cli import auth_qwen
+from synapse_cli.web_routers.oauth import _build_oauth_catalog
 
-REMEDY = "switch to an API-key Qwen provider with `hermes model`"
+REMEDY = "switch to an API-key Qwen provider with `synapse model`"
 
 
 def _qwen_401() -> openai.AuthenticationError:
@@ -47,7 +47,7 @@ def _rendered_surfaces() -> dict[str, str]:
 
 
 def test_every_qwen_oauth_auth_surface_names_the_switch_provider_remedy():
-    (get_hermes_home() / "config.yaml").write_text("model:\n  provider: qwen-oauth\n  default: qwen3-coder-plus\n")
+    (get_synapse_home() / "config.yaml").write_text("model:\n  provider: qwen-oauth\n  default: qwen3-coder-plus\n")
     surfaces = _rendered_surfaces()
     for surface, text in surfaces.items():
         assert REMEDY in " ".join(text.split()), (surface, text)
@@ -58,17 +58,17 @@ def test_every_qwen_oauth_auth_surface_names_the_switch_provider_remedy():
 
 
 def test_unpinned_cron_job_on_cron_model_provider_names_the_key_it_reads():
-    """``hermes model`` writes only ``model.*``; a job inheriting ``cron.model_provider`` keeps it."""
-    import hermes_yaml
+    """``synapse model`` writes only ``model.*``; a job inheriting ``cron.model_provider`` keeps it."""
+    import synapse_yaml
     from cron.scheduler import _load_cron_job_config
-    from hermes_cli.config import set_config_value
+    from synapse_cli.config import set_config_value
 
-    config = get_hermes_home() / "config.yaml"
-    config.write_text(hermes_yaml.safe_dump({"model": {"provider": "alibaba", "default": "qwen3.7-plus"},
+    config = get_synapse_home() / "config.yaml"
+    config.write_text(synapse_yaml.safe_dump({"model": {"provider": "alibaba", "default": "qwen3.7-plus"},
                                              "cron": {"model_provider": "qwen-oauth", "model": "coder-model"}}))
     notice = " ".join(_summarize_cron_failure_for_delivery({"id": "job1", "name": "daily"}, str(_qwen_401())).split())
-    assert "`hermes config set cron.model_provider <provider>`" in notice, notice
-    assert "`hermes model`" not in notice, notice
+    assert "`synapse config set cron.model_provider <provider>`" in notice, notice
+    assert "`synapse model`" not in notice, notice
 
     # Following the advice (a slug the notice names) is what the next run resolves through.
     assert "(`alibaba`)" in notice, notice
@@ -86,7 +86,7 @@ def _refresh_error(kind: str, tmp_path) -> Exception:
         "rate limited": lambda: patch.object(auth_qwen.httpx, "post", return_value=httpx.Response(
             429, json={"error": "rate_limited"}, request=httpx.Request("POST", "https://chat.qwen.ai"))),
         "network": lambda: patch.object(auth_qwen.httpx, "post", side_effect=httpx.ConnectError("refused")),
-        "missing file": lambda: patch("hermes_cli.auth._qwen_cli_auth_path", return_value=tmp_path / "none.json"),
+        "missing file": lambda: patch("synapse_cli.auth._qwen_cli_auth_path", return_value=tmp_path / "none.json"),
     }
     with calls[kind](), pytest.raises(Exception) as excinfo:
         if kind == "missing file":

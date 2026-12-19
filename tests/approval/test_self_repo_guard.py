@@ -11,7 +11,7 @@ from approval.detection.self_repo_guard import (
 
 @pytest.fixture
 def repo(tmp_path):
-    root = tmp_path / "hermes-agent"
+    root = tmp_path / "synapse-agent"
     root.mkdir()
     subprocess.run(["git", "init", "-q", str(root)], check=True)
     (root / "agent").mkdir()
@@ -61,7 +61,7 @@ class TestBlocksMutationsInSourceRepo:
         assert hit is True
 
     def test_relative_cd_into_repo(self, repo):
-        hit, _ = _detect("cd hermes-agent && git pull", repo.parent, repo)
+        hit, _ = _detect("cd synapse-agent && git pull", repo.parent, repo)
         assert hit is True
 
     def test_mutation_after_safe_command(self, repo):
@@ -193,7 +193,7 @@ class TestBlocksMutationsInSourceRepo:
     def test_tilde_dash_c_path(self, repo, monkeypatch, tmp_path):
         monkeypatch.setenv("HOME", str(repo.parent))
         monkeypatch.setenv("USERPROFILE", str(repo.parent))
-        hit, _ = _detect("git -C ~/hermes-agent checkout main", tmp_path, repo)
+        hit, _ = _detect("git -C ~/synapse-agent checkout main", tmp_path, repo)
         assert hit is True
 
 
@@ -412,10 +412,10 @@ class TestBlockMessageGuidance:
 
 
     def test_scratch_hint_names_the_pruned_scratch_dir(self, repo, monkeypatch, tmp_path):
-        from hermes_constants import get_scratch_dir
+        from synapse_constants import get_scratch_dir
 
-        home = tmp_path / "custom" / "hermes-home"
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        home = tmp_path / "custom" / "synapse-home"
+        monkeypatch.setenv("SYNAPSE_HOME", str(home))
         hit, msg = _detect("git rebase origin/main", repo, repo)
         assert hit is True
         assert f"{get_scratch_dir(prune=False)}/<task>" in msg

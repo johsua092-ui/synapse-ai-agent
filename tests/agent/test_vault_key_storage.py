@@ -1,6 +1,6 @@
 """Where the local vault key lives: the 0600 ``vault.key`` file (default) or the OS keychain.
 
-Contracts (temp HERMES_HOME + an in-memory keyring backend; nothing touches a real keychain):
+Contracts (temp SYNAPSE_HOME + an in-memory keyring backend; nothing touches a real keychain):
 - keychain mode stores a NEW vault's key in the keychain, one entry per profile, and leaves no key
   file beside the ciphertext;
 - ``migrate_key`` writes the keychain first, proves it decrypts the vault, and only then removes the
@@ -60,7 +60,7 @@ def home(tmp_path, monkeypatch):
         path.mkdir()
         if key_storage:
             (path / "config.yaml").write_text(f"vault:\n  key_storage: {key_storage}\n", encoding="utf-8")
-        monkeypatch.setenv("HERMES_HOME", str(path))
+        monkeypatch.setenv("SYNAPSE_HOME", str(path))
         return path
     yield make
     keyring.set_keyring(fail.Keyring())
@@ -137,12 +137,12 @@ def test_missing_key_with_an_existing_vault_explains_recovery_and_mints_nothing(
     with pytest.raises(VaultError) as excinfo:
         VaultStore().list_items()
     message = str(excinfo.value)
-    assert "hermes vault key" in message and "vault.json.enc" in message
+    assert "synapse vault key" in message and "vault.json.enc" in message
     assert (h / "vault" / "vault.json.enc").read_bytes() == blob, "the ciphertext must be left alone"
     assert not (h / "vault" / "vault.key").exists(), "no fresh key may be minted over an existing vault"
     assert len(keychain.entries) == 0
     if lose == "keychain entry":  # and a rerun of the move must not report the lost entry as fine
-        with pytest.raises(VaultError, match="hermes vault key"):
+        with pytest.raises(VaultError, match="synapse vault key"):
             VaultStore().migrate_key("keychain")
 
 
@@ -201,11 +201,11 @@ def test_cloned_and_renamed_keychain_vaults_never_share_or_overwrite_an_entry(ho
 def test_clone_all_owns_its_key_before_the_source_ever_migrates(home, keychain, tmp_path, monkeypatch):
     """A --clone-all copy gets its own keychain entry when it is created, so the source moving its key
     to a file (which deletes the source's entry) cannot strand a clone that was never opened."""
-    from hermes_cli.profiles import create_profile
+    from synapse_cli.profiles import create_profile
 
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    source = home(".hermes", key_storage="keychain")
+    source = home(".synapse", key_storage="keychain")
     item = _add(VaultStore())
     clone = create_profile("vault-clone", clone_from="default", clone_all=True, no_alias=True)
 
@@ -218,11 +218,11 @@ def test_clone_all_owns_its_key_before_the_source_ever_migrates(home, keychain, 
 
 def test_clone_all_without_a_reachable_keychain_is_refused_not_published_sharing_the_key(
         home, keychain, tmp_path, monkeypatch):
-    from hermes_cli.profiles import create_profile, get_profile_dir
+    from synapse_cli.profiles import create_profile, get_profile_dir
 
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    home(".hermes", key_storage="keychain")
+    home(".synapse", key_storage="keychain")
     _add(VaultStore())
     keyring.set_keyring(fail.Keyring())  # e.g. an SSH session that cannot reach the login keychain
     with pytest.raises(ValueError, match="OS keychain"):
@@ -231,12 +231,12 @@ def test_clone_all_without_a_reachable_keychain_is_refused_not_published_sharing
 
 
 def test_a_clone_that_fails_to_publish_leaves_no_keychain_entry_behind(home, keychain, tmp_path, monkeypatch):
-    from hermes_cli import profiles_initialization
-    from hermes_cli.profiles import create_profile, get_profile_dir
+    from synapse_cli import profiles_initialization
+    from synapse_cli.profiles import create_profile, get_profile_dir
 
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    source = home(".hermes", key_storage="keychain")
+    source = home(".synapse", key_storage="keychain")
     item = _add(VaultStore())
 
     def fail_layout(*args, **kwargs):
@@ -253,12 +253,12 @@ def test_a_clone_that_fails_to_publish_leaves_no_keychain_entry_behind(home, key
 def test_a_clone_failing_before_custody_never_deletes_the_source_entry(home, keychain, tmp_path, monkeypatch):
     """Rollback deletes only the entry made for this clone, never one inferred from the source's files
     (here the source vault moves away mid-clone, and the copy still names the source's entry)."""
-    from hermes_cli import auth
-    from hermes_cli.profiles import create_profile
+    from synapse_cli import auth
+    from synapse_cli.profiles import create_profile
 
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    source = home(".hermes", key_storage="keychain")
+    source = home(".synapse", key_storage="keychain")
     item = _add(VaultStore())
     moved = tmp_path / "moved-vault"
 

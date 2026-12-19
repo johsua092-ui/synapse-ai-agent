@@ -1,4 +1,4 @@
-import type { HermesGateway } from '@/hermes'
+import type { SynapseGateway } from '@/synapse'
 import { ambientRequestFor } from '@/store/session-gone-latch'
 import { sessionOwnerIsKnown } from '@/store/session-owner-resolution'
 import { isSessionOwnerRoute, requestForSessionProfile, type SessionOwnerScope } from '@/store/session-request-router'
@@ -34,11 +34,11 @@ export function completionOwnerKey(owner: SessionOwnerScope): string {
 }
 
 export function requestCompletion<T>(
-  gateway: HermesGateway,
+  gateway: SynapseGateway,
   owner: SessionOwnerScope,
   method: string,
   params: Record<string, unknown>,
-  { onServed }: { onServed?: (gateway: HermesGateway) => void } = {}
+  { onServed }: { onServed?: (gateway: SynapseGateway) => void } = {}
 ): Promise<T> {
   const ambient = ambientRequestFor(gateway)
   const reportAmbient = async <R>(...args: Parameters<typeof ambient>) => {

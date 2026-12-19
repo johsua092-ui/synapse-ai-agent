@@ -73,7 +73,7 @@ def _cron_transcript() -> list[dict[str, Any]]:
     return [
         {
             "role": "system",
-            "content": "You are Hermes. Cron preamble: if nothing to report, "
+            "content": "You are Synapse. Cron preamble: if nothing to report, "
             "return [SILENT].",
         },
         {"role": "user", "content": JOB_SENTINEL},
@@ -166,7 +166,7 @@ def test_idle_session_without_inflight_task_is_not_reanimated():
     """#80622 must hold: a session whose only user-role row is an inherited
     handoff has no in-flight task, so compaction must not manufacture one."""
     messages: list[dict[str, Any]] = [
-        {"role": "system", "content": "You are Hermes."},
+        {"role": "system", "content": "You are Synapse."},
         {
             "role": "user",
             "content": (
@@ -324,7 +324,7 @@ def test_replay_row_does_not_carry_the_original_timestamp():
         COMPRESSED_SUMMARY_METADATA_KEY: True,
     }
     compressed = [
-        {"role": "system", "content": "You are Hermes."},
+        {"role": "system", "content": "You are Synapse."},
         carrier,
         {
             "role": "assistant",

@@ -13,8 +13,8 @@ const TARGETS =
 const EXCLUDED =
   '[data-tool-row], [data-tool-group], [data-slot="chat-overlay"], a, button, input, textarea, select, option, label, summary, pre, code, kbd, samp, svg, [contenteditable]:not([contenteditable="false"]), [role="button"], [role="link"], [hidden], [aria-hidden="true"], [inert]'
 
-const CREST = 'hermes-text-effect-crest'
-const WAKE = 'hermes-text-effect-wake'
+const CREST = 'synapse-text-effect-crest'
+const WAKE = 'synapse-text-effect-wake'
 const DEFAULT_RADIUS = 160
 const MAX_RADIUS = 480
 const DEFAULT_DURATION_MS = 900

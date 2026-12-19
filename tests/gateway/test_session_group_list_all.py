@@ -16,7 +16,7 @@ from tests.gateway.fixtures.storage_handles import close_storage_handles, storag
 @pytest.fixture
 def group_host(tmp_path, monkeypatch):
     home = tmp_path / 'state'
-    monkeypatch.setenv('HERMES_HOME', str(home))
+    monkeypatch.setenv('SYNAPSE_HOME', str(home))
     monkeypatch.setenv('HOME', str(tmp_path))
     runner = SimpleNamespace(session_authorities=None)
 

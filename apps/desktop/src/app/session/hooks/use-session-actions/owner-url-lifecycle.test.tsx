@@ -2,7 +2,7 @@ import { act, cleanup, render } from '@testing-library/react'
 import { useEffect, useRef } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { deleteSession, getLatestSessionMessages, type SessionInfo } from '@/hermes'
+import { deleteSession, getLatestSessionMessages, type SessionInfo } from '@/synapse'
 import { createClientSessionState } from '@/lib/chat-runtime'
 import * as gateways from '@/store/gateway'
 import { $activeGatewayProfile, $showAllProfiles } from '@/store/profile'
@@ -22,7 +22,7 @@ import type { ClientSessionState } from '../../../types'
 import { useSessionActions } from './index'
 
 vi.mock('@/app/contrib/hooks/use-background-sync', () => ({ resetLiveRuntimeTracking: vi.fn() }))
-vi.mock('@/hermes', async importOriginal => ({
+vi.mock('@/synapse', async importOriginal => ({
   ...(await importOriginal<Record<string, unknown>>()),
   deleteSession: vi.fn(async () => ({ deleted: true })),
   getLatestSessionMessages: vi.fn(async () => ({ messages: [], session_id: 'shared-id' })),
@@ -95,7 +95,7 @@ describe('session owner URL lifecycle (A1, A2, A4)', () => {
     setSelectedStoredSessionId(null)
     $activeGatewayProfile.set('default')
     $showAllProfiles.set(true)
-    window.document.documentElement.dataset.hermesDesktopHost = 'browser'
+    window.document.documentElement.dataset.synapseDesktopHost = 'browser'
     window.history.replaceState(null, '', '/#/')
     vi.spyOn(gateways, 'openGatewayForAgent').mockResolvedValue(undefined)
     vi.spyOn(gateways, 'openGatewayForProfile').mockResolvedValue(undefined)
@@ -105,7 +105,7 @@ describe('session owner URL lifecycle (A1, A2, A4)', () => {
     cleanup()
     clearAllSessionStates()
     _resetSessionOwnerHintsForTests()
-    delete window.document.documentElement.dataset.hermesDesktopHost
+    delete window.document.documentElement.dataset.synapseDesktopHost
     window.history.replaceState(null, '', '/#/')
     vi.restoreAllMocks()
   })

@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ConfirmHost } from '@/components/confirm-host'
-import type { SessionInfo } from '@/hermes'
+import type { SessionInfo } from '@/synapse'
 import { $confirmRequest } from '@/store/confirm'
 import { $dismissedWorktreeIds, $sidebarShowAllSessions, dismissWorktree, restoreWorktree } from '@/store/layout'
 import { listRepoBranches, removeWorktreePath, switchBranchInRepo } from '@/store/projects'

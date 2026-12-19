@@ -13,7 +13,7 @@ description: |
 maintainer: dyiapanis
 tier: community
 category: tools
-requires_hermes: ">=0.21"
+requires_synapse: ">=0.21"
 docs_url: https://github.com/dyiapanis/tabella#readme
 version: "2.0.8"
 image: https://raw.githubusercontent.com/dyiapanis/tabella/b108c38b6d8db15f558c8d5ace3fb3b05bc3bc52/docs/banner.jpg

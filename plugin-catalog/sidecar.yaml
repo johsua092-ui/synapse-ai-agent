@@ -1,10 +1,10 @@
 name: sidecar
 title: Sidecar
-repo: https://github.com/rkfshakti/hermes-sidecar
+repo: https://github.com/rkfshakti/synapse-sidecar
 sha: "33351728ae27beeea6643155e7fc56bc56878a86"
 version: "1.1.0"
 description: >-
-  Remote brain, local hands: a paired execution backend that lets a remote Hermes run
+  Remote brain, local hands: a paired execution backend that lets a remote Synapse run
   terminal, file, patch, search and execute_code commands on the user's local machine.
   A local daemon applies a workspace boundary and a hard deny list (privilege escalation,
   recursive root deletes, download-to-shell, Apple Events, keychain access, outbound
@@ -21,15 +21,15 @@ description: >-
 maintainer: rkfshakti
 tier: community
 category: tools
-requires_hermes: ">=0.22.3"
-docs_url: https://github.com/rkfshakti/hermes-sidecar
+requires_synapse: ">=0.22.3"
+docs_url: https://github.com/rkfshakti/synapse-sidecar
 readme: true
-image: https://raw.githubusercontent.com/rkfshakti/hermes-sidecar/33351728ae27beeea6643155e7fc56bc56878a86/video/slides/01-title.png
+image: https://raw.githubusercontent.com/rkfshakti/synapse-sidecar/33351728ae27beeea6643155e7fc56bc56878a86/video/slides/01-title.png
 screenshots:
-  - https://raw.githubusercontent.com/rkfshakti/hermes-sidecar/33351728ae27beeea6643155e7fc56bc56878a86/demo/demo.gif
+  - https://raw.githubusercontent.com/rkfshakti/synapse-sidecar/33351728ae27beeea6643155e7fc56bc56878a86/demo/demo.gif
 platforms: [linux, macos]
 known_issues:
-  - "Under plugins.isolation: host, Hermes skips plugin CLI subcommands and hands the provider an opaque placeholder; run Sidecar in the default in-process plugin isolation."
+  - "Under plugins.isolation: host, Synapse skips plugin CLI subcommands and hands the provider an opaque placeholder; run Sidecar in the default in-process plugin isolation."
 capabilities:
   provides_tools: [sidecar_status, sidecar_audit]
   provides_hooks: []

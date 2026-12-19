@@ -4,7 +4,7 @@ import { toChatMessages } from './hydration'
 
 // A voice note sent from the mobile app is stored as prose, a `MEDIA:<abs>` line, an
 // `@file:<relative>` line naming the same file, then the transcript (#167008).
-const ABS = '/home/me/.hermes/profiles/work/attachments/voice-message-3f2a.m4a'
+const ABS = '/home/me/.synapse/profiles/work/attachments/voice-message-3f2a.m4a'
 
 describe('toChatMessages with a mobile voice note', () => {
   it('moves the voice note into the attachment row under the bubble, by its absolute path', () => {

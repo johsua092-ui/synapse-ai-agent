@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest'
 
-import type { DesktopConnectionsRegistry, HermesConnection } from '@/global'
+import type { DesktopConnectionsRegistry, SynapseConnection } from '@/global'
 import { $connectionsRegistry } from '@/store/connections'
 import { $connection } from '@/store/session'
 
@@ -56,7 +56,7 @@ function gatewayBridge(baseUrl: string, api: unknown, nativeStart: unknown) {
 afterEach(() => {
   dials.length = 0
   vi.unstubAllGlobals()
-  delete (window as { hermesDesktop?: unknown }).hermesDesktop
+  delete (window as { synapseDesktop?: unknown }).synapseDesktop
   $connection.set(null)
 })
 
@@ -64,10 +64,10 @@ it('a terminal on a URL gateway runs on that gateway: the tab records it and dia
   const api = vi.fn(async () => ({ ticket: 'one-use-ticket' }))
   const nativeStart = vi.fn()
 
-  ;(window as { hermesDesktop?: unknown }).hermesDesktop = gatewayBridge('https://homelab.example', api, nativeStart)
+  ;(window as { synapseDesktop?: unknown }).synapseDesktop = gatewayBridge('https://homelab.example', api, nativeStart)
   vi.stubGlobal('WebSocket', RecordingSocket)
   $connectionsRegistry.set(registry)
-  $connection.set({ baseUrl: 'https://homelab.example', connectionId: 'homelab' } as HermesConnection)
+  $connection.set({ baseUrl: 'https://homelab.example', connectionId: 'homelab' } as SynapseConnection)
 
   const { defaultTerminalGateway } = await import('./terminal-gateway')
   const gateway = defaultTerminalGateway()
@@ -93,7 +93,7 @@ it('a terminal on a URL gateway runs on that gateway: the tab records it and dia
   expect(new URL(url).search).not.toMatch(/token|ticket/)
   expect(new URL(url).origin + new URL(url).pathname).toBe('wss://homelab.example/api/host-terminal')
   expect(url).not.toContain('one-use-ticket')
-  expect(protocols).toEqual(['hermes-gateway-v1', 'hermes-gateway-ticket.one-use-ticket'])
+  expect(protocols).toEqual(['synapse-gateway-v1', 'synapse-gateway-ticket.one-use-ticket'])
 })
 
 it('a gateway served under a path prefix opens its host terminal under that prefix', async () => {
@@ -108,12 +108,12 @@ it('a gateway served under a path prefix opens its host terminal under that pref
         label: 'NAS',
         tokenPreview: null,
         tokenSet: false,
-        url: 'https://homelab.example/hermes'
+        url: 'https://homelab.example/synapse'
       }
     ]
   }
 
-  ;(window as { hermesDesktop?: unknown }).hermesDesktop = gatewayBridge('https://homelab.example/hermes', api, vi.fn())
+  ;(window as { synapseDesktop?: unknown }).synapseDesktop = gatewayBridge('https://homelab.example/synapse', api, vi.fn())
   vi.stubGlobal('WebSocket', RecordingSocket)
   $connectionsRegistry.set(prefixed)
 
@@ -125,8 +125,8 @@ it('a gateway served under a path prefix opens its host terminal under that pref
 
   const url = new URL(dials[0].url)
 
-  // The ticket was minted under /hermes; the socket that carries it must go there too.
-  expect(url.origin + url.pathname).toBe('wss://homelab.example/hermes/api/host-terminal')
+  // The ticket was minted under /synapse; the socket that carries it must go there too.
+  expect(url.origin + url.pathname).toBe('wss://homelab.example/synapse/api/host-terminal')
   expect(url.search).not.toMatch(/token|ticket/)
-  expect(dials[0].protocols).toEqual(['hermes-gateway-v1', 'hermes-gateway-ticket.one-use-ticket'])
+  expect(dials[0].protocols).toEqual(['synapse-gateway-v1', 'synapse-gateway-ticket.one-use-ticket'])
 })

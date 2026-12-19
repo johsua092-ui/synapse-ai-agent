@@ -277,7 +277,7 @@ export function createDesktopPrestageController(
   return new PrestageController({
     configPath,
     emitStatusPatch: patch => {
-      sendToEveryWindow(windows.getAllWindows(), 'hermes:updates:status', patch)
+      sendToEveryWindow(windows.getAllWindows(), 'synapse:updates:status', patch)
     },
     log
   })
@@ -288,13 +288,13 @@ export function registerPrestageIpc(
   controller: PrestageController,
   resolveStrategy: () => Promise<UpdaterStrategy | null>
 ): void {
-  ipc.handle('hermes:updates:prestage:get', async (): Promise<PrestagePreference> => {
+  ipc.handle('synapse:updates:prestage:get', async (): Promise<PrestagePreference> => {
     const strategy = await resolveStrategy().catch(() => null)
 
     return controller.getPreference(strategy)
   })
 
-  ipc.handle('hermes:updates:prestage:set', async (_event: unknown, enabled: unknown): Promise<PrestagePreference> => {
+  ipc.handle('synapse:updates:prestage:set', async (_event: unknown, enabled: unknown): Promise<PrestagePreference> => {
     const strategy = await resolveStrategy().catch(() => null)
 
     return controller.setPreference(Boolean(enabled), strategy)

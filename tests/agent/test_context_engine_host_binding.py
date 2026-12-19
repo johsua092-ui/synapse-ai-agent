@@ -71,8 +71,8 @@ def _agent(engine: _ProbeEngine, *, home: Path | None = None, platform: str = "c
            "model": {"context_length": 204_800}}
     with (
         patch.dict(os.environ, {"OPENROUTER_API_KEY": "test-key"}),
-        patch("hermes_cli.config.load_config", return_value=cfg),
-        patch("hermes_cli.config.load_config_readonly", return_value=cfg),
+        patch("synapse_cli.config.load_config", return_value=cfg),
+        patch("synapse_cli.config.load_config_readonly", return_value=cfg),
         patch("plugins.context_engine.load_context_engine", return_value=engine),
         patch("agent.model_metadata.get_model_context_length", return_value=204_800),
         patch("agent.context_compressor.get_model_context_length", return_value=204_800),

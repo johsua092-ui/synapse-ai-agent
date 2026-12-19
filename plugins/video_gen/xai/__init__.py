@@ -3,7 +3,7 @@
 Text-, image- and reference-to-video through the unified video provider; edit/extend are the
 ``xai_video_edit`` / ``xai_video_extend`` tools this plugin registers. Auth: xAI Grok OAuth tokens
 (preferred — billed to the user's SuperGrok / X Premium+ subscription) or ``XAI_API_KEY``, both via
-``hermes_cli.auth_xai.resolve_xai_http_credentials``. With xAI storage enabled the primary ``video`` / ``public_url``
+``synapse_cli.auth_xai.resolve_xai_http_credentials``. With xAI storage enabled the primary ``video`` / ``public_url``
 fields are the stored files-cdn HTTPS link; pass it as ``video_url`` for edit/extend (sent as ``video.url``).
 """
 
@@ -22,7 +22,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import httpx
 
 from agent.video_gen_provider import VideoGenProvider, error_response, success_response
-from hermes_cli.config import load_config
+from synapse_cli.config import load_config
 from tools.registry import tool_error
 
 logger = logging.getLogger(__name__)
@@ -41,7 +41,7 @@ MAX_REFERENCE_IMAGES = 7
 _REMOTE_PREFIXES = ("http://", "https://")
 _TERMINAL_POLL_STATUSES = {"done", "failed", "error", "expired", "cancelled"}
 _IMAGE_TO_VIDEO_COMPAT_MODEL_IDS = {"grok-imagine-video-1.5-preview", "grok-imagine-video-1.5-2026-05-30"}
-_AUTH_REQUIRED_MSG = ("No xAI credentials found. Sign in via `hermes auth add xai-oauth` "
+_AUTH_REQUIRED_MSG = ("No xAI credentials found. Sign in via `synapse auth add xai-oauth` "
                       "(SuperGrok / Premium+) or set XAI_API_KEY from https://console.x.ai/.")
 _PUBLIC_URL_HINT = "(e.g. the `image`/`public_url` from a prior Imagine result)"
 _MODELS: dict[str, dict[str, Any]] = {
@@ -75,7 +75,7 @@ def _resolve_xai_credentials() -> tuple[str, str]:
     secret scope to both fields, so a miss stays a miss: a raw ``os.getenv`` fallback here would hand a
     multiplexed secondary the default profile's key after the scoped resolver correctly returned none."""
     try:
-        from hermes_cli.auth_xai import resolve_xai_http_credentials
+        from synapse_cli.auth_xai import resolve_xai_http_credentials
         creds = resolve_xai_http_credentials() or {}
     except Exception as exc:  # health: allow BLE001 -- a resolver failure reads as no credentials
         logger.debug("xAI credential resolver failed: %s", exc)
@@ -85,9 +85,9 @@ def _resolve_xai_credentials() -> tuple[str, str]:
 
 
 def _xai_headers(api_key: str) -> dict[str, str]:
-    from hermes_cli.version_info import hermes_user_agent
+    from synapse_cli.version_info import synapse_user_agent
     return {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json",
-            "User-Agent": hermes_user_agent("Hermes-Agent")}
+            "User-Agent": synapse_user_agent("Synapse-Agent")}
 
 
 def _xai_error(error: str, error_type: str, prompt: str, model: str = "", aspect_ratio: str = "") -> dict[str, Any]:
@@ -96,7 +96,7 @@ def _xai_error(error: str, error_type: str, prompt: str, model: str = "", aspect
 
 def _media_ref_to_xai_url(value: str, *, kind: str, fallback_mime: str) -> str:
     """URL/data URI accepted by xAI for ``kind`` (``image``/``video``) inputs: remote URLs and matching data URIs pass
-    through; a readable local file of the right MIME class is inlined as base64 (after Hermes' read deny-list /
+    through; a readable local file of the right MIME class is inlined as base64 (after Synapse' read deny-list /
     credential-store guard, which fails open if unavailable); anything else is returned as-is so the caller rejects it."""
     ref = (value or "").strip()
     path = Path(ref).expanduser()
@@ -159,7 +159,7 @@ class XAIVideoGenProvider(VideoGenProvider):
         return DEFAULT_MODEL
 
     def get_setup_schema(self) -> dict[str, Any]:
-        # Auth resolution lives in the shared ``xai_grok`` post_setup hook (hermes_cli/tools_config.py): no API-key
+        # Auth resolution lives in the shared ``xai_grok`` post_setup hook (synapse_cli/tools_config.py): no API-key
         # prompt when already signed in via xAI Grok OAuth; OAuth-vs-API-key choice when neither is configured.
         storage_notice = _storage_notice()
         tag = ("grok-imagine-video for text/reference; grok-imagine-video-1.5 for image-to-video; edit/extend: pass the stored public "
@@ -272,7 +272,7 @@ async def _submit_xai_video_payload(api_key: str, base_url: str, endpoint: str, 
     prompt, resolved_model = payload["prompt"], payload["model"]
     try:
         from plugins.image_gen.xai.storage import build_xai_storage_options, maybe_mark_xai_storage_notice_seen, read_xai_imagine_storage_config
-        storage_options = build_xai_storage_options("video_gen", filename_prefix="hermes-xai-video", extension="mp4")
+        storage_options = build_xai_storage_options("video_gen", filename_prefix="synapse-xai-video", extension="mp4")
         storage_notice = maybe_mark_xai_storage_notice_seen("video_gen")
         storage_cfg = read_xai_imagine_storage_config("video_gen")
     except Exception:
@@ -417,7 +417,7 @@ def _run_xai_video_tool(args: dict[str, Any], op: str, run, **extra: Any) -> str
             "success": False,
             "error": (
                 "xAI video edit/extend tools require `video_gen.provider` to be "
-                "configured as `xai` via `hermes tools` -> Video Generation."
+                "configured as `xai` via `synapse tools` -> Video Generation."
             ),
             "error_type": "provider_not_configured",
             "provider": "xai",

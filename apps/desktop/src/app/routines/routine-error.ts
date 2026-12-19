@@ -1,4 +1,4 @@
-import type { CronJob } from '@/hermes'
+import type { CronJob } from '@/synapse'
 
 import { lastErrorSummary } from '../cron/cron-job-model'
 

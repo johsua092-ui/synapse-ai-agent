@@ -5,8 +5,8 @@ import threading
 from pathlib import Path
 from unittest.mock import patch
 
-from hermes_cli.config import load_config
-from hermes_constants import get_hermes_home
+from synapse_cli.config import load_config
+from synapse_constants import get_synapse_home
 from tests.tools.mcp.fixtures import RunningFakeHttpMcpServer, reset_mcp_state
 from tools.connectors import live
 from tools.connectors.contract import TargetState
@@ -47,7 +47,7 @@ def test_plain_mcp_install_retry_update_disable_remove_over_real_http_wire():
     with reset_mcp_state(), RunningFakeHttpMcpServer() as srv:
         srv.faults.require_bearer = "good-secret-token"
         url = srv.url
-        env_path = Path(get_hermes_home()) / ".env"
+        env_path = Path(get_synapse_home()) / ".env"
 
         cb, _ = _drive_card([
             {"targets": [{"name": "demo", "status": "approved", "env": {"DEMO_TOKEN": "wrong-token"}}]},
@@ -78,7 +78,7 @@ def test_plain_mcp_install_retry_update_disable_remove_over_real_http_wire():
         assert (env_path.stat().st_mode & 0o777) == 0o600
         assert load_config()["mcp_servers"]["demo"]["url"] == url
 
-        from hermes_cli.config import save_config
+        from synapse_cli.config import save_config
         cfg_before_update = load_config()
         cfg_before_update["mcp_servers"]["demo"]["timeout"] = 42
         cfg_before_update["mcp_servers"]["demo"]["tools"] = {"include": ["read_item"]}
@@ -259,7 +259,7 @@ def test_messaging_approval_buttons_cron_fail_closed_and_prompt_cache_invariance
         )
         assert after_tools == before_tools
 
-        from hermes_cli.mcp_config import _save_mcp_server
+        from synapse_cli.mcp_config import _save_mcp_server
 
         class CachedOAuthAttempt:
             auth_url = ""

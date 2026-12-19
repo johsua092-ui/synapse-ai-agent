@@ -1,5 +1,5 @@
 /**
- * The Hermes Cloud machines contract between the gateway's `/api/cloud/*` routes and the renderer.
+ * The Synapse Cloud machines contract between the gateway's `/api/cloud/*` routes and the renderer.
  *
  * A Nous sign-in is pinned to ONE team, so the unit is an *account*: one person in one team.
  * The gateway the app is attached to (the local gateway for Desktop, the serving gateway for the
@@ -57,7 +57,7 @@ export function disconnectedCloudMachinesField(raw: unknown): { disconnectedClou
 }
 
 /**
- * THE identity for "is this saved row a Hermes Cloud machine": its `cloudAccountId` +
+ * THE identity for "is this saved row a Synapse Cloud machine": its `cloudAccountId` +
  * `cloudMachineId`, whatever its `kind`. A hand-saved `remote` row the sync adopted keeps its kind,
  * label and sign-in, and is still dialled with the machine pass and never woken by background polls.
  */
@@ -104,8 +104,8 @@ export interface CloudAccount {
   org: CloudOrg
   /** True when the sign-in granted `agents:write` (create and start machines). */
   canCreate: boolean
-  /** Which sign-in this account is: `install` = the Hermes install's own Nous login (the
-   *  model-provider sign-in the gateway holds; removed only with `hermes auth logout nous`). */
+  /** Which sign-in this account is: `install` = the Synapse install's own Nous login (the
+   *  model-provider sign-in the gateway holds; removed only with `synapse auth logout nous`). */
   source: 'install'
   /** False while the portal cannot mint machine tokens for this account's sign-in (no Cloud
    *  scope, or an older portal answering `unauthorized_client` to the exchange). */
@@ -144,7 +144,7 @@ export interface CloudAccountSnapshot {
   state: 'error' | 'idle' | 'loading' | 'ready'
   error: null | string
   /** Why the last listing failed, when the gateway names it: `cloud_scope_required` = this sign-in
-   *  lacks the Hermes Cloud scope and must sign in again. */
+   *  lacks the Synapse Cloud scope and must sign in again. */
   errorCode: null | string
   /** ms since epoch of the last successful listing. */
   listedAt: null | number
@@ -155,7 +155,7 @@ export interface CloudMachinesSnapshot {
   accounts: CloudAccountSnapshot[]
   /** True when the answering gateway persists `disconnectedCloudMachines` and serves `/connect`. */
   canDisconnect?: boolean
-  /** The gateway's own Hermes Cloud machine id when running on one, else null. */
+  /** The gateway's own Synapse Cloud machine id when running on one, else null. */
   self: { machineId: null | string }
 }
 

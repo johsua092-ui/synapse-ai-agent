@@ -10,12 +10,12 @@
  */
 
 import type { AppendMessage, ThreadMessage } from '@assistant-ui/react'
-import { JsonRpcGatewayError, randomUuid } from '@hermes/shared'
+import { JsonRpcGatewayError, randomUuid } from '@synapse/shared'
 
 import { agentOnlyNoteFor } from '@/app/chat/composer/contrib'
 import type { ClientSessionState, ImageAttachResponse } from '@/app/types'
 import { unquoteReferenceValue } from '@/components/assistant-ui/reference-kinds'
-import { PROMPT_SUBMIT_REQUEST_TIMEOUT_MS } from '@/hermes'
+import { PROMPT_SUBMIT_REQUEST_TIMEOUT_MS } from '@/synapse'
 import {
   branchGroupForUser,
   type ChatMessage,

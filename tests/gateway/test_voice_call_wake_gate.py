@@ -1,4 +1,4 @@
-"""Crowded voice channels: with two or more people in the call, Grok Voice may hand work to Hermes
+"""Crowded voice channels: with two or more people in the call, Grok Voice may hand work to Synapse
 only for an utterance addressed to it by a wake name (``gateway/voice_realtime/calls.py``).
 SDK-free: the gate runs on the transport's roster and the session's tool calls."""
 
@@ -60,7 +60,7 @@ def _call(humans: int, utterance: str):
     calls._sessions[GUILD] = session
     calls._on_speech_stopped(GUILD, "item_1")
     asyncio.run(calls._on_transcript(GUILD, utterance, "item_1"))
-    calls._gate_function_call(GUILD, "ask_hermes", "c1", json.dumps({"request": "check the weather"}), loop=None)
+    calls._gate_function_call(GUILD, "ask_synapse", "c1", json.dumps({"request": "check the weather"}), loop=None)
     return fired, session, calls
 
 
@@ -72,10 +72,10 @@ def test_crowded_room_ignores_a_hand_off_nobody_addressed():
 
 
 def test_wake_name_bot_name_or_a_one_person_call_lets_the_hand_off_through():
-    for humans, utterance in ((2, "Hermes, what's the weather like"), (2, "what's the weather like, Athena"),
+    for humans, utterance in ((2, "Synapse, what's the weather like"), (2, "what's the weather like, Athena"),
                               (1, "what's the weather like")):
         fired, session, calls = _call(humans, utterance)
-        assert fired == [("ask_hermes", "c1", "check the weather")]
+        assert fired == [("ask_synapse", "c1", "check the weather")]
         assert session.outputs == []
         assert calls.speaker_id(GUILD) == 42  # the hand-off's turn goes to the speaker of that utterance
 
@@ -91,10 +91,10 @@ class _Loop:
 
 
 def test_a_new_utterance_is_never_judged_by_the_previous_ones_wake_decision():
-    fired, session, calls = _call(2, "Hermes, what's the weather like")  # A: addressed, its ask ran
+    fired, session, calls = _call(2, "Synapse, what's the weather like")  # A: addressed, its ask ran
     calls._on_speech_started(GUILD, _Loop())  # B starts: a side conversation
     calls._on_speech_stopped(GUILD, "item_2")
-    calls._gate_function_call(GUILD, "ask_hermes", "c2", json.dumps({"request": "book it"}), loop=_Loop())
+    calls._gate_function_call(GUILD, "ask_synapse", "c2", json.dumps({"request": "book it"}), loop=_Loop())
     assert len(fired) == 1  # B's ask waits for B's own transcript instead of riding A's
     asyncio.run(calls._on_transcript(GUILD, "yeah book it for Friday", "item_2"))
     assert len(fired) == 1 and session.outputs[-1][0] == "c2" and session.outputs[-1][1]["status"] == "ignored"
@@ -119,8 +119,8 @@ def test_gateway_gives_each_voice_capable_adapter_one_call_owner_bound_to_it():
 
     runner._bind_voice_input_callback(adapter)  # a reconnect re-binds: live calls survive it
     assert adapter._voice_live_calls is calls
-    calls._fire(GUILD, "ask_hermes", "c9", "{}")
-    assert dispatched == [(GUILD, "ask_hermes", "c9", "{}", adapter)]
+    calls._fire(GUILD, "ask_synapse", "c9", "{}")
+    assert dispatched == [(GUILD, "ask_synapse", "c9", "{}", adapter)]
 
 
 def test_only_the_hand_off_turn_itself_goes_voice_only():
@@ -143,7 +143,7 @@ def test_only_the_hand_off_turn_itself_goes_voice_only():
             return True
 
     ctrl = LiveDelegationController(_Session(), _Runner())
-    ctrl.on_function_call("ask_hermes", "c1", json.dumps({"request": "check the build"}))
+    ctrl.on_function_call("ask_synapse", "c1", json.dumps({"request": "check the build"}))
     runner = object.__new__(GatewayRunner)
     runner._voice_realtime_controllers = {("default", GUILD): ctrl}
     runner._voice_realtime_binding_for_chat = lambda source: (SimpleNamespace(), GUILD)
@@ -195,7 +195,7 @@ def test_a_hand_off_is_credited_to_the_person_whose_utterance_caused_it():
         calls._on_speech_started(GUILD, _Loop())
         calls._on_speech_stopped(GUILD, f"item_{user}")
     room.talker = 1001  # Alice starts talking again before Bob's hand-off is dispatched
-    calls._gate_function_call(GUILD, "ask_hermes", "c1", json.dumps({"request": "book it"}), loop=None)
+    calls._gate_function_call(GUILD, "ask_synapse", "c1", json.dumps({"request": "book it"}), loop=None)
     asyncio.run(calls._on_transcript(GUILD, "Alice: sounds good", "item_1001"))  # late, out of order: changes nothing
     asyncio.run(calls._on_transcript(GUILD, "Bob: book it for Friday", "item_2002"))
     assert credited == [2002]
@@ -203,8 +203,8 @@ def test_a_hand_off_is_credited_to_the_person_whose_utterance_caused_it():
 
 
 def test_one_speakers_late_wake_name_never_releases_another_speakers_hand_off():
-    """Alice says "Hermes, hello"; Bob, in a side conversation, says "check the build" and the voice
-    calls ask_hermes for it before either transcript reached the loop. Alice's transcript (wake name)
+    """Alice says "Synapse, hello"; Bob, in a side conversation, says "check the build" and the voice
+    calls ask_synapse for it before either transcript reached the loop. Alice's transcript (wake name)
     lands first: it decides Alice's utterance, never Bob's held hand-off."""
     room = _Room()
     fired: list[str] = []
@@ -215,8 +215,8 @@ def test_one_speakers_late_wake_name_never_releases_another_speakers_hand_off():
         room.talker = user
         calls._on_speech_started(GUILD, _Loop())
         calls._on_speech_stopped(GUILD, f"item_{user}")
-    calls._gate_function_call(GUILD, "ask_hermes", "c-bob", json.dumps({"request": "check the build"}), loop=_Loop())
-    asyncio.run(calls._on_transcript(GUILD, "Hermes, hello", "item_1001"))
+    calls._gate_function_call(GUILD, "ask_synapse", "c-bob", json.dumps({"request": "check the build"}), loop=_Loop())
+    asyncio.run(calls._on_transcript(GUILD, "Synapse, hello", "item_1001"))
     assert fired == []  # Alice's wake name is Alice's, not a pass for Bob's request
     assert session.cancelled == 0  # nor does it cut the reply in flight
     asyncio.run(calls._on_transcript(GUILD, "check the build", "item_2002"))

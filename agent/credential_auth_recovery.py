@@ -191,8 +191,8 @@ def _approved_nous_route(agent: Any, entry: Any) -> bool:
     """A synchronized row may carry a stored inference URL; a retry may only move the key onto the
     route the agent already uses, the user's ``NOUS_INFERENCE_BASE_URL`` override, or an allowlisted
     Nous host. A non-canonical stored URL keeps the current route (the swap is refused)."""
-    from hermes_cli.auth_nous import _nous_inference_env_override, _validate_nous_inference_url_from_network
-    from hermes_cli.route_identity import normalize_route_base_url
+    from synapse_cli.auth_nous import _nous_inference_env_override, _validate_nous_inference_url_from_network
+    from synapse_cli.route_identity import normalize_route_base_url
     url = getattr(entry, "runtime_base_url", None)
     if not url:
         return True  # no stored URL: _swap_credential keeps the agent's own route

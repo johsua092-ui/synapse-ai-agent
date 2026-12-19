@@ -61,7 +61,7 @@ export function UninstallSection(): ReactElement | null {
 
   useEffect((): (() => void) | undefined => {
     let alive: boolean = true
-    const bridge: Window['hermesDesktop']['uninstall'] | undefined = window.hermesDesktop?.uninstall
+    const bridge: Window['synapseDesktop']['uninstall'] | undefined = window.synapseDesktop?.uninstall
 
     if (!bridge) {
       return
@@ -86,7 +86,7 @@ export function UninstallSection(): ReactElement | null {
     }
   }, [])
 
-  const bridge: Window['hermesDesktop']['uninstall'] | undefined = window.hermesDesktop?.uninstall
+  const bridge: Window['synapseDesktop']['uninstall'] | undefined = window.synapseDesktop?.uninstall
 
   if (!bridge || !summary) {
     return null
@@ -99,9 +99,9 @@ export function UninstallSection(): ReactElement | null {
     }
 
     return (
-      <SettingsGroup title={u.uninstallHermes}>
+      <SettingsGroup title={u.uninstallSynapse}>
         <SettingsCard classicClassName={cn('mx-auto w-full max-w-2xl', !hasBreadcrumb && 'mt-8')}>
-          {!redesign && <SectionHeading icon={AlertTriangle} page title={u.uninstallHermes} />}
+          {!redesign && <SectionHeading icon={AlertTriangle} page title={u.uninstallSynapse} />}
           <div
             className={cn(
               'flex flex-col gap-2',
@@ -110,7 +110,7 @@ export function UninstallSection(): ReactElement | null {
           >
             <p className="text-xs text-muted-foreground">{u.managedBody}</p>
             <p className="text-sm font-medium">{summary.native_removal_instructions}</p>
-            <p className="text-xs text-muted-foreground">{u.dataKept(summary.hermes_home)}</p>
+            <p className="text-xs text-muted-foreground">{u.dataKept(summary.synapse_home)}</p>
             {summary.platform === 'win32' && (
               <div className="mt-1">
                 <Button onClick={(): void => void bridge.openAppsSettings()} size="sm" variant="outline">
@@ -181,7 +181,7 @@ export function UninstallSection(): ReactElement | null {
           </div>
         ) : (
           <div className="flex flex-col gap-2">
-            <p className="text-sm font-medium">{t.settings.uninstallSection.uninstallHermes}</p>
+            <p className="text-sm font-medium">{t.settings.uninstallSection.uninstallSynapse}</p>
             <p className="text-xs text-muted-foreground">{u.chooseHowMuch}</p>
             <div className="mt-1 flex flex-col gap-2">
               {visibleOptions.map((opt: ModeOption): ReactElement => (

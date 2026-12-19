@@ -1,5 +1,5 @@
 import type { OwnerScope } from '@/api/client'
-import { speakText } from '@/hermes'
+import { speakText } from '@/synapse'
 
 import { sanitizeTextForSpeech } from './speech-text'
 import { type DirectTtsConfig, directTtsConfig, synthesizeSpeechClientDirect } from './voice-client-direct'

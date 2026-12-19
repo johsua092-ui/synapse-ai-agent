@@ -2,11 +2,11 @@
 name: llm-wiki
 description: "Karpathy's LLM Wiki: build/query interlinked markdown KB."
 version: 2.2.0
-author: Hermes Agent
+author: Synapse Agent
 license: MIT
 platforms: [linux, macos, windows]
 metadata:
-  hermes:
+  synapse:
     tags: [wiki, knowledge-base, research, notes, markdown, rag-alternative]
     category: research
     related_skills: [obsidian, arxiv]
@@ -37,7 +37,7 @@ Use this skill when the user:
 
 ## Wiki Location
 
-**Location:** Set via `WIKI_PATH` environment variable (e.g. in `${HERMES_HOME:-~/.hermes}/.env`).
+**Location:** Set via `WIKI_PATH` environment variable (e.g. in `${SYNAPSE_HOME:-~/.synapse}/.env`).
 
 If unset, defaults to `~/wiki`.
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Fail when a ``.env`` file is parsed by anything outside ``hermes_cli/dotenv_parser.py``.
+"""Fail when a ``.env`` file is parsed by anything outside ``synapse_cli/dotenv_parser.py``.
 
-Every ``.env`` reader in Hermes must go through ``hermes_cli.dotenv_parser`` (directly or via
-``hermes_cli.env_loader.resolve_home_dotenv`` / ``agent.secret_scope``)
+Every ``.env`` reader in Synapse must go through ``synapse_cli.dotenv_parser`` (directly or via
+``synapse_cli.env_loader.resolve_home_dotenv`` / ``agent.secret_scope``)
 so launch and routed profiles agree on tokenization, UTF-8 BOM/latin-1 decoding,
 ``home_runs_elsewhere`` gating, and profile-isolated ``${VAR}`` expansion.
 
@@ -29,7 +29,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.append(str(ROOT))
-from hermes_agent.compat.paths import current_path
+from synapse_agent.compat.paths import current_path
 
 EXCLUDED_TOP_DIRS = frozenset({
     ".git", ".github", ".venv", ".mypy_cache", ".pytest_cache", ".ruff_cache", "__pycache__",
@@ -37,7 +37,7 @@ EXCLUDED_TOP_DIRS = frozenset({
     "examples", "node_modules", "optional-skills", "scripts", "skills", "tests",
     "tinker-atropos", "ui", "venv", "website",
 })
-ALLOWED_FILES = {ROOT / current_path("hermes_cli/dotenv_parser.py")}
+ALLOWED_FILES = {ROOT / current_path("synapse_cli/dotenv_parser.py")}
 SUPPRESS_RE = re.compile(r"# dotenv-reader: ok\s*(?:—|--?)\s*\S")
 BARE_BANNED_CALLS = frozenset({"dotenv_values", "load_dotenv", "DotEnv"})
 DOTENV_ATTR_CALLS = frozenset({"dotenv_values", "load_dotenv", "DotEnv", "parse_stream", "parse_variables"})
@@ -67,12 +67,12 @@ def _check_call(
     if dyn is not None:
         return (
             f"{rel}:{node.lineno}: dynamic `{dyn}` — route .env reads "
-            "through hermes_cli.dotenv_parser (or env_loader.resolve_home_dotenv)"
+            "through synapse_cli.dotenv_parser (or env_loader.resolve_home_dotenv)"
         )
     if isinstance(node.func, ast.Name) and (node.func.id in BARE_BANNED_CALLS or node.func.id in dotenv_symbols):
         return (
             f"{rel}:{node.lineno}: direct `{node.func.id}(...)` call — route .env reads "
-            "through hermes_cli.dotenv_parser (or env_loader.resolve_home_dotenv)"
+            "through synapse_cli.dotenv_parser (or env_loader.resolve_home_dotenv)"
         )
     if (
         isinstance(node.func, ast.Attribute)
@@ -82,7 +82,7 @@ def _check_call(
     ):
         return (
             f"{rel}:{node.lineno}: direct `{node.func.value.id}.{node.func.attr}(...)` call — "
-            "route .env reads through hermes_cli.dotenv_parser (or env_loader.resolve_home_dotenv)"
+            "route .env reads through synapse_cli.dotenv_parser (or env_loader.resolve_home_dotenv)"
         )
     return None
 
@@ -122,7 +122,7 @@ def scan_file(path: Path) -> list[str]:
                     if not suppressed(node.lineno):
                         findings.append(
                             f"{rel}:{node.lineno}: direct `import {alias.name}` — route .env reads "
-                            "through hermes_cli.dotenv_parser (or env_loader.resolve_home_dotenv)"
+                            "through synapse_cli.dotenv_parser (or env_loader.resolve_home_dotenv)"
                         )
         elif isinstance(node, ast.ImportFrom) and _is_dotenv_mod(node.module or ""):
             for alias in node.names:
@@ -131,7 +131,7 @@ def scan_file(path: Path) -> list[str]:
                 names = ", ".join(a.name for a in node.names)
                 findings.append(
                     f"{rel}:{node.lineno}: direct `from {node.module} import {names}` — route .env reads "
-                    "through hermes_cli.dotenv_parser (or env_loader.resolve_home_dotenv)"
+                    "through synapse_cli.dotenv_parser (or env_loader.resolve_home_dotenv)"
                 )
         elif isinstance(node, ast.Call) and not suppressed(node.lineno):
             hit = _check_call(node, rel, dotenv_modules, dotenv_symbols)
@@ -141,7 +141,7 @@ def scan_file(path: Path) -> list[str]:
 
 
 def _iter_repo_python_files() -> list[Path]:
-    """All core runtime ``*.py`` files under ROOT (covers ``hermes_agent/`` and future packages)."""
+    """All core runtime ``*.py`` files under ROOT (covers ``synapse_agent/`` and future packages)."""
     paths: list[Path] = []
     for entry in sorted(ROOT.iterdir()):
         if entry.name.startswith(".") or entry.name in EXCLUDED_TOP_DIRS:
@@ -188,7 +188,7 @@ def main(argv: list[str]) -> int:
             print(line, file=sys.stderr)
         print(
             f"\ncheck_dotenv_readers: {len(findings)} violation(s). "
-            "Use hermes_cli.dotenv_parser / env_loader.resolve_home_dotenv, or tag a "
+            "Use synapse_cli.dotenv_parser / env_loader.resolve_home_dotenv, or tag a "
             "justified non-parser sentinel with `# dotenv-reader: ok — <reason>`.",
             file=sys.stderr,
         )

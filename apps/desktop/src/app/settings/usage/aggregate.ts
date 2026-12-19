@@ -5,7 +5,7 @@ import type {
   AnalyticsSkillEntry,
   AnalyticsToolEntry,
   AnalyticsTotals
-} from '@/types/hermes'
+} from '@/types/synapse'
 
 /** A number a backend may omit; an absent count contributes nothing. */
 const n = (value: number | null | undefined): number => value ?? 0

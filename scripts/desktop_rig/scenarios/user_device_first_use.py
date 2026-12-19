@@ -28,7 +28,7 @@ AGENT = f"""(async () => {{ const c = await import('/src/store/connections.ts');
 
 
 def _db(leg) -> Path:
-    found = glob.glob(str(leg.out_dir.parent / "legs" / leg.name / "machines" / "*" / "home" / ".hermes" / "state.db"))
+    found = glob.glob(str(leg.out_dir.parent / "legs" / leg.name / "machines" / "*" / "home" / ".synapse" / "state.db"))
     if not found:
         raise RuntimeError(f"[{leg.name}] no state.db for {MACHINE}")
     return Path(found[0])

@@ -1,4 +1,4 @@
-"""Anonymous reads of Docker Hub's ``nousresearch/hermes-agent`` repository, for the plan and
+"""Anonymous reads of Docker Hub's ``nousresearch/synapse-agent`` repository, for the plan and
 publish steps.
 
 Hosts and repository are constants; no environment variable names them. Every request goes over
@@ -25,7 +25,7 @@ from scripts.ci.docker_preview import tags
 from scripts.ci.docker_preview.github import no_redirect_opener
 
 REGISTRY = "docker.io"
-REPOSITORY = "nousresearch/hermes-agent"
+REPOSITORY = "nousresearch/synapse-agent"
 IMAGE = f"{REGISTRY}/{REPOSITORY}"
 ORIGIN = "https://registry-1.docker.io"
 TOKEN_URL = f"https://auth.docker.io/token?service=registry.docker.io&scope=repository:{REPOSITORY}:pull"

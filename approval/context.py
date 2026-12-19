@@ -12,12 +12,12 @@ import re
 from typing import Any
 
 from agent.i18n import t
-from agent.turn_lineage import launched_by_hermes_turn
+from agent.turn_lineage import launched_by_synapse_turn
 from gateway.session_context import bound_turn_origin
-from gateway.session_finite import finite_turn_required, hermes_launched_turn
-from hermes_cli.config import cfg_get, get_config_path
-from hermes_cli.config_backend import get_config_backend
-from hermes_cli.config_read_errors import FailedConfigRead
+from gateway.session_finite import finite_turn_required, synapse_launched_turn
+from synapse_cli.config import cfg_get, get_config_path
+from synapse_cli.config_backend import get_config_backend
+from synapse_cli.config_read_errors import FailedConfigRead
 from utils import env_var_enabled, is_truthy_value
 
 logger = logging.getLogger("approval.gate")
@@ -32,31 +32,31 @@ def _ctx(name: str, default: str | None = "") -> contextvars.ContextVar:
 _approval_session_key: contextvars.ContextVar[str] = _ctx("approval_session_key")
 _approval_turn_id: contextvars.ContextVar[str] = _ctx("approval_turn_id")
 _approval_tool_call_id: contextvars.ContextVar[str] = _ctx("approval_tool_call_id")
-# Hermes session id (observability identity, distinct from the gateway routing session_key), forwarded to approval
+# Synapse session id (observability identity, distinct from the gateway routing session_key), forwarded to approval
 # hooks so observer plugins attach marks to the REAL session scope — otherwise they fall back to a synthetic "default"
 # session whose scope never closes, so close-time exporters never ship them.
 _approval_session_id: contextvars.ContextVar[str] = _ctx("approval_session_id")
 # Interactive-CLI flag. Concurrent ACP sessions share a ThreadPoolExecutor, so mutating
-# os.environ["HERMES_INTERACTIVE"] races: one session's `finally` restore can clobber another's set mid-run, dropping
+# os.environ["SYNAPSE_INTERACTIVE"] races: one session's `finally` restore can clobber another's set mid-run, dropping
 # it onto the non-interactive auto-approve path so a dangerous command runs without the approval callback firing
 # (GHSA-96vc-wcxf-jjff). None = unset → env fallback.
-_hermes_interactive_ctx: contextvars.ContextVar[str | None] = _ctx("hermes_interactive", None)
+_synapse_interactive_ctx: contextvars.ContextVar[str | None] = _ctx("synapse_interactive", None)
 
 
-def set_hermes_interactive_context(interactive: bool) -> contextvars.Token:
+def set_synapse_interactive_context(interactive: bool) -> contextvars.Token:
     """Bind interactive mode for the current context instead of mutating os.environ."""
-    return _hermes_interactive_ctx.set("1" if interactive else "")
+    return _synapse_interactive_ctx.set("1" if interactive else "")
 
 
-def reset_hermes_interactive_context(token: contextvars.Token) -> None:
-    """Restore the prior value from :func:`set_hermes_interactive_context`."""
-    _hermes_interactive_ctx.reset(token)
+def reset_synapse_interactive_context(token: contextvars.Token) -> None:
+    """Restore the prior value from :func:`set_synapse_interactive_context`."""
+    _synapse_interactive_ctx.reset(token)
 
 
 def _is_interactive_cli() -> bool:
     """True for an interactive CLI/ACP session (contextvar first, env fallback)."""
-    ctx_val = _hermes_interactive_ctx.get()
-    return is_truthy_value(ctx_val) if ctx_val is not None else env_var_enabled("HERMES_INTERACTIVE")
+    ctx_val = _synapse_interactive_ctx.get()
+    return is_truthy_value(ctx_val) if ctx_val is not None else env_var_enabled("SYNAPSE_INTERACTIVE")
 
 
 def _fire_approval_hook(hook_name: str, **kwargs) -> None:
@@ -67,7 +67,7 @@ def _fire_approval_hook(hook_name: str, **kwargs) -> None:
     observability is not.
     """
     try:
-        from hermes_cli.lifecycle import invoke_hook
+        from synapse_cli.lifecycle import invoke_hook
     except Exception:
         return  # plugin system unavailable (bare tool-only imports, minimal tests)
     try:
@@ -84,7 +84,7 @@ def _fire_approval_hook(hook_name: str, **kwargs) -> None:
 def gateway_approval_surface() -> str:
     """Surface a gateway-rendered approval reports: ``cli`` for a classic CLI session's turn (main
     prompted those in the CLI process), else ``gateway``."""
-    from hermes_cli.plugin_session import session_surface
+    from synapse_cli.plugin_session import session_surface
     return "cli" if session_surface() == "cli" else "gateway"
 
 
@@ -185,7 +185,7 @@ def get_current_session_key(default: str = "default") -> str:
     if session_key := _approval_session_key.get():
         return session_key
     from gateway.session_context import get_session_env
-    return get_session_env("HERMES_SESSION_KEY", default)
+    return get_session_env("SYNAPSE_SESSION_KEY", default)
 
 
 def _session_env(name: str) -> str:
@@ -206,20 +206,20 @@ def prompt_authority(requester_id: str | None = None, requester_name: str | None
     the chat type picking the admin scope. Omitted fields are the current turn's ACTOR (who asked):
     empty once another sender's input joined the turn, which leaves only approvers and admins."""
     approvers = _get_approval_config().get("approvers")
-    return {"requester_id": str(_session_env("HERMES_SESSION_ACTOR_ID") if requester_id is None else requester_id),
-            "requester_name": str(_session_env("HERMES_SESSION_ACTOR_NAME") if requester_name is None else requester_name),
-            "chat_type": str(_session_env("HERMES_SESSION_CHAT_TYPE") if chat_type is None else chat_type),
+    return {"requester_id": str(_session_env("SYNAPSE_SESSION_ACTOR_ID") if requester_id is None else requester_id),
+            "requester_name": str(_session_env("SYNAPSE_SESSION_ACTOR_NAME") if requester_name is None else requester_name),
+            "chat_type": str(_session_env("SYNAPSE_SESSION_CHAT_TYPE") if chat_type is None else chat_type),
             "approvers": ["*"] if approvers is None else approvers}
 
 
 def _get_session_platform() -> str:
     """Return the current gateway platform from contextvars/env fallback."""
-    return _session_env("HERMES_SESSION_PLATFORM")
+    return _session_env("SYNAPSE_SESSION_PLATFORM")
 
 
 def _is_cron_approval_context() -> bool:
     """True when the current approval decision is running inside cron."""
-    return is_truthy_value(_session_env("HERMES_CRON_SESSION"))
+    return is_truthy_value(_session_env("SYNAPSE_CRON_SESSION"))
 
 
 # Programmatic/unattended platforms: no human can answer a prompt and the adapter has no ``send_exec_approval`` /
@@ -231,7 +231,7 @@ _UNATTENDED_APPROVAL_PLATFORMS = frozenset({"webhook", "msgraph_webhook", "api_s
 def _is_unattended_platform_approval_context() -> bool:
     """True when the session platform is a programmatic/unattended surface.
 
-    Webhook, msgraph_webhook, and api_server sessions bind ``HERMES_SESSION_PLATFORM`` like chat gateways
+    Webhook, msgraph_webhook, and api_server sessions bind ``SYNAPSE_SESSION_PLATFORM`` like chat gateways
     do, but there is no human who can resolve a pending approval. Treating them as gateway approval contexts
     blocks the session for the full approval timeout (60-300s) and then fails closed anyway — the deadlock
     in #37284/#87509.
@@ -248,7 +248,7 @@ def _is_unattended_platform_approval_context() -> bool:
 _NOTIFIER_BLIND_APPROVAL_PLATFORMS = frozenset({"webhook", "msgraph_webhook"})
 
 
-# ``MessageEvent.turn_origin`` values: turns Hermes starts by itself, with no person's input and
+# ``MessageEvent.turn_origin`` values: turns Synapse starts by itself, with no person's input and
 # nobody known to be waiting (#60056): a Kanban card's terminal event waking its subscriber, a
 # background process's notification, an async delegation's result. A prompt in that chat may have
 # no one to answer it, so the turn resolves from ``approvals.unattended_mode`` like a webhook turn.
@@ -260,22 +260,22 @@ _UNATTENDED_TURN_STARTERS = {"kanban_wake": "a Kanban notification",
 
 
 def _unattended_turn_starter() -> str | None:
-    """What started the running gateway turn when Hermes started it by itself, else None."""
+    """What started the running gateway turn when Synapse started it by itself, else None."""
     return _UNATTENDED_TURN_STARTERS.get(bound_turn_origin())
 
 
 def _is_unattended_turn_approval_context() -> bool:
-    """True inside a gateway turn Hermes started by itself (a Kanban wake, a process or delegation result)."""
+    """True inside a gateway turn Synapse started by itself (a Kanban wake, a process or delegation result)."""
     return _unattended_turn_starter() is not None
 
 
 def _is_single_query_approval_context() -> bool:
-    """True for a single-query (-q) session: ``hermes chat -q`` exports
-    ``HERMES_INTERACTIVE=1`` (so sudo password prompts work) but nobody is waiting
+    """True for a single-query (-q) session: ``synapse chat -q`` exports
+    ``SYNAPSE_INTERACTIVE=1`` (so sudo password prompts work) but nobody is waiting
     to answer approvals; without this marker the gate would wait the full timeout,
     fail closed and push the agent toward workarounds (e.g. execute_code).
     ``approvals.single_query_mode`` makes the path deterministic. A gateway-admitted turn
-    carries the same fact as the submission's ``finite`` flag (``hermes -z`` / ``chat -q``
+    carries the same fact as the submission's ``finite`` flag (``synapse -z`` / ``chat -q``
     over the daemon): the viewer detaches on the first prompt, so nobody answers there either."""
     try:
         from gateway.session_finite import finite_turn_required
@@ -284,21 +284,21 @@ def _is_single_query_approval_context() -> bool:
     else:
         if finite_turn_required() is True:
             return True
-    return is_truthy_value(_session_env("HERMES_SINGLE_QUERY_SESSION"))
+    return is_truthy_value(_session_env("SYNAPSE_SINGLE_QUERY_SESSION"))
 
 
-def _is_hermes_launched_single_query() -> bool:
-    """True when a Hermes turn, not a person, started this single-query run: its ``hermes chat -q`` ran
+def _is_synapse_launched_single_query() -> bool:
+    """True when a Synapse turn, not a person, started this single-query run: its ``synapse chat -q`` ran
     under the terminal tool (a Kanban wake's command, a background process, a delegate) or it is a
-    Kanban worker. A gateway-admitted turn reads the admission (``hermes_launched``, which the CLI sends
+    Kanban worker. A gateway-admitted turn reads the admission (``synapse_launched``, which the CLI sends
     from :mod:`agent.turn_lineage`); an in-process ``-q`` reads that lineage directly."""
     if finite_turn_required() is not None:
-        return hermes_launched_turn()
-    return launched_by_hermes_turn()
+        return synapse_launched_turn()
+    return launched_by_synapse_turn()
 
 
 def _no_user_can_answer() -> bool:
-    """True in single-query (-q), cron and unattended-platform sessions. `hermes chat -q` still registers the
+    """True in single-query (-q), cron and unattended-platform sessions. `synapse chat -q` still registers the
     CLI panel callback, so a prompt that only checks for a callback would wait the full timeout for nobody."""
     return (_is_single_query_approval_context() or _is_cron_approval_context()
             or _is_unattended_platform_approval_context())
@@ -307,8 +307,8 @@ def _no_user_can_answer() -> bool:
 def _is_gateway_approval_context() -> bool:
     """True inside a gateway/API session that can answer an approval.
 
-    Legacy integrations set HERMES_GATEWAY_SESSION; concurrent paths bind
-    HERMES_SESSION_PLATFORM via contextvars. Cron is NEVER a gateway approval
+    Legacy integrations set SYNAPSE_GATEWAY_SESSION; concurrent paths bind
+    SYNAPSE_SESSION_PLATFORM via contextvars. Cron is NEVER a gateway approval
     context even when it originated from a platform (cron binds the platform for
     delivery routing): falling through would submit a pending approval with no
     listener and block the job indefinitely; unattended platforms likewise.
@@ -321,7 +321,7 @@ def _is_gateway_approval_context() -> bool:
     """
     if _is_cron_approval_context() or _is_unattended_platform_approval_context():
         return False
-    return env_var_enabled("HERMES_GATEWAY_SESSION") or bool(_get_session_platform())
+    return env_var_enabled("SYNAPSE_GATEWAY_SESSION") or bool(_get_session_platform())
 
 
 def _resolve_cli_approval_callback(approval_callback=None):
@@ -337,7 +337,7 @@ def _resolve_cli_approval_callback(approval_callback=None):
 
 def _should_fall_through_to_cli_approval(*, is_cli: bool, approval_callback, notify_cb) -> bool:
     """Prefer the CLI Dangerous Command panel over a silent pending approval:
-    ``HERMES_EXEC_ASK`` (or a platform marker) can leak into an interactive CLI
+    ``SYNAPSE_EXEC_ASK`` (or a platform marker) can leak into an interactive CLI
     process (historically via ``import gateway.run``), and without a gateway notify
     listener the ask branch used to return ``pending_approval`` immediately and
     skip the panel the user can actually answer."""
@@ -371,7 +371,7 @@ def _get_approval_config() -> dict:
     (:func:`_deny_rules_unverifiable`) or failed outright: the deny floor blocks on it, and every
     reader gets its answer from this one read (#165098)."""
     try:
-        from hermes_cli.config import load_config_readonly
+        from synapse_cli.config import load_config_readonly
         config = load_config_readonly()
         approvals = config.get("approvals", {}) or {}
         if _deny_rules_unverifiable(config):
@@ -464,7 +464,7 @@ def format_approval_window(seconds: int) -> str:
 
 def approval_timeout_notice_kwargs() -> dict:
     """``{waited, suggested}`` for the ``approval.timeout`` copy: how long we waited (``5 minutes`` /
-    ``90 seconds``) and a tripled ``approvals.timeout`` value the user can paste into ``hermes config set``."""
+    ``90 seconds``) and a tripled ``approvals.timeout`` value the user can paste into ``synapse config set``."""
     seconds = _get_approval_timeout()
     return {"waited": format_approval_window(seconds), "suggested": seconds * 3}
 
@@ -472,7 +472,7 @@ def approval_timeout_notice_kwargs() -> dict:
 def _binary_approval_mode(key: str) -> str:
     """Read ``approvals.<key>`` as 'approve' or 'deny' (default deny)."""
     try:
-        from hermes_cli.config import load_config_readonly
+        from synapse_cli.config import load_config_readonly
         mode = str(cfg_get(load_config_readonly(), "approvals", key, default="deny")).lower().strip()
         return "approve" if mode in {"approve", "off", "allow", "yes"} else "deny"
     except Exception:
@@ -499,7 +499,7 @@ def _get_unattended_approval_mode() -> str:
 def _get_approval_transport_config() -> tuple[str, str | None]:
     """Return explicitly selected transport and fail-closed fallback mode."""
     try:
-        from hermes_cli.config import load_config_readonly
+        from synapse_cli.config import load_config_readonly
         cfg = ((load_config_readonly() or {}).get("security") or {}).get("approval") or {}
         selected = str(cfg.get("transport") or "builtin").strip().lower()
         fallback = str(cfg.get("transport_fallback") or "").strip().lower()

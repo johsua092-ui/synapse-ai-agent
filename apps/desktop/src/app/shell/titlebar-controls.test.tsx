@@ -293,7 +293,7 @@ describe('TitlebarControls fixed clusters', () => {
 
 describe('titlebar app-action cluster', () => {
   beforeEach(() => {
-    vi.stubGlobal('hermesDesktop', { ...window.hermesDesktop, hud: { open: vi.fn() } })
+    vi.stubGlobal('synapseDesktop', { ...window.synapseDesktop, hud: { open: vi.fn() } })
   })
 
   afterEach(() => {
@@ -303,7 +303,7 @@ describe('titlebar app-action cluster', () => {
     cleanup()
     $shellChoice.set(null)
     vi.unstubAllGlobals()
-    delete window.document.documentElement.dataset.hermesDesktopHost
+    delete window.document.documentElement.dataset.synapseDesktopHost
   })
 
   // A narrow native CLASSIC window keeps main's titlebar: the side buttons read
@@ -483,7 +483,7 @@ describe('titlebar app-action cluster', () => {
   })
 
   it('names the narrow chats action from its visible overlay, not docked state', () => {
-    window.document.documentElement.dataset.hermesDesktopHost = 'browser'
+    window.document.documentElement.dataset.synapseDesktopHost = 'browser'
     $narrowViewport.set(true)
     renderControls('/')
     expect(screen.getByRole('button', { name: 'Show chats' }).getAttribute('aria-expanded')).toBe('false')
@@ -494,7 +494,7 @@ describe('titlebar app-action cluster', () => {
   })
 
   it('explicitly closes a visible overlay rather than pinning a hover reveal', () => {
-    window.document.documentElement.dataset.hermesDesktopHost = 'browser'
+    window.document.documentElement.dataset.synapseDesktopHost = 'browser'
     vi.stubGlobal(
       'matchMedia',
       vi.fn().mockReturnValue({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() })
@@ -515,7 +515,7 @@ describe('titlebar app-action cluster', () => {
   })
 
   it('hides a review-only right sidebar instead of opening files', () => {
-    window.document.documentElement.dataset.hermesDesktopHost = 'browser'
+    window.document.documentElement.dataset.synapseDesktopHost = 'browser'
     $narrowViewport.set(true)
     $narrowOverlayPaneIds.set(new Set([REVIEW_PANE_ID]))
     const intents: unknown[] = []
@@ -547,7 +547,7 @@ describe('titlebar app-action cluster', () => {
 
   it('keeps HUD hidden in the browser on either app-action side', () => {
     $shellChoice.set(false)
-    vi.stubGlobal('hermesDesktop', { ...window.hermesDesktop, hud: undefined })
+    vi.stubGlobal('synapseDesktop', { ...window.synapseDesktop, hud: undefined })
     renderControls('/')
 
     expect(screen.queryByLabelText('HUD mode')).toBeNull()

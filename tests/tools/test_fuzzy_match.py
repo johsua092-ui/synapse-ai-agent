@@ -55,7 +55,7 @@ class TestWhitespaceDifference:
     def test_boundary_space_preserved_after_match(self):
         """Regression: whitespace_normalized match ending with a non-space
         character must NOT consume the word-boundary space that follows.
-        https://github.com/NousResearch/hermes-agent/issues/52491"""
+        https://github.com/NousResearch/synapse-agent/issues/52491"""
         # Case 1 — simple word boundary
         new, count, strategy, err = fuzzy_find_and_replace(
             "foo   bar baz", "foo bar", "XY",
@@ -114,7 +114,7 @@ class TestWrappedProse:
 
         from tools.builtin.files.tool import patch_tool
 
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / ".synapse"))
         target = tmp_path / "a.py"
         original = b"class A:\r\n    def a(self):\r\n        pass\r\n"
         target.write_bytes(original)
@@ -724,7 +724,7 @@ class TestEscapeNormalizedNewString:
 
         from tools.builtin.files.tool import patch_tool
 
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / ".synapse"))
         target = tmp_path / "notes.md"
         target.write_bytes(original)
         new_string = "Use C:\\reports\\tmp for notes."

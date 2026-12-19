@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { HermesConnection } from '@/global'
+import type { SynapseConnection } from '@/global'
 import {
   activeGatewayRoute,
   closeSecondaryGateways,
@@ -40,8 +40,8 @@ const makeSharedConn = (
   connectionId: string,
   profile: string,
   mode: 'local' | 'remote',
-  extra: Partial<HermesConnection> = {}
-): HermesConnection =>
+  extra: Partial<SynapseConnection> = {}
+): SynapseConnection =>
   ({
     baseUrl: mode === 'local' ? 'http://127.0.0.1:8642' : 'https://cloud.example',
     connectionId,
@@ -52,10 +52,10 @@ const makeSharedConn = (
     token: 'tok',
     wsUrl: mode === 'local' ? 'ws://127.0.0.1:8642/ws' : 'wss://cloud.example/ws',
     ...extra
-  }) as unknown as HermesConnection
+  }) as unknown as SynapseConnection
 
 describe('startWorkspaceSession multiplexed primary owner activation', () => {
-  const originalDesktop = window.hermesDesktop
+  const originalDesktop = window.synapseDesktop
   let getConnectionFor: ReturnType<typeof vi.fn>
   let getConnection: ReturnType<typeof vi.fn>
   let primaryGateway: { connectionState: string; request: ReturnType<typeof vi.fn> }
@@ -71,7 +71,7 @@ describe('startWorkspaceSession multiplexed primary owner activation', () => {
     )
     getConnection = vi.fn(async (profile?: string) => makeSharedConn('local', profile || 'default', 'local'))
 
-    window.hermesDesktop = {
+    window.synapseDesktop = {
       ...(originalDesktop ?? {}),
       getConnection,
       getConnectionFor,
@@ -108,7 +108,7 @@ describe('startWorkspaceSession multiplexed primary owner activation', () => {
     $newChatProfile.set(null)
     $newChatRoute.set(null)
     setNewChatWorkspaceTarget(undefined)
-    window.hermesDesktop = originalDesktop
+    window.synapseDesktop = originalDesktop
     window.localStorage.clear()
     vi.restoreAllMocks()
   })
@@ -167,7 +167,7 @@ describe('startWorkspaceSession multiplexed primary owner activation', () => {
   )
 
   it('queues behind an in-flight agent switch so a stale activation cannot steal the project draft’s owner', async () => {
-    const workGate = deferred<HermesConnection>()
+    const workGate = deferred<SynapseConnection>()
     getConnectionFor.mockImplementation(
       async ({ connectionId, profile }: { connectionId?: string; profile?: string }) => {
         if (profile === 'work') {

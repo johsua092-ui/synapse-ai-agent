@@ -1,7 +1,7 @@
 import { useStore } from '@nanostores/react'
 import { useCallback, useEffect, useMemo } from 'react'
 
-import type { SessionInfo } from '@/hermes'
+import type { SessionInfo } from '@/synapse'
 import { isMessagingSource } from '@/lib/session-source'
 import { $desktopMetricsGate } from '@/store/desktop-metrics'
 import { $sidebarOpen } from '@/store/layout'

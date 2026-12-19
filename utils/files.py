@@ -19,7 +19,7 @@ from io import StringIO
 from pathlib import Path
 from typing import Any
 
-import hermes_yaml as yaml
+import synapse_yaml as yaml
 
 if os.name != "nt":
     import fcntl
@@ -437,9 +437,9 @@ def _atomic_write(path: Path, write, *, prefix: str, encoding: str = "utf-8", mo
     # A profile delete leaves a tombstone beside its removed home.  Background
     # writers may retain that home in a context variable, so a plain mkdir here
     # would resurrect the profile before the write can fail.
-    from hermes_constants import mkdir_under_hermes_home
+    from synapse_constants import mkdir_under_synapse_home
 
-    mkdir_under_hermes_home(path.parent)
+    mkdir_under_synapse_home(path.parent)
     if mode is None and not path.exists():
         mode = default_new_file_mode()
     original_owner = preserve_file_owner(path) if preserve_owner else None
@@ -541,7 +541,7 @@ def read_json_or_empty(path: str | Path) -> dict:
 def warn_if_credential_file_broadly_readable(path: str | Path, *, label: str = "", log: logging.Logger | None = None) -> bool:
     """Warn when a credential file is group/world-readable; True when a warning was emitted.
 
-    Hand-made secret files (or ones older Hermes wrote without an explicit mode) commonly end up
+    Hand-made secret files (or ones older Synapse wrote without an explicit mode) commonly end up
     0o644 under the default umask; call this before loading any token/credential file. No-op on
     non-POSIX (Windows ACLs don't map onto group/other bits; st_mode there is synthesized), when
     the file is missing, or when permissions are already tight.
@@ -657,7 +657,7 @@ def _rt_assign(container, key, value) -> None:
     (or the old last key when appending a new key) are the next section's banner/description, so
     they move onto the new tail instead of being dropped or stranded inside an expanded
     collection. (Lines above an emptied value's entries are placed by the dump itself:
-    ``hermes_yaml._move_comments_above_empty_values``.)"""
+    ``synapse_yaml._move_comments_above_empty_values``.)"""
     if key in container or isinstance(container, list):
         rest = _take_following(container, key)
     elif container:
@@ -688,7 +688,7 @@ def _same_yaml_data(a: Any, b: Any) -> bool:
 
 
 def _reads_back_as(text: str, config: Any) -> bool:
-    """Whether *text* loads as *config*. Hermes' own reader (C parser, ~3 ms on the 2.4k-line
+    """Whether *text* loads as *config*. Synapse' own reader (C parser, ~3 ms on the 2.4k-line
     example config) settles nearly every write; only a disagreement pays for the exact oracle,
     the round-trip loader that produced *config* (~80 ms), which alone keeps tags like ``!!str``."""
     with suppress(yaml.YAMLError):  # e.g. an application tag only the round-trip loader knows
@@ -709,7 +709,7 @@ def _serialize_roundtrip_yaml(path: Path, yaml_rt, config, *, extra_content: str
         faithful, problem = False, f"the rewritten YAML does not parse ({type(exc).__name__})"
     if not faithful:
         # health: allow HX018 -- the config writer's round-trip YAML path; it leaves utils when the YAML helpers get an owner
-        from hermes_cli.config_read_errors import _refuse_overwrite
+        from synapse_cli.config_read_errors import _refuse_overwrite
         raise _refuse_overwrite(path, "would have been rewritten incorrectly", ValueError(problem),
                                 "Make this change by editing the file directly.")
     return text
@@ -734,11 +734,11 @@ def _apply_roundtrip_key_op(config, key_path: str, *, delete: bool, value: Any =
     """
     from ruamel.yaml.comments import CommentedMap
     # Honor escaped dots and prefer existing literal dotted keys (model IDs like ``glm-5.3``) over
-    # blind splitting — same navigation as ``hermes config set``'s ``_set_nested``; otherwise
+    # blind splitting — same navigation as ``synapse config set``'s ``_set_nested``; otherwise
     # /model + TUI persistence wrote ``glm-5: {'3': ...}`` phantom siblings.
     # See #91607.
     # health: allow HX018 -- the config writer's round-trip YAML path; it leaves utils when the YAML helpers get an owner
-    from hermes_cli.config import _greedy_literal_match, _split_key_path
+    from synapse_cli.config import _greedy_literal_match, _split_key_path
 
     current = config
     parent = parent_key = None
@@ -799,9 +799,9 @@ def atomic_roundtrip_yaml_patch(
     path = Path(path)
     if not sets and not path.exists():
         return
-    from hermes_constants import mkdir_under_hermes_home
+    from synapse_constants import mkdir_under_synapse_home
 
-    mkdir_under_hermes_home(path.parent)
+    mkdir_under_synapse_home(path.parent)
     yaml_rt, config = _roundtrip_load(path)
     changed = False
     for key_path, value in sets.items():
@@ -857,7 +857,7 @@ def atomic_roundtrip_yaml_save(path: str | Path, new_state: dict, *,
     """Persist a full config-state dict while preserving comments and ordering.
 
     THE on-disk primitive for ``config.yaml`` (production callers reach it through
-    ``hermes_cli.config.atomic_config_write`` or ``atomic_config_replace``): the document is
+    ``synapse_cli.config.atomic_config_write`` or ``atomic_config_replace``): the document is
     loaded through ruamel round-trip mode and *new_state* is merged onto it, so comments, key order, quotes, blank
     lines and readable Unicode survive. Only nodes whose value actually changed are reassigned;
     an untouched scalar or list keeps its inline comments and formatting. Keys absent from
@@ -868,14 +868,14 @@ def atomic_roundtrip_yaml_save(path: str | Path, new_state: dict, *,
     """
     from ruamel.yaml.comments import CommentedMap, CommentedSeq
     # health: allow HX018 -- the config writer's round-trip YAML path; it leaves utils when the YAML helpers get an owner
-    from hermes_cli.config import require_readable_config_before_write
+    from synapse_cli.config import require_readable_config_before_write
     # health: allow HX018 -- the config writer's round-trip YAML path; it leaves utils when the YAML helpers get an owner
-    from hermes_cli.config_read_errors import _refuse_empty_read_overwrite
+    from synapse_cli.config_read_errors import _refuse_empty_read_overwrite
 
     path = Path(path)
-    from hermes_constants import mkdir_under_hermes_home
+    from synapse_constants import mkdir_under_synapse_home
 
-    mkdir_under_hermes_home(path.parent)
+    mkdir_under_synapse_home(path.parent)
     require_readable_config_before_write(path)
     creating = not path.exists() or not path.read_text(encoding="utf-8").strip()
     yaml_rt, existing = _roundtrip_load(path)
@@ -937,14 +937,14 @@ def atomic_roundtrip_yaml_save(path: str | Path, new_state: dict, *,
 
 def atomic_roundtrip_yaml_create_exclusive(path: str | Path, new_state: dict) -> bool:
     """Create *path* (following a symlink to its target) with *new_state* only if absent; return whether created."""
-    from hermes_constants import mkdir_under_hermes_home
+    from synapse_constants import mkdir_under_synapse_home
     from utils.atomic_rename import publish_file_exclusive
 
     path = Path(path)
     is_link = os.path.islink(path)
     dest = Path(_publish_path(str(path)))
     if not is_link:
-        mkdir_under_hermes_home(dest.parent)
+        mkdir_under_synapse_home(dest.parent)
     yaml_rt = yaml.roundtrip_yaml()
     doc = _rt_value(new_state)
     text = _serialize_roundtrip_yaml(dest, yaml_rt, doc)

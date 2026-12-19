@@ -23,7 +23,7 @@ from urllib.request import Request, urlopen
 
 
 def probe(surface, scenario, directory):
-    from cli import HermesCLI
+    from cli import SynapseCLI
     from persistence_assembly import open_persistence_reader
     from terminal_backends import process_registry as pr
     from agent.completion_notices.rendering import format_process_notification
@@ -48,7 +48,7 @@ def probe(surface, scenario, directory):
     thread = threading.Thread(target=wire.serve_forever, daemon=True)
     thread.start()
     session = {'session_key': 'backlog-owner', 'history_lock': threading.RLock()}
-    cli = HermesCLI.__new__(HermesCLI)
+    cli = SynapseCLI.__new__(SynapseCLI)
     cli.session_id = session['session_key']
     cli._session_db = None
     cli._pending_input = queue.Queue()
@@ -182,7 +182,7 @@ def main():
     args = parser.parse_args()
     sys.path.insert(0, args.repo)
     with tempfile.TemporaryDirectory(prefix='completion-probe-') as home:
-        os.environ['HERMES_HOME'] = home
+        os.environ['SYNAPSE_HOME'] = home
         os.environ['HOME'] = home
         results = [probe(surface, scenario, Path(home) / surface / scenario)
                    for surface in ('cli', 'poller', 'post-turn')

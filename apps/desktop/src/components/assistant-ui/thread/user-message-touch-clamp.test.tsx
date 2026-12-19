@@ -73,7 +73,7 @@ function renderTouchThread() {
 }
 
 beforeEach(() => {
-  window.document.documentElement.dataset.hermesDesktopHost = 'browser'
+  window.document.documentElement.dataset.synapseDesktopHost = 'browser'
   $touchPointer.set(true)
 })
 
@@ -81,7 +81,7 @@ afterEach(() => {
   cleanup()
   $touchPointer.set(false)
   $widthClass.set('wide')
-  delete window.document.documentElement.dataset.hermesDesktopHost
+  delete window.document.documentElement.dataset.synapseDesktopHost
   vi.restoreAllMocks()
 })
 

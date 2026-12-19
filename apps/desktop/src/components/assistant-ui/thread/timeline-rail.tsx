@@ -222,7 +222,7 @@ export function TimelineRail({ activeIndex, entries, loadingId, onJump }: Timeli
   // A chat tab switch remounts the rail at the same pitch the estimates already used. measure()
   // drops that cache and notifies, which is a layout pass the switch does not need. A real pitch
   // change still rebuilds, or ticks stay on the old step; a pointer resting on the rail may too.
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- pitch cache for the virtualizer, not an atom mirror
+  // eslint-disable-next-line synapse-desktop/no-atom-mirrored-ref -- pitch cache for the virtualizer, not an atom mirror
   useEffect(() => {
     const element = root.current
     const over = element ? pointerOverRail(element) : false

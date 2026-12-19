@@ -20,16 +20,16 @@ import tempfile
 from pathlib import Path
 from typing import Any, Callable
 
-REPO = "NousResearch/hermes-agent"
-PACKS = "NousResearch/hermes-language-packs"
-ENTRY = "plugin-catalog/hermes-language-packs.yaml"
+REPO = "NousResearch/synapse-agent"
+PACKS = "NousResearch/synapse-language-packs"
+ENTRY = "plugin-catalog/synapse-language-packs.yaml"
 BRANCH = "i18n/pin-language-packs"
 SOURCE_SHA = "tools/language-packs/.source-sha"
 STAGING_HELPER = Path(__file__).resolve().parents[2] / "scripts" / "bundles" / "language_packs.py"
 MAX_PIN_BRANCHES = 20
 MAX_PROPOSAL_COMMITS = 20
 _SHA = re.compile(r"[0-9a-f]{40}")
-_TITLE = re.compile(r"chore\(catalog\): pin hermes-language-packs to [0-9a-f]{12} \([0-9]+\.[0-9]+\.[0-9]+\)")
+_TITLE = re.compile(r"chore\(catalog\): pin synapse-language-packs to [0-9a-f]{12} \([0-9]+\.[0-9]+\.[0-9]+\)")
 
 Gh = Callable[..., Any]
 Stage = Callable[[str], None]
@@ -74,7 +74,7 @@ def check_staging(entry: str) -> None:
 
 def repin(text: str, sha: str, version: str) -> str:
     """The catalog entry with its pin and version replaced; nothing else touched."""
-    if not re.search(r"(?m)^repo: https://github\.com/NousResearch/hermes-language-packs$", text) or re.search(r"(?m)^subdir:", text):
+    if not re.search(r"(?m)^repo: https://github\.com/NousResearch/synapse-language-packs$", text) or re.search(r"(?m)^subdir:", text):
         raise ValueError("catalog must point to the standalone pack root")
     if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
         raise ValueError("invalid pack version")
@@ -87,10 +87,10 @@ def repin(text: str, sha: str, version: str) -> str:
 
 def picker_metadata(text: str) -> tuple[str, str]:
     """Only accept the canonical scalar and block list used by the two reviewed files."""
-    requirements = re.findall(r'(?m)^requires_hermes: "([^"\n]+)"$', text)
+    requirements = re.findall(r'(?m)^requires_synapse: "([^"\n]+)"$', text)
     locales = re.findall(r"(?m)^provides_locales:\n((?:  - [a-z][a-z0-9-]*(?:\n|$))+)(?=^\S|\Z)", text)
     if len(requirements) != 1 or len(locales) != 1:
-        raise ValueError("expected requires_hermes and provides_locales in canonical form")
+        raise ValueError("expected requires_synapse and provides_locales in canonical form")
     return requirements[0], locales[0].rstrip()
 
 
@@ -179,7 +179,7 @@ def _propose_pin(gh: Gh, sha: str, manifest: str, summary: str, dry_run: bool, s
     if version_tuple(version) <= version_tuple(manifest_version(current)):
         return "no newer language pack version"
     stage(updated)
-    title = f"chore(catalog): pin hermes-language-packs to {sha[:12]} ({version})"
+    title = f"chore(catalog): pin synapse-language-packs to {sha[:12]} ({version})"
     body = f"[Review the upstream changes](https://github.com/{PACKS}/compare/{old}...{sha}).\n\n{summary}\n\n" \
            f"Pin: `{sha}` · version `{version}`. Only `sha:` and `version:` change. Native staging " \
            f"(`scripts/bundles/language_packs.py`) accepted this pin. Opened by the core catalog workflow."
@@ -221,8 +221,8 @@ def _propose_pin(gh: Gh, sha: str, manifest: str, summary: str, dry_run: bool, s
 
 def manifest_version(text: str) -> str:
     versions = re.findall(r'(?m)^version: "([0-9]+\.[0-9]+\.[0-9]+)"$', text)
-    if len(versions) != 1 or text.splitlines().count("name: hermes-language-packs") != 1:
-        raise ValueError("expected a single version for hermes-language-packs")
+    if len(versions) != 1 or text.splitlines().count("name: synapse-language-packs") != 1:
+        raise ValueError("expected a single version for synapse-language-packs")
     return versions[0]
 
 

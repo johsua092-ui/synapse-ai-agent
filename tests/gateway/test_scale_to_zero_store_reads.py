@@ -33,7 +33,7 @@ def home(tmp_path, monkeypatch):
     root = tmp_path / "install"
     root.mkdir()
     (root / "config.yaml").write_text("", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SYNAPSE_HOME", str(root))
     return root
 
 
@@ -158,7 +158,7 @@ def test_neither_table_is_no_work(home, coordination):
 
 
 def test_profile_naming_an_unknown_store_provider_keeps_the_gateway_awake(home):
-    # Its work cannot be read through a provider Hermes does not know, so it fails awake like any unreadable store.
+    # Its work cannot be read through a provider Synapse does not know, so it fails awake like any unreadable store.
     open_persistence(profile_scope(home=home), eager=True).close()
     (home / "config.yaml").write_text("persistence:\n  provider: nonexistent\n", encoding="utf-8")
     assert not gateway_is_idle(_idle_runner())
@@ -198,11 +198,11 @@ def test_a_bad_row_after_the_store_opened_is_not_blamed_on_the_provider(home, co
 
 def test_store_probe_converts_config_backend_exit_and_warns_once(home, monkeypatch, caplog):
     # ConfigBackendUnavailable is a SystemExit; the store probe re-raises it as an ordinary error the idle check catches.
-    from hermes_cli.config_backend import ConfigBackendUnavailable
+    from synapse_cli.config_backend import ConfigBackendUnavailable
 
     open_persistence(profile_scope(home=home), eager=True).close()
-    monkeypatch.setenv("HERMES_CONFIG_BACKEND", "remote")
-    monkeypatch.delenv("HERMES_CONFIG_INSTANCE_ID", raising=False)
+    monkeypatch.setenv("SYNAPSE_CONFIG_BACKEND", "remote")
+    monkeypatch.delenv("SYNAPSE_CONFIG_INSTANCE_ID", raising=False)
     with caplog.at_level(logging.WARNING, logger="gateway.scale_to_zero"):
         with pytest.raises(RuntimeError) as error:
             profile_has_durable_work(home, now=time.time())

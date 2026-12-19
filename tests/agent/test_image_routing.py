@@ -557,7 +557,7 @@ class TestCustomProviderVisionAlias:
 
         A named custom provider (``model.provider: my-vllm``) is rewritten to
         the runtime value ``provider="custom"`` by
-        ``hermes_cli/runtime_provider.py``. The resolver must still match the
+        ``synapse_cli/runtime_provider.py``. The resolver must still match the
         ``my-vllm`` entry via the ``model.provider`` candidate and honour the
         ``vision`` alias.
         """
@@ -695,7 +695,7 @@ class TestProbeEndpointCredentialPairing:
     ])
     def test_shared_url_probes_use_only_owner_auth(self, port, key, headers):
         import httpx
-        from hermes_cli.config import save_config
+        from synapse_cli.config import save_config
 
         url = f"http://127.0.0.1:{port}/v1"
         cfg = {
@@ -794,12 +794,12 @@ class TestClaudeOpusImageRoutingVariants:
     @pytest.mark.parametrize("alias", ["nous", "nous-portal", "nousresearch"])
     def test_nous_aliases_consult_portal_catalog(self, alias):
         with patch("agent.models_dev.fetch_models_dev", return_value={}), patch(
-            "hermes_cli.models_reasoning_caps.nous_model_supports_vision", return_value=True
+            "synapse_cli.models_reasoning_caps.nous_model_supports_vision", return_value=True
         ):
             assert decide_image_input_mode(alias, "anthropic/claude-opus-4.8", {}) == "native"
         # Off-Portal custom base_url still stays unknown per aff0a779261.
         with patch("agent.models_dev.fetch_models_dev", return_value={}), patch(
-            "hermes_cli.models_reasoning_caps.nous_model_supports_vision", return_value=True
+            "synapse_cli.models_reasoning_caps.nous_model_supports_vision", return_value=True
         ):
             assert decide_image_input_mode(
                 alias, "anthropic/claude-opus-4.8", {"model": {"base_url": "https://elsewhere.example.test/v1"}}
@@ -835,7 +835,7 @@ class TestClaudeOpusImageRoutingVariants:
         from agent.auxiliary_client import scoped_runtime_main
 
         with patch("agent.models_dev.fetch_models_dev", return_value={}), patch(
-            "hermes_cli.models_reasoning_caps.nous_model_supports_vision", return_value=True
+            "synapse_cli.models_reasoning_caps.nous_model_supports_vision", return_value=True
         ):
             with scoped_runtime_main({
                 "provider": "nous-portal",
@@ -858,12 +858,12 @@ class TestClaudeOpusImageRoutingVariants:
     def test_raw_alias_model_overrides_stay_authoritative(self, tmp_path, monkeypatch):
         """A3: ``model_overrides`` keyed by a raw provider alias (e.g. ``claude-oauth``) must
         remain authoritative instead of being bypassed after canonicalization to ``anthropic``."""
-        import hermes_yaml as yaml
+        import synapse_yaml as yaml
 
         (tmp_path / "config.yaml").write_text(yaml.safe_dump({
             "model_overrides": {"claude-oauth": {"claude-opus-4-8": {"supports_vision": False}}},
         }), encoding="utf-8")
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
         with patch("agent.models_dev.fetch_models_dev", return_value={}):
             assert decide_image_input_mode("claude-oauth", "claude-opus-4-8", {}) == "text"
 

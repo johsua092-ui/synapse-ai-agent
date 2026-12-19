@@ -11,7 +11,7 @@ import {
   shut
 } from '../test/ws-gateway-fixture'
 
-import { HermesGateway } from './client'
+import { SynapseGateway } from './client'
 
 // The owner admits these verbs only on a socket subscribed to the session (gateway/session_ancillary.py,
 // session_images.py, session_tui_side.py) and refuses the rest with permission_denied. The composer
@@ -58,7 +58,7 @@ const fakeOwner = async (method: string, result: unknown, owner: string) => {
           messages: [],
           pending: [],
           prompts: [],
-          info: { profile_name: 'alpha', desktop_protocol: 'hermes-gateway-v1' }
+          info: { profile_name: 'alpha', desktop_protocol: 'synapse-gateway-v1' }
         })
       } else if (frame.method === method) {
         reply(socket, frame, result)
@@ -79,7 +79,7 @@ const fakeOwner = async (method: string, result: unknown, owner: string) => {
 
 test.each(verbs)('$method resumes the session on this socket first', async ({ method, params, result }) => {
   const { server, frames, state, sent } = await fakeOwner(method, result, 'same')
-  const client = new HermesGateway()
+  const client = new SynapseGateway()
   const url = publicUrl(server)
   const send = () => client.request(method, { session_id: 'same', profile: 'alpha', ...params })
 
@@ -112,7 +112,7 @@ test.each(verbs)('$method resumes the session on this socket first', async ({ me
 test('a segment id is sent as the owner id its resume returned, once per socket', async () => {
   const image = { content_base64: 'aGk=', filename: 'shot.png' }
   const { server, frames, sent } = await fakeOwner('image.attach_bytes', staged, 'local-owner')
-  const client = new HermesGateway()
+  const client = new SynapseGateway()
   const url = publicUrl(server)
   const send = () => client.request('image.attach_bytes', { session_id: 'segment-2', profile: 'alpha', ...image })
 

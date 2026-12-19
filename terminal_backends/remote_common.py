@@ -14,28 +14,28 @@ from typing import Callable, Iterable
 from agent import secret_scope
 from terminal_backends.environment_session_env import _SHELL_ENV_NAME_RE
 from terminal_backends.local_env_policy import (
-    _is_hermes_internal_secret, _is_provider_env_blocklisted, _plugin_terminal_env_strip_folded)
-from hermes_cli import profile_env
+    _is_synapse_internal_secret, _is_provider_env_blocklisted, _plugin_terminal_env_strip_folded)
+from synapse_cli import profile_env
 
 logger = logging.getLogger(__name__)
 
 
-def load_hermes_env_vars() -> dict[str, str]:
-    """``~/.hermes/.env`` values, or ``{}`` — a broken .env must not fail command execution."""
+def load_synapse_env_vars() -> dict[str, str]:
+    """``~/.synapse/.env`` values, or ``{}`` — a broken .env must not fail command execution."""
     try:
-        from hermes_cli.config import load_env
+        from synapse_cli.config import load_env
         return load_env() or {}
     except Exception:
         return {}
 
 
 def resolve_passthrough_env(explicit_forward: Iterable[str] = (),
-                            hermes_env_loader: Callable[[], dict[str, str]] = load_hermes_env_vars,
+                            synapse_env_loader: Callable[[], dict[str, str]] = load_synapse_env_vars,
                             ) -> tuple[dict[str, str], set[str]]:
     """Values to forward into a remote shell plus the scoped names that must be unset there.
 
     Implicit passthrough (skill ``required_environment_variables`` + ``terminal.env_passthrough``)
-    is filtered through the Hermes provider-credential blocklist and the dynamic internal-secret
+    is filtered through the Synapse provider-credential blocklist and the dynamic internal-secret
     check; ``explicit_forward`` entries (docker_forward_env) are an operator opt-in that bypasses
     both. Each value is the routed profile's secret when multiplex is active; a name the active
     scope lacks is returned in the unset set so a shared sandbox cannot leak another profile's
@@ -50,7 +50,7 @@ def resolve_passthrough_env(explicit_forward: Iterable[str] = (),
         passthrough_keys = set(get_all_passthrough())
     except Exception:
         pass
-    implicit_forward = {k for k in passthrough_keys if not _is_hermes_internal_secret(k)}
+    implicit_forward = {k for k in passthrough_keys if not _is_synapse_internal_secret(k)}
     explicit = set(explicit_forward)
     forward_keys = explicit | {
         k for k in implicit_forward if not _is_provider_env_blocklisted(k)}
@@ -59,13 +59,13 @@ def resolve_passthrough_env(explicit_forward: Iterable[str] = (),
     # lacks, so the remote shell's own (or an earlier profile's) value cannot answer for it.
     strip = _plugin_terminal_env_strip_folded()
     withheld = {k for k in forward_keys - explicit if k.upper() in strip}
-    hermes_env = hermes_env_loader() if forward_keys - withheld else {}
+    synapse_env = synapse_env_loader() if forward_keys - withheld else {}
     exec_env: dict[str, str] = {}
     unset_names: set[str] = set()
     for key in sorted(forward_keys):
         value = None
         if key not in withheld:
-            value = os.getenv(key) or hermes_env.get(key)
+            value = os.getenv(key) or synapse_env.get(key)
             if resolve_passthrough_value is not None:
                 value = resolve_passthrough_value(key, value)
         if value is not None:
@@ -117,7 +117,7 @@ def record_exec_group(cmd_string: str, pidfile: str) -> str:
     q = shlex.quote(pidfile)
     return (f"{{ echo $$ > {q}; }} 2>/dev/null\n"
             f"if [ -e {q}.stop ]; then rm -f {q} {q}.stop; exit 130; fi\n(\n{cmd_string}\n)\n"
-            f"__hermes_exec_rc=$?\nrm -f {q}\nexit $__hermes_exec_rc")
+            f"__synapse_exec_rc=$?\nrm -f {q}\nexit $__synapse_exec_rc")
 
 
 def exec_group_kill_script(pidfile: str) -> str:
@@ -169,7 +169,7 @@ def launch_remote_kill(argv: list[str], *, timeout: float = REMOTE_KILL_TIMEOUT_
             with contextlib.suppress(OSError, subprocess.SubprocessError):
                 proc.wait(timeout=1)
 
-    threading.Thread(target=_reap, name=f"hermes-{label}", daemon=True).start()
+    threading.Thread(target=_reap, name=f"synapse-{label}", daemon=True).start()
     return proc
 
 

@@ -32,14 +32,14 @@ def _log_tick_yield_once(reason: str) -> None:
 
 def tick(verbose=True, adapters=None, loop=None, sync=True, *, can_dispatch=None,
          headless: bool = False):
-    from hermes_cli.backend_retirement import retirement
-    from hermes_cli.profiles_run_elsewhere import run_elsewhere_for_home
-    from hermes_constants import get_hermes_home
+    from synapse_cli.backend_retirement import retirement
+    from synapse_cli.profiles_run_elsewhere import run_elsewhere_for_home
+    from synapse_constants import get_synapse_home
 
     # A plugin runs this profile's backend elsewhere, and that backend ticks this store: leave the
     # lock, the due scan and every job (``no_agent`` scripts build no agent) to it. Checked here
     # because every in-process ticker ends in this call, whatever gate its caller applied.
-    if run_elsewhere_for_home(get_hermes_home()) is not None:
+    if run_elsewhere_for_home(get_synapse_home()) is not None:
         return 0
 
     # Hold admission through the entire scan/advance/submit handoff. A predicate alone races
@@ -102,7 +102,7 @@ def _tick_admitted(
     headless: bool = False):
     """Check and run all due jobs. File-locked so only one tick runs at a time (gateway ticker vs
     standalone daemon / manual tick). ``can_dispatch``: optional gate; false leaves due jobs for the
-    next allowed tick. ``headless``: the tick runs outside any gateway (system crontab, ``hermes
+    next allowed tick. ``headless``: the tick runs outside any gateway (system crontab, ``synapse
     cron tick``) and must refuse agent jobs rather than spawn one. Returns the number of jobs
     executed (0 if another tick holds the lock)."""
     from cron import scheduler as _sched
@@ -120,7 +120,7 @@ def _tick_admitted(
         return 0
 
     try:
-        # `hermes pause` ESTOP: skip dispatch, never touch in-flight runs; check_paused logs once.
+        # `synapse pause` ESTOP: skip dispatch, never touch in-flight runs; check_paused logs once.
         with contextlib.suppress(ImportError):
             from agent.estop import check_paused as _estop_check_paused
             if _estop_check_paused("cron", _sched.logger):
@@ -151,7 +151,7 @@ def _tick_admitted(
                 # load_config()). Still run the post-tick MCP orphan sweep: main intentionally sweeps on
                 # idle ticks so orphaned stdio children from crashed jobs are reaped even when nothing is
                 # due.
-                _sched.logger.info("%s - No jobs due", _sched._hermes_now().strftime('%H:%M:%S'))
+                _sched.logger.info("%s - No jobs due", _sched._synapse_now().strftime('%H:%M:%S'))
             store_health.recheck_idle()
             _sched._sweep_mcp_orphans()
             return 0
@@ -163,7 +163,7 @@ def _tick_admitted(
             return 0
 
         if verbose:
-            _sched.logger.info("%s - %s job(s) due", _sched._hermes_now().strftime('%H:%M:%S'), len(due_jobs))
+            _sched.logger.info("%s - %s job(s) due", _sched._synapse_now().strftime('%H:%M:%S'), len(due_jobs))
 
         # Advance next_run_at for recurring jobs FIRST, under the lock, before any execution
         # (at-most-once). Re-advancing running jobs keeps the grace window alive; mark_job_run

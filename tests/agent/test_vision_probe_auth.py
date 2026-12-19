@@ -7,8 +7,8 @@ import httpx
 import pytest
 
 from agent.image_routing import _lookup_supports_vision
-from hermes_cli.config import load_config, save_config
-from hermes_constants import get_hermes_home
+from synapse_cli.config import load_config, save_config
+from synapse_constants import get_synapse_home
 
 
 @pytest.mark.parametrize("port,credential,legacy", [
@@ -27,7 +27,7 @@ def test_named_vision_probe_keeps_own_credential(monkeypatch, port, credential, 
     elif credential == "pool":
         pool = [{"id": "k1", "label": "primary", "auth_type": "api_key", "priority": 0,
                  "source": "manual", "access_token": key, "base_url": url}]
-        (get_hermes_home() / "auth.json").write_text(json.dumps({
+        (get_synapse_home() / "auth.json").write_text(json.dumps({
             "version": 1, "providers": {}, "credential_pool": {"studio": pool},
         }), encoding="utf-8")
     else:

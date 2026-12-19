@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import type * as BotsI18n from '@/plugins/hermes-bots/i18n'
+import type * as BotsI18n from '@/plugins/synapse-bots/i18n'
 
 import { AgentScreenRow } from './overview'
 
@@ -20,7 +20,7 @@ vi.mock('@/app/chat/sidebar/portal/portal-agent-screen', () => ({
   })
 }))
 
-vi.mock('@/plugins/hermes-bots/i18n', async importOriginal => ({
+vi.mock('@/plugins/synapse-bots/i18n', async importOriginal => ({
   ...(await importOriginal<typeof BotsI18n>()),
   useBots: () => ({
     bot: { openReasonTimeout: () => 'Timed out' },
@@ -28,7 +28,7 @@ vi.mock('@/plugins/hermes-bots/i18n', async importOriginal => ({
   })
 }))
 
-vi.mock('@/plugins/hermes-bots/screen-open', () => ({ startBotScreen: vi.fn() }))
+vi.mock('@/plugins/synapse-bots/screen-open', () => ({ startBotScreen: vi.fn() }))
 
 const CSS = readFileSync(resolve(process.cwd(), 'src/app/agent-settings/agent-settings.css'), 'utf8')
 const owner = { connectionId: 'local', profile: 'ops' }

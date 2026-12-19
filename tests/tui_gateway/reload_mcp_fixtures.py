@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import json
 
-from hermes_constants import get_hermes_home
+from synapse_constants import get_synapse_home
 
 TOOL = "mcp__fake__read_item"
 
@@ -33,12 +33,12 @@ def write_config(*, servers: dict, confirm: bool | None = None, language: str | 
         cfg["approvals"] = {"mcp_reload_confirm": confirm}
     if language is not None:
         cfg["display"] = {"language": language}
-    (get_hermes_home() / "config.yaml").write_text(json.dumps(cfg), encoding="utf-8")  # JSON is YAML
+    (get_synapse_home() / "config.yaml").write_text(json.dumps(cfg), encoding="utf-8")  # JSON is YAML
     reset_language_cache()
 
 
 def read_config() -> dict:
-    from hermes_cli.config_effective import load_user_config_effective
+    from synapse_cli.config_effective import load_user_config_effective
 
     return load_user_config_effective()
 

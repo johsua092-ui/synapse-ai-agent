@@ -16,7 +16,7 @@ from tools.terminal_tool_result import finalize_foreground_result
 @pytest.fixture(params=['session', 'local', 'persistent', 'ssh'])
 def backend(request, tmp_path, monkeypatch):
     mode = request.param
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SYNAPSE_HOME', str(tmp_path))
     monkeypatch.setenv('TERMINAL_ENV', mode if mode in ('local', 'ssh') else 'docker')
     monkeypatch.setenv('TERMINAL_CONTAINER_PERSISTENT', str(mode == 'persistent'))
     return mode

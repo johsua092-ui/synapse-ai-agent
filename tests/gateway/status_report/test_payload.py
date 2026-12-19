@@ -14,7 +14,7 @@ from gateway.memory_status import collect_memory_status
 from gateway.shutdown_watchdog import get_loop_heartbeat_path
 from gateway.status_report import payload
 from gateway.status_report.payload import allowlisted_status, build_report, read_status_source
-from hermes_cli.version_info import get_version_info
+from synapse_cli.version_info import get_version_info
 from tests.gateway.status_report.support import assert_matches_contract, fixture
 
 ERROR_TEXT = "401 from https://api.platform.example/bot<token>/getMe for owner@example.com"
@@ -49,7 +49,7 @@ def _full_status_body() -> dict:
                    "last_boot_suspected_oom": True, "last_boot_watchdog_exit": False,
                    "last_boot_memory_starved": False, "last_boot_oom_kill": "cgroup", "boot_id": MEMORY_BOOT_ID},
         "disk": {"pressure": "critical", "total_mb": 10240, "free_mb": 100, "used_percent": 99.0},
-        "hermes_home": "/srv/hermes",
+        "synapse_home": "/srv/synapse",
         "multiplex_standalone_reason": "profiles default and work share " + ERROR_TEXT,
     }
 

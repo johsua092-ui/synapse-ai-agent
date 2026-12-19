@@ -4,7 +4,7 @@ Verifies Council 3's exact-artifact acceptance invariant end to end:
 - Only a candidate whose receipt-bound ``windowsAutoUpdate`` metadata matches an exact
   reviewed ``(channel, version, x64 sha256, arm64 sha256)`` VM proof covering both
   architectures flips download labels to ``MSIXBUNDLE (automatic updates)`` and advances
-  mutable ``releases/win32/<channel>/HermesBundled-win-{x64,arm64}.msixbundle`` aliases.
+  mutable ``releases/win32/<channel>/SynapseBundled-win-{x64,arm64}.msixbundle`` aliases.
 - Any newer candidate with valid ``uap13:AutoUpdate`` XML and a new digest that lacks a
   matching reviewed VM proof retains ``MSIXBUNDLE (manual install and updates)`` on both
   rendering paths (``downloads_page.py`` and ``render-builds-table.py``) and leaves the
@@ -32,10 +32,10 @@ from tests.scripts.test_windows_autoupdate_inspection import _build_nested_arch_
 
 pytest_plugins = ("tests.scripts.test_release_r2", "tests.scripts.test_stable_release")
 
-STABLE_X64_ALIAS = "releases/win32/stable/HermesBundled-win-x64.msixbundle"
-STABLE_ARM64_ALIAS = "releases/win32/stable/HermesBundled-win-arm64.msixbundle"
-CANARY_X64_ALIAS = "releases/win32/canary/HermesBundled-win-x64.msixbundle"
-CANARY_ARM64_ALIAS = "releases/win32/canary/HermesBundled-win-arm64.msixbundle"
+STABLE_X64_ALIAS = "releases/win32/stable/SynapseBundled-win-x64.msixbundle"
+STABLE_ARM64_ALIAS = "releases/win32/stable/SynapseBundled-win-arm64.msixbundle"
+CANARY_X64_ALIAS = "releases/win32/canary/SynapseBundled-win-x64.msixbundle"
+CANARY_ARM64_ALIAS = "releases/win32/canary/SynapseBundled-win-arm64.msixbundle"
 STABLE_APPINSTALLER_KEY = "releases/win32/stable/stable.appinstaller"
 STABLE_PAGE_KEY = "releases/stable/index.html"
 SMOKE_RESULTS = {
@@ -98,8 +98,8 @@ def _stage_full_release_with_per_arch_bundles(
     epoch: int,
     salt: str = "",
 ) -> tuple[dict, dict[str, bytes]]:
-    import hermes_yaml
-    from hermes_cli.update_channel import artifact_version
+    import synapse_yaml
+    from synapse_cli.update_channel import artifact_version
 
     file_version = artifact_version(version)
     commit = "a" * 40
@@ -109,18 +109,18 @@ def _stage_full_release_with_per_arch_bundles(
     built = tmp_path / f"built-{archive}-{salt or 'a'}"
     built.mkdir(parents=True, exist_ok=True)
 
-    mac_id = "com.nousresearch.hermes-bundled" if channel == "stable" else "com.nousresearch.hermes-bundled-canary"
-    win_id = "NousResearch.HermesBundled" if channel == "stable" else "NousResearch.HermesBundledCanary"
+    mac_id = "com.nousresearch.synapse-bundled" if channel == "stable" else "com.nousresearch.synapse-bundled-canary"
+    win_id = "NousResearch.SynapseBundled" if channel == "stable" else "NousResearch.SynapseBundledCanary"
     mac_feed_leg = f"arm64-{channel}-mac.yml"
 
-    zip_name = f"HermesBundled-{file_version}-mac-arm64.zip"
-    dmg_name = f"HermesBundled-{file_version}-mac-arm64.dmg"
+    zip_name = f"SynapseBundled-{file_version}-mac-arm64.zip"
+    dmg_name = f"SynapseBundled-{file_version}-mac-arm64.dmg"
     zip_data = f"zip payload {archive} {salt}".encode()
     dmg_data = f"dmg payload {archive} {salt}".encode()
     (built / zip_name).write_bytes(zip_data)
     (built / dmg_name).write_bytes(dmg_data)
     (built / mac_feed_leg).write_text(
-        hermes_yaml.safe_dump(
+        synapse_yaml.safe_dump(
             {
                 "version": version,
                 "files": [
@@ -151,7 +151,7 @@ def _stage_full_release_with_per_arch_bundles(
     handoff.stage(archive, commit, "darwin-arm64", built, [zip_name, dmg_name, "metadata-macos-arm64.json", mac_feed_leg])
 
     for arch in ("x64", "arm64"):
-        msix_name = f"HermesBundled-{file_version}-win-{arch}.msix"
+        msix_name = f"SynapseBundled-{file_version}-win-{arch}.msix"
         (built / msix_name).write_bytes(f"msix {archive} {arch} {salt}".encode())
         (built / f"metadata-windows-{arch}.json").write_text(
             json.dumps({
@@ -161,7 +161,7 @@ def _stage_full_release_with_per_arch_bundles(
                 "commit": commit,
                 "identity": win_id,
                 "publisher": "CN=Test",
-                "applicationId": "HermesBundled" if channel == "stable" else "HermesBundledCanary",
+                "applicationId": "SynapseBundled" if channel == "stable" else "SynapseBundledCanary",
                 "version": windows_version,
                 "executableVersion": windows_version,
             }),
@@ -169,7 +169,7 @@ def _stage_full_release_with_per_arch_bundles(
         )
         handoff.stage(archive, commit, f"win32-{arch}", built, [msix_name, f"metadata-windows-{arch}.json"])
 
-    universal_name = f"HermesBundled-{windows_version}-win.msixbundle"
+    universal_name = f"SynapseBundled-{windows_version}-win.msixbundle"
     with zipfile.ZipFile(built / universal_name, "w") as zf:
         zf.writestr(
             "AppxMetadata/AppxBundleManifest.xml",
@@ -187,7 +187,7 @@ def _stage_full_release_with_per_arch_bundles(
     )
     per_arch_bytes: dict[str, bytes] = {}
     for arch in ("x64", "arm64"):
-        arch_name = f"HermesBundled-{file_version}-win-{arch}.msixbundle"
+        arch_name = f"SynapseBundled-{file_version}-win-{arch}.msixbundle"
         dest = built / arch_name
         _build_nested_arch_bundle(
             dest,
@@ -197,7 +197,7 @@ def _stage_full_release_with_per_arch_bundles(
             arch=arch,
             feed_uri=feed_uri,
             bundle_uri=bundle_uri,
-            inner_manifest_filename=f"HermesBundled-{file_version}{salt}-win-{arch}.msix",
+            inner_manifest_filename=f"SynapseBundled-{file_version}{salt}-win-{arch}.msix",
         )
         per_arch_bytes[arch] = dest.read_bytes()
 
@@ -242,7 +242,7 @@ def _manifest_for_proof(proof: dict) -> dict:
         "archive": tag,
         "packages": [{"platform": "windows", "arch": arch, "version": proof["version"]} for arch in ("x64", "arm64")],
         "files": [
-            {"path": f"HermesBundled-0.23.5-win-{arch}.msixbundle", "sha256": proof["digests"][arch]}
+            {"path": f"SynapseBundled-0.23.5-win-{arch}.msixbundle", "sha256": proof["digests"][arch]}
             for arch in ("x64", "arm64")
         ],
         "windowsAutoUpdate": {"channel": proof["channel"], "version": proof["version"], "digests": dict(proof["digests"])},
@@ -332,8 +332,8 @@ def test_committed_vm_proofs_registry_entries_open_the_gate_and_it_fails_closed(
 
 
 def test_downloads_page_and_render_builds_table_gate_label_on_exact_vm_proof(tmp_path: Path, monkeypatch):
-    """Both downloads_page and render-builds-table flip HermesBundled Windows rows to
-    'MSIXBUNDLE (automatic updates)' only with an exact matching VM proof, leaving HermesLight
+    """Both downloads_page and render-builds-table flip SynapseBundled Windows rows to
+    'MSIXBUNDLE (automatic updates)' only with an exact matching VM proof, leaving SynapseLight
     and unverified digests on 'MSIXBUNDLE (manual install and updates)'."""
     rbt = _load_render_builds_table()
     base = "https://cdn.example"
@@ -347,9 +347,9 @@ def test_downloads_page_and_render_builds_table_gate_label_on_exact_vm_proof(tmp
             {"platform": "windows", "arch": "arm64", "version": win_ver},
         ],
         "files": [
-            {"path": f"HermesBundled-{version}-win-x64.msixbundle", "sha256": x64_sha},
-            {"path": f"HermesBundled-{version}-win-arm64.msixbundle", "sha256": arm64_sha},
-            {"path": f"HermesLight-{version}-win-x64.msixbundle", "sha256": "c" * 64},
+            {"path": f"SynapseBundled-{version}-win-x64.msixbundle", "sha256": x64_sha},
+            {"path": f"SynapseBundled-{version}-win-arm64.msixbundle", "sha256": arm64_sha},
+            {"path": f"SynapseLight-{version}-win-x64.msixbundle", "sha256": "c" * 64},
         ],
         "windowsAutoUpdate": {
             "channel": "stable",
@@ -365,10 +365,10 @@ def test_downloads_page_and_render_builds_table_gate_label_on_exact_vm_proof(tmp
     assert "MSIXBUNDLE (manual install and updates)" in unverified_html
     assert "MSIXBUNDLE (automatic updates)" not in unverified_html
 
-    # With exact proof: HermesBundled flips to automatic updates, HermesLight stays manual.
+    # With exact proof: SynapseBundled flips to automatic updates, SynapseLight stays manual.
     verified_html = downloads_page.render_channel_page_from_manifest(manifest, base, vm_proofs=proofs)
     assert verified_html.count("MSIXBUNDLE (automatic updates)") == 2
-    assert verified_html.count("MSIXBUNDLE (manual install and updates)") == 1  # HermesLight only
+    assert verified_html.count("MSIXBUNDLE (manual install and updates)") == 1  # SynapseLight only
 
     # render-builds-table.py markdown tables + channel page honor the same flag.
     assets = downloads_page.parse_assets([r2.staging_key_for(archive, f["path"]) for f in manifest["files"]])
@@ -422,16 +422,16 @@ def test_stable_promotion_gates_primary_windows_aliases_and_labels_on_exact_vm_p
     assert r2_server.store[STABLE_X64_ALIAS][0] == v1_win["x64"]
     assert r2_server.store[STABLE_ARM64_ALIAS][0] == v1_win["arm64"]
     put_paths = [path for method, path, _ in r2_server.requests if method == "PUT"]
-    assert put_paths.index(f"/hermes-releases/{STABLE_APPINSTALLER_KEY}") < put_paths.index(f"/hermes-releases/{STABLE_X64_ALIAS}")
-    assert put_paths.index(f"/hermes-releases/{STABLE_ARM64_ALIAS}") < put_paths.index(f"/hermes-releases/{STABLE_PAGE_KEY}")
+    assert put_paths.index(f"/synapse-releases/{STABLE_APPINSTALLER_KEY}") < put_paths.index(f"/synapse-releases/{STABLE_X64_ALIAS}")
+    assert put_paths.index(f"/synapse-releases/{STABLE_ARM64_ALIAS}") < put_paths.index(f"/synapse-releases/{STABLE_PAGE_KEY}")
 
     for arch, alias_key in (("x64", STABLE_X64_ALIAS), ("arm64", STABLE_ARM64_ALIAS)):
-        puts = [h for m, p, h in r2_server.requests if m == "PUT" and p == f"/hermes-releases/{alias_key}"]
+        puts = [h for m, p, h in r2_server.requests if m == "PUT" and p == f"/synapse-releases/{alias_key}"]
         assert len(puts) == 1
-        assert puts[0]["x-amz-copy-source"] == f"/hermes-releases/releases/tag/rc.1-v1.2.3/HermesBundled-1.2.3-win-{arch}.msixbundle"
+        assert puts[0]["x-amz-copy-source"] == f"/synapse-releases/releases/tag/rc.1-v1.2.3/SynapseBundled-1.2.3-win-{arch}.msixbundle"
         assert puts[0]["Cache-Control"] == "no-store"
         assert puts[0]["Content-Type"] == "application/msixbundle"
-        assert puts[0]["Content-Disposition"] == f'attachment; filename="HermesBundled-win-{arch}.msixbundle"'
+        assert puts[0]["Content-Disposition"] == f'attachment; filename="SynapseBundled-win-{arch}.msixbundle"'
         assert puts[0]["x-amz-meta-release"] == "v1.2.3"
 
     v1_page = r2_server.store[STABLE_PAGE_KEY][0].decode("utf-8")
@@ -443,7 +443,7 @@ def test_stable_promotion_gates_primary_windows_aliases_and_labels_on_exact_vm_p
     artifacts.promote(v1, tmp_path / "promote-v1-retry", https_origin.base)
     assert not [
         p for m, p, _ in r2_server.requests
-        if m == "PUT" and p in (f"/hermes-releases/{STABLE_X64_ALIAS}", f"/hermes-releases/{STABLE_ARM64_ALIAS}")
+        if m == "PUT" and p in (f"/synapse-releases/{STABLE_X64_ALIAS}", f"/synapse-releases/{STABLE_ARM64_ALIAS}")
     ]
 
     # Now promote v2 (valid XML, new digest, NO matching VM proof):
@@ -454,12 +454,12 @@ def test_stable_promotion_gates_primary_windows_aliases_and_labels_on_exact_vm_p
     artifacts.promote(v2, tmp_path / "promote-v2-unverified", https_origin.base)
     assert not [
         p for m, p, _ in r2_server.requests
-        if m == "PUT" and p in (f"/hermes-releases/{STABLE_X64_ALIAS}", f"/hermes-releases/{STABLE_ARM64_ALIAS}")
+        if m == "PUT" and p in (f"/synapse-releases/{STABLE_X64_ALIAS}", f"/synapse-releases/{STABLE_ARM64_ALIAS}")
     ]
     assert r2_server.store[STABLE_X64_ALIAS][0] == v1_win["x64"]
     assert r2_server.store[STABLE_ARM64_ALIAS][0] == v1_win["arm64"]
     v2_page = r2_server.store[STABLE_PAGE_KEY][0].decode("utf-8")
-    assert '<meta name="hermes-build" content="v1.2.4">' in v2_page
+    assert '<meta name="synapse-build" content="v1.2.4">' in v2_page
     assert v2_page.count("MSIXBUNDLE (manual install and updates)") == 2
     assert "MSIXBUNDLE (automatic updates)" not in v2_page
 
@@ -508,12 +508,12 @@ def test_stable_windows_aliases_reject_downgrade_and_readback_mismatch(tmp_path:
     # A retry once the origin serves the copied bytes finishes v2.
     artifacts.promote(v2, tmp_path / "promote-v2", https_origin.base)
     assert r2_server.store[STABLE_X64_ALIAS][0] == v2_win["x64"]
-    assert '<meta name="hermes-build" content="v1.2.4">' in r2_server.store[STABLE_PAGE_KEY][0].decode("utf-8")
+    assert '<meta name="synapse-build" content="v1.2.4">' in r2_server.store[STABLE_PAGE_KEY][0].decode("utf-8")
 
     # Downgrade to v1 fails in prepare() before any feed moves.
     del r2_server.store["releases/darwin/stable/stable-mac.yml"]
-    del r2_server.store["releases/darwin/stable/HermesBundled-mac-arm64.dmg"]
-    r2_server.metadata.pop("releases/darwin/stable/HermesBundled-mac-arm64.dmg", None)
+    del r2_server.store["releases/darwin/stable/SynapseBundled-mac-arm64.dmg"]
+    r2_server.metadata.pop("releases/darwin/stable/SynapseBundled-mac-arm64.dmg", None)
     r2_server.requests.clear()
     with pytest.raises(ValueError, match="backward"):
         artifacts.promote(v1, tmp_path / "promote-v1-back", https_origin.base)
@@ -583,13 +583,13 @@ def test_r2_cache_control_and_pruner_protect_windows_msixbundle_aliases(request)
 
     for alias_key in (STABLE_X64_ALIAS, STABLE_ARM64_ALIAS, CANARY_X64_ALIAS, CANARY_ARM64_ALIAS):
         assert r2.cache_control_for(alias_key) == "no-store"
-    assert r2.cache_control_for("releases/win32/canary/HermesBundled-26.1201.2.4413-win.msixbundle") is None
-    assert r2.cache_control_for("releases/tag/rc.1-v1.2.3/HermesBundled-1.2.3-win-x64.msixbundle") is None
+    assert r2.cache_control_for("releases/win32/canary/SynapseBundled-26.1201.2.4413-win.msixbundle") is None
+    assert r2.cache_control_for("releases/tag/rc.1-v1.2.3/SynapseBundled-1.2.3-win-x64.msixbundle") is None
 
     # Direct stale_feed_bundle_keys check: canary aliases stay even though canary.appinstaller
     # references only the versioned universal bundle, while an old unreferenced versioned bundle is doomed.
-    live_univ = "releases/win32/canary/HermesBundled-26.1201.2.4413-win.msixbundle"
-    stale_univ = "releases/win32/canary/HermesBundled-26.1001.1.0-win.msixbundle"
+    live_univ = "releases/win32/canary/SynapseBundled-26.1201.2.4413-win.msixbundle"
+    stale_univ = "releases/win32/canary/SynapseBundled-26.1001.1.0-win.msixbundle"
     canary_xml = (
         '<AppInstaller xmlns="http://schemas.microsoft.com/appx/appinstaller/2017/2" '
         'Uri="https://cdn.example/releases/win32/canary/canary.appinstaller" Version="26.1201.2.4413">'
@@ -617,7 +617,7 @@ def test_r2_cache_control_and_pruner_protect_windows_msixbundle_aliases(request)
         live_univ,
         "releases/win32/canary/canary.appinstaller",
         "releases/darwin/stable/stable-mac.yml",
-        "releases/darwin/stable/HermesBundled-mac-arm64.dmg",
+        "releases/darwin/stable/SynapseBundled-mac-arm64.dmg",
         "releases/stable/index.html",
         "releases/canary/index.html",
     }

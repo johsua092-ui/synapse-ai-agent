@@ -44,7 +44,7 @@ describe('buildGatewaySessionGroups', () => {
   it('leaves legacy rows without a connection unassigned instead of guessing a gateway', () => {
     const legacy = buildGatewaySessionGroups(rows, registry, {}).find(group => group.connectionId === null)!
 
-    expect(legacy.label).toBe('Hermes')
+    expect(legacy.label).toBe('Synapse')
     expect(registry.connections.some(connection => legacy.label.includes(connection.label))).toBe(false)
   })
 })

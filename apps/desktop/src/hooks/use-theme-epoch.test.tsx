@@ -84,9 +84,9 @@ afterEach(async () => {
   localStorage.clear()
   root.style.cssText = originalStyle
   root.className = originalClass
-  delete root.dataset.hermesMode
-  delete root.dataset.hermesTheme
-  window.document.getElementById('hermes-desktop-custom-css')?.remove()
+  delete root.dataset.synapseMode
+  delete root.dataset.synapseTheme
+  window.document.getElementById('synapse-desktop-custom-css')?.remove()
   await flush()
 })
 
@@ -189,14 +189,14 @@ describe('theme repaint subscriptions', () => {
       () => root.style.removeProperty('--dt-base-size'),
       () => root.classList.toggle('dark'),
       () => {
-        root.dataset.hermesMode = 'dark'
+        root.dataset.synapseMode = 'dark'
       },
       () => {
-        root.dataset.hermesTheme = 'authored'
+        root.dataset.synapseTheme = 'authored'
       },
       // applyTheme uses these writes to announce customCSS-only edits too.
       () => {
-        root.dataset.hermesTheme = 'authored'
+        root.dataset.synapseTheme = 'authored'
       }
     ]
 
@@ -209,7 +209,7 @@ describe('theme repaint subscriptions', () => {
 
   it('keeps geometry-driven authored CSS observable without changing its consumers', async () => {
     const style = window.document.createElement('style')
-    style.id = 'hermes-desktop-custom-css'
+    style.id = 'synapse-desktop-custom-css'
     style.textContent = ':root { --author-width: var(--workspace-left); }'
     window.document.head.append(style)
     const repaint = vi.fn()
@@ -225,7 +225,7 @@ describe('theme repaint subscriptions', () => {
 
   it('repaints a geometry-reading skin once per rail-drag move, and a palette change at once', async () => {
     const style = window.document.createElement('style')
-    style.id = 'hermes-desktop-custom-css'
+    style.id = 'synapse-desktop-custom-css'
     style.textContent = ':root { --author-pad: calc(var(--portal-rail-width) / 10); }'
     window.document.head.append(style)
     const repaint = vi.fn()
@@ -259,7 +259,7 @@ describe('theme repaint subscriptions', () => {
     ['between its frame and the task after it', runFrame]
   ])('drops a deferred geometry repaint when the last listener leaves %s', async (_window, advance) => {
     const style = window.document.createElement('style')
-    style.id = 'hermes-desktop-custom-css'
+    style.id = 'synapse-desktop-custom-css'
     style.textContent = ':root { --author-pad: calc(var(--portal-rail-width) / 10); }'
     window.document.head.append(style)
     const gone = vi.fn()
@@ -283,7 +283,7 @@ describe('theme repaint subscriptions', () => {
 
   it('ignores geometry under authored CSS that never reads it (a palette-only skin like Portal)', async () => {
     const style = window.document.createElement('style')
-    style.id = 'hermes-desktop-custom-css'
+    style.id = 'synapse-desktop-custom-css'
     style.textContent = ':root { --ui-bg-chrome: var(--theme-background-seed); }'
     window.document.head.append(style)
     const repaint = vi.fn()
@@ -301,7 +301,7 @@ describe('theme repaint subscriptions', () => {
     expect(aliases).toEqual(expect.arrayContaining(['--portal-rail-reserve', '--portal-panel-width']))
 
     const style = window.document.createElement('style')
-    style.id = 'hermes-desktop-custom-css'
+    style.id = 'synapse-desktop-custom-css'
     window.document.head.append(style)
     const repaint = vi.fn()
     disposers.push(onThemeRepaint(repaint))
@@ -326,7 +326,7 @@ describe('theme repaint subscriptions', () => {
     expect(skins.map(theme => theme.name)).toContain('portal')
 
     const style = window.document.createElement('style')
-    style.id = 'hermes-desktop-custom-css'
+    style.id = 'synapse-desktop-custom-css'
     window.document.head.append(style)
     const repaint = vi.fn()
     disposers.push(onThemeRepaint(repaint))
@@ -367,11 +367,11 @@ describe('theme repaint subscriptions', () => {
       }, [])
       useEffect(() => {
         paints({
-          skin: root.dataset.hermesTheme,
-          mode: root.dataset.hermesMode,
+          skin: root.dataset.synapseTheme,
+          mode: root.dataset.synapseMode,
           primary: root.style.getPropertyValue('--theme-primary'),
           font: root.style.getPropertyValue('--dt-font-sans'),
-          css: window.document.getElementById('hermes-desktop-custom-css')?.textContent
+          css: window.document.getElementById('synapse-desktop-custom-css')?.textContent
         })
       }, [epoch])
 
@@ -386,7 +386,7 @@ describe('theme repaint subscriptions', () => {
     )
     await flush()
     expect(paints).toHaveBeenLastCalledWith(
-      expect.objectContaining({ skin: root.dataset.hermesTheme, mode: root.dataset.hermesMode })
+      expect.objectContaining({ skin: root.dataset.synapseTheme, mode: root.dataset.synapseMode })
     )
 
     await act(async () => setTheme('everforest'))

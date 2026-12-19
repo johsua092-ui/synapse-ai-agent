@@ -129,7 +129,7 @@ def test_failed_creation_still_prepares_sidecars(tmp_path, monkeypatch):
 
 @pytest.mark.platforms("posix")
 def test_memory_fallback_with_delete_journal(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     (tmp_path / "config.yaml").write_text("database:\n  journal_mode: delete\n", encoding="utf-8")
     (tmp_path / "responses.db-shm").symlink_to(tmp_path / "unused")
     _assert_memory_store(tmp_path / "responses.db", monkeypatch)

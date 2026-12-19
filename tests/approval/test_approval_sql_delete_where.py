@@ -49,10 +49,10 @@ def test_where_comment_bypass_blocked_end_to_end(monkeypatch):
 
     from approval.gate import check_all_command_guards
 
-    monkeypatch.setenv("HERMES_CRON_SESSION", "1")
-    monkeypatch.delenv("HERMES_INTERACTIVE", raising=False)
-    monkeypatch.delenv("HERMES_GATEWAY_SESSION", raising=False)
-    monkeypatch.delenv("HERMES_YOLO_MODE", raising=False)
+    monkeypatch.setenv("SYNAPSE_CRON_SESSION", "1")
+    monkeypatch.delenv("SYNAPSE_INTERACTIVE", raising=False)
+    monkeypatch.delenv("SYNAPSE_GATEWAY_SESSION", raising=False)
+    monkeypatch.delenv("SYNAPSE_YOLO_MODE", raising=False)
     with patch("approval.context._get_cron_approval_mode", return_value="deny"):
         blocked = check_all_command_guards('psql -c "DELETE FROM users -- WHERE"', "local")
         assert blocked["approved"] is False

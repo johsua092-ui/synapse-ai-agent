@@ -99,7 +99,7 @@ def _reset_outlasts_live_wait(error_context: Optional[dict[str, Any]]) -> bool:
 
 
 # A Codex ChatGPT-account model entitlement 400 is a plan property, not a window: bench the
-# (credential, model) pair until an explicit ``hermes auth reset`` clears model_cooldowns (#71970).
+# (credential, model) pair until an explicit ``synapse auth reset`` clears model_cooldowns (#71970).
 MODEL_ENTITLEMENT_BENCH_SECONDS = 365 * 24 * 60 * 60
 # The longest rate window a provider resets on is a week (Claude ``seven_day``): a 429 model cooldown never
 # outlasts it plus a day of slack, so a bogus ``reset_at`` months out cannot bench a login for months. A

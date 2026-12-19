@@ -1,6 +1,6 @@
 """The user's own computer as a second place tools act on (``device="user"``).
 
-A Hermes Desktop app connected to a backend on another machine can declare the computer it runs on
+A Synapse Desktop app connected to a backend on another machine can declare the computer it runs on
 (``client.capabilities {device}``, ``tui_gateway/contracts/liveness.py::UserDeviceDescriptor``). An
 agent built for a session with such a device gets an optional ``device`` parameter on its
 device-capable tools and a "User's computer" system-prompt block; a ``device="user"`` call runs on

@@ -1,5 +1,5 @@
 """Codex ``-900k`` choices come from the account's OWN catalog windows, not a per-model allowlist (#157241);
-the wire strips the Hermes-only suffix without reading any catalog."""
+the wire strips the Synapse-only suffix without reading any catalog."""
 
 import base64
 import json
@@ -9,11 +9,11 @@ import time
 import pytest
 
 import agent.model_metadata as mm
-from hermes_cli import codex_models
+from synapse_cli import codex_models
 
 CHATGPT = "https://chatgpt.com/backend-api/codex"
 GATEWAY = "https://codex-gateway.example/v1"
-FUTURE = "gpt-9-nova"  # a slug no Hermes table has ever heard of
+FUTURE = "gpt-9-nova"  # a slug no Synapse table has ever heard of
 
 
 def _jwt(subject: str) -> str:

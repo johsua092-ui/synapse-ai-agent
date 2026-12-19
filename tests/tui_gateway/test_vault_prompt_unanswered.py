@@ -21,7 +21,7 @@ DECLINED = {"result": {"value": ""}}  # the card answered: the user declined
 @pytest.fixture
 def wired(monkeypatch):
     """The real server's callbacks for one session; yields a setter for the client's response."""
-    from hermes_cli import banner
+    from synapse_cli import banner
 
     # The real server binds callbacks on import; isolate only its process-wide side effects.
     monkeypatch.setattr(banner, "prefetch_update_check", lambda: None)

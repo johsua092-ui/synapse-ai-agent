@@ -97,7 +97,7 @@ def _windows_walls(logs: dict[Path, str]) -> list[tuple[float, str]]:
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n", 1)[0])
     parser.add_argument("runs", nargs="+", metavar="RUN_ID")
-    parser.add_argument("--repo", default="NousResearch/hermes-agent")
+    parser.add_argument("--repo", default="NousResearch/synapse-agent")
     parser.add_argument("--logs", type=Path, help="keep the downloaded logs here")
     args = parser.parse_args(argv)
     with tempfile.TemporaryDirectory(prefix="slice-weights-") as tmp:

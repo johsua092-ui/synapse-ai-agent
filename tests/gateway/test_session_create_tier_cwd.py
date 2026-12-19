@@ -21,8 +21,8 @@ def _owner(home, monkeypatch, config):
     from gateway.session_controls import AuthorityConnection
     home.mkdir(parents=True, exist_ok=True)
     (home / 'config.yaml').write_text(json.dumps(config))
-    monkeypatch.setenv('HERMES_HOME', str(home))
-    monkeypatch.setattr(run, '_hermes_home', home)
+    monkeypatch.setenv('SYNAPSE_HOME', str(home))
+    monkeypatch.setattr(run, '_synapse_home', home)
     store = SessionStore(home / 'sessions', GatewayConfig())
     db = store.persistence
     runner = SimpleNamespace(session_store=store, _session_db=db, adapters={}, _draining=False,
@@ -97,7 +97,7 @@ async def test_missing_inherited_cwd_falls_back_while_explicit_or_relative_stays
 
     workspace, missing = tmp_path / 'profile-workspace', tmp_path / 'remote-client-only'
     workspace.mkdir()
-    win_missing = r'C:\__hermes_remote_client__\workspace'
+    win_missing = r'C:\__synapse_remote_client__\workspace'
 
     store, _runner, authority, owner = _owner(tmp_path / 'root' / 'profiles' / 'work', monkeypatch, {
         'model': {'default': 'm'}, 'terminal': {'cwd': str(workspace)}})

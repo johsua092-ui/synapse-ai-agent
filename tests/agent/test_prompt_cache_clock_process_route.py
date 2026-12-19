@@ -1,7 +1,7 @@
 """A process route's prompt-cache clock follows the cache spec its provider declares.
 
 Regression for #163323: Claude Code behind the DirectSDK provider places its own ``cache_control``
-markers (1h for a main turn), so Hermes' Chat Completions payload carries none, and the route's base URL
+markers (1h for a main turn), so Synapse' Chat Completions payload carries none, and the route's base URL
 is ``process://<name>``, which reads as a local host. The clock took it for an OpenAI-spec cache on a
 local server, with no expiry estimate at all. Fixing the locality alone was worse: the OpenAI 30-minute
 renewal then offloaded history while the 1h entry was still warm. A declared ``prompt_cache_spec``

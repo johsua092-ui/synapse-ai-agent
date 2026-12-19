@@ -10,7 +10,7 @@
  * overlay.
  */
 
-import { isRecord, mergeTranslations } from '@hermes/shared/i18n'
+import { isRecord, mergeTranslations } from '@synapse/shared/i18n'
 
 import { isBundledLocale, TRANSLATIONS } from '../catalog'
 import type { BundledLocale, Locale, Translations } from '../types'

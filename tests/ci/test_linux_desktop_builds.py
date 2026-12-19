@@ -4,7 +4,7 @@ import os
 import re
 import subprocess
 
-import hermes_yaml
+import synapse_yaml
 import pytest
 
 from scripts.releases.job_groups import DIAGNOSTIC_JOBS, phase_jobs
@@ -119,7 +119,7 @@ def test_linux_smokes_are_diagnostic_and_require_a_staged_candidate():
     for phase in ("candidate", "publish"):
         assert not (set(smokes.values()) & set(phase_jobs({"linux-x64": True, "linux-arm64": True}, phase)))
 
-    smoke_wf = hermes_yaml.safe_load((ROOT / ".github/workflows/desktop-bundle-smoke.yml").read_text(encoding="utf-8-sig"))
+    smoke_wf = synapse_yaml.safe_load((ROOT / ".github/workflows/desktop-bundle-smoke.yml").read_text(encoding="utf-8-sig"))
     smoke_job_def = smoke_wf["jobs"]["smoke"]
     assert smoke_job_def["continue-on-error"] == "${{ inputs.platform == 'linux' && inputs.diagnostic == true }}"
     assert "blacksmith-4vcpu-ubuntu-2404-arm" in smoke_job_def["runs-on"]
@@ -164,9 +164,9 @@ def test_linux_stage_archives_the_appimage_under_its_tag_only(tmp_path, r2_serve
     unpacked = release / f"linux-{arch}-unpacked/resources/agent-payload"
     unpacked.mkdir(parents=True)
     (unpacked / "manifest.json").write_text("{}")
-    from hermes_cli.update_channel import release_version
+    from synapse_cli.update_channel import release_version
 
-    image = release / f"HermesBundled-{release_version(CANARY_TAG)}-linux-{arch}.AppImage"
+    image = release / f"SynapseBundled-{release_version(CANARY_TAG)}-linux-{arch}.AppImage"
     image.write_bytes(b"AppImage transport fixture")
     (release / "builder-debug.yml").write_text("unstaged: true\n")
     expected_feed = "canary-linux.yml" if arch == "x64" else "canary-linux-arm64.yml"
@@ -178,12 +178,12 @@ def test_linux_stage_archives_the_appimage_under_its_tag_only(tmp_path, r2_serve
     elif case == "configured-wrong-feed":
         (release / wrong_feed).write_text("version: fixture\n")
 
-    public_url = "" if case == "unconfigured-no-feed" else f"http://127.0.0.1:{r2_server.server_port}/hermes-releases"
+    public_url = "" if case == "unconfigured-no-feed" else f"http://127.0.0.1:{r2_server.server_port}/synapse-releases"
     result = shell_step(tmp_path, r2_server, "", "", {
-        "HERMES_PAYLOAD_TAG": CANARY_TAG, "HERMES_ARCHIVE_TAG": CANARY_TAG, "RELEASE_COMMIT": SHA,
+        "SYNAPSE_PAYLOAD_TAG": CANARY_TAG, "SYNAPSE_ARCHIVE_TAG": CANARY_TAG, "RELEASE_COMMIT": SHA,
         "TARGET": target, "CLOUDFLARE_R2_PUBLIC_URL": public_url, "CLOUDFLARE_R2_ACCOUNT_ID": "loopback",
         "CLOUDFLARE_R2_ACCESS_KEY_ID": "test-inert", "CLOUDFLARE_R2_SECRET_ACCESS_KEY": "test-inert",
-        "CLOUDFLARE_R2_BUCKET": "hermes-releases",
+        "CLOUDFLARE_R2_BUCKET": "synapse-releases",
     }, script=step["run"])
 
     if case in {"configured-missing-feed", "configured-wrong-feed"}:
@@ -203,7 +203,7 @@ def test_linux_stage_archives_the_appimage_under_its_tag_only(tmp_path, r2_serve
 
 def test_linux_smoke_verdict_and_outputs_do_not_trust_continue_on_error(tmp_path):
     """A diagnostic smoke's continue-on-error keeps job result == 'success'; only the positive verdict step grants smoke-passed."""
-    smoke_wf = hermes_yaml.safe_load((ROOT / ".github/workflows/desktop-bundle-smoke.yml").read_text(encoding="utf-8-sig"))
+    smoke_wf = synapse_yaml.safe_load((ROOT / ".github/workflows/desktop-bundle-smoke.yml").read_text(encoding="utf-8-sig"))
     smoke_job = smoke_wf["jobs"]["smoke"]
     (verdict_step,) = [step for step in smoke_job["steps"] if step.get("id") == "verdict"]
     assert verdict_step.get("if") == "success()"

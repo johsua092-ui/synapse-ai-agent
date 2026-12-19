@@ -49,7 +49,7 @@ def responder(record: dict[str, Any]):
 
 
 def _agent_log(gw: GatewayProc) -> str:
-    path = gw.hermes_home / "logs" / "agent.log"
+    path = gw.synapse_home / "logs" / "agent.log"
     return path.read_text(encoding="utf-8", errors="replace") if path.exists() else ""
 
 

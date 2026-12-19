@@ -6,7 +6,7 @@ import { useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Codicon } from '@/components/ui/codicon'
 import { useI18n } from '@/i18n'
-import type { ConfigFieldSchema, HermesConfigRecord } from '@/types/hermes'
+import type { ConfigFieldSchema, SynapseConfigRecord } from '@/types/synapse'
 
 import { useAgentSettingsLayoutCopy } from '../agent-settings/settings-layout-copy'
 import { PageCard } from '../redesign/page-section'
@@ -27,9 +27,9 @@ const MODE_ICONS: Record<(typeof APPROVAL_MODES)[number], string> = {
 }
 
 interface PortalSafetyFieldsProps {
-  config: HermesConfigRecord
+  config: SynapseConfigRecord
   fields: [string, ConfigFieldSchema][]
-  onChange: (config: HermesConfigRecord) => void
+  onChange: (config: SynapseConfigRecord) => void
   onManagePasswords: () => void
   advancedOpen: boolean
 }
@@ -139,9 +139,9 @@ export function PortalSafetySettings({
   subpage,
   usageStats = false
 }: {
-  config: HermesConfigRecord
+  config: SynapseConfigRecord
   fields?: [string, ConfigFieldSchema][]
-  onChange: (config: HermesConfigRecord) => void
+  onChange: (config: SynapseConfigRecord) => void
   subpage?: string
   /** Global Settings' usage-stats switch: this one page carries it for every subpage. */
   usageStats?: boolean

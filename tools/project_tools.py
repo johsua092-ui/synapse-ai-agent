@@ -2,7 +2,7 @@
 """Project tools — the agent's INTENTIONAL handle on first-class Projects (per-profile
 ``projects.db``, the desktop sidebar's named workspaces). Creating/switching is an explicit
 tool call, never a side effect of ``cd``. GUI-only: the `project` toolset stays off
-``_HERMES_CORE_TOOLS``; the desktop/TUI gateway folds it in and wires
+``_SYNAPSE_CORE_TOOLS``; the desktop/TUI gateway folds it in and wires
 ``set_project_workspace_callback`` so the live session's cwd and sidebar follow. A live
 session's switch re-anchors only that session, and create never moves it; neither may move the
 profile-global Desktop selection shared by concurrent chats."""
@@ -65,7 +65,7 @@ def _apply_workspace(task_id: Optional[str], path: Optional[str], name: str) -> 
 
 
 def _resolve(conn, token: str):
-    from hermes_cli import projects_db as pdb
+    from synapse_cli import projects_db as pdb
     token = (token or "").strip()
     if not token:
         return None
@@ -86,7 +86,7 @@ def _activated(proj, task_id: Optional[str]) -> str:
     no session found) switches the profile-global pointer instead. A live session that moves owns
     its workspace, so it leaves the pointer alone (a background chat would otherwise redirect the
     sidebar)."""
-    from hermes_cli import projects_db as pdb
+    from synapse_cli import projects_db as pdb
     primary = _primary_path(proj)
     moved, reason = _apply_workspace(task_id, primary, proj.name)
     if not moved:
@@ -107,7 +107,7 @@ def _calling_session_project_id(conn, task_id: Optional[str]) -> tuple[bool, Opt
     workspace (``cwd_source``) in the terminal override table, and a Desktop or TUI chat the gateway
     owns runs its turn with its frozen policy bound (its ``cwd`` is the workspace); any other caller
     (CLI, scripts, kanban) is unscoped and falls back to the profile-global pointer."""
-    from hermes_cli import projects_db as pdb
+    from synapse_cli import projects_db as pdb
     from tools.terminal_tool import resolve_task_overrides
     overrides = resolve_task_overrides(task_id) if task_id else {}
     if "cwd_source" in overrides:
@@ -126,7 +126,7 @@ def _calling_session_project_id(conn, task_id: Optional[str]) -> tuple[bool, Opt
 
 
 def project_list(task_id: Optional[str] = None) -> str:
-    from hermes_cli import projects_db as pdb
+    from synapse_cli import projects_db as pdb
     with pdb.connect_closing() as conn:
         # Another tab's switch moves the profile-global pointer; this chat's project is its own cwd.
         scoped, active = _calling_session_project_id(conn, task_id)
@@ -146,7 +146,7 @@ def project_create(name: str, path: Optional[str] = None, task_id: Optional[str]
     name = (name or "").strip()
     if not name:
         return json.dumps({"success": False, "error": "name is required"})
-    from hermes_cli import projects_db as pdb
+    from synapse_cli import projects_db as pdb
     folder = (path or "").strip()
     if folder:
         folder = os.path.abspath(os.path.expanduser(folder))
@@ -170,7 +170,7 @@ def project_create(name: str, path: Optional[str] = None, task_id: Optional[str]
 
 
 def project_switch(project: str, task_id: Optional[str] = None) -> str:
-    from hermes_cli import projects_db as pdb
+    from synapse_cli import projects_db as pdb
     with pdb.connect_closing() as conn:
         proj = _resolve(conn, project)
         if proj is None:

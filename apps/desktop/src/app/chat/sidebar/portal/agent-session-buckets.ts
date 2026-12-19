@@ -1,4 +1,4 @@
-import type { SessionInfo } from '@/hermes'
+import type { SessionInfo } from '@/synapse'
 import type { AgentSidebarOwner } from '@/store/agent-sidebar-preferences'
 import { type AgentPortalProjects, portalOptimisticKey, resolvePortalProjectForSession } from '@/store/portal-projects'
 

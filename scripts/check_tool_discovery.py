@@ -19,7 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.append(str(ROOT))
-from hermes_agent.compat.paths import current_path
+from synapse_agent.compat.paths import current_path
 
 
 def _is_registry_register_call(node: ast.AST) -> bool:

@@ -24,10 +24,10 @@ function address(rendered: ReturnType<typeof render>) {
   return rendered.getByRole('textbox', { name: 'Address' }) as HTMLInputElement
 }
 
-const desktopWindow = window as unknown as { hermesDesktop?: Window['hermesDesktop'] }
+const desktopWindow = window as unknown as { synapseDesktop?: Window['synapseDesktop'] }
 
 function installBridge(writeClipboard: ReturnType<typeof vi.fn>) {
-  desktopWindow.hermesDesktop = { writeClipboard } as unknown as Window['hermesDesktop']
+  desktopWindow.synapseDesktop = { writeClipboard } as unknown as Window['synapseDesktop']
 }
 
 beforeEach(() => {
@@ -38,7 +38,7 @@ afterEach(() => {
   cleanup()
   vi.clearAllMocks()
   $shellChoice.set(null)
-  delete desktopWindow.hermesDesktop
+  delete desktopWindow.synapseDesktop
 })
 
 describe('normalizePreviewAddress', () => {

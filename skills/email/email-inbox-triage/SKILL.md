@@ -2,11 +2,11 @@
 name: email-inbox-triage
 description: "Triage an inbox: prioritize threads, draft replies safely."
 version: 0.2.0
-author: Ben Barclay (benbarclay), Hermes Agent
+author: Ben Barclay (benbarclay), Synapse Agent
 license: MIT
 platforms: [linux, macos, windows]
 metadata:
-  hermes:
+  synapse:
     tags: [Email, Inbox, Triage, Replies, Productivity]
     related_skills: [himalaya]
 ---

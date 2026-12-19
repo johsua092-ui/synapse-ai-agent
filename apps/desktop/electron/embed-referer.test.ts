@@ -29,7 +29,7 @@ describe('installEmbedReferer', () => {
   it('gives the embed partition fullscreen and no other permission', () => {
     installEmbedReferer()
 
-    expect(h.partitions).toEqual(['persist:hermes-embed'])
+    expect(h.partitions).toEqual(['persist:synapse-embed'])
 
     for (const permission of ['notifications', 'clipboard-read', 'media', 'geolocation', 'openExternal']) {
       const callback = vi.fn()

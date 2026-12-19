@@ -7,7 +7,7 @@ import { notify, notifyError } from '@/store/notifications'
 function isMissingIpcHandler(error: unknown): boolean {
   const message = error instanceof Error ? error.message : typeof error === 'string' ? error : ''
 
-  return message.includes("No handler registered for 'hermes:saveImageFromUrl'")
+  return message.includes("No handler registered for 'synapse:saveImageFromUrl'")
 }
 
 async function startBrowserDownload(src: string) {
@@ -36,8 +36,8 @@ export function useImageDownload(src?: string) {
     setSaving(true)
 
     try {
-      if (window.hermesDesktop?.saveImageFromUrl) {
-        if (await window.hermesDesktop.saveImageFromUrl(src)) {
+      if (window.synapseDesktop?.saveImageFromUrl) {
+        if (await window.synapseDesktop.saveImageFromUrl(src)) {
           notify({ kind: 'success', title: copy.imageSaved, message: imageFilename(src) })
         }
 

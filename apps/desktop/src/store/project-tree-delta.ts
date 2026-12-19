@@ -1,7 +1,7 @@
 /** In-place single-row delta patchers and eviction/count reconciliation for
  *  `$projectTree` (HADESK-357), sibling to `portal-project-delta.ts`. */
 import type { SidebarProjectTree } from '@/app/chat/sidebar/projects/workspace-groups'
-import type { SessionInfo } from '@/hermes'
+import type { SessionInfo } from '@/synapse'
 import {
   changeNoticeConnectionMatches,
   normalizeChangeProfile

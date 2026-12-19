@@ -78,15 +78,15 @@ def _run_booked_job(monkeypatch, tmp_path):
     monkeypatch.setattr("persistence_assembly.open_persistence", lambda _scope, eager=False: db)
     monkeypatch.setattr(run_agent, "AIAgent", _FakeCronAgent)
     monkeypatch.setattr(
-        "hermes_constants.resolve_reasoning_config", lambda *_a, **_k: None
+        "synapse_constants.resolve_reasoning_config", lambda *_a, **_k: None
     )
     # The runtime key is read from the environment (never a literal here);
     # AIAgent and the store are fakes above, so the value is never used.
-    monkeypatch.setenv("HERMES_TEST_RUNTIME_KEY", "unused-placeholder")
+    monkeypatch.setenv("SYNAPSE_TEST_RUNTIME_KEY", "unused-placeholder")
 
     def _fake_runtime(**_kwargs):
         return {
-            "api_key": os.environ.get("HERMES_TEST_RUNTIME_KEY", ""),
+            "api_key": os.environ.get("SYNAPSE_TEST_RUNTIME_KEY", ""),
             "base_url": None,
             "provider": "test-provider",
             "api_mode": None,
@@ -95,10 +95,10 @@ def _run_booked_job(monkeypatch, tmp_path):
         }
 
     monkeypatch.setattr(
-        "hermes_cli.runtime_provider.resolve_runtime_provider", _fake_runtime
+        "synapse_cli.runtime_provider.resolve_runtime_provider", _fake_runtime
     )
     monkeypatch.setattr("tools.mcp.manager.discover_mcp_tools", list)
-    monkeypatch.setattr(cron_scheduler, "_get_hermes_home", lambda: tmp_path)
+    monkeypatch.setattr(cron_scheduler, "_get_synapse_home", lambda: tmp_path)
     monkeypatch.setattr(cron_scheduler, "get_fallback_chain", lambda _cfg: [])
     monkeypatch.setattr(
         cron_scheduler, "_guard_job_credential_exfil", lambda _job: None

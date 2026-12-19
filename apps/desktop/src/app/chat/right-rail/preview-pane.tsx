@@ -258,12 +258,12 @@ function isModuleMimeError(message: string): boolean {
  * segfaults inside PrintCore — the whole app dies before any dialog
  * appears. Stub `print` in the guest so the native panel is never built;
  * the warn surfaces in the preview console via the existing pipe. The
- * `__hermesPrintGuard` flag keeps re-arms idempotent. Full print-to-PDF
+ * `__synapsePrintGuard` flag keeps re-arms idempotent. Full print-to-PDF
  * routing is the follow-up; this stops the crash.
  */
 const PREVIEW_PRINT_GUARD_SCRIPT =
-  '(function(){if(window.__hermesPrintGuard)return;window.__hermesPrintGuard=true;' +
-  'window.print=function(){console.warn("[Hermes] Printing is disabled in the in-app preview. ' +
+  '(function(){if(window.__synapsePrintGuard)return;window.__synapsePrintGuard=true;' +
+  'window.print=function(){console.warn("[Synapse] Printing is disabled in the in-app preview. ' +
   'Open the page in your browser to print.");};})()'
 
 export function PreviewLoadError({
@@ -298,7 +298,7 @@ export function PreviewLoadError({
             href={error.url}
             onClick={event => {
               event.preventDefault()
-              void window.hermesDesktop?.openExternal(error.url)
+              void window.synapseDesktop?.openExternal(error.url)
             }}
           >
             {compactUrl(error.url)}
@@ -821,7 +821,7 @@ export function PreviewPane({
 
     // Auto-open the preview console so the user can see progress events
     // streaming back from the background agent. Without this, clicking
-    // "Ask Hermes to restart the server" looked like it did nothing —
+    // "Ask Synapse to restart the server" looked like it did nothing —
     // the work was happening, but in a collapsed pane.
     consoleState.setOpen(true)
 
@@ -973,7 +973,7 @@ export function PreviewPane({
 
   usePreviewDriveChannels(webviewRef, tabId, usesWebview)
 
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
+  // eslint-disable-next-line synapse-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
   useEffect(() => {
     if (!consoleOpen) {
       return
@@ -989,7 +989,7 @@ export function PreviewPane({
     return () => window.cancelAnimationFrame(handle)
   }, [consoleOpen])
 
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
+  // eslint-disable-next-line synapse-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
   useEffect(() => {
     if (
       !previewServerRestart ||
@@ -1048,7 +1048,7 @@ export function PreviewPane({
     return () => window.clearTimeout(timer)
   }, [copy.stillWorking, previewServerRestart, restartingServer])
 
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
+  // eslint-disable-next-line synapse-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
   useEffect(() => {
     if (reloadRequest === lastReloadRequestRef.current) {
       return
@@ -1076,7 +1076,7 @@ export function PreviewPane({
   // live guest with loadURL() in the sync effect below, instead of destroying
   // the webview and rebuilding it (which dropped JS state, cookies, form
   // data, scroll, refs, and detached the console/annotate channels).
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
+  // eslint-disable-next-line synapse-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
   useEffect(() => {
     const host = hostRef.current
 
@@ -1127,7 +1127,7 @@ export function PreviewPane({
     // clicked `_blank` anchor here. Admission is our side of the contract —
     // http/https only, so a guest page can never reach the local-file
     // opener — and the open itself goes through the audited
-    // `hermes:openExternal` channel, never a popup side effect.
+    // `synapse:openExternal` channel, never a popup side effect.
     const onGuestExternal = (event: Event) => {
       const detail = event as Event & { args?: unknown[]; channel?: string }
 
@@ -1138,7 +1138,7 @@ export function PreviewPane({
       const url = String(detail.args?.[0] ?? '')
 
       if (admitPreviewExternalUrl(url)) {
-        void window.hermesDesktop?.openExternal?.(url)
+        void window.synapseDesktop?.openExternal?.(url)
       }
     }
 
@@ -1287,7 +1287,7 @@ export function PreviewPane({
         return
       }
 
-      const zoom = window.hermesDesktop?.zoom?.factor?.() || 1
+      const zoom = window.synapseDesktop?.zoom?.factor?.() || 1
       // Window CSS point of the click (the menu anchors here).
       const windowX = params.x / zoom
       const windowY = params.y / zoom
@@ -1323,10 +1323,10 @@ export function PreviewPane({
             const webContentsId = webview.getWebContentsId?.()
 
             if (typeof webContentsId === 'number') {
-              void window.hermesDesktop?.contextMenuGuestAddWord?.({ webContentsId, word })
+              void window.synapseDesktop?.contextMenuGuestAddWord?.({ webContentsId, word })
             }
           },
-          copyImage: () => void window.hermesDesktop?.contextMenuCopyImage?.(),
+          copyImage: () => void window.synapseDesktop?.contextMenuCopyImage?.(),
           // The tag's edit commands act on the focused webContents, and the
           // menu click just parked focus on the HOST body — measured live:
           // selectAll() with host focus selected the address bar + chat

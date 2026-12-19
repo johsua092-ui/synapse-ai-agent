@@ -1,8 +1,8 @@
 import { expect, it, vi } from 'vitest'
 
 import { ambientOwnerConnectionId } from '@/api/client'
-import type { DesktopCloudAgent, HermesApiRequest } from '@/global'
-import { transferRequest } from '@/lib/hermes-cloud-agents'
+import type { DesktopCloudAgent, SynapseApiRequest } from '@/global'
+import { transferRequest } from '@/lib/synapse-cloud-agents'
 import {
   $agentTransfers,
   retryTransfer,
@@ -28,10 +28,10 @@ import { fakeBackends, SOURCE } from './agent-transfer.test-util'
 /** The store copies agents: one local agent, its own name on the cloud machine. */
 const CHOICES = [{ agent: { displayName: '', name: 'coder' }, name: 'coder' }]
 /** The write that adds the agents on the cloud machine. */
-const ADDS = (req: HermesApiRequest) => req.path === '/api/ops/transfer/profiles' && req.method === 'POST'
+const ADDS = (req: SynapseApiRequest) => req.path === '/api/ops/transfer/profiles' && req.method === 'POST'
 
 
-vi.mock('@/lib/hermes-cloud-agents', () => ({ connectCloudAgent: async () => 'saved', transferRequest: vi.fn() }))
+vi.mock('@/lib/synapse-cloud-agents', () => ({ connectCloudAgent: async () => 'saved', transferRequest: vi.fn() }))
 vi.mock('@/api/client', async importOriginal => ({
   ...(await importOriginal<Record<string, unknown>>()),
   ambientOwnerConnectionId: vi.fn(() => undefined)
@@ -47,7 +47,7 @@ const agent: DesktopCloudAgent = {
 
 function savedGateway() {
   const row = { id: 'saved', kind: 'cloud', label: 'Original', url: agent.dashboardUrl }
-  vi.stubGlobal('window', { hermesDesktop: { connections: { list: async () => ({ connections: [row] }) } } })
+  vi.stubGlobal('window', { synapseDesktop: { connections: { list: async () => ({ connections: [row] }) } } })
   return row
 }
 
@@ -57,7 +57,7 @@ it.each(['/api/ops/transfer/chunk', '/api/ops/transfer/profiles', '/api/ops/tran
     const backend = fakeBackends(new Uint8Array(2))
     const current = () => $agentTransfers.get()[transferKey(SOURCE)]
     const wrongWrites: string[] = []
-    const dispatch = withCloudSignInSentinel(async (owner: TransferEndpoint, req: HermesApiRequest) => {
+    const dispatch = withCloudSignInSentinel(async (owner: TransferEndpoint, req: SynapseApiRequest) => {
       const hit = req.path === path && (path !== '/api/ops/transfer/profiles' || req.method === 'POST')
       if (hit) {
         row.url = 'https://two.cloud.example'
@@ -167,7 +167,7 @@ it('keeps the request key of a start whose replies were all lost: Undo knows the
     }
     if (req.path === '/api/ops/transfer/pack') {
       await backend.request(owner, req)
-      return { archive: '/home/u/.hermes/backups/b.zip', profiles: [{ name: 'coder', sign_ins: ['openai-codex'] }] }
+      return { archive: '/home/u/.synapse/backups/b.zip', profiles: [{ name: 'coder', sign_ins: ['openai-codex'] }] }
     }
     return backend.request(owner, req)
   })
@@ -277,12 +277,12 @@ it.each(['edited', 'label', 'chunk dispatch', 'backup dispatch', 'recovery'])(
     const source = { connectionId: 'remote', profile: 'work' }
     const row = { id: 'remote', kind: 'remote', label: 'Original', url: 'https://SOURCE.example:443/' }
     const destination = savedGateway()
-    vi.stubGlobal('window', { hermesDesktop: { connections: { list: async () => ({ connections: [row, destination] }) } } })
+    vi.stubGlobal('window', { synapseDesktop: { connections: { list: async () => ({ connections: [row, destination] }) } } })
     const current = () => $agentTransfers.get()[transferKey(source)]
     const backend = fakeBackends(new Uint8Array(2), { importFails: mode === 'recovery' })
     const sent: string[] = []
     let offline = mode !== 'recovery'
-    const dispatch = withCloudSignInSentinel(async (owner: TransferEndpoint, req: HermesApiRequest) => {
+    const dispatch = withCloudSignInSentinel(async (owner: TransferEndpoint, req: SynapseApiRequest) => {
       if (offline) {
         throw new Error('offline')
       }
@@ -330,11 +330,11 @@ it.each(['unchanged', 'host edited at chunk dispatch'])('pins a confirmed SSH so
   const source = { connectionId: 'box', profile: 'work' }
   const row = { host: 'one.example', id: 'box', kind: 'ssh', label: 'Box', user: 'me' }
   const destination = savedGateway()
-  vi.stubGlobal('window', { hermesDesktop: { connections: { list: async () => ({ connections: [{ ...row }, destination] }) } } })
+  vi.stubGlobal('window', { synapseDesktop: { connections: { list: async () => ({ connections: [{ ...row }, destination] }) } } })
   const current = () => $agentTransfers.get()[transferKey(source)]
   const backend = fakeBackends(new Uint8Array(2))
   const read: string[] = []
-  const dispatch = withCloudSignInSentinel(async (owner: TransferEndpoint, req: HermesApiRequest) => {
+  const dispatch = withCloudSignInSentinel(async (owner: TransferEndpoint, req: SynapseApiRequest) => {
     if (owner.connectionId !== row.id) {
       return backend.request(owner, req)
     }
@@ -373,7 +373,7 @@ it.each([
   const route = { kind: 'remote', url: 'https://one.example' }
   const destination = savedGateway()
   vi.stubGlobal('window', {
-    hermesDesktop: {
+    synapseDesktop: {
       connections: { list: async () => ({ connections: [destination] }) },
       transferSource: async () => routeTransferSource(route)
     }
@@ -381,7 +381,7 @@ it.each([
   const current = () => $agentTransfers.get()[transferKey(transferOwner(SOURCE))]
   const backend = fakeBackends(new Uint8Array(2))
   const read: string[] = []
-  const dispatch = withCloudSignInSentinel(async (owner: TransferEndpoint, req: HermesApiRequest) => {
+  const dispatch = withCloudSignInSentinel(async (owner: TransferEndpoint, req: SynapseApiRequest) => {
     if (owner !== SOURCE && owner.connectionId !== null) {
       return backend.request(owner, req)
     }

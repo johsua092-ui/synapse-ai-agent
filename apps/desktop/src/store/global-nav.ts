@@ -59,14 +59,14 @@ export function clampGlobalNavWidth(width: number): number {
 
 /** Remembered expanded width (200–240px), persisted across sessions. */
 export const $globalNavWidth = persistentAtom<number>(
-  'hermes.desktop.globalNavWidth.v1',
+  'synapse.desktop.globalNavWidth.v1',
   GLOBAL_NAV_DEFAULT_WIDTH,
   Codecs.json<number>(value => (typeof value === 'number' ? clampGlobalNavWidth(value) : GLOBAL_NAV_DEFAULT_WIDTH))
 )
 
 /** Whether the global nav sidebar is collapsed to the 80px icon strip. */
 export const $globalNavCollapsed = persistentAtom<boolean>(
-  'hermes.desktop.globalNavCollapsed.v1',
+  'synapse.desktop.globalNavCollapsed.v1',
   false,
   Codecs.bool
 )

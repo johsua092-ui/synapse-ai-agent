@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { handlePluginCardEvent } from '@/app/session/hooks/use-message-stream/gateway-event/plugin-card'
 import type { GatewayEventContext } from '@/app/session/hooks/use-message-stream/gateway-event/types'
 import { type ChatMessage, toChatMessages } from '@/lib/chat-messages'
-import type { SessionMessage } from '@/types/hermes'
+import type { SessionMessage } from '@/types/synapse'
 
 import { overlayConcurrentMessageChanges } from './utils'
 

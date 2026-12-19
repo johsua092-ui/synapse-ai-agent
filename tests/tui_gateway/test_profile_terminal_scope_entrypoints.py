@@ -22,7 +22,7 @@ from unittest.mock import patch
 import pytest
 
 from tools import terminal_tool as tt
-from hermes_cli.secret_snapshot import Layer
+from synapse_cli.secret_snapshot import Layer
 from terminal_backends.terminal_scope import get_terminal_scope
 from tui_gateway import launch_profile_policy as ltp
 from tui_gateway import server
@@ -36,7 +36,7 @@ def _launch_local_env(monkeypatch):
     monkeypatch.setattr(ltp, "_snapshot", None)
     monkeypatch.setattr("agent.secret_scope._MULTIPLEX_ACTIVE", False)
     monkeypatch.setattr("agent.secret_scope.build_profile_secret_scope", lambda _h, **_kw: {})
-    monkeypatch.setattr("hermes_cli.secret_snapshot._layers", lambda _h, *, launch_env, **_kw: {
+    monkeypatch.setattr("synapse_cli.secret_snapshot._layers", lambda _h, *, launch_env, **_kw: {
         **{layer: {} for layer in Layer}, Layer.LAUNCH_ENV: dict(launch_env or {})})
 
 
@@ -124,7 +124,7 @@ def _launch_turn_policy(launch_home):
         raise _StopAfterPolicy()
 
     try:
-        with patch.object(server, "_hermes_home", launch_home), \
+        with patch.object(server, "_synapse_home", launch_home), \
                 patch.object(server, "_served_profile_homes", {launch_home.parent / "other"}), \
                 patch.object(server, "_wire_callbacks", stop):
             with pytest.raises(_StopAfterPolicy):
@@ -144,7 +144,7 @@ def test_launch_turn_keeps_env_only_ssh_policy_once_multiplexing_is_active(tmp_p
     launch = tmp_path / "launch"
     launch.mkdir()
     (launch / "config.yaml").write_text("{}\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("SYNAPSE_HOME", str(launch))
     monkeypatch.setenv("TERMINAL_ENV", "ssh")
     monkeypatch.setenv("TERMINAL_SSH_HOST", "example.test")
     ltp.activate_multi_profile_hosting()  # multiplex activation: first secondary served
@@ -158,7 +158,7 @@ def test_launch_turn_ignores_ambient_terminal_env_written_after_activation(tmp_p
     launch = tmp_path / "launch"
     launch.mkdir()
     (launch / "config.yaml").write_text("{}\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("SYNAPSE_HOME", str(launch))
     monkeypatch.setenv("TERMINAL_ENV", "ssh")
     monkeypatch.setenv("TERMINAL_SSH_HOST", "example.test")
     ltp.activate_multi_profile_hosting()

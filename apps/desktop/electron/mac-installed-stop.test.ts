@@ -11,10 +11,10 @@ vi.mock('node:child_process', async importOriginal => ({
 
 import { stopInstalledMacApp } from './bundle-process-handoff'
 
-const BUNDLE = '/Applications/Hermes Agent.app'
+const BUNDLE = '/Applications/Synapse Agent.app'
 const GATEWAY_PYTHON = `${BUNDLE}/Contents/Resources/agent-payload/tools/python-3.14.9+20261021-darwin-arm64/bin/python3`
-const MAIN = `${BUNDLE}/Contents/MacOS/Hermes Agent`
-const HELPER = `${BUNDLE}/Contents/Frameworks/Hermes Agent Helper.app/Contents/MacOS/Hermes Agent Helper`
+const MAIN = `${BUNDLE}/Contents/MacOS/Synapse Agent`
+const HELPER = `${BUNDLE}/Contents/Frameworks/Synapse Agent Helper.app/Contents/MacOS/Synapse Agent Helper`
 
 type ExecCallback = (error: Error | null, result?: { stdout: string; stderr: string }) => void
 
@@ -50,7 +50,7 @@ describe('stopInstalledMacApp', () => {
     answerExec([`  1357 ${GATEWAY_PYTHON}\n`], true)
     const log = vi.fn()
 
-    await expect(stopInstalledMacApp(BUNDLE, 'Hermes Agent', log)).resolves.toEqual({ stopped: true })
+    await expect(stopInstalledMacApp(BUNDLE, 'Synapse Agent', log)).resolves.toEqual({ stopped: true })
 
     expect(kill).not.toHaveBeenCalled()
     expect(execFileMock.mock.calls.map(call => call[0])).not.toContain('/usr/bin/osascript')
@@ -62,7 +62,7 @@ describe('stopInstalledMacApp', () => {
     answerExec([withGui, withGui, `  1357 ${GATEWAY_PYTHON}\n`], true)
     const log = vi.fn()
 
-    await expect(stopInstalledMacApp(BUNDLE, 'Hermes Agent', log)).resolves.toEqual({ stopped: true })
+    await expect(stopInstalledMacApp(BUNDLE, 'Synapse Agent', log)).resolves.toEqual({ stopped: true })
 
     expect(kill.mock.calls).toEqual([
       [1476, 'SIGTERM'],

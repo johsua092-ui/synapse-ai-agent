@@ -1,5 +1,5 @@
-"""Real-process Kanban board harness: a scratch HOME/HERMES_HOME, the recording fake provider, and
-the real ``hermes kanban`` CLI (dispatcher ticks spawn real ``hermes chat -q`` workers).
+"""Real-process Kanban board harness: a scratch HOME/SYNAPSE_HOME, the recording fake provider, and
+the real ``synapse kanban`` CLI (dispatcher ticks spawn real ``synapse chat -q`` workers).
 
 Nothing below imports the dispatcher: every board mutation goes through a child process and every
 verdict is read back from ``kanban.db`` (tasks / task_runs / task_events rows) or the files on disk.
@@ -17,15 +17,15 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Optional
-from tests.fixtures.child_env import hermes_child_env
+from tests.fixtures.child_env import synapse_child_env
 
 REPO = Path(__file__).resolve().parents[4]
 PY = sys.executable
 
 # Clocks shrunk through the documented env knobs, never by patching code.
 FAST_ENV = {
-    "HERMES_KANBAN_CRASH_GRACE_SECONDS": "0",
-    "HERMES_KANBAN_RATE_LIMIT_COOLDOWN_SECONDS": "0",
+    "SYNAPSE_KANBAN_CRASH_GRACE_SECONDS": "0",
+    "SYNAPSE_KANBAN_RATE_LIMIT_COOLDOWN_SECONDS": "0",
 }
 
 
@@ -66,9 +66,9 @@ class Board:
 
     def __post_init__(self) -> None:
         self.home = self.root / "home"
-        self.hermes_home = self.home / ".hermes"
-        self.hermes_home.mkdir(parents=True, exist_ok=True)
-        (self.hermes_home / "config.yaml").write_text(
+        self.synapse_home = self.home / ".synapse"
+        self.synapse_home.mkdir(parents=True, exist_ok=True)
+        (self.synapse_home / "config.yaml").write_text(
             "model:\n"
             "  provider: custom\n"
             f"  base_url: {self.base_url}\n"
@@ -84,34 +84,34 @@ class Board:
             + self.extra_config,
             encoding="utf-8",
         )
-        (self.hermes_home / ".env").write_text("OPENAI_API_KEY=sk-fake-e2e\n", encoding="utf-8")
+        (self.synapse_home / ".env").write_text("OPENAI_API_KEY=sk-fake-e2e\n", encoding="utf-8")
         # Workers run with cwd=<task workspace>; the wrapper pins THIS checkout on the path.
-        self.hermes_bin = self.root / "hermes-bin"
-        self.hermes_bin.write_text(
+        self.synapse_bin = self.root / "synapse-bin"
+        self.synapse_bin.write_text(
             "#!/bin/sh\n"
-            f"PYTHONPATH={REPO} exec {PY} -m hermes_cli.main \"$@\"\n", encoding="utf-8")
-        self.hermes_bin.chmod(0o755)
+            f"PYTHONPATH={REPO} exec {PY} -m synapse_cli.main \"$@\"\n", encoding="utf-8")
+        self.synapse_bin.chmod(0o755)
 
     # env / processes -------------------------------------------------------
     def env(self) -> dict[str, str]:
-        env = hermes_child_env(lambda k: not k.startswith("HERMES_") and not k.endswith(("_API_KEY", "_TOKEN")))
+        env = synapse_child_env(lambda k: not k.startswith("SYNAPSE_") and not k.endswith(("_API_KEY", "_TOKEN")))
         env.pop("PYTEST_CURRENT_TEST", None)
         env.update({
-            "HOME": str(self.home), "HERMES_HOME": str(self.hermes_home),
-            "HERMES_BIN": str(self.hermes_bin), "PYTHONPATH": str(REPO),
+            "HOME": str(self.home), "SYNAPSE_HOME": str(self.synapse_home),
+            "SYNAPSE_BIN": str(self.synapse_bin), "PYTHONPATH": str(REPO),
             "NO_COLOR": "1", "TERM": "dumb",
             # Children keep pytest's PYTEST_VERSION, which arms the live-DB guard against the scratch
             # HOME's own state.db; the whole tree is under ``root`` (asserted below), so let workers
             # open their real session store.
-            "HERMES_STATE_DB_GUARD_BYPASS": "1",
+            "SYNAPSE_STATE_DB_GUARD_BYPASS": "1",
             **FAST_ENV, **self.env_extra,
         })
-        assert env["HERMES_HOME"].startswith(str(self.root))
+        assert env["SYNAPSE_HOME"].startswith(str(self.root))
         return env
 
     def cli(self, *args: str, timeout: float = 90.0, check: bool = True) -> subprocess.CompletedProcess:
         proc = subprocess.run(
-            [PY, "-m", "hermes_cli.main", "kanban", *args], cwd=str(self.root), env=self.env(),
+            [PY, "-m", "synapse_cli.main", "kanban", *args], cwd=str(self.root), env=self.env(),
             capture_output=True, text=True, timeout=timeout, stdin=subprocess.DEVNULL,
             check=False,
         )
@@ -144,7 +144,7 @@ class Board:
     # state readback --------------------------------------------------------
     @property
     def db_path(self) -> Path:
-        return self.hermes_home / "kanban.db"
+        return self.synapse_home / "kanban.db"
 
     def _q(self, sql: str, args: tuple = ()) -> list[dict]:
         conn = sqlite3.connect(f"file:{self.db_path}?mode=ro", uri=True, timeout=30)
@@ -175,7 +175,7 @@ class Board:
         return [r for r in rows if kind is None or r["kind"] == kind]
 
     def worker_log(self, tid: str) -> str:
-        hits = list(self.hermes_home.rglob(f"{tid}.log"))
+        hits = list(self.synapse_home.rglob(f"{tid}.log"))
         return hits[0].read_text(encoding="utf-8", errors="replace") if hits else ""
 
     def wait_worker_exit(self, tid: str, pid: int, timeout: float = 90.0) -> None:

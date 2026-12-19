@@ -1,6 +1,6 @@
 import { DOCS_BASE_PATH, LEGACY_SITE_URL, SITE_URL } from './urls.ts';
 
-export const FUMADOCS_INDEX = 'hermes-docs-fumadocs-v1';
+export const FUMADOCS_INDEX = 'synapse-docs-fumadocs-v1';
 
 export function publicSearchConfig() {
   const appId = process.env.NEXT_PUBLIC_ALGOLIA_APP_ID?.trim();

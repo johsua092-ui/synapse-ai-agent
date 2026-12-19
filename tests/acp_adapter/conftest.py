@@ -1,7 +1,7 @@
 """Shared fixtures for tests/acp_adapter.
 
-Keeps the ACP server tests offline: ``HermesACPAgent._build_model_state``
-calls ``hermes_cli.inventory.build_models_payload``, which (without this
+Keeps the ACP server tests offline: ``SynapseACPAgent._build_model_state``
+calls ``synapse_cli.inventory.build_models_payload``, which (without this
 fixture) performs live network fetches — models.dev registry, GitHub model
 catalog, Copilot token exchange, Anthropic model list — adding ~3s of real
 SSL/socket time to every test that creates or loads a session (~147s total
@@ -25,13 +25,13 @@ import sys
 import time
 
 import pytest
-from tests.fixtures.child_env import hermes_child_env
+from tests.fixtures.child_env import synapse_child_env
 
 
 @pytest.fixture(autouse=True)
 def _offline_model_inventory(monkeypatch):
     """Stub the shared model inventory so ACP tests never hit the network."""
-    from hermes_cli import inventory
+    from synapse_cli import inventory
 
     class _StubPickerContext:
         def with_overrides(self, **_kwargs):
@@ -71,11 +71,11 @@ def daemon(tmp_path, model_peer, request):
     for key, value in (request.param.items() if isinstance(getattr(request, 'param', None), dict) else ()):
         config.setdefault(key, {}).update(value)
     (home / "config.yaml").write_text(json.dumps(config))
-    env = hermes_child_env(("PATH", "LANG", "TZ"))
-    env.update(HOME=str(user), USERPROFILE=str(user), HERMES_HOME=str(home),
+    env = synapse_child_env(("PATH", "LANG", "TZ"))
+    env.update(HOME=str(user), USERPROFILE=str(user), SYNAPSE_HOME=str(home),
                PYTHONPATH=str(root), PYTHONUNBUFFERED="1",
                OPENAI_API_KEY="loopback-only", OPENAI_BASE_URL=model_url,
-               HERMES_ACP_SKIP_CONFIGURED_MCP="1")
+               SYNAPSE_ACP_SKIP_CONFIGURED_MCP="1")
     command = [sys.executable, "-m", "gateway.run"]
     if getattr(request, 'param', None) == 'proposed-acp-descriptor':
         # API-owner handoff only: execution/create/policy stay unmodified. This

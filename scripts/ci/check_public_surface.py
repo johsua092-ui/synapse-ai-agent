@@ -33,10 +33,10 @@ import sys
 from pathlib import Path
 
 sys.path.append(str(Path(__file__).resolve().parents[2]))
-from hermes_agent.compat.paths import original_path
+from synapse_agent.compat.paths import original_path
 from scripts.code_health import gitio
 
-SRC_DIRS = ("agent", "gateway", "hermes_cli", "tools", "browser", "speech", "approval", "bots", "tui_gateway", "cron", "acp_adapter", "plugins", "hermes_agent")
+SRC_DIRS = ("agent", "gateway", "synapse_cli", "tools", "browser", "speech", "approval", "bots", "tui_gateway", "cron", "acp_adapter", "plugins", "synapse_agent")
 _TEST_DEF_RE = re.compile(r"^\s*(?:async\s+)?def test_", re.MULTILINE)
 
 

@@ -75,7 +75,7 @@ jobs:
             custom-queries: |-
               queries:
                 - uses: ./.github/codeql/suites/python-extra.qls
-                - uses: ./.github/codeql/queries/hermes-python
+                - uses: ./.github/codeql/queries/synapse-python
 
     steps:
       - name: Checkout
@@ -134,13 +134,13 @@ jobs:
             query-filters:
               - exclude:
                   id:
-                    # Replaced by hermes/py/credential-in-output in the local query pack.
+                    # Replaced by synapse/py/credential-in-output in the local query pack.
                     - py/clear-text-logging-sensitive-data
-                    # Replaced by hermes/py/credential-in-storage in the local query pack.
+                    # Replaced by synapse/py/credential-in-storage in the local query pack.
                     - py/clear-text-storage-sensitive-data
-                    # Replaced by hermes/py/path-injection in the local query pack.
+                    # Replaced by synapse/py/path-injection in the local query pack.
                     - py/path-injection
-                    # Replaced by hermes/py/weak-sensitive-data-hashing in the local query pack.
+                    # Replaced by synapse/py/weak-sensitive-data-hashing in the local query pack.
                     - py/weak-sensitive-data-hashing
 
       - name: CodeQL Analysis

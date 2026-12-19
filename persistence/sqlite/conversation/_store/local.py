@@ -95,7 +95,7 @@ def local_lineage_index(conn):
     transcript to a child, so every segment is one conversation. ``superseded`` holds the listable
     roots of earlier reset segments (filtered in SQL, before paging); ``heads`` maps the latest
     reset segment to ``(owner, lineage)`` for the row that represents the conversation. A delete
-    of that row removes the whole lineage (``hermes_state_mutation_guards.delete_targets``)."""
+    of that row removes the whole lineage (``synapse_state_mutation_guards.delete_targets``)."""
     superseded, heads = set(), {}
     # Same rows as ``key GLOB POLICY_PREFIX* AND json_valid AND json_array_length(lineage) > 1``,
     # phrased as the indexed expression (idx_state_meta_local_lineage) so it is an index seek.

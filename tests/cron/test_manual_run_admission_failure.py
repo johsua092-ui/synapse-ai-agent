@@ -15,7 +15,7 @@ def job_id(tmp_path, monkeypatch):
     monkeypatch.setattr(jobs, "JOBS_FILE", tmp_path / "cron" / "jobs.json")
     monkeypatch.setattr(jobs, "OUTPUT_DIR", tmp_path / "cron" / "output")
     now = datetime.fromisoformat("2026-10-28T09:00:00-07:00")
-    monkeypatch.setattr(jobs, "_hermes_now", lambda: now)
+    monkeypatch.setattr(jobs, "_synapse_now", lambda: now)
     return jobs.create_job("hi", "every 1h", name="hourly")["id"]
 
 
@@ -38,7 +38,7 @@ def _set(job_id, **fields):
 
 
 def _stamp_pending(job_id):
-    now = jobs._hermes_now()
+    now = jobs._synapse_now()
     _set(job_id, pending_slot=pending_slot_stamp(now.isoformat(), now))
 
 

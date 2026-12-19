@@ -30,16 +30,16 @@ export function resolveVenvDir(updateRoot: string): string {
 }
 
 import { resolveProbeTimeoutMs } from './backend-probes'
-import { platformDefaultHermesHome } from './data-paths'
+import { platformDefaultSynapseHome } from './data-paths'
 import { hiddenWindowsChildOptions } from './windows-child-options'
 
 /** Exact installation identity; PATH may refer to another checkout. */
 export function resolveInstallationLauncher(
   updateRoot: string,
   isWindows: boolean = process.platform === 'win32',
-  hermesHome: string = process.env.HERMES_HOME ?? ''
+  synapseHome: string = process.env.SYNAPSE_HOME ?? ''
 ): string | null {
-  return resolveInstallationLauncherIdentity(updateRoot, isWindows, hermesHome).launcher
+  return resolveInstallationLauncherIdentity(updateRoot, isWindows, synapseHome).launcher
 }
 
 export interface InstallationLauncherIdentity {
@@ -52,7 +52,7 @@ export interface InstallationLauncherIdentity {
 export function resolveInstallationLauncherIdentity(
   updateRoot: string,
   isWindows: boolean = process.platform === 'win32',
-  hermesHome: string = process.env.HERMES_HOME ?? ''
+  synapseHome: string = process.env.SYNAPSE_HOME ?? ''
 ): InstallationLauncherIdentity {
   const staged: string | null = stagedInstallationLauncher(updateRoot, isWindows)
 
@@ -63,7 +63,7 @@ export function resolveInstallationLauncherIdentity(
   const realRoot: string | null = realpathOrNull(updateRoot)
   let timedOut: string | null = null
 
-  for (const candidate of realRoot ? historicalLauncherCandidates(updateRoot, isWindows, hermesHome) : []) {
+  for (const candidate of realRoot ? historicalLauncherCandidates(updateRoot, isWindows, synapseHome) : []) {
     const probe: LauncherDirectoryProbe = probeLauncherInstallDirectory(candidate, updateRoot)
 
     if (probe.root === realRoot) {
@@ -85,7 +85,7 @@ export function resolveInstallationLauncherIdentity(
 export async function resolveInstallationLauncherAsync(
   updateRoot: string,
   isWindows: boolean = process.platform === 'win32',
-  hermesHome: string = process.env.HERMES_HOME ?? ''
+  synapseHome: string = process.env.SYNAPSE_HOME ?? ''
 ): Promise<string | null> {
   const staged: string | null = stagedInstallationLauncher(updateRoot, isWindows)
 
@@ -95,7 +95,7 @@ export async function resolveInstallationLauncherAsync(
 
   const realRoot: string | null = realpathOrNull(updateRoot)
 
-  for (const candidate of realRoot ? historicalLauncherCandidates(updateRoot, isWindows, hermesHome) : []) {
+  for (const candidate of realRoot ? historicalLauncherCandidates(updateRoot, isWindows, synapseHome) : []) {
     if ((await launcherInstallDirectoryAsync(candidate, updateRoot)) === realRoot) {
       return candidate
     }
@@ -105,19 +105,19 @@ export async function resolveInstallationLauncherAsync(
 }
 
 function stagedInstallationLauncher(updateRoot: string, isWindows: boolean): string | null {
-  const names: string[] = isWindows ? ['hermes.exe', 'hermes.cmd'] : ['hermes']
+  const names: string[] = isWindows ? ['synapse.exe', 'synapse.cmd'] : ['synapse']
 
-  return names.map(name => path.join(updateRoot, '.hermes', 'bin', name)).find(stagedFileExists) ?? null
+  return names.map(name => path.join(updateRoot, '.synapse', 'bin', name)).find(stagedFileExists) ?? null
 }
 
 // Earlier PM installers published only to user-bin. Trust that historical
 // launcher only after its existing version surface proves exact source identity.
-function historicalLauncherCandidates(updateRoot: string, isWindows: boolean, hermesHome: string): string[] {
-  if (!stagedFileExists(path.join(updateRoot, 'hermes_cli', '_launchers.py'))) {
+function historicalLauncherCandidates(updateRoot: string, isWindows: boolean, synapseHome: string): string[] {
+  if (!stagedFileExists(path.join(updateRoot, 'synapse_cli', '_launchers.py'))) {
     return []
   }
 
-  return userBinLaunchers(isWindows, hermesHome, isWindows ? [path.join(path.dirname(updateRoot), 'bin')] : [])
+  return userBinLaunchers(isWindows, synapseHome, isWindows ? [path.join(path.dirname(updateRoot), 'bin')] : [])
 }
 
 // An old shim is a migration rung, never a damaged PM install fallback.
@@ -126,7 +126,7 @@ function legacyInstallationLauncher(updateRoot: string, isWindows: boolean): str
     return null
   }
 
-  const legacy: string = path.join(updateRoot, 'venv', isWindows ? 'Scripts' : 'bin', isWindows ? 'hermes.exe' : 'hermes')
+  const legacy: string = path.join(updateRoot, 'venv', isWindows ? 'Scripts' : 'bin', isWindows ? 'synapse.exe' : 'synapse')
 
   return stagedFileExists(legacy) ? legacy : null
 }
@@ -144,13 +144,13 @@ function realpathOrNull(target: string): string | null {
 const CMD_UNSAFE_PATH: RegExp = /["%&|<>^\r\n]/
 
 /** Published user-bin launchers, at fixed locations: a GUI launch's PATH may omit them. */
-function userBinLaunchers(isWindows: boolean, hermesHome: string, extraDirs: string[] = []): string[] {
-  const names: string[] = isWindows ? ['hermes.exe', 'hermes.cmd'] : ['hermes']
-  const defaultHome: string = platformDefaultHermesHome(os.homedir(), process.env, isWindows ? 'win32' : 'linux')
+function userBinLaunchers(isWindows: boolean, synapseHome: string, extraDirs: string[] = []): string[] {
+  const names: string[] = isWindows ? ['synapse.exe', 'synapse.cmd'] : ['synapse']
+  const defaultHome: string = platformDefaultSynapseHome(os.homedir(), process.env, isWindows ? 'win32' : 'linux')
 
   const dirs: string[] = isWindows
-    ? [path.join(hermesHome || defaultHome, 'bin'), path.join(defaultHome, 'bin'), ...extraDirs]
-    : [path.join(os.homedir(), '.local', 'bin'), path.join(hermesHome || defaultHome, 'bin'), ...extraDirs]
+    ? [path.join(synapseHome || defaultHome, 'bin'), path.join(defaultHome, 'bin'), ...extraDirs]
+    : [path.join(os.homedir(), '.local', 'bin'), path.join(synapseHome || defaultHome, 'bin'), ...extraDirs]
 
   return [...new Set(dirs)]
     .flatMap((dir: string): string[] => names.map((name: string): string => path.join(dir, name)))
@@ -159,15 +159,15 @@ function userBinLaunchers(isWindows: boolean, hermesHome: string, extraDirs: str
 
 /**
  * A source install outside the canonical root (install.sh --dir, a
- * setup-hermes.sh clone) is reachable only through the user-bin launcher it
+ * setup-synapse.sh clone) is reachable only through the user-bin launcher it
  * published. Return the install directory that launcher reports, when it is a
- * Hermes source tree; the caller still resolves and probes it by root.
+ * Synapse source tree; the caller still resolves and probes it by root.
  */
 export function userLauncherInstallRoot(
   isWindows: boolean = process.platform === 'win32',
-  hermesHome: string = process.env.HERMES_HOME ?? ''
+  synapseHome: string = process.env.SYNAPSE_HOME ?? ''
 ): { launcher: string; root: string } | null {
-  return discoverUserLauncherInstall(isWindows, hermesHome).found
+  return discoverUserLauncherInstall(isWindows, synapseHome).found
 }
 
 export interface UserLauncherDiscovery {
@@ -179,14 +179,14 @@ export interface UserLauncherDiscovery {
 /** userLauncherInstallRoot, keeping "a launcher exists but did not answer in time" visible. */
 export function discoverUserLauncherInstall(
   isWindows: boolean = process.platform === 'win32',
-  hermesHome: string = process.env.HERMES_HOME ?? ''
+  synapseHome: string = process.env.SYNAPSE_HOME ?? ''
 ): UserLauncherDiscovery {
   let timedOut: string | null = null
 
-  for (const launcher of userBinLaunchers(isWindows, hermesHome)) {
+  for (const launcher of userBinLaunchers(isWindows, synapseHome)) {
     const probe: LauncherDirectoryProbe = probeLauncherInstallDirectory(launcher)
 
-    if (probe.root && existsSync(path.join(probe.root, 'hermes_cli', 'main.py'))) {
+    if (probe.root && existsSync(path.join(probe.root, 'synapse_cli', 'main.py'))) {
       return { found: { launcher, root: probe.root }, timedOut: null }
     }
 
@@ -208,7 +208,7 @@ export function launcherTargetsInstallation(launcher: string, root: string): boo
 
 // A launcher's install directory cannot move while this process lives, and the
 // backend resolver runs once per surface (startup, TUI resume, pool backends, and
-// every tick of reensureDuringRestart), so the HERMES_DESKTOP_HERMES rung memoizes
+// every tick of reensureDuringRestart), so the SYNAPSE_DESKTOP_SYNAPSE rung memoizes
 // each launcher's root. The probe is async: `--version` may take seconds (it also
 // runs the passive update check) and must never stall Electron's main thread.
 // Concurrent resolves share one in-flight probe. A miss (no `Install directory:`
@@ -272,7 +272,7 @@ function launcherVersionProbe(launcher: string, root?: string): LauncherVersionP
       timeout: resolveProbeTimeoutMs(),
       windowsHide: true,
       windowsVerbatimArguments: viaCmd,
-      env: root ? { ...process.env, HERMES_INSTALL_ROOT: root } : process.env
+      env: root ? { ...process.env, SYNAPSE_INSTALL_ROOT: root } : process.env
     }
   }
 }
@@ -329,8 +329,8 @@ function launcherInstallDirectoryAsync(launcher: string, root?: string): Promise
 }
 
 /** File prerequisites only: dependency recovery remains reachable through update. */
-export function windowsUpdatePrerequisiteError(updateRoot: string, hermesHome?: string): string | null {
-  if (!resolveInstallationLauncher(updateRoot, true, hermesHome)) {
+export function windowsUpdatePrerequisiteError(updateRoot: string, synapseHome?: string): string | null {
+  if (!resolveInstallationLauncher(updateRoot, true, synapseHome)) {
     return `Update aborted: the installation launcher under ${updateRoot} is missing. Repair this installation before retrying.`
   }
 
@@ -368,12 +368,12 @@ export interface UpdateScriptHandoff {
 /**
  * Repo-owned Windows update hand-off (frozen-binary escape hatch).
  *
- * The staged Tauri `hermes-setup.exe` has no self-update path, so every
+ * The staged Tauri `synapse-setup.exe` has no self-update path, so every
  * updater-side fix only reaches users when a new binary is built, signed and
  * published — which historically lags main by months and strands users on
  * long-fixed bugs (cache resolver #67369, marker self-adopt #74782; the
  * 2026-08-09 incident chain). `scripts/desktop-update/windows.ps1` lives in the repo
- * checkout instead: every `hermes update` refreshes the code that drives the
+ * checkout instead: every `synapse update` refreshes the code that drives the
  * NEXT update, and only PowerShell itself is frozen.
  *
  * Returns the spawn recipe when the script exists in the checkout, or null
@@ -417,13 +417,13 @@ export function resolveUpdateScriptHandoff(
  * Repo-owned POSIX update hand-off (the mac/linux twin of the above).
  *
  * Replaces the in-app posix updater: the Desktop spawns the script detached
- * and QUITS, the script waits it out, runs `hermes update`, swaps/relaunches
- * the app, and writes .hermes-update-result.json. With the app gone before
- * the update starts, the HERMES_DESKTOP_CHILD_PID reaper-exclusion dance is
+ * and QUITS, the script waits it out, runs `synapse update`, swaps/relaunches
+ * the app, and writes .synapse-update-result.json. With the app gone before
+ * the update starts, the SYNAPSE_DESKTOP_CHILD_PID reaper-exclusion dance is
  * unnecessary — there are no live desktop backends to spare.
  *
  * Null when the checkout predates the script (caller surfaces the manual
- * `hermes update` card — old checkouts pull the script on their next update).
+ * `synapse update` card — old checkouts pull the script on their next update).
  */
 export function resolvePosixScriptHandoff(
   updateRoot: string,
@@ -457,8 +457,8 @@ function windowsSystem32(): string {
 // Windows PowerShell 5.1 needs a hashtable (not a string array) for named binding.
 const WINDOWS_HANDOFF_LAUNCHER = Buffer.from(
   `
-$handoff = ConvertFrom-Json -InputObject $env:HERMES_UPDATE_HANDOFF -ErrorAction Stop
-Remove-Item Env:HERMES_UPDATE_HANDOFF
+$handoff = ConvertFrom-Json -InputObject $env:SYNAPSE_UPDATE_HANDOFF -ErrorAction Stop
+Remove-Item Env:SYNAPSE_UPDATE_HANDOFF
 Set-Location -LiteralPath $handoff.cwd -ErrorAction Stop
 [Environment]::CurrentDirectory = $handoff.cwd
 $scriptArgs = @{}
@@ -504,12 +504,12 @@ export function wrapHandoffForDetachedConsole(
 
   // Node passes only the first spelling of a case-insensitive Windows key.
   for (const key of Object.keys(childEnv)) {
-    if (key.toUpperCase() === 'HERMES_UPDATE_HANDOFF') {
+    if (key.toUpperCase() === 'SYNAPSE_UPDATE_HANDOFF') {
       delete childEnv[key]
     }
   }
 
-  childEnv.HERMES_UPDATE_HANDOFF = JSON.stringify({ script, parameters, cwd })
+  childEnv.SYNAPSE_UPDATE_HANDOFF = JSON.stringify({ script, parameters, cwd })
 
   return {
     command: path.win32.join(system32, 'cmd.exe'),
@@ -618,10 +618,10 @@ function stagedFileMtimeMs(candidate: string): number | null {
 /**
  * Decide which staged installer binary — if any — may be handed an update.
  *
- * The Tauri installer self-copies into HERMES_HOME on *every* platform
- * (`hermes-setup.exe` on Windows, `hermes-setup` elsewhere — see
+ * The Tauri installer self-copies into SYNAPSE_HOME on *every* platform
+ * (`synapse-setup.exe` on Windows, `synapse-setup` elsewhere — see
  * apps/bootstrap-installer `paths::installer_dest` and
- * `bootstrap::copy_self_to_hermes_home`), so finding that binary on macOS or
+ * `bootstrap::copy_self_to_synapse_home`), so finding that binary on macOS or
  * Linux is expected, not leftover junk.
  *
  * Handing an update to it is nonetheless a Windows-only policy. Windows needs
@@ -629,7 +629,7 @@ function stagedFileMtimeMs(candidate: string): number | null {
  * running desktop from rewriting its own bits; macOS and Linux have no such
  * lock and update in place through applyUpdatesPosixInApp(). Off Windows the
  * hand-off therefore buys nothing and costs a great deal: a staged binary older
- * than the hand-off protocol holds the update marker, spawns `hermes update`,
+ * than the hand-off protocol holds the update marker, spawns `synapse update`,
  * and that child refuses its own parent — wedging the in-app Update button for
  * good, with no route (update, re-download, reinstall) to a newer binary
  * (#74836). Returning null off Windows is what routes those platforms to the
@@ -639,7 +639,7 @@ function stagedFileMtimeMs(candidate: string): number | null {
  * install that never went through the installer); callers degrade gracefully.
  */
 export function resolveStagedUpdaterBinary(
-  hermesHome: string,
+  synapseHome: string,
   deps: ResolveStagedUpdaterBinaryDeps = {}
 ): string | null {
   const isWindows = deps.isWindows ?? process.platform === 'win32'
@@ -649,7 +649,7 @@ export function resolveStagedUpdaterBinary(
   }
 
   const fileExists = deps.fileExists ?? stagedFileExists
-  const candidate = path.join(hermesHome, 'hermes-setup.exe')
+  const candidate = path.join(synapseHome, 'synapse-setup.exe')
 
   return fileExists(candidate) ? candidate : null
 }
@@ -657,19 +657,19 @@ export function resolveStagedUpdaterBinary(
 /**
  * True when the staged installer is new enough to survive a pre-written marker.
  *
- * `copy_self_to_hermes_home` deliberately no-ops during `--update`
+ * `copy_self_to_synapse_home` deliberately no-ops during `--update`
  * (apps/bootstrap-installer/src-tauri/src/paths.rs), so the binary staged by a
  * user's ORIGINAL install orchestrates every later update — forever. Installers
  * predating #74782 have no self-PID exclusion in `UpdateMarkerGuard::acquire`,
  * so when the desktop pre-writes the marker naming that very updater, the
  * updater reads its own claim as a foreign live owner and aborts with
- * "Another Hermes update is already running (PID <itself>, started 1s ago)" —
+ * "Another Synapse update is already running (PID <itself>, started 1s ago)" —
  * the observed infinite "Install didn't finish" loop. Skipping the pre-write
- * for those binaries lets them acquire cleanly and run `hermes update`, which
+ * for those binaries lets them acquire cleanly and run `synapse update`, which
  * pulls the permanent fixes. See shouldPrewriteUpdateMarker.
  *
  * We cannot ask the binary its version without executing it, so use its mtime:
- * the installer is written to HERMES_HOME at install/repair time, making mtime
+ * the installer is written to SYNAPSE_HOME at install/repair time, making mtime
  * a faithful stamp of which installer generation produced it.
  *
  * Unreadable mtime counts as UNSUPPORTED — the pre-write is a best-effort
@@ -827,13 +827,13 @@ export interface ObserveUpdaterHandoffDeps {
 
 /**
  * User-facing copy for a hand-off that did not take (spawn error or early exit).
- * The lead sentence is plain: nothing changed and Hermes keeps running. The raw
+ * The lead sentence is plain: nothing changed and Synapse keeps running. The raw
  * outcome message (exit code / signal / spawn error) stays on a trailing
  * "Details:" line for logs and support.
  */
 export function describeUpdaterHandoffFailure(outcome: Pick<UpdaterHandoffOutcome, 'message'>): string {
   const lead =
-    "The updater couldn't start, so nothing was changed and Hermes keeps running as before. " +
+    "The updater couldn't start, so nothing was changed and Synapse keeps running as before. " +
     'Try again; if it keeps failing, open the logs and send them to support.'
 
   return outcome.message ? `${lead}\n\nDetails: ${outcome.message}` : lead

@@ -33,7 +33,7 @@ def _single_file_manifest(
     public_base: str,
     payload: bytes,
     *,
-    filename: str = 'HermesBundled-1.2.3-win-x64.msixbundle',
+    filename: str = 'SynapseBundled-1.2.3-win-x64.msixbundle',
     include_size: bool = True,
 ) -> dict:
     tag, archive, commit = 'v1.2.3', 'rc.2-v1.2.3', 'a' * 40
@@ -868,7 +868,7 @@ def test_public_readback_retries_close_delimited_short_eof_without_reuploading(t
 @pytest.mark.parametrize('raw_length', ['1_024', '+1024', ' 1024 '])
 def test_head_readback_rejects_malformed_content_length_strings(monkeypatch, raw_length):
     base = 'https://assets.example'
-    key = 'releases/darwin/stable/HermesBundled-mac-arm64.dmg'
+    key = 'releases/darwin/stable/SynapseBundled-mac-arm64.dmg'
     url = f'{base}/{key}'
     calls = 0
     sleeps: list[float] = []

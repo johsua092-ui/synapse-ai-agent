@@ -68,7 +68,7 @@ export function isRemoteReauthError(error: string | null | undefined): boolean {
 
 /**
  * After a healthy cold boot, main may still re-emit boot-progress errors when a
- * post-boot startHermes()/ticket mint fails (liveness reset → rebuild, wake
+ * post-boot startSynapse()/ticket mint fails (liveness reset → rebuild, wake
  * recovery, etc.). Only CONFIRMED reauth should take over the full-screen
  * recovery overlay then — transient "could not reach … WebSocket ticket"
  * blips must stay in the reconnect loop so reading/drafting is not locked out
@@ -83,11 +83,11 @@ export function shouldApplyPostBootProgressError(error: string | null | undefine
 // relay's 4513/4514 close (which carries the host gateway's reason) or the mint failed. They name the
 // gateway, so no SSH reachability or generic SSH sentence may replace them.
 const GATEWAY_SOCKET_FAILURES = [
-  'hermes gateway protocol readiness',
-  'hermes gateway connection closed',
-  'hermes gateway is not connected',
-  'hermes gateway request timed out',
-  'could not connect to hermes gateway',
+  'synapse gateway protocol readiness',
+  'synapse gateway connection closed',
+  'synapse gateway is not connected',
+  'synapse gateway request timed out',
+  'could not connect to synapse gateway',
   'minting the gateway websocket url'
 ] as const
 
@@ -153,7 +153,7 @@ export function sshBootFailureHeadline(
 
 // True when the boot error is the app's own timeout or unreachable-gateway
 // report (the renderer's "Timed out minting…" deadlines, the ticket mint's
-// "Could not reach the remote Hermes gateway…"). Signing in again fixes none
+// "Could not reach the remote Synapse gateway…"). Signing in again fixes none
 // of these, so they keep the remote Retry path.
 function isRemoteTransportFailure(error: string | null | undefined): boolean {
   const text = String(error || '').toLowerCase()

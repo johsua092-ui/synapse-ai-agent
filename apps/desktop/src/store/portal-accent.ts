@@ -11,7 +11,7 @@
  * (`app/redesign/tokens/raw.css`), so classic never changes colour.
  */
 
-import { ensureContrast, mix, readableOn } from '@hermes/shared/color'
+import { ensureContrast, mix, readableOn } from '@synapse/shared/color'
 import { atom, computed } from 'nanostores'
 
 import { persistentAtom } from '@/lib/persisted'
@@ -26,7 +26,7 @@ export type PortalAccent = (typeof PORTAL_ACCENTS)[number] | CustomAccent
 
 export const isCustomAccent = (value: string): value is CustomAccent => /^#[\da-f]{6}$/i.test(value)
 
-export const PORTAL_ACCENT_KEY = 'hermes.desktop.portalAccent.v1'
+export const PORTAL_ACCENT_KEY = 'synapse.desktop.portalAccent.v1'
 
 const isAccent = (value: string): value is PortalAccent =>
   isCustomAccent(value) || (PORTAL_ACCENTS as readonly string[]).includes(value)

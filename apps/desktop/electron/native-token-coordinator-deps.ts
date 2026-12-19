@@ -9,7 +9,7 @@
  * main-process state populated by portal discovery. Token-set fields are
  * never consulted: a remote gateway writes its own token response, so
  * trusting its `provider` / `user_id` would let any gateway make the desktop
- * exchange the user's portal session for a real Hermes Cloud agent bearer and
+ * exchange the user's portal session for a real Synapse Cloud agent bearer and
  * hand it to that gateway.
  *
  *   - ROUTING: a URL with a cloud agent registry row renews by re-exchanging

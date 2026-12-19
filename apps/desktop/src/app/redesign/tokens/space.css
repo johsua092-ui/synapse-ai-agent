@@ -315,7 +315,7 @@
 /* A coarse pointer on the browser host: chrome buttons (band, rails, pane headers) and panel rows take
    the touch target. Native Desktop keeps its pointer rhythm on any pointer, as classic does. */
 @media (hover: none), (pointer: coarse) {
-  html[data-hermes-desktop-host='browser'][data-shell='portal'] {
+  html[data-synapse-desktop-host='browser'][data-shell='portal'] {
     --portal-row-chrome: var(--portal-touch-target);
     --portal-row-panel: var(--portal-touch-target);
     --portal-page-tab-height: var(--portal-touch-target);

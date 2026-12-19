@@ -14,7 +14,7 @@ export const zhPersonalities: PersonalitiesTranslations = {
   descriptionPlaceholder: '在个性列表中显示的简短说明',
   optional: '可选',
   systemPrompt: '系统提示词',
-  systemPromptPlaceholder: '描述 Hermes 应如何说话和行事。',
+  systemPromptPlaceholder: '描述 Synapse 应如何说话和行事。',
   errors: {
     nameRequired: '请输入名称。',
     nameInvalid: '请使用一个词：字母、数字、- 或 _。',
@@ -27,5 +27,5 @@ export const zhPersonalities: PersonalitiesTranslations = {
   deleteTitle: name => `删除个性 ${name}？`,
   deleteDescription: '如果它已被选中，新对话将恢复为无个性。',
   deleteUnsupported:
-    '此智能体无法在这里删除个性：它的 Hermes 版本较旧，或其配置由包管理器管理。请在保存其配置的位置移除该条目。'
+    '此智能体无法在这里删除个性：它的 Synapse 版本较旧，或其配置由包管理器管理。请在保存其配置的位置移除该条目。'
 }

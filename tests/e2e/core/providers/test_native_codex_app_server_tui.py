@@ -1,4 +1,4 @@
-"""codex_app_server on an interactive viewer: a real ``hermes --tui`` attached to the gateway.
+"""codex_app_server on an interactive viewer: a real ``synapse --tui`` attached to the gateway.
 
 The codex bridge hands every completed agentMessage (the final answer included) to the interim
 commentary path. On the gateway's local route that commentary used to reach only
@@ -6,7 +6,7 @@ commentary path. On the gateway's local route that commentary used to reach only
 arrived without ``item/agentMessage/delta`` frames was recorded as delivered, the final send was
 suppressed and ``message.complete`` carried empty text: the TUI showed the tool card and no reply.
 
-Real chain: ``hermes --tui`` on a real PTY (VT-rendered grid), its gateway daemon, a real AIAgent
+Real chain: ``synapse --tui`` on a real PTY (VT-rendered grid), its gateway daemon, a real AIAgent
 on the native codex runtime, and the fake ``codex app-server`` binary
 (``tests/fakes/providers/codex_app_server.py``) completing agentMessage items with no deltas.
 """
@@ -22,7 +22,7 @@ from pathlib import Path
 import pytest
 
 from tests.e2e.core.providers._native_helpers import latest_session, make_home, messages
-from tests.e2e.core.terminal._pty import REPO_ROOT, PtyHermes, poll
+from tests.e2e.core.terminal._pty import REPO_ROOT, PtySynapse, poll
 from tests.fakes.providers.codex_app_server import FakeCodex
 
 pytestmark = [
@@ -36,8 +36,8 @@ COMMENTARY, FINAL = "CODEX-COMMENTARY-ALPHA", "CODEX-FINAL-OMEGA"
 
 def test_undelta_codex_messages_reach_the_attached_tui(tmp_path: Path) -> None:
     if shutil.which("node") is None or not (REPO_ROOT / "ui-tui" / "dist" / "entry.js").is_file():
-        if os.environ.get("HERMES_E2E_REQUIRE_TUI") == "1":
-            pytest.fail("ui-tui/dist/entry.js or node missing but HERMES_E2E_REQUIRE_TUI=1")
+        if os.environ.get("SYNAPSE_E2E_REQUIRE_TUI") == "1":
+            pytest.fail("ui-tui/dist/entry.js or node missing but SYNAPSE_E2E_REQUIRE_TUI=1")
         pytest.skip("Ink TUI not built (cd ui-tui && pnpm run build) or node missing")
 
     fake = FakeCodex(tmp_path, [{"steps": [
@@ -47,7 +47,7 @@ def test_undelta_codex_messages_reach_the_attached_tui(tmp_path: Path) -> None:
     ]}])
     home = make_home(tmp_path, {"provider": "openai", "default": "gpt-5.5", "openai_runtime": "codex_app_server",
                                 "codex_bin": str(fake.bin)}, env_file={"OPENAI_API_KEY": "sk-fake-codex-e2e"})
-    tui = PtyHermes(tmp_path, ["--tui", "--yolo"], None, rows=50, cols=120)
+    tui = PtySynapse(tmp_path, ["--tui", "--yolo"], None, rows=50, cols=120)
     try:
         tui.wait_ready()
         tui.submit("run the canary USER-ONE")

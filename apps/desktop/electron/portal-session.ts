@@ -1,8 +1,8 @@
 /**
  * portal-session.ts
  *
- * Hermes Desktop's own session with the Nous portal, as the public OAuth
- * client `hermes-desktop` (see portal-oauth.ts for the wire shapes).
+ * Synapse Desktop's own session with the Nous portal, as the public OAuth
+ * client `synapse-desktop` (see portal-oauth.ts for the wire shapes).
  *
  *   - Sign-in opens the user's DEFAULT BROWSER (RFC 8252 loopback + PKCE);
  *     the portal handles login, team choice and consent there. No embedded
@@ -14,7 +14,7 @@
  *     concurrent callers share one refresh flight, the rotated refresh token
  *     is persisted BEFORE the new access token is handed out, and a rejected
  *     refresh (400 invalid_grant) clears the store — i.e. signed out.
- *   - exchangeForAgent() turns the desktop token into a bearer for one Hermes
+ *   - exchangeForAgent() turns the desktop token into a bearer for one Synapse
  *     Cloud agent (RFC 8693, §5). It issues no refresh token; callers renew by
  *     exchanging again.
  *
@@ -95,12 +95,12 @@ function isRefreshRejection(error: unknown): boolean {
 }
 
 // Canonical Nous portal base URL, overridable for staging/dev. Mirrors the CLI
-// convention (hermes_cli/auth.py DEFAULT_NOUS_PORTAL_URL + the same env names)
-// so a single override flips every Hermes surface to the same portal.
+// convention (synapse_cli/auth.py DEFAULT_NOUS_PORTAL_URL + the same env names)
+// so a single override flips every Synapse surface to the same portal.
 const DEFAULT_NOUS_PORTAL_URL = 'https://portal.nousresearch.com'
 
 export function resolvePortalBaseUrl() {
-  const raw = process.env.HERMES_PORTAL_BASE_URL || process.env.NOUS_PORTAL_BASE_URL || DEFAULT_NOUS_PORTAL_URL
+  const raw = process.env.SYNAPSE_PORTAL_BASE_URL || process.env.NOUS_PORTAL_BASE_URL || DEFAULT_NOUS_PORTAL_URL
 
   return String(raw).trim().replace(/\/+$/, '')
 }
@@ -199,7 +199,7 @@ export function createPortalSession(deps: PortalSessionDependencies) {
       )
     } catch (error) {
       if (error instanceof NativeLoginCancelledError) {
-        log('[cloud] Hermes Cloud sign-in was cancelled')
+        log('[cloud] Synapse Cloud sign-in was cancelled')
 
         // A cancel changes nothing: an existing session stays signed in.
         return { signedIn: hasLivePortalSession(), cancelled: true }
@@ -221,13 +221,13 @@ export function createPortalSession(deps: PortalSessionDependencies) {
     // Cancel stays effective while the browser's code is being redeemed: a
     // reply that lands after it stores nothing.
     if (flow.controller.signal.aborted) {
-      log('[cloud] Hermes Cloud sign-in was cancelled')
+      log('[cloud] Synapse Cloud sign-in was cancelled')
 
       return { signedIn: hasLivePortalSession(), cancelled: true }
     }
 
     coordinator.storeTokens(portalBaseUrl, tokens)
-    log('[cloud] signed in to Hermes Cloud')
+    log('[cloud] signed in to Synapse Cloud')
     deps.onSignedIn?.(portalTokenPrincipal(tokens.accessToken))
 
     return { signedIn: true }
@@ -285,7 +285,7 @@ export function createPortalSession(deps: PortalSessionDependencies) {
           const wait = retryAfterSeconds(error, nowSeconds() * 1_000)
 
           exchangeNotBefore = monotonicSeconds() + wait
-          log(`[cloud] Hermes Cloud token exchange rate limited; backing off ${wait}s`)
+          log(`[cloud] Synapse Cloud token exchange rate limited; backing off ${wait}s`)
 
           throw cloudExchangeRateLimitedError(wait, error)
         }

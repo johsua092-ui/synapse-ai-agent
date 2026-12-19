@@ -26,11 +26,11 @@ from tests.ci.docker_preview.comment_fakes import (
     Canned,
 )
 
-IMAGE = "docker.io/nousresearch/hermes-agent"
-POST_PATH = f"/repos/NousResearch/hermes-agent/issues/{PR}/comments"
+IMAGE = "docker.io/nousresearch/synapse-agent"
+POST_PATH = f"/repos/NousResearch/synapse-agent/issues/{PR}/comments"
 COMMENT_ID = 987
-PATCH_PATH = f"/repos/NousResearch/hermes-agent/issues/comments/{COMMENT_ID}"
-ACTIVE_RUN_URL = "https://github.com/NousResearch/hermes-agent/actions/runs/4999"
+PATCH_PATH = f"/repos/NousResearch/synapse-agent/issues/comments/{COMMENT_ID}"
+ACTIVE_RUN_URL = "https://github.com/NousResearch/synapse-agent/actions/runs/4999"
 SLIM_REF = f"{IMAGE}:{SLIM_TAG}@{SLIM_DIGEST}"
 DESKTOP_REF = f"{IMAGE}:{DESKTOP_TAG}@{DESKTOP_DIGEST}"
 OUTCOMES = ("published", "existing", "conflict", "stale-head", "closed", "missing", "error", "not-attempted",
@@ -280,8 +280,8 @@ LONG_PR = 9_999_999
 LONG_HEAD = "abcdef1" + "9" * 33
 LONG_SHA7 = LONG_HEAD[:7]
 LONG_SLIM = f"v999.999999999.999999999-pr{LONG_PR}-{LONG_SHA7}"
-LONG_RUN_URL = "https://github.com/NousResearch/hermes-agent/actions/runs/9007199254740991"
-RUN_LINK = re.compile(r"\]\(https://github\.com/NousResearch/hermes-agent/actions/runs/[1-9][0-9]{0,15}\)")
+LONG_RUN_URL = "https://github.com/NousResearch/synapse-agent/actions/runs/9007199254740991"
+RUN_LINK = re.compile(r"\]\(https://github\.com/NousResearch/synapse-agent/actions/runs/[1-9][0-9]{0,15}\)")
 
 
 def all_bodies(login=LONG_LOGIN):
@@ -359,7 +359,7 @@ def test_ack_refuses_a_rerun_before_any_request(tmp_path, capsys, attempt):
 
 
 INVALID_INPUTS = [
-    ("GITHUB_REPOSITORY", "someone/hermes-agent"), ("GITHUB_REPOSITORY", None),
+    ("GITHUB_REPOSITORY", "someone/synapse-agent"), ("GITHUB_REPOSITORY", None),
     ("PR", "0"), ("PR", "01"), ("PR", "12345678"), ("PR", "1a"), ("PR", None),
     ("REQUESTER_LOGIN", "a--b"), ("REQUESTER_LOGIN", "dependabot[bot]"), ("REQUESTER_LOGIN", ""),
     ("REQUESTER_LOGIN", None),

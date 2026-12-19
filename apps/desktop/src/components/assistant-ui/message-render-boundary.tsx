@@ -77,7 +77,7 @@ export class MessageRenderBoundary extends Component<Props, { error: Error | nul
       console.error('[message-render-boundary]', error, info.componentStack)
 
       try {
-        window.hermesDesktop?.reportRendererError?.({
+        window.synapseDesktop?.reportRendererError?.({
           label: new URLSearchParams(window.location.search).get('win') ?? 'main',
           boundary: 'message',
           message: error.message,

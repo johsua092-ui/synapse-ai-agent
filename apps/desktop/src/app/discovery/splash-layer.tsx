@@ -31,7 +31,7 @@ interface SplashDefinition {
 
 /** The splashes that cover the chat area, first come first. A sign up that came back without signing
  *  the visitor in says so before anything else. The verdict decides which of the other two a person
- *  gets: the rename splash for someone who used Hermes before, the first-time splash for someone new. */
+ *  gets: the rename splash for someone who used Synapse before, the first-time splash for someone new. */
 const SPLASHES: readonly SplashDefinition[] = [
   {
     $open: computed($signInFailed, failed => (failed ? 'shown' : null)),

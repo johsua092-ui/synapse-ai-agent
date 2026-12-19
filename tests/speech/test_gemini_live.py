@@ -9,7 +9,7 @@ import urllib.error
 import pytest
 from starlette.testclient import TestClient
 
-from hermes_cli import web_server
+from synapse_cli import web_server
 from speech.voice import gemini_live
 from speech.voice.live_policy import LIVE_PERSONA
 
@@ -67,7 +67,7 @@ class TestKeyResolutionAndScrubbing:
     def test_every_advertised_key_is_settable_from_desktop_keys(self, _no_gemini_env):
         """The status reason names only keys the Keys page can set; the old voice-only key is still
         read, but last, so the Gemini key the user manages there is the one Gemini Live uses."""
-        from hermes_cli.config import OPTIONAL_ENV_VARS
+        from synapse_cli.config import OPTIONAL_ENV_VARS
 
         reason = gemini_live.resolve_gemini_live_status({})["reason"]
         named = [name for name in ("GEMINI_LIVE_API_KEY", "GEMINI_API_KEY", "GOOGLE_API_KEY") if name in reason]
@@ -78,9 +78,9 @@ class TestKeyResolutionAndScrubbing:
         assert gemini_live.resolve_gemini_live_api_key({}) == ("gemini-key", "GEMINI_API_KEY")
 
     def test_key_in_the_profile_dotenv_resolves(self, _no_gemini_env):
-        from hermes_constants import get_hermes_home
+        from synapse_constants import get_synapse_home
 
-        (get_hermes_home() / ".env").write_text(f"GEMINI_API_KEY={_FAKE_GOOGLE_KEY}\n", encoding="utf-8")
+        (get_synapse_home() / ".env").write_text(f"GEMINI_API_KEY={_FAKE_GOOGLE_KEY}\n", encoding="utf-8")
         assert gemini_live.resolve_gemini_live_api_key({}) == (_FAKE_GOOGLE_KEY, "GEMINI_API_KEY")
 
     def test_no_key_anywhere(self, _no_gemini_env):
@@ -143,15 +143,15 @@ class TestSetupLockingAndSessionMint:
 
         sys_text = setup["systemInstruction"]["parts"][0]["text"]
         assert LIVE_PERSONA in sys_text
-        assert "ask_hermes" in sys_text
-        assert "steer_hermes" in sys_text
-        assert "cancel_hermes" in sys_text
+        assert "ask_synapse" in sys_text
+        assert "steer_synapse" in sys_text
+        assert "cancel_synapse" in sys_text
         assert "Prefer metric units." in sys_text
         assert "User: Check my deploy" in sys_text
         assert "Assistant: Deploy #42 is green." in sys_text
 
         fn_decls = setup["tools"][0]["functionDeclarations"]
-        assert [d["name"] for d in fn_decls] == ["ask_hermes", "steer_hermes", "cancel_hermes"]
+        assert [d["name"] for d in fn_decls] == ["ask_synapse", "steer_synapse", "cancel_synapse"]
         assert fn_decls[0]["parameters"]["required"] == ["request"]
         assert fn_decls[1]["parameters"]["required"] == ["message"]
         assert "parameters" not in fn_decls[2]
@@ -301,7 +301,7 @@ class TestModelListingAndCache:
 
 class TestFastAPIRoutes:
     @pytest.fixture
-    def client(self, _isolate_hermes_home):
+    def client(self, _isolate_synapse_home):
         c = TestClient(web_server.app)
         c.headers[web_server._SESSION_HEADER_NAME] = web_server._SESSION_TOKEN
         return c

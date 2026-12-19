@@ -119,7 +119,7 @@ export function preloadMainBundle(options = {}) {
   let base = './'
 
   return {
-    name: 'hermes:preload-main-bundle',
+    name: 'synapse:preload-main-bundle',
     apply: 'build',
     configResolved(config) {
       base = config.base || './'

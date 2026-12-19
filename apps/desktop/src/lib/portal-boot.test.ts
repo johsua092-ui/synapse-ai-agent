@@ -17,7 +17,7 @@ vi.mock('../store/portal-density', () => ({ installPortalDensityAttribute: vi.fn
 vi.mock('../store/portal-reading-width', () => ({ installPortalReadingWidthAttribute: vi.fn() }))
 vi.mock('../store/portal-sidebar-style', () => ({ installPortalSidebarStyleAttribute: vi.fn() }))
 
-const shellKey = 'hermes.desktop.agentShell.v1'
+const shellKey = 'synapse.desktop.agentShell.v1'
 const cleanups: (() => void)[] = []
 
 type Installers = Record<

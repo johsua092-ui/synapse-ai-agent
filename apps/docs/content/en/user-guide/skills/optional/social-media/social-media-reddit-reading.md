@@ -14,10 +14,10 @@ Read Reddit: subreddits, search, threads, users. No browser.
 
 | | |
 |---|---|
-| Source | Optional — install with `hermes skills install official/social-media/reddit-reading` |
+| Source | Optional — install with `synapse skills install official/social-media/reddit-reading` |
 | Path | `optional-skills/social-media/reddit-reading` |
 | Version | `1.0.0` |
-| Author | Teknium (teknium1), Hermes Agent |
+| Author | Teknium (teknium1), Synapse Agent |
 | License | MIT |
 | Platforms | linux, macos, windows |
 | Tags | `Reddit`, `Social Media`, `Research`, `Discussions`, `Community` |
@@ -26,7 +26,7 @@ Read Reddit: subreddits, search, threads, users. No browser.
 ## Reference: full SKILL.md
 
 :::info
-The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
+The following is the complete skill definition that Synapse loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 :::
 
 # Reddit Reading Skill
@@ -54,7 +54,7 @@ returns thinner data (no scores, top-level comments only), which is fine for a f
 
 **Optional upgrade (app credentials, still no user login):** for sustained use or full
 data, register a free "script" type app at https://www.reddit.com/prefs/apps and put its
-two values in `~/.hermes/.env`:
+two values in `~/.synapse/.env`:
 
 ```
 REDDIT_CLIENT_ID=...
@@ -81,7 +81,7 @@ Run every command through `terminal` with the skill-relative script path:
 ```bash
 python3 scripts/reddit.py doctor                                  # which backend, current rate-limit window
 python3 scripts/reddit.py sub LocalLLaMA --sort hot --limit 15
-python3 scripts/reddit.py search "hermes agent" --sub LocalLLaMA --sort new
+python3 scripts/reddit.py search "synapse agent" --sub LocalLLaMA --sort new
 python3 scripts/reddit.py thread https://www.reddit.com/r/x/comments/abc123/slug/ --limit 40
 python3 scripts/reddit.py user spez --limit 10
 python3 scripts/reddit.py --json search "topic"                  # machine-readable
@@ -118,7 +118,7 @@ than stopping at titles; the listing only carries the first ~300 characters of e
 
 ⑤ If the user needs sustained Reddit access (monitoring, more than ~10 calls), stop and
 ask them to register the app credentials (Prerequisites) rather than grinding through the
-throttle. Tell them plainly: it is a free app registration, not logging Hermes into their
+throttle. Tell them plainly: it is a free app registration, not logging Synapse into their
 account. Never ask for a Reddit password or browser cookies.
 
 ## Pitfalls

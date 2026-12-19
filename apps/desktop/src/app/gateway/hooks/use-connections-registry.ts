@@ -62,7 +62,7 @@ export function useConnectionsRegistry(): void {
       }
     }
 
-    const off = window.hermesDesktop?.connections?.onChanged?.(() => void refresh())
+    const off = window.synapseDesktop?.connections?.onChanged?.(() => void refresh())
     window.addEventListener('focus', onFocus)
     void refresh()
 

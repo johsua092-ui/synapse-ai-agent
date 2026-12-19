@@ -49,7 +49,7 @@ vi.mock('react-router', () => ({
 }))
 
 vi.mock('@/lib/api', () => ({
-  HERMES_BASE_PATH: '',
+  SYNAPSE_BASE_PATH: '',
   api: { getModelInfo: apiMocks.getModelInfo },
   buildWsUrl: apiMocks.buildWsUrl
 }))

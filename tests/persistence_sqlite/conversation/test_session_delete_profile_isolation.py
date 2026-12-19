@@ -2,7 +2,7 @@
 
 The desktop bug is routing: messaging rows owned by ``winefox`` were DELETE'd
 against the primary ``default`` backend. This uses real state.db files under a
-temp HERMES_HOME (two profile databases, no mocks) and shows:
+temp SYNAPSE_HOME (two profile databases, no mocks) and shows:
 
 - default DELETE does not remove the winefox row (already_absent)
 - winefox DELETE removes it
@@ -25,7 +25,7 @@ def _profile_db(home, name: str) -> StoreHolder:
 
 
 def test_delete_against_default_does_not_remove_winefox_messaging_session(tmp_path):
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".synapse"
     default_db = _profile_db(home, "default")
     winefox_db = _profile_db(home, "winefox")
     sid = "tg-winefox-realpath"

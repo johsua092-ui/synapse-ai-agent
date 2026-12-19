@@ -15,7 +15,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from hermes_cli.update_channel import STABLE_TAG_RE
+from synapse_cli.update_channel import STABLE_TAG_RE
 
 # Groups: base X.Y.Z (major at most three digits, so a CalVer tag is never a base), PR number,
 # 7-hex commit, arch (single-arch images only), "-desktop". [0-9] because \d also matches

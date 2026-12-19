@@ -56,7 +56,7 @@ def private_listener_port() -> int:
     is not a port fails rather than falling back to a random port such a rule would block anyway.
     """
     from gateway.webapp_listener import configured_port
-    from hermes_cli.config import load_config_readonly
+    from synapse_cli.config import load_config_readonly
 
     section = load_config_readonly().get("gateway")
     value = section.get("api_port") if isinstance(section, dict) else None
@@ -162,8 +162,8 @@ async def start_gateway_runtime_api(runner, *, address_wait: float = WEBAPP_ADDR
         STARTING, bind_origin, browser_session_token, dial_origin, listener_plan,
         register_control_verbs,
     )
-    from hermes_constants import get_hermes_home
-    home = get_hermes_home()
+    from synapse_constants import get_synapse_home
+    home = get_synapse_home()
     # The bootstrap registered these before its control socket answered; a runner started without it
     # (an embedded gateway) gets them here, before the listener's slow start.
     register_control_verbs(runner, home)

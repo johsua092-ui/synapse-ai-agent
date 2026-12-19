@@ -12,14 +12,14 @@ from unittest.mock import patch
 
 import pytest
 
-from hermes_constants import apply_secure_dir_policy
+from synapse_constants import apply_secure_dir_policy
 
 
 def _isolate_policy_env(monkeypatch):
-    monkeypatch.delenv("HERMES_HOME_MODE", raising=False)
-    monkeypatch.delenv("HERMES_UID", raising=False)
-    monkeypatch.delenv("HERMES_GID", raising=False)
-    monkeypatch.setattr("hermes_constants.get_managed_system", lambda home=None: None)
+    monkeypatch.delenv("SYNAPSE_HOME_MODE", raising=False)
+    monkeypatch.delenv("SYNAPSE_UID", raising=False)
+    monkeypatch.delenv("SYNAPSE_GID", raising=False)
+    monkeypatch.setattr("synapse_constants.get_managed_system", lambda home=None: None)
 
 
 @pytest.mark.platforms("posix")  # POSIX file modes
@@ -32,7 +32,7 @@ def test_owner_only_dir_skips_container_probe_entirely(tmp_path, monkeypatch):
     def _probe_must_not_run():
         raise AssertionError("already-owner-only dir must not re-run container detection")
 
-    monkeypatch.setattr("hermes_constants._container_or_chmod_skipped", _probe_must_not_run)
+    monkeypatch.setattr("synapse_constants._container_or_chmod_skipped", _probe_must_not_run)
     apply_secure_dir_policy(d)  # returns through the fast path without raising
 
 
@@ -45,7 +45,7 @@ def test_wrong_mode_dir_still_runs_full_policy(tmp_path, monkeypatch):
 
     probed: list[int] = []
     monkeypatch.setattr(
-        "hermes_constants._container_or_chmod_skipped", lambda: probed.append(1) or True,
+        "synapse_constants._container_or_chmod_skipped", lambda: probed.append(1) or True,
     )
     apply_secure_dir_policy(d)
     assert probed == [1]
@@ -56,13 +56,13 @@ def test_wrong_mode_dir_still_runs_full_policy(tmp_path, monkeypatch):
 @pytest.mark.platforms("posix")  # POSIX file modes
 @pytest.mark.parametrize(("start_mode", "env", "expected"), [
     (0o1700, {}, 0o700),  # owner bits match but a special bit is set: the chmod still clears it
-    (0o700, {"HERMES_HOME_MODE": "0750"}, 0o750),  # an explicit mode wins over an owner-only dir
+    (0o700, {"SYNAPSE_HOME_MODE": "0750"}, 0o750),  # an explicit mode wins over an owner-only dir
 ], ids=["special-bit", "explicit-mode"])
 def test_special_bits_or_explicit_mode_still_run_full_policy(tmp_path, monkeypatch, start_mode, env, expected):
     _isolate_policy_env(monkeypatch)
     for name, value in env.items():
         monkeypatch.setenv(name, value)
-    monkeypatch.setattr("hermes_constants._container_or_chmod_skipped", lambda: False)
+    monkeypatch.setattr("synapse_constants._container_or_chmod_skipped", lambda: False)
     d = tmp_path / "cron"
     d.mkdir()
     os.chmod(d, start_mode)
@@ -71,16 +71,16 @@ def test_special_bits_or_explicit_mode_still_run_full_policy(tmp_path, monkeypat
 
 
 @pytest.mark.platforms("posix")  # POSIX file modes
-def test_hermes_uid_set_bypasses_fast_path(tmp_path, monkeypatch):
-    """HERMES_UID deployments still need the chown on every call, so the fast path must not
+def test_synapse_uid_set_bypasses_fast_path(tmp_path, monkeypatch):
+    """SYNAPSE_UID deployments still need the chown on every call, so the fast path must not
     fire even when the mode already matches."""
     _isolate_policy_env(monkeypatch)
-    monkeypatch.setenv("HERMES_UID", "1000")
+    monkeypatch.setenv("SYNAPSE_UID", "1000")
     d = tmp_path / "cron"
     d.mkdir()
     os.chmod(d, 0o700)
 
-    monkeypatch.setattr("hermes_constants._container_or_chmod_skipped", lambda: True)
+    monkeypatch.setattr("synapse_constants._container_or_chmod_skipped", lambda: True)
     with patch.object(os, "chown") as mock_chown:
         apply_secure_dir_policy(d)
     mock_chown.assert_called_once_with(d, 1000, -1)

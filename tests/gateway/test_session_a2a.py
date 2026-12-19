@@ -21,7 +21,7 @@ async def test_forwarded_identity_survives_reconnect_without_policy_override(tmp
     from gateway.session_policy import build_policy
     from persistence.core.errors import AuthorityRefusal
 
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SYNAPSE_HOME', str(tmp_path))
     monkeypatch.setattr(run, '_load_gateway_config', lambda: {'model': {'default': 'fixture'}, 'platform_toolsets': {'cli': []}})
     monkeypatch.setattr(run, '_resolve_gateway_model', lambda config: 'fixture')
     store = SessionStore(tmp_path / 'sessions', GatewayConfig())
@@ -74,7 +74,7 @@ async def test_forwarding_does_not_merge_lossy_context_or_peer_identity(tmp_path
     from gateway.session_authority import initialize_session_authority
     from gateway import run
 
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SYNAPSE_HOME', str(tmp_path))
     monkeypatch.setattr(run, '_load_gateway_config', lambda: {'model': {'default': 'fixture'}, 'platform_toolsets': {'cli': []}})
     monkeypatch.setattr(run, '_resolve_gateway_model', lambda config: 'fixture')
     store = SessionStore(tmp_path / 'sessions', GatewayConfig())
@@ -130,7 +130,7 @@ async def test_forwarded_turns_are_authored_by_the_peer_for_memory_attribution(t
     from gateway.session_authority import admission_row
     from gateway import run
 
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SYNAPSE_HOME', str(tmp_path))
     monkeypatch.setattr(run, '_load_gateway_config', lambda: {'model': {'default': 'fixture'}, 'platform_toolsets': {'cli': []}})
     monkeypatch.setattr(run, '_resolve_gateway_model', lambda config: 'fixture')
     store = SessionStore(tmp_path / 'sessions', GatewayConfig())
@@ -171,8 +171,8 @@ async def test_forward_wakes_on_the_completion_frame_instead_of_a_fixed_100ms_po
     import asyncio
     import time
     from websockets.asyncio.server import serve
-    from hermes_cli import gateway_client
-    from hermes_cli import gateway_runtime
+    from synapse_cli import gateway_client
+    from synapse_cli import gateway_runtime
     from gateway.session_a2a import forward_to_owner
 
     calls = []
@@ -191,7 +191,7 @@ async def test_forward_wakes_on_the_completion_frame_instead_of_a_fixed_100ms_po
                         'type': 'message.complete', 'session_id': 's', 'payload': {'admission_id': 'adm'}}}))
                 asyncio.ensure_future(complete())
 
-    async with serve(owner, '127.0.0.1', 0, subprotocols=['hermes-gateway-v1']) as server:
+    async with serve(owner, '127.0.0.1', 0, subprotocols=['synapse-gateway-v1']) as server:
         port = server.sockets[0].getsockname()[1]
         endpoint = SimpleNamespace(api_origin=f'http://127.0.0.1:{port}')
         monkeypatch.setattr(gateway_runtime, 'ensure_gateway_runtime',
@@ -214,7 +214,7 @@ async def test_forward_to_owner_survives_stalled_loopback_gateway_without_ping_t
     import threading
     from websockets.asyncio.client import connect as websocket_connect
     from websockets.asyncio.server import serve
-    from hermes_cli import gateway_client, gateway_runtime
+    from synapse_cli import gateway_client, gateway_runtime
     from gateway.session_a2a import forward_to_owner
 
     ready = queue.Queue()
@@ -234,7 +234,7 @@ async def test_forward_to_owner_survives_stalled_loopback_gateway_without_ping_t
             }))
 
     async def server_main():
-        async with serve(owner, '127.0.0.1', 0, ping_interval=None, subprotocols=['hermes-gateway-v1']) as server:
+        async with serve(owner, '127.0.0.1', 0, ping_interval=None, subprotocols=['synapse-gateway-v1']) as server:
             stopped = asyncio.Event()
             ready.put((next(iter(server.sockets)).getsockname()[1], asyncio.get_running_loop(), stopped))
             await stopped.wait()
@@ -263,7 +263,7 @@ async def test_forward_to_owner_survives_stalled_loopback_gateway_without_ping_t
             ping_interval=0.05,
             ping_timeout=0.05,
             close_timeout=0.05,
-            subprotocols=['hermes-gateway-v1'],
+            subprotocols=['synapse-gateway-v1'],
         ) as control:
             forward_task = asyncio.create_task(
                 forward_to_owner(

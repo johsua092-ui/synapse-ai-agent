@@ -97,7 +97,7 @@ def _no_background_titles(monkeypatch):
 def _run_turn_that_compacts_at_start(store, monkeypatch, *, in_place, override=False):
     """One turn on a seeded session whose engine compacts at turn start -> (agent, seeded session id, live
     text, what the pre_llm_call hook was handed)."""
-    from hermes_cli import plugins
+    from synapse_cli import plugins
 
     hook_histories = []
     monkeypatch.setitem(plugins.get_plugin_manager()._hooks, "pre_llm_call",

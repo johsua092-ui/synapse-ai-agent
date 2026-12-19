@@ -29,8 +29,8 @@ vi.mock('@/i18n', () => ({
   useI18n: () => ({ t: { desktop: { promptFailed: 'prompt failed', stopFailed: 'stop failed' } } })
 }))
 
-vi.mock('@/hermes', () => ({
-  HermesGateway: class {},
+vi.mock('@/synapse', () => ({
+  SynapseGateway: class {},
   PROMPT_SUBMIT_REQUEST_TIMEOUT_MS: 1_000,
   setApiRequestProfile: vi.fn(),
   transcribeAudio: vi.fn()

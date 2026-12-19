@@ -42,9 +42,9 @@ def _authority_profile_name(runner, authority) -> str | None:
     if home:
         with suppress(Exception):
             from pathlib import Path
-            from hermes_constants import get_default_hermes_root
+            from synapse_constants import get_default_synapse_root
             resolved = Path(str(home)).resolve()
-            root = get_default_hermes_root(home=resolved).resolve()
+            root = get_default_synapse_root(home=resolved).resolve()
             if resolved == root:
                 return 'default'
             if resolved.parent == root / 'profiles' and resolved.name:

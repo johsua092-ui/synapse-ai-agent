@@ -1,6 +1,6 @@
 /** The two fake backends (a source computer and a cloud machine) the agent-transfer tests drive:
  *  every ``/api/ops/*`` route of the transfer contract, in memory. */
-import type { HermesApiRequest } from '@/global'
+import type { SynapseApiRequest } from '@/global'
 
 import { CHUNK_BYTES, cloudEndpoint, type TransferEndpoint, type TransferRequestFn } from './agent-transfer'
 
@@ -13,7 +13,7 @@ export const unb64 = (data: string) => Uint8Array.from(atob(data), c => c.charCo
 
 export interface Call {
   owner: TransferEndpoint
-  req: HermesApiRequest
+  req: SynapseApiRequest
 }
 
 export interface FakeOptions {
@@ -33,7 +33,7 @@ export interface FakeOptions {
   messagingOff?: string[]
   /** How many scheduled jobs the cloud agent's finished restore reports it paused. */
   routinesPaused?: number
-  /** How many jobs the source's `hermes backup --routines-paused` reports it paused. */
+  /** How many jobs the source's `synapse backup --routines-paused` reports it paused. */
   backupPaused?: number
 }
 
@@ -49,7 +49,7 @@ export function fakeBackends(archive: Uint8Array, options: FakeOptions = {}) {
   const uploads = new Map<string, Uint8Array>()
   let uploadSeq = 0
 
-  type Handler = (req: HermesApiRequest, params: URLSearchParams, side: string, path: string) => unknown
+  type Handler = (req: SynapseApiRequest, params: URLSearchParams, side: string, path: string) => unknown
 
   const sourceChunk: Handler = (_req, params) => {
     if (sourceFailures > 0) {
@@ -93,7 +93,7 @@ export function fakeBackends(archive: Uint8Array, options: FakeOptions = {}) {
       throw new Error('409: {"detail": "size mismatch"}')
     }
 
-    return { archive: '/home/u/.hermes/backups/in.zip', keep_host: true, name: 'import', ok: true, pid: 1 }
+    return { archive: '/home/u/.synapse/backups/in.zip', keep_host: true, name: 'import', ok: true, pid: 1 }
   }
 
   const actionStatus: Handler = (_req, _params, side, path) => {
@@ -134,12 +134,12 @@ export function fakeBackends(archive: Uint8Array, options: FakeOptions = {}) {
   }
 
   const routes: Record<string, Handler> = {
-    '/api/ops/transfer/pack': () => ({ archive: '/home/u/.hermes/backups/b.zip', profiles: [{ name: 'coder', sign_ins: [] }] }),
+    '/api/ops/transfer/pack': () => ({ archive: '/home/u/.synapse/backups/b.zip', profiles: [{ name: 'coder', sign_ins: [] }] }),
     '/api/ops/transfer/pack/discard': () => ({ ok: true }),
     '/api/ops/transfer/profiles': req => (req.method === 'POST' ? restore(req, new URLSearchParams(), '', '') && { action_id: undoArchive ?? 'run-1', name: 'profiles', ok: true } : { host: 'box', names: ['default'] }),
     '/api/ops/transfer/profiles/status': runStatus,
     '/api/ops/transfer/profiles/undo': () => ({ failed: [], ok: true, removed: ['coder'] }),
-    '/api/ops/backup': () => ({ archive: '/home/u/.hermes/backups/b.zip', name: 'backup' }),
+    '/api/ops/backup': () => ({ archive: '/home/u/.synapse/backups/b.zip', name: 'backup' }),
     '/api/ops/backup/chunk': sourceChunk,
     '/api/ops/import': () => ({ name: 'import', ok: true }),
     '/api/ops/transfer/chunk': targetChunk,
@@ -147,7 +147,7 @@ export function fakeBackends(archive: Uint8Array, options: FakeOptions = {}) {
     '/api/status': () => (keepHost ? { import_keep_host: 1, profile_import: 1, version: 'x' } : { version: 'old' })
   }
 
-  const request: TransferRequestFn = async <T>(owner: TransferEndpoint, req: HermesApiRequest) => {
+  const request: TransferRequestFn = async <T>(owner: TransferEndpoint, req: SynapseApiRequest) => {
     calls.push({ owner, req })
     const [path, query = ''] = req.path.split('?')
     const handler = routes[path] ?? (path.endsWith('/status') ? actionStatus : undefined)

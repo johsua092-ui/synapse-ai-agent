@@ -71,7 +71,7 @@ def _drain_for(delegation_id, timeout=5.0):
 @pytest.mark.parametrize("mode", ["delete", "wal"])
 def test_ledger_write_keeps_configured_state_db_journal_mode(tmp_path, monkeypatch, mode):
     """The ledger opens state.db through its store owner, which keeps the configured journal mode."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     (tmp_path / "config.yaml").write_text(f"database:\n  journal_mode: {mode}\n", encoding="utf-8")
     with closing(sqlite3.connect(tmp_path / "state.db")) as conn:
         assert conn.execute(f"PRAGMA journal_mode={mode}").fetchone()[0] == mode
@@ -92,7 +92,7 @@ def test_ledger_store_preserves_wal_and_applies_macos_durability_barriers(
     tmp_path, monkeypatch
 ):
     """The ledger's state.db connection must carry the macOS write barriers."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     with closing(sqlite3.connect(tmp_path / "state.db")) as seed:
         assert seed.execute("PRAGMA journal_mode=WAL").fetchone()[0] == "wal"
     opened, real_connect = [], sqlite3.connect
@@ -187,7 +187,7 @@ def test_rich_reinjection_block_is_self_contained():
 
 
 def test_failed_registration_releases_the_slot_but_failed_pruning_keeps_the_dispatch(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     ad.claim_completion_delivery("nope", "claim-1")
     ran = []
 
@@ -602,7 +602,7 @@ def test_real_process_restart_restores_owned_completion_once(tmp_path):
     """Real-import E2E: the owning runtime, in a fresh interpreter, restores a prior process's
     result exactly once. Importing the tools graph alone restores nothing (client fence)."""
     repo = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
-    env = {**os.environ, "HERMES_HOME": str(tmp_path), "PYTHONPATH": repo}
+    env = {**os.environ, "SYNAPSE_HOME": str(tmp_path), "PYTHONPATH": repo}
     producer = r'''
 import time
 from agent.subagents import background as ad
@@ -1192,7 +1192,7 @@ def test_child_finished_before_crash_is_recovered_with_its_result(tmp_path):
     """Real-import E2E: a 2-task group unit whose owner dies mid-run replays the finished child's real result
     and marks only the unfinished sibling unknown — a crash costs the stragglers, never the finished work."""
     repo = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
-    env = {**os.environ, "HERMES_HOME": str(tmp_path), "PYTHONPATH": repo}
+    env = {**os.environ, "SYNAPSE_HOME": str(tmp_path), "PYTHONPATH": repo}
     producer = r'''
 import os, sys, time
 from unittest.mock import MagicMock
@@ -1240,7 +1240,7 @@ def test_one_child_unit_keeps_its_finished_child_when_the_owner_dies(tmp_path):
     must replay the child's real result to the parent."""
     repo = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
     marker = tmp_path / "child-returned.flag"
-    env = {**os.environ, "HERMES_HOME": str(tmp_path), "PYTHONPATH": repo, "REPRO_MARKER": str(marker)}
+    env = {**os.environ, "SYNAPSE_HOME": str(tmp_path), "PYTHONPATH": repo, "REPRO_MARKER": str(marker)}
     producer = r'''
 import os, sys, time
 from unittest.mock import MagicMock
@@ -1294,11 +1294,11 @@ print(json.dumps(q.get_nowait(), sort_keys=True))
 @pytest.mark.platforms("posix")  # POSIX mode bits not enforced on Windows
 def test_ledger_write_creates_state_db_0o600_under_permissive_umask(tmp_path, monkeypatch):
     """The ledger shares state.db with every other store user -- a fresh
-    HERMES_HOME must land the file (and its WAL sidecar, if created) at 0o600
+    SYNAPSE_HOME must land the file (and its WAL sidecar, if created) at 0o600
     after a ledger write, even under a permissive process umask."""
     import stat
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     old_umask = os.umask(0o022)
     try:
         ad.claim_completion_delivery("nope", "claim-1")

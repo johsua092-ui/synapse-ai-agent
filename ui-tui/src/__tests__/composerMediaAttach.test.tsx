@@ -1,7 +1,7 @@
 import { EventEmitter } from 'node:events'
 import { PassThrough } from 'node:stream'
 
-import { renderSync } from '@hermes/ink'
+import { renderSync } from '@synapse/ink'
 import React from 'react'
 import { afterEach, expect, it, vi } from 'vitest'
 
@@ -156,7 +156,7 @@ it('/image with a video path attaches it through media.attach as a video chip', 
   expect(h.composer.state.input).toBe('[[ Video: clip.mp4 ]]')
 })
 
-it('an attach the gateway never answers says Hermes is slow, never the method or the timeout', async () => {
+it('an attach the gateway never answers says Synapse is slow, never the method or the timeout', async () => {
   for (const [path, method] of [['/v/clip.mp4', 'media.attach'], ['/i/shot.png', 'image.attach']] as const) {
     const h = mount(new Error(`request timed out after 120s: ${method}`))
     await settle()

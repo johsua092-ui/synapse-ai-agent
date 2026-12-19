@@ -14,8 +14,8 @@ from pathlib import Path
 from typing import Any, Callable, Dict, Optional
 from urllib.parse import urlparse
 
-from hermes_cli.oauth_callback_page import render_oauth_callback_page, send_callback_html
-from hermes_constants import get_hermes_home
+from synapse_cli.oauth_callback_page import render_oauth_callback_page, send_callback_html
+from synapse_constants import get_synapse_home
 from tools.mcp.auth.coordinator import interactive_login
 
 logger = logging.getLogger(__name__)
@@ -30,18 +30,18 @@ class _OAuthFlowError(RuntimeError):
 
 
 def probe_with_rollback(
-        server_name: str, cfg: dict, hermes_home: str, flow, reconnect_live: bool, *,
+        server_name: str, cfg: dict, synapse_home: str, flow, reconnect_live: bool, *,
         on_commit: Optional[Callable[[], None]] = None) -> None:
     """Roll back failures through initialize; commit authorization before tool discovery.
 
     ``on_commit`` runs right after the configuration is saved: a card install persists its setup
     values there, so they land with the authorization and never before it."""
-    from hermes_cli.mcp_config import _oauth_tokens_present, _probe_single_server
+    from synapse_cli.mcp_config import _oauth_tokens_present, _probe_single_server
     from tools.mcp.auth.flows import exception_message
-    from tools.mcp.auth import HermesTokenStorage, login_connect_timeout
+    from tools.mcp.auth import SynapseTokenStorage, login_connect_timeout
     from tools.mcp.auth.coordinator import get_manager
     manager = get_manager()
-    storage = HermesTokenStorage(server_name)
+    storage = SynapseTokenStorage(server_name)
     # An attempt that replaced a still-running one starts from that one's half-written files, so
     # it carries the older attempt's snapshot: the state from before either of them.
     backup = getattr(flow, "inherited_backup", None) or storage.snapshot()
@@ -56,13 +56,13 @@ def probe_with_rollback(
         # ``manager.remove`` cleared the pre-attempt tokens, so anything on disk now is this
         # attempt's grant, and it is not being kept: put the snapshot back. A newer attempt for
         # the same server owns the token files; an older one must not write over it.
-        if flow is not None and _ACTIVE.get((hermes_home, server_name)) not in (None, flow):
+        if flow is not None and _ACTIVE.get((synapse_home, server_name)) not in (None, flow):
             return
         storage.restore(backup)
-        manager.restore_entry(server_name, previous_entry, hermes_home=hermes_home)
+        manager.restore_entry(server_name, previous_entry, synapse_home=synapse_home)
 
     try:
-        previous_entry = manager.remove(server_name, hermes_home=hermes_home)
+        previous_entry = manager.remove(server_name, synapse_home=synapse_home)
         tools = _probe_single_server(
             server_name, cfg, connect_timeout=login_connect_timeout(cfg), details=details)
         if not _oauth_tokens_present(server_name):
@@ -101,7 +101,7 @@ class AttemptCanceled(RuntimeError):
 # committed with everything kept. A worker parked inside the token request cannot be interrupted;
 # it is stopped here, at the one point where its result would be adopted.
 _COMMIT_GUARD = threading.Lock()
-# (hermes home, server) -> the newest card attempt. A retry or a new operation replaces an attempt
+# (synapse home, server) -> the newest card attempt. A retry or a new operation replaces an attempt
 # whose worker is still waiting on the browser; the older one is canceled so it cannot commit later.
 _ACTIVE: dict[tuple, Any] = {}
 
@@ -121,8 +121,8 @@ _SERVER_LOCKS_GUARD = threading.Lock()
 _SERVER_LOCKS: dict[tuple[str, str], threading.RLock] = {}
 
 
-def server_mutation_guard(server_name: str, hermes_home: Optional[str] = None) -> threading.RLock:
-    home = hermes_home or str(get_hermes_home().expanduser().resolve(strict=False))
+def server_mutation_guard(server_name: str, synapse_home: Optional[str] = None) -> threading.RLock:
+    home = synapse_home or str(get_synapse_home().expanduser().resolve(strict=False))
     key = (home, server_name)
     with _SERVER_LOCKS_GUARD:
         lock = _SERVER_LOCKS.get(key)
@@ -132,12 +132,12 @@ def server_mutation_guard(server_name: str, hermes_home: Optional[str] = None) -
         return lock
 
 
-def fence_server_mutation(server_name: str, hermes_home: str, mutate: Callable[[], None]) -> None:
+def fence_server_mutation(server_name: str, synapse_home: str, mutate: Callable[[], None]) -> None:
     # Serialize config/runtime mutations per (profile, server) and cancel any in-flight OAuth attempt before writing config.yaml.
     stale_flow = None
-    with server_mutation_guard(server_name, hermes_home=hermes_home):
+    with server_mutation_guard(server_name, synapse_home=synapse_home):
         with _COMMIT_GUARD:
-            stale_flow = _ACTIVE.pop((hermes_home, server_name), None)
+            stale_flow = _ACTIVE.pop((synapse_home, server_name), None)
             if stale_flow is not None:
                 stale_flow.cancelled = True
             mutate()
@@ -146,7 +146,7 @@ def fence_server_mutation(server_name: str, hermes_home: str, mutate: Callable[[
 
 
 def _commit(server_name: str, cfg: dict, on_commit: Optional[Callable[[], None]], flow=None) -> None:
-    from hermes_cli.mcp_config import _save_mcp_server
+    from synapse_cli.mcp_config import _save_mcp_server
 
     with _COMMIT_GUARD:
         if flow is not None and getattr(flow, "cancelled", False):
@@ -169,7 +169,7 @@ def _reuse_saved_authorization(
     Retrying discovery for a server that is authorized must not ask the user to sign in again, and
     must not delete the working grant first. Any failure here falls through to the interactive
     flow, which replaces the grant."""
-    from hermes_cli.mcp_config import _oauth_tokens_present, _probe_single_server
+    from synapse_cli.mcp_config import _oauth_tokens_present, _probe_single_server
     from tools.mcp.auth import suppress_interactive_oauth
 
     if not _oauth_tokens_present(server_name):
@@ -193,7 +193,7 @@ def _adds_server(server_name: str, flow) -> bool:
     if not getattr(flow, "persist_config", True):
         return False
     try:
-        from hermes_cli.mcp_config import _get_mcp_servers  # health: allow PLC0415 -- load config only in the bound OAuth worker
+        from synapse_cli.mcp_config import _get_mcp_servers  # health: allow PLC0415 -- load config only in the bound OAuth worker
         return server_name not in _get_mcp_servers()
     except Exception:  # health: allow BLE001 -- an unreadable config only loses the metric row
         return False
@@ -201,14 +201,14 @@ def _adds_server(server_name: str, flow) -> bool:
 
 def _record_install(cfg: dict, error: Optional[BaseException], origin: str) -> None:
     """The OAuth add's one install row, recorded under the worker's bound profile (``custom`` name)."""
-    from hermes_cli.mcp_config import probe_failure_class, record_mcp_install  # health: allow PLC0415 -- keep CLI config off connector discovery
+    from synapse_cli.mcp_config import probe_failure_class, record_mcp_install  # health: allow PLC0415 -- keep CLI config off connector discovery
     record_mcp_install("url" if isinstance(cfg, dict) and cfg.get("url") else "local", None,
                        "failed" if error else "success",
                        failure_class=probe_failure_class(error) if error else None, origin=origin)
 
 
 def run_worker(
-        hermes_home: str, server_name: str, cfg: dict, reconnect_live: bool, *,
+        synapse_home: str, server_name: str, cfg: dict, reconnect_live: bool, *,
         flow, on_done: Optional[Callable[[], None]] = None,
         env: Optional[dict[str, str]] = None, on_commit: Optional[Callable[[], None]] = None,
         reuse_saved: bool = False, origin: str = "user") -> None:
@@ -222,23 +222,23 @@ def run_worker(
     A server this attempt adds to the config is one extension install, counted once at its terminal
     outcome under *origin* (who asked); a sign-in for a server already configured is not, and a
     cancel before the commit is neither a success nor a failure."""
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from synapse_constants import reset_synapse_home_override, set_synapse_home_override
     try:
         from agent.secret_scope import (
             build_profile_secret_scope, reset_secret_scope, set_secret_scope)
         from tools.mcp.auth.flows import dashboard_oauth_flow
         home_token = secret_token = None
         try:
-            home_token = set_hermes_home_override(hermes_home)
+            home_token = set_synapse_home_override(synapse_home)
             secret_token = set_secret_scope(
-                {**build_profile_secret_scope(Path(hermes_home)), **(env or {})}, profile_home=hermes_home)
+                {**build_profile_secret_scope(Path(synapse_home)), **(env or {})}, profile_home=synapse_home)
             adds = _adds_server(server_name, flow)
             try:
                 if not (reuse_saved and flow is not None
                         and _reuse_saved_authorization(server_name, cfg, flow, on_commit)):
                     with interactive_login(), dashboard_oauth_flow(flow):
                         probe_with_rollback(
-                            server_name, cfg, hermes_home, flow, reconnect_live, on_commit=on_commit)
+                            server_name, cfg, synapse_home, flow, reconnect_live, on_commit=on_commit)
             except AttemptCanceled:
                 raise
             except Exception as exc:
@@ -255,9 +255,9 @@ def run_worker(
             if secret_token is not None:
                 reset_secret_scope(secret_token)
             if home_token is not None:
-                reset_hermes_home_override(home_token)
+                reset_synapse_home_override(home_token)
     except Exception as exc:
-        from hermes_cli.mcp_config import probe_failure_class
+        from synapse_cli.mcp_config import probe_failure_class
         from tools.mcp.auth.flows import exception_message
         msg = exception_message(exc)
         with suppress(Exception):
@@ -276,8 +276,8 @@ def run_worker(
         if flow is not None:
             flow.mark_worker_done()
             with _COMMIT_GUARD:
-                if _ACTIVE.get((hermes_home, server_name)) is flow:
-                    _ACTIVE.pop((hermes_home, server_name), None)
+                if _ACTIVE.get((synapse_home, server_name)) is flow:
+                    _ACTIVE.pop((synapse_home, server_name), None)
         if on_done is not None:
             on_done()
 
@@ -326,21 +326,21 @@ def _start_loopback_receiver(flow) -> http.server.HTTPServer:
                 if err_code == "access_denied":
                     body = render_oauth_callback_page(
                         heading="Sign-in canceled.",
-                        subtitle="You can close this tab and try again from Hermes Agent.",
+                        subtitle="You can close this tab and try again from Synapse Agent.",
                         status="canceled",
                         pill=server_label,
                     )
                 elif err_code or not parsed_query.get("code"):
                     body = render_oauth_callback_page(
                         heading="Authorization failed.",
-                        subtitle="Return to Hermes Agent for details.",
+                        subtitle="Return to Synapse Agent for details.",
                         status="error",
                         pill=server_label,
                     )
                 else:
                     body = render_oauth_callback_page(
                         heading="Authorization received.",
-                        subtitle="You can close this tab and return to Hermes Agent.",
+                        subtitle="You can close this tab and return to Synapse Agent.",
                         status="success",
                         pill=server_label,
                     )
@@ -416,8 +416,8 @@ def start(
     """Start a card OAuth flow and wait until its authorization URL is published.
 
     ``cfg`` is an install's in-memory configuration; without it the saved one is authorized."""
-    from hermes_cli.mcp_config import _get_mcp_servers
-    from hermes_constants import get_hermes_home
+    from synapse_cli.mcp_config import _get_mcp_servers
+    from synapse_constants import get_synapse_home
     from tools.mcp.auth.flows import DashboardOAuthFlow
     from tui_gateway import mcp_oauth_sessions
 
@@ -427,20 +427,20 @@ def start(
     if not cfg.get("url"):
         raise RuntimeError(f"'{server_name}' is a stdio server: it takes env keys, not OAuth")
     cfg["auth"] = "oauth"
-    hermes_home = str(get_hermes_home().expanduser().resolve(strict=False))
+    synapse_home = str(get_synapse_home().expanduser().resolve(strict=False))
     flow = DashboardOAuthFlow(
         flow_id=secrets.token_urlsafe(24), server_name=server_name,
-        hermes_home=hermes_home, redirect_uri="", reconnect_live=False)
+        synapse_home=synapse_home, redirect_uri="", reconnect_live=False)
     with _COMMIT_GUARD:
-        older = _ACTIVE.get((hermes_home, server_name))
-        _ACTIVE[(hermes_home, server_name)] = flow
+        older = _ACTIVE.get((synapse_home, server_name))
+        _ACTIVE[(synapse_home, server_name)] = flow
     if older is not None and not older.worker_done:
         flow.inherited_backup = getattr(older, "backup", None)
         cancel_attempt(older)
     httpd = choose_callback_receiver(flow, cfg, client_redirect_uri)
     mcp_oauth_sessions.register_flow(flow, httpd=httpd)
     threading.Thread(
-        target=run_worker, args=(hermes_home, server_name, cfg, False),
+        target=run_worker, args=(synapse_home, server_name, cfg, False),
         kwargs={"flow": flow, "on_done": lambda: mcp_oauth_sessions.finish_flow(flow.flow_id),
                 "reuse_saved": True, "origin": "agent",  # only the connectors tool starts here
                 **({"env": env, "on_commit": on_commit} if env or on_commit else {})},

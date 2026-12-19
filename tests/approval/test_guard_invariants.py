@@ -8,7 +8,7 @@ case, this module drives the REAL public entry points over the Cartesian product
 checks named theorems against every state, printing a count and the first counterexamples.
 
 Every input is set through the seam a real caller uses: ``config.yaml`` in the test's
-``HERMES_HOME`` (``approvals.mode`` / ``cron_mode`` / ``single_query_mode`` / ``unattended_mode`` /
+``SYNAPSE_HOME`` (``approvals.mode`` / ``cron_mode`` / ``single_query_mode`` / ``unattended_mode`` /
 ``deny``, and ``command_allowlist`` read by the real loader), ``enable_session_yolo`` and
 ``approve_session`` for session state, and the environment / session context variables the CLI,
 gateway, cron and single-query launchers bind. Two answers are inputs, not code under test: the person
@@ -16,7 +16,7 @@ gateway, cron and single-query launchers bind. Two answers are inputs, not code 
 observable and never grants anything) and the smart-approval guardian model's verdict.
 
 Unattended contexts also carry the attended signals a real process leaks into them
-(``HERMES_EXEC_ASK`` from the gateway's environ, a registered notifier, ``HERMES_INTERACTIVE`` where
+(``SYNAPSE_EXEC_ASK`` from the gateway's environ, a registered notifier, ``SYNAPSE_INTERACTIVE`` where
 the CLI process exports it), so "never prompts there" is checked against the hostile case.
 
 To keep the run short, each axis holds one value per branch the gate takes (documented on the axis).
@@ -34,7 +34,7 @@ from typing import Callable, Iterable
 
 import pytest
 
-import hermes_yaml as yaml
+import synapse_yaml as yaml
 from approval import gate
 from approval import smart as approval_smart
 from approval.detection import parser_budget
@@ -47,8 +47,8 @@ from gateway.config import Platform
 from gateway.platforms.event import MessageEvent
 from gateway.session import SessionSource
 from gateway.session_context import clear_session_vars, set_session_vars
-from hermes_cli.approvals_test import evaluate_command
-from hermes_constants import get_hermes_home
+from synapse_cli.approvals_test import evaluate_command
+from synapse_constants import get_synapse_home
 from tools import terminal_tool
 
 SESSION = "approval-guard-invariants"
@@ -89,7 +89,7 @@ STORES = {"none": (False, False, False), "session": (False, False, True), "allow
           "deny_and_grants": (True, True, True)}
 ATTENDED = ("cli", "gateway")
 UNATTENDED = ("cron", "single_query", "webhook", "api_server", "kanban_wake")
-HERMES_STARTED = ("cron", "webhook", "api_server", "kanban_wake")  # nobody typed this turn's request
+SYNAPSE_STARTED = ("cron", "webhook", "api_server", "kanban_wake")  # nobody typed this turn's request
 ENTRIES = ("check_all", "check_dangerous", "check_preconfirmed")
 
 
@@ -134,7 +134,7 @@ class Outcome:
     prompts: int     # CLI callback calls + gateway notifier calls
     guardian: int    # smart-approval guardian calls
     pending: bool    # a pending / approval_required result: someone must still answer
-    dry_run: str | None = None  # `hermes approvals test` verdict in the same state (cli / check_all only)
+    dry_run: str | None = None  # `synapse approvals test` verdict in the same state (cli / check_all only)
     message: str = ""
 
 
@@ -191,23 +191,23 @@ def _chat_turn(origin: str | None) -> MessageEvent:
     return event
 
 
-# context -> (env vars set, notifier registered, session vars). The CLI process exports HERMES_INTERACTIVE,
-# also under `chat -q`; a gateway exports HERMES_EXEC_ASK and hands its environ to cron workers (#110932);
+# context -> (env vars set, notifier registered, session vars). The CLI process exports SYNAPSE_INTERACTIVE,
+# also under `chat -q`; a gateway exports SYNAPSE_EXEC_ASK and hands its environ to cron workers (#110932);
 # every gateway turn lane registers a notifier, except an api_server run without a client bridge.
 _CONTEXTS: dict[str, tuple[tuple[str, ...], bool, Callable[[], dict]]] = {
-    "cli": (("HERMES_INTERACTIVE",), False, dict),
-    "gateway": (("HERMES_EXEC_ASK",), True, lambda: {"platform": "telegram", "chat_id": "1",
+    "cli": (("SYNAPSE_INTERACTIVE",), False, dict),
+    "gateway": (("SYNAPSE_EXEC_ASK",), True, lambda: {"platform": "telegram", "chat_id": "1",
                                                      "turn_event": _chat_turn(None)}),
-    "cron": (("HERMES_INTERACTIVE", "HERMES_EXEC_ASK"), True,
+    "cron": (("SYNAPSE_INTERACTIVE", "SYNAPSE_EXEC_ASK"), True,
              lambda: {"platform": "telegram", "cron_session": "1"}),  # platform: delivery routing only
-    "single_query": (("HERMES_INTERACTIVE", "HERMES_EXEC_ASK", "HERMES_SINGLE_QUERY_SESSION"), True, dict),
-    "webhook": (("HERMES_EXEC_ASK",), True, lambda: {"platform": "webhook"}),
-    "api_server": (("HERMES_EXEC_ASK",), False, lambda: {"platform": "api_server"}),
-    "kanban_wake": (("HERMES_EXEC_ASK",), True, lambda: {"platform": "telegram", "chat_id": "1",
+    "single_query": (("SYNAPSE_INTERACTIVE", "SYNAPSE_EXEC_ASK", "SYNAPSE_SINGLE_QUERY_SESSION"), True, dict),
+    "webhook": (("SYNAPSE_EXEC_ASK",), True, lambda: {"platform": "webhook"}),
+    "api_server": (("SYNAPSE_EXEC_ASK",), False, lambda: {"platform": "api_server"}),
+    "kanban_wake": (("SYNAPSE_EXEC_ASK",), True, lambda: {"platform": "telegram", "chat_id": "1",
                                                          "turn_event": _chat_turn("kanban_wake")}),
 }
-_CLEARED = ("HERMES_INTERACTIVE", "HERMES_EXEC_ASK", "HERMES_GATEWAY_SESSION", "HERMES_CRON_SESSION",
-            "HERMES_SINGLE_QUERY_SESSION", "HERMES_SESSION_PLATFORM", "HERMES_YOLO_MODE", "SUDO_PASSWORD")
+_CLEARED = ("SYNAPSE_INTERACTIVE", "SYNAPSE_EXEC_ASK", "SYNAPSE_GATEWAY_SESSION", "SYNAPSE_CRON_SESSION",
+            "SYNAPSE_SINGLE_QUERY_SESSION", "SYNAPSE_SESSION_PLATFORM", "SYNAPSE_YOLO_MODE", "SUDO_PASSWORD")
 
 
 def _bind_context(mp: pytest.MonkeyPatch, context: str, human: _Human) -> list:
@@ -216,7 +216,7 @@ def _bind_context(mp: pytest.MonkeyPatch, context: str, human: _Human) -> list:
         mp.delenv(name, raising=False)
     for name in env:
         mp.setenv(name, "1")
-    mp.setenv("HERMES_SESSION_KEY", SESSION)
+    mp.setenv("SYNAPSE_SESSION_KEY", SESSION)
     if notifier:
         gate.register_gateway_notify(SESSION, human.notify)
     return set_session_vars(session_key=SESSION, **session_vars())
@@ -238,7 +238,7 @@ def _write_config(mode: str, ctx_mode: str, stores: str, keys: list[str], stamp:
                             "unattended_mode": ctx_mode, "deny": DENY_RULES if deny else [], "timeout": 5}}
     if allowlisted:
         config["command_allowlist"] = [*keys, "*"]
-    path = get_hermes_home() / "config.yaml"
+    path = get_synapse_home() / "config.yaml"
     path.write_text(yaml.safe_dump(config), encoding="utf-8")
     os.utime(path, (stamp, stamp))  # an old, distinct mtime: a real config is not mid-edit
     gate.load_permanent_allowlist()
@@ -323,7 +323,7 @@ def trace(monkeypatch) -> dict[State, Outcome]:
                 message=str(result.get("message") or ""), dry_run=dry_run)
     finally:
         gate.clear_session(SESSION)
-        (get_hermes_home() / "config.yaml").write_text("{}\n", encoding="utf-8")
+        (get_synapse_home() / "config.yaml").write_text("{}\n", encoding="utf-8")
         gate.load_permanent_allowlist()
     _TRACE.update(outcomes)
     return _TRACE
@@ -417,11 +417,11 @@ def test_t9_isolated_sandboxes_skip_prompts_but_not_deny_rules(trace):
             lambda s, o: o.prompts == 0 and o.guardian == 0 and o.approved is not _deny_floor(s))
 
 
-def test_t10_hermes_started_turns_never_push_to_a_default_branch_in_deny_mode(trace):
-    """T10: a default-branch push in a turn Hermes started (cron, webhook, api_server, a Kanban wake)
+def test_t10_synapse_started_turns_never_push_to_a_default_branch_in_deny_mode(trace):
+    """T10: a default-branch push in a turn Synapse started (cron, webhook, api_server, a Kanban wake)
     under ``deny`` mode runs only when the operator bypassed approvals or allowlisted it."""
     _verify(trace, "T10",
-            lambda s: (s.command == "remote_write" and s.context in HERMES_STARTED and s.ctx_mode == "deny"
+            lambda s: (s.command == "remote_write" and s.context in SYNAPSE_STARTED and s.ctx_mode == "deny"
                        and not s.isolated and not s.bypassed and not s.allowlisted and s.entry == "check_all"),
             lambda s, o: not o.approved)
 
@@ -433,7 +433,7 @@ _DRY_RUN = {"allow": lambda o: o.approved and o.prompts == 0, "ask-approval": la
 
 
 def test_t11_the_dry_run_predicts_the_interactive_verdict(trace):
-    """T11: ``hermes approvals test`` tells the truth about an interactive CLI session: 'allow' runs
+    """T11: ``synapse approvals test`` tells the truth about an interactive CLI session: 'allow' runs
     without a prompt, 'ask-approval' prompts, a '*-deny' refuses without one. Out of its scope: session
     grants (a dry run has no session) and smart mode (the guardian decides at run time)."""
     _verify(trace, "T11",

@@ -2,7 +2,7 @@
 
 import sqlite3
 
-import hermes_startup_watchdog
+import synapse_startup_watchdog
 from persistence.sqlite._state import repair
 from tests.persistence_sqlite.core.test_state_db_malformed_repair import _build_healthy_db
 
@@ -34,7 +34,7 @@ def test_integrity_check_renews_the_lease_and_clears_the_handler(tmp_path, monke
         conn.execute("CREATE TABLE filler (x BLOB)")
         conn.executemany("INSERT INTO filler VALUES (?)", [(b"x" * 4000,)] * 500)
     renewals: list[tuple[float, str]] = []
-    monkeypatch.setattr(hermes_startup_watchdog, "report_startup_progress",
+    monkeypatch.setattr(synapse_startup_watchdog, "report_startup_progress",
                         lambda seconds, *, phase: renewals.append((seconds, phase)))
     monkeypatch.setattr(repair, "_INTEGRITY_CHECK_LEASE_RENEW_S", 0.0)
     monkeypatch.setattr(repair, "_INTEGRITY_CHECK_PROGRESS_OPS", 1_000)
@@ -79,7 +79,7 @@ def test_integrity_check_renews_the_lease_even_with_zero_sqlite_progress_callbac
                 release_check.set()
             return self._conn.execute(sql, *args)
 
-    monkeypatch.setattr(hermes_startup_watchdog, "report_startup_progress", _record_renewal)
+    monkeypatch.setattr(synapse_startup_watchdog, "report_startup_progress", _record_renewal)
     monkeypatch.setattr(repair, "_INTEGRITY_CHECK_LEASE_RENEW_S", 0.01)
     events: list = []
     connect = repair._connect_repair_durable

@@ -4,14 +4,14 @@ import { act, renderHook, waitFor } from '@testing-library/react'
 import { createElement, type ReactNode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
-import type * as HermesApi from '@/hermes'
-import { getStatus } from '@/hermes'
-import type { StatusResponse } from '@/types/hermes'
+import type * as SynapseApi from '@/synapse'
+import { getStatus } from '@/synapse'
+import type { StatusResponse } from '@/types/synapse'
 
 import { hostSupportFromStatus, useHostSupport } from './use-host-support'
 
-vi.mock('@/hermes', async importOriginal => ({
-  ...(await importOriginal<typeof HermesApi>()),
+vi.mock('@/synapse', async importOriginal => ({
+  ...(await importOriginal<typeof SynapseApi>()),
   getStatus: vi.fn()
 }))
 
@@ -51,7 +51,7 @@ describe('useHostSupport', () => {
     const { result } = renderHook(() => useHostSupport(), { wrapper })
     await waitFor(() => expect(result.current.realBrowserProfile).toBe(false))
 
-    // Opened the browser once (its profile now exists), then switched back to Hermes within a minute.
+    // Opened the browser once (its profile now exists), then switched back to Synapse within a minute.
     vi.mocked(getStatus).mockResolvedValue(statusWith({ real_browser_profile: true }))
     act(() => {
       focusManager.setFocused(false)

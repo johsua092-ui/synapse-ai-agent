@@ -93,7 +93,7 @@ ARTIFACTS: dict[str, tuple[tuple[str, ...], str | None, str | None]] = {
 # Source test callers that take the overlay commit: they check out `commit` for tests and
 # product alike and bind no package identity to it.
 OVERLAY_CALLERS = ("ci", "nix", "pm-bundle", "termux-checks", "windows-live")
-# Callers that bind package identity to `commit` (HERMES_TESTED_COMMIT is compared with the
+# Callers that bind package identity to `commit` (SYNAPSE_TESTED_COMMIT is compared with the
 # packages' commit), so it stays the release commit; they check out the overlay's test code
 # through their separate `tested-commit` input.
 TESTED_COMMIT_CALLERS = ("install-e2e", "windows-packaged", "macos-packaged-arm64")

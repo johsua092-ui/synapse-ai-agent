@@ -6,66 +6,66 @@ description: "Add or override UI languages for the CLI, gateway, TUI and Desktop
 
 # Language Packs
 
-Hermes ships 17 UI languages (`display.language`). The list is **pluggable**: a language pack is a
-plugin (or a folder in your Hermes home) that adds a new language or overrides the wording of an
+Synapse ships 17 UI languages (`display.language`). The list is **pluggable**: a language pack is a
+plugin (or a folder in your Synapse home) that adds a new language or overrides the wording of an
 existing one — for the Python side (CLI approval prompts, gateway replies, tool verbs, tips), the
-`hermes --tui` interface and the Desktop app, all from one pack.
+`synapse --tui` interface and the Desktop app, all from one pack.
 
 What a pack translates is the **static UI text**. Agent responses, tool output, logs and slash-command
 *names* stay as they are; to make the agent itself answer in another language, say so in your prompt.
 
 ## Where languages come from
 
-When Hermes looks up a string it walks these layers, top first, and takes the first hit:
+When Synapse looks up a string it walks these layers, top first, and takes the first hit:
 
 1. **Plugin language packs** — every installed plugin that declares `provides_locales` (the last one
    loaded wins when two packs cover the same key).
-2. **Your overlay** — `<HERMES_HOME>/locales/<lang>.yaml` (per agent: each agent home has its own
+2. **Your overlay** — `<SYNAPSE_HOME>/locales/<lang>.yaml` (per agent: each agent home has its own
    `locales/` folder).
-3. **Bundled** — the `locales/<lang>.yaml` files shipped with Hermes.
+3. **Bundled** — the `locales/<lang>.yaml` files shipped with Synapse.
 4. The same three layers for English, then the raw key.
 
 Every layer may be **partial**: a pack or overlay only needs the keys it changes.
 
-`hermes config set display.language <id>` accepts any id one of these layers supplies. Unknown ids
+`synapse config set display.language <id>` accepts any id one of these layers supplies. Unknown ids
 are refused with the list of available languages:
 
 ```
-$ hermes config set display.language pl
+$ synapse config set display.language pl
 ✗ Unknown language 'pl' for display.language. Available: en, af, ar, de, es, ...
-  Install a language pack plugin (hermes plugins install <pack>) or drop <HERMES_HOME>/locales/<id>.yaml to add one.
+  Install a language pack plugin (synapse plugins install <pack>) or drop <SYNAPSE_HOME>/locales/<id>.yaml to add one.
 ```
 
 ## Using a pack
 
 ```bash
-hermes plugins install https://github.com/teknium1/hermes-lang-pl   # or a catalog name
-hermes config set display.language pl
+synapse plugins install https://github.com/teknium1/synapse-lang-pl   # or a catalog name
+synapse config set display.language pl
 ```
 
 Restart running gateways/TUIs so they pick up the pack. The TUI and Desktop language switchers list
 bundled languages, your overlay languages and every installed pack by their native name (endonym).
-The `HERMES_LANGUAGE` entry in `.env` still overrides `display.language`.
+The `SYNAPSE_LANGUAGE` entry in `.env` still overrides `display.language`.
 
 ## Writing a pack
 
 A pack needs **no Python code**. Minimal layout:
 
 ```
-hermes-lang-pl/
+synapse-lang-pl/
   plugin.yaml
   locales/
     pl.yaml            # core: Python-side strings (approval.*, gateway.*, cli.*, display.*, slash.*, tips.*, ...)
-    pl.tui.yaml        # optional: hermes --tui strings
-    pl.desktop.yaml    # optional: Hermes Desktop strings
+    pl.tui.yaml        # optional: synapse --tui strings
+    pl.desktop.yaml    # optional: Synapse Desktop strings
 ```
 
 `plugin.yaml`:
 
 ```yaml
-name: hermes-lang-pl
+name: synapse-lang-pl
 version: 1.0.0
-description: Polish language pack for Hermes
+description: Polish language pack for Synapse
 provides_locales:
   - id: pl            # lowercase BCP-47-style tag: pl, pt-br, zh-hant
     endonym: Polski   # shown in language switchers
@@ -82,7 +82,7 @@ When the manifest declares `provides_locales`, the plugin loader registers every
   dotted keys (`approval.denied`, `gateway.goal_cleared`). Copy `en.yaml`, translate the values, delete
   what you do not want to override.
 - **`pl.tui.yaml` / `pl.desktop.yaml`** mirror the English catalogs of the TUI and Desktop apps. The key
-  sets are exported to `locales/_keys.tui.json` and `locales/_keys.desktop.json` in the Hermes repo,
+  sets are exported to `locales/_keys.tui.json` and `locales/_keys.desktop.json` in the Synapse repo,
   which is what the validator checks against.
 - The redesigned Desktop interface keeps some of its wording outside the catalog, one area at a time.
   `pl.desktop.yaml` translates it under `redesign.<area>.*` (for example
@@ -95,7 +95,7 @@ When the manifest declares `provides_locales`, the plugin loader registers every
 ### Placeholders
 
 - Core (Python) strings use **named** placeholders exactly as English does: `"⏳ Draining {count} active agent(s)..."`.
-  Keep every `{name}` from the English value; a missing or misspelled placeholder makes Hermes fall
+  Keep every `{name}` from the English value; a missing or misspelled placeholder makes Synapse fall
   back to the untranslated string for that key.
 - TUI and Desktop entries whose English value is a *function* (it takes arguments) are written in YAML
   as strings with **positional** placeholders: `"{0} of {1} sessions"`.
@@ -103,7 +103,7 @@ When the manifest declares `provides_locales`, the plugin loader registers every
 ### Validate
 
 ```bash
-hermes plugins validate ./hermes-lang-pl
+synapse plugins validate ./synapse-lang-pl
 ```
 
 The validator checks that every declared id has `locales/<id>.yaml`, that each file parses and is
@@ -132,26 +132,26 @@ never changes `display.language`.
 
 ## Personal overrides without a plugin
 
-Drop a partial file into your Hermes home:
+Drop a partial file into your Synapse home:
 
 ```yaml
-# ~/.hermes/locales/en.yaml — only the keys you want to change
+# ~/.synapse/locales/en.yaml — only the keys you want to change
 approval:
   denied: "      ✗ Nope."
 ```
 
-The overlay applies to that agent only (`~/.hermes/profiles/<name>/locales/` for a named agent).
-Overlay files for a language Hermes does not bundle make that language selectable too. Edits are read
+The overlay applies to that agent only (`~/.synapse/profiles/<name>/locales/` for a named agent).
+Overlay files for a language Synapse does not bundle make that language selectable too. Edits are read
 on the next start or the next `display.language` change.
 
 ## Troubleshooting
 
 - **`Unknown language ... for display.language`** — the pack is not installed or not enabled
-  (`hermes plugins list`), or the id in `provides_locales` does not match the file name
+  (`synapse plugins list`), or the id in `provides_locales` does not match the file name
   (`pl` needs `locales/pl.yaml`).
 - **A translated string still shows in English** — the key is not in the English catalog (run
-  `hermes plugins validate`; unknown keys are listed), or the placeholder set differs from English.
+  `synapse plugins validate`; unknown keys are listed), or the placeholder set differs from English.
 - **Language listed but the TUI/Desktop is still English** — the pack has no `.tui.yaml` /
   `.desktop.yaml`; those surfaces render English plus whatever the pack provides. For the 16 bundled
-  languages the TUI ships its own `locales/<lang>.tui.yaml` in the Hermes tree (the Desktop bundles
+  languages the TUI ships its own `locales/<lang>.tui.yaml` in the Synapse tree (the Desktop bundles
   its translations in-app), so a pack for one of those only needs the keys it wants to override.

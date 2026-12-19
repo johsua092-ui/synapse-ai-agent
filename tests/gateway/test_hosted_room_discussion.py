@@ -283,7 +283,7 @@ def test_deterministic_task_fits_existing_driver_and_reconstructs_after_restart(
 
 
 def test_a_machine_named_default_answers_to_its_handle_and_core_aliases():
-    """A Cloud host whose default bot tags as @spark still accepts @default and @hermes."""
+    """A Cloud host whose default bot tags as @spark still accepts @default and @synapse."""
     roster = discussion.validate_roster(
         [
             {"member_id": "m-default", "profile": "default", "handle": "spark", "display_name": "Spark"},
@@ -295,7 +295,7 @@ def test_a_machine_named_default_answers_to_its_handle_and_core_aliases():
     spark = roster[0]
     assert spark.handle == "spark"
     assert discussion.resolve_mentions(("@spark",), roster) == (spark,)
-    assert discussion.resolve_mentions(("@hermes",), roster) == (spark,)
+    assert discussion.resolve_mentions(("@synapse",), roster) == (spark,)
     assert discussion.resolve_mentions(("@default",), roster) == (spark,)
 
 
@@ -340,7 +340,7 @@ def test_member_mention_joins_the_next_round_not_the_current_round(
 def test_member_control_frames_are_relabelled_before_the_next_prompt(
     room_db: tuple[Persistence, dict],
 ):
-    """#111564: a member reply that reproduces a Hermes control frame (mid-turn steer marker, compaction
+    """#111564: a member reply that reproduces a Synapse control frame (mid-turn steer marker, compaction
     handoff, runtime/system notes) must not reach a peer's role=user prompt in its exact trusted shape.
     The genuine user line and the stored member event stay verbatim."""
     from agent.prompt_builder import STEER_MARKER_CLOSE, STEER_MARKER_OPEN
@@ -828,23 +828,23 @@ def test_malformed_log_and_task_reconstruction_fail_closed(
         )
 
 
-def test_validate_roster_does_not_grant_hermes_alias_when_hermes_profile_exists_via_generator():
-    """A one-shot local_profiles iterator must not exhaust before checking for a real hermes profile."""
+def test_validate_roster_does_not_grant_synapse_alias_when_synapse_profile_exists_via_generator():
+    """A one-shot local_profiles iterator must not exhaust before checking for a real synapse profile."""
     roster = discussion.validate_roster(
         [
             {"member_id": "m-default", "profile": "default", "handle": "spark", "display_name": "Spark"},
-            {"member_id": "m-hermes", "profile": "hermes", "handle": "hermes"},
+            {"member_id": "m-synapse", "profile": "synapse", "handle": "synapse"},
             {"member_id": "m-research", "profile": "research", "handle": "research"},
         ],
-        local_profiles=(p for p in ("default", "hermes", "research")),
+        local_profiles=(p for p in ("default", "synapse", "research")),
     )
     by_id = {m.member_id: m for m in roster}
     assert by_id["m-default"].aliases == ("default",)
-    assert by_id["m-hermes"].aliases == ("hermes",)
+    assert by_id["m-synapse"].aliases == ("synapse",)
 
 
-def test_peer_default_does_not_claim_local_hermes_or_default_aliases():
-    """In a multi-machine room, only the local default bot gets @hermes/@default aliases."""
+def test_peer_default_does_not_claim_local_synapse_or_default_aliases():
+    """In a multi-machine room, only the local default bot gets @synapse/@default aliases."""
     roster = discussion.validate_roster(
         [
             {"member_id": "m-local", "profile": "default", "handle": "spark", "display_name": "Spark"},
@@ -866,8 +866,8 @@ def test_peer_default_does_not_claim_local_hermes_or_default_aliases():
         local_profiles=("default", "research"),
     )
     by_id = {m.member_id: m for m in roster}
-    assert by_id["m-local"].aliases == ("default", "hermes")
+    assert by_id["m-local"].aliases == ("default", "synapse")
     assert by_id["m-peer"].aliases == ()
-    assert [m.handle for m in discussion.resolve_mentions(("@hermes summarize the deploy",), roster)] == ["spark"]
+    assert [m.handle for m in discussion.resolve_mentions(("@synapse summarize the deploy",), roster)] == ["spark"]
     assert [m.handle for m in discussion.resolve_mentions(("@default summarize",), roster)] == ["spark"]
-    assert [m.handle for m in discussion.resolve_mentions(("@hermes summarize",), roster, default_all=False)] == ["spark"]
+    assert [m.handle for m in discussion.resolve_mentions(("@synapse summarize",), roster, default_all=False)] == ["spark"]

@@ -408,7 +408,7 @@ def test_planner_is_pure_over_a_routed_and_continued_log(tmp_path, answers):
 
 def test_router_handles_accept_local_default_aliases_without_fanning_out_to_remote(tmp_path):
     """When the local default member's primary handle is the machine name (e.g. ``@spark``),
-    the auto-router still resolves ``@hermes`` / ``@default`` to it instead of falling back."""
+    the auto-router still resolves ``@synapse`` / ``@default`` to it instead of falling back."""
     room = {
         "room_id": "r1",
         "name": "Ops",
@@ -424,6 +424,6 @@ def test_router_handles_accept_local_default_aliases_without_fanning_out_to_remo
     homes = {"default": tmp_path}
     handles = router_call._router_handles(room, homes)
     assert router.parse_router_answer('{"members": ["spark"]}', handles) == ("m-local",)
-    assert router.parse_router_answer('{"members": ["hermes"]}', handles) == ("m-local",)
+    assert router.parse_router_answer('{"members": ["synapse"]}', handles) == ("m-local",)
     assert router.parse_router_answer('{"members": ["default"]}', handles) == ("m-local",)
     assert router.parse_router_answer('{"members": ["atlas"]}', handles) == ("m-remote",)

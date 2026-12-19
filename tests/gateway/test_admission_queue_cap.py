@@ -28,7 +28,7 @@ async def test_queued_inputs_past_the_cap_are_refused_queue_full_and_retries_rep
     with db:
         for n in range(ADMISSION_QUEUE_MAX):
             await _submit(authority, f'r{n}')
-        with caplog.at_level(logging.WARNING, logger='hermes_state'):
+        with caplog.at_level(logging.WARNING, logger='synapse_state'):
             with pytest.raises(AuthorityRefusal) as refused:
                 await _submit(authority, 'overflow')
         assert refused.value.reason == 'queue_full'

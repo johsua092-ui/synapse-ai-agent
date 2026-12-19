@@ -46,7 +46,7 @@ def gateway(tmp_path):
     gw = GatewayProc(tmp_path, srv.base_url, tag=new_tag(), extra_config=extra, extra_env={
         fake_platform.LOOP_AUDIT_ENV: "1", fake_platform.LOOP_AUDIT_SLOW_ENV: str(SLOW_OPEN_MS)})
     for name in PROFILES:
-        home = gw.hermes_home / "profiles" / name
+        home = gw.synapse_home / "profiles" / name
         home.mkdir(parents=True)
         (home / "config.yaml").write_text(chaos_config(srv.base_url), encoding="utf-8")
         (home / ".env").write_text(f"OPENAI_API_KEY=sk-fake-{name}\n{fake_platform.ALLOW_ALL_ENV}=true\n",

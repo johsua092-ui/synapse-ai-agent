@@ -25,7 +25,7 @@ from pm import (
     uv_cache_prune,
     workspace,
 )
-from hermes_cli import runtime_state
+from synapse_cli import runtime_state
 
 pytestmark = pytest.mark.platforms("windows", "posix")
 
@@ -252,7 +252,7 @@ def test_runtime_prepare_and_collect_use_long_root(tmp_path, monkeypatch):
 
 def test_orphan_install_state_collection_uses_long_root(tmp_path, monkeypatch):
     returned, seen = _track_long_root(monkeypatch, install_states, shutil.rmtree, "rmtree")
-    data_root = tmp_path / "hermes"
+    data_root = tmp_path / "synapse"
     installs = data_root / "installs"
     state = installs / "dead-key"
     (state / "inputs").mkdir(parents=True)
@@ -297,7 +297,7 @@ def test_remove_tree_and_collect_generations_use_long_root(tmp_path, monkeypatch
     assert not target.exists()
     assert seen and _was_long_rooted(seen[0][0], returned)
 
-    # hermes_cli.runtime_state.collect_generations
+    # synapse_cli.runtime_state.collect_generations
     project = tmp_path / "project"
     project.mkdir()
     state = tmp_path / "install-state"
@@ -321,11 +321,11 @@ def test_remove_tree_and_collect_generations_use_long_root(tmp_path, monkeypatch
 
 @pytest.mark.parametrize("case", ["committed", "rolled-back", "first-install"])
 def test_plugin_publication_recovery_removes_through_long_root(tmp_path, monkeypatch, case):
-    from hermes_cli import fs_utils
+    from synapse_cli import fs_utils
 
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".synapse"
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     target, backup = home / "plugins" / "published", home / "plugins" / ".previous-probe"
     for tree in (target, backup):
         tree.mkdir(parents=True)

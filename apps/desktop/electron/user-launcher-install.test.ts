@@ -14,15 +14,15 @@ afterEach((): void => {
 })
 
 function sourceTree(root: string): void {
-  fs.mkdirSync(path.join(root, 'hermes_cli'), { recursive: true })
+  fs.mkdirSync(path.join(root, 'synapse_cli'), { recursive: true })
   fs.mkdirSync(path.join(root, 'pm'))
-  fs.writeFileSync(path.join(root, 'hermes_cli', 'main.py'), '')
-  fs.writeFileSync(path.join(root, 'hermes_cli', '_launchers.py'), '')
+  fs.writeFileSync(path.join(root, 'synapse_cli', 'main.py'), '')
+  fs.writeFileSync(path.join(root, 'synapse_cli', '_launchers.py'), '')
 }
 
 function publishLauncher(dir: string, reported: string): string {
   fs.mkdirSync(dir, { recursive: true })
-  const launcher: string = path.join(dir, process.platform === 'win32' ? 'hermes.cmd' : 'hermes')
+  const launcher: string = path.join(dir, process.platform === 'win32' ? 'synapse.cmd' : 'synapse')
 
   const body: string =
     process.platform === 'win32'
@@ -34,8 +34,8 @@ function publishLauncher(dir: string, reported: string): string {
   return launcher
 }
 
-// The reported machine: setup-hermes.sh published ~/.local/bin/hermes for a
-// clone outside ~/.hermes/hermes-agent, and a Finder/Dock launch inherited
+// The reported machine: setup-synapse.sh published ~/.local/bin/synapse for a
+// clone outside ~/.synapse/synapse-agent, and a Finder/Dock launch inherited
 // launchd's PATH, which has no ~/.local/bin. Desktop must still find it.
 test.skipIf(process.platform === 'win32')(
   'a ~/.local/bin launcher resolves its non-canonical install on a GUI PATH without ~/.local/bin',
@@ -44,18 +44,18 @@ test.skipIf(process.platform === 'win32')(
 
     try {
       const home: string = path.join(base, 'home')
-      const root: string = path.join(home, 'src', 'hermes-agent')
+      const root: string = path.join(home, 'src', 'synapse-agent')
       sourceTree(root)
       const launcher: string = publishLauncher(path.join(home, '.local', 'bin'), root)
       vi.stubEnv('HOME', home)
       vi.stubEnv('PATH', '/usr/bin:/bin:/usr/sbin:/sbin')
 
-      const found = userLauncherInstallRoot(false, path.join(home, '.hermes'))
+      const found = userLauncherInstallRoot(false, path.join(home, '.synapse'))
       assert.deepEqual(found, { launcher, root })
 
       const backend = await resolveSourceInstallationBackend(root, ['serve'], {
         isWindows: false,
-        hermesHome: path.join(home, '.hermes')
+        synapseHome: path.join(home, '.synapse')
       })
 
       assert.equal(backend?.command, launcher)
@@ -67,23 +67,23 @@ test.skipIf(process.platform === 'win32')(
   }
 )
 
-test('a user-bin launcher is ignored when it reports no Hermes source tree', (): void => {
+test('a user-bin launcher is ignored when it reports no Synapse source tree', (): void => {
   const base: string = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'user-launcher-')))
 
   try {
     const home: string = path.join(base, 'home')
-    const hermesHome: string = path.join(home, '.hermes')
+    const synapseHome: string = path.join(home, '.synapse')
     const notSource: string = path.join(base, 'elsewhere')
     fs.mkdirSync(notSource)
-    publishLauncher(path.join(hermesHome, 'bin'), notSource)
+    publishLauncher(path.join(synapseHome, 'bin'), notSource)
     vi.stubEnv('HOME', home)
     vi.stubEnv('USERPROFILE', home)
     vi.stubEnv('LOCALAPPDATA', path.join(home, 'AppData', 'Local'))
 
-    assert.equal(userLauncherInstallRoot(process.platform === 'win32', hermesHome), null)
+    assert.equal(userLauncherInstallRoot(process.platform === 'win32', synapseHome), null)
 
     sourceTree(notSource)
-    assert.equal(userLauncherInstallRoot(process.platform === 'win32', hermesHome)?.root, notSource)
+    assert.equal(userLauncherInstallRoot(process.platform === 'win32', synapseHome)?.root, notSource)
   } finally {
     fs.rmSync(base, { recursive: true, force: true })
   }
@@ -100,21 +100,21 @@ test.skipIf(process.platform === 'win32')(
 
     try {
       const home: string = path.join(base, 'home')
-      const hermesHome: string = path.join(home, '.hermes')
-      const launcher: string = path.join(hermesHome, 'bin', 'hermes')
+      const synapseHome: string = path.join(home, '.synapse')
+      const launcher: string = path.join(synapseHome, 'bin', 'synapse')
       fs.mkdirSync(path.dirname(launcher), { recursive: true })
       fs.writeFileSync(launcher, '#!/bin/sh\nexec sleep 30\n', { mode: 0o755 })
       vi.stubEnv('HOME', home)
-      vi.stubEnv('HERMES_PROBE_TIMEOUT_MS', '200')
+      vi.stubEnv('SYNAPSE_PROBE_TIMEOUT_MS', '200')
 
-      const discovery = discoverUserLauncherInstall(false, hermesHome)
+      const discovery = discoverUserLauncherInstall(false, synapseHome)
       assert.deepEqual(discovery, { found: null, timedOut: launcher })
       // The boot rung refuses to read this as "not installed"; --ignore-existing still may.
       assert.throws(() => createInstalledRuntimeGate({}, () => {}).refuseUnconfirmed(discovery.timedOut), /Retry/)
-      createInstalledRuntimeGate({ HERMES_DESKTOP_IGNORE_EXISTING: '1' }, () => {}).refuseUnconfirmed(discovery.timedOut)
+      createInstalledRuntimeGate({ SYNAPSE_DESKTOP_IGNORE_EXISTING: '1' }, () => {}).refuseUnconfirmed(discovery.timedOut)
 
       publishLauncher(path.dirname(launcher), path.join(base, 'elsewhere'))
-      assert.deepEqual(discoverUserLauncherInstall(false, hermesHome), { found: null, timedOut: null })
+      assert.deepEqual(discoverUserLauncherInstall(false, synapseHome), { found: null, timedOut: null })
     } finally {
       fs.rmSync(base, { recursive: true, force: true })
     }
@@ -133,10 +133,10 @@ test.skipIf(process.platform === 'win32')(
 
     try {
       const home: string = path.join(base, 'home')
-      const hermesHome: string = path.join(home, '.hermes')
-      const root: string = path.join(base, 'clone', 'hermes-agent')
+      const synapseHome: string = path.join(home, '.synapse')
+      const root: string = path.join(base, 'clone', 'synapse-agent')
       const runs: string = path.join(base, 'runs')
-      const launcher: string = path.join(hermesHome, 'bin', 'hermes')
+      const launcher: string = path.join(synapseHome, 'bin', 'synapse')
       sourceTree(root)
       fs.mkdirSync(path.dirname(launcher), { recursive: true })
       // Answers discovery, then stalls on every later run (a machine that froze mid-boot).
@@ -146,12 +146,12 @@ test.skipIf(process.platform === 'win32')(
         { mode: 0o755 }
       )
       vi.stubEnv('HOME', home)
-      vi.stubEnv('HERMES_PROBE_TIMEOUT_MS', '200')
+      vi.stubEnv('SYNAPSE_PROBE_TIMEOUT_MS', '200')
 
       await assert.rejects(
         resolvePublishedLauncherInstall(createInstalledRuntimeGate({}, () => {}), ['serve'], {
-          activeRoot: path.join(hermesHome, 'hermes-agent'),
-          hermesHome,
+          activeRoot: path.join(synapseHome, 'synapse-agent'),
+          synapseHome,
           isWindows: false,
           log: () => {}
         }),

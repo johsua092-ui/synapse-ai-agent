@@ -44,12 +44,12 @@ def mount_authority(app, adapter):
         from gateway.run import GatewayRunner
         from gateway.session_authority import initialize_session_authority
         from gateway.session import SessionStore
-        from hermes_constants import get_hermes_home
+        from synapse_constants import get_synapse_home
         runner = GatewayRunner()
         # Route tests mount ONE default-profile authority with no profile reservation; a profiles/
         # directory in the test home must not flip the runner into (unreserved) multiplex mode.
         runner.config.multiplex_profiles = False
-        runner.session_store = SessionStore(sessions_dir=get_hermes_home() / "sessions", config=runner.config)
+        runner.session_store = SessionStore(sessions_dir=get_synapse_home() / "sessions", config=runner.config)
         from persistence_assembly import open_persistence, profile_scope
         authority = await initialize_session_authority(
             runner, profile_id='default', instance_id='route-test',

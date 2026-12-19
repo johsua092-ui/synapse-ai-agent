@@ -60,9 +60,9 @@ def test_first_submit_claims_bot_chat_before_prompt_and_tool_selection(tmp_path,
     home = tmp_path / "profile"
     peer = home / "profiles" / "peer"
     peer.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     (home / "profile.yaml").write_text("display_name: Kevin\n", encoding="utf-8")
-    (peer / "profile.yaml").write_text("ui_meta: {hermes-bots: {}}\n", encoding="utf-8")
+    (peer / "profile.yaml").write_text("ui_meta: {synapse-bots: {}}\n", encoding="utf-8")
     with open_persistence(profile_scope(home=home)) as db:
         for sid in ("first", "duplicate"):
             session = {"session_key": sid, "profile_home": str(home), "source": "gui", "pending_hidden": True,
@@ -82,9 +82,9 @@ def test_branch_does_not_inherit_bot_chat_identity_or_teammate_tools(tmp_path, m
     from tools.message_agent_tool import ensure_message_agent_tool, message_agent_authorized
     from tui_gateway import server
 
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".synapse"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     (home / "profile.yaml").write_text("display_name: FirstBot\n", encoding="utf-8")
     history = [{"role": "user", "content": "hello"}]
     with open_persistence(profile_scope(home=home)) as db:
@@ -103,7 +103,7 @@ def test_branch_does_not_inherit_bot_chat_identity_or_teammate_tools(tmp_path, m
                                    profile_name="default", model="test-model")
             sibling = home / "profiles" / "peer"
             sibling.mkdir(parents=True)
-            (sibling / "profile.yaml").write_text("ui_meta: {hermes-bots: {}}\n", encoding="utf-8")
+            (sibling / "profile.yaml").write_text("ui_meta: {synapse-bots: {}}\n", encoding="utf-8")
             child = agent_for("child")
             try:
                 _restore_or_build_system_prompt(child, None, history)

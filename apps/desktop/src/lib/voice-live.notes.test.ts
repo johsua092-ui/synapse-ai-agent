@@ -8,7 +8,7 @@ import { progressInstruction, type VoiceLiveHandlers, VoiceLiveSession } from '.
 import { voiceFinishedNote, voiceProgressNote } from './voice-progress'
 
 // GPT-Live speaks (paraphrases) every `session.commentary.append`; `session.thinking.append` is
-// context it may use later without saying it. A Hermes status note must only ever travel as
+// context it may use later without saying it. A Synapse status note must only ever travel as
 // thinking, worded as a labelled record, and the result's commentary must be the reply alone.
 
 const handlers: VoiceLiveHandlers = {
@@ -45,7 +45,7 @@ function liveChannel() {
     configurable: true,
     value: { getUserMedia: async () => ({ getAudioTracks: () => [], getTracks: () => [] }) }
   })
-  Object.defineProperty(window, 'hermesDesktop', {
+  Object.defineProperty(window, 'synapseDesktop', {
     configurable: true,
     value: {
       api: vi.fn(async () => ({ ok: true, session: { id: 's1' }, transport: { sdp: 'answer', type: 'answer' } }))
@@ -81,7 +81,7 @@ async function connected(own: Partial<VoiceLiveHandlers> = {}) {
 
 afterEach(() => {
   cleanup()
-  Reflect.deleteProperty(window, 'hermesDesktop')
+  Reflect.deleteProperty(window, 'synapseDesktop')
   Reflect.deleteProperty(globalThis, 'RTCPeerConnection')
   Reflect.deleteProperty(window.navigator, 'mediaDevices')
 })
@@ -171,7 +171,7 @@ describe('GPT-Live status notes', () => {
 
 describe('GPT-Live corrections it keeps to itself', () => {
   // Live, about half the time GPT-Live answered "Actually, swap Paris for Rome" with "Okay, checking
-  // Lisbon, Madrid and Rome" and opened no delegation: the change never reached Hermes, which said
+  // Lisbon, Madrid and Rome" and opened no delegation: the change never reached Synapse, which said
   // the Paris answer or nothing at all.
   it('an utterance with no delegation after a delegated task reaches the hook as an aside, a delegated one does not', async () => {
     vi.useFakeTimers()
@@ -298,7 +298,7 @@ describe('GPT-Live delegating at a pause mid-request', () => {
   })
 })
 
-describe('GPT-Live speech read out for Hermes', () => {
+describe('GPT-Live speech read out for Synapse', () => {
   // The call's clock runs 300 ms behind wall time in these tests (transcripts land a beat late).
   const CALL_START = 1_800_000_000_000
   const at = (callMs: number) => vi.setSystemTime(CALL_START + callMs + 300)
@@ -345,7 +345,7 @@ describe('GPT-Live speech read out for Hermes', () => {
     ])
   })
 
-  // lvf-gpt-02: the voice read Hermes' answer while the transcript of "How's it going?", said before
+  // lvf-gpt-02: the voice read Synapse' answer while the transcript of "How's it going?", said before
   // the hand-off, was still landing; the reading was then captioned as the voice's own words.
   it("a late transcript of words said before the hand-off does not make the reading the voice's own", async () => {
     const { session, spoken, userSays, voiceSays } = await reading()

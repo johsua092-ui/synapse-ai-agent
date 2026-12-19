@@ -7,7 +7,7 @@ prompt cache; the destructive session commands) route through here. Button-UI ad
 Approve Once / Always Approve / Cancel and call ``resolve()``; text-only adapters get a prompt and
 the gateway intercepts ``/approve``, ``/always``, ``/cancel``. State is module-level (like
 ``approval.gate``) so adapters can resolve without a ``GatewayRunner`` backreference. The CLI has its
-own synchronous modal (``_gated_confirm`` in ``hermes_cli/cli_modal_mixin.py``) over the same
+own synchronous modal (``_gated_confirm`` in ``synapse_cli/cli_modal_mixin.py``) over the same
 :func:`typed_choice`, :func:`gate_on` and :func:`persist_opt_out`; ``reload.mcp`` on both RPC
 transports parses its consent once with :func:`mcp_reload_choice` and decides with
 :func:`mcp_reload_refusal` / :func:`mcp_reload_opt_out`.
@@ -204,7 +204,7 @@ def mcp_reload_refusal(choice: Optional[Choice]) -> Optional[dict]:
         return {"status": "cancelled", "message": t("gateway.reload_mcp.cancelled")}
     if choice in ("once", "always"):
         return None
-    from hermes_cli.config import load_config  # health: allow PLC0415 -- the config loader is heavy; only reload.mcp reads it
+    from synapse_cli.config import load_config  # health: allow PLC0415 -- the config loader is heavy; only reload.mcp reads it
 
     try:
         config = load_config()

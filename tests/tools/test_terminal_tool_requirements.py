@@ -116,7 +116,7 @@ class TestCheckFnTransientFailureSuppression:
 
 
     def test_core_tool_drop_after_success_warns_once_never_configured_stays_info(self, monkeypatch, caplog):
-        """A check_fn that drops a ``_HERMES_CORE_TOOLS`` member it had previously admitted logs at
+        """A check_fn that drops a ``_SYNAPSE_CORE_TOOLS`` member it had previously admitted logs at
         WARNING naming the tool (#112649 atom 4): core tools are non-deferrable, so a dropped one
         leaves neither the schema nor the tool_search catalog and the model's "no such tool" is
         accurate. A core tool whose probe never succeeded (unconfigured browser/image_gen/HA on a
@@ -194,9 +194,9 @@ class TestCheckFnTransientFailureSuppression:
             set_multiplex_active,
             set_secret_scope,
         )
-        from hermes_constants import (
-            reset_hermes_home_override,
-            set_hermes_home_override,
+        from synapse_constants import (
+            reset_synapse_home_override,
+            set_synapse_home_override,
         )
         from tools.schemas import _clear_tool_defs_cache, get_tool_definitions
 
@@ -222,7 +222,7 @@ class TestCheckFnTransientFailureSuppression:
         )
         set_multiplex_active(True)
         try:
-            home_a = set_hermes_home_override(str(profile_a))
+            home_a = set_synapse_home_override(str(profile_a))
             secrets_a = set_secret_scope({"PROFILE_CACHE_TEST_TOKEN": "token-a"})
             try:
                 tools_a = get_tool_definitions(
@@ -232,9 +232,9 @@ class TestCheckFnTransientFailureSuppression:
                 )
             finally:
                 reset_secret_scope(secrets_a)
-                reset_hermes_home_override(home_a)
+                reset_synapse_home_override(home_a)
 
-            home_b = set_hermes_home_override(str(profile_b))
+            home_b = set_synapse_home_override(str(profile_b))
             secrets_b = set_secret_scope({})
             try:
                 tools_b = get_tool_definitions(
@@ -244,7 +244,7 @@ class TestCheckFnTransientFailureSuppression:
                 )
             finally:
                 reset_secret_scope(secrets_b)
-                reset_hermes_home_override(home_b)
+                reset_synapse_home_override(home_b)
 
             assert tool_name in {tool["function"]["name"] for tool in tools_a}
             assert tool_name not in {tool["function"]["name"] for tool in tools_b}

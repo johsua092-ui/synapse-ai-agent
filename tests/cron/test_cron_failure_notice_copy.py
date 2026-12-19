@@ -1,4 +1,4 @@
-"""User-facing cron failure notices: plain words, the real output path, and the exact `hermes cron`
+"""User-facing cron failure notices: plain words, the real output path, and the exact `synapse cron`
 command to act on. Contract tests, not snapshots (root AGENTS.md).
 
 The classifier is `agent.error_classifier.classify_api_error`; these tests pin what the copy table
@@ -9,7 +9,7 @@ import re
 
 from cron import scheduler
 from cron.scheduler import _compose_run_delivery, _summarize_cron_failure_for_delivery
-from hermes_constants import display_hermes_home
+from synapse_constants import display_synapse_home
 
 JOB = {"name": "Morning brief", "id": "ab12cd34"}
 _HTTP_LEAD = re.compile(r"failed: (HTTP|Error code:|provider )")
@@ -28,16 +28,16 @@ def test_auth_failure_names_the_pinned_provider_and_the_failing_profile(monkeypa
     """A profile's credentials are its own (93889b770da): the notice must send the operator to
     THIS profile's sign-in for the job's pinned provider, never a bare placeholder (#114012)."""
     _no_chain(monkeypatch)
-    profile_home = tmp_path / ".hermes" / "profiles" / "ops"
+    profile_home = tmp_path / ".synapse" / "profiles" / "ops"
     profile_home.mkdir(parents=True)
     monkeypatch.setenv("HOME", str(tmp_path))
-    monkeypatch.setenv("HERMES_HOME", str(profile_home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(profile_home))
     msg = _summarize_cron_failure_for_delivery(
         {**JOB, "provider": "openai-codex"}, "Error code: 401 - Unauthorized")
-    assert "`hermes -p ops auth add openai-codex --type oauth`" in msg, msg
+    assert "`synapse -p ops auth add openai-codex --type oauth`" in msg, msg
     assert "<provider>" not in msg
     unpinned = _summarize_cron_failure_for_delivery(JOB, "Error code: 401 - Unauthorized")
-    assert "`hermes -p ops auth add <provider>`" in unpinned, unpinned
+    assert "`synapse -p ops auth add <provider>`" in unpinned, unpinned
 
 
 def test_rate_and_usage_limit_phrases_still_yield_a_provider_notice(monkeypatch):
@@ -53,7 +53,7 @@ def test_rate_and_usage_limit_phrases_still_yield_a_provider_notice(monkeypatch)
         msg = _summarize_cron_failure_for_delivery(JOB, text)
         assert "limit" in msg.lower(), msg
         assert not _HTTP_LEAD.search(msg), msg
-        assert "`hermes cron run ab12cd34`" in msg or "`hermes cron edit ab12cd34" in msg, msg
+        assert "`synapse cron run ab12cd34`" in msg or "`synapse cron edit ab12cd34" in msg, msg
 
 
 def test_cron_cause_gloss_is_the_shared_table():
@@ -63,7 +63,7 @@ def test_cron_cause_gloss_is_the_shared_table():
 
     for reason in FAILURE_CAUSE_GLOSS:
         notice = provider_failure_notice("Morning brief", "ab12cd34", reason, backup_provider_phrase="x.")
-        assert notice is not None and "`hermes cron" in notice, reason
+        assert notice is not None and "`synapse cron" in notice, reason
     assert provider_failure_notice("Morning brief", "ab12cd34", "unknown", backup_provider_phrase="x.") is None
 
 
@@ -77,12 +77,12 @@ def test_crashed_monitor_script_is_not_a_provider_failure_and_its_output_stays_l
     """A monitor script that dies before the agent runs is not a provider fault, and its captured
     stderr (a traceback carrying the script's own command line) never reaches chat (#156227,
     #99988): "timed out" read as a model timeout, a third-party "HTTP 403" as a provider sign-in."""
-    from hermes_constants import get_hermes_home
+    from synapse_constants import get_synapse_home
 
     _no_chain(monkeypatch)
     monkeypatch.setattr(scheduler, "_upsert_incident_for_failure", lambda *a, **kw: (False, None))
     monkeypatch.setattr(scheduler, "_failure_streak_nudge", lambda job: "")
-    scripts = get_hermes_home() / "scripts"
+    scripts = get_synapse_home() / "scripts"
     scripts.mkdir(parents=True, exist_ok=True)
     (scripts / "crash_monitor.py").write_text(
         "import sys\n"
@@ -101,8 +101,8 @@ def test_crashed_monitor_script_is_not_a_provider_failure_and_its_output_stays_l
     assert "No model was invoked" in text and "did not finish successfully" in text, text
     assert "model service" not in text and "sign in" not in text.lower(), text
     assert "secret-token" not in text and "Traceback" not in text, text
-    assert f"{display_hermes_home()}/cron/output/ab12cd34/" in text, text
-    assert "`hermes cron runs ab12cd34`" in text, text
+    assert f"{display_synapse_home()}/cron/output/ab12cd34/" in text, text
+    assert "`synapse cron runs ab12cd34`" in text, text
 
 
 def test_a_script_body_too_long_for_a_filename_stays_local(monkeypatch):
@@ -139,7 +139,7 @@ def test_source_shapes_stay_local_while_real_provider_failures_keep_their_notice
     body = '#!/usr/bin/env bash\nTOKEN=x\ncurl -H "Authorization: Bearer $TOKEN" https://ghcr.io  # HTTP 401'
     for job in (JOB, {**JOB, "no_agent": True}):  # a no_agent script may have run partway
         for text in (
-            f"Script not found: /h/.hermes/scripts/{body}. Cron scripts are looked up only here.",
+            f"Script not found: /h/.synapse/scripts/{body}. Cron scripts are looked up only here.",
             f"Script execution failed: {OSError(63, 'File name too long', body)}",
             "monitor_url fetch failed: Client error '429 Too Many Requests' for url 'https://x.test/'",
             "Script exited with code 1\nstderr:\ncurl -u user:secret-token failed",
@@ -149,8 +149,8 @@ def test_source_shapes_stay_local_while_real_provider_failures_keep_their_notice
             assert "model service" not in msg, (text, msg)
             assert "Authorization" not in msg and "429" not in msg and "secret-token" not in msg, msg
     found = _summarize_cron_failure_for_delivery(
-        JOB, "Script not found: /h/.hermes/scripts/x.py. Cron scripts are looked up only here.")
-    assert "Script not found: /h/.hermes/scripts/x.py." in found and "looked up" not in found, found
+        JOB, "Script not found: /h/.synapse/scripts/x.py. Cron scripts are looked up only here.")
+    assert "Script not found: /h/.synapse/scripts/x.py." in found and "looked up" not in found, found
     for error, shown in (  # refusals with no output, URL or body keep their cause and fix
         ("Interpreter not found: ~/venvs/report/bin/python3", "Interpreter not found: ~/venvs/report/bin/python3."),
         ("monitor_url blocked: private/internal or unsafe destination (intranet monitors need "
@@ -173,10 +173,10 @@ def test_every_runner_refusal_takes_the_script_notice_without_echoing_its_values
     classifier with a script body or a credentialed URL in it (#99988, #156227)."""
     from cron.monitor import _fetch_monitor_url, _run_monitor_source
     from cron.scheduler_script import _resolve_cron_interpreter, _resolve_script_path
-    from hermes_constants import get_hermes_home
+    from synapse_constants import get_synapse_home
 
     _no_chain(monkeypatch)
-    (get_hermes_home() / "scripts" / "a-dir").mkdir(parents=True)
+    (get_synapse_home() / "scripts" / "a-dir").mkdir(parents=True)
     not_python = tmp_path / "bash"
     not_python.write_text("", encoding="utf-8")
     not_python.chmod(0o755)

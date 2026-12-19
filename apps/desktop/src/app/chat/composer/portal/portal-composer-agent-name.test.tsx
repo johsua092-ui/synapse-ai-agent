@@ -7,7 +7,7 @@ import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { I18nProvider } from '@/i18n'
-import { $botMeta } from '@/plugins/hermes-bots/data'
+import { $botMeta } from '@/plugins/synapse-bots/data'
 import { $fleetRoster } from '@/store/fleet-roster'
 import { $activeGatewayProfile, $profiles } from '@/store/profile'
 import { setConnection } from '@/store/session'

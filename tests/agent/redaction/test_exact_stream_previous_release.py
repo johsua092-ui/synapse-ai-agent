@@ -1,6 +1,6 @@
 """The cut-site scrubber loads in a process whose exact-value registries predate it.
 
-``hermes update`` swaps the files under a running process. A kanban worker that booted on the
+``synapse update`` swaps the files under a running process. A kanban worker that booted on the
 previous release, mid-turn across the update, first imports the tool executor (and through it
 ``tools.results`` and this scrubber) from the pulled tree on its next tool call, while its
 ``agent.redact_secret_sources`` / ``agent.redact_vault_values`` are still the ones it booted with.
@@ -32,7 +32,7 @@ def _previous_release_registries(monkeypatch) -> None:
     previous = {
         "redact_secret_sources": _module(
             "agent.redact_secret_sources", REDACTED_SECRET_SOURCE_VALUE="«redacted:secret-source»",
-            publish_secret_source_values=lambda hermes_home, values: None,
+            publish_secret_source_values=lambda synapse_home, values: None,
             redact_secret_source_values=lambda text: text),
         "redact_vault_values": _module(
             "agent.redact_vault_values", register_vault_redaction_value=lambda value: None,

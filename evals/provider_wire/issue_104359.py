@@ -5,11 +5,11 @@ from pathlib import Path
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 
 root = Path(sys.argv[1]).resolve()
-home = tempfile.mkdtemp(prefix="hermes-104359-")
+home = tempfile.mkdtemp(prefix="synapse-104359-")
 os.environ.clear()
 os.environ.update(
     HOME=home,
-    HERMES_HOME=home + "/.hermes",
+    SYNAPSE_HOME=home + "/.synapse",
     PATH="/usr/bin:/bin",
     PYTHONDONTWRITEBYTECODE="1",
     NO_PROXY="*",
@@ -17,7 +17,7 @@ os.environ.update(
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(root))
 os.chdir(home)
-Path(os.environ["HERMES_HOME"]).mkdir()
+Path(os.environ["SYNAPSE_HOME"]).mkdir()
 # Prevent accidental provider/model metadata egress, even during production imports.
 connect = socket.socket.connect
 blocked = []
@@ -121,9 +121,9 @@ config = {
     },
     "prompt_caching": {"enabled": False},
 }
-import hermes_yaml as yaml
+import synapse_yaml as yaml
 
-Path(os.environ["HERMES_HOME"], "config.yaml").write_text(yaml.safe_dump(config), encoding="utf-8")
+Path(os.environ["SYNAPSE_HOME"], "config.yaml").write_text(yaml.safe_dump(config), encoding="utf-8")
 from persistence.conversation.messages import NewMessage
 from persistence.conversation.sessions import NewSession
 from persistence_assembly import open_persistence, profile_scope
@@ -133,7 +133,7 @@ from agent.transports.chat_completions import ChatCompletionsTransport
 from types import SimpleNamespace
 from openai import OpenAI
 
-store = open_persistence(profile_scope(home=Path(os.environ["HERMES_HOME"])), eager=True)
+store = open_persistence(profile_scope(home=Path(os.environ["SYNAPSE_HOME"])), eager=True)
 store.sessions.create(NewSession(session_id="probe-session", source="cli"))
 store.messages.append("probe-session", NewMessage(role="user", content="Remember this token"))
 store.messages.append("probe-session", NewMessage(role="assistant", content="Acknowledged"))

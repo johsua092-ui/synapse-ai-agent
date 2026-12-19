@@ -61,7 +61,7 @@ export interface MintGatewayWsTicketDeps {
   ensureNativeAccessToken: OauthRestRequestDeps<unknown>['ensureNativeAccessToken']
   fetchJson: (url: string, token: string | null, options: any) => Promise<any>
   fetchJsonViaOauthSession: (url: string, options: any) => Promise<any>
-  /** Whether *baseUrl* is a Hermes Cloud machine (main: a Cloud host, a portal binding, a saved or
+  /** Whether *baseUrl* is a Synapse Cloud machine (main: a Cloud host, a portal binding, a saved or
    *  gateway-synced Cloud row). Only those take a user open's single cold-start mint; `wake` alone
    *  marks any user open, so other gateways keep their transient retries. */
   isCloudAgentUrl?: (baseUrl: string) => boolean
@@ -71,7 +71,7 @@ export interface MintGatewayWsTicketDeps {
 // belong on the source row, not in a login window over the active workspace.
 const interactiveLoginAllowed = new AsyncLocalStorage<boolean>()
 
-// The user's own open of a Hermes Cloud machine (a dial carrying `wake`): every ticket mint inside it
+// The user's own open of a Synapse Cloud machine (a dial carrying `wake`): every ticket mint inside it
 // waits out the machine's cold start, the descriptor's verifying mint as much as the socket's.
 const userWake = new AsyncLocalStorage<boolean>()
 
@@ -99,7 +99,7 @@ export interface CookieReloginActions<T> {
   retry: () => Promise<T>
   /**
    * False for a gateway whose credential never comes from an embedded cookie
-   * login. A Hermes Cloud agent signs in only through the desktop's portal
+   * login. A Synapse Cloud agent signs in only through the desktop's portal
    * session (system browser + token exchange); a hidden cookie window there
    * would land on the portal's own login page inside an app window.
    */
@@ -230,7 +230,7 @@ export async function mintGatewayWsTicket(
  * retry loop. Transport blips (brief host unreachable, 5xx, timeouts) retry so
  * a 1-3s flap does not become the "couldn't start" lockout. Never retried:
  * an auth rejection (hammers a dead session), a binding change (the caller's
- * next connect uses the fresh binding), and a 429 (Hermes Cloud exchange rate
+ * next connect uses the fresh binding), and a 429 (Synapse Cloud exchange rate
  * limit / its Retry-After backoff — fail this mint, the next connect retries
  * once the backoff has passed).
  */

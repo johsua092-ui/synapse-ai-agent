@@ -10,7 +10,7 @@
 
 import { Codecs, persistentAtom } from '@/lib/persisted'
 
-const KEY = 'hermes.desktop.composerAutopredict.v1'
+const KEY = 'synapse.desktop.composerAutopredict.v1'
 
 export const $composerAutopredict = persistentAtom(KEY, true, Codecs.bool)
 

@@ -10,7 +10,7 @@ from tui_gateway.transport import bind_transport, reset_transport
 def _status(monkeypatch, failing: str) -> dict:
     monkeypatch.setattr(listener, "load_wake_word_config", lambda: {"enabled": True, "capture": "client"})
     monkeypatch.setattr(listener, "check_wake_word_requirements", lambda _cfg: {
-        "available": True, "phrase": "hey hermes", "provider": "openwakeword", "hint": "", "capture": "client"})
+        "available": True, "phrase": "hey synapse", "provider": "openwakeword", "hint": "", "capture": "client"})
     monkeypatch.setattr(listener, "owns_listener", lambda _owner: True)
     monkeypatch.setattr(listener, "is_listening", lambda: True)
     monkeypatch.setattr(listener, "audio_is_silent", lambda: False)

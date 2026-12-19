@@ -11,9 +11,9 @@ test('Webapp takes over file delivery in a CLI chat without replacing its cached
   await withWebapp('reply', async (sandbox, provider, browser) => {
     const launch = webappLaunchLink(sandbox)
     const title = 'Terminal handoff'
-    const python = process.env.HERMES_E2E_PYTHON || 'python3'
+    const python = process.env.SYNAPSE_E2E_PYTHON || 'python3'
     const env = coreAppEnv(sandbox)
-    const archive = path.join(sandbox.hermesHome, 'delivery.zip')
+    const archive = path.join(sandbox.synapseHome, 'delivery.zip')
     const runPython = promisify(execFile)
 
     await runPython(python, ['-c', 'import sys, zipfile; zipfile.ZipFile(sys.argv[1], "w").close()', archive], { env })
@@ -21,7 +21,7 @@ test('Webapp takes over file delivery in a CLI chat without replacing its cached
     // Keep Node's event loop free: the CLI is waiting for this test's provider.
     await runPython(
       python,
-      ['-m', 'hermes_cli.main', 'chat', '--cli', '--source', 'cli', '--continue', title, '--create-if-missing', '-q', 'U1-terminal prepare'],
+      ['-m', 'synapse_cli.main', 'chat', '--cli', '--source', 'cli', '--continue', title, '--create-if-missing', '-q', 'U1-terminal prepare'],
       { cwd: REPO_ROOT, env }
     )
     const initial = provider.completions.find(entry => entry.marker === 'U1-terminal')!.body

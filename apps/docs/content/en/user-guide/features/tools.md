@@ -1,23 +1,23 @@
 ---
 sidebar_position: 1
 title: "Tools & Toolsets"
-description: "Overview of Hermes Agent's tools — what's available, how toolsets work, and terminal backends"
+description: "Overview of Synapse Agent's tools — what's available, how toolsets work, and terminal backends"
 ---
 
 # Tools & Toolsets
 
 Python dependency commands on this page use a
 [PM-prepared source checkout](../../reference/package-management.md#developer-workflow).
-After a dependency change, reactivate the checkout and restart Hermes.
+After a dependency change, reactivate the checkout and restart Synapse.
 
 Tools are functions that extend the agent's capabilities. They're organized into logical **toolsets** that can be enabled or disabled per platform.
 
 ## Available Tools
 
-Hermes ships with a broad built-in tool registry covering web search, browser automation, terminal execution, file editing, memory, delegation, scheduled tasks, and more. Plugins add more tools — for example Home Assistant device control comes from the `homeassistant` catalog plugin.
+Synapse ships with a broad built-in tool registry covering web search, browser automation, terminal execution, file editing, memory, delegation, scheduled tasks, and more. Plugins add more tools — for example Home Assistant device control comes from the `homeassistant` catalog plugin.
 
 :::note
-**Honcho cross-session memory** is available as a memory provider plugin from the plugin catalog (`hermes plugins install honcho`), not as a built-in toolset. See [Memory Providers](./memory-providers.md#honcho).
+**Honcho cross-session memory** is available as a memory provider plugin from the plugin catalog (`synapse plugins install honcho`), not as a built-in toolset. See [Memory Providers](./memory-providers.md#honcho).
 :::
 
 High-level categories:
@@ -25,49 +25,49 @@ High-level categories:
 | Category | Examples | Description |
 |----------|----------|-------------|
 | **Web** | `web_search`, `web_extract` | Search the web and extract page content. |
-| **X Search** | `x_search` | Search X (Twitter) posts and threads via xAI's built-in `x_search` Responses tool — gated on xAI credentials (SuperGrok OAuth or `XAI_API_KEY`); off by default, opt in via `hermes tools` → 🐦 X (Twitter) Search. |
+| **X Search** | `x_search` | Search X (Twitter) posts and threads via xAI's built-in `x_search` Responses tool — gated on xAI credentials (SuperGrok OAuth or `XAI_API_KEY`); off by default, opt in via `synapse tools` → 🐦 X (Twitter) Search. |
 | **Terminal & Files** | `terminal`, `process_manage`, `read_file`, `patch` | Execute commands and manipulate files. |
-| **Browser** | `browser_exec`, `browser_cdp`, `browser_dialog`, `browser_vault` | Browser automation: `browser_exec` drives Chromium with Python over CDP (screenshots included). The Camofox browser is a separate catalog plugin (`hermes plugins install camofox`). |
+| **Browser** | `browser_exec`, `browser_cdp`, `browser_dialog`, `browser_vault` | Browser automation: `browser_exec` drives Chromium with Python over CDP (screenshots included). The Camofox browser is a separate catalog plugin (`synapse plugins install camofox`). |
 | **Media** | `vision_analyze`, `image_generate`, `text_to_speech` | Multimodal analysis and generation. |
 | **Agent orchestration** | `todo_list`, `clarify`, `execute_code`, `delegate_task` | Planning, clarification, code execution, and subagent delegation. |
 | **Memory & recall** | `memory`, `session_search` | Persistent memory and session search. |
-| **Automation** | `cronjob_manage` | Scheduled tasks with create/list/update/pause/resume/run/remove actions. Outbound delivery is handled by cron's own delivery, the `hermes send` CLI, and the gateway notifier — not by an agent-callable tool. |
+| **Automation** | `cronjob_manage` | Scheduled tasks with create/list/update/pause/resume/run/remove actions. Outbound delivery is handled by cron's own delivery, the `synapse send` CLI, and the gateway notifier — not by an agent-callable tool. |
 | **Connections** | `manage_connections` | Connect hosted app accounts through the Nous Portal, and add, enable, disable, remove or authorize plain MCP servers from chat. Every change asks you first. |
-| **Phone** | `mobile_location`, `mobile_calendar_events`, … | Calendar, Reminders, Health, Contacts, location, alarms and timers on a phone paired with the Hermes mobile app. See [Phone access through Hermes Mobile](#phone-access-through-hermes-mobile). |
+| **Phone** | `mobile_location`, `mobile_calendar_events`, … | Calendar, Reminders, Health, Contacts, location, alarms and timers on a phone paired with the Synapse mobile app. See [Phone access through Synapse Mobile](#phone-access-through-synapse-mobile). |
 | **Integrations** | MCP server tools, plugin tools | MCP and plugin integrations, e.g. Home Assistant (`ha_*`, from the [`homeassistant` catalog plugin](../messaging/homeassistant.md)). |
 
 For the authoritative code-derived registry, see [Built-in Tools Reference](../../reference/tools-reference.md) and [Toolsets Reference](../../reference/toolsets-reference.md).
 
 :::tip[Nous Tool Gateway]
-Paid [Nous Portal](https://portal.nousresearch.com) subscribers can use web search, image generation, TTS, and browser automation through the **[Tool Gateway](tool-gateway.mdx)** — no separate API keys needed. Run `hermes model` to enable it, or configure individual tools with `hermes tools`.
+Paid [Nous Portal](https://portal.nousresearch.com) subscribers can use web search, image generation, TTS, and browser automation through the **[Tool Gateway](tool-gateway.mdx)** — no separate API keys needed. Run `synapse model` to enable it, or configure individual tools with `synapse tools`.
 :::
 
-## Phone access through Hermes Mobile [#phone-access-through-hermes-mobile]
+## Phone access through Synapse Mobile [#phone-access-through-synapse-mobile]
 
-The official **Hermes Mobile** plugin (`hermes-mobile-app-connector`) is installed by default on Hermes 0.23.6 and newer. It sends push notifications to the Hermes Agent mobile apps and adds the `mobile_device` toolset, 16 tools that reach a paired phone: `mobile_devices`, `mobile_request_result`, `mobile_calendar_events`, `mobile_calendar_create`, `mobile_reminders_list`, `mobile_reminder_create`, `mobile_reminder_complete`, `mobile_reminder_update`, `mobile_health_summary`, `mobile_health_log`, `mobile_location`, `mobile_contacts_search`, `mobile_alarms_list`, `mobile_alarm_create`, `mobile_timer_start` and `mobile_alarm_cancel`. The [tools reference](../../reference/tools-reference.md#mobile_device-toolset-hermes-mobile-plugin) lists what each one returns.
+The official **Synapse Mobile** plugin (`synapse-mobile-app-connector`) is installed by default on Synapse 0.23.6 and newer. It sends push notifications to the Synapse Agent mobile apps and adds the `mobile_device` toolset, 16 tools that reach a paired phone: `mobile_devices`, `mobile_request_result`, `mobile_calendar_events`, `mobile_calendar_create`, `mobile_reminders_list`, `mobile_reminder_create`, `mobile_reminder_complete`, `mobile_reminder_update`, `mobile_health_summary`, `mobile_health_log`, `mobile_location`, `mobile_contacts_search`, `mobile_alarms_list`, `mobile_alarm_create`, `mobile_timer_start` and `mobile_alarm_cancel`. The [tools reference](../../reference/tools-reference.md#mobile_device-toolset-synapse-mobile-plugin) lists what each one returns.
 
 - **Pairing.** Pair from the mobile app's notification and Device Access settings. The app pairs over its existing signed-in dashboard connection, so there is nothing to type on the computer. With no phone paired the plugin loads quietly and the tools have nothing to reach.
 - **Permissions.** Every agent starts with no device access. On the phone you grant each capability per agent (Calendar read or write, Reminders, Health read or log, Contacts, location, alarms) and choose which calendars and Health categories to share. The phone's settings are authoritative: revoking a grant or narrowing a scope cancels queued requests and clears cached results at once.
-- **Asynchronous results.** The phone runs each request, not the agent. A tool waits up to 20 seconds for the phone, then returns a pending status that the agent can check later with `mobile_request_result`. Requests expire after five minutes. When push is set up, Hermes wakes the phone, and by default a request still pending schedules one follow-up reply in the same profile when its result arrives or it expires.
-- **Privacy.** Device results such as calendar entries, health data, contacts and location enter the conversation and are sent to your model provider like any other tool result. Request arguments and results are deleted from the Hermes host after 24 hours. Notification previews are end-to-end encrypted, and Live Activity snapshots carry only counts, times and keyed ids, never names or text.
-- **Turning it off.** Revoke grants or unpair in the app, or disable the plugin on the computer with `hermes plugins disable hermes-mobile-app-connector`.
+- **Asynchronous results.** The phone runs each request, not the agent. A tool waits up to 20 seconds for the phone, then returns a pending status that the agent can check later with `mobile_request_result`. Requests expire after five minutes. When push is set up, Synapse wakes the phone, and by default a request still pending schedules one follow-up reply in the same profile when its result arrives or it expires.
+- **Privacy.** Device results such as calendar entries, health data, contacts and location enter the conversation and are sent to your model provider like any other tool result. Request arguments and results are deleted from the Synapse host after 24 hours. Notification previews are end-to-end encrypted, and Live Activity snapshots carry only counts, times and keyed ids, never names or text.
+- **Turning it off.** Revoke grants or unpair in the app, or disable the plugin on the computer with `synapse plugins disable synapse-mobile-app-connector`.
 
 ## Using Toolsets
 
 ```bash
 # Use specific toolsets
-hermes chat --toolsets "web,terminal"
+synapse chat --toolsets "web,terminal"
 
 # See all available tools
-hermes tools
+synapse tools
 
 # Configure tools per platform (interactive)
-hermes tools
+synapse tools
 ```
 
 Common toolsets include `web`, `search`, `terminal`, `file`, `browser`, `vision`, `image_gen`, `skills`, `tts`, `todo`, `memory`, `session_search`, `cronjob`, `code_execution`, `delegation`, `clarify`, `connections`, `debugging`, and `safe`. The `discord` and `discord_admin` toolsets are not switches you set: they are added automatically to Discord sessions.
 
-See [Toolsets Reference](../../reference/toolsets-reference.md) for the full set, including platform presets such as `hermes-cli`, `hermes-telegram`, and dynamic MCP toolsets like `mcp-<server>`.
+See [Toolsets Reference](../../reference/toolsets-reference.md) for the full set, including platform presets such as `synapse-cli`, `synapse-telegram`, and dynamic MCP toolsets like `mcp-<server>`.
 
 ## Tool result annotations
 
@@ -94,7 +94,7 @@ The terminal tool can execute commands in different environments:
 ### Configuration
 
 ```yaml
-# In ~/.hermes/config.yaml
+# In ~/.synapse/config.yaml
 terminal:
   backend: local    # or: docker, ssh, modal, daytona, vercel_sandbox, or a plugin backend (singularity, sprites)
   cwd: "."          # Working directory
@@ -135,9 +135,9 @@ terminal:
   docker_image: python:3.11-slim
 ```
 
-**One persistent container, shared across the whole process.** Hermes starts a single long-lived container on first use (`docker run -d ... sleep infinity`) and routes every terminal, file, and `execute_code` call through `docker exec` into that same container. Working-directory changes, installed packages, environment tweaks, and files written to `/workspace` all carry over from one tool call to the next, across `/new`, `/reset`, and `delegate_task` subagents, for the lifetime of the Hermes process. The container is stopped and removed on shutdown.
+**One persistent container, shared across the whole process.** Synapse starts a single long-lived container on first use (`docker run -d ... sleep infinity`) and routes every terminal, file, and `execute_code` call through `docker exec` into that same container. Working-directory changes, installed packages, environment tweaks, and files written to `/workspace` all carry over from one tool call to the next, across `/new`, `/reset`, and `delegate_task` subagents, for the lifetime of the Synapse process. The container is stopped and removed on shutdown.
 
-This means the Docker backend behaves like a persistent sandbox VM, not a fresh container per command. If you `pip install foo` once, it's there for the rest of the session. If you `cd /workspace/project`, subsequent `ls` calls see that directory. See [Configuration → Docker Backend](../configuration.mdx#docker-backend) for the full lifecycle details and the `container_persistent` flag that controls whether `/workspace` and `/root` survive across Hermes restarts.
+This means the Docker backend behaves like a persistent sandbox VM, not a fresh container per command. If you `pip install foo` once, it's there for the rest of the session. If you `cd /workspace/project`, subsequent `ls` calls see that directory. See [Configuration → Docker Backend](../configuration.mdx#docker-backend) for the full lifecycle details and the `container_persistent` flag that controls whether `/workspace` and `/root` survive across Synapse restarts.
 
 ### SSH Backend
 
@@ -148,7 +148,7 @@ terminal:
   backend: ssh
 ```
 ```bash
-# Set credentials in ~/.hermes/.env
+# Set credentials in ~/.synapse/.env
 TERMINAL_SSH_HOST=my-server.example.com
 TERMINAL_SSH_USER=myuser
 TERMINAL_SSH_KEY=~/.ssh/id_rsa
@@ -156,27 +156,27 @@ TERMINAL_SSH_KEY=~/.ssh/id_rsa
 
 ### Singularity/Apptainer
 
-An official plugin ([`singularity`](https://github.com/NousResearch/hermes-official-plugins/tree/main/singularity)), formerly built in; `hermes update` installs it for agents that already use it.
+An official plugin ([`singularity`](https://github.com/NousResearch/synapse-official-plugins/tree/main/singularity)), formerly built in; `synapse update` installs it for agents that already use it.
 
 ```bash
-hermes plugins install singularity
+synapse plugins install singularity
 
 # Pre-build SIF for parallel workers
 apptainer build ~/python.sif docker://python:3.11-slim
 
 # Configure
-hermes config set terminal.backend singularity
-hermes config set terminal.singularity_image ~/python.sif
+synapse config set terminal.backend singularity
+synapse config set terminal.singularity_image ~/python.sif
 ```
 
 ### Sprites
 
-A plugin ([`sprites`](https://github.com/NousResearch/hermes-plugin-sprites)) that runs commands in a stateful [Sprite](https://fly.io/sprites) on Fly.io. See [Sprites Backend](../configuration.mdx#sprites-backend).
+A plugin ([`sprites`](https://github.com/NousResearch/synapse-plugin-sprites)) that runs commands in a stateful [Sprite](https://fly.io/sprites) on Fly.io. See [Sprites Backend](../configuration.mdx#sprites-backend).
 
 ```bash
-hermes plugins install NousResearch/hermes-plugin-sprites --enable
-hermes config set terminal.backend sprites
-# Add SPRITES_TOKEN to ~/.hermes/.env
+synapse plugins install NousResearch/synapse-plugin-sprites --enable
+synapse config set terminal.backend sprites
+# Add SPRITES_TOKEN to ~/.synapse/.env
 ```
 
 ### Modal (Serverless Cloud)
@@ -184,38 +184,38 @@ hermes config set terminal.backend sprites
 ```bash
 python -c "import pm; pm.sync_venv(['modal'], explicit=True)"
 modal setup
-hermes config set terminal.backend modal
+synapse config set terminal.backend modal
 ```
 
 ### Vercel Sandbox
 
 ```bash
 python -c "import pm; pm.sync_venv(['vercel'], explicit=True)"
-hermes config set terminal.backend vercel_sandbox
-hermes config set terminal.vercel_image vercel/sandbox/universal:latest
+synapse config set terminal.backend vercel_sandbox
+synapse config set terminal.vercel_image vercel/sandbox/universal:latest
 ```
 
-Authenticate with all three of `VERCEL_TOKEN`, `VERCEL_PROJECT_ID`, and `VERCEL_TEAM_ID`. This access-token setup is the supported path for deployments and normal long-running Hermes processes on Render, Railway, Docker, and similar hosts. Fresh sandboxes start from `terminal.vercel_image` (default `vercel/sandbox/universal:latest`; the legacy `vercel_runtime` presets are deprecated by Vercel); Hermes defaults to `/vercel/sandbox` as the remote workspace root.
+Authenticate with all three of `VERCEL_TOKEN`, `VERCEL_PROJECT_ID`, and `VERCEL_TEAM_ID`. This access-token setup is the supported path for deployments and normal long-running Synapse processes on Render, Railway, Docker, and similar hosts. Fresh sandboxes start from `terminal.vercel_image` (default `vercel/sandbox/universal:latest`; the legacy `vercel_runtime` presets are deprecated by Vercel); Synapse defaults to `/vercel/sandbox` as the remote workspace root.
 
-For one-off local development, Hermes also accepts short-lived Vercel OIDC tokens:
+For one-off local development, Synapse also accepts short-lived Vercel OIDC tokens:
 
 ```bash
-VERCEL_OIDC_TOKEN="$(vc project token <project-name>)" hermes chat
+VERCEL_OIDC_TOKEN="$(vc project token <project-name>)" synapse chat
 ```
 
 From a linked Vercel project directory:
 
 ```bash
-VERCEL_OIDC_TOKEN="$(vc project token)" hermes chat
+VERCEL_OIDC_TOKEN="$(vc project token)" synapse chat
 ```
 
-With `container_persistent: true`, Hermes uses Vercel snapshots to preserve filesystem state across sandbox recreation for the same task. This can include Hermes-synced credentials, skills, and cache files inside the sandbox. Snapshots do not preserve live processes, PID space, or the same live sandbox identity.
+With `container_persistent: true`, Synapse uses Vercel snapshots to preserve filesystem state across sandbox recreation for the same task. This can include Synapse-synced credentials, skills, and cache files inside the sandbox. Snapshots do not preserve live processes, PID space, or the same live sandbox identity.
 
-Background terminal commands use Hermes' generic non-local process flow: spawn, poll, wait, log, and kill work through the normal process tool while the sandbox is alive, but Hermes does not provide native Vercel detached-process recovery after cleanup or restart.
+Background terminal commands use Synapse' generic non-local process flow: spawn, poll, wait, log, and kill work through the normal process tool while the sandbox is alive, but Synapse does not provide native Vercel detached-process recovery after cleanup or restart.
 
 Leave `container_disk` unset or at the shared default `51200`; custom disk sizing is unsupported for Vercel Sandbox and will fail diagnostics/backend creation.
 
-`container_cpu` sizes a Vercel sandbox (2048 MB of memory per vCPU), so `container_memory` applies only when `container_cpu` is `0`. When one Hermes process serves several profiles (a multi-profile gateway), each profile needs its own `VERCEL_TOKEN`, `VERCEL_PROJECT_ID` and `VERCEL_TEAM_ID`, and `VERCEL_OIDC_TOKEN` is not used. See [Vercel Sandbox Backend](../configuration.mdx#vercel-sandbox-backend).
+`container_cpu` sizes a Vercel sandbox (2048 MB of memory per vCPU), so `container_memory` applies only when `container_cpu` is `0`. When one Synapse process serves several profiles (a multi-profile gateway), each profile needs its own `VERCEL_TOKEN`, `VERCEL_PROJECT_ID` and `VERCEL_TEAM_ID`, and `VERCEL_OIDC_TOKEN` is not used. See [Vercel Sandbox Backend](../configuration.mdx#vercel-sandbox-backend).
 
 ### Container Resources
 
@@ -272,20 +272,20 @@ approval checks as any background command. Shapes that mix in other commands
 (`server & curl ...`, `a; b &`, multi-line scripts), `nohup`/`disown`/`setsid`
 wrappers, command substitutions (`$(...)`, backticks, `<(...)`) and commands
 whose approval category would change without the `&` are still refused with
-guidance, because Hermes cannot safely tell which part should keep running.
+guidance, because Synapse cannot safely tell which part should keep running.
 
 ### Repeated waits on a quiet process
 
 When the agent calls `process(action="wait")` or `process(action="poll")` twice in a row on a
-process that is still running and has printed nothing new, Hermes turns on `notify_on_complete`
+process that is still running and has printed nothing new, Synapse turns on `notify_on_complete`
 for that process and the result tells the agent to stop checking: the exit (code and final output)
 arrives later as its own message, so the agent can do other work or end its turn instead of
 spending a model call on every unchanged check. New output, the process exiting, or any other
 action on that process resets the count.
 
 This applies where a completion can reach the agent: the interactive CLI (including interactive
-`hermes chat -q`), the TUI and desktop app, messaging chats, and one-shot runs (non-interactive
-`hermes chat -q`, `hermes -z`). A one-shot run delivers the completion itself: when the model gives its
+`synapse chat -q`), the TUI and desktop app, messaging chats, and one-shot runs (non-interactive
+`synapse chat -q`, `synapse -z`). A one-shot run delivers the completion itself: when the model gives its
 final answer while a `notify_on_complete` process it started is still running, the turn waits for that
 process (bounded by `terminal.oneshot_completion_wait_seconds` and `--run-budget`), hands the model the
 exit code and output, and continues, so the result is never lost when the run exits. That allowance is
@@ -312,8 +312,8 @@ Unrelated conversations and requests without a bound owning session cannot read
 retained receipts, even with an exact process handle. `process(action="list")`
 also includes retained results for the current task or conversation.
 
-Hermes keeps the newest **64 completed results**, for up to **7 days after
-completion**, under `logs/process-results/` in the agent's Hermes home. Each
+Synapse keeps the newest **64 completed results**, for up to **7 days after
+completion**, under `logs/process-results/` in the agent's Synapse home. Each
 receipt contains at most the existing rolling **200,000-character output tail**,
 with terminal secret-redaction rules always applied, even when live-output
 redaction is disabled. Receipts expire on subsequent
@@ -323,16 +323,16 @@ it does not keep unfinished children alive after a timeout or crash.
 
 ## Sudo Support
 
-On an interactive parent session, supported sudo commands use the masked password prompt (cached for the session). This includes literal absolute or quoted executable paths and `env` prefixes with ordinary options and assignments, such as `env -u UNUSED /usr/bin/sudo id`. Passwordless sudo does not need a prompt. You can also configure `SUDO_PASSWORD` in your agent's `.env` file on the agent machine. It is sent to whichever terminal backend runs the command, so set it to the sudo password of that backend (the remote host for SSH, the container user for Docker), not to a password that belongs to a different machine. Programs running in a container, cloud sandbox or remote backend can read the password there, so use one that is only valid in that environment, or set up passwordless sudo in its image; Hermes logs a one-time warning the first time it sends a sudo password to a backend other than the local one.
+On an interactive parent session, supported sudo commands use the masked password prompt (cached for the session). This includes literal absolute or quoted executable paths and `env` prefixes with ordinary options and assignments, such as `env -u UNUSED /usr/bin/sudo id`. Passwordless sudo does not need a prompt. You can also configure `SUDO_PASSWORD` in your agent's `.env` file on the agent machine. It is sent to whichever terminal backend runs the command, so set it to the sudo password of that backend (the remote host for SSH, the container user for Docker), not to a password that belongs to a different machine. Programs running in a container, cloud sandbox or remote backend can read the password there, so use one that is only valid in that environment, or set up passwordless sudo in its image; Synapse logs a one-time warning the first time it sends a sudo password to a backend other than the local one.
 
 Where the backend's sudo supports an askpass helper (`sudo -A`) and its temp directory allows running a small helper script, the password is handed to each sudo invocation through that helper, so other commands in the same command line never read it from stdin. Otherwise, and for commands that already pass their own `-S` or `-A`, the password goes to sudo through its stdin.
 
-A password Hermes pipes to sudo is masked by its exact value in later tool results, transcripts and logs of that agent, wherever it appears. Masking needs at least 4 characters after surrounding whitespace is trimmed: a shorter sudo password is still used, but it is not masked. A short password that is an ordinary word (`true`, `sudo`) also masks that word in other text, including the field names of a tool's JSON result.
+A password Synapse pipes to sudo is masked by its exact value in later tool results, transcripts and logs of that agent, wherever it appears. Masking needs at least 4 characters after surrounding whitespace is trimmed: a shorter sudo password is still used, but it is not masked. A short password that is an ordinary word (`true`, `sudo`) also masks that word in other text, including the field names of a tool's JSON result.
 
 Shell payloads such as `bash -c 'sudo id'`, `env -S` split strings, dynamic executable paths, and unrecognized `env` options are not interpreted by the password rewriter. Invoke sudo directly when you need the interactive prompt. This handling does not change approval rules or the guard against agent-supplied sudo passwords.
 
 Delegated subagents cannot open a password prompt: their concurrent work does not have a serialized human password channel. Run the command in the parent session instead, or provision `SUDO_PASSWORD` locally. Messaging/headless sessions do not have a secure password reply channel; never send passwords in chat.
 
 :::warning
-On messaging platforms, if sudo fails, the output includes a tip to add `SUDO_PASSWORD` to `~/.hermes/.env`.
+On messaging platforms, if sudo fails, the output includes a tip to add `SUDO_PASSWORD` to `~/.synapse/.env`.
 :::

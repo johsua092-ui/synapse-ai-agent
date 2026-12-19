@@ -1,6 +1,6 @@
 """``gateway run --sessions-only``: a session owner that wakes no messaging bot and no cron ticker.
 
-A standalone ``hermes dashboard``/``hermes serve`` hands its chats to the gateway through the session
+A standalone ``synapse dashboard``/``synapse serve`` hands its chats to the gateway through the session
 relay, which starts an on-demand ``gateway run --idle-exit`` when none runs. For a user who never
 installed or started a gateway, that daemon must serve sessions only: the local API and WebSocket, the
 control socket, the session store, approvals and the dashboard's manual Run now. It must not connect
@@ -10,7 +10,7 @@ which that user never asked to run.
 The mode is published live on the control socket (``identify``/``status`` carry ``sessions_only: true``)
 and in ``gateway.pid``'s ``argv``; never in ``gateway_state.json``, whose snapshot is merged across lives.
 A client that wants the full gateway (``ensure_gateway_runtime`` with ``idle_exit`` and ``sessions_only``
-both False: Desktop, ``hermes webapp``) replaces a sessions-only owner instead of attaching to it.
+both False: Desktop, ``synapse webapp``) replaces a sessions-only owner instead of attaching to it.
 """
 from __future__ import annotations
 
@@ -79,9 +79,9 @@ def owner_is_sessions_only(home: Path, expected_pid: int | None = None) -> bool:
     """The live gateway answering for *home* runs ``--sessions-only`` (so it ticks no cron): *home*'s own
     gateway, else the default root's, which serves a satellite that has no gateway.pid of its own."""
     from gateway.status import get_running_pid
-    from hermes_constants import get_default_hermes_root
+    from synapse_constants import get_default_synapse_root
     try:
-        for owner in (Path(home), Path(get_default_hermes_root(home=home))):
+        for owner in (Path(home), Path(get_default_synapse_root(home=home))):
             pid = get_running_pid(owner / "gateway.pid", cleanup_stale=False)
             if pid is not None and (expected_pid is None or pid == expected_pid):
                 return running_gateway_is_sessions_only(owner, pid)
@@ -95,4 +95,4 @@ SESSIONS_ONLY_FIRE_ERROR = ("this gateway serves sessions only (started on deman
 
 SESSIONS_ONLY_RECONCILE_ERROR = (
     "this gateway serves sessions only (started on demand for the dashboard or a one-shot chat); to run "
-    "messaging platforms and scheduled jobs, start the full gateway: `hermes gateway run`, or `hermes gateway install` to run it as a service")
+    "messaging platforms and scheduled jobs, start the full gateway: `synapse gateway run`, or `synapse gateway install` to run it as a service")

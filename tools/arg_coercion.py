@@ -148,7 +148,7 @@ def _normalize_json_strings_for_schema(
     container, so legitimate JSON-looking ``type: string`` fields survive.
     Returns the same object when nothing changed (identity = cheap no-op check).
 
-    Ported from cline/cline#11803, adapted to hermes-agent's coercion layer.
+    Ported from cline/cline#11803, adapted to synapse-agent's coercion layer.
     """
     if not isinstance(schema, dict):
         return value

@@ -3,22 +3,22 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { atom } from 'nanostores'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { AutomationBlueprint, CronJob } from '@/hermes'
+import type { AutomationBlueprint, CronJob } from '@/synapse'
 import { TRANSLATIONS } from '@/i18n'
 import { $shellChoice } from '@/store/shell-variant'
 
-const hermes = vi.hoisted(() => ({
+const synapse = vi.hoisted(() => ({
   getAutomationBlueprints: vi.fn(),
   getCronJobs: vi.fn(),
   instantiateAutomationBlueprint: vi.fn()
 }))
 
-vi.mock('@/hermes', async importOriginal => ({
+vi.mock('@/synapse', async importOriginal => ({
   ...(await importOriginal<Record<string, unknown>>()),
-  getAutomationBlueprints: hermes.getAutomationBlueprints,
+  getAutomationBlueprints: synapse.getAutomationBlueprints,
   getCronDeliveryTargets: vi.fn(async () => ({ targets: [] })),
-  getCronJobs: hermes.getCronJobs,
-  instantiateAutomationBlueprint: hermes.instantiateAutomationBlueprint
+  getCronJobs: synapse.getCronJobs,
+  instantiateAutomationBlueprint: synapse.instantiateAutomationBlueprint
 }))
 
 // The view writes jobs into a named profile; pin the scope instead of booting the gateway store.
@@ -30,7 +30,7 @@ vi.mock('@/store/profile', async importOriginal => ({
 const { CronView } = await import('./index')
 
 const pluginBlueprint: AutomationBlueprint = {
-  appUrl: 'hermes://blueprint/teamtools%3Astandup',
+  appUrl: 'synapse://blueprint/teamtools%3Astandup',
   category: 'work',
   command: '/blueprint teamtools:standup',
   description: 'Weekday summary of what changed in a repo.',
@@ -55,7 +55,7 @@ const pluginBlueprint: AutomationBlueprint = {
 
 const builtinBlueprint: AutomationBlueprint = {
   ...pluginBlueprint,
-  appUrl: 'hermes://blueprint/morning-brief',
+  appUrl: 'synapse://blueprint/morning-brief',
   command: '/blueprint morning-brief',
   key: 'morning-brief',
   plugin: null,
@@ -77,9 +77,9 @@ beforeEach(() => {
   // Classic's Scheduled jobs page lists the blueprints; the redesign offers them in New routine
   // (src/app/routines/routines.test.tsx).
   $shellChoice.set(false)
-  hermes.getCronJobs.mockResolvedValue([])
-  hermes.getAutomationBlueprints.mockResolvedValue({ blueprints: [builtinBlueprint, pluginBlueprint] })
-  hermes.instantiateAutomationBlueprint.mockResolvedValue({
+  synapse.getCronJobs.mockResolvedValue([])
+  synapse.getAutomationBlueprints.mockResolvedValue({ blueprints: [builtinBlueprint, pluginBlueprint] })
+  synapse.instantiateAutomationBlueprint.mockResolvedValue({
     id: 'job-1',
     name: 'Team standup digest',
     prompt: 'Summarize yesterday',
@@ -101,7 +101,7 @@ describe('plugin-registered automation blueprints', () => {
     // Each blueprint is a list row that names its plugin.
     expect(screen.getByText('teamtools')).toBeTruthy()
     // The catalog is per profile (plugins load per profile): fetched for the job's target profile.
-    expect(hermes.getAutomationBlueprints).toHaveBeenCalledWith('work')
+    expect(synapse.getAutomationBlueprints).toHaveBeenCalledWith('work')
 
     fireEvent.click(title)
     // The dialog's "Start from" select names the plugin next to the title.
@@ -112,7 +112,7 @@ describe('plugin-registered automation blueprints', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Schedule it' }))
 
     await waitFor(() =>
-      expect(hermes.instantiateAutomationBlueprint).toHaveBeenCalledWith(
+      expect(synapse.instantiateAutomationBlueprint).toHaveBeenCalledWith(
         { blueprint: 'teamtools:standup', values: { time: '09:15' } },
         'work'
       )

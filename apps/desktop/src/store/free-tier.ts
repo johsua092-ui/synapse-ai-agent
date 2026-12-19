@@ -5,7 +5,7 @@ import { noticesFromWire, setFreeTierNotices } from '@/store/free-tier-notices'
 import { setModeContext } from '@/store/interface-mode'
 import { $onboardingSurfaceClear, onboardingSurfaceActive } from '@/store/onboarding-presence'
 import { $connection } from '@/store/session'
-import type { FreeTierStatus } from '@/types/hermes'
+import type { FreeTierStatus } from '@/types/synapse'
 
 /** The model the free-tier route runs on. Used to recognise a session that is
  *  still homed on the free tier after a sign-in. */
@@ -130,7 +130,7 @@ export async function refreshFreeTierStatus(
  * codes get "try again / another provider" only.
  */
 export interface FreeTierSetupFailure {
-  /** One of the backend's `anon_*` codes (`hermes_cli/anon_auth.py`), or a newer one this build does not know. */
+  /** One of the backend's `anon_*` codes (`synapse_cli/anon_auth.py`), or a newer one this build does not know. */
   code: string
   door: 'retry' | 'sign_in'
   message: string

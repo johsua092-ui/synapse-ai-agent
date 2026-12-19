@@ -1,7 +1,7 @@
 import { activeItemIndexOwner, recordChatMessages } from '@/store/item-index'
 import { $activeGatewayProfile } from '@/store/profile'
 import { $portalShell } from '@/store/shell-variant'
-import type { SessionMessage } from '@/types/hermes'
+import type { SessionMessage } from '@/types/synapse'
 
 import type { GatewayEventContext } from './types'
 

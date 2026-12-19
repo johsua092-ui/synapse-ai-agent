@@ -25,12 +25,12 @@ _HOLD_SECONDS = 12.0
 def test_scheduled_run_waits_out_a_held_ledger_lock(phase, tmp_path, monkeypatch):
     home = tmp_path / "home"
     (home / "scripts").mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(home))
-    for name, value in (("HERMES_DIR", home), ("CRON_DIR", home / "cron"),
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
+    for name, value in (("SYNAPSE_DIR", home), ("CRON_DIR", home / "cron"),
                         ("JOBS_FILE", home / "cron" / "jobs.json"),
                         ("OUTPUT_DIR", home / "cron" / "output")):
         monkeypatch.setattr(J, name, value)
-    monkeypatch.setattr(S, "_hermes_home", home)
+    monkeypatch.setattr(S, "_synapse_home", home)
     monkeypatch.setattr(S, "_sweep_mcp_orphans", lambda: None)
     monkeypatch.setattr(scheduler_authority, "reconcile_pending", lambda *, allow_connect=True: None)
     monkeypatch.setattr(E, "EXECUTIONS_FILE", home / "cron" / "executions.db")
@@ -47,7 +47,7 @@ def test_scheduled_run_waits_out_a_held_ledger_lock(phase, tmp_path, monkeypatch
     job = J.create_job(prompt=None, schedule="every 1h", name="probe", script="job.sh",
                        no_agent=True, deliver="local")
     stored = J.load_jobs()
-    stored[0]["next_run_at"] = (J._hermes_now() - timedelta(minutes=1)).replace(microsecond=0).isoformat()
+    stored[0]["next_run_at"] = (J._synapse_now() - timedelta(minutes=1)).replace(microsecond=0).isoformat()
     J.save_jobs(stored)
 
     holder = sqlite3.connect(home / "cron" / "executions.db", timeout=0, check_same_thread=False)

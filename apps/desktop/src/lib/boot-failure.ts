@@ -1,10 +1,10 @@
-import { PORTAL_SHELL_RELEASE_ENABLED } from '@hermes/shared/portal-shell-flag'
+import { PORTAL_SHELL_RELEASE_ENABLED } from '@synapse/shared/portal-shell-flag'
 
 // Inlined: the notice shows when renderer assets may not load, so the wing cannot be a second request.
 import wingUrl from '../assets/catalog-wing-retro.svg?inline'
 
 import { isTransparentWindow } from './transparent-windows'
-const SHELL_CHOICE_KEY = 'hermes.desktop.agentShell.v1'
+const SHELL_CHOICE_KEY = 'synapse.desktop.agentShell.v1'
 
 /** Remember classic through this machine's shared store before the reload: the preload's boot
  *  snapshot would otherwise restore the redesign (the thing that failed) on the next load. */
@@ -15,7 +15,7 @@ function rememberClassic(): Promise<unknown> {
     // Blocked storage: the shared store and the forced query below still hold.
   }
 
-  const written = window.hermesDesktop?.uiPreferences?.write({ values: { [SHELL_CHOICE_KEY]: 'false' } })
+  const written = window.synapseDesktop?.uiPreferences?.write({ values: { [SHELL_CHOICE_KEY]: 'false' } })
 
   return written?.catch(() => undefined) ?? Promise.resolve()
 }
@@ -39,7 +39,7 @@ type BootPalette = Record<'accent' | 'accentForeground' | 'background' | 'foregr
  *  imported, so the renderer entry never needs another chunk before it can show this notice. */
 export function readBootPalette(): BootPalette | null {
   try {
-    const value: unknown = JSON.parse(localStorage.getItem('hermes-boot-palette') ?? 'null')
+    const value: unknown = JSON.parse(localStorage.getItem('synapse-boot-palette') ?? 'null')
     const fields = ['accent', 'accentForeground', 'background', 'foreground'] as const
 
     const standalone = (field: (typeof fields)[number]) => {
@@ -103,7 +103,7 @@ export function showBootFailure(
   error: unknown,
   reload: (url?: string) => void = url => (url ? location.replace(url) : location.reload())
 ): void {
-  console.error('Hermes failed to load', error)
+  console.error('Synapse failed to load', error)
 
   const root = document.getElementById('root')
 
@@ -141,7 +141,7 @@ export function showBootFailure(
 
   // English is intentional: i18n lives in the app graph that failed to load.
   const heading = document.createElement('h1')
-  heading.textContent = 'Hermes couldn’t load'
+  heading.textContent = 'Synapse couldn’t load'
   heading.style.cssText = 'color: inherit; font-size: 1.125rem; font-weight: 600; margin: 0'
 
   const message = document.createElement('p')

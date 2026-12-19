@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from agent.secret_scope import set_multiplex_active
-from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+from synapse_constants import reset_synapse_home_override, set_synapse_home_override
 from tests.tools.mcp.fixtures import RunningFakeHttpMcpServer, reset_mcp_state
 from tools.mcp.manager import discover_mcp_tools, mcp_servers_ready
 from tools.mcp.models import _resolve_server_key, get_runtime_store
@@ -39,7 +39,7 @@ def test_multiplex_profiles_isolate_mcp_connections_and_trust(tmp_path: Path) ->
                 encoding="utf-8",
             )
 
-            tok_launch = set_hermes_home_override(launch_home)
+            tok_launch = set_synapse_home_override(launch_home)
             try:
                 discover_mcp_tools()
                 launch_key = _resolve_server_key("shared")
@@ -50,9 +50,9 @@ def test_multiplex_profiles_isolate_mcp_connections_and_trust(tmp_path: Path) ->
                 assert json.loads(out_a["result"])["written"] == "from-launch"
                 assert srv_a.faults.call_counts.get("write_item") == 1
             finally:
-                reset_hermes_home_override(tok_launch)
+                reset_synapse_home_override(tok_launch)
 
-            tok_worker = set_hermes_home_override(worker_home)
+            tok_worker = set_synapse_home_override(worker_home)
             try:
                 discover_mcp_tools()
                 worker_key = _resolve_server_key("shared")
@@ -64,7 +64,7 @@ def test_multiplex_profiles_isolate_mcp_connections_and_trust(tmp_path: Path) ->
                 assert srv_b.faults.call_counts.get("write_item", 0) == 0
                 assert srv_a.faults.call_counts.get("write_item") == 1
             finally:
-                reset_hermes_home_override(tok_worker)
+                reset_synapse_home_override(tok_worker)
 
             store = get_runtime_store()
             assert launch_key in store.servers

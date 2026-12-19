@@ -13,7 +13,7 @@ export const zhHantPluginUpdateAll: PluginUpdateAllTranslations = {
   checkingForUpdates: '正在檢查…',
   updatesAvailable: (count: number) => `有 ${count} 個外掛更新可用`,
   checkFailed: '無法檢查更新',
-  checkUnsupported: '此後端無法檢查外掛更新。請更新 Hermes 以啟用',
+  checkUnsupported: '此後端無法檢查外掛更新。請更新 Synapse 以啟用',
   autoUpdate: '自動更新',
   autoUpdateTip: (hours: number) =>
     `閘道檢查時（每 ${hours} 小時）自動套用外掛更新。更新後的程式碼會在新工作階段中載入。`,

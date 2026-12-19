@@ -1,7 +1,7 @@
 import type { BrowserWindow, IpcMain } from 'electron'
 
 /**
- * The Hermes Cloud "Sign in to Nous" button runs the Nous sign-in where it can run: the main window
+ * The Synapse Cloud "Sign in to Nous" button runs the Nous sign-in where it can run: the main window
  * (only it mounts onboarding). A pop-out's prompt asks main for it; main queues the request, shows
  * the main window (recreating it like a dock `activate` when it was closed) and pokes it. The main
  * window's renderer takes the queued request when poked and once when it mounts, so a request made
@@ -10,11 +10,11 @@ import type { BrowserWindow, IpcMain } from 'electron'
  * window (`CLOUD_SIGNIN_SIGNED_IN`): each retires its stale prompts, and one whose own machine is a
  * Cloud row parked on the refusal redials it, the pop-out that asked included.
  */
-export const CLOUD_SIGNIN_REQUEST = 'hermes:cloud-signin:request'
-export const CLOUD_SIGNIN_START = 'hermes:cloud-signin:start'
-export const CLOUD_SIGNIN_TAKE = 'hermes:cloud-signin:take'
-export const CLOUD_SIGNIN_DONE = 'hermes:cloud-signin:done'
-export const CLOUD_SIGNIN_SIGNED_IN = 'hermes:cloud-signin:signed-in'
+export const CLOUD_SIGNIN_REQUEST = 'synapse:cloud-signin:request'
+export const CLOUD_SIGNIN_START = 'synapse:cloud-signin:start'
+export const CLOUD_SIGNIN_TAKE = 'synapse:cloud-signin:take'
+export const CLOUD_SIGNIN_DONE = 'synapse:cloud-signin:done'
+export const CLOUD_SIGNIN_SIGNED_IN = 'synapse:cloud-signin:signed-in'
 
 export function routeCloudSignInToMainWindow(
   ipc: Pick<IpcMain, 'handle' | 'on'>,

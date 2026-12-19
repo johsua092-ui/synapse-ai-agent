@@ -75,12 +75,12 @@ def test_two_modules_folded_into_one_keep_their_function_level_imports(tmp_path,
     caller = "def existing():\n    import tools.{}\n    return tools\n"
     moves = "MOVES: dict[str, str] = {}\n"
     base = _commit(repo, {"tools/first.py": one, "tools/second.py": two, "tools/caller.py": caller.format("second"),
-                          "hermes_agent/compat/moves.py": moves.format("{}"), ".gitattributes": _SHIMS.format("")})
+                          "synapse_agent/compat/moves.py": moves.format("{}"), ".gitattributes": _SHIMS.format("")})
     listed = "/tools/second.py linguist-generated=true\n" if left_at_old_path else ""
     code, out = _verdict(repo, base, {
         "tools/first.py": None, "tools/second.py": left_at_old_path, "tools/merged.py": one + "\n\n" + two,
         "tools/caller.py": caller.format("merged"), ".gitattributes": _SHIMS.format(listed),
-        "hermes_agent/compat/moves.py": moves.format('{"tools.first": "tools.merged", "tools.second": "tools.merged"}'),
+        "synapse_agent/compat/moves.py": moves.format('{"tools.first": "tools.merged", "tools.second": "tools.merged"}'),
     }, capsys)
     assert code == 0, out
 

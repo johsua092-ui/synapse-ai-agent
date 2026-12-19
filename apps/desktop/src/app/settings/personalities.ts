@@ -1,9 +1,9 @@
 import { BUILTIN_PERSONALITIES, foldPersonalityName } from '@/lib/personalities'
-import type { HermesConfigRecord } from '@/types/hermes'
+import type { SynapseConfigRecord } from '@/types/synapse'
 
 import { setNested } from './helpers'
 
-/** The two blocks the runtime reads user personalities from (`hermes_cli/personality.py`,
+/** The two blocks the runtime reads user personalities from (`synapse_cli/personality.py`,
  *  `available_personalities`); `agent.personalities` wins a name clash. */
 const BLOCKS = [['personalities'], ['agent', 'personalities']] as const
 
@@ -29,7 +29,7 @@ export interface PersonalityDraftErrors {
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
-function blockAt(config: HermesConfigRecord, path: readonly string[]): Record<string, unknown> {
+function blockAt(config: SynapseConfigRecord, path: readonly string[]): Record<string, unknown> {
   let node: unknown = config
 
   for (const key of path) {
@@ -40,7 +40,7 @@ function blockAt(config: HermesConfigRecord, path: readonly string[]): Record<st
 }
 
 /** Every raw config key that folds to *name*, in both blocks (case variants included). */
-function entryPaths(config: HermesConfigRecord, name: string): string[][] {
+function entryPaths(config: SynapseConfigRecord, name: string): string[][] {
   return BLOCKS.flatMap(block =>
     Object.keys(blockAt(config, block))
       .filter(raw => foldPersonalityName(raw) === name)
@@ -48,7 +48,7 @@ function entryPaths(config: HermesConfigRecord, name: string): string[][] {
   )
 }
 
-export function customPersonalities(config: HermesConfigRecord): CustomPersonality[] {
+export function customPersonalities(config: SynapseConfigRecord): CustomPersonality[] {
   const byName = new Map<string, CustomPersonality>()
 
   // Later blocks overwrite earlier ones, as the runtime's merge does.
@@ -65,7 +65,7 @@ export function customPersonalities(config: HermesConfigRecord): CustomPersonali
   return [...byName.values()]
 }
 
-export function findCustomPersonality(config: HermesConfigRecord, name: unknown): CustomPersonality | undefined {
+export function findCustomPersonality(config: SynapseConfigRecord, name: unknown): CustomPersonality | undefined {
   const folded = foldPersonalityName(name)
 
   return folded ? customPersonalities(config).find(entry => entry.name === folded) : undefined
@@ -119,7 +119,7 @@ const NAME_PATTERN = /^[\p{L}\p{N}][\p{L}\p{N}_-]*$/u
 
 /** What is wrong with a draft, per field. *editing* is the entry being changed (its name is fixed). */
 export function validatePersonalityDraft(
-  config: HermesConfigRecord,
+  config: SynapseConfigRecord,
   draft: PersonalityDraft,
   editing?: CustomPersonality
 ): PersonalityDraftErrors {
@@ -136,7 +136,7 @@ export function validatePersonalityDraft(
   return errors
 }
 
-function personalityNameError(config: HermesConfigRecord, raw: string): PersonalityDraftErrors['name'] {
+function personalityNameError(config: SynapseConfigRecord, raw: string): PersonalityDraftErrors['name'] {
   const name = foldPersonalityName(raw)
 
   if (!raw.trim()) {
@@ -153,10 +153,10 @@ function personalityNameError(config: HermesConfigRecord, raw: string): Personal
 /** The config with *draft* saved and selected. An edit rewrites the entry where it lives and keeps
  *  the fields this form does not show (`tone`, `style`); a new one goes in the root block. */
 export function withPersonality(
-  config: HermesConfigRecord,
+  config: SynapseConfigRecord,
   draft: PersonalityDraft,
   editing?: CustomPersonality
-): HermesConfigRecord {
+): SynapseConfigRecord {
   const name = editing?.name ?? foldPersonalityName(draft.name)
   const path = editing?.path ?? ['personalities', name]
   const kept = isRecord(editing?.value) ? editing.value : {}
@@ -180,9 +180,9 @@ export function withPersonality(
 
 /** The config without *name* (every spelling, both blocks) and the key paths that removes. */
 export function withoutPersonality(
-  config: HermesConfigRecord,
+  config: SynapseConfigRecord,
   name: string
-): { config: HermesConfigRecord; unset: string[][] } {
+): { config: SynapseConfigRecord; unset: string[][] } {
   const unset = entryPaths(config, name)
   let next = config
 

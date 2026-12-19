@@ -1,14 +1,14 @@
 import type { TranslationOverrides } from './define-locale'
 
 export const deOnboarding: TranslationOverrides['onboarding'] = {
-  headerTitle: 'Hermes Agent für Sie einrichten',
+  headerTitle: 'Synapse Agent für Sie einrichten',
   headerDesc:
     'Verbinden Sie einen Modell-Anbieter, um mit dem Chatten zu beginnen. Die meisten Optionen brauchen nur einen Klick.',
   preparingInstall:
-    'Hermes schließt die Installation ab. Das dauert beim ersten Start normalerweise unter einer Minute.',
-  starting: 'Hermes wird gestartet…',
+    'Synapse schließt die Installation ab. Das dauert beim ersten Start normalerweise unter einer Minute.',
+  starting: 'Synapse wird gestartet…',
   setupSlowTitle: 'Die Einrichtung dauert länger als üblich.',
-  setupSlowBody: 'Hermes wird im Hintergrund noch gestartet.',
+  setupSlowBody: 'Synapse wird im Hintergrund noch gestartet.',
   continueWithoutSetup: 'Ohne Einrichtung fortfahren',
   lookingUpProviders: 'Anbieter werden gesucht...',
   collapse: 'Einklappen',
@@ -17,7 +17,7 @@ export const deOnboarding: TranslationOverrides['onboarding'] = {
   chooseLater: 'Ich wähle später einen Anbieter',
   recommended: 'Empfohlen',
   connected: 'Verbunden',
-  featuredPitch: 'Ein Abo, 300+ Frontier-Modelle – die empfohlene Art, Hermes zu nutzen',
+  featuredPitch: 'Ein Abo, 300+ Frontier-Modelle – die empfohlene Art, Synapse zu nutzen',
   fireworksPitch: 'Direkte Model-API – Fireworks-gehostete Frontier-Modelle',
   localModelsTitle: 'Modelle lokal ausführen',
   localModelsPitch: 'Kein Konto nötig – laden Sie ein Modell herunter und führen Sie es auf diesem Rechner aus',
@@ -46,7 +46,7 @@ export const deOnboarding: TranslationOverrides['onboarding'] = {
     local: {
       short: 'selbst gehostet',
       description:
-        'Verbinden Sie Hermes mit einem lokalen oder selbst gehosteten OpenAI-kompatiblen Endpunkt (vLLM, llama.cpp, Ollama usw.).'
+        'Verbinden Sie Synapse mit einem lokalen oder selbst gehosteten OpenAI-kompatiblen Endpunkt (vLLM, llama.cpp, Ollama usw.).'
     }
   },
   backToSignIn: 'Zurück zur Anmeldung',
@@ -60,7 +60,7 @@ export const deOnboarding: TranslationOverrides['onboarding'] = {
   update: 'Aktualisieren',
   flowSubtitles: {
     pkce: 'Öffnet Ihren Browser zur Anmeldung und fährt dann hier fort',
-    device_code: 'Öffnet eine Verifizierungsseite in Ihrem Browser – Hermes verbindet sich automatisch',
+    device_code: 'Öffnet eine Verifizierungsseite in Ihrem Browser – Synapse verbindet sich automatisch',
     external: 'Melden Sie sich einmal in Ihrem Terminal an und kehren Sie dann zum Chatten zurück'
   },
   startingSignIn: provider => `Anmeldung für ${provider} wird gestartet...`,
@@ -78,7 +78,7 @@ export const deOnboarding: TranslationOverrides['onboarding'] = {
   pickDifferentProvider: 'Einen anderen Anbieter wählen',
   signInWith: provider => `Mit ${provider} anmelden`,
   openedBrowser: provider => `Wir haben ${provider} in Ihrem Browser geöffnet.`,
-  authorizeThere: 'Autorisieren Sie Hermes dort.',
+  authorizeThere: 'Autorisieren Sie Synapse dort.',
   copyAuthCode: 'Falls der Browser nicht automatisch hierher zurückkehrt, kopieren Sie den Autorisierungscode oder die vollständige Callback-URL aus der Adressleiste des Browsers und fügen Sie sie unten ein.',
   pasteAuthCode: 'Autorisierungscode oder Callback-URL einfügen',
   reopenAuthPage: 'Autorisierungsseite erneut öffnen',
@@ -100,7 +100,7 @@ export const deOnboarding: TranslationOverrides['onboarding'] = {
   startChatting: 'Loslegen',
   docs: provider => `${provider}-Doku`,
   cliSignIn: {
-    intro: 'Ihr Browser öffnet die Anmeldeseite. Bestätigen Sie dort, den Rest erledigt Hermes.',
+    intro: 'Ihr Browser öffnet die Anmeldeseite. Bestätigen Sie dort, den Rest erledigt Synapse.',
     runYourself: 'Lieber im Terminal? Befehl selbst ausführen',
     starting: 'Anmeldeseite wird geöffnet…',
     opened:
@@ -114,10 +114,10 @@ export const deOnboarding: TranslationOverrides['onboarding'] = {
     accountAddedTitle: 'Konto hinzugefügt',
     signedInAgainTitle: 'Angemeldet',
     accountAdded: provider =>
-      `Weiteres ${provider}-Konto hinzugefügt. Hermes wechselt zum nächsten Konto, wenn eines sein Planlimit erreicht.`,
+      `Weiteres ${provider}-Konto hinzugefügt. Synapse wechselt zum nächsten Konto, wenn eines sein Planlimit erreicht.`,
     signedInAgain: provider => `${provider}-Konto erneut angemeldet.`,
     accountsTitle: 'Konten',
-    accountsIntro: 'Hermes nutzt jeweils ein Konto und wechselt zum nächsten, wenn es sein Planlimit erreicht.',
+    accountsIntro: 'Synapse nutzt jeweils ein Konto und wechselt zum nächsten, wenn es sein Planlimit erreicht.',
     addAccount: provider => `Weiteres ${provider}-Konto hinzufügen`,
     stateActive: 'In Verwendung',
     stateReady: 'Bereit',
@@ -126,6 +126,6 @@ export const deOnboarding: TranslationOverrides['onboarding'] = {
     signInAgain: 'Erneut anmelden',
     remove: label => `${label} entfernen`,
     removeDetail:
-      'Hermes verwendet dieses Konto nicht mehr und vergisst seine Anmeldung auf diesem Computer. Das Konto selbst bleibt unverändert.'
+      'Synapse verwendet dieses Konto nicht mehr und vergisst seine Anmeldung auf diesem Computer. Das Konto selbst bleibt unverändert.'
   }
 }

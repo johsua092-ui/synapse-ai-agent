@@ -1,6 +1,6 @@
 /* "Create an Account" (Figma 18695:18439) at the foot of the chat sidebar, in the usage-stats card's
    slot: under the list on the sidebar's opaque fill, the brand fill in the accent with the on-brand
-   ink, Figma's portrait (anime-hermes, the hand holding the orb) screened onto it at the leading
+   ink, Figma's portrait (anime-synapse, the hand holding the orb) screened onto it at the leading
    corner. 84 tall, 9 corners, 16 padding; the words clear the portrait by 62. */
 .portal-sidebar .portal-account-offer {
   position: relative;

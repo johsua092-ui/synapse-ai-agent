@@ -1,13 +1,13 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { HermesConnection } from '@/global'
-import type { SessionInfo } from '@/types/hermes'
+import type { SynapseConnection } from '@/global'
+import type { SessionInfo } from '@/types/synapse'
 
 const patch = vi.fn<(id: string, pinned: boolean, scope?: unknown) => Promise<{ ok: boolean }>>(() =>
   Promise.resolve({ ok: true })
 )
 
-vi.mock('@/hermes', () => ({
+vi.mock('@/synapse', () => ({
   // The layout store reaches the profile store, which sets the request profile
   // at import time; this suite only cares about the pin call.
   setApiRequestProfile: () => {},
@@ -49,7 +49,7 @@ import {
 const row = (id: string, extra: Partial<SessionInfo> = {}): SessionInfo =>
   ({ id, message_count: 1, source: 'cli', started_at: 0, title: id, ...extra }) as SessionInfo
 
-const remote = (connectionId: string): HermesConnection =>
+const remote = (connectionId: string): SynapseConnection =>
   ({
     baseUrl: 'https://gw.example:8443',
     connectionId,
@@ -57,13 +57,13 @@ const remote = (connectionId: string): HermesConnection =>
     profile: 'default',
     token: 't',
     wsUrl: 'ws://x'
-  }) as unknown as HermesConnection
+  }) as unknown as SynapseConnection
 
 const flush = () => Promise.resolve()
 
 beforeAll(() => {
   ;(globalThis as { window?: unknown }).window ??= {}
-  ;(window as unknown as { hermesDesktop: unknown }).hermesDesktop = {}
+  ;(window as unknown as { synapseDesktop: unknown }).synapseDesktop = {}
   // Attach the listeners once — module state is process-global.
   watchSessionPins()
 })
@@ -81,7 +81,7 @@ beforeEach(() => {
   $removedSessionIds.set(new Set())
   // Pin sync only reconciles for a published connection whose scope the
   // connection-scoped stores are on; the local connection is the bare key.
-  setConnection({ mode: 'local' } as unknown as HermesConnection)
+  setConnection({ mode: 'local' } as unknown as SynapseConnection)
   // The mirror/pending/unconfirmed maps are module-global, so one test's
   // bookkeeping would otherwise suppress the next test's PATCH (or fence out
   // its page). Same reset the gateway switch uses.
@@ -895,7 +895,7 @@ describe('Portal session caches', () => {
       profile: 'default',
       token: 't',
       wsUrl: 'ws://x'
-    } as unknown as HermesConnection)
+    } as unknown as SynapseConnection)
     $portalProjectSessions.set({
       'owner::project': {
         failed: false,

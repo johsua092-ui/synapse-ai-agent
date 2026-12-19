@@ -279,10 +279,10 @@ async function verifyMediumSheetAndCompactDrawer(page: Page): Promise<void> {
 
 test('global nav resize handle stays grabbable across full 6px width over route overlays without bleeding above sheets, menus, or dialogs', async () => {
   await withWebapp('nav-resize-overlay', async (sandbox, _provider, browser) => {
-    seedUiPreferences(sandbox.hermesHome, {
-      'hermes-desktop-mode-v1': 'dark',
-      'hermes-desktop-tips-enabled-v1': 'false',
-      'hermes.desktop.guidance.v1': JSON.stringify(GUIDANCE)
+    seedUiPreferences(sandbox.synapseHome, {
+      'synapse-desktop-mode-v1': 'dark',
+      'synapse-desktop-tips-enabled-v1': 'false',
+      'synapse.desktop.guidance.v1': JSON.stringify(GUIDANCE)
     })
     const context = await browser.newContext({
       reducedMotion: 'reduce',

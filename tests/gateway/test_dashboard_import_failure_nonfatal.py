@@ -1,6 +1,6 @@
 """A dashboard whose dependencies are broken never takes the gateway's event loop down.
 
-``hermes_cli.web_server`` raises ``SystemExit`` when fastapi cannot load. A ``SystemExit`` escaping
+``synapse_cli.web_server`` raises ``SystemExit`` when fastapi cannot load. A ``SystemExit`` escaping
 an asyncio task re-raises out of the loop, so the READY warm-up (or the first dashboard request)
 stopped messaging along with the dashboard (#144290).
 """
@@ -12,7 +12,7 @@ from gateway import run_api
 
 
 def test_broken_dashboard_import_fails_the_dashboard_not_the_loop(monkeypatch):
-    monkeypatch.delitem(sys.modules, "hermes_cli.web_server", raising=False)
+    monkeypatch.delitem(sys.modules, "synapse_cli.web_server", raising=False)
     monkeypatch.setitem(sys.modules, "fastapi.middleware.cors", None)  # a dependency that will not load
     runner = types.SimpleNamespace()
     mount = run_api.GatewayDashboardMount(runner, types.SimpleNamespace(bound_host="127.0.0.1", bound_port=1))

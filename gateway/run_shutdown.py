@@ -289,11 +289,11 @@ class GatewayShutdownMixin(GatewaySessionEndMixin, GatewayHomeShutdownNoticeMixi
     def _scale_to_zero_has_live_background_work(self) -> bool:
         """Live background work (delegations, processes, pending watchers) that must block a suspend.
 
-        PERMANENT supervised watchers (_hermes_supervised_watcher, incl. the scale-to-zero watcher
+        PERMANENT supervised watchers (_synapse_supervised_watcher, incl. the scale-to-zero watcher
         itself) are excluded, else this would be True forever and the gateway could never go dormant.
         """
         if any(
-            not t.done() and not getattr(t, "_hermes_supervised_watcher", False)
+            not t.done() and not getattr(t, "_synapse_supervised_watcher", False)
             for t in self._background_tasks
         ):
             return True
@@ -725,7 +725,7 @@ class GatewayShutdownMixin(GatewaySessionEndMixin, GatewayHomeShutdownNoticeMixi
         )
         logger.warning(
             "%s paused after %d consecutive failures (%s) — fix the underlying issue then run `/platforms "
-            "resume %s` to retry, or `hermes gateway restart` to restart the gateway.",
+            "resume %s` to retry, or `synapse gateway restart` to restart the gateway.",
             platform.value, info.get("attempts", 0), info["pause_reason"], platform.value,
         )
 
@@ -1221,8 +1221,8 @@ class GatewayShutdownMixin(GatewaySessionEndMixin, GatewayHomeShutdownNoticeMixi
 
     # Stuck-loop (restart failure) counters
     def _stuck_loop_counts_path(self) -> Path:
-        from gateway.run import _hermes_home
-        return _hermes_home / self._STUCK_LOOP_FILE
+        from gateway.run import _synapse_home
+        return _synapse_home / self._STUCK_LOOP_FILE
 
     @staticmethod
     def _read_json_counts(path: Path) -> Optional[dict]:
@@ -1277,20 +1277,20 @@ class GatewayShutdownMixin(GatewaySessionEndMixin, GatewayHomeShutdownNoticeMixi
     # Restart orchestration
     @staticmethod
     def _restart_watcher_env() -> dict:
-        """Watcher env minus ``_HERMES_GATEWAY`` (else the CLI's self-restart guard refuses; gateway stays down).
+        """Watcher env minus ``_SYNAPSE_GATEWAY`` (else the CLI's self-restart guard refuses; gateway stays down).
 
         The host multiplexer is respawned with ``host_gateway_child_env`` (default-root secrets plus
         available launch stamps, not ``os.environ.copy()``) and the profile pin: the helper's selector-less
         ``gateway restart`` otherwise follows the sticky ``active_profile`` into a named profile and the
         host stays down (#132645). A standalone named-profile gateway keeps that profile's home."""
         from gateway.config_loader import drop_bridged_env
-        from hermes_constants import get_default_hermes_root, get_hermes_home
+        from synapse_constants import get_default_synapse_root, get_synapse_home
         from terminal_backends.local import gateway_child_env, host_gateway_child_env
         from terminal_backends.local_env_policy import GATEWAY_PROFILE_PIN_ENV
 
-        home = get_hermes_home()
+        home = get_synapse_home()
         try:
-            on_default = home.resolve() == get_default_hermes_root().resolve()
+            on_default = home.resolve() == get_default_synapse_root().resolve()
         except Exception:
             on_default = False
         # ``resolve_multiplex_mode`` settles the default-on/unset decision before
@@ -1322,12 +1322,12 @@ class GatewayShutdownMixin(GatewaySessionEndMixin, GatewayHomeShutdownNoticeMixi
         else:
             watcher_env = gateway_child_env(home)
         watcher_env = drop_bridged_env(watcher_env)
-        watcher_env.pop("_HERMES_GATEWAY", None)
+        watcher_env.pop("_SYNAPSE_GATEWAY", None)
         from gateway.restart_watcher_env import keep_running_checkout_importable
         return keep_running_checkout_importable(watcher_env)
 
     @staticmethod
-    def _spawn_windows_restart_watcher(hermes_cmd: list, current_pid: int, restart_after_s: float) -> bool:
+    def _spawn_windows_restart_watcher(synapse_cmd: list, current_pid: int, restart_after_s: float) -> bool:
         """Spawn the detached Windows watcher, returning ``False`` when it cannot be started.
 
         The plan and spawn live in ``gateway.restart_launch`` so a Store update that removed this
@@ -1335,29 +1335,29 @@ class GatewayShutdownMixin(GatewaySessionEndMixin, GatewayHomeShutdownNoticeMixi
         """
         from gateway.restart_launch import spawn_windows_restart_watcher
         return spawn_windows_restart_watcher(
-            hermes_cmd, current_pid, restart_after_s, GatewayShutdownMixin._restart_watcher_env())
+            synapse_cmd, current_pid, restart_after_s, GatewayShutdownMixin._restart_watcher_env())
 
     async def _launch_detached_restart_command(self) -> bool:
         from gateway.restart_launch import plan_detached_restart
-        from gateway.run import _resolve_hermes_bin
+        from gateway.run import _resolve_synapse_bin
         import shutil
         import subprocess
-        hermes_cmd = _resolve_hermes_bin()
-        if not hermes_cmd:
-            logger.error("Could not locate hermes binary for detached /restart")
+        synapse_cmd = _resolve_synapse_bin()
+        if not synapse_cmd:
+            logger.error("Could not locate synapse binary for detached /restart")
             return False
         if self._detached_restart_helper_started:
             return True
-        plan = plan_detached_restart(hermes_cmd, windows=sys.platform == "win32")
+        plan = plan_detached_restart(synapse_cmd, windows=sys.platform == "win32")
         if plan is None:
             logger.error(
-                "No live Hermes interpreter/checkout is reachable for detached /restart; the "
+                "No live Synapse interpreter/checkout is reachable for detached /restart; the "
                 "gateway will keep running instead of stopping with no helper to restart it")
             return False
         current_pid = os.getpid()
         restart_after_s = max(float(getattr(self, "_restart_drain_timeout", 0.0) or 0.0) + 5.0, 5.0)
         if sys.platform == "win32":
-            spawned = GatewayShutdownMixin._spawn_windows_restart_watcher(hermes_cmd, current_pid, restart_after_s)
+            spawned = GatewayShutdownMixin._spawn_windows_restart_watcher(synapse_cmd, current_pid, restart_after_s)
         else:
             cmd = " ".join(shlex.quote(part) for part in plan.command)
             from gateway.restart_watcher_env import detached_restart_shell
@@ -1410,7 +1410,7 @@ class GatewayShutdownMixin(GatewaySessionEndMixin, GatewayHomeShutdownNoticeMixi
         an unreadable activity summary means "not wedged".
         """
         from gateway.run import _AGENT_PENDING_SENTINEL, _float_env
-        timeout = _float_env("HERMES_AGENT_TIMEOUT", 1800)
+        timeout = _float_env("SYNAPSE_AGENT_TIMEOUT", 1800)
         if timeout <= 0:
             return 0
 
@@ -1455,7 +1455,7 @@ class GatewayShutdownMixin(GatewaySessionEndMixin, GatewayHomeShutdownNoticeMixi
 
     def _describe_active_work(self) -> list:
         """One dict per in-flight work unit the restart wait is holding for, so an observer
-        (``hermes update``, ``hermes gateway status``) can name it instead of printing a bare count.
+        (``synapse update``, ``synapse gateway status``) can name it instead of printing a bare count.
 
         ``kind`` ∈ ``chat`` (session turn), ``cron`` (job id + external worker pid when the run was handed to a
         restart-safe scope), ``managed`` (session + worker pid when a worker holds it), ``api`` / ``deferred``
@@ -1516,7 +1516,7 @@ class GatewayShutdownMixin(GatewaySessionEndMixin, GatewayHomeShutdownNoticeMixi
         if not watchdog.start():
             return False
         self._systemd_watchdog = watchdog
-        watchdog.ready("Hermes Gateway running")
+        watchdog.ready("Synapse Gateway running")
         return True
 
     async def _stop_systemd_watchdog(self) -> None:
@@ -1911,14 +1911,14 @@ class GatewayShutdownMixin(GatewaySessionEndMixin, GatewayHomeShutdownNoticeMixi
     async def _stop_persist_exit_state(self, ctx: GatewayShutdownMixin._StopContext) -> None:
         """Clean-shutdown marker, restart markers, terminal runtime status; process bootstrap
         releases PID/lock ownership after the writer drain."""
-        from gateway.run import _hermes_home, _shutdown_gateway_health_export
+        from gateway.run import _synapse_home, _shutdown_gateway_health_export
         if getattr(self, "_startup_cleanup_only", False):  # start never ran: keep startup_failed + crash markers
             return _shutdown_gateway_health_export(self)
         # Clean-shutdown marker skips crash-turn recovery next boot; a timed-out drain left
         # half-finished sessions, so no marker — the next startup recovers their turn markers.
         if not ctx.timed_out:
             with suppress(Exception):
-                (_hermes_home / ".clean_shutdown").touch()
+                (_synapse_home / ".clean_shutdown").touch()
         else:
             logger.info("Skipping .clean_shutdown marker — drain timed out with interrupted agents; "
                         "next startup will recover their interrupted turns.")

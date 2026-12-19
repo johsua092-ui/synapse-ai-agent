@@ -22,8 +22,8 @@ def test_a_custom_endpoint_carries_only_its_own_entrys_headers(monkeypatch, base
     def create(**kwargs):
         created.update(kwargs)
         return MagicMock()
-    with patch('hermes_cli.config.load_config', return_value=_CONFIG), \
-         patch('hermes_cli.config.load_config_readonly', return_value=_CONFIG), \
+    with patch('synapse_cli.config.load_config', return_value=_CONFIG), \
+         patch('synapse_cli.config.load_config_readonly', return_value=_CONFIG), \
          patch.object(ac, '_create_openai_client', side_effect=create):
         ac.resolve_provider_client('custom', model='m', explicit_base_url=base_url, explicit_api_key='sk-x')
     assert created, 'no client was built'
@@ -37,8 +37,8 @@ def test_an_entry_authorization_in_any_case_is_the_only_one_sent(monkeypatch):
     config = {'model': {'default_headers': {'authorization': 'Bearer global-TEST'}},
               'custom_providers': [{'name': 'routed', 'base_url': 'https://gw.example.com/v1',
                                     'extra_headers': {'AUTHORIZATION': 'Bearer gw-TEST'}}]}
-    with patch('hermes_cli.config.load_config', return_value=config), \
-         patch('hermes_cli.config.load_config_readonly', return_value=config):
+    with patch('synapse_cli.config.load_config', return_value=config), \
+         patch('synapse_cli.config.load_config_readonly', return_value=config):
         client, _ = ac.resolve_provider_client('custom', model='m', explicit_base_url='https://gw.example.com/v1',
                                                explicit_api_key='sk-TEST')
     assert client is not None

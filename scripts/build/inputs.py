@@ -9,10 +9,10 @@ import tomllib
 
 
 RESOURCE_ENV = {
-    "skills": "HERMES_BUNDLED_SKILLS",
-    "optional-skills": "HERMES_OPTIONAL_SKILLS",
-    "plugins": "HERMES_BUNDLED_PLUGINS",
-    "locales": "HERMES_BUNDLED_LOCALES",
+    "skills": "SYNAPSE_BUNDLED_SKILLS",
+    "optional-skills": "SYNAPSE_OPTIONAL_SKILLS",
+    "plugins": "SYNAPSE_BUNDLED_PLUGINS",
+    "locales": "SYNAPSE_BUNDLED_LOCALES",
 }
 
 

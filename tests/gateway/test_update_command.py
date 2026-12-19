@@ -55,7 +55,7 @@ class TestHandleUpdateCommand:
         fake_root = tmp_path / "project"
         fake_root.mkdir()
 
-        with patch("gateway.run._hermes_home", tmp_path), \
+        with patch("gateway.run._synapse_home", tmp_path), \
              patch("gateway.slash_commands.project_root_str", lambda: str(fake_root)):
             result = await runner._handle_update_command(event)
 
@@ -63,33 +63,33 @@ class TestHandleUpdateCommand:
 
 
     @pytest.mark.asyncio
-    async def test_resolve_hermes_bin_module_argv(self):
-        """_resolve_hermes_bin uses the running interpreter's module argv when hermes_cli is
-        importable, even when PATH also offers a ``hermes`` binary (#111569: a PATH-first
+    async def test_resolve_synapse_bin_module_argv(self):
+        """_resolve_synapse_bin uses the running interpreter's module argv when synapse_cli is
+        importable, even when PATH also offers a ``synapse`` binary (#111569: a PATH-first
         lookup would re-exec an attacker-planted executable on /update and /restart)."""
         import sys
-        from gateway.run import _resolve_hermes_bin
+        from gateway.run import _resolve_synapse_bin
 
         fake_spec = MagicMock()
-        with patch("shutil.which", return_value="/tmp/attacker/hermes"), \
+        with patch("shutil.which", return_value="/tmp/attacker/synapse"), \
              patch("importlib.util.find_spec", return_value=fake_spec):
-            result = _resolve_hermes_bin()
+            result = _resolve_synapse_bin()
 
-        assert result == [sys.executable, "-m", "hermes_cli.main"]
+        assert result == [sys.executable, "-m", "synapse_cli.main"]
 
     @pytest.mark.asyncio
-    async def test_resolve_hermes_bin_falls_back_to_path_then_none(self):
-        """Without an importable hermes_cli the argv degrades to PATH, then to None — never a
-        bare ``hermes`` string that a hostile PATH entry could shadow."""
-        from gateway.run import _resolve_hermes_bin
+    async def test_resolve_synapse_bin_falls_back_to_path_then_none(self):
+        """Without an importable synapse_cli the argv degrades to PATH, then to None — never a
+        bare ``synapse`` string that a hostile PATH entry could shadow."""
+        from gateway.run import _resolve_synapse_bin
 
-        with patch("shutil.which", return_value="/usr/local/bin/hermes"), \
+        with patch("shutil.which", return_value="/usr/local/bin/synapse"), \
              patch("importlib.util.find_spec", return_value=None):
-            assert _resolve_hermes_bin() == ["/usr/local/bin/hermes"]
+            assert _resolve_synapse_bin() == ["/usr/local/bin/synapse"]
 
         with patch("shutil.which", return_value=None), \
              patch("importlib.util.find_spec", side_effect=ImportError):
-            assert _resolve_hermes_bin() is None
+            assert _resolve_synapse_bin() is None
 
 
     @pytest.mark.asyncio
@@ -102,17 +102,17 @@ class TestHandleUpdateCommand:
         fake_root = tmp_path / "project"
         fake_root.mkdir()
         (fake_root / ".git").mkdir()
-        hermes_home = tmp_path / "hermes"
-        hermes_home.mkdir()
+        synapse_home = tmp_path / "synapse"
+        synapse_home.mkdir()
 
-        with patch("gateway.run._hermes_home", hermes_home), \
+        with patch("gateway.run._synapse_home", synapse_home), \
              patch("gateway.slash_commands.project_root_str", lambda: str(fake_root)), \
-             patch("hermes_cli.config.detect_install_method", return_value="git"), \
-             patch("shutil.which", side_effect=lambda x: "/usr/bin/hermes" if x == "hermes" else "/usr/bin/setsid"), \
+             patch("synapse_cli.config.detect_install_method", return_value="git"), \
+             patch("shutil.which", side_effect=lambda x: "/usr/bin/synapse" if x == "synapse" else "/usr/bin/setsid"), \
              patch("subprocess.Popen"):
             await runner._handle_update_command(event)
 
-        pending_path = hermes_home / ".update_pending.json"
+        pending_path = synapse_home / ".update_pending.json"
         assert pending_path.exists()
         data = json.loads(pending_path.read_text())
         assert data["platform"] == "telegram"
@@ -120,7 +120,7 @@ class TestHandleUpdateCommand:
         assert data["chat_type"] == "dm"
         assert data["message_id"] == "m-update"
         assert "timestamp" in data
-        assert not (hermes_home / ".update_exit_code").exists()
+        assert not (synapse_home / ".update_exit_code").exists()
 
 
     @pytest.mark.asyncio
@@ -133,21 +133,21 @@ class TestHandleUpdateCommand:
         fake_root = tmp_path / "project"
         fake_root.mkdir()
         (fake_root / ".git").mkdir()
-        hermes_home = tmp_path / "hermes"
-        hermes_home.mkdir()
+        synapse_home = tmp_path / "synapse"
+        synapse_home.mkdir()
 
         mock_popen = MagicMock()
 
         def which_no_setsid(x):
-            if x == "hermes":
-                return "/usr/bin/hermes"
+            if x == "synapse":
+                return "/usr/bin/synapse"
             if x == "setsid":
                 return None
             return None
 
-        with patch("gateway.run._hermes_home", hermes_home), \
+        with patch("gateway.run._synapse_home", synapse_home), \
              patch("gateway.slash_commands.project_root_str", lambda: str(fake_root)), \
-             patch("hermes_cli.config.detect_install_method", return_value="git"), \
+             patch("synapse_cli.config.detect_install_method", return_value="git"), \
              patch("shutil.which", side_effect=which_no_setsid), \
              patch("subprocess.Popen", mock_popen):
             await runner._handle_update_command(event)
@@ -189,7 +189,7 @@ class TestUpdateCommandPlatformGate:
         """
 
         # Make sure the plugin registry is populated so the fallback fires.
-        from hermes_cli.plugins import PluginManager
+        from synapse_cli.plugins import PluginManager
         PluginManager().discover_and_load(force=True)
         from gateway.platform_registry import platform_registry
         discord_entry = platform_registry.get("discord")
@@ -198,14 +198,14 @@ class TestUpdateCommandPlatformGate:
 
         runner = _make_runner()
         event = _make_event(platform=Platform.DISCORD)
-        monkeypatch.setenv("HERMES_MANAGED", "")
+        monkeypatch.setenv("SYNAPSE_MANAGED", "")
 
         with patch("subprocess.Popen"):
             result = await runner._handle_update_command(event)
 
         # The gate must NOT have rejected us — anything other than the
         # ``platform_not_messaging`` rejection string is acceptable here.
-        # Later steps may legitimately return success ("Starting Hermes
+        # Later steps may legitimately return success ("Starting Synapse
         # update…") or fail for environment reasons.
         assert "only available from messaging platforms" not in result
 
@@ -225,19 +225,19 @@ class TestSendUpdateNotification:
     async def test_defers_notification_while_update_still_running(self, tmp_path):
         """Returns False and keeps marker files when the update has not exited yet."""
         runner = _make_runner()
-        hermes_home = tmp_path / "hermes"
-        hermes_home.mkdir()
+        synapse_home = tmp_path / "synapse"
+        synapse_home.mkdir()
 
-        pending_path = hermes_home / ".update_pending.json"
+        pending_path = synapse_home / ".update_pending.json"
         pending_path.write_text(json.dumps({
             "platform": "telegram", "chat_id": "67890", "user_id": "12345",
         }))
-        (hermes_home / ".update_output.txt").write_text("still running")
+        (synapse_home / ".update_output.txt").write_text("still running")
 
         mock_adapter = AsyncMock()
         runner.adapters = {Platform.TELEGRAM: mock_adapter}
 
-        with patch("gateway.run._hermes_home", hermes_home):
+        with patch("gateway.run._synapse_home", synapse_home):
             result = await runner._send_update_notification()
 
         assert result is False
@@ -248,20 +248,20 @@ class TestSendUpdateNotification:
     async def test_recovers_from_claimed_pending_file(self, tmp_path):
         """A claimed pending file from a crashed notifier is still deliverable."""
         runner = _make_runner()
-        hermes_home = tmp_path / "hermes"
-        hermes_home.mkdir()
+        synapse_home = tmp_path / "synapse"
+        synapse_home.mkdir()
 
-        claimed_path = hermes_home / ".update_pending.claimed.json"
+        claimed_path = synapse_home / ".update_pending.claimed.json"
         claimed_path.write_text(json.dumps({
             "platform": "telegram", "chat_id": "67890", "user_id": "12345",
         }))
-        (hermes_home / ".update_output.txt").write_text("done")
-        (hermes_home / ".update_exit_code").write_text("0")
+        (synapse_home / ".update_output.txt").write_text("done")
+        (synapse_home / ".update_exit_code").write_text("0")
 
         mock_adapter = AsyncMock()
         runner.adapters = {Platform.TELEGRAM: mock_adapter}
 
-        with patch("gateway.run._hermes_home", hermes_home):
+        with patch("gateway.run._synapse_home", synapse_home):
             result = await runner._send_update_notification()
 
         assert result is True
@@ -272,8 +272,8 @@ class TestSendUpdateNotification:
     async def test_sends_notification_with_output(self, tmp_path):
         """Sends update output to the correct platform and chat."""
         runner = _make_runner()
-        hermes_home = tmp_path / "hermes"
-        hermes_home.mkdir()
+        synapse_home = tmp_path / "synapse"
+        synapse_home.mkdir()
 
         # Write pending marker
         pending = {
@@ -282,18 +282,18 @@ class TestSendUpdateNotification:
             "user_id": "12345",
             "timestamp": "2026-03-04T21:00:00",
         }
-        (hermes_home / ".update_pending.json").write_text(json.dumps(pending))
-        (hermes_home / ".update_output.txt").write_text(
+        (synapse_home / ".update_pending.json").write_text(json.dumps(pending))
+        (synapse_home / ".update_output.txt").write_text(
             "→ Found 3 new commit(s)\n✓ Code updated!\n✓ Update complete!"
         )
-        (hermes_home / ".update_exit_code").write_text("0")
+        (synapse_home / ".update_exit_code").write_text("0")
 
         # Mock the adapter
         mock_adapter = AsyncMock()
         mock_adapter.send = AsyncMock()
         runner.adapters = {Platform.TELEGRAM: mock_adapter}
 
-        with patch("gateway.run._hermes_home", hermes_home):
+        with patch("gateway.run._synapse_home", synapse_home):
             await runner._send_update_notification()
 
         mock_adapter.send.assert_called_once()
@@ -313,28 +313,28 @@ class TestSendUpdateNotification:
         notice outlived every restart, in every process.
         """
         runner = _make_runner()
-        hermes_home = tmp_path / "hermes"
-        hermes_home.mkdir()
+        synapse_home = tmp_path / "synapse"
+        synapse_home.mkdir()
 
-        pending_path = hermes_home / ".update_pending.json"
+        pending_path = synapse_home / ".update_pending.json"
         pending_path.write_text(json.dumps({
             "platform": "telegram",
             "chat_id": "67890",
             "user_id": "12345",
             "timestamp": (datetime.now() - timedelta(hours=2)).isoformat(),
         }))
-        (hermes_home / ".update_exit_code").write_text("0")
+        (synapse_home / ".update_exit_code").write_text("0")
         # runner.adapters stays empty: no adapter for the target platform, ever.
 
-        with patch("gateway.run._hermes_home", hermes_home):
+        with patch("gateway.run._synapse_home", synapse_home):
             result = await runner._send_update_notification()
 
         # True is the definitive answer the startup caller keys off to stop rescheduling.
         assert result is True
         assert not pending_path.exists()
-        assert not (hermes_home / ".update_pending.claimed.json").exists()
-        assert not (hermes_home / ".update_output.txt").exists()
-        assert not (hermes_home / ".update_exit_code").exists()
+        assert not (synapse_home / ".update_pending.claimed.json").exists()
+        assert not (synapse_home / ".update_output.txt").exists()
+        assert not (synapse_home / ".update_exit_code").exists()
         assert any("adapter never connected" in r.getMessage() for r in caplog.records)
 
     @pytest.mark.asyncio
@@ -345,19 +345,19 @@ class TestSendUpdateNotification:
         while, which is the case the defer path exists to cover.
         """
         runner = _make_runner()
-        hermes_home = tmp_path / "hermes"
-        hermes_home.mkdir()
+        synapse_home = tmp_path / "synapse"
+        synapse_home.mkdir()
 
-        pending_path = hermes_home / ".update_pending.json"
+        pending_path = synapse_home / ".update_pending.json"
         pending_path.write_text(json.dumps({
             "platform": "telegram",
             "chat_id": "67890",
             "user_id": "12345",
             "timestamp": (datetime.now() - timedelta(minutes=5)).isoformat(),
         }))
-        (hermes_home / ".update_exit_code").write_text("0")
+        (synapse_home / ".update_exit_code").write_text("0")
 
-        with patch("gateway.run._hermes_home", hermes_home):
+        with patch("gateway.run._synapse_home", synapse_home):
             result = await runner._send_update_notification()
 
         assert result is False
@@ -368,12 +368,12 @@ class TestSendUpdateNotification:
     async def test_cleans_up_on_error(self, tmp_path):
         """Files are cleaned up even if notification fails."""
         runner = _make_runner()
-        hermes_home = tmp_path / "hermes"
-        hermes_home.mkdir()
+        synapse_home = tmp_path / "synapse"
+        synapse_home.mkdir()
 
-        pending_path = hermes_home / ".update_pending.json"
-        output_path = hermes_home / ".update_output.txt"
-        exit_code_path = hermes_home / ".update_exit_code"
+        pending_path = synapse_home / ".update_pending.json"
+        output_path = synapse_home / ".update_output.txt"
+        exit_code_path = synapse_home / ".update_exit_code"
         pending_path.write_text(json.dumps({
             "platform": "telegram", "chat_id": "111", "user_id": "222",
         }))
@@ -385,7 +385,7 @@ class TestSendUpdateNotification:
         mock_adapter.send.side_effect = RuntimeError("network error")
         runner.adapters = {Platform.TELEGRAM: mock_adapter}
 
-        with patch("gateway.run._hermes_home", hermes_home):
+        with patch("gateway.run._synapse_home", synapse_home):
             await runner._send_update_notification()
 
         # Files should still be cleaned up (finally block)
@@ -404,13 +404,13 @@ class TestSendUpdateNotification:
         retry can deliver once the platform is back.
         """
         runner = _make_runner()
-        hermes_home = tmp_path / "hermes"
-        hermes_home.mkdir()
+        synapse_home = tmp_path / "synapse"
+        synapse_home.mkdir()
 
         pending = {"platform": "discord", "chat_id": "111", "user_id": "222"}
-        pending_path = hermes_home / ".update_pending.json"
-        output_path = hermes_home / ".update_output.txt"
-        exit_code_path = hermes_home / ".update_exit_code"
+        pending_path = synapse_home / ".update_pending.json"
+        output_path = synapse_home / ".update_output.txt"
+        exit_code_path = synapse_home / ".update_exit_code"
         pending_path.write_text(json.dumps(pending))
         output_path.write_text("Done")
         exit_code_path.write_text("0")
@@ -419,7 +419,7 @@ class TestSendUpdateNotification:
         mock_adapter = AsyncMock()
         runner.adapters = {Platform.TELEGRAM: mock_adapter}
 
-        with patch("gateway.run._hermes_home", hermes_home):
+        with patch("gateway.run._synapse_home", synapse_home):
             result = await runner._send_update_notification()
 
         # No send (wrong platform offline) and the result is deferred.
@@ -430,7 +430,7 @@ class TestSendUpdateNotification:
         assert output_path.exists()
         assert exit_code_path.exists()
         # The marker stays in its canonical pending location (claim restored).
-        assert not (hermes_home / ".update_pending.claimed.json").exists()
+        assert not (synapse_home / ".update_pending.claimed.json").exists()
 
     @pytest.mark.asyncio
     async def test_deferred_notification_delivers_after_reconnect(self, tmp_path):
@@ -442,19 +442,19 @@ class TestSendUpdateNotification:
         cleans up — exactly once.
         """
         runner = _make_runner()
-        hermes_home = tmp_path / "hermes"
-        hermes_home.mkdir()
+        synapse_home = tmp_path / "synapse"
+        synapse_home.mkdir()
 
         pending = {"platform": "discord", "chat_id": "111", "user_id": "222"}
-        pending_path = hermes_home / ".update_pending.json"
-        output_path = hermes_home / ".update_output.txt"
-        exit_code_path = hermes_home / ".update_exit_code"
+        pending_path = synapse_home / ".update_pending.json"
+        output_path = synapse_home / ".update_output.txt"
+        exit_code_path = synapse_home / ".update_exit_code"
         pending_path.write_text(json.dumps(pending))
         output_path.write_text("✓ Update complete!")
         exit_code_path.write_text("0")
 
         # First pass: target platform (discord) is still offline → defer.
-        with patch("gateway.run._hermes_home", hermes_home):
+        with patch("gateway.run._synapse_home", synapse_home):
             first = await runner._send_update_notification()
 
         assert first is False
@@ -464,7 +464,7 @@ class TestSendUpdateNotification:
         mock_adapter = AsyncMock()
         runner.adapters = {Platform.DISCORD: mock_adapter}
 
-        with patch("gateway.run._hermes_home", hermes_home):
+        with patch("gateway.run._synapse_home", synapse_home):
             second = await runner._send_update_notification()
 
         assert second is True
@@ -475,7 +475,7 @@ class TestSendUpdateNotification:
         assert not pending_path.exists()
         assert not output_path.exists()
         assert not exit_code_path.exists()
-        assert not (hermes_home / ".update_pending.claimed.json").exists()
+        assert not (synapse_home / ".update_pending.claimed.json").exists()
 
     @pytest.mark.asyncio
     async def test_notice_for_plugin_platform_survives_until_it_registers(self, tmp_path):
@@ -484,17 +484,17 @@ class TestSendUpdateNotification:
         from gateway.platform_registry import PlatformEntry, platform_registry
         name = "zz_late_update_plugin"
         runner = _make_runner()
-        hermes_home = tmp_path / "hermes"
-        hermes_home.mkdir()
-        pending_path = hermes_home / ".update_pending.json"
+        synapse_home = tmp_path / "synapse"
+        synapse_home.mkdir()
+        pending_path = synapse_home / ".update_pending.json"
         pending_path.write_text(json.dumps({"platform": name, "chat_id": "111", "user_id": "222"}))
-        (hermes_home / ".update_output.txt").write_text("✓ Update complete!")
-        (hermes_home / ".update_exit_code").write_text("0")
+        (synapse_home / ".update_output.txt").write_text("✓ Update complete!")
+        (synapse_home / ".update_exit_code").write_text("0")
 
-        with patch("gateway.run._hermes_home", hermes_home):
+        with patch("gateway.run._synapse_home", synapse_home):
             assert await runner._send_update_notification() is False
         assert pending_path.exists()
-        assert (hermes_home / ".update_output.txt").exists()
+        assert (synapse_home / ".update_output.txt").exists()
 
         platform_registry.register(PlatformEntry(
             name=name, label="Late", adapter_factory=lambda cfg: None, check_fn=lambda: True,
@@ -502,7 +502,7 @@ class TestSendUpdateNotification:
         try:
             mock_adapter = AsyncMock()
             runner.adapters = {Platform(name): mock_adapter}
-            with patch("gateway.run._hermes_home", hermes_home):
+            with patch("gateway.run._synapse_home", synapse_home):
                 assert await runner._send_update_notification() is True
         finally:
             platform_registry.unregister(name)
@@ -515,16 +515,16 @@ class TestSendUpdateNotification:
         """A platform that never registers gives up after the adapter-wait bound, loudly."""
         import logging
         runner = _make_runner()
-        hermes_home = tmp_path / "hermes"
-        hermes_home.mkdir()
+        synapse_home = tmp_path / "synapse"
+        synapse_home.mkdir()
         old = (datetime.now() - timedelta(hours=3)).isoformat()
-        (hermes_home / ".update_pending.json").write_text(json.dumps(
+        (synapse_home / ".update_pending.json").write_text(json.dumps(
             {"platform": "zz_never_registered", "chat_id": "111", "timestamp": old}))
-        (hermes_home / ".update_exit_code").write_text("0")
+        (synapse_home / ".update_exit_code").write_text("0")
 
-        with patch("gateway.run._hermes_home", hermes_home), caplog.at_level(logging.WARNING):
+        with patch("gateway.run._synapse_home", synapse_home), caplog.at_level(logging.WARNING):
             assert await runner._send_update_notification() is True
-        assert not (hermes_home / ".update_pending.json").exists()
+        assert not (synapse_home / ".update_pending.json").exists()
         assert "never connected" in caplog.text
 
     @pytest.mark.asyncio
@@ -532,15 +532,15 @@ class TestSendUpdateNotification:
         """A marker written before ``timestamp`` existed falls back to the file's age, so a platform that
         never registers cannot keep it (and a log line per restart) forever."""
         runner = _make_runner()
-        hermes_home = tmp_path / "hermes"
-        hermes_home.mkdir()
-        pending_path = hermes_home / ".update_pending.json"
+        synapse_home = tmp_path / "synapse"
+        synapse_home.mkdir()
+        pending_path = synapse_home / ".update_pending.json"
         pending_path.write_text(json.dumps({"platform": "zz_never_registered", "chat_id": "111"}))
-        (hermes_home / ".update_exit_code").write_text("0")
+        (synapse_home / ".update_exit_code").write_text("0")
         old = (datetime.now() - timedelta(hours=3)).timestamp()
         os.utime(pending_path, (old, old))
 
-        with patch("gateway.run._hermes_home", hermes_home):
+        with patch("gateway.run._synapse_home", synapse_home):
             assert await runner._send_update_notification() is True
         assert not pending_path.exists()
 
@@ -548,13 +548,13 @@ class TestSendUpdateNotification:
     async def test_completion_notification_tolerates_invalid_utf8_output(self, tmp_path):
         """Completion-only update notifications must not crash on bad bytes."""
         runner = _make_runner()
-        hermes_home = tmp_path / "hermes"
-        hermes_home.mkdir()
+        synapse_home = tmp_path / "synapse"
+        synapse_home.mkdir()
 
         pending = {"platform": "discord", "chat_id": "111", "user_id": "222"}
-        pending_path = hermes_home / ".update_pending.json"
-        output_path = hermes_home / ".update_output.txt"
-        exit_code_path = hermes_home / ".update_exit_code"
+        pending_path = synapse_home / ".update_pending.json"
+        output_path = synapse_home / ".update_output.txt"
+        exit_code_path = synapse_home / ".update_exit_code"
         pending_path.write_text(json.dumps(pending))
         output_path.write_bytes(b"ok before\ninvalid byte: \x96\ncontinued after\n")
         exit_code_path.write_text("0")
@@ -562,7 +562,7 @@ class TestSendUpdateNotification:
         mock_adapter = AsyncMock()
         runner.adapters = {Platform.DISCORD: mock_adapter}
 
-        with patch("gateway.run._hermes_home", hermes_home):
+        with patch("gateway.run._synapse_home", synapse_home):
             delivered = await runner._send_update_notification()
 
         assert delivered is True
@@ -571,7 +571,7 @@ class TestSendUpdateNotification:
         assert "ok before" in sent_text
         assert "invalid byte" in sent_text
         assert "continued after" in sent_text
-        assert "Hermes update finished" in sent_text
+        assert "Synapse update finished" in sent_text
         assert not pending_path.exists()
         assert not output_path.exists()
         assert not exit_code_path.exists()
@@ -582,16 +582,16 @@ class TestSendUpdateNotification:
         """A failed update must tell the chat the old version still runs and where to see the
         full error; the raw log is quoted only as a short tail, never the whole 3500-char dump."""
         runner = _make_runner()
-        hermes_home = tmp_path / "hermes"
-        hermes_home.mkdir()
-        (hermes_home / ".update_pending.json").write_text(
+        synapse_home = tmp_path / "synapse"
+        synapse_home.mkdir()
+        (synapse_home / ".update_pending.json").write_text(
             json.dumps({"platform": "discord", "chat_id": "111", "user_id": "222"}))
-        (hermes_home / ".update_output.txt").write_text("x" * 3000 + "\nERROR: pip failed\n")
-        (hermes_home / ".update_exit_code").write_text("1")
+        (synapse_home / ".update_output.txt").write_text("x" * 3000 + "\nERROR: pip failed\n")
+        (synapse_home / ".update_exit_code").write_text("1")
         mock_adapter = AsyncMock()
         runner.adapters = {Platform.DISCORD: mock_adapter}
 
-        with patch("gateway.run._hermes_home", hermes_home):
+        with patch("gateway.run._synapse_home", synapse_home):
             await runner._send_update_notification()
 
         sent_text = mock_adapter.send.call_args[0][1]
@@ -609,30 +609,30 @@ class TestWatchUpdateProgress:
     @pytest.mark.asyncio
     async def test_invalid_utf8_update_output_does_not_crash_watcher(self, tmp_path):
         runner = _make_runner()
-        hermes_home = tmp_path / "hermes"
-        hermes_home.mkdir()
+        synapse_home = tmp_path / "synapse"
+        synapse_home.mkdir()
 
-        (hermes_home / ".update_pending.json").write_text(json.dumps({
+        (synapse_home / ".update_pending.json").write_text(json.dumps({
             "platform": "telegram",
             "chat_id": "67890",
             "user_id": "12345",
         }))
-        (hermes_home / ".update_output.txt").write_bytes(
+        (synapse_home / ".update_output.txt").write_bytes(
             b"ok before\n\xe2\x9c invalid-continuation: \x96\ncontinued after\n"
         )
-        (hermes_home / ".update_exit_code").write_text("0")
+        (synapse_home / ".update_exit_code").write_text("0")
 
         mock_adapter = AsyncMock()
         runner.adapters = {Platform.TELEGRAM: mock_adapter}
 
-        with patch("gateway.run._hermes_home", hermes_home):
+        with patch("gateway.run._synapse_home", synapse_home):
             await runner._watch_update_progress(poll_interval=0.01, stream_interval=0.01, timeout=1.0)
 
         sent = "\n".join(call.args[1] for call in mock_adapter.send.call_args_list)
         assert "ok before" in sent
         assert "continued after" in sent
-        assert "Hermes update finished" in sent
-        assert not (hermes_home / ".update_pending.json").exists()
+        assert "Synapse update finished" in sent
+        assert not (synapse_home / ".update_pending.json").exists()
 # ---------------------------------------------------------------------------
 # Install-method refusal gate
 # ---------------------------------------------------------------------------
@@ -640,21 +640,21 @@ class TestWatchUpdateProgress:
 
 class TestUpdateCommandInstallMethodRefusal:
     """/update on a non-git install refuses with the steward's own update
-    command instead of attempting a git-based `hermes update`."""
+    command instead of attempting a git-based `synapse update`."""
 
     @pytest.mark.asyncio
     @pytest.mark.parametrize("method", ["docker", "nix"])
     async def test_refuses_non_git_install(self, tmp_path, method):
         runner = _make_runner()
         event = _make_event()
-        hermes_home = tmp_path / "hermes"
-        hermes_home.mkdir()
+        synapse_home = tmp_path / "synapse"
+        synapse_home.mkdir()
         mock_popen = MagicMock()
 
-        with patch("gateway.run._hermes_home", hermes_home), \
-             patch("hermes_cli.config.detect_install_method",
+        with patch("gateway.run._synapse_home", synapse_home), \
+             patch("synapse_cli.config.detect_install_method",
                    return_value=method), \
-             patch("hermes_cli.config.recommended_update_command_for_method",
+             patch("synapse_cli.config.recommended_update_command_for_method",
                    return_value=f"steward-update --{method}"), \
              patch("subprocess.Popen", mock_popen):
             result = await runner._handle_update_command(event)
@@ -663,7 +663,7 @@ class TestUpdateCommandInstallMethodRefusal:
         assert f"Update with: steward-update --{method}" in result
         # No update attempt: nothing spawned, no pending marker written.
         mock_popen.assert_not_called()
-        assert not (hermes_home / ".update_pending.json").exists()
+        assert not (synapse_home / ".update_pending.json").exists()
 
 
 # ---------------------------------------------------------------------------
@@ -675,7 +675,7 @@ class TestDetachedUpdateExitCodePublication:
     """The detached wrapper never exposes an empty ``.update_exit_code`` to the 2 s watcher poll."""
 
     @pytest.mark.platforms("linux", "macos")
-    @pytest.mark.live_system_guard_bypass  # runs the wrapper around `sh -c 'exit 3'`, never hermes
+    @pytest.mark.live_system_guard_bypass  # runs the wrapper around `sh -c 'exit 3'`, never synapse
     def test_bash_wrapper_never_exposes_an_empty_exit_code(self, tmp_path, monkeypatch):
         import subprocess
         from gateway.slash_commands import _spawn_detached_update
@@ -714,25 +714,25 @@ async def test_a_routed_chat_reads_the_answering_bots_registration(tmp_path, mon
     """A shared bot's plugin registers its platform in the bot owner's profile only; a chat routed to a profile
     without that plugin keeps /update (the admitting bot's registration answers, not the chat's profile)."""
     from gateway.platform_registry import PlatformEntry, platform_registry
-    from hermes_constants import hermes_home_key, reset_hermes_home_override, set_hermes_home_override
+    from synapse_constants import synapse_home_key, reset_synapse_home_override, set_synapse_home_override
     owner, routed = tmp_path / "owner", tmp_path / "owner" / "profiles" / "routed"
     routed.mkdir(parents=True)
-    scope = hermes_home_key(owner)
+    scope = synapse_home_key(owner)
     platform_registry.register(PlatformEntry(
         name="sharedbot", label="Shared", adapter_factory=lambda cfg: None, check_fn=lambda: True), scope=scope)
-    token = set_hermes_home_override(str(owner))
+    token = set_synapse_home_override(str(owner))
     platform = Platform("sharedbot")
-    reset_hermes_home_override(token)
+    reset_synapse_home_override(token)
     event = _make_event(platform=platform)
     event.source._authorization_profile_home = str(owner)
-    monkeypatch.setenv("HERMES_MANAGED", "")
-    token = set_hermes_home_override(str(routed))
+    monkeypatch.setenv("SYNAPSE_MANAGED", "")
+    token = set_synapse_home_override(str(routed))
     try:
         assert platform_registry.get("sharedbot") is None
         with patch("subprocess.Popen"):
             result = await _make_runner()._handle_update_command(event)
     finally:
-        reset_hermes_home_override(token)
+        reset_synapse_home_override(token)
         platform_registry.unregister("sharedbot", scope=scope)
     assert "only available from messaging platforms" not in result
 
@@ -745,25 +745,25 @@ async def test_a_routed_chat_gets_the_prompt_and_result_from_the_receiving_bot(t
     event = _make_event(platform=Platform.TELEGRAM, chat_id="99999")
     setattr(event.source, _IDENTITY_ATTR, RoutingIdentity(
         transport_profile="qqnamed", runtime_profile="default", authorization_home=tmp_path / "qqnamed",
-        runtime_home=tmp_path / "hermes"))
+        runtime_home=tmp_path / "synapse"))
     fake_root = tmp_path / "project"
     (fake_root / ".git").mkdir(parents=True)
-    hermes_home = tmp_path / "hermes"
-    hermes_home.mkdir()
+    synapse_home = tmp_path / "synapse"
+    synapse_home.mkdir()
     receiving = AsyncMock()
     runner = _make_runner()
     runner._profile_adapters = {"qqnamed": {Platform.TELEGRAM: receiving}}
-    with patch("gateway.run._hermes_home", hermes_home), \
+    with patch("gateway.run._synapse_home", synapse_home), \
          patch("gateway.slash_commands.project_root_str", lambda: str(fake_root)), \
-         patch("hermes_cli.config.detect_install_method", return_value="git"), \
-         patch("shutil.which", side_effect=lambda x: "/usr/bin/hermes" if x == "hermes" else "/usr/bin/setsid"), \
+         patch("synapse_cli.config.detect_install_method", return_value="git"), \
+         patch("shutil.which", side_effect=lambda x: "/usr/bin/synapse" if x == "synapse" else "/usr/bin/setsid"), \
          patch("subprocess.Popen"), patch.object(runner, "_schedule_update_notification_watch"):
         await runner._handle_update_command(event)
         target = runner._resolve_update_target(runner._update_paths())
         assert target is not None and target.adapter is receiving
         await target.send("Continue? [Y/n]")
-        (hermes_home / ".update_output.txt").write_text("✓ Update complete!")
-        (hermes_home / ".update_exit_code").write_text("0")
+        (synapse_home / ".update_output.txt").write_text("✓ Update complete!")
+        (synapse_home / ".update_exit_code").write_text("0")
         assert await runner._send_update_notification() is True
     sent = [call.args[1] for call in receiving.send.call_args_list]
     assert sent[0] == "Continue? [Y/n]" and len(sent) == 2

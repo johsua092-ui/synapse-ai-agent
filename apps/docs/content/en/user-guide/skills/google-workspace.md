@@ -7,19 +7,19 @@ description: "Send email, manage calendar events, search Drive, read/write Sheet
 
 # Google Workspace Skill
 
-Gmail, Calendar, Drive, Contacts, Sheets, and Docs integration for Hermes. Uses OAuth2 with automatic token refresh. Prefers the [Google Workspace CLI (`gws`)](https://github.com/googleworkspace/cli) when available for broader coverage, and falls back to Google's Python client libraries otherwise.
+Gmail, Calendar, Drive, Contacts, Sheets, and Docs integration for Synapse. Uses OAuth2 with automatic token refresh. Prefers the [Google Workspace CLI (`gws`)](https://github.com/googleworkspace/cli) when available for broader coverage, and falls back to Google's Python client libraries otherwise.
 
-**Skill path:** `optional-skills/productivity/google-workspace/` (optional; install with `hermes skills install official/productivity/google-workspace`)
+**Skill path:** `optional-skills/productivity/google-workspace/` (optional; install with `synapse skills install official/productivity/google-workspace`)
 
-Signed in to Nous Portal? The hosted Gmail, Google Calendar, Drive, Docs, Sheets, Slides and Tasks connectors need no Google Cloud project or OAuth client: connect them from the Connectors page or ask Hermes to connect them. This skill is for running Google access on your own OAuth client, Contacts, or the `gws` CLI.
+Signed in to Nous Portal? The hosted Gmail, Google Calendar, Drive, Docs, Sheets, Slides and Tasks connectors need no Google Cloud project or OAuth client: connect them from the Connectors page or ask Synapse to connect them. This skill is for running Google access on your own OAuth client, Contacts, or the `gws` CLI.
 
 ## Setup
 
-The setup is fully agent-driven — ask Hermes to set up Google Workspace and it walks you through each step. The flow:
+The setup is fully agent-driven — ask Synapse to set up Google Workspace and it walks you through each step. The flow:
 
 1. **Create a Google Cloud project** and enable the required APIs (Gmail, Calendar, Drive, Sheets, Docs, People)
 2. **Create OAuth 2.0 credentials** (Desktop app type) and download the client secret JSON
-3. **Authorize** — Hermes generates an auth URL, you approve in the browser, paste back the redirect URL
+3. **Authorize** — Synapse generates an auth URL, you approve in the browser, paste back the redirect URL
 4. **Done** — token auto-refreshes from that point on
 
 :::tip[Email-only users]
@@ -186,7 +186,7 @@ All commands return JSON. Key fields per service:
 
 | Problem | Fix |
 |---------|-----|
-| `NOT_AUTHENTICATED` | Run setup (ask Hermes to set up Google Workspace) |
+| `NOT_AUTHENTICATED` | Run setup (ask Synapse to set up Google Workspace) |
 | `REFRESH_FAILED` | Token revoked — re-run authorization steps |
 | `HttpError 403: Insufficient Permission` | Missing scope — revoke and re-authorize with the right services |
 | `HttpError 403: Access Not Configured` | API not enabled in Google Cloud Console |

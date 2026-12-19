@@ -10,13 +10,13 @@ import { managedSshConfig, resolveSharedSshProfileBackend } from './ssh-shared-p
 
 // A host whose gateway serves `default` and `work`; `solo` sets `gateway.standalone: true`, so
 // only its own gateway (started by `--profile solo gateway attach --start`) serves it.
-const HOME = '/home/me/.hermes'
+const HOME = '/home/me/.synapse'
 const HOMES: Record<string, string> = { default: HOME, work: `${HOME}/profiles/work`, solo: `${HOME}/profiles/solo` }
 const ROSTER = { profiles: [{ name: 'default' }, { name: 'work' }, { name: 'solo' }] }
 
 function endpointFor(profile: string) {
   return {
-    // `hermes --profile work gateway attach` names the profile's own home (a served secondary).
+    // `synapse --profile work gateway attach` names the profile's own home (a served secondary).
     profile_id: HOMES[profile],
     instance_id: profile === 'solo' ? 'gw-solo' : 'gw-main',
     authority_epoch: 1,
@@ -61,8 +61,8 @@ function ticketsServe(command: string) {
 const ssh = {
   exec: async (command: string) =>
     command.includes('--probe')
-      ? `${JSON.stringify({ protocol: 1, purposes: ['native-http', 'native-profile-create', 'native-profile-registry', 'interactive'], windows_service_session: false })}\n__HERMES_DESKTOP_EXIT=0\n`
-      : `${JSON.stringify({ state: 'ready', endpoint: endpointFor(profileOf(command)) })}\n__HERMES_DESKTOP_EXIT=0\n`,
+      ? `${JSON.stringify({ protocol: 1, purposes: ['native-http', 'native-profile-create', 'native-profile-registry', 'interactive'], windows_service_session: false })}\n__SYNAPSE_DESKTOP_EXIT=0\n`
+      : `${JSON.stringify({ state: 'ready', endpoint: endpointFor(profileOf(command)) })}\n__SYNAPSE_DESKTOP_EXIT=0\n`,
   openLines: ticketsServe
 }
 
@@ -74,7 +74,7 @@ afterEach(async () => {
 
 // main.ts::connectSshRemote for one SSH scope: attach as `remoteProfile` and publish the descriptor.
 async function attach(remoteProfile: string) {
-  const gateway = (await connectSshGateway({ ssh, hermes: 'hermes', profile: remoteProfile, openForward: async port => port + 10_000, cancelForward: async () => undefined }))!
+  const gateway = (await connectSshGateway({ ssh, synapse: 'synapse', profile: remoteProfile, openForward: async port => port + 10_000, cancelForward: async () => undefined }))!
   cleanup.push(registerRemoteGatewayTickets(gateway.baseUrl, gateway.endpoint, gateway.tickets), () => gateway.detach())
 
   return sshGatewayConnectionDescriptor({ baseUrl: gateway.baseUrl, endpoint: gateway.endpoint, source: 'registry:box', hostLabel: 'me@box', ownershipId: `own-${remoteProfile || 'default'}` })
@@ -110,7 +110,7 @@ describe('a named profile on an attached SSH host', () => {
     const descriptor = await ensureFor('solo')
 
     await expect(nativeGatewayHttpHeaders(descriptor, `${descriptor.baseUrl}/api/sessions?profile=solo`)).resolves.toMatchObject({
-      'X-Hermes-Gateway-Ticket': 'tk-native-http@solo'
+      'X-Synapse-Gateway-Ticket': 'tk-native-http@solo'
     })
   })
 })

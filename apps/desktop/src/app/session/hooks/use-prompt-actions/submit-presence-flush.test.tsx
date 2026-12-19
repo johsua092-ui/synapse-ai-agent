@@ -23,7 +23,7 @@ describe('useSubmitPrompt pre-submit presence flush', () => {
     // Update the hash with replaceState so jsdom does not queue async hashchange timers
     // that leak across tests and race the real-timer retry assertions.
     window.history.replaceState(null, '', '/')
-    delete (window as { hermesDesktop?: unknown }).hermesDesktop
+    delete (window as { synapseDesktop?: unknown }).synapseDesktop
     vi.restoreAllMocks()
   })
 
@@ -41,7 +41,7 @@ describe('useSubmitPrompt pre-submit presence flush', () => {
       })
     }
     // Never-resolving system.get simulates a slow/in-flight IPC that must not block the pre-submit flush.
-    window.hermesDesktop = {
+    window.synapseDesktop = {
       presence: {
         get: vi.fn(() => new Promise(() => undefined)),
         onChange: () => () => undefined
@@ -121,7 +121,7 @@ describe('useSubmitPrompt pre-submit presence flush', () => {
     }
     const systemGet = vi.fn(() => new Promise(() => undefined))
     vi.spyOn(window.document, 'hasFocus').mockReturnValue(true)
-    window.hermesDesktop = {
+    window.synapseDesktop = {
       presence: {
         get: systemGet,
         onChange: () => () => undefined

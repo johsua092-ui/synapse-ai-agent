@@ -1,8 +1,8 @@
-import { LIVENESS_PROBE_TIMEOUT_MS, LIVENESS_REPROBE_DELAY_MS } from '@hermes/shared'
+import { LIVENESS_PROBE_TIMEOUT_MS, LIVENESS_REPROBE_DELAY_MS } from '@synapse/shared'
 import { act, cleanup, render } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { HermesGateway } from '@/hermes'
+import { SynapseGateway } from '@/synapse'
 import { createClientSessionState } from '@/lib/chat-runtime'
 import { $desktopBoot } from '@/store/boot'
 import { closeSecondaryGateways, ensureGatewayForAgent } from '@/store/gateway'
@@ -101,10 +101,10 @@ function fakeDesktop() {
 }
 
 function Harness({
-  refreshHermesConfig = async () => undefined,
+  refreshSynapseConfig = async () => undefined,
   refreshSessions = async () => undefined
 }: {
-  refreshHermesConfig?: (force?: boolean, shouldPublish?: () => boolean) => Promise<void>
+  refreshSynapseConfig?: (force?: boolean, shouldPublish?: () => boolean) => Promise<void>
   refreshSessions?: (shouldPublish?: () => boolean) => Promise<void>
 } = {}) {
   useGatewayBoot({
@@ -113,7 +113,7 @@ function Harness({
     handleServerRequest: () => false,
     onConnectionReady: () => undefined,
     onGatewayReady: () => undefined,
-    refreshHermesConfig,
+    refreshSynapseConfig,
     refreshSessions
   })
 
@@ -168,7 +168,7 @@ beforeEach(() => {
   clearNotifications()
   setDocumentVisibility('visible')
   ;(globalThis as { WebSocket: unknown }).WebSocket = RecordingWebSocket
-  ;(window as { hermesDesktop?: unknown }).hermesDesktop = fakeDesktop()
+  ;(window as { synapseDesktop?: unknown }).synapseDesktop = fakeDesktop()
   $gatewayState.set('idle')
   $desktopBoot.set({
     error: null,
@@ -206,7 +206,7 @@ afterEach(() => {
   vi.restoreAllMocks()
   vi.useRealTimers()
   ;(globalThis as { WebSocket: unknown }).WebSocket = originalWebSocket
-  delete (window as { hermesDesktop?: unknown }).hermesDesktop
+  delete (window as { synapseDesktop?: unknown }).synapseDesktop
 
   if (originalVisibilityDescriptor) {
     Object.defineProperty(globalThis.document, 'visibilityState', originalVisibilityDescriptor)
@@ -307,11 +307,11 @@ describe('useGatewayBoot tab-wake recovery', () => {
     expect($gatewayState.get()).toBe('open')
 
     const stalePing = deferred<unknown>()
-    const originalRequest = HermesGateway.prototype.request
+    const originalRequest = SynapseGateway.prototype.request
     let pingCalls = 0
 
-    vi.spyOn(HermesGateway.prototype, 'request').mockImplementation(function (
-      this: HermesGateway,
+    vi.spyOn(SynapseGateway.prototype, 'request').mockImplementation(function (
+      this: SynapseGateway,
       method: string,
       params?: Record<string, unknown>,
       timeoutMs?: number
@@ -373,7 +373,7 @@ describe('useGatewayBoot tab-wake recovery', () => {
 
       return Promise.resolve(oauthConn.wsUrl)
     })
-    ;(window as { hermesDesktop?: unknown }).hermesDesktop = desktop
+    ;(window as { synapseDesktop?: unknown }).synapseDesktop = desktop
 
     render(<Harness />)
     await flushAsync()
@@ -421,7 +421,7 @@ describe('useGatewayBoot tab-wake recovery', () => {
 
       return Promise.resolve(primaryConn.wsUrl)
     })
-    ;(window as { hermesDesktop?: unknown }).hermesDesktop = desktop
+    ;(window as { synapseDesktop?: unknown }).synapseDesktop = desktop
 
     render(<Harness />)
     await flushAsync()
@@ -480,7 +480,7 @@ describe('useGatewayBoot tab-wake recovery', () => {
     const survivor = takeGatewaySurvivor()
     survivor?.gateway.close()
     FakeWebSocket.instances = []
-    ;(window as { hermesDesktop?: unknown }).hermesDesktop = desktop2
+    ;(window as { synapseDesktop?: unknown }).synapseDesktop = desktop2
 
     render(<Harness />)
     await flushAsync()
@@ -531,7 +531,7 @@ describe('useGatewayBoot tab-wake recovery', () => {
 
       return mintCalls === 1 ? Promise.resolve(primaryConn.wsUrl) : attempt1Mint.promise
     })
-    ;(window as { hermesDesktop?: unknown }).hermesDesktop = desktop
+    ;(window as { synapseDesktop?: unknown }).synapseDesktop = desktop
 
     render(<Harness />)
     await flushAsync()
@@ -564,7 +564,7 @@ describe('useGatewayBoot tab-wake recovery', () => {
   // user's own open, which tries exactly once.
   it("parks a Cloud primary's refused Nous login until the user's own open", async () => {
     vi.spyOn(Math, 'random').mockReturnValue(1)
-    const { cloudSignInIpcSentinel, unwrapCloudSignInIpc } = await import('@hermes/shared')
+    const { cloudSignInIpcSentinel, unwrapCloudSignInIpc } = await import('@synapse/shared')
     const { $notifications } = await import('@/store/notifications')
     const { listenForCloudSignIn } = await import('@/lib/cloud-signin')
     const stopListening = listenForCloudSignIn(() => undefined)
@@ -588,7 +588,7 @@ describe('useGatewayBoot tab-wake recovery', () => {
 
       return mintCalls === 1 ? Promise.resolve(primaryConn.wsUrl) : Promise.reject(refusal())
     })
-    ;(window as { hermesDesktop?: unknown }).hermesDesktop = desktop
+    ;(window as { synapseDesktop?: unknown }).synapseDesktop = desktop
 
     render(<Harness />)
     await flushAsync()
@@ -621,7 +621,7 @@ describe('useGatewayBoot tab-wake recovery', () => {
   })
 
   // A Cloud machine as the primary, asleep or still cold-starting at app start: it is available, so
-  // the start never fails or blocks on it ("Hermes couldn't start", the connecting overlay) and
+  // the start never fails or blocks on it ("Synapse couldn't start", the connecting overlay) and
   // never redials it by itself; the user's own reconnect is the wake.
   it('renders the shell for a Cloud primary that cannot be reached at app start', async () => {
     const { $connectionsRegistry } = await import('@/store/connection-registry-state')
@@ -633,9 +633,9 @@ describe('useGatewayBoot tab-wake recovery', () => {
     } as never)
     const desktop = fakeDesktop()
     desktop.getConnection.mockRejectedValue(
-      new Error('Could not reach the remote Hermes gateway while refreshing its WebSocket ticket. Try reconnecting.')
+      new Error('Could not reach the remote Synapse gateway while refreshing its WebSocket ticket. Try reconnecting.')
     )
-    ;(window as { hermesDesktop?: unknown }).hermesDesktop = desktop
+    ;(window as { synapseDesktop?: unknown }).synapseDesktop = desktop
 
     render(<Harness />)
     await act(async () => {
@@ -655,12 +655,12 @@ describe('useGatewayBoot tab-wake recovery', () => {
     $connectionsRegistry.set(null)
   })
 
-  it('runs post-reconnect refreshHermesConfig and refreshSessions in parallel with independent error isolation', async () => {
+  it('runs post-reconnect refreshSynapseConfig and refreshSessions in parallel with independent error isolation', async () => {
     const heldConfigRefresh = deferred<void>()
     let configCalls = 0
     let sessionCalls = 0
 
-    const refreshHermesConfig = vi.fn(async () => {
+    const refreshSynapseConfig = vi.fn(async () => {
       configCalls += 1
 
       if (configCalls === 2) {
@@ -676,7 +676,7 @@ describe('useGatewayBoot tab-wake recovery', () => {
       }
     })
 
-    render(<Harness refreshHermesConfig={refreshHermesConfig} refreshSessions={refreshSessions} />)
+    render(<Harness refreshSynapseConfig={refreshSynapseConfig} refreshSessions={refreshSessions} />)
     await flushAsync()
     expect(configCalls).toBe(1)
     expect(sessionCalls).toBe(1)
@@ -704,11 +704,11 @@ describe('useGatewayBoot tab-wake recovery', () => {
     await flushAsync()
 
     const stalePing = deferred<unknown>()
-    const originalRequest = HermesGateway.prototype.request
+    const originalRequest = SynapseGateway.prototype.request
     let pingCalls = 0
 
-    vi.spyOn(HermesGateway.prototype, 'request').mockImplementation(function (
-      this: HermesGateway,
+    vi.spyOn(SynapseGateway.prototype, 'request').mockImplementation(function (
+      this: SynapseGateway,
       method: string,
       params?: Record<string, unknown>,
       timeoutMs?: number
@@ -764,18 +764,18 @@ describe('useGatewayBoot tab-wake recovery', () => {
     const desktop = fakeDesktop()
     desktop.getConnection.mockImplementation(async () => (switched ? newRouteConn : primaryConn))
     desktop.getGatewayWsUrl.mockImplementation(async () => (switched ? newRouteConn.wsUrl : primaryConn.wsUrl))
-    ;(window as { hermesDesktop?: unknown }).hermesDesktop = desktop
+    ;(window as { synapseDesktop?: unknown }).synapseDesktop = desktop
 
     render(<Harness />)
     await flushAsync()
     expect(FakeWebSocket.instances[0].url).toBe(primaryConn.wsUrl)
 
     const stalePing = deferred<unknown>()
-    const originalRequest = HermesGateway.prototype.request
+    const originalRequest = SynapseGateway.prototype.request
     let pingCalls = 0
 
-    vi.spyOn(HermesGateway.prototype, 'request').mockImplementation(function (
-      this: HermesGateway,
+    vi.spyOn(SynapseGateway.prototype, 'request').mockImplementation(function (
+      this: SynapseGateway,
       method: string,
       params?: Record<string, unknown>,
       timeoutMs?: number
@@ -844,7 +844,7 @@ describe('useGatewayBoot tab-wake recovery', () => {
 
       return Promise.resolve(oauthConn.wsUrl)
     })
-    ;(window as { hermesDesktop?: unknown }).hermesDesktop = desktop
+    ;(window as { synapseDesktop?: unknown }).synapseDesktop = desktop
 
     render(<Harness />)
     await flushAsync()
@@ -903,7 +903,7 @@ describe('useGatewayBoot tab-wake recovery', () => {
 
       return Promise.resolve(oauthConn.wsUrl)
     })
-    ;(window as { hermesDesktop?: unknown }).hermesDesktop = desktop
+    ;(window as { synapseDesktop?: unknown }).synapseDesktop = desktop
 
     render(<Harness />)
     await flushAsync()
@@ -929,7 +929,7 @@ describe('useGatewayBoot tab-wake recovery', () => {
     let configCalls = 0
     let sessionCalls = 0
 
-    const refreshHermesConfig = vi.fn(async () => {
+    const refreshSynapseConfig = vi.fn(async () => {
       configCalls += 1
     })
 
@@ -937,8 +937,8 @@ describe('useGatewayBoot tab-wake recovery', () => {
       sessionCalls += 1
     })
 
-    ;(window as { hermesDesktop?: unknown }).hermesDesktop = desktop
-    render(<Harness refreshHermesConfig={refreshHermesConfig} refreshSessions={refreshSessions} />)
+    ;(window as { synapseDesktop?: unknown }).synapseDesktop = desktop
+    render(<Harness refreshSynapseConfig={refreshSynapseConfig} refreshSessions={refreshSessions} />)
     await flushAsync()
     expect(configCalls).toBe(1)
     expect(sessionCalls).toBe(1)
@@ -964,7 +964,7 @@ describe('useGatewayBoot tab-wake recovery', () => {
 
   it.each(['queued', 'revalidating'] as const)('keeps a %s auth retry off the newly selected socket', async stage => {
     const desktop = fakeDesktop()
-    ;(window as { hermesDesktop?: unknown }).hermesDesktop = desktop
+    ;(window as { synapseDesktop?: unknown }).synapseDesktop = desktop
     render(<Harness />)
     await flushAsync()
 
@@ -999,7 +999,7 @@ describe('useGatewayBoot tab-wake recovery', () => {
 
   it('joins an in-flight reconnect instead of resolving while revalidation is still pending', async () => {
     const desktop = fakeDesktop()
-    ;(window as { hermesDesktop?: unknown }).hermesDesktop = desktop
+    ;(window as { synapseDesktop?: unknown }).synapseDesktop = desktop
     render(<Harness />)
     await flushAsync()
     expect($gatewayState.get()).toBe('open')
@@ -1073,7 +1073,7 @@ describe('useGatewayBoot tab-wake recovery', () => {
       return { ok: true, rebuilt: false }
     })
 
-    ;(window as { hermesDesktop?: unknown }).hermesDesktop = desktop
+    ;(window as { synapseDesktop?: unknown }).synapseDesktop = desktop
     render(<Harness />)
     await flushAsync()
 

@@ -1,5 +1,5 @@
 name: quotum-usage
-repo: https://github.com/qvotvm/hermes-quotum
+repo: https://github.com/qvotvm/synapse-quotum
 sha: f5f09cf0937d8ddc1deebea6ec027f09ef42a3ff
 subdir: usage
 title: "quotum usage"
@@ -8,8 +8,8 @@ maintainer: quotumorg
 tier: community
 category: tools
 version: "0.5.4"
-requires_hermes: ">=0.21.5"
-docs_url: https://github.com/qvotvm/hermes-quotum#readme
+requires_synapse: ">=0.21.5"
+docs_url: https://github.com/qvotvm/synapse-quotum#readme
 known_issues:
   - Needs QUOTUM_SEAT_KEY in the active profile; requires_env is empty because the quotum provider also accepts PAYG and tester keys.
 capabilities:

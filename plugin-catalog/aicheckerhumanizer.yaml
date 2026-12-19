@@ -2,7 +2,7 @@ name: aicheckerhumanizer
 title: AI Checker Humanizer
 repo: https://github.com/supertj/aicheckerhumanizer-mcp
 sha: 89e704d2e13bfc0e102b78926bc7e5edaafd3a15
-subdir: hermes
+subdir: synapse
 description: >-
   Check text for AI writing, rewrite a draft, fetch a rewrite by task ID, and check remaining
   API credits. Checks cost credits only when they return a verdict, and you pay only for
@@ -13,7 +13,7 @@ description: >-
 maintainer: AI Checker Humanizer
 tier: community
 category: tools
-requires_hermes: ">=0.17.0"
+requires_synapse: ">=0.17.0"
 docs_url: https://aicheckerhumanizer.com/docs/api
 version: "0.1.0"
 capabilities:

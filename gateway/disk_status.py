@@ -46,9 +46,9 @@ def collect_disk_status(home: Optional[Path] = None) -> dict[str, Any]:
     status: dict[str, Any] = {"pressure": "unknown", "total_mb": None, "free_mb": None, "used_percent": None}
     try:
         if home is None:
-            from hermes_constants import get_hermes_home
+            from synapse_constants import get_synapse_home
 
-            home = get_hermes_home()
+            home = get_synapse_home()
         usage = shutil.disk_usage(home)
     except Exception:
         return status

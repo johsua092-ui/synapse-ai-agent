@@ -23,7 +23,7 @@ import {
   type ModelMenuController,
   reasoningEffortLabel,
   usePortalShell
-} from '@hermes/plugin-sdk'
+} from '@synapse/plugin-sdk'
 import { useState } from 'react'
 
 import { useKanban } from './ui'
@@ -83,7 +83,7 @@ export function ModelOverrideField({
 
     current: { effort: value.effort, fast: false, model: value.model, provider: value.provider },
 
-    // Read-only against Hermes' global presets is deliberate: see applyPreset.
+    // Read-only against Synapse' global presets is deliberate: see applyPreset.
     presetFor: () => ({}),
 
     select: (model, provider) => {

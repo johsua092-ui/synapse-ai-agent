@@ -13,7 +13,7 @@ import { $shellChoice } from '@/store/shell-variant'
 
 import { BackupSettings } from './backup-settings'
 
-// Settings ▸ Backup & Transfer. Transfer copies this computer's agents into a Hermes Cloud machine
+// Settings ▸ Backup & Transfer. Transfer copies this computer's agents into a Synapse Cloud machine
 // beside the agents there; the Replace-the-whole-agent flow is gone from Desktop.
 
 const connection = atom<null | string>(null)
@@ -67,7 +67,7 @@ vi.mock('../hooks/use-host-support', () => ({
   useHostSupport: () => ({ configFile: mocks.configFile, pending: mocks.pending, realBrowserProfile: true })
 }))
 
-vi.mock('@/lib/hermes-cloud-agents', () => ({
+vi.mock('@/lib/synapse-cloud-agents', () => ({
   backup: mocks.backup,
   cloudLogin: vi.fn(),
   cloudStatus: async () => {
@@ -106,7 +106,7 @@ afterEach(() => {
   mocks.cloudStatus.mockReset()
   mocks.backup.mockReset()
   $shellChoice.set(null)
-  window.document.documentElement.removeAttribute('data-hermes-desktop-host')
+  window.document.documentElement.removeAttribute('data-synapse-desktop-host')
 })
 
 const renderPage = (entry = '/settings?tab=backup') =>
@@ -132,11 +132,11 @@ async function openPick() {
 
 const copyButton = () => screen.getByRole('button', { name: /^Copy \d+ agents? to Agent One$/ })
 
-describe('Transfer to Hermes Cloud', () => {
-  it('pitches the move to Hermes Cloud, mobile app included, above the transfer', async () => {
+describe('Transfer to Synapse Cloud', () => {
+  it('pitches the move to Synapse Cloud, mobile app included, above the transfer', async () => {
     renderPage()
 
-    expect(screen.getByText('Why move to Hermes Cloud?')).toBeTruthy()
+    expect(screen.getByText('Why move to Synapse Cloud?')).toBeTruthy()
     expect(screen.getByText(/Seamless on the mobile app: .*from your phone/)).toBeTruthy()
     expect(await screen.findByRole('button', { name: /Agent One/ })).toBeTruthy()
     expect(screen.queryByRole('button', { name: /Replace/ })).toBeNull()
@@ -217,7 +217,7 @@ describe('Transfer to Hermes Cloud', () => {
     expect(await screen.findByText(/The agents this transfer added to Agent One are removed/)).toBeTruthy()
   })
 
-  it('uses this Hermes\'s own Nous login: no sign-in card, its machines listed straight away', async () => {
+  it('uses this Synapse\'s own Nous login: no sign-in card, its machines listed straight away', async () => {
     mocks.signedIn = false // the desktop's own portal session is absent: it must not be asked for
     const account = { id: 'acct', label: 'me@example.com' }
     mocks.machines = {
@@ -238,11 +238,11 @@ describe('Transfer to Hermes Cloud', () => {
     renderPage()
 
     expect(await screen.findByRole('button', { name: /Agent One/ })).toBeTruthy()
-    expect(screen.queryByText('Sign in to Hermes Cloud')).toBeNull()
+    expect(screen.queryByText('Sign in to Synapse Cloud')).toBeNull()
     expect(mocks.cloudStatus).not.toHaveBeenCalled()
   })
 
-  it('asks a login without the Hermes Cloud scope for that access, not for a sign-in', async () => {
+  it('asks a login without the Synapse Cloud scope for that access, not for a sign-in', async () => {
     mocks.machines = {
       snapshot: async () => ({
         accounts: [{ account: { id: 'acct' }, error: 'scope', errorCode: 'cloud_scope_required', listedAt: null,
@@ -253,8 +253,8 @@ describe('Transfer to Hermes Cloud', () => {
     }
     renderPage()
 
-    expect(await screen.findByRole('button', { name: 'Allow access to your Hermes Cloud machines' })).toBeTruthy()
-    expect(screen.queryByText('Sign in to Hermes Cloud')).toBeNull()
+    expect(await screen.findByRole('button', { name: 'Allow access to your Synapse Cloud machines' })).toBeTruthy()
+    expect(screen.queryByText('Sign in to Synapse Cloud')).toBeNull()
   })
 
   it('offers to finish a Webapp sign-in the pick step started, before anything is copied', async () => {
@@ -331,17 +331,17 @@ describe('Transfer to Hermes Cloud', () => {
 
   it('refuses a cloud agent too old to receive agents side by side, never replacing it', async () => {
     mocks.cloudAgentNames.mockRejectedValueOnce(
-      new Error('This cloud machine needs a Hermes update to receive agents side by side.')
+      new Error('This cloud machine needs a Synapse update to receive agents side by side.')
     )
     renderPage()
     fireEvent.click(await screen.findByRole('button', { name: /Agent One/ }))
 
-    expect(await screen.findByText(/needs a Hermes update to receive agents side by side/)).toBeTruthy()
+    expect(await screen.findByText(/needs a Synapse update to receive agents side by side/)).toBeTruthy()
     expect(mocks.transferAgents).not.toHaveBeenCalled()
   })
 
   it('sends a signed-out Webapp to Settings ▸ Providers instead of a portal window', async () => {
-    window.document.documentElement.dataset.hermesDesktopHost = 'browser'
+    window.document.documentElement.dataset.synapseDesktopHost = 'browser'
     mocks.signedIn = false
 
     renderPage()
@@ -408,7 +408,7 @@ describe('Portal shell layout & functionality', () => {
     expect(await screen.findByRole('button', { name: 'Open agent' })).toBeTruthy()
   })
 
-  it('lands on Transfer to Hermes Cloud, scrolled to and focused, when opened with section=transfer', async () => {
+  it('lands on Transfer to Synapse Cloud, scrolled to and focused, when opened with section=transfer', async () => {
     $shellChoice.set(true)
     // jsdom has no layout: give the scroll a body to observe.
     Element.prototype.scrollIntoView ??= () => undefined
@@ -418,7 +418,7 @@ describe('Portal shell layout & functionality', () => {
 
     await waitFor(() => expect((window.document.activeElement as HTMLElement | null)?.id).toBe('backup-transfer-to-cloud'))
     const section = window.document.activeElement as HTMLElement
-    expect(within(section).getByText('Transfer to Hermes Cloud')).toBeTruthy()
+    expect(within(section).getByText('Transfer to Synapse Cloud')).toBeTruthy()
     expect(within(section).getByText('Choose the cloud machine')).toBeTruthy()
     expect(scrolled.mock.contexts).toContain(section)
     scrolled.mockRestore()

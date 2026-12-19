@@ -8,7 +8,7 @@ import json
 
 import pytest
 
-from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+from synapse_constants import reset_synapse_home_override, set_synapse_home_override
 from tools import cronjob_tools, tts_tool  # registers the tools
 from tools.registry import registry
 
@@ -20,10 +20,10 @@ def test_definition_does_not_vary_by_profile_home(tmp_path, monkeypatch, tool):
     for name in ("alpha", "beta"):
         home = tmp_path / "profiles" / name
         home.mkdir(parents=True)
-        token = set_hermes_home_override(home)
+        token = set_synapse_home_override(home)
         try:
             definitions.append(json.dumps(registry.definition_for(tool), sort_keys=True))
         finally:
-            reset_hermes_home_override(token)
+            reset_synapse_home_override(token)
     assert "profiles/alpha" not in definitions[0]
     assert definitions[0] == definitions[1]

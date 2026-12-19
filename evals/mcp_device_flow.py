@@ -17,7 +17,7 @@ import threading
 import time
 from urllib.parse import parse_qs
 sys.path.append(str(Path(__file__).resolve().parents[1]))  # this checkout's tests.fixtures
-from tests.fixtures.child_env import hermes_child_env
+from tests.fixtures.child_env import synapse_child_env
 
 DEVICE_GRANT = "urn:ietf:params:oauth:grant-type:device_code"
 
@@ -117,7 +117,7 @@ def oauth_fixture(mode="success"):
 
 
 def run_cli(repo, mode):
-    with tempfile.TemporaryDirectory(prefix="hermes-device-wire-") as directory, oauth_fixture(mode) as (base, wire):
+    with tempfile.TemporaryDirectory(prefix="synapse-device-wire-") as directory, oauth_fixture(mode) as (base, wire):
         home = Path(directory)
         oauth = {"flow": "device", "cimd": False, "scope": "fixture.read", "timeout": 15}
         if mode == "preregistered":
@@ -133,11 +133,11 @@ def run_cli(repo, mode):
                         "fixture.meta.json": '{"issuer":"https://old.example"}'}
             for filename, value in previous.items():
                 (token_dir / filename).write_text(value)
-        env = hermes_child_env(lambda key: not key.startswith("HERMES_")
+        env = synapse_child_env(lambda key: not key.startswith("SYNAPSE_")
                                and not any(part in key for part in ("API_KEY", "TOKEN", "SECRET")))
-        env.update(HOME=str(home), HERMES_HOME=str(home), PYTHONPATH=str(repo), PYTHONDONTWRITEBYTECODE="1")
+        env.update(HOME=str(home), SYNAPSE_HOME=str(home), PYTHONPATH=str(repo), PYTHONDONTWRITEBYTECODE="1")
         command = ["reauth", "fixture"] if mode == "preregistered" else ["login", "fixture", "--flow", "device"]
-        argv = [sys.executable, "-m", "hermes_cli.main", "mcp", *command]
+        argv = [sys.executable, "-m", "synapse_cli.main", "mcp", *command]
         if mode == "persistence":
             # Inject a filesystem write error after real registration/metadata writes.
             argv = [sys.executable, "-c", '''
@@ -148,7 +148,7 @@ def fail_token(path, data):
         raise OSError("fixture disk failure")
     return write(path, data)
 mcp_oauth._write_json = fail_token
-from hermes_cli.main import main
+from synapse_cli.main import main
 main()
 ''', "mcp", *command]
         result = subprocess.run(argv,
@@ -159,7 +159,7 @@ main()
             tokens = json.loads(token_path.read_text())
             tokens["expires_at"] = time.time() - 60
             token_path.write_text(json.dumps(tokens))
-            refreshed = subprocess.run([sys.executable, "-m", "hermes_cli.main", "mcp", "test", "fixture"],
+            refreshed = subprocess.run([sys.executable, "-m", "synapse_cli.main", "mcp", "test", "fixture"],
                                        cwd=repo, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=30, check=False)
             refresh_output = refreshed.stdout + refreshed.stderr
         return {"mode": mode, "returncode": result.returncode, "output": result.stdout + result.stderr,

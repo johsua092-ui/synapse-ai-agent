@@ -74,7 +74,7 @@ class _SpyProvider:
 def homes(rsa_keys):
     """Launch home seeded like a hosted instance; a profile whose config has no chronos keys."""
     _, pub = rsa_keys
-    root = Path(os.environ["HERMES_HOME"])
+    root = Path(os.environ["SYNAPSE_HOME"])
     root.mkdir(parents=True, exist_ok=True)
     (root / "config.yaml").write_text(json.dumps({
         "cron": {"provider": "chronos", "chronos": {
@@ -98,11 +98,11 @@ def _multiplexed_app(monkeypatch, root: Path, worker: Path) -> web.Application:
     adapter = APIServerAdapter(PlatformConfig(enabled=True, extra={"key": "sk-secret"}))
     adapter.gateway_runner = SimpleNamespace(config=GatewayConfig(multiplex_profiles=True), adapters={})
     monkeypatch.setattr(
-        "hermes_cli.profiles.profiles_to_serve",
+        "synapse_cli.profiles.profiles_to_serve",
         lambda multiplex: [("default", root), ("worker", worker)],
     )
     monkeypatch.setattr(
-        "hermes_cli.profiles.get_profile_dir",
+        "synapse_cli.profiles.get_profile_dir",
         lambda name: root if name == "default" else worker,
     )
     ss.set_multiplex_active(True)

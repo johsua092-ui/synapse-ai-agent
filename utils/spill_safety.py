@@ -1,4 +1,4 @@
-"""Symlink-safe creation helpers for spill/cache files under ``~/.hermes`` (and for our own
+"""Symlink-safe creation helpers for spill/cache files under ``~/.synapse`` (and for our own
 dirs in a shared temp root, ``ensure_owned_private_dir``), where a plain
 ``open(path, "w")`` would follow a pre-planted symlink onto ``~/.bashrc`` etc. New files use
 ``O_CREAT | O_EXCL`` (fails on ANY existing path, even a dangling link); overwrites ``lstat`` +
@@ -13,8 +13,8 @@ import os
 import stat
 from pathlib import Path
 from typing import IO
-# health: allow HX018 -- hermes_dir_acl is where Hermes creates user directories; beyond the stdlib and pywin32 it imports only hermes_constants, which utils may import
-from hermes_dir_acl import make_user_dir
+# health: allow HX018 -- synapse_dir_acl is where Synapse creates user directories; beyond the stdlib and pywin32 it imports only synapse_constants, which utils may import
+from synapse_dir_acl import make_user_dir
 
 __all__ = ["ensure_owned_private_dir", "ensure_spill_dir", "open_exclusive", "write_text_exclusive"]
 

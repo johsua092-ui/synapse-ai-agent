@@ -26,8 +26,8 @@ import {
   type UpdateTarget
 } from '@/store/updates'
 
-const RELEASE_NOTES_URL = 'https://github.com/NousResearch/hermes-agent/releases'
-const INSTALLER_URL = 'https://hermes-agent.nousresearch.com/'
+const RELEASE_NOTES_URL = 'https://github.com/NousResearch/synapse-agent/releases'
+const INSTALLER_URL = 'https://synapse-agent.nousresearch.com/'
 
 export type UpdateStatusTone = 'idle' | 'available' | 'error' | 'unsupported'
 
@@ -302,7 +302,7 @@ function relativeTime(ms: number | undefined, u: Translations['updates']): strin
 }
 
 /**
- * The "Hermes Desktop / version / brand mark" hero shared by the About page
+ * The "Synapse Desktop / version / brand mark" hero shared by the About page
  * and the updates overlay, including the bundle-out-of-sync warning. The
  * heading render is injectable so a dialog surface can emit a DialogTitle
  * for its accessible name while About keeps a plain h2. A backend target
@@ -361,7 +361,7 @@ export function VersionBundleNotice({ version }: { version: DesktopVersionInfo |
           {version.bundleSwapPending ? (
             <Button
               className="mt-2"
-              onClick={() => void window.hermesDesktop?.relaunchApp?.()}
+              onClick={() => void window.synapseDesktop?.relaunchApp?.()}
               size="sm"
               variant="textStrong"
             >
@@ -374,7 +374,7 @@ export function VersionBundleNotice({ version }: { version: DesktopVersionInfo |
                 href={INSTALLER_URL}
                 onClick={event => {
                   event.preventDefault()
-                  void window.hermesDesktop?.openExternal?.(INSTALLER_URL)
+                  void window.synapseDesktop?.openExternal?.(INSTALLER_URL)
                 }}
                 rel="noreferrer"
                 target="_blank"
@@ -544,7 +544,7 @@ function UpdateStatusCardBody({
                 href={RELEASE_NOTES_URL}
                 onClick={event => {
                   event.preventDefault()
-                  void window.hermesDesktop?.openExternal?.(RELEASE_NOTES_URL)
+                  void window.synapseDesktop?.openExternal?.(RELEASE_NOTES_URL)
                 }}
                 rel="noreferrer"
                 target="_blank"

@@ -31,7 +31,7 @@ def test_per_user_and_32bit_git_roots_are_candidates():
     })
     assert r"D:\Progs32\Git\bin\bash.exe" in candidates
     assert r"C:\Users\u\AppData\Local\Programs\Git\bin\bash.exe" in candidates
-    assert r"C:\Users\u\AppData\Local\hermes\git\usr\bin\bash.exe" in candidates
+    assert r"C:\Users\u\AppData\Local\synapse\git\usr\bin\bash.exe" in candidates
 
 NIX_ENV = {"HOME": "/home/u", "USER": "u"}
 

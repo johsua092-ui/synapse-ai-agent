@@ -33,4 +33,4 @@ A heartbeat saved before the change keeps firing, uncapped, on its old schedule.
 
 `/loop pause`, `/loop resume` and `/loop stop` act on it while the session has no `/loop` of its own.
 
-See [Recurring Loops](./loops.md) for everything `/loop` does, and [`hermes cron`](./cron) for durable schedules that run outside a conversation.
+See [Recurring Loops](./loops.md) for everything `/loop` does, and [`synapse cron`](./cron) for durable schedules that run outside a conversation.

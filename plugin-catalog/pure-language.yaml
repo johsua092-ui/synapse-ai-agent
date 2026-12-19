@@ -6,7 +6,7 @@ description: "Keeps every answer in one language. Picks the target from the user
 maintainer: joowon-jang
 tier: community
 category: general
-requires_hermes: ">=0.23.4"
+requires_synapse: ">=0.23.4"
 version: "0.3.12"
 docs_url: https://github.com/joowon-jang/pure-language/blob/4a9f89c32cdbfabeb24deacd895900ccb72fb10e/README.md
 platforms: []

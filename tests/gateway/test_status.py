@@ -17,13 +17,13 @@ from datetime import UTC
 
 class TestGatewayPidState:
     def test_write_pid_file_records_gateway_metadata(self, tmp_path, monkeypatch):
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
 
         status.write_pid_file()
 
         payload = json.loads((tmp_path / "gateway.pid").read_text())
         assert payload["pid"] == os.getpid()
-        assert payload["kind"] == "hermes-gateway"
+        assert payload["kind"] == "synapse-gateway"
         assert isinstance(payload["argv"], list)
         assert payload["argv"]
 
@@ -36,7 +36,7 @@ class TestGatewayPidState:
         """
         import pytest
 
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
 
         # First write wins.
         status.write_pid_file()
@@ -53,7 +53,7 @@ class TestGatewayPidState:
 
 
     def test_runtime_lock_claims_and_releases_liveness(self, tmp_path, monkeypatch):
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
 
         assert status.is_gateway_runtime_lock_active() is False
         assert status.acquire_gateway_runtime_lock() is True
@@ -75,7 +75,7 @@ class TestGatewayPidState:
 
 
     def test_get_running_pid_cached_invalidates_when_pid_file_changes(self, tmp_path, monkeypatch):
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
         status._clear_running_pid_cache()
 
         pid_path = tmp_path / "gateway.pid"
@@ -83,8 +83,8 @@ class TestGatewayPidState:
         def _write_record(pid: int, start_time: int) -> None:
             record = {
                 "pid": pid,
-                "kind": "hermes-gateway",
-                "argv": ["python", "-m", "hermes_cli.main", "gateway"],
+                "kind": "synapse-gateway",
+                "argv": ["python", "-m", "synapse_cli.main", "gateway"],
                 "start_time": start_time,
             }
             pid_path.write_text(json.dumps(record))
@@ -112,12 +112,12 @@ class TestGatewayPidState:
 
 
     def test_get_running_pid_falls_back_to_live_lock_record(self, tmp_path, monkeypatch):
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
         pid_path = tmp_path / "gateway.pid"
         pid_path.write_text(json.dumps({
             "pid": 99999,
-            "kind": "hermes-gateway",
-            "argv": ["python", "-m", "hermes_cli.main", "gateway"],
+            "kind": "synapse-gateway",
+            "argv": ["python", "-m", "synapse_cli.main", "gateway"],
             "start_time": 123,
         }))
 
@@ -128,8 +128,8 @@ class TestGatewayPidState:
             "_build_pid_record",
             lambda: {
                 "pid": os.getpid(),
-                "kind": "hermes-gateway",
-                "argv": ["python", "-m", "hermes_cli.main", "gateway"],
+                "kind": "synapse-gateway",
+                "argv": ["python", "-m", "synapse_cli.main", "gateway"],
                 "start_time": 123,
             },
         )
@@ -149,26 +149,26 @@ class TestGatewayPidState:
     def test_gateway_identity_files_use_process_home_not_context_override(
         self, tmp_path, monkeypatch
     ):
-        """Regression: pid/lock/state files must use process-level HERMES_HOME.
+        """Regression: pid/lock/state files must use process-level SYNAPSE_HOME.
 
         When a profile context override is active (e.g., during session dispatch
         for a named profile), gateway identity files should still be written to
-        the process-level HERMES_HOME, not the profile's directory.  See #56986.
+        the process-level SYNAPSE_HOME, not the profile's directory.  See #56986.
         """
-        from hermes_constants import set_hermes_home_override, reset_hermes_home_override
+        from synapse_constants import set_synapse_home_override, reset_synapse_home_override
 
         process_home = tmp_path / "default"
         process_home.mkdir()
         profile_home = tmp_path / "profiles" / "cfo"
         profile_home.mkdir(parents=True)
-        monkeypatch.setenv("HERMES_HOME", str(process_home))
+        monkeypatch.setenv("SYNAPSE_HOME", str(process_home))
 
         # Simulate a profile context override being active during write.
-        token = set_hermes_home_override(str(profile_home))
+        token = set_synapse_home_override(str(profile_home))
         try:
             status.write_pid_file()
         finally:
-            reset_hermes_home_override(token)
+            reset_synapse_home_override(token)
 
         # PID file must land in the process-level home, not the profile home.
         assert (process_home / "gateway.pid").exists()
@@ -178,7 +178,7 @@ class TestGatewayPidState:
         assert payload["pid"] == os.getpid()
 
         # Cleanup for atexit hooks.
-        monkeypatch.setenv("HERMES_HOME", str(process_home))
+        monkeypatch.setenv("SYNAPSE_HOME", str(process_home))
         (process_home / "gateway.pid").unlink(missing_ok=True)
 
     def test_unscoped_live_identity_mismatch_never_unlinks_active_files(
@@ -187,11 +187,11 @@ class TestGatewayPidState:
         """A live PID behind a HELD lock is not stale-cleanup authority, even unscoped: an
         identity rejection (a matcher lagging a launcher shape) must not unlink the live
         gateway's gateway.pid/gateway.lock (#125610, #123109)."""
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
         record = {
-            "pid": 4242, "kind": "hermes-gateway", "start_time": 123,
-            "argv": ["python", "-m", "hermes_cli.main", "gateway", "run"],
-            "hermes_home": str(tmp_path.resolve()),
+            "pid": 4242, "kind": "synapse-gateway", "start_time": 123,
+            "argv": ["python", "-m", "synapse_cli.main", "gateway", "run"],
+            "synapse_home": str(tmp_path.resolve()),
         }
         pid_path = tmp_path / "gateway.pid"
         lock_path = tmp_path / "gateway.lock"
@@ -200,7 +200,7 @@ class TestGatewayPidState:
         monkeypatch.setattr(status, "is_gateway_runtime_lock_active", lambda _path=None: True)
         monkeypatch.setattr(status, "_pid_exists", lambda _pid: True)
         monkeypatch.setattr(status, "_get_process_start_time", lambda _pid: 123)
-        monkeypatch.setattr(status, "_read_process_cmdline", lambda _pid: "python -m hermes_cli.main chat")
+        monkeypatch.setattr(status, "_read_process_cmdline", lambda _pid: "python -m synapse_cli.main chat")
         monkeypatch.setattr(status, "get_runtime_status_running_pid", lambda: None)
 
         assert status.get_running_pid() is None
@@ -211,11 +211,11 @@ class TestGatewayPidState:
     ):
         """A live gateway.pid that names ANOTHER home's gateway is poison inside this home and goes
         on refusal (#89315); the HELD gateway.lock is the holder's and stays (#125610)."""
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
         record = {
-            "pid": 4242, "kind": "hermes-gateway", "start_time": 123,
-            "argv": ["python", "-m", "hermes_cli.main", "gateway", "run"],
-            "hermes_home": str((tmp_path / "other-home").resolve()),
+            "pid": 4242, "kind": "synapse-gateway", "start_time": 123,
+            "argv": ["python", "-m", "synapse_cli.main", "gateway", "run"],
+            "synapse_home": str((tmp_path / "other-home").resolve()),
         }
         pid_path = tmp_path / "gateway.pid"
         lock_path = tmp_path / "gateway.lock"
@@ -224,7 +224,7 @@ class TestGatewayPidState:
         monkeypatch.setattr(status, "is_gateway_runtime_lock_active", lambda _path=None: True)
         monkeypatch.setattr(status, "_pid_exists", lambda _pid: True)
         monkeypatch.setattr(status, "_get_process_start_time", lambda _pid: 123)
-        monkeypatch.setattr(status, "_read_process_cmdline", lambda _pid: "python -m hermes_cli.main gateway run")
+        monkeypatch.setattr(status, "_read_process_cmdline", lambda _pid: "python -m synapse_cli.main gateway run")
         monkeypatch.setattr(status, "get_runtime_status_running_pid", lambda: None)
 
         assert status.get_running_pid() is None
@@ -243,10 +243,10 @@ class TestScopedGatewayPidQuery:
         profile_dir.mkdir(parents=True)
         record = {
             "pid": 4242,
-            "kind": "hermes-gateway",
-            "argv": ["python", "-m", "hermes_cli.main", "gateway", "--profile", "wiki"],
+            "kind": "synapse-gateway",
+            "argv": ["python", "-m", "synapse_cli.main", "gateway", "--profile", "wiki"],
             "start_time": 123,
-            "hermes_home": str(profile_dir.resolve()),
+            "synapse_home": str(profile_dir.resolve()),
         }
         pid_path = profile_dir / "gateway.pid"
         pid_path.write_text(json.dumps(record))
@@ -255,14 +255,14 @@ class TestScopedGatewayPidQuery:
 
     def test_scoped_query_reports_live_foreign_profile_pid(self, tmp_path, monkeypatch):
         # The serve process polls from the DEFAULT home; the live wiki record must still count.
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path / "default-home"))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / "default-home"))
         profile_dir, pid_path, _ = self._write_scoped_profile(tmp_path)
         monkeypatch.setattr(status, "is_gateway_runtime_lock_active", lambda lock: True)
         monkeypatch.setattr(status, "_pid_exists", lambda pid: True)
         monkeypatch.setattr(status, "_get_process_start_time", lambda pid: 123)
         monkeypatch.setattr(
             status, "_read_process_cmdline",
-            lambda pid: "python -m hermes_cli.main gateway --profile wiki",
+            lambda pid: "python -m synapse_cli.main gateway --profile wiki",
         )
         assert status.get_running_pid(pid_path) == 4242
         assert pid_path.exists()
@@ -270,7 +270,7 @@ class TestScopedGatewayPidQuery:
 
     def test_scoped_query_still_cleans_dead_pid_record(self, tmp_path, monkeypatch):
         # A dead PID's stale record is still cleanup-unlinked, scoped or not.
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path / "default-home"))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / "default-home"))
         profile_dir, pid_path, _ = self._write_scoped_profile(tmp_path)
         monkeypatch.setattr(status, "is_gateway_runtime_lock_active", lambda lock: True)
         monkeypatch.setattr(status, "_pid_exists", lambda pid: False)
@@ -284,7 +284,7 @@ class TestScopedGatewayPidQuery:
 
 class TestGatewayRuntimeStatus:
     def test_clear_profile_platforms_preserves_primary_entries(self, tmp_path, monkeypatch):
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
         (tmp_path / "gateway_state.json").write_text(
             json.dumps({
                 "platforms": {
@@ -306,7 +306,7 @@ class TestGatewayRuntimeStatus:
     def test_clear_profile_platforms_and_write_are_one_atomic_update(
         self, tmp_path, monkeypatch
     ):
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
         (tmp_path / "gateway_state.json").write_text(
             json.dumps({
                 "platforms": {
@@ -338,7 +338,7 @@ class TestGatewayRuntimeStatus:
         # therefore stamped with the writer's (pid, start_time) identity —
         # the same PID-reuse fingerprint the liveness checks use — so
         # ownership is exact equality, not clock heuristics.
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
 
         status.write_runtime_status(platform="telegram", platform_state="connected")
 
@@ -351,7 +351,7 @@ class TestGatewayRuntimeStatus:
     def test_clear_profile_platforms_repairs_malformed_platforms(
         self, tmp_path, monkeypatch
     ):
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
         (tmp_path / "gateway_state.json").write_text(
             json.dumps({"platforms": ["not", "a", "mapping"]}),
             encoding="utf-8",
@@ -364,14 +364,14 @@ class TestGatewayRuntimeStatus:
 
     def test_write_runtime_status_overwrites_stale_pid_on_restart(self, tmp_path, monkeypatch):
         """Regression: setdefault() preserved stale PID from previous process (#1631)."""
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
 
         # Simulate a previous gateway run that left a state file with a stale PID
         state_path = tmp_path / "gateway_state.json"
         state_path.write_text(json.dumps({
             "pid": 99999,
             "start_time": 1000.0,
-            "kind": "hermes-gateway",
+            "kind": "synapse-gateway",
             "platforms": {},
             "updated_at": "2025-01-01T00:00:00Z",
         }))
@@ -389,7 +389,7 @@ class TestGatewayRuntimeStatus:
 
         Per-profile Docker supervision: ``coder``'s gateway died leaving a
         ``gateway_state=running`` record at PID 139.  The OS then recycled 139
-        onto the live *default* gateway (``hermes gateway run``).  The recorded
+        onto the live *default* gateway (``synapse gateway run``).  The recorded
         ``start_time`` is absent (older state file), so the start-time PID-reuse
         guard does not catch it.  Without the profile scope the live command
         line still ``looks_like_gateway`` and ``coder`` is wrongly reported up.
@@ -397,8 +397,8 @@ class TestGatewayRuntimeStatus:
         payload = {
             "pid": 139,
             "gateway_state": "running",
-            "kind": "hermes-gateway",
-            "argv": ["hermes", "gateway", "run"],
+            "kind": "synapse-gateway",
+            "argv": ["synapse", "gateway", "run"],
         }
         coder_home = Path("/opt/data/profiles/coder")
 
@@ -406,7 +406,7 @@ class TestGatewayRuntimeStatus:
         monkeypatch.setattr(status, "_get_process_start_time", lambda pid: None)
         # PID 139 is now the live DEFAULT gateway (bare, no -p coder).
         monkeypatch.setattr(
-            status, "_read_process_cmdline", lambda pid: "hermes gateway run --replace"
+            status, "_read_process_cmdline", lambda pid: "synapse gateway run --replace"
         )
 
         assert (
@@ -420,8 +420,8 @@ class TestGatewayRuntimeStatus:
         payload = {
             "pid": 139,
             "gateway_state": "running",
-            "kind": "hermes-gateway",
-            "argv": ["hermes", "gateway", "run"],
+            "kind": "synapse-gateway",
+            "argv": ["synapse", "gateway", "run"],
             "start_time": 1000,
         }
         coder_home = Path("/opt/data/profiles/coder")
@@ -429,9 +429,9 @@ class TestGatewayRuntimeStatus:
         monkeypatch.setattr(status, "_pid_exists", lambda pid: True)
         monkeypatch.setattr(status, "_get_process_start_time", lambda pid: 1000)
         for cmdline in (
-            "hermes -p coder gateway run --replace",
-            "/opt/hermes/.venv/bin/hermes --profile coder gateway run --replace",
-            "hermes_home=/opt/data/profiles/coder hermes gateway run --replace",
+            "synapse -p coder gateway run --replace",
+            "/opt/synapse/.venv/bin/synapse --profile coder gateway run --replace",
+            "synapse_home=/opt/data/profiles/coder synapse gateway run --replace",
         ):
             monkeypatch.setattr(status, "_read_process_cmdline", lambda pid, c=cmdline: c)
             assert (
@@ -444,62 +444,62 @@ class TestGatewayRuntimeStatus:
         """``--profile default`` names THE DEFAULT PROFILE: a hand-written launchd plist that
         mirrors the named-profile service shape must still count as the default home's gateway
         (#100817), while a foreign ``-p coder`` keeps being rejected."""
-        default_home = Path("/opt/hermes-data")
+        default_home = Path("/opt/synapse-data")
         for cmdline in (
-            "hermes --profile default gateway run --replace --external-supervisor",
-            "/opt/hermes/.venv/bin/hermes -p default gateway run",
+            "synapse --profile default gateway run --replace --external-supervisor",
+            "/opt/synapse/.venv/bin/synapse -p default gateway run",
         ):
             assert status._command_line_belongs_to_profile(cmdline, default_home) is True, cmdline
-        assert status._command_line_belongs_to_profile("hermes -p coder gateway run", default_home) is False
+        assert status._command_line_belongs_to_profile("synapse -p coder gateway run", default_home) is False
 
     def test_command_line_belongs_to_profile_normalizes_separators(self):
-        """A Windows argv renders HERMES_HOME with backslashes while the
+        """A Windows argv renders SYNAPSE_HOME with backslashes while the
         profile's Path may carry forward slashes (and, on Windows, vice
         versa).  The separator difference must not defeat the match."""
         home = Path("c:/opt/data/profiles/coder")
-        cmdline = r"hermes_home=c:\opt\data\profiles\coder hermes gateway run --replace"
+        cmdline = r"synapse_home=c:\opt\data\profiles\coder synapse gateway run --replace"
         assert status._command_line_belongs_to_profile(cmdline, home) is True
 
     def test_command_line_belongs_to_profile_rejects_sibling_homes(self):
-        """A substring test let ``HERMES_HOME=/root/profiles/ops2`` satisfy the ``ops`` profile's
+        """A substring test let ``SYNAPSE_HOME=/root/profiles/ops2`` satisfy the ``ops`` profile's
         predicate, so a stale state record could borrow the sibling's live gateway identity (same
         shape as the ``-p ops`` vs ``-p ops-2`` token rule) -- on the named AND the default branch
         (#115031). An exact or absent assignment still matches."""
         home = Path("/fixture/profiles/ops")
         for cmdline in (
-            "HERMES_HOME=/fixture/profiles/ops2 hermes gateway run",
-            "HERMES_HOME=/fixture/profiles/ops-backup hermes gateway run",
-            "HERMES_HOME=/fixture/profiles/ops/2 hermes gateway run",
+            "SYNAPSE_HOME=/fixture/profiles/ops2 synapse gateway run",
+            "SYNAPSE_HOME=/fixture/profiles/ops-backup synapse gateway run",
+            "SYNAPSE_HOME=/fixture/profiles/ops/2 synapse gateway run",
         ):
             assert not status._command_line_belongs_to_profile(cmdline, home), cmdline
-        default_home = Path("/opt/hermes-data")
-        assert not status._command_line_belongs_to_profile("HERMES_HOME=/opt/hermes-data2 hermes gateway run", default_home)
-        assert status._command_line_belongs_to_profile("HERMES_HOME=/opt/hermes-data hermes gateway run", default_home)
-        assert status._command_line_belongs_to_profile("hermes gateway run", default_home)
+        default_home = Path("/opt/synapse-data")
+        assert not status._command_line_belongs_to_profile("SYNAPSE_HOME=/opt/synapse-data2 synapse gateway run", default_home)
+        assert status._command_line_belongs_to_profile("SYNAPSE_HOME=/opt/synapse-data synapse gateway run", default_home)
+        assert status._command_line_belongs_to_profile("synapse gateway run", default_home)
 
     def test_command_line_belongs_to_profile_matches_own_home_spellings_only(self):
         """Token-bounded value AND name: quoted values (ps/wmic re-quoting) and a trailing separator
-        (systemd ``Environment=``, ``sh -c`` wrappers) are the same home; ``FOO=hermes_home=/x``
+        (systemd ``Environment=``, ``sh -c`` wrappers) are the same home; ``FOO=synapse_home=/x``
         embeds the name inside another token and is not an assignment."""
         home = Path("/opt/data/profiles/coder with space")
         assert status._command_line_belongs_to_profile(
-            'hermes_home="/opt/data/profiles/coder with space" hermes gateway run', home)
+            'synapse_home="/opt/data/profiles/coder with space" synapse gateway run', home)
         # /proc and psutil hand argv back space-joined, so an unquoted value with a space is cut at
         # the space by the token parser; the whole-home literal match must still claim it.
         assert status._command_line_belongs_to_profile(
-            "HERMES_HOME=/opt/data/profiles/coder with space hermes gateway run", home)
+            "SYNAPSE_HOME=/opt/data/profiles/coder with space synapse gateway run", home)
         assert status._command_line_belongs_to_profile(
-            r"HERMES_HOME=C:\Users\John Doe\.hermes hermes gateway run", Path(r"C:\Users\John Doe\.hermes"))
+            r"SYNAPSE_HOME=C:\Users\John Doe\.synapse synapse gateway run", Path(r"C:\Users\John Doe\.synapse"))
         assert not status._command_line_belongs_to_profile(
-            "HERMES_HOME=/opt/data/profiles/coder with spaces hermes gateway run", home)
+            "SYNAPSE_HOME=/opt/data/profiles/coder with spaces synapse gateway run", home)
         home = Path("/fixture/profiles/ops")
-        assert status._command_line_belongs_to_profile("HERMES_HOME=/fixture/profiles/ops/ hermes gateway run", home)
-        assert status._command_line_belongs_to_profile("HERMES_HOME=/opt/hermes-data/ hermes gateway run", Path("/opt/hermes-data"))
-        assert not status._command_line_belongs_to_profile("FOO=hermes_home=/fixture/profiles/ops hermes gateway run", home)
+        assert status._command_line_belongs_to_profile("SYNAPSE_HOME=/fixture/profiles/ops/ synapse gateway run", home)
+        assert status._command_line_belongs_to_profile("SYNAPSE_HOME=/opt/synapse-data/ synapse gateway run", Path("/opt/synapse-data"))
+        assert not status._command_line_belongs_to_profile("FOO=synapse_home=/fixture/profiles/ops synapse gateway run", home)
 
 
     def test_write_runtime_status_explicit_none_clears_stale_fields(self, tmp_path, monkeypatch):
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
 
         status.write_runtime_status(
             gateway_state="startup_failed",
@@ -532,7 +532,7 @@ class TestGatewayRuntimeStatus:
         ``connected`` write, not only the watcher's. A gateway restart after an escalation stamps
         ``connected`` from the startup path / adapter, which left the flag sticky for weeks on a
         healthy Telegram record."""
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
         status.write_runtime_status(
             platform="telegram", platform_state="retrying", needs_attention=True,
             retrying_since="2026-08-30T07:53:47+00:00",
@@ -559,7 +559,7 @@ class TestRuntimeStatusBackgroundWriter:
     def test_blocked_write_does_not_block_publish_and_burst_coalesces(
         self, tmp_path, monkeypatch
     ):
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
         write_started = threading.Event()
         release_write = threading.Event()
         publish_returned = threading.Event()
@@ -617,7 +617,7 @@ class TestRuntimeStatusBackgroundWriter:
     def test_sync_write_can_bound_a_blocked_persistence_wait(
         self, tmp_path, monkeypatch
     ):
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
         write_started = threading.Event()
         release_write = threading.Event()
 
@@ -637,7 +637,7 @@ class TestRuntimeStatusBackgroundWriter:
             release_write.set()
         assert writer.flush(timeout=2.0)
     def test_write_runtime_status_records_platform_metrics(self, tmp_path, monkeypatch):
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
 
         status.write_runtime_status(
             platform="api_server",
@@ -698,7 +698,7 @@ class TestTerminatePid:
 
         # taskkill is spawned with the no-window flag so the windowless
         # pythonw.exe backend doesn't flash a conhost window on force-kill.
-        from hermes_cli._subprocess_compat import windows_hide_flags
+        from synapse_cli._subprocess_compat import windows_hide_flags
 
         assert calls == [
             (["taskkill", "/PID", "123", "/T", "/F"], True, True, 10, windows_hide_flags())
@@ -815,13 +815,13 @@ class TestScopedLocks:
         assert lock_path.read_text(encoding="utf-8") == "\n"
 
     def test_acquire_scoped_lock_rejects_live_other_process(self, tmp_path, monkeypatch):
-        monkeypatch.setenv("HERMES_GATEWAY_LOCK_DIR", str(tmp_path / "locks"))
+        monkeypatch.setenv("SYNAPSE_GATEWAY_LOCK_DIR", str(tmp_path / "locks"))
         lock_path = tmp_path / "locks" / "telegram-bot-token-2bb80d537b1da3e3.lock"
         lock_path.parent.mkdir(parents=True, exist_ok=True)
         lock_path.write_text(json.dumps({
             "pid": 99999,
             "start_time": 123,
-            "kind": "hermes-gateway",
+            "kind": "synapse-gateway",
         }))
 
         # Post-#21561 the liveness probe routes through
@@ -848,14 +848,14 @@ class TestScopedLocks:
         succeeds) but belongs to a completely different program.  The lock
         must be treated as stale.
         """
-        monkeypatch.setenv("HERMES_GATEWAY_LOCK_DIR", str(tmp_path / "locks"))
+        monkeypatch.setenv("SYNAPSE_GATEWAY_LOCK_DIR", str(tmp_path / "locks"))
         lock_path = tmp_path / "locks" / "telegram-bot-token-2bb80d537b1da3e3.lock"
         lock_path.parent.mkdir(parents=True, exist_ok=True)
         lock_path.write_text(json.dumps({
             "pid": 873,
             "start_time": None,
-            "kind": "hermes-gateway",
-            "argv": ["/Users/user/.hermes/hermes-agent/hermes_cli/main.py", "gateway", "run", "--replace"],
+            "kind": "synapse-gateway",
+            "argv": ["/Users/user/.synapse/synapse-agent/synapse_cli/main.py", "gateway", "run", "--replace"],
         }))
 
         # Post-#21561 the liveness probe routes through
@@ -885,14 +885,14 @@ class TestScopedLocks:
         freshly built record has a real fingerprint. Requiring equality made
         the gateway report its own PID as a foreign token squatter.
         """
-        monkeypatch.setenv("HERMES_GATEWAY_LOCK_DIR", str(tmp_path / "locks"))
+        monkeypatch.setenv("SYNAPSE_GATEWAY_LOCK_DIR", str(tmp_path / "locks"))
         lock_path = tmp_path / "locks" / "discord-bot-token-2bb80d537b1da3e3.lock"
         lock_path.parent.mkdir(parents=True, exist_ok=True)
         lock_path.write_text(json.dumps({
             "pid": os.getpid(),
             "start_time": None,
-            "kind": "hermes-gateway",
-            "argv": ["hermes_cli/main.py", "--profile", "milena", "gateway", "run", "--replace"],
+            "kind": "synapse-gateway",
+            "argv": ["synapse_cli/main.py", "--profile", "milena", "gateway", "run", "--replace"],
             "scope": "discord-bot-token",
         }))
 
@@ -917,13 +917,13 @@ class TestScopedLocks:
 
     def test_release_scoped_lock_allows_null_disk_start_time(self, tmp_path, monkeypatch):
         """#81468: release must not no-op when disk start_time is null."""
-        monkeypatch.setenv("HERMES_GATEWAY_LOCK_DIR", str(tmp_path / "locks"))
+        monkeypatch.setenv("SYNAPSE_GATEWAY_LOCK_DIR", str(tmp_path / "locks"))
         lock_path = tmp_path / "locks" / "discord-bot-token-2bb80d537b1da3e3.lock"
         lock_path.parent.mkdir(parents=True, exist_ok=True)
         lock_path.write_text(json.dumps({
             "pid": os.getpid(),
             "start_time": None,
-            "kind": "hermes-gateway",
+            "kind": "synapse-gateway",
         }))
         monkeypatch.setattr(status, "_get_process_start_time", lambda pid: 987654321)
 
@@ -940,14 +940,14 @@ class TestScopedLocks:
         psutil transient) while the live process now reports a different value.
         Since the PID is ours, start_time equality is not required.
         """
-        monkeypatch.setenv("HERMES_GATEWAY_LOCK_DIR", str(tmp_path / "locks"))
+        monkeypatch.setenv("SYNAPSE_GATEWAY_LOCK_DIR", str(tmp_path / "locks"))
         lock_path = tmp_path / "locks" / "discord-bot-token-2bb80d537b1da3e3.lock"
         lock_path.parent.mkdir(parents=True, exist_ok=True)
         lock_path.write_text(json.dumps({
             "pid": os.getpid(),
             "start_time": 111,
-            "kind": "hermes-gateway",
-            "argv": ["hermes_cli/main.py", "gateway", "run", "--replace"],
+            "kind": "synapse-gateway",
+            "argv": ["synapse_cli/main.py", "gateway", "run", "--replace"],
             "scope": "discord-bot-token",
         }))
 
@@ -968,13 +968,13 @@ class TestScopedLocks:
         os.replace() hits FileNotFoundError (winner already claimed the stale
         file) and the winner's FRESH lock must survive: the loser must fall
         through to O_EXCL and lose, not clobber it like the old unlink() did."""
-        monkeypatch.setenv("HERMES_GATEWAY_LOCK_DIR", str(tmp_path / "locks"))
+        monkeypatch.setenv("SYNAPSE_GATEWAY_LOCK_DIR", str(tmp_path / "locks"))
         lock_path = tmp_path / "locks" / "telegram-bot-token-2bb80d537b1da3e3.lock"
         lock_path.parent.mkdir(parents=True, exist_ok=True)
         stale_record = {
             "pid": 99999,
             "start_time": 123,
-            "kind": "hermes-gateway",
+            "kind": "synapse-gateway",
         }
         lock_path.write_text(json.dumps(stale_record))
         monkeypatch.setattr(status, "_pid_exists", lambda pid: False)
@@ -982,7 +982,7 @@ class TestScopedLocks:
         winner_record = {
             "pid": 424242,
             "start_time": 456,
-            "kind": "hermes-gateway",
+            "kind": "synapse-gateway",
             "scope": "telegram-bot-token",
         }
         real_replace = os.replace
@@ -1007,13 +1007,13 @@ class TestScopedLocks:
 
 
     def test_acquire_scoped_lock_replaces_stale_record(self, tmp_path, monkeypatch):
-        monkeypatch.setenv("HERMES_GATEWAY_LOCK_DIR", str(tmp_path / "locks"))
+        monkeypatch.setenv("SYNAPSE_GATEWAY_LOCK_DIR", str(tmp_path / "locks"))
         lock_path = tmp_path / "locks" / "telegram-bot-token-2bb80d537b1da3e3.lock"
         lock_path.parent.mkdir(parents=True, exist_ok=True)
         lock_path.write_text(json.dumps({
             "pid": 99999,
             "start_time": 123,
-            "kind": "hermes-gateway",
+            "kind": "synapse-gateway",
         }))
 
         # Post-#21561: simulate "PID gone" via _pid_exists returning False.
@@ -1028,7 +1028,7 @@ class TestScopedLocks:
 
 
     def test_release_all_scoped_locks_can_target_single_owner(self, tmp_path, monkeypatch):
-        monkeypatch.setenv("HERMES_GATEWAY_LOCK_DIR", str(tmp_path / "locks"))
+        monkeypatch.setenv("SYNAPSE_GATEWAY_LOCK_DIR", str(tmp_path / "locks"))
         lock_dir = tmp_path / "locks"
         lock_dir.mkdir(parents=True, exist_ok=True)
 
@@ -1037,12 +1037,12 @@ class TestScopedLocks:
         target_lock.write_text(json.dumps({
             "pid": 111,
             "start_time": 222,
-            "kind": "hermes-gateway",
+            "kind": "synapse-gateway",
         }))
         other_lock.write_text(json.dumps({
             "pid": 999,
             "start_time": 333,
-            "kind": "hermes-gateway",
+            "kind": "synapse-gateway",
         }))
 
         removed = release_all_scoped_locks(
@@ -1056,8 +1056,8 @@ class TestScopedLocks:
 
     def test_acquire_scoped_lock_stamps_profile_label(self, tmp_path, monkeypatch):
         """OOF-3: scoped locks are machine-global — record which profile owns them."""
-        monkeypatch.setenv("HERMES_GATEWAY_LOCK_DIR", str(tmp_path / "locks"))
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path / "profiles" / "lead-gen-outreach"))
+        monkeypatch.setenv("SYNAPSE_GATEWAY_LOCK_DIR", str(tmp_path / "locks"))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / "profiles" / "lead-gen-outreach"))
 
         acquired, _existing = status.acquire_scoped_lock(
             "telegram-bot-token", "secret", metadata={"platform": "telegram"}
@@ -1072,8 +1072,8 @@ class TestScopedLocks:
 
     def test_acquire_scoped_lock_omits_profile_when_not_inferable(self, tmp_path, monkeypatch):
         """No label for unrecognizable custom homes — field omitted, not null."""
-        monkeypatch.setenv("HERMES_GATEWAY_LOCK_DIR", str(tmp_path / "locks"))
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path / "some-custom-dir"))
+        monkeypatch.setenv("SYNAPSE_GATEWAY_LOCK_DIR", str(tmp_path / "locks"))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / "some-custom-dir"))
         monkeypatch.setattr(status, "_profile_label_for_home", lambda home: None)
 
         acquired, _ = status.acquire_scoped_lock("telegram-bot-token", "secret")
@@ -1100,11 +1100,11 @@ class TestScopedLockOwnerLabel:
         )
 
     def test_profile_label_for_root_home_is_default(self, monkeypatch):
-        monkeypatch.setenv("HERMES_HOME", "/opt/data")
+        monkeypatch.setenv("SYNAPSE_HOME", "/opt/data")
         assert status._profile_label_for_home("/opt/data") == "default"
 
     def test_profile_label_for_unknown_layout_is_none(self, monkeypatch):
-        monkeypatch.delenv("HERMES_HOME", raising=False)
+        monkeypatch.delenv("SYNAPSE_HOME", raising=False)
         assert status._profile_label_for_home("/somewhere/else") is None
 
     def test_profile_label_rejects_invalid_directory_names(self, tmp_path):
@@ -1114,7 +1114,7 @@ class TestScopedLockOwnerLabel:
         assert status._profile_label_for_home(home) is None
 
     def test_owner_label_prefers_explicit_profile_field(self):
-        record = {"profile": "coder", "hermes_home": "/opt/data/profiles/other"}
+        record = {"profile": "coder", "synapse_home": "/opt/data/profiles/other"}
         assert status.scoped_lock_owner_label(record) == "coder"
 
     def test_owner_label_rejects_malformed_profile_field(self):
@@ -1126,16 +1126,16 @@ class TestScopedLockOwnerLabel:
 
     def test_owner_label_ignores_invalid_profile_and_uses_home(self):
         # An invalid persisted profile string must not block the safe
-        # hermes_home fallback — attribution degrades, never corrupts.
+        # synapse_home fallback — attribution degrades, never corrupts.
         record = {
             "profile": "bad; rm -rf /",
-            "hermes_home": "/opt/data/profiles/zerocool",
+            "synapse_home": "/opt/data/profiles/zerocool",
         }
         assert status.scoped_lock_owner_label(record) == "zerocool"
 
-    def test_owner_label_falls_back_to_hermes_home(self):
+    def test_owner_label_falls_back_to_synapse_home(self):
         # Locks written before the profile field existed still attribute.
-        record = {"pid": 559, "hermes_home": "/opt/data/profiles/zerocool"}
+        record = {"pid": 559, "synapse_home": "/opt/data/profiles/zerocool"}
         assert status.scoped_lock_owner_label(record) == "zerocool"
 
     def test_owner_label_none_for_legacy_and_malformed_records(self):
@@ -1146,11 +1146,11 @@ class TestScopedLockOwnerLabel:
     def test_conflict_with_unresolvable_holder_home_reads_foreign(self, tmp_path, monkeypatch):
         # A home stamp that cannot be resolved proves nothing: foreign, exactly like no stamp.
         from gateway.status_scoped_locks import scoped_lock_conflict
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
         loop = tmp_path / "loop"
         loop.symlink_to(loop)
         for home in (str(loop), "/bad\0home"):
-            assert scoped_lock_conflict({"pid": 4242, "hermes_home": home}, "Telegram bot token") == (
+            assert scoped_lock_conflict({"pid": 4242, "synapse_home": home}, "Telegram bot token") == (
                 "Telegram bot token already in use (PID 4242). Stop the other gateway first.", False)
 
 
@@ -1164,7 +1164,7 @@ class TestTakeoverMarker:
     """
 
     def test_write_marker_records_target_identity(self, tmp_path, monkeypatch):
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
         monkeypatch.setattr(status, "_get_process_start_time", lambda pid: 42)
 
         ok = status.write_takeover_marker(target_pid=12345)
@@ -1192,7 +1192,7 @@ class TestTakeoverMarker:
         misclassified as an unexpected UNKNOWN exit. With start_time
         unavailable we fall back to PID equality alone, bounded by the TTL.
         """
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
         # Simulate Windows: no start_time available for any PID.
         monkeypatch.setattr(status, "_get_process_start_time", lambda pid: None)
 
@@ -1207,24 +1207,24 @@ class TestTakeoverMarker:
         assert not (tmp_path / ".gateway-takeover.json").exists()
 
 
-    def test_write_marker_records_replacer_hermes_home(self, tmp_path, monkeypatch):
-        """The marker stamps the replacer's HERMES_HOME for cross-profile guard (#29092)."""
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    def test_write_marker_records_replacer_synapse_home(self, tmp_path, monkeypatch):
+        """The marker stamps the replacer's SYNAPSE_HOME for cross-profile guard (#29092)."""
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
         monkeypatch.setattr(status, "_get_process_start_time", lambda pid: 42)
 
         status.write_takeover_marker(target_pid=12345)
 
         payload = json.loads((tmp_path / ".gateway-takeover.json").read_text())
-        assert payload["replacer_hermes_home"] == str(tmp_path)
+        assert payload["replacer_synapse_home"] == str(tmp_path)
 
     def test_consume_rejects_marker_from_different_profile(self, tmp_path, monkeypatch):
         """Regression (#29092): a marker written by a gateway under a DIFFERENT
-        HERMES_HOME must be rejected even when PID + start_time coincidentally
-        match — otherwise two profile services sharing a default ~/.hermes flap
+        SYNAPSE_HOME must be rejected even when PID + start_time coincidentally
+        match — otherwise two profile services sharing a default ~/.synapse flap
         each other in an infinite SIGTERM/Restart loop. The mismatched marker is
         left in place so the profile it was actually meant for can consume it.
         """
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
         monkeypatch.setattr(status, "_get_process_start_time", lambda pid: 100)
         marker_path = tmp_path / ".gateway-takeover.json"
         from datetime import datetime, timezone
@@ -1234,7 +1234,7 @@ class TestTakeoverMarker:
             "target_pid": os.getpid(),
             "target_start_time": 100,
             "replacer_pid": 99999,
-            "replacer_hermes_home": str(tmp_path / "profiles" / "other"),
+            "replacer_synapse_home": str(tmp_path / "profiles" / "other"),
             "written_at": datetime.now(UTC).isoformat(),
         }))
 
@@ -1244,12 +1244,12 @@ class TestTakeoverMarker:
         # Left in place for the correct profile, not griefed away.
         assert marker_path.exists()
 
-    def test_consume_accepts_legacy_marker_without_hermes_home(self, tmp_path, monkeypatch):
-        """Back-compat (#29092): markers written by older Hermes versions have no
-        ``replacer_hermes_home`` field; an absent field is treated as same-home so
+    def test_consume_accepts_legacy_marker_without_synapse_home(self, tmp_path, monkeypatch):
+        """Back-compat (#29092): markers written by older Synapse versions have no
+        ``replacer_synapse_home`` field; an absent field is treated as same-home so
         single-profile setups and mixed old/new deployments keep working.
         """
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
         monkeypatch.setattr(status, "_get_process_start_time", lambda pid: 100)
         marker_path = tmp_path / ".gateway-takeover.json"
         from datetime import datetime, timezone
@@ -1274,10 +1274,10 @@ class TestScopedLockTakeover:
         target_home.mkdir(parents=True, exist_ok=True)
         record = {
             "pid": pid,
-            "kind": "hermes-gateway",
-            "argv": ["python", "-m", "hermes_cli.main", "gateway", "run"],
+            "kind": "synapse-gateway",
+            "argv": ["python", "-m", "synapse_cli.main", "gateway", "run"],
             "start_time": start_time,
-            "hermes_home": str(target_home),
+            "synapse_home": str(target_home),
         }
         (target_home / "gateway.pid").write_text(json.dumps(record))
         return record
@@ -1288,7 +1288,7 @@ class TestScopedLockTakeover:
         replacer_home = tmp_path / "replacer"
         target_home = tmp_path / "target"
         replacer_home.mkdir()
-        monkeypatch.setenv("HERMES_HOME", str(replacer_home))
+        monkeypatch.setenv("SYNAPSE_HOME", str(replacer_home))
         record = self._owner_record(target_home)
 
         alive = iter([True, True, False])
@@ -1297,7 +1297,7 @@ class TestScopedLockTakeover:
         monkeypatch.setattr(
             status,
             "_read_process_cmdline",
-            lambda _pid: "python -m hermes_cli.main gateway run",
+            lambda _pid: "python -m synapse_cli.main gateway run",
         )
         # Fake PID 4242 can be a live ancestor of this worker on CI; a real
         # psutil snapshot of its descendants would include pytest itself and
@@ -1309,8 +1309,8 @@ class TestScopedLockTakeover:
             marker_path = target_home / ".gateway-takeover.json"
             assert marker_path.exists()
             payload = json.loads(marker_path.read_text())
-            assert payload["target_hermes_home"] == str(target_home)
-            assert payload["replacer_hermes_home"] == str(replacer_home)
+            assert payload["target_synapse_home"] == str(target_home)
+            assert payload["replacer_synapse_home"] == str(replacer_home)
             calls.append((pid, force))
 
         monkeypatch.setattr(status, "terminate_pid", terminate)
@@ -1337,7 +1337,7 @@ class TestScopedLockTakeover:
         monkeypatch.setattr(
             status,
             "_read_process_cmdline",
-            lambda _pid: "python -m hermes_cli.main gateway run",
+            lambda _pid: "python -m synapse_cli.main gateway run",
         )
         calls = []
         monkeypatch.setattr(
@@ -1353,7 +1353,7 @@ class TestPlannedStopMarker:
     """Tests for intentional service/manual gateway stop markers."""
 
     def test_write_marker_records_target_identity(self, tmp_path, monkeypatch):
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
         monkeypatch.setattr(status, "_get_process_start_time", lambda pid: 42)
 
         ok = status.write_planned_stop_marker(target_pid=12345)
@@ -1377,13 +1377,13 @@ class TestPlannedStopMarker:
         ``_get_process_start_time`` returns None on macOS / native Windows
         (no ``/proc/<pid>/stat``). The planned-stop watcher only runs there,
         so if the authoritative consume required a non-None start_time match
-        it would always return False — and ``hermes gateway stop`` would be
+        it would always return False — and ``synapse gateway stop`` would be
         misclassified as an unexpected ``UNKNOWN`` exit, exit 1, and revived
         by the service manager (the very crash loop #34597 set out to fix).
         With start_time unavailable on BOTH sides we fall back to PID
         equality alone, bounded by the marker TTL.
         """
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
         # Simulate Windows: no start_time available for any PID.
         monkeypatch.setattr(status, "_get_process_start_time", lambda pid: None)
 
@@ -1408,7 +1408,7 @@ class TestPlannedStopMarker:
         unavailable. When both sides report one (Linux), a mismatch must
         still reject — otherwise PID reuse could resurrect a stale marker.
         """
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
         monkeypatch.setattr(status, "_get_process_start_time", lambda pid: 100)
         status.write_planned_stop_marker(target_pid=os.getpid())
 
@@ -1444,11 +1444,11 @@ class TestReadProcessCmdlinePsFallback:
 
         def fake_read_bytes(self):
             calls.append("proc")
-            return b"python\x00hermes_cli/main.py\x00gateway\x00"
+            return b"python\x00synapse_cli/main.py\x00gateway\x00"
 
         monkeypatch.setattr(status.Path, "read_bytes", fake_read_bytes)
         result = status._read_process_cmdline(12345)
-        assert "hermes_cli/main.py" in result
+        assert "synapse_cli/main.py" in result
         assert calls == ["proc"]
 
 
@@ -1482,7 +1482,7 @@ class TestActiveAgentsTurnBoundaryWrite:
     not clobber it."""
 
     def test_active_agents_only_write_preserves_gateway_state(self, tmp_path, monkeypatch):
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
 
         # Lifecycle transition sets running.
         status.write_runtime_status(gateway_state="running", active_agents=0)
@@ -1498,7 +1498,7 @@ class TestActiveAgentsTurnBoundaryWrite:
         assert rec["gateway_state"] == "running"
 
     def test_status_writes_never_restore_a_stale_desired_state(self, tmp_path, monkeypatch):
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
         state = tmp_path / "gateway_state.json"
         state.write_text(json.dumps({"gateway_state": "running", "desired_state": "running"}), encoding="utf-8")
         status.write_runtime_status(gateway_state="running")  # snapshot now holds desired_state=running
@@ -1510,7 +1510,7 @@ class TestActiveAgentsTurnBoundaryWrite:
         assert status.read_runtime_status()["desired_state"] == "stopped"
 
     def test_status_writes_never_add_back_a_desired_state_the_file_no_longer_has(self, tmp_path, monkeypatch):
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
         state = tmp_path / "gateway_state.json"
         state.write_text(json.dumps({"gateway_state": "running", "desired_state": "running"}), encoding="utf-8")
         status.write_runtime_status(gateway_state="running")
@@ -1555,7 +1555,7 @@ class TestGatewayBusyDerivation:
 
 class TestRespawnStormBreaker:
     def test_no_storm_under_threshold(self, tmp_path, monkeypatch):
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
         for _ in range(5):
             result = status.record_start_and_check_storm(
                 max_starts=5, window_s=120.0
@@ -1565,8 +1565,8 @@ class TestRespawnStormBreaker:
 
 class TestLaunchdPlistRespawnGovernance:
     def test_plist_has_throttle_interval(self, tmp_path, monkeypatch):
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-        from hermes_cli.gateway import generate_launchd_plist
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
+        from synapse_cli.gateway import generate_launchd_plist
 
         plist = generate_launchd_plist()
         assert "<key>ThrottleInterval</key>" in plist
@@ -1582,9 +1582,9 @@ class TestLaunchdPlistRespawnGovernance:
         import re
 
         from gateway.restart import LAUNCHD_GUI_EXIT_TIMEOUT_CLAMP_S, LAUNCHD_STOP_CLEANUP_RESERVE_S
-        from hermes_cli.gateway import generate_launchd_plist
+        from synapse_cli.gateway import generate_launchd_plist
 
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
         plist = generate_launchd_plist()
         m = re.search(r"<key>ExitTimeOut</key>\s*<integer>(\d+)</integer>", plist)
         assert m, plist
@@ -1595,7 +1595,7 @@ class TestLaunchdPlistRespawnGovernance:
 class TestPermissionErrorOnLockFile:
     @pytest.mark.platforms("linux")
     def test_inaccessible_lock_is_not_deleted_or_treated_as_absence(self, tmp_path, monkeypatch):
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
         lock = tmp_path / "gateway.lock"
         lock.write_text("existing owner")
         # The owner is live (its gateway.pid names a running process). Without one, an unreadable
@@ -1616,7 +1616,7 @@ class TestPermissionErrorOnLockFile:
 
     @pytest.mark.platforms("linux")
     def test_runtime_lock_does_not_follow_symlink(self, tmp_path, monkeypatch):
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
         target = tmp_path / "unrelated"
         target.write_text("unchanged")
         (tmp_path / "gateway.lock").symlink_to(target)
@@ -1674,7 +1674,7 @@ class TestRuntimeStatusUpdatedAtContract:
         string|null contract every emit surface relies on."""
         from datetime import datetime
 
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
 
         status.write_runtime_status(gateway_state="running")
 
@@ -1728,7 +1728,7 @@ class TestResolveGatewayLiveness:
         permissions error must not turn into a 500.
         """
         # Empty rendezvous dir: no host gateway owns the role, so the multiplexer rung stays quiet.
-        monkeypatch.setenv("HERMES_GATEWAY_LOCK_DIR", str(tmp_path))
+        monkeypatch.setenv("SYNAPSE_GATEWAY_LOCK_DIR", str(tmp_path))
 
         def _boom(*a, **k):
             raise RuntimeError("probe exploded")
@@ -1750,7 +1750,7 @@ class TestResolveGatewayLiveness:
         """Gateway identity files live in the per-profile home.
 
         The status readers resolve process-level paths and deliberately
-        ignore the HERMES_HOME contextvar override (#56986), so the profile
+        ignore the SYNAPSE_HOME contextvar override (#56986), so the profile
         directory must be threaded through explicitly or a scoped request
         silently reports a DIFFERENT profile's gateway (#71211).
         """
@@ -1820,7 +1820,7 @@ def test_strict_gateway_identity_raises_on_malformed_active_metadata(
 def test_strict_gateway_identity_rejects_reused_pid(tmp_path, monkeypatch):
     pid_path = tmp_path / "gateway.pid"
     lock_path = tmp_path / "gateway.lock"
-    record = {"pid": 123, "start_time": 10.0, "kind": "hermes-gateway"}
+    record = {"pid": 123, "start_time": 10.0, "kind": "synapse-gateway"}
     pid_path.write_text(json.dumps(record), encoding="utf-8")
     lock_path.write_text(json.dumps(record), encoding="utf-8")
     monkeypatch.setattr(status, "_get_gateway_lock_path", lambda _path=None: lock_path)
@@ -1835,17 +1835,17 @@ def test_strict_gateway_identity_rejects_reused_pid(tmp_path, monkeypatch):
 def test_strict_gateway_identity_adopts_held_lock_when_pid_file_is_gone(tmp_path, monkeypatch):
     """A held lock whose record validates against the live process IS the gateway's identity: a
     --replace relaunch (or a launch-service gateway, #110166) leaves gateway.lock without
-    gateway.pid, and raising there aborted every following `hermes update` (#123430)."""
+    gateway.pid, and raising there aborted every following `synapse update` (#123430)."""
     pid_path = tmp_path / "gateway.pid"
     lock_path = tmp_path / "gateway.lock"
-    record = {"pid": 123, "start_time": 10.0, "kind": "hermes-gateway",
-              "argv": ["python", "-m", "hermes_cli.main", "gateway", "run", "--replace"]}
+    record = {"pid": 123, "start_time": 10.0, "kind": "synapse-gateway",
+              "argv": ["python", "-m", "synapse_cli.main", "gateway", "run", "--replace"]}
     lock_path.write_text(json.dumps(record), encoding="utf-8")
     monkeypatch.setattr(status, "_get_gateway_lock_path", lambda _path=None: lock_path)
     monkeypatch.setattr(status, "_is_gateway_runtime_lock_active_strict", lambda _path=None: True)
     monkeypatch.setattr(status, "_pid_exists", lambda _pid: True)
     monkeypatch.setattr(status, "_get_process_start_time", lambda _pid: 10.0)
-    monkeypatch.setattr(status, "_read_process_cmdline", lambda _pid: "python -m hermes_cli.main gateway run --replace")
+    monkeypatch.setattr(status, "_read_process_cmdline", lambda _pid: "python -m synapse_cli.main gateway run --replace")
     monkeypatch.setattr(status, "_IS_WINDOWS", False)
 
     assert status.get_running_pid_identity_strict(pid_path) == (123, 10.0)
@@ -1861,9 +1861,9 @@ def test_pid_record_names_the_entry_point_under_an_inline_launcher(tmp_path, mon
     (#124029, #123151)."""
     import types
 
-    entry = types.SimpleNamespace(__file__="/opt/Hermes Agent/hermes-agent/hermes_cli/main.py")
-    monkeypatch.setitem(status.sys.modules, "hermes_cli.main", entry)
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    entry = types.SimpleNamespace(__file__="/opt/Synapse Agent/synapse-agent/synapse_cli/main.py")
+    monkeypatch.setitem(status.sys.modules, "synapse_cli.main", entry)
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     monkeypatch.setattr(status.sys, "argv", ["-c", "gateway", "run"])
     record = status._build_pid_record()
     assert record["argv"] == [entry.__file__, "gateway", "run"]
@@ -1873,7 +1873,7 @@ def test_pid_record_names_the_entry_point_under_an_inline_launcher(tmp_path, mon
 def test_retained_gateway_state_keeps_watchdog_degraded_like_startup_failed():
     """A watchdog-stamped ``degraded`` of a dead process is a current failure under the same rule as
     ``startup_failed`` (#113372): kept while the operator wants the gateway running, ``stopped`` once
-    ``hermes gateway stop`` records the intent. The startup-time ``degraded`` (retryable platforms, no
+    ``synapse gateway stop`` records the intent. The startup-time ``degraded`` (retryable platforms, no
     watchdog exit_reason) of a dead process is just ``stopped``."""
     watchdog = {"gateway_state": "degraded", "exit_reason": "loop_liveness_watchdog"}
     assert status.retained_gateway_state(watchdog) == "degraded"

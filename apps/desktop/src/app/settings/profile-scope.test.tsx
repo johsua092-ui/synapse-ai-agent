@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { atom } from 'nanostores'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { ProfileInfo } from '@/types/hermes'
+import type { ProfileInfo } from '@/types/synapse'
 
 // Keep store/profile's side-effecting imports inert — same seam as
 // store/profile.test.ts / profile-tag.test.tsx.
@@ -15,7 +15,7 @@ vi.mock('@/store/gateway', () => ({
   ensureGatewayForProfile: vi.fn(async () => undefined),
   openGatewayForProfile: vi.fn(async () => undefined)
 }))
-vi.mock('@/hermes', () => ({
+vi.mock('@/synapse', () => ({
   getProfiles: vi.fn(async () => ({ profiles: [] })),
   setApiRequestProfile: vi.fn()
 }))
@@ -53,7 +53,7 @@ describe('SettingsProfileScope', () => {
     fireEvent.click(screen.getByRole('button', { name: 'coder' }))
     expect($settingsScopeOverride.get()).toBe('coder')
 
-    fireEvent.click(screen.getByRole('button', { name: 'Hermes' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Synapse' }))
     expect($settingsScopeOverride.get()).toBeNull()
   })
 
@@ -90,7 +90,7 @@ describe('SettingsProfileScope', () => {
 
     render(<SettingsProfileScope />)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Hermes' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Synapse' }))
     expect($settingsScopeOverride.get()).toBe('default')
 
     const note = document.querySelector('[role="status"]')

@@ -1,10 +1,10 @@
-"""A kernel-blocked vnode must not wedge Hermes startup (#113187).
+"""A kernel-blocked vnode must not wedge Synapse startup (#113187).
 
 ``iter_darwin_fd_targets`` calls ``proc_pidfdinfo`` for every descriptor of
 every process. If any process holds a descriptor whose vnode lookup blocks in
 the kernel (e.g. uninterruptible I/O on a dead network share), that call never
 returns -- and it used to run synchronously on the state.db connect path, so
-one stuck unrelated process froze every Hermes start indefinitely.
+one stuck unrelated process froze every Synapse start indefinitely.
 
 ``_iter_darwin_sidecar_holders`` must therefore bound the whole pass with a
 wall-clock deadline (a per-iteration check cannot fire while blocked inside a
@@ -113,7 +113,7 @@ def test_hung_vnode_scan_fails_open_within_budget(monkeypatch, tmp_path, caplog)
     monkeypatch.setattr(darwinfds, "_darwin_libproc", lambda: _HungLibproc(release))
     monkeypatch.setattr(darwinfds, "_darwin_all_pids", lambda _lib: [4242])
     try:
-        with caplog.at_level(logging.WARNING, logger="hermes_state"):
+        with caplog.at_level(logging.WARNING, logger="synapse_state"):
             worker, elapsed, outcome = _run_guarded(
                 _iter_darwin_sidecar_holders, tmp_path / "state.db"
             )
@@ -136,7 +136,7 @@ def test_healthy_scan_still_reports_holder(monkeypatch, tmp_path, caplog):
     lib = _HealthyLibproc(watched, (0xDEAD, 0xBEEF))
     monkeypatch.setattr(darwinfds, "_darwin_libproc", lambda: lib)
     monkeypatch.setattr(darwinfds, "_darwin_all_pids", lambda _lib: [4242])
-    with caplog.at_level(logging.WARNING, logger="hermes_state"):
+    with caplog.at_level(logging.WARNING, logger="synapse_state"):
         worker, elapsed, outcome = _run_guarded(
             _iter_darwin_sidecar_holders, tmp_path / "state.db"
         )
@@ -303,7 +303,7 @@ def test_blocked_judgement_stays_inside_the_budget(monkeypatch, tmp_path, caplog
         return True
 
     try:
-        with caplog.at_level(logging.WARNING, logger="hermes_state"):
+        with caplog.at_level(logging.WARNING, logger="synapse_state"):
             started = time.monotonic()
             assert darwinfds.scan_sidecar_holders(db, {orphan.casefold(): orphan}, blocked_judge) == []
             assert time.monotonic() - started < BUDGET + FAST
@@ -347,7 +347,7 @@ def test_stuck_scan_is_single_flight_across_callers(monkeypatch, tmp_path, caplo
         # Past the retry window, the overrun walk is still alive: later callers fail open at
         # once, start nothing, and say so in the log.
         darwinfds._SCAN.next_retry = 0.0
-        with caplog.at_level(logging.WARNING, logger="hermes_state"):
+        with caplog.at_level(logging.WARNING, logger="synapse_state"):
             started = time.monotonic()
             assert _iter_darwin_sidecar_holders(path) == []
             assert time.monotonic() - started < FAST

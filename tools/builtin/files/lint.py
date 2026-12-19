@@ -18,10 +18,10 @@ from agent.lsp.check import handles_extension as _lsp_handles_extension
 from agent.lsp.check import resolve_server as _lsp_resolve_server
 from agent.lsp.manager import ResolveResult, parse_trusted_workspaces
 from agent.lsp.workspace import is_trusted_workspace, operator_workspace_roots
-from hermes_cli._subprocess_compat import windows_hide_flags
-import hermes_cli.config as _hermes_config
-import hermes_constants
-from terminal_backends.local import _IS_WINDOWS, _msys_to_windows_path, hermes_subprocess_env
+from synapse_cli._subprocess_compat import windows_hide_flags
+import synapse_cli.config as _synapse_config
+import synapse_constants
+from terminal_backends.local import _IS_WINDOWS, _msys_to_windows_path, synapse_subprocess_env
 from tools.builtin.files.models import ExecuteResult, LintResult
 from utils.text import strip_ansi
 
@@ -37,7 +37,7 @@ LINTERS = {
     '.rs': 'rustfmt --check {file} 2>&1',
 }
 
-# Node linters Hermes runs on the host (local backend) under its PM-managed Node,
+# Node linters Synapse runs on the host (local backend) under its PM-managed Node,
 # never the user's: the terminal PATH puts the user's dirs first, and ``npx tsc``
 # re-execs ``env node`` through that PATH. ``--no-install``: with no ``tsc``
 # available locally the lint is skipped; a write never fetches a package.
@@ -198,7 +198,7 @@ class Linter:
             base_cmd = _MANAGED_NODE_LINTERS[ext][0]
             result = self._run_managed_node_linter(ext, path)
             if result is None:
-                return LintResult(skipped=True, message=f"{base_cmd} not available (Hermes-managed Node not installed)")
+                return LintResult(skipped=True, message=f"{base_cmd} not available (Synapse-managed Node not installed)")
         else:
             linter_cmd = LINTERS[ext]
             base_cmd = linter_cmd.split()[0]
@@ -217,7 +217,7 @@ class Linter:
         """Run the ``ext`` Node linter on the host under PM's Node; None when PM has none."""
 
         tool, *args = _MANAGED_NODE_LINTERS[ext]
-        executable = shutil.which(tool, path=hermes_constants.with_hermes_node_path({"PATH": ""})["PATH"])
+        executable = shutil.which(tool, path=synapse_constants.with_synapse_node_path({"PATH": ""})["PATH"])
         if executable is None:
             return None
         cwd = self.shell.cwd
@@ -225,7 +225,7 @@ class Linter:
             path, cwd = _msys_to_windows_path(path), cwd and _msys_to_windows_path(cwd)
         try:
             proc = subprocess.run(
-                [executable, *args, path], cwd=cwd or None, env=hermes_constants.with_hermes_node_path(hermes_subprocess_env()),
+                [executable, *args, path], cwd=cwd or None, env=synapse_constants.with_synapse_node_path(synapse_subprocess_env()),
                 stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                 text=True, encoding="utf-8", errors="replace", timeout=30, creationflags=windows_hide_flags(), check=False)
         except subprocess.TimeoutExpired:
@@ -270,7 +270,7 @@ class Linter:
         from the linted file's directory.  Sandboxed backends answer False: their toolchain is not the host's."""
         if not self._lsp_local_only():
             return False
-        lsp_cfg = _hermes_config.load_config_readonly().get("lsp")
+        lsp_cfg = _synapse_config.load_config_readonly().get("lsp")
         trusted = parse_trusted_workspaces(lsp_cfg.get("trusted_workspaces") if isinstance(lsp_cfg, dict) else None)
         return not is_trusted_workspace(self.shell.cwd, trusted, operator_workspace_roots())
 

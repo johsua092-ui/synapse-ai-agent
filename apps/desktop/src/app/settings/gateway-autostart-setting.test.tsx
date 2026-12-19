@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
-import type { GatewayServiceStatus, HermesConnection } from '@/global'
+import type { GatewayServiceStatus, SynapseConnection } from '@/global'
 import { en } from '@/i18n/en'
 import { $connection } from '@/store/session'
 
@@ -11,7 +11,7 @@ const errors = vi.hoisted(() => vi.fn())
 vi.mock('@/store/notifications', () => ({ notifyError: errors }))
 vi.mock('@/lib/haptics', () => ({ triggerHaptic: vi.fn() }))
 
-const original = window.hermesDesktop
+const original = window.synapseDesktop
 const copy = en.gatewayAutostart
 
 const status = (overrides: Partial<GatewayServiceStatus> = {}): GatewayServiceStatus => ({
@@ -45,18 +45,18 @@ function bridge(initial: GatewayServiceStatus) {
     }
   }
 
-  window.hermesDesktop = { ...original, gatewayService: api }
+  window.synapseDesktop = { ...original, gatewayService: api }
 
   return { api, listeners }
 }
 
-const connect = (mode: 'local' | 'remote') => $connection.set({ mode } as HermesConnection)
+const connect = (mode: 'local' | 'remote') => $connection.set({ mode } as SynapseConnection)
 
 beforeEach(() => connect('local'))
 
 afterEach(() => {
   cleanup()
-  window.hermesDesktop = original
+  window.synapseDesktop = original
   $connection.set(null)
   vi.clearAllMocks()
 })
@@ -143,9 +143,9 @@ test('one quiet line: the supervisor while active, nothing under the label while
 })
 
 test('copy says what keeps working and what to do when off, and names routines, never scheduled tasks', () => {
-  expect(copy.title).toBe('Run Hermes in the background at login')
+  expect(copy.title).toBe('Run Synapse in the background at login')
   expect(copy.tooltip).toBe(
-    'Routines and phone connections work without opening the app. If this is off, open Hermes after you log in to use them.'
+    'Routines and phone connections work without opening the app. If this is off, open Synapse after you log in to use them.'
   )
   expect(copy.changeLater).toBe('You can change this anytime in Settings → Gateway.')
   expect(JSON.stringify(copy)).not.toMatch(/scheduled (tasks|jobs)/i)
@@ -168,7 +168,7 @@ test('binds the switch to login startup being enabled, not to a unit merely exis
 
 test('a temporary status failure offers Retry instead of locking the switch', async () => {
   const { api } = bridge(status({ installed: true, enabled: true, choice: 'install' }))
-  api.get.mockRejectedValueOnce(new Error('hermes gateway service-status timed out after 20000ms'))
+  api.get.mockRejectedValueOnce(new Error('synapse gateway service-status timed out after 20000ms'))
   render(<GatewayAutostartSetting />)
 
   const retry = await screen.findByRole('button', { name: en.settings.screenshot.retry })
@@ -189,7 +189,7 @@ test('reconciles the switch when set fails after the change already landed', asy
   const toggle = await screen.findByRole('switch', { name: copy.title })
   await waitFor(() => expect(toggle.hasAttribute('disabled')).toBe(false))
 
-  api.set.mockRejectedValueOnce(new Error('hermes gateway service-status timed out after 20000ms'))
+  api.set.mockRejectedValueOnce(new Error('synapse gateway service-status timed out after 20000ms'))
   api.get.mockResolvedValueOnce(status({ installed: true, enabled: true, choice: 'install' }))
 
   await act(async () => {
@@ -211,7 +211,7 @@ test('keeps the rolled-back state without Retry or a second toast when reconcili
   await waitFor(() => expect(toggle.hasAttribute('disabled')).toBe(false))
 
   api.set.mockRejectedValueOnce(new Error('systemd is not running'))
-  api.get.mockRejectedValueOnce(new Error('hermes gateway service-status timed out after 20000ms'))
+  api.get.mockRejectedValueOnce(new Error('synapse gateway service-status timed out after 20000ms'))
 
   await act(async () => {
     fireEvent.click(toggle)
@@ -235,7 +235,7 @@ test('ignores a stale reconciliation read that resolves after a newer onChanged 
   await waitFor(() => expect(toggle.hasAttribute('disabled')).toBe(false))
 
   let resolveReconcile!: (next: GatewayServiceStatus) => void
-  api.set.mockRejectedValueOnce(new Error('hermes gateway service-status timed out after 20000ms'))
+  api.set.mockRejectedValueOnce(new Error('synapse gateway service-status timed out after 20000ms'))
   api.get.mockImplementationOnce(
     () =>
       new Promise<GatewayServiceStatus>(resolve => {

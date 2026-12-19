@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-const STORAGE_KEY = 'hermes.desktop.hideThreadTimeline'
+const STORAGE_KEY = 'synapse.desktop.hideThreadTimeline'
 
 afterEach(() => {
   window.localStorage.removeItem(STORAGE_KEY)

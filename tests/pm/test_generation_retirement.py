@@ -1,11 +1,11 @@
 """A process learns when it pins a dependency generation the install no longer selects (#137116).
 
-Every Hermes process leases the generation it boots on. A later rebuild selects another one, and the
+Every Synapse process leases the generation it boots on. A later rebuild selects another one, and the
 old one cannot be reclaimed while that lease lives. ``superseded_generations`` is how a long-lived
 service finds out it is the holder, so it can restart onto the selection.
 """
 
-from hermes_cli.runtime_state import collect_generations
+from synapse_cli.runtime_state import collect_generations
 from pm.environments import install_state_dir
 from tests._fixtures.dependency_generations import make_generations, read_line, select, spawn_reader, stop_reader
 
@@ -25,7 +25,7 @@ def _probe(child) -> str:
 def test_a_reader_reports_the_generation_a_rebuild_superseded(tmp_path, monkeypatch):
     repo = tmp_path / "repo"
     repo.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / "home"))
     environments = make_generations(repo, "first", "second")
     select(repo, "first")
     booted_before = spawn_reader(repo, PROBE, home=tmp_path)

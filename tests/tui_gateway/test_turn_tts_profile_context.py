@@ -4,30 +4,30 @@ import threading
 
 import pytest
 
-from hermes_constants import get_hermes_home, reset_hermes_home_override, set_hermes_home_override
+from synapse_constants import get_synapse_home, reset_synapse_home_override, set_synapse_home_override
 
 
 @pytest.fixture
 def profile_b(tmp_path, monkeypatch):
     from tui_gateway import server
-    monkeypatch.setenv("HERMES_VOICE_TTS", "1")
+    monkeypatch.setenv("SYNAPSE_VOICE_TTS", "1")
     monkeypatch.setattr(server, "_arm_barge_listener_if_enabled", lambda *_a, **_k: None)
     home = tmp_path / "profiles" / "b"
     home.mkdir(parents=True)
-    token = set_hermes_home_override(str(home))
+    token = set_synapse_home_override(str(home))
     try:
         yield home
     finally:
-        reset_hermes_home_override(token)
+        reset_synapse_home_override(token)
 
 
 def _speaker(monkeypatch):
     """Replace the real speaker with one that records the home it runs under."""
-    from hermes_cli import voice
+    from synapse_cli import voice
     seen, done = {}, threading.Event()
 
     def speak_text(text, stop_event=None):
-        seen["home"] = get_hermes_home()
+        seen["home"] = get_synapse_home()
         done.set()
     monkeypatch.setattr(voice, "speak_text", speak_text)
     return seen, done
@@ -57,8 +57,8 @@ def test_voice_tts_rpc_speaks_as_the_requested_profile(tmp_path, monkeypatch):
     launch, worker = tmp_path / "launch", tmp_path / "profiles" / "b"
     launch.mkdir()
     worker.mkdir(parents=True)
-    monkeypatch.setattr(server, "_hermes_home", launch)
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setattr(server, "_synapse_home", launch)
+    monkeypatch.setenv("SYNAPSE_HOME", str(launch))
     monkeypatch.setattr(server, "_profile_home", lambda name: worker if name == "b" else None)
     monkeypatch.setattr(server, "_arm_barge_listener_if_enabled", lambda *_a, **_k: None)
     for params, expected in (({"text": "hi", "profile": "b"}, worker), ({"text": "hi"}, launch)):
@@ -77,8 +77,8 @@ def two_profiles(tmp_path, monkeypatch):
     home.mkdir(parents=True)
     (home / ".env").write_text("VOICE_PROFILE_PROBE=b\n")
     monkeypatch.setenv("VOICE_PROFILE_PROBE", "launch")
-    monkeypatch.setenv("HERMES_VOICE", "1")
-    monkeypatch.setenv("HERMES_VOICE_TTS", "1")
+    monkeypatch.setenv("SYNAPSE_VOICE", "1")
+    monkeypatch.setenv("SYNAPSE_VOICE_TTS", "1")
     monkeypatch.setattr(server, "_arm_barge_listener_if_enabled", lambda *_a, **_k: None)
     return home, {"profile_home": str(home)}
 
@@ -88,7 +88,7 @@ def _recorder():
     seen, done = [], threading.Event()
 
     def record(*_a, **_k):
-        seen.append((get_hermes_home(), get_secret("VOICE_PROFILE_PROBE")))
+        seen.append((get_synapse_home(), get_secret("VOICE_PROFILE_PROBE")))
         done.set()
     return seen, done, record
 
@@ -143,7 +143,7 @@ def test_voice_toggle_leases_tts_as_the_requested_profile(two_profiles, monkeypa
     from tui_gateway import server
     home, _session = two_profiles
     seen, done, record = _recorder()
-    monkeypatch.setenv("HERMES_VOICE_TTS", "1" if tts_on else "0")
+    monkeypatch.setenv("SYNAPSE_VOICE_TTS", "1" if tts_on else "0")
     monkeypatch.setattr(lifecycle, "acquire_tts_lease" if not tts_on else "release_tts_lease", record)
     monkeypatch.setattr(server, "_profile_home", lambda name: home if name == "b" else None)
     resp = server.handle_request({"id": "1", "method": "voice.toggle",

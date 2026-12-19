@@ -1,6 +1,6 @@
-"""Per-turn adoption of ~/.hermes/.env credential edits (#67821).
+"""Per-turn adoption of ~/.synapse/.env credential edits (#67821).
 
-A Settings save (desktop ``PUT /api/env``, ``hermes setup``) updates .env and
+A Settings save (desktop ``PUT /api/env``, ``synapse setup``) updates .env and
 the saving process's os.environ, but a live session worker keeps the
 base_url/api_key captured at agent init until restart — an open chat silently
 kept calling the old endpoint (e.g. a local-server key sent to
@@ -215,7 +215,7 @@ CUSTOM_BASE = "https://api.longcat.example/openai/v1"
 def named_custom_provider(monkeypatch):
     """Register a named custom provider (config `providers.longcat` block)."""
     block = {"name": "longcat", "base_url": CUSTOM_BASE, "key_env": "LONGCAT_API_KEY"}
-    import hermes_cli.runtime_provider as rp
+    import synapse_cli.runtime_provider as rp
 
     monkeypatch.setattr(
         rp,
@@ -281,7 +281,7 @@ class TestNamedCustomProviders:
 
 
 class TestLaunchKeyIsNeverSwapped:
-    """#142362: ``hermes chat --api-key`` binds a launch-only key that the
+    """#142362: ``synapse chat --api-key`` binds a launch-only key that the
     route resolver prefers over .env every turn — .env is not this session's
     credential source, so neither the first look nor a later edit may swap it."""
 

@@ -23,7 +23,7 @@ import type { InstallStamp } from './install-stamp'
 const tempDirs: string[] = []
 
 function makeTempDir(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hermes-handoff-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'synapse-handoff-'))
   tempDirs.push(dir)
 
   return dir
@@ -62,15 +62,15 @@ describe('shouldAttemptSecondaryBundleHandoff', () => {
       isPackaged: true,
       installStamp: makeStableStamp(),
       platform: 'darwin' as const,
-      execPath: '/Volumes/Hermes Agent/Hermes Agent.app/Contents/MacOS/Hermes Agent',
-      userDataDir: '/Users/u/Library/Application Support/Hermes Agent',
+      execPath: '/Volumes/Synapse Agent/Synapse Agent.app/Contents/MacOS/Synapse Agent',
+      userDataDir: '/Users/u/Library/Application Support/Synapse Agent',
       appVersion: '0.25.0',
       env: {},
-      argv: ['Hermes Agent'],
+      argv: ['Synapse Agent'],
       access: () => {
         throw Object.assign(new Error('read-only file system'), { code: 'EROFS' })
       },
-      exists: (target: string) => target === '/Applications/Hermes Agent.app'
+      exists: (target: string) => target === '/Applications/Synapse Agent.app'
     }
 
     // Newer DMG (0.25.0 > 0.24.0) -> handoff!
@@ -112,25 +112,25 @@ describe('shouldAttemptSecondaryBundleHandoff', () => {
       isPackaged: true,
       installStamp: makeStableStamp(),
       platform: 'linux' as const,
-      execPath: '/tmp/.mount_HermesNew/hermes-desktop',
-      userDataDir: '/home/u/.config/hermes-desktop',
+      execPath: '/tmp/.mount_SynapseNew/synapse-desktop',
+      userDataDir: '/home/u/.config/synapse-desktop',
       appVersion: '0.25.0',
-      env: { APPDIR: '/tmp/.mount_HermesNew', APPIMAGE: '/home/u/Downloads/Hermes-0.25.0.AppImage' },
-      argv: ['hermes-desktop'],
+      env: { APPDIR: '/tmp/.mount_SynapseNew', APPIMAGE: '/home/u/Downloads/Synapse-0.25.0.AppImage' },
+      argv: ['synapse-desktop'],
       readLockPid: () => 4242
     }
 
     expect(
       shouldAttemptSecondaryBundleHandoff({
         ...base,
-        readProcessAppImage: () => '/home/u/Apps/Hermes.AppImage'
+        readProcessAppImage: () => '/home/u/Apps/Synapse.AppImage'
       })
     ).toBe(true)
 
     expect(
       shouldAttemptSecondaryBundleHandoff({
         ...base,
-        readProcessAppImage: () => '/home/u/Downloads/Hermes-0.25.0.AppImage'
+        readProcessAppImage: () => '/home/u/Downloads/Synapse-0.25.0.AppImage'
       })
     ).toBe(false)
   })
@@ -142,14 +142,14 @@ describe('refreshLinuxBundledGatewayService', () => {
     const unitDir = path.join(homeDir, '.config', 'systemd', 'user')
     fs.mkdirSync(unitDir, { recursive: true })
 
-    const gatewayUnit = path.join(unitDir, 'hermes-gateway.service')
+    const gatewayUnit = path.join(unitDir, 'synapse-gateway.service')
     const otherUnit = path.join(unitDir, 'other-app.service')
-    const oldRoot = path.join(homeDir, '.local', 'share', 'hermes', 'bundles', '0.24.0-old', 'agent-payload')
-    const newRoot = path.join(homeDir, '.local', 'share', 'hermes', 'bundles', '0.25.0-new', 'agent-payload')
+    const oldRoot = path.join(homeDir, '.local', 'share', 'synapse', 'bundles', '0.24.0-old', 'agent-payload')
+    const newRoot = path.join(homeDir, '.local', 'share', 'synapse', 'bundles', '0.25.0-new', 'agent-payload')
 
     fs.writeFileSync(
       gatewayUnit,
-      `[Service]\nExecStart=${oldRoot}/bin/hermes gateway run\nEnvironment=HERMES_RUNTIME_DIR=${oldRoot}/tools\n`,
+      `[Service]\nExecStart=${oldRoot}/bin/synapse gateway run\nEnvironment=SYNAPSE_RUNTIME_DIR=${oldRoot}/tools\n`,
       'utf8'
     )
     fs.writeFileSync(otherUnit, `[Service]\nExecStart=${oldRoot}/bin/something\n`, 'utf8')
@@ -164,10 +164,10 @@ describe('refreshLinuxBundledGatewayService', () => {
     })
 
     const updated = fs.readFileSync(gatewayUnit, 'utf8')
-    expect(updated).toContain(`ExecStart=${newRoot}/bin/hermes gateway run`)
-    expect(updated).toContain(`HERMES_RUNTIME_DIR=${newRoot}/tools`)
+    expect(updated).toContain(`ExecStart=${newRoot}/bin/synapse gateway run`)
+    expect(updated).toContain(`SYNAPSE_RUNTIME_DIR=${newRoot}/tools`)
     expect(fs.readFileSync(otherUnit, 'utf8')).toContain(oldRoot)
-    expect(logs.some(line => line.includes('updated systemd unit hermes-gateway.service'))).toBe(true)
+    expect(logs.some(line => line.includes('updated systemd unit synapse-gateway.service'))).toBe(true)
   })
 
   it('never rewrites a Canary gateway unit when upgrading Stable', async () => {
@@ -175,12 +175,12 @@ describe('refreshLinuxBundledGatewayService', () => {
     const unitDir = path.join(homeDir, '.config', 'systemd', 'user')
     fs.mkdirSync(unitDir, { recursive: true })
 
-    const oldStable = path.join(homeDir, '.local', 'share', 'hermes', 'bundles', '0.24.0-stable', 'agent-payload')
-    const canaryRoot = path.join(homeDir, '.local', 'share', 'hermes', 'bundles', '0.25.0-canary', 'agent-payload')
-    const newStable = path.join(homeDir, '.local', 'share', 'hermes', 'bundles', '0.25.0-stable', 'agent-payload')
+    const oldStable = path.join(homeDir, '.local', 'share', 'synapse', 'bundles', '0.24.0-stable', 'agent-payload')
+    const canaryRoot = path.join(homeDir, '.local', 'share', 'synapse', 'bundles', '0.25.0-canary', 'agent-payload')
+    const newStable = path.join(homeDir, '.local', 'share', 'synapse', 'bundles', '0.25.0-stable', 'agent-payload')
 
-    const canaryUnit = path.join(unitDir, 'hermes-gateway-canary.service')
-    fs.writeFileSync(canaryUnit, `[Service]\nExecStart=${canaryRoot}/bin/hermes gateway run\n`, 'utf8')
+    const canaryUnit = path.join(unitDir, 'synapse-gateway-canary.service')
+    fs.writeFileSync(canaryUnit, `[Service]\nExecStart=${canaryRoot}/bin/synapse gateway run\n`, 'utf8')
 
     await refreshLinuxBundledGatewayService(newStable, {
       homeDir,
@@ -194,13 +194,13 @@ describe('refreshLinuxBundledGatewayService', () => {
   })
 
   it('rewrites systemd bundle payload paths containing spaces without truncating the path prefix', () => {
-    const oldRoot = '/mnt/User Data/hermes/bundles/0.24.0-old/agent-payload'
-    const newRoot = '/mnt/User Data/hermes/bundles/0.25.0-new/agent-payload'
+    const oldRoot = '/mnt/User Data/synapse/bundles/0.24.0-old/agent-payload'
+    const newRoot = '/mnt/User Data/synapse/bundles/0.25.0-new/agent-payload'
     const unit = [
       '[Service]',
-      `ExecStart="${oldRoot}/bin/hermes" gateway run`,
+      `ExecStart="${oldRoot}/bin/synapse" gateway run`,
       `WorkingDirectory=${oldRoot}`,
-      `Environment="HERMES_RUNTIME_DIR=${oldRoot}/tools"`,
+      `Environment="SYNAPSE_RUNTIME_DIR=${oldRoot}/tools"`,
       'Environment=OTHER_VAR=keep-me'
     ].join('\n')
 
@@ -208,9 +208,9 @@ describe('refreshLinuxBundledGatewayService', () => {
     expect(rewritten).toBe(
       [
         '[Service]',
-        `ExecStart="${newRoot}/bin/hermes" gateway run`,
+        `ExecStart="${newRoot}/bin/synapse" gateway run`,
         `WorkingDirectory=${newRoot}`,
-        `Environment="HERMES_RUNTIME_DIR=${newRoot}/tools"`,
+        `Environment="SYNAPSE_RUNTIME_DIR=${newRoot}/tools"`,
         'Environment=OTHER_VAR=keep-me'
       ].join('\n')
     )
@@ -222,45 +222,45 @@ describe('refreshLinuxBundledGatewayService', () => {
 describe('filterMacBundlePidsFromPsComm', () => {
   it('matches only processes executing inside the target .app bundle and ignores argv mentions', () => {
     const psOutput = [
-      '  101 /Applications/Hermes Agent.app/Contents/MacOS/Hermes Agent',
-      '  102 /Applications/Hermes Agent.app/Contents/Frameworks/Hermes Agent Helper.app/Contents/MacOS/Hermes Agent Helper',
+      '  101 /Applications/Synapse Agent.app/Contents/MacOS/Synapse Agent',
+      '  102 /Applications/Synapse Agent.app/Contents/Frameworks/Synapse Agent Helper.app/Contents/MacOS/Synapse Agent Helper',
       '  202 /usr/bin/vim',
       '  303 /bin/zsh',
-      '  404 /Applications/Hermes Agent.app/Contents/MacOS/Hermes Agent'
+      '  404 /Applications/Synapse Agent.app/Contents/MacOS/Synapse Agent'
     ].join('\n')
 
-    expect(filterMacBundlePidsFromPsComm(psOutput, '/Applications/Hermes Agent.app', 404)).toEqual([101, 102])
+    expect(filterMacBundlePidsFromPsComm(psOutput, '/Applications/Synapse Agent.app', 404)).toEqual([101, 102])
   })
 
   it('ignores detached runtimes executing from the bundle payload, such as the gateway Python', () => {
     const psOutput = [
-      '  101 /Applications/Hermes Agent.app/Contents/MacOS/Hermes Agent',
-      '  102 /Applications/Hermes Agent.app/Contents/Frameworks/Hermes Agent Helper (Renderer).app/Contents/MacOS/Hermes Agent Helper (Renderer)',
-      '  103 /Applications/Hermes Agent.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Helpers/chrome_crashpad_handler',
-      ' 1357 /Applications/Hermes Agent.app/Contents/Resources/agent-payload/tools/python-3.14.9+20261021-darwin-arm64/bin/python3',
-      ' 1358 /Applications/Hermes Agent.app/Contents/Resources/agent-payload/tools/uv-0.13.5-darwin-arm64/uv',
-      ' 7125 /Volumes/Hermes Agent Installer/Hermes Agent.app/Contents/MacOS/Hermes Agent',
-      ' 7200 /Applications/Hermes Agent.app.old/Contents/MacOS/Hermes Agent'
+      '  101 /Applications/Synapse Agent.app/Contents/MacOS/Synapse Agent',
+      '  102 /Applications/Synapse Agent.app/Contents/Frameworks/Synapse Agent Helper (Renderer).app/Contents/MacOS/Synapse Agent Helper (Renderer)',
+      '  103 /Applications/Synapse Agent.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Helpers/chrome_crashpad_handler',
+      ' 1357 /Applications/Synapse Agent.app/Contents/Resources/agent-payload/tools/python-3.14.9+20261021-darwin-arm64/bin/python3',
+      ' 1358 /Applications/Synapse Agent.app/Contents/Resources/agent-payload/tools/uv-0.13.5-darwin-arm64/uv',
+      ' 7125 /Volumes/Synapse Agent Installer/Synapse Agent.app/Contents/MacOS/Synapse Agent',
+      ' 7200 /Applications/Synapse Agent.app.old/Contents/MacOS/Synapse Agent'
     ].join('\n')
 
-    expect(filterMacBundlePidsFromPsComm(psOutput, '/Applications/Hermes Agent.app', 7125)).toEqual([101, 102, 103])
+    expect(filterMacBundlePidsFromPsComm(psOutput, '/Applications/Synapse Agent.app', 7125)).toEqual([101, 102, 103])
   })
 })
 
 describe('isDurablePayloadForPlan and buildBundleMigrationCliArgs', () => {
   it('rejects a FUSE-mount fallback path when an AppImage payload copy plan applies', () => {
     const plan = {
-      appimage: '/home/u/Apps/Hermes.AppImage',
-      source: '/tmp/.mount_Hermes/resources/agent-payload',
-      root: '/home/u/.local/share/hermes/bundles',
+      appimage: '/home/u/Apps/Synapse.AppImage',
+      source: '/tmp/.mount_Synapse/resources/agent-payload',
+      root: '/home/u/.local/share/synapse/bundles',
       key: '0.25.0-abc'
     }
 
-    expect(isDurablePayloadForPlan('/tmp/.mount_Hermes/resources/agent-payload', plan, 'linux')).toBe(false)
+    expect(isDurablePayloadForPlan('/tmp/.mount_Synapse/resources/agent-payload', plan, 'linux')).toBe(false)
     expect(
-      isDurablePayloadForPlan('/home/u/.local/share/hermes/bundles/0.25.0-abc/agent-payload', plan, 'linux')
+      isDurablePayloadForPlan('/home/u/.local/share/synapse/bundles/0.25.0-abc/agent-payload', plan, 'linux')
     ).toBe(true)
-    expect(isDurablePayloadForPlan('/Applications/Hermes.app/Contents/Resources/agent-payload', null, 'darwin')).toBe(
+    expect(isDurablePayloadForPlan('/Applications/Synapse.app/Contents/Resources/agent-payload', null, 'darwin')).toBe(
       true
     )
 
@@ -269,7 +269,7 @@ describe('isDurablePayloadForPlan and buildBundleMigrationCliArgs', () => {
     expect(isDurablePayloadForPlan('/tmp/appimage_extracted_abcdef/resources/agent-payload', null, 'linux', '/tmp')).toBe(
       false
     )
-    expect(isDurablePayloadForPlan('/opt/hermes/resources/agent-payload', null, 'linux', '/tmp')).toBe(true)
+    expect(isDurablePayloadForPlan('/opt/synapse/resources/agent-payload', null, 'linux', '/tmp')).toBe(true)
   })
 
   it('removeSupersededPayloadCopy removes only the superseded build and respects serviceUnitDirs', async () => {
@@ -284,12 +284,12 @@ describe('isDurablePayloadForPlan and buildBundleMigrationCliArgs', () => {
 
     const sysUnitDir = path.join(homeDir, 'system-units')
     fs.mkdirSync(sysUnitDir, { recursive: true })
-    const unitFile = path.join(sysUnitDir, 'hermes-gateway.service')
-    fs.writeFileSync(unitFile, `[Service]\nExecStart=${oldStableDir}/agent-payload/bin/hermes\n`, 'utf8')
+    const unitFile = path.join(sysUnitDir, 'synapse-gateway.service')
+    fs.writeFileSync(unitFile, `[Service]\nExecStart=${oldStableDir}/agent-payload/bin/synapse\n`, 'utf8')
 
     const plan = {
-      appimage: '/home/u/Apps/Hermes.AppImage',
-      source: '/tmp/.mount_Hermes/resources/agent-payload',
+      appimage: '/home/u/Apps/Synapse.AppImage',
+      source: '/tmp/.mount_Synapse/resources/agent-payload',
       root: bundlesRoot,
       key: '0.25.0-stable'
     }
@@ -330,7 +330,7 @@ describe('isDurablePayloadForPlan and buildBundleMigrationCliArgs', () => {
   it('inspects without passing migration flags', () => {
     expect(
       buildBundleMigrationCliArgs('inspect', {
-        runningAppPath: '/Apps/Hermes.AppImage',
+        runningAppPath: '/Apps/Synapse.AppImage',
         bundleVersion: '0.25.0',
         bundleCommit: 'deadbeef',
         bundleCommitDate: 1700000000
@@ -339,7 +339,7 @@ describe('isDurablePayloadForPlan and buildBundleMigrationCliArgs', () => {
       'inspect',
       '--json',
       '--running-app-path',
-      '/Apps/Hermes.AppImage',
+      '/Apps/Synapse.AppImage',
       '--bundle-version',
       '0.25.0',
       '--bundle-commit',
@@ -350,7 +350,7 @@ describe('isDurablePayloadForPlan and buildBundleMigrationCliArgs', () => {
   })
 
   it('keeps the source folder both on the first switch and after confirming a force-stop', () => {
-    const sourceRoot = '/home/u/.hermes/hermes-agent'
+    const sourceRoot = '/home/u/.synapse/synapse-agent'
     const args = buildBundleMigrationCliArgs('migrate', { sourceRoot, forceStop: false })
     const keep = ['migrate', '--yes', '--json', '--source-root', sourceRoot, '--keep-checkout']
     expect(args).toEqual([...keep, '--require-compatible'])
@@ -364,8 +364,8 @@ describe('isDurablePayloadForPlan and buildBundleMigrationCliArgs', () => {
   it('builds a limited launcher repair invocation without a source root or force-stop', () => {
     expect(
       buildBundleMigrationCliArgs('migrate', {
-        sourceRoot: '/home/u/.hermes/hermes-agent',
-        runningAppPath: 'C:\\Program Files\\Hermes\\Hermes.exe',
+        sourceRoot: '/home/u/.synapse/synapse-agent',
+        runningAppPath: 'C:\\Program Files\\Synapse\\Synapse.exe',
         forceStop: true,
         repairDanglingShims: true
       })
@@ -374,7 +374,7 @@ describe('isDurablePayloadForPlan and buildBundleMigrationCliArgs', () => {
       '--yes',
       '--json',
       '--running-app-path',
-      'C:\\Program Files\\Hermes\\Hermes.exe',
+      'C:\\Program Files\\Synapse\\Synapse.exe',
       '--keep-checkout',
       '--repair-dangling-shims'
     ])
@@ -383,17 +383,17 @@ describe('isDurablePayloadForPlan and buildBundleMigrationCliArgs', () => {
 })
 
 
-// Shape `hermes gateway install` writes on a Linux bundled payload: the private launcher it publishes
-// inside that payload's checkout (`<payload>/hermes-agent/.hermes/bin/hermes`), never shipped in an AppImage.
+// Shape `synapse gateway install` writes on a Linux bundled payload: the private launcher it publishes
+// inside that payload's checkout (`<payload>/synapse-agent/.synapse/bin/synapse`), never shipped in an AppImage.
 function privateLauncherUnit(root: string, args = '"gateway" "run"'): string {
-  const exe = `${root}/hermes-agent/.hermes/bin/hermes`
+  const exe = `${root}/synapse-agent/.synapse/bin/synapse`
 
   return [
     '[Service]',
     'Type=simple',
     `ExecStart="${exe}" ${args}`,
-    'WorkingDirectory=/home/u/.hermes',
-    'Environment="HERMES_HOME=/home/u/.hermes"',
+    'WorkingDirectory=/home/u/.synapse',
+    'Environment="SYNAPSE_HOME=/home/u/.synapse"',
     'ExecReload=/bin/kill -USR1 $MAINPID',
     `ExecStop=-"${exe}" "--run-module" "gateway.systemd_stop_mark"`,
     `ExecStopPost=-"${exe}" "--run-module" "gateway.cgroup_cleanup"`,
@@ -403,7 +403,7 @@ function privateLauncherUnit(root: string, args = '"gateway" "run"'): string {
 }
 
 function shippedLauncher(root: string, { runModule = true }: { runModule?: boolean } = {}): string {
-  const launcher = path.join(root, 'bin', 'hermes')
+  const launcher = path.join(root, 'bin', 'synapse')
   fs.mkdirSync(path.dirname(launcher), { recursive: true })
   // Mirrors scripts/build/launchers.py posix_launcher's --run-module switch.
   const body = runModule
@@ -420,7 +420,7 @@ function stableStampAt(root: string): void {
 }
 
 describe('refreshLinuxBundledGatewayService private launcher (install-time generated)', () => {
-  function setup(bundlesBase = path.join('.local', 'share', 'hermes', 'bundles')) {
+  function setup(bundlesBase = path.join('.local', 'share', 'synapse', 'bundles')) {
     const homeDir = makeTempDir()
     const unitDir = path.join(homeDir, '.config', 'systemd', 'user')
     fs.mkdirSync(unitDir, { recursive: true })
@@ -430,13 +430,13 @@ describe('refreshLinuxBundledGatewayService private launcher (install-time gener
     stableStampAt(oldRoot)
     stableStampAt(newRoot)
     // The old payload still holds the private launcher its `gateway install` generated.
-    fs.mkdirSync(path.join(oldRoot, 'hermes-agent', '.hermes', 'bin'), { recursive: true })
-    fs.writeFileSync(path.join(oldRoot, 'hermes-agent', '.hermes', 'bin', 'hermes'), '#!/bin/sh\n', { mode: 0o755 })
+    fs.mkdirSync(path.join(oldRoot, 'synapse-agent', '.synapse', 'bin'), { recursive: true })
+    fs.writeFileSync(path.join(oldRoot, 'synapse-agent', '.synapse', 'bin', 'synapse'), '#!/bin/sh\n', { mode: 0o755 })
 
-    return { homeDir, unitDir, oldRoot, newRoot, unit: path.join(unitDir, 'hermes-gateway.service') }
+    return { homeDir, unitDir, oldRoot, newRoot, unit: path.join(unitDir, 'synapse-gateway.service') }
   }
 
-  it('points every Exec line at the shipped bin/hermes when the new payload has no private launcher', async () => {
+  it('points every Exec line at the shipped bin/synapse when the new payload has no private launcher', async () => {
     const { homeDir, oldRoot, newRoot, unit } = setup()
     shippedLauncher(newRoot)
     fs.writeFileSync(unit, privateLauncherUnit(oldRoot), 'utf8')
@@ -454,15 +454,15 @@ describe('refreshLinuxBundledGatewayService private launcher (install-time gener
 
     expect(ok).toBe(true)
     expect(reloads).toBe(1)
-    expect(fs.readFileSync(unit, 'utf8')).toBe(privateLauncherUnit(newRoot).replaceAll(`${newRoot}/hermes-agent/.hermes/bin/hermes`, `${newRoot}/bin/hermes`))
+    expect(fs.readFileSync(unit, 'utf8')).toBe(privateLauncherUnit(newRoot).replaceAll(`${newRoot}/synapse-agent/.synapse/bin/synapse`, `${newRoot}/bin/synapse`))
   })
 
   it('keeps profile arguments and handles XDG_CONFIG_HOME and bundle paths with spaces', async () => {
-    const { homeDir, oldRoot, newRoot } = setup(path.join('My Data', 'hermes', 'bundles'))
+    const { homeDir, oldRoot, newRoot } = setup(path.join('My Data', 'synapse', 'bundles'))
     const xdg = path.join(homeDir, 'xdg config')
     const unitDir = path.join(xdg, 'systemd', 'user')
     fs.mkdirSync(unitDir, { recursive: true })
-    const unit = path.join(unitDir, 'hermes-gateway-work.service')
+    const unit = path.join(unitDir, 'synapse-gateway-work.service')
     shippedLauncher(newRoot)
     fs.writeFileSync(unit, privateLauncherUnit(oldRoot, '"--profile" "work" "gateway" "run"'), 'utf8')
 
@@ -476,18 +476,18 @@ describe('refreshLinuxBundledGatewayService private launcher (install-time gener
 
     const text = fs.readFileSync(unit, 'utf8')
     expect(ok).toBe(true)
-    expect(text).toContain(`ExecStart="${newRoot}/bin/hermes" "--profile" "work" "gateway" "run"`)
-    expect(text).toContain(`ExecStop=-"${newRoot}/bin/hermes" "--run-module" "gateway.systemd_stop_mark"`)
-    expect(text).toContain(`ExecStopPost=-"${newRoot}/bin/hermes" "--run-module" "gateway.cgroup_cleanup"`)
-    expect(text).not.toContain('.hermes/bin/hermes')
+    expect(text).toContain(`ExecStart="${newRoot}/bin/synapse" "--profile" "work" "gateway" "run"`)
+    expect(text).toContain(`ExecStop=-"${newRoot}/bin/synapse" "--run-module" "gateway.systemd_stop_mark"`)
+    expect(text).toContain(`ExecStopPost=-"${newRoot}/bin/synapse" "--run-module" "gateway.cgroup_cleanup"`)
+    expect(text).not.toContain('.synapse/bin/synapse')
     expect(text).not.toContain('1.0.2-')
   })
 
   it('keeps a private launcher the new payload really has', async () => {
     const { homeDir, oldRoot, newRoot, unit } = setup()
     shippedLauncher(newRoot)
-    fs.mkdirSync(path.join(newRoot, 'hermes-agent', '.hermes', 'bin'), { recursive: true })
-    fs.writeFileSync(path.join(newRoot, 'hermes-agent', '.hermes', 'bin', 'hermes'), '#!/bin/sh\n', { mode: 0o755 })
+    fs.mkdirSync(path.join(newRoot, 'synapse-agent', '.synapse', 'bin'), { recursive: true })
+    fs.writeFileSync(path.join(newRoot, 'synapse-agent', '.synapse', 'bin', 'synapse'), '#!/bin/sh\n', { mode: 0o755 })
     fs.writeFileSync(unit, privateLauncherUnit(oldRoot), 'utf8')
 
     const ok = await refreshLinuxBundledGatewayService(newRoot, {
@@ -502,7 +502,7 @@ describe('refreshLinuxBundledGatewayService private launcher (install-time gener
     expect(fs.readFileSync(unit, 'utf8')).toBe(privateLauncherUnit(newRoot))
   })
 
-  it('reports failure and leaves the working unit alone when the new payload ships no bin/hermes', async () => {
+  it('reports failure and leaves the working unit alone when the new payload ships no bin/synapse', async () => {
     const { homeDir, oldRoot, newRoot, unit } = setup()
     fs.writeFileSync(unit, privateLauncherUnit(oldRoot), 'utf8')
     let reloads = 0
@@ -523,9 +523,9 @@ describe('refreshLinuxBundledGatewayService private launcher (install-time gener
   })
 
   it('accepts the generated POSIX launcher with bare or quoted --run-module', async () => {
-    const generated = execFileSync(process.env.HERMES_TEST_PYTHON || 'python3', [
+    const generated = execFileSync(process.env.SYNAPSE_TEST_PYTHON || 'python3', [
       '-B', '-c',
-      "from launchers import posix_launcher; print(posix_launcher('hermes', 'hermes_cli.main:main', python='python', repo='repo', site='site', target='linux'))"
+      "from launchers import posix_launcher; print(posix_launcher('synapse', 'synapse_cli.main:main', python='python', repo='repo', site='site', target='linux'))"
     ], { cwd: path.resolve(__dirname, '../../../scripts/build'), encoding: 'utf8' })
 
     for (const token of ['--run-module', '"--run-module"', "'--run-module'"]) {
@@ -588,13 +588,13 @@ describe('repairLinuxBundledGatewayService (already-broken upgraded install)', (
     const homeDir = makeTempDir()
     const unitDir = path.join(homeDir, '.config', 'systemd', 'user')
     fs.mkdirSync(unitDir, { recursive: true })
-    const newRoot = path.join(homeDir, '.local', 'share', 'hermes', 'bundles', '1.0.3-new', 'agent-payload')
-    const otherRoot = path.join(homeDir, '.local', 'share', 'hermes', 'bundles', '1.0.2-old', 'agent-payload')
+    const newRoot = path.join(homeDir, '.local', 'share', 'synapse', 'bundles', '1.0.3-new', 'agent-payload')
+    const otherRoot = path.join(homeDir, '.local', 'share', 'synapse', 'bundles', '1.0.2-old', 'agent-payload')
     stableStampAt(newRoot)
     stableStampAt(otherRoot)
     shippedLauncher(newRoot)
-    const unit = path.join(unitDir, 'hermes-gateway.service')
-    const unrelated = path.join(unitDir, 'hermes-gateway-other.service')
+    const unit = path.join(unitDir, 'synapse-gateway.service')
+    const unrelated = path.join(unitDir, 'synapse-gateway-other.service')
     fs.writeFileSync(unit, privateLauncherUnit(newRoot), 'utf8')
     fs.writeFileSync(unrelated, privateLauncherUnit(otherRoot), 'utf8')
     let reloads = 0
@@ -610,7 +610,7 @@ describe('repairLinuxBundledGatewayService (already-broken upgraded install)', (
 
     expect(ok).toBe(true)
     expect(reloads).toBe(1)
-    expect(fs.readFileSync(unit, 'utf8')).toBe(privateLauncherUnit(newRoot).replaceAll(`${newRoot}/hermes-agent/.hermes/bin/hermes`, `${newRoot}/bin/hermes`))
+    expect(fs.readFileSync(unit, 'utf8')).toBe(privateLauncherUnit(newRoot).replaceAll(`${newRoot}/synapse-agent/.synapse/bin/synapse`, `${newRoot}/bin/synapse`))
     // Repair never moves another payload's unit (no broad path migration on a normal launch).
     expect(fs.readFileSync(unrelated, 'utf8')).toBe(privateLauncherUnit(otherRoot))
   })
@@ -619,11 +619,11 @@ describe('repairLinuxBundledGatewayService (already-broken upgraded install)', (
     const homeDir = makeTempDir()
     const unitDir = path.join(homeDir, '.config', 'systemd', 'user')
     fs.mkdirSync(unitDir, { recursive: true })
-    const root = path.join(homeDir, '.local', 'share', 'hermes', 'bundles', '1.0.3-new', 'agent-payload')
+    const root = path.join(homeDir, '.local', 'share', 'synapse', 'bundles', '1.0.3-new', 'agent-payload')
     stableStampAt(root)
     shippedLauncher(root)
-    const unit = path.join(unitDir, 'hermes-gateway.service')
-    const healthy = `[Service]\nExecStart="${root}/bin/hermes" "gateway" "run"\n`
+    const unit = path.join(unitDir, 'synapse-gateway.service')
+    const healthy = `[Service]\nExecStart="${root}/bin/synapse" "gateway" "run"\n`
     fs.writeFileSync(unit, healthy, 'utf8')
     let reloads = 0
 
@@ -647,17 +647,17 @@ describe('refreshLinuxBundledGatewayService failed daemon-reload stays retryable
     const homeDir = makeTempDir()
     const unitDir = path.join(homeDir, '.config', 'systemd', 'user')
     fs.mkdirSync(unitDir, { recursive: true })
-    const bundles = path.join(homeDir, '.local', 'share', 'hermes', 'bundles')
+    const bundles = path.join(homeDir, '.local', 'share', 'synapse', 'bundles')
     const oldRoot = path.join(bundles, '1.0.2-old', 'agent-payload')
     const newRoot = path.join(bundles, '1.0.3-new', 'agent-payload')
     stableStampAt(oldRoot)
     stableStampAt(newRoot)
     shippedLauncher(newRoot)
-    const units = ['hermes-gateway.service', 'hermes-gateway-work.service'].map(name => path.join(unitDir, name))
+    const units = ['synapse-gateway.service', 'synapse-gateway-work.service'].map(name => path.join(unitDir, name))
     const before = [privateLauncherUnit(oldRoot), privateLauncherUnit(oldRoot, '"--profile" "work" "gateway" "run"')]
     units.forEach((unit, i) => fs.writeFileSync(unit, before[i], 'utf8'))
     const fixed = (text: string) =>
-      text.replaceAll(oldRoot, newRoot).replaceAll(`${newRoot}/hermes-agent/.hermes/bin/hermes`, `${newRoot}/bin/hermes`)
+      text.replaceAll(oldRoot, newRoot).replaceAll(`${newRoot}/synapse-agent/.synapse/bin/synapse`, `${newRoot}/bin/synapse`)
 
     return { homeDir, unitDir, oldRoot, newRoot, units, before, fixed }
   }
@@ -730,7 +730,7 @@ describe('refreshLinuxBundledGatewayService failed daemon-reload stays retryable
     expect(await run()).toBe(true)
     expect(reloads).toBe(1)
     expect(fs.readFileSync(units[0], 'utf8')).toBe(
-      broken.replaceAll(`${newRoot}/hermes-agent/.hermes/bin/hermes`, `${newRoot}/bin/hermes`)
+      broken.replaceAll(`${newRoot}/synapse-agent/.synapse/bin/synapse`, `${newRoot}/bin/synapse`)
     )
   })
 
@@ -739,7 +739,7 @@ describe('refreshLinuxBundledGatewayService failed daemon-reload stays retryable
     async edit => {
       const { homeDir, oldRoot, newRoot, units, before, fixed } = setup()
       const userEdit = edit === 'replacement'
-        ? '[Service]\nExecStart=/usr/local/bin/hermes gateway run\n'
+        ? '[Service]\nExecStart=/usr/local/bin/synapse gateway run\n'
         : fixed(before[1]).replace('TimeoutStopSec=70\n', '')
 
       const ok = await refreshLinuxBundledGatewayService(newRoot, {
@@ -793,7 +793,7 @@ describe('refreshLinuxBundledGatewayService failed daemon-reload stays retryable
     expect(fs.readFileSync(units[0], 'utf8')).toBe(before[0])
     expect(fs.readFileSync(units[1], 'utf8')).toBe(fixed(before[1]))
     expect(observed).toEqual([fixed(before[1])])
-    expect(log).toHaveBeenCalledWith(expect.stringMatching(/could not restore systemd unit hermes-gateway-work.service: .*ENOSPC/))
+    expect(log).toHaveBeenCalledWith(expect.stringMatching(/could not restore systemd unit synapse-gateway-work.service: .*ENOSPC/))
     expect(fs.readdirSync(unitDir).sort()).toEqual(units.map(unit => path.basename(unit)).sort())
   })
 
@@ -832,11 +832,11 @@ describe('private launcher retarget touches only the executable field', () => {
     const homeDir = makeTempDir()
     const unitDir = path.join(homeDir, '.config', 'systemd', 'user')
     fs.mkdirSync(unitDir, { recursive: true })
-    const root = path.join(homeDir, 'My Data', 'hermes', 'bundles', '1.0.3-new', 'agent-payload')
+    const root = path.join(homeDir, 'My Data', 'synapse', 'bundles', '1.0.3-new', 'agent-payload')
     stableStampAt(root)
     shippedLauncher(root)
 
-    return { homeDir, unitDir, root, priv: `${root}/hermes-agent/.hermes/bin/hermes`, pub: `${root}/bin/hermes` }
+    return { homeDir, unitDir, root, priv: `${root}/synapse-agent/.synapse/bin/synapse`, pub: `${root}/bin/synapse` }
   }
 
   async function repair(homeDir: string, root: string) {
@@ -855,10 +855,10 @@ describe('private launcher retarget touches only the executable field', () => {
 
   it('never rewrites the private path as an argument of another executable, and skips the reload', async () => {
     const { homeDir, unitDir, root, priv } = setup()
-    const unit = path.join(unitDir, 'hermes-gateway.service')
+    const unit = path.join(unitDir, 'synapse-gateway.service')
     const text = [
       '[Service]',
-      'ExecStart=/usr/local/bin/hermes gateway run',
+      'ExecStart=/usr/local/bin/synapse gateway run',
       `ExecStartPre=/usr/bin/test ! -e "${priv}"`,
       `ExecStartPost=-/usr/bin/echo ${priv} "${priv}"`,
       ''
@@ -871,7 +871,7 @@ describe('private launcher retarget touches only the executable field', () => {
 
   it('retargets only the executable and keeps the same private path repeated as an argument', async () => {
     const { homeDir, unitDir, root, priv, pub } = setup()
-    const unit = path.join(unitDir, 'hermes-gateway-work.service')
+    const unit = path.join(unitDir, 'synapse-gateway-work.service')
     const other = path.join(unitDir, 'unrelated.service')
     const otherText = `[Service]\nExecStart="${priv}" "gateway" "run"\n`
     fs.writeFileSync(other, otherText, 'utf8')

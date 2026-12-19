@@ -1,36 +1,36 @@
 name: whiteboard
-title: Hermes Whiteboard
-repo: https://github.com/Adolanium/hermes-whiteboard
+title: Synapse Whiteboard
+repo: https://github.com/Adolanium/synapse-whiteboard
 sha: f979e24ce460d9d0891647840ab1e675b7c2553b
 description: >-
-  An agentic whiteboard. Say what you're planning and Hermes lays it out as a
+  An agentic whiteboard. Say what you're planning and Synapse lays it out as a
   route, columns or a map, with hand-drawn stickers. Add rough notes and
-  Hermes proposes groups, owners and action items that you accept one by one
-  and can take back. Hand an action item to Hermes and an agent does it on the
+  Synapse proposes groups, owners and action items that you accept one by one
+  and can take back. Hand an action item to Synapse and an agent does it on the
   board and delivers the result next to the note with its sources, or run the
   whole route and get a brief at the end. Select anything and ask about it.
   Once you allow it, any chat can read your boards and propose changes.
   Link a board to the chat its work is in: the board shows what that chat is
-  doing, and the chat hears what you change on the board. Send notes to Hermes
+  doing, and the chat hears what you change on the board. Send notes to Synapse
   Kanban or lay a Kanban board out as a whiteboard.
   Disclosure — laying out a board, grouping notes, unpacking a result and the
-  brief each start a hidden Hermes session told to use no tools; Hand to
-  Hermes, Run the route and Ask start hidden sessions that use your Hermes
+  brief each start a hidden Synapse session told to use no tools; Hand to
+  Synapse, Run the route and Ask start hidden sessions that use your Synapse
   tools and read third-party web pages, at most three at once, each stopped
   after 4 minutes or 24 tool calls; approval prompts inside these sessions
   are denied; export writes the one Markdown or CSV file you name in the
   system dialog, through the plugin's own backend; boards live in Desktop
   plugin storage, with a copy under plugin-data/whiteboard/ only after you
-  turn on chat access, which starts off, and each Hermes profile that has the plugin keeps
+  turn on chat access, which starts off, and each Synapse profile that has the plugin keeps
   its own copy; a Planning model and an Agent model in Settings name a model you are
-  signed in to in Hermes when a session is created, and a refused model stops
+  signed in to in Synapse when a session is created, and a refused model stops
   the run; with the Sheets or Data plugin
   installed, a click on that page pins notes to the open board through a
   window event, with no file, backend or model involved; Send to Kanban and
-  New board from Kanban make the plugin's backend run the `hermes kanban`
+  New board from Kanban make the plugin's backend run the `synapse kanban`
   command, with no shell and with note text passed after `--` and on standard
   input, to list boards, create cards and read a board; cards are created in
-  Blocked with no assignee, and in Triage, which Hermes works through on its
+  Blocked with no assignee, and in Triage, which Synapse works through on its
   own, only when you tick a box; while the page is open on a board that has
   Kanban cards it reads those Kanban boards about every 25 seconds, and it
   never changes a card after making it; a board can remember the id of the
@@ -49,18 +49,18 @@ description: >-
   click; which chat each board is linked to is kept under
   plugin-data/whiteboard/ as ids only, whether or not chat access is on; no
   telemetry, no credentials, no background processes of its own, and no
-  command other than `hermes kanban`. Independent community
+  command other than `synapse kanban`. Independent community
   project, not affiliated with Nous Research.
 maintainer: Adolanium
 tier: community
 category: desktop
-requires_hermes: ">=0.22.6"
-docs_url: https://github.com/Adolanium/hermes-whiteboard#readme
+requires_synapse: ">=0.22.6"
+docs_url: https://github.com/Adolanium/synapse-whiteboard#readme
 version: "0.1.11"
-image: https://raw.githubusercontent.com/Adolanium/hermes-whiteboard/c170d017d72bfedc3ff3ea64e19288c9b604e6f8/docs/assets/catalog.png
+image: https://raw.githubusercontent.com/Adolanium/synapse-whiteboard/c170d017d72bfedc3ff3ea64e19288c9b604e6f8/docs/assets/catalog.png
 screenshots:
-  - https://raw.githubusercontent.com/Adolanium/hermes-whiteboard/f979e24ce460d9d0891647840ab1e675b7c2553b/docs/assets/route.jpg
-  - https://raw.githubusercontent.com/Adolanium/hermes-whiteboard/f979e24ce460d9d0891647840ab1e675b7c2553b/docs/assets/delivered.jpg
+  - https://raw.githubusercontent.com/Adolanium/synapse-whiteboard/f979e24ce460d9d0891647840ab1e675b7c2553b/docs/assets/route.jpg
+  - https://raw.githubusercontent.com/Adolanium/synapse-whiteboard/f979e24ce460d9d0891647840ab1e675b7c2553b/docs/assets/delivered.jpg
 capabilities:
   provides_tools:
     - whiteboard_list

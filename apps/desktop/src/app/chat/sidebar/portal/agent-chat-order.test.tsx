@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { $apiRequestScope } from '@/api/client'
 import { StableNavigateProvider } from '@/app/stable-navigate'
 import { RootTooltipProvider } from '@/components/ui/tooltip'
-import type { SessionInfo } from '@/hermes'
+import type { SessionInfo } from '@/synapse'
 import {
   $portalAgentChatOrder,
   agentSidebarKey,
@@ -109,7 +109,7 @@ describe('orderAgentChats', () => {
 
   it('never persists an open unsent draft in the arrangement', () => {
     const provisional = makeSessionInfo({
-      id: '__hermes-new-session-draft__',
+      id: '__synapse-new-session-draft__',
       last_active: 500,
       provisional: true,
       title: 'New chat'

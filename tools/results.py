@@ -19,7 +19,7 @@ read_file pagination) are different products and stay separate.
 **Storage.** Tool result persistence -- preserves large outputs instead of truncating. Layers against
 context overflow: (1) per-tool caps inside each tool; (2) ``maybe_persist_tool_result`` —
 output over the tool's threshold is persisted and replaced by a preview + path; canonical home
-is ALWAYS host-side ``$HERMES_HOME/cache/spillover/{id}.txt`` (works for sessions that never
+is ALWAYS host-side ``$SYNAPSE_HOME/cache/spillover/{id}.txt`` (works for sessions that never
 ran a terminal), remote backends get the translated in-sandbox path (probed for readability)
 else a copy in the sandbox temp dir; (3) ``enforce_turn_budget``.
 
@@ -45,7 +45,7 @@ from uuid import uuid4
 from agent.model_metadata import CHARS_PER_TOKEN
 from session_rules.recovery import NO_EFFECT_TOOL_NAMES, tool_may_have_side_effect
 from agent.redaction.exact_stream import redact_exact_values
-from hermes_constants import hermes_home_key
+from synapse_constants import synapse_home_key
 from session_rules.media import PRUNED_SUBDIR, SPILLOVER_SUBDIR, archive_refs_in_text
 from tools.registry import _MAX_TOOL_ERROR_CHARS as _TOOL_ERROR_MAX_LEN, registry
 
@@ -55,7 +55,7 @@ logger = logging.getLogger(__name__)
 
 # Never overridden; read_file=inf prevents infinite persist->read->persist loops. skill_view=inf:
 # a skill is the rulebook the model is about to act on, so it loads whole, the same as a skill
-# preloaded with ``hermes -s``; a preview of it reads as "I have the skill" with the rules missing.
+# preloaded with ``synapse -s``; a preview of it reads as "I have the skill" with the rules missing.
 PINNED_THRESHOLDS: dict[str, float] = {"read_file": float("inf"), "skill_view": float("inf")}
 
 # Single source of truth for the defaults.
@@ -80,7 +80,7 @@ def _configured_mcp_result_size() -> int:
     can merge without a key rename.
     """
     try:
-        from hermes_cli.config import load_config_readonly
+        from synapse_cli.config import load_config_readonly
         data = load_config_readonly()
         block = data.get("tool_budget") if isinstance(data, dict) else None
         raw = block.get("mcp_result_size_chars") if isinstance(block, dict) else None
@@ -188,12 +188,12 @@ def _coerce_positive_int(value: Any, default: int) -> int:
 def get_tool_output_limits() -> dict[str, int]:
     """Resolved ``{max_bytes, max_lines, max_line_length}``; never raises. Cached per profile
     home for the process — ``_reset_tool_output_limits_cache()`` forces a fresh read."""
-    key = hermes_home_key()
+    key = synapse_home_key()
     cached = _cached_limits.get(key)
     if cached is not None:
         return cached
     try:
-        from hermes_cli.config import load_config
+        from synapse_cli.config import load_config
         cfg = load_config() or {}
         section = cfg.get("tool_output") if isinstance(cfg, dict) else None
     except Exception:
@@ -251,7 +251,7 @@ def truncate_head_tail(text: str, max_chars: int, *, label: str = "OUTPUT") -> s
 
 PERSISTED_OUTPUT_TAG = "<persisted-output>"
 PERSISTED_OUTPUT_CLOSING_TAG = "</persisted-output>"
-STORAGE_DIR = os.path.join(tempfile.gettempdir(), "hermes-results")
+STORAGE_DIR = os.path.join(tempfile.gettempdir(), "synapse-results")
 _ARCHIVE_SUBDIRS = (SPILLOVER_SUBDIR, PRUNED_SUBDIR)
 # Fallback spillover age only (unreadable config); the real default is the session
 # retention window — see _spillover_retention_hours().
@@ -272,9 +272,9 @@ _spillover_pruned_homes: set = set()  # profile home keys already swept this pro
 
 
 def get_spillover_dir():
-    """Return $HERMES_HOME/cache/spillover as a Path (not created)."""
-    from hermes_constants import get_hermes_home
-    return get_hermes_home() / SPILLOVER_SUBDIR
+    """Return $SYNAPSE_HOME/cache/spillover as a Path (not created)."""
+    from synapse_constants import get_synapse_home
+    return get_synapse_home() / SPILLOVER_SUBDIR
 
 
 def _spillover_retention_hours() -> int:
@@ -283,7 +283,7 @@ def _spillover_retention_hours() -> int:
     days later must still find what the ``<persisted-output>`` pointer promises (#126351).
     Falls back to the legacy 24h cache age when the config is unreadable."""
     try:
-        from hermes_cli.config import load_config_readonly
+        from synapse_cli.config import load_config_readonly
         days = float((load_config_readonly().get("sessions") or {}).get("retention_days", 90))
         if not math.isfinite(days):  # YAML ``.inf`` / ``.nan`` parse as floats; int() would raise
             return SPILLOVER_MAX_AGE_HOURS
@@ -299,7 +299,7 @@ def _spillover_retention_hours() -> int:
 # (the store reads the same rules when a delete retires a session's archives).
 
 
-_ARCHIVE_PATH_RE = re.compile(r"(?:^|[/\\])(?:spillover|hermes-results|pruned)[/\\][^/\\]+$")
+_ARCHIVE_PATH_RE = re.compile(r"(?:^|[/\\])(?:spillover|synapse-results|pruned)[/\\][^/\\]+$")
 
 
 def expired_archive_fields(path: str) -> dict:
@@ -357,8 +357,8 @@ def cleanup_spillover_cache(max_age_hours: int | None = None) -> int:
     unlink SessionDB delete/prune performs, not with the age sweep."""
     age_hours = _spillover_retention_hours() if max_age_hours is None else max_age_hours
     cutoff = time.time() - (age_hours * 3600)
-    from hermes_constants import get_hermes_home
-    home = get_hermes_home()
+    from synapse_constants import get_synapse_home
+    home = get_synapse_home()
     return sum(_sweep_archive_dir(home / subdir, cutoff) for subdir in _ARCHIVE_SUBDIRS)
 
 
@@ -394,8 +394,8 @@ def _prune_spillover_once() -> None:
     """Best-effort prune, at most once per process PER PROFILE HOME (CLI-only installs never run
     housekeeping; a multiplexed gateway must sweep every profile's ``cache/spillover``, not just the
     first one that spilled)."""
-    from hermes_constants import hermes_home_key
-    home_key = hermes_home_key()
+    from synapse_constants import synapse_home_key
+    home_key = synapse_home_key()
     with _spillover_prune_lock:
         if home_key in _spillover_pruned_homes:
             return
@@ -418,7 +418,7 @@ def _is_host_side_env(env) -> bool:
 
 
 def _write_to_spillover(content: str, filename: str, subdir: str = SPILLOVER_SUBDIR, exclusive: bool = False):
-    """Write host-side to $HERMES_HOME/<subdir> (default cache/spillover); returns path str or None.
+    """Write host-side to $SYNAPSE_HOME/<subdir> (default cache/spillover); returns path str or None.
 
     The write is read back and compared byte-for-byte before the caller tells the model "Full
     output saved": a partially-flushed or corrupted file (quota, ENOSPC race) fails closed to the
@@ -427,8 +427,8 @@ def _write_to_spillover(content: str, filename: str, subdir: str = SPILLOVER_SUB
     data = content.encode("utf-8", errors="replace")
     created = False
     try:
-        from hermes_constants import get_hermes_home
-        spill_dir = get_hermes_home() / subdir
+        from synapse_constants import get_synapse_home
+        spill_dir = get_synapse_home() / subdir
         spill_dir.mkdir(parents=True, exist_ok=True)
         path = spill_dir / filename
         with open(path, "xb" if exclusive else "wb") as fh:  # exclusive: never overwrite another original
@@ -495,7 +495,7 @@ def _resolve_storage_dir(env) -> str:
             temp_dir = get_temp_dir()
         except Exception as exc:
             logger.debug("Could not resolve env temp dir: %s", exc)
-    return f"{temp_dir.rstrip('/') or '/'}/hermes-results" if temp_dir else STORAGE_DIR
+    return f"{temp_dir.rstrip('/') or '/'}/synapse-results" if temp_dir else STORAGE_DIR
 
 
 def _safe_result_filename(tool_use_id: str, ext: str = "txt") -> str:
@@ -543,24 +543,24 @@ def _backend_reads_host_files() -> bool:
 
 def _archive_stub_path(host_path: str) -> str | None:
     """Where the model's ``read_file`` finds the archive at *host_path*: the ``~/``-relative display path on
-    the local backend, else the mounted/synced path (``/root/.hermes/...`` or ``~/.hermes/...``). Always
+    the local backend, else the mounted/synced path (``/root/.synapse/...`` or ``~/.synapse/...``). Always
     ``/``-separated, so the reference scan finds ``cache/pruned/<name>`` in either form."""
     from pathlib import Path, PurePath
 
-    from hermes_constants import display_hermes_home, get_hermes_home
+    from synapse_constants import display_synapse_home, get_synapse_home
 
     if _archive_backend() != "local":
         from terminal_backends.credential_files import to_agent_visible_cache_path
 
         return to_agent_visible_cache_path(host_path)
-    rel = Path(host_path).relative_to(get_hermes_home())
-    return f"{PurePath(display_hermes_home()).as_posix()}/{rel.as_posix()}"
+    rel = Path(host_path).relative_to(get_synapse_home())
+    return f"{PurePath(display_synapse_home()).as_posix()}/{rel.as_posix()}"
 
 
 def write_pruned_original(content: str, session_id: str, tool_name: str, tool_call_id: str) -> tuple[str, str] | None:
     """Archive one tool result's full original before the proactive prune shortens it.
 
-    Writes ``$HERMES_HOME/cache/pruned/<session>_<UTC stamp>_<tool>_<short id>.<json|txt>`` (``.json``
+    Writes ``$SYNAPSE_HOME/cache/pruned/<session>_<UTC stamp>_<tool>_<short id>.<json|txt>`` (``.json``
     when the body parses as JSON), read back and compared byte-for-byte like a spill. Returns
     ``(host path, stub path)``; the stub path is the ``~/``-relative display path, always ``/``-separated so
     the reference scan finds ``cache/pruned/<name>``; on a sandboxed backend it is the path the sandbox reads
@@ -572,12 +572,12 @@ def write_pruned_original(content: str, session_id: str, tool_name: str, tool_ca
         ext = "json"
     except ValueError:
         ext = "txt"
-    from hermes_constants import get_hermes_home
+    from synapse_constants import get_synapse_home
     if _archive_backend() is None:
         return None
     stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
     short_id = hashlib.sha256(str(tool_call_id or "").encode("utf-8")).hexdigest()[:8]
-    archive_dir = get_hermes_home() / PRUNED_SUBDIR
+    archive_dir = get_synapse_home() / PRUNED_SUBDIR
     # Resumed histories can repeat a tool_call_id: suffix until the name is free, then create exclusively.
     filename = next(
         name for n in range(1_000)
@@ -592,7 +592,7 @@ def write_pruned_original(content: str, session_id: str, tool_name: str, tool_ca
 
 # ── Archive-before-stub: compaction / proactive-prune originals under cache/pruned/ ──
 # Every tool result a prune or compaction is about to shorten is first written, byte-verified, to
-# ``$HERMES_HOME/cache/pruned/`` and its stub names that file, so ``read_file`` gets the exact output
+# ``$SYNAPSE_HOME/cache/pruned/`` and its stub names that file, so ``read_file`` gets the exact output
 # back. A result whose write fails keeps its full body; the files share the spillover sweeper above.
 
 ARCHIVE_POINTER_SEP = " — full result: "
@@ -629,7 +629,7 @@ def _readback_archive_path(tool_name: str, tool_args: str) -> str | None:
     from pathlib import Path, PurePath
 
     from agent.context_compressor import _json_dict
-    from hermes_constants import display_hermes_home, get_hermes_home
+    from synapse_constants import display_synapse_home, get_synapse_home
 
     path = _json_dict(tool_args).get("path")
     if not isinstance(path, str) or not path or not _backend_reads_host_files():
@@ -639,12 +639,12 @@ def _readback_archive_path(tool_name: str, tool_args: str) -> str | None:
         if not candidate.is_absolute():
             return None
         candidate = candidate.resolve()
-        if (candidate.parent != (get_hermes_home() / PRUNED_SUBDIR).resolve() or not candidate.is_file()
+        if (candidate.parent != (get_synapse_home() / PRUNED_SUBDIR).resolve() or not candidate.is_file()
                 or not _ARCHIVE_NAME_RE.fullmatch(candidate.name)):
             return None
     except (OSError, ValueError, RuntimeError):  # unreadable path, embedded NUL, symlink loop
         return None
-    return f"{PurePath(display_hermes_home()).as_posix()}/{PRUNED_SUBDIR}/{candidate.name}"
+    return f"{PurePath(display_synapse_home()).as_posix()}/{PRUNED_SUBDIR}/{candidate.name}"
 
 
 def _calls_for_rows(messages: list[dict[str, Any]]) -> list[tuple[str, str]]:
@@ -739,12 +739,12 @@ def archive_list_for_summary(named: set[str], kept: list[dict[str, Any]]) -> str
     deterministic list to append to the committed summary; ``""`` when none. The generated summary may drop
     a pointer: this list keeps the model's recovery path, and the reference the retention sweep reads,
     whatever the summarizer wrote."""
-    from hermes_constants import get_hermes_home
+    from synapse_constants import get_synapse_home
 
     missing = named - pruned_archive_refs(kept)
     if not missing:
         return ""
-    home = get_hermes_home()
+    home = get_synapse_home()
     paths = [path for ref in sorted(missing) if (path := _archive_stub_path(str(home / ref)))]
     return "\n\n" + ARCHIVE_LIST_HEADING + "".join(f"\n- {path}" for path in paths) if paths else ""
 

@@ -124,7 +124,7 @@ export const zhHantOverrides = {
     retry: '再試一次',
     more: '顯示更多',
     pinned: '已審核的提交',
-    snapshotHint: '內容來自 Hermes 目錄。瀏覽時不會連線至來源程式碼儲存庫。',
+    snapshotHint: '內容來自 Synapse 目錄。瀏覽時不會連線至來源程式碼儲存庫。',
     installHint: '安裝前請檢查原始碼。變更將於新的工作階段生效。',
     results: (count: number) => `${count.toLocaleString('zh-Hant')} 個結果`,
     back: '返回結果'
@@ -161,7 +161,7 @@ export const zhHantOverrides = {
     consentTitle: '分享使用統計？',
     dialogTitle: '使用統計',
     consentBody:
-      'Hermes 可以統計你的使用方式：工作階段長度、執行了哪些模型和工具，以及何時發生失敗。它絕不記錄你的訊息、檔案、路徑或錯誤文字。',
+      'Synapse 可以統計你的使用方式：工作階段長度、執行了哪些模型和工具，以及何時發生失敗。它絕不記錄你的訊息、檔案、路徑或錯誤文字。',
     whatIsCollected: '統計哪些內容',
     collectedActivity: '工作階段：長度、結果、錯誤類型、每日活躍時間',
     collectedModels: '使用的模型、token 總量、Welcome 或 Portal 路由、重試與備援切換，以及安裝觸發來源、中斷的任務和指標傳送狀態',
@@ -169,16 +169,16 @@ export const zhHantOverrides = {
     collectedMilestones: '設定：完成了哪些步驟、提供方連線、技能、外掛和排程工作的數量',
     collectedReliability: '應用程式健康狀態：當機、啟動與回覆速度、更新、訊息平台連線、各類型連線的閘道數量、它們的登入與啟動方式以及連線是否成功',
     collectedUsage: '代理品質：未成功的編輯、損壞的工具呼叫、卡住的迴圈、每個任務的成本',
-    collectedMachine: '機器：作業系統、記憶體範圍、GPU 類型、Hermes 版本、本機模型使用情況',
+    collectedMachine: '機器：作業系統、記憶體範圍、GPU 類型、Synapse 版本、本機模型使用情況',
     sending:
-      '如果你選擇分享，Hermes 每天傳送一次統計資料給 Nous，並附帶此設定檔的隨機 ID。除了一則 Hermes 已安裝的一次性記錄之外，你同意之前的統計資料永遠不會被傳送。你可以隨時在設定中變更。',
+      '如果你選擇分享，Synapse 每天傳送一次統計資料給 Nous，並附帶此設定檔的隨機 ID。除了一則 Synapse 已安裝的一次性記錄之外，你同意之前的統計資料永遠不會被傳送。你可以隨時在設定中變更。',
     readDocs: '查看完整說明',
     share: '與 Nous 分享',
     off: '不用了',
     saveFailed: '無法儲存你的選擇',
     sendLabel: '與 Nous 分享使用統計',
     sendDesc: '僅限計數，每天傳送一次，並附帶此設定檔的隨機 ID。絕不包含你的訊息、檔案、路徑或錯誤文字。',
-    unavailable: '請更新 Hermes 後端以變更此設定。',
+    unavailable: '請更新 Synapse 後端以變更此設定。',
     stripBody: '僅限計數，絕不包含你的訊息或檔案。',
     stripReaskBody: '再次詢問：舊版本可能在你看到此問題之前就已儲存了「不用了」。',
     stripChoices: { share: '與 Nous 分享', off: '不用了' },
@@ -209,7 +209,7 @@ export const zhHantOverrides = {
   messaging: zhHantCommandCenter.messaging,
   profiles: zhHantCommandCenter.profiles,
   modelAssignment: {
-    saveFailed: 'Hermes 未儲存該模型變更。',
+    saveFailed: 'Synapse 未儲存該模型變更。',
     confirmTitle: '模型選擇警告',
     confirmDetail: '僅在你接受此權衡時確認。',
     confirmAction: '確認',
@@ -241,11 +241,11 @@ export const zhHantOverrides = {
   preview: zhHantArtifacts.preview,
   interfaceMode: {
     title: '介面模式',
-    hint: '只改變顯示的內容，不改變 Hermes 的能力。',
+    hint: '只改變顯示的內容，不改變 Synapse 的能力。',
     sessionNote: '由簡潔模式設定。此處的變更僅在本次工作階段內生效；切換到進階模式即可保留為你的設定。',
     simple: {
       label: '簡潔',
-      description: '用於與 Hermes 對話。只有側邊欄和聊天；沒有終端機、檔案或差異面板。'
+      description: '用於與 Synapse 對話。只有側邊欄和聊天；沒有終端機、檔案或差異面板。'
     },
     advanced: {
       label: '進階',
@@ -273,12 +273,12 @@ export const zhHantOverrides = {
     toolsKeys: '讓你的智能體使用外部工具（例如網頁搜尋或語音）的金鑰。',
     mainModel: '新對話開始使用的模型，以及它的思考強度。',
     behavior: '你的智能體如何與你交流，以及在對話中顯示什麼。',
-    projectsDiscovery: '你的智能體在這台電腦上的工作位置，以及 Hermes 檢查哪些資料夾來尋找專案。'
+    projectsDiscovery: '你的智能體在這台電腦上的工作位置，以及 Synapse 檢查哪些資料夾來尋找專案。'
   },
   freeTier: {
     offer: {
-      heading: '繼續使用 Hermes',
-      body: '你正在使用免費額度。繼續使用 Hermes 的話，你會開始遇到限制。登入免費的 Nous 帳戶，即可獲得更多額度。',
+      heading: '繼續使用 Synapse',
+      body: '你正在使用免費額度。繼續使用 Synapse 的話，你會開始遇到限制。登入免費的 Nous 帳戶，即可獲得更多額度。',
       signIn: '登入',
       notNow: '暫不'
     }

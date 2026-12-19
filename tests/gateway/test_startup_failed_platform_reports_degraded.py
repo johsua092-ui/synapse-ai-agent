@@ -65,7 +65,7 @@ class _HealthyAdapter(BasePlatformAdapter):
 
 
 def _runner(monkeypatch, tmp_path, platforms, create_adapter) -> GatewayRunner:
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     # Only the bundled bluebubbles plugin counts as registered here, so a None adapter elsewhere is the
     # "plugin never registered" case and a None bluebubbles adapter is "registered but failed".
     monkeypatch.setattr("gateway.platform_registry.platform_registry.is_registered",
@@ -179,7 +179,7 @@ async def test_last_platform_lost_non_retryably_mid_run_keeps_the_gateway_up_deg
         stop.assert_not_awaited()
         assert any(
             record.levelno >= logging.ERROR and "telegram" in record.getMessage()
-            and "hermes gateway restart" in record.getMessage()
+            and "synapse gateway restart" in record.getMessage()
             for record in caplog.records
         )
         assert await flush_runtime_status_async()
@@ -241,7 +241,7 @@ async def test_mid_run_ownership_conflict_on_the_last_platform_still_stops(monke
 @pytest.mark.asyncio
 async def test_every_platform_connected_still_reports_a_normal_run(monkeypatch, tmp_path, caplog):
     """Protection: a clean startup keeps the normal ``running`` state and logs no ERROR."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     config = GatewayConfig(
         platforms={Platform.TELEGRAM: PlatformConfig(enabled=True, token="***")},
         sessions_dir=tmp_path / "sessions",
@@ -355,7 +355,7 @@ async def test_a_requirement_unmet_on_one_reconnect_attempt_keeps_the_platform_q
     not the config: the platform stays queued and connects on the next attempt once the probe passes (#166243)."""
     from gateway.platform_registry import PlatformEntry, platform_registry
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     ready, healthy = [], _HealthyAdapter()
     platform_registry.register(PlatformEntry(
         name="flakychat", label="Flaky Chat", adapter_factory=lambda cfg: healthy,
@@ -383,7 +383,7 @@ async def test_paused_platform_during_slow_probe_is_not_revived_or_overwritten(m
     revive it nor overwrite its paused slot with retrying backoff."""
     from gateway.platform_registry import PlatformEntry, platform_registry
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     platform_registry.register(PlatformEntry(
         name="pausechat", label="Pause Chat", adapter_factory=lambda cfg: _HealthyAdapter(),
         check_fn=lambda: False, source="plugin"))

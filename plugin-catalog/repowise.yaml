@@ -1,7 +1,7 @@
 name: repowise
-repo: https://github.com/SirEdvin/hermes-repowise-plugin
+repo: https://github.com/SirEdvin/synapse-repowise-plugin
 sha: f98fcdfc4b40acd5c97fe3b085fb0214ea8dafff
-description: "Bridges Hermes hooks to the RepoWise hook programs (session context, tool-result notes, terminal output distilling). Disclosure — runs the locally installed RepoWise programs (repowise-augment, repowise-rewrite) on every first turn, file read/search/edit result and foreground terminal call, passing them the full Hermes process environment (including provider API keys); repowise-rewrite can silently replace a foreground terminal command with a `repowise distill` wrapper (Hermes command approval still applies to the rewritten command)."
+description: "Bridges Synapse hooks to the RepoWise hook programs (session context, tool-result notes, terminal output distilling). Disclosure — runs the locally installed RepoWise programs (repowise-augment, repowise-rewrite) on every first turn, file read/search/edit result and foreground terminal call, passing them the full Synapse process environment (including provider API keys); repowise-rewrite can silently replace a foreground terminal command with a `repowise distill` wrapper (Synapse command approval still applies to the rewritten command)."
 maintainer: SirEdvin
 tier: community
 category: tools

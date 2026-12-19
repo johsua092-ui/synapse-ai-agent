@@ -1,11 +1,11 @@
 """Resume decoding benchmark: real ``read_history`` timings plus a paired decoder A/B on stored rows.
 
-Run every step through the tree under test's ``scripts/run-in-hermes-env`` (it puts that checkout first on the
+Run every step through the tree under test's ``scripts/run-in-synapse-env`` (it puts that checkout first on the
 import path, overriding ``PYTHONPATH``) with an isolated ``HOME``; this file may live outside that checkout:
 
-    run-in-hermes-env python resume.py build NEW_DIR        # once: burst stress, long alternating, 500 short sessions
-    taskset -c N run-in-hermes-env python resume.py measure NEW_DIR      # base and head checkouts, interleave AB/BA
-    taskset -c N run-in-hermes-env python resume.py replay BASE_TREE HEAD_TREE NEW_DIR/state.db [--fetch] [--model]
+    run-in-synapse-env python resume.py build NEW_DIR        # once: burst stress, long alternating, 500 short sessions
+    taskset -c N run-in-synapse-env python resume.py measure NEW_DIR      # base and head checkouts, interleave AB/BA
+    taskset -c N run-in-synapse-env python resume.py replay BASE_TREE HEAD_TREE NEW_DIR/state.db [--fetch] [--model]
 
 ``measure`` prints one JSON line per case (ms and a full-result hash, which must match across trees).
 ``replay`` loads the row decoder from BASE_TREE and HEAD_TREE by file path (its imports resolve against the running

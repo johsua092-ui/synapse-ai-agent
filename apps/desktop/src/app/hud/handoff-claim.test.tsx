@@ -12,14 +12,14 @@ import { useHudHandoff } from './handoff'
 
 type HudChanged = (state: { open: boolean; sessionId: null | string }) => void
 
-const desktopWindow = window as unknown as { hermesDesktop?: Window['hermesDesktop'] }
-const initialHermesDesktop = desktopWindow.hermesDesktop
+const desktopWindow = window as unknown as { synapseDesktop?: Window['synapseDesktop'] }
+const initialSynapseDesktop = desktopWindow.synapseDesktop
 
 afterEach(() => {
-  if (initialHermesDesktop) {
-    desktopWindow.hermesDesktop = initialHermesDesktop
+  if (initialSynapseDesktop) {
+    desktopWindow.synapseDesktop = initialSynapseDesktop
   } else {
-    delete desktopWindow.hermesDesktop
+    delete desktopWindow.synapseDesktop
   }
 })
 
@@ -27,7 +27,7 @@ afterEach(() => {
 // hands its session back to the chat, so the caret must go to that chat, not into the room.
 it('puts the caret in the chat the HUD hands back to, not in a room holding the active composer', async () => {
   let emitHudChanged: HudChanged | null = null
-  desktopWindow.hermesDesktop = {
+  desktopWindow.synapseDesktop = {
     hud: {
       onChanged: (listener: HudChanged) => {
         emitHudChanged = listener
@@ -35,7 +35,7 @@ it('puts the caret in the chat the HUD hands back to, not in a room holding the 
         return () => undefined
       }
     }
-  } as unknown as Window['hermesDesktop']
+  } as unknown as Window['synapseDesktop']
 
   const room = window.document.createElement('section')
   window.document.body.append(room)

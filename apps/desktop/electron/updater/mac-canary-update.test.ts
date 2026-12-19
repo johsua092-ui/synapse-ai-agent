@@ -95,7 +95,7 @@ let servedFeedYaml: string
 let activeUpdaters: CanaryAwareMacUpdater[]
 
 function feedYaml(version: string): string {
-  const filename = `HermesBundled-${version.replace(/\+/g, '_')}-mac-arm64.zip`
+  const filename = `SynapseBundled-${version.replace(/\+/g, '_')}-mac-arm64.zip`
 
   return [
     `version: ${version}`,
@@ -113,7 +113,7 @@ function feedYaml(version: string): string {
 function makeUpdater(currentVersion: string): CanaryAwareMacUpdater {
   const app: AppAdapter = {
     version: currentVersion,
-    name: 'Hermes',
+    name: 'Synapse',
     isPackaged: true,
     appUpdateConfigPath: path.join(dir, 'app-update.yml'),
     userDataPath: dir,

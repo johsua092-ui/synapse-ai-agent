@@ -17,9 +17,9 @@ from pathlib import Path
 from typing import Callable, Dict, Iterator, List, Optional, Tuple
 
 from terminal_backends.terminal_scope import bound_terminal_task
-from hermes_cli.config import cfg_get
-from hermes_cli.home_data_layout import SKILL_UNMOUNTABLE_SUBPATHS
-from hermes_constants import get_default_hermes_root, get_hermes_dir, get_hermes_home
+from synapse_cli.config import cfg_get
+from synapse_cli.home_data_layout import SKILL_UNMOUNTABLE_SUBPATHS
+from synapse_constants import get_default_synapse_root, get_synapse_dir, get_synapse_home
 
 from agent.provider_media import GENERATED_SUBDIR, MEDIA_CACHE_MAX_AGE_HOURS
 from agent.skill_utils import EXCLUDED_SKILL_DIRS
@@ -33,7 +33,7 @@ logger = logging.getLogger(__name__)
 
 # Skill service tokens that are read-denied to the agent (agent.file_safety) yet stay mountable:
 # the google-workspace skill's own sandboxed scripts are their intended consumer. Exact names
-# relative to HERMES_HOME; master stores (.env, auth.json, mcp-tokens/) must never appear here.
+# relative to SYNAPSE_HOME; master stores (.env, auth.json, mcp-tokens/) must never appear here.
 _MOUNTABLE_SERVICE_TOKENS = frozenset({"google_token.json", "google_client_secret.json"})
 
 # Session-scoped registry; ContextVar prevents cross-session bleed in the gateway.
@@ -56,25 +56,25 @@ def _mount(host_path: Path | str, container_path: str) -> dict[str, str]:
     return {"host_path": str(host_path), "container_path": container_path}
 
 
-def _contained_host_path(rel: str, hermes_home: Path, abs_msg: str, traversal_msg: str) -> Optional[Path]:
-    """Resolve *rel* under HERMES_HOME, refusing absolute paths and escapes."""
+def _contained_host_path(rel: str, synapse_home: Path, abs_msg: str, traversal_msg: str) -> Optional[Path]:
+    """Resolve *rel* under SYNAPSE_HOME, refusing absolute paths and escapes."""
     if os.path.isabs(rel):
         logger.warning(abs_msg, rel)
         return None
-    host_path = hermes_home / rel
+    host_path = synapse_home / rel
     from utils.path_safety import validate_within_dir  # resolves symlinks and ``..`` before checking
 
-    if containment_error := validate_within_dir(host_path, hermes_home):
+    if containment_error := validate_within_dir(host_path, synapse_home):
         logger.warning(traversal_msg, rel, containment_error)
         return None
     return host_path.resolve()
 
 
-def _is_mountable_service_token(resolved: Path, hermes_home: Path) -> bool:
+def _is_mountable_service_token(resolved: Path, synapse_home: Path) -> bool:
     """True when *resolved* (symlinks already followed) is itself a ``_MOUNTABLE_SERVICE_TOKENS`` file at the
-    HERMES_HOME root. Comparing against ``(hermes_home / name).resolve()`` would follow the same planted link,
+    SYNAPSE_HOME root. Comparing against ``(synapse_home / name).resolve()`` would follow the same planted link,
     so a ``google_token.json`` symlinked at ``.env`` would pass as the token."""
-    return resolved.parent == hermes_home.resolve() and resolved.name in _MOUNTABLE_SERVICE_TOKENS
+    return resolved.parent == synapse_home.resolve() and resolved.name in _MOUNTABLE_SERVICE_TOKENS
 
 
 # What each source of a mount entry logs when the read guard refuses it: guard unavailable, guard raised,
@@ -94,11 +94,11 @@ _CONFIG_REFUSALS = (
 )
 
 
-def _read_guard_allows_mount(rel: str, resolved: Path, hermes_home: Path, refusals: tuple[str, str, str]) -> bool:
-    """Whether *resolved* (inside HERMES_HOME, symlinks followed) may be mounted: the one decision for a
+def _read_guard_allows_mount(rel: str, resolved: Path, synapse_home: Path, refusals: tuple[str, str, str]) -> bool:
+    """Whether *resolved* (inside SYNAPSE_HOME, symlinks followed) may be mounted: the one decision for a
     skill's registration and a ``terminal.credential_files`` entry, logged with the caller's *refusals*.
 
-    Master credential stores are never mountable, even though they sit inside HERMES_HOME and therefore
+    Master credential stores are never mountable, even though they sit inside SYNAPSE_HOME and therefore
     pass the containment check. Fails CLOSED: if the canonical guard can't be consulted we refuse the
     mount rather than risk bind-mounting auth.json into a sandbox. The import lives at module top (no
     circular-import concern — file_safety is stdlib-only); the sentinel + logger.exception keep guard
@@ -113,18 +113,18 @@ def _read_guard_allows_mount(rel: str, resolved: Path, hermes_home: Path, refusa
     except Exception:
         logger.exception(raised, rel)
         return False
-    if denied and not _is_mountable_service_token(resolved, hermes_home):
+    if denied and not _is_mountable_service_token(resolved, synapse_home):
         logger.warning(protected, rel)
         return False
     return True
 
 
 def _is_agent_state(rel_parts: tuple[str, ...]) -> bool:
-    """True when the HERMES_HOME-relative *rel_parts* name Hermes' own agent state
+    """True when the SYNAPSE_HOME-relative *rel_parts* name Synapse' own agent state
     (``SKILL_UNMOUNTABLE_SUBPATHS``, also under ``profiles/<name>/``), matched case-insensitively;
     the SQLite sidecars ``state.db-wal``/``-shm``/``-journal`` count as the store, while a credential
     that merely shares a prefix (``cron-token.json``) does not. A spelling that climbs out of the home
-    (``../.hermes/config.yaml``) cannot be judged by name, so it counts as state."""
+    (``../.synapse/config.yaml``) cannot be judged by name, so it counts as state."""
     rel = [part.lower() for part in rel_parts]
     if rel[:1] == [os.pardir]:
         return True
@@ -135,30 +135,30 @@ def _is_agent_state(rel_parts: tuple[str, ...]) -> bool:
         rel_path == p or rel_path.startswith(p + "/") for p in (s.lower() for s in SKILL_UNMOUNTABLE_SUBPATHS))
 
 
-def register_credential_file(relative_path: str, container_base: str = "/root/.hermes") -> bool:
-    """Register a HERMES_HOME-relative credential file for mounting; True if it exists and was registered.
+def register_credential_file(relative_path: str, container_base: str = "/root/.synapse") -> bool:
+    """Register a SYNAPSE_HOME-relative credential file for mounting; True if it exists and was registered.
 
-    Rejects absolute paths and traversal out of HERMES_HOME. Containment alone is not
-    enough: HERMES_HOME holds the MASTER stores (``.env``, ``auth.json``, ``mcp-tokens/``),
+    Rejects absolute paths and traversal out of SYNAPSE_HOME. Containment alone is not
+    enough: SYNAPSE_HOME holds the MASTER stores (``.env``, ``auth.json``, ``mcp-tokens/``),
     which are refused via the canonical read deny-list so the mount surface cannot hand a
     skill what the read surface denies. Fails CLOSED (logged) if the guard is unavailable or raises.
     """
     resolved = _contained_host_path(
-        relative_path, get_hermes_home(),
-        "credential_files: rejected absolute path %r (must be relative to HERMES_HOME)",
+        relative_path, get_synapse_home(),
+        "credential_files: rejected absolute path %r (must be relative to SYNAPSE_HOME)",
         "credential_files: rejected path traversal %r (%s)")
     if resolved is None:
         return False
     if not resolved.is_file():
         logger.debug("credential_files: skipping %s (not found)", resolved)
         return False
-    if not _read_guard_allows_mount(relative_path, resolved, get_hermes_home(), _SKILL_REFUSALS):
+    if not _read_guard_allows_mount(relative_path, resolved, get_synapse_home(), _SKILL_REFUSALS):
         return False
     # Both spellings: the declared one (a protected name that is a symlink elsewhere is still
     # protected) and the resolved file the upload reads.
     if (_is_agent_state(Path(os.path.normpath(relative_path)).parts)
-            or _is_agent_state(resolved.relative_to(get_hermes_home().resolve()).parts)):
-        logger.warning("credential_files: refused %r — Hermes agent state is not a skill credential file", relative_path)
+            or _is_agent_state(resolved.relative_to(get_synapse_home().resolve()).parts)):
+        logger.warning("credential_files: refused %r — Synapse agent state is not a skill credential file", relative_path)
         return False
 
     container_path = f"{container_base.rstrip('/')}/{relative_path}"
@@ -167,7 +167,7 @@ def register_credential_file(relative_path: str, container_base: str = "/root/.h
     return True
 
 
-def register_credential_files(entries: list, container_base: str = "/root/.hermes") -> list[str]:
+def register_credential_files(entries: list, container_base: str = "/root/.synapse") -> list[str]:
     """Register skill-frontmatter entries (str or dict with ``path``); return missing paths."""
     missing = []
     for entry in entries:
@@ -185,8 +185,8 @@ def _load_config_files() -> list[dict[str, str]]:
     """Load ``terminal.credential_files`` from config.yaml (cached per profile home: the
     multiplexed gateway must never mount the launch profile's credential files into a
     secondary profile's sandbox)."""
-    from hermes_constants import hermes_home_key
-    home_key = hermes_home_key()
+    from synapse_constants import synapse_home_key
+    home_key = synapse_home_key()
     cached = _config_files.get(home_key)
     if cached is not None:
         return cached
@@ -194,23 +194,23 @@ def _load_config_files() -> list[dict[str, str]]:
     result: list[dict[str, str]] = []
     try:
         # Effective user config: an administrator may pin the mount list in the managed
-        # scope (/etc/hermes/config.yaml), which read_raw_config() does not see.
-        from hermes_cli.config_effective import load_user_config_effective
-        hermes_home = get_hermes_home()
+        # scope (/etc/synapse/config.yaml), which read_raw_config() does not see.
+        from synapse_cli.config_effective import load_user_config_effective
+        synapse_home = get_synapse_home()
         cred_files = cfg_get(load_user_config_effective(), "terminal", "credential_files")
         for item in cred_files if isinstance(cred_files, list) else []:
             rel = item.strip() if isinstance(item, str) else ""
             if not rel:
                 continue
             resolved_path = _contained_host_path(
-                rel, hermes_home,
+                rel, synapse_home,
                 "credential_files: rejected absolute config path %r",
                 "credential_files: rejected config path traversal %r (%s)")
             # Config/managed mounts must honor the same master-store read guard as
             # skill registrations: containment alone does not protect auth.json.
             if (resolved_path is not None and resolved_path.is_file()
-                    and _read_guard_allows_mount(rel, resolved_path, hermes_home, _CONFIG_REFUSALS)):
-                result.append(_mount(resolved_path, f"/root/.hermes/{rel}"))
+                    and _read_guard_allows_mount(rel, resolved_path, synapse_home, _CONFIG_REFUSALS)):
+                result.append(_mount(resolved_path, f"/root/.synapse/{rel}"))
     except Exception as e:
         logger.warning("Could not read terminal.credential_files from config: %s", e)
 
@@ -237,7 +237,7 @@ def _skill_dir_roots(container_base: str) -> Iterator[tuple[Path, str]]:
     project-local at ``<base>/project_skills/<i>`` (own namespace so paths stay stable if external_dirs change).
     """
     base = container_base.rstrip("/")
-    skills_dir = get_hermes_home() / "skills"
+    skills_dir = get_synapse_home() / "skills"
     if skills_dir.is_dir():
         yield skills_dir, f"{base}/skills"
     try:
@@ -263,7 +263,7 @@ def _walk_skill_tree(root: Path) -> Iterator[tuple[Path, list[Path]]]:
         yield base, [f for f in (base / n for n in filenames) if not f.is_symlink() and f.is_file()]
 
 
-def get_skills_directory_mount(container_base: str = "/root/.hermes") -> list[dict[str, str]]:
+def get_skills_directory_mount(container_base: str = "/root/.synapse") -> list[dict[str, str]]:
     """Directory mount entries for all skill dirs (local + external + project).
 
     Bind mounts follow symlinks, so a dir containing any symlink is replaced by a sanitized
@@ -288,7 +288,7 @@ def _safe_skills_path(skills_dir: Path) -> str:
 
     if _safe_skills_tempdir and _safe_skills_tempdir.is_dir():
         shutil.rmtree(_safe_skills_tempdir, ignore_errors=True)
-    safe_dir = _safe_skills_tempdir = Path(tempfile.mkdtemp(prefix="hermes-skills-safe-"))
+    safe_dir = _safe_skills_tempdir = Path(tempfile.mkdtemp(prefix="synapse-skills-safe-"))
 
     for base, files in _walk_skill_tree(skills_dir):
         (safe_dir / base.relative_to(skills_dir)).mkdir(parents=True, exist_ok=True)
@@ -300,7 +300,7 @@ def _safe_skills_path(skills_dir: Path) -> str:
     return str(safe_dir)
 
 
-def iter_skills_files(container_base: str = "/root/.hermes") -> list[dict[str, str]]:
+def iter_skills_files(container_base: str = "/root/.synapse") -> list[dict[str, str]]:
     """Per-file entries for all skills files (for backends that upload individually); ``skill_path``
     is the file's POSIX path inside its skill root."""
     return [{**_mount(item, f"{container_root}/{rel}"), "skill_path": rel}
@@ -311,7 +311,7 @@ def iter_skills_files(container_base: str = "/root/.hermes") -> list[dict[str, s
 
 # --- Cache directory mounts (documents, images, audio, videos, screenshots) ---
 
-# (new_subpath, old_name) pairs matching hermes_constants.get_hermes_dir().
+# (new_subpath, old_name) pairs matching synapse_constants.get_synapse_dir().
 _GENERATED_CACHE = f"cache/{GENERATED_SUBDIR}"
 _CACHE_DIRS: list[tuple[str, str]] = [
     ("cache/documents", "document_cache"),
@@ -334,7 +334,7 @@ _CACHE_DIRS: list[tuple[str, str]] = [
     # Mount it so the agent's file tools can read dropped binaries (zip/pdf/...) from inside sandbox
     # containers instead of dangling host paths (#76577).
     ("attachments", "attachments"),
-    # Desktop stages a large plain-text paste as a `.txt` under this Hermes-managed dir
+    # Desktop stages a large plain-text paste as a `.txt` under this Synapse-managed dir
     # (apps/desktop/electron/composer-paste.ts; `COMPOSER_PASTES_DIRNAME` in
     # agent/context_references.py) and attaches it as `@file:`. Without a mount/sync
     # entry, remote execution backends (ssh/daytona/vercel_sandbox) never received the
@@ -348,18 +348,18 @@ def _cache_dir_roots(container_base: str, *, create_missing: bool) -> Iterator[t
     """Yield ``(host_dir, container_root)`` per cache dir; always maps to the *new* container layout."""
     base = container_base.rstrip("/")
     for new_subpath, old_name in _CACHE_DIRS:
-        host_dir = get_hermes_dir(new_subpath, old_name)
+        host_dir = get_synapse_dir(new_subpath, old_name)
         if not host_dir.is_dir():
             if not create_missing:
                 continue
             # Docker snapshots this list at container CREATION, so a dir appearing later
             # would dangle for the container's life: create it now (empty bind mount is free).
-            # get_hermes_dir already picked new-vs-legacy, so this can't shadow a legacy dir.
+            # get_synapse_dir already picked new-vs-legacy, so this can't shadow a legacy dir.
             try:
                 # Create missing staging dirs instead of skipping them: Docker snapshots this mount list at
                 # container CREATION, so a dir that appears later (first desktop attachment, first clipboard
                 # image) would dangle for the whole life of a persistent container (#76577). An empty
-                # bind-mounted dir costs nothing; a missing mount costs the feature. get_hermes_dir()
+                # bind-mounted dir costs nothing; a missing mount costs the feature. get_synapse_dir()
                 # already resolved new-vs-legacy layout, so creating its answer cannot shadow a populated
                 # legacy dir.
                 host_dir.mkdir(parents=True, exist_ok=True)
@@ -368,8 +368,8 @@ def _cache_dir_roots(container_base: str, *, create_missing: bool) -> Iterator[t
         yield host_dir, f"{base}/{new_subpath}"
 
 
-def get_cache_directory_mounts(container_base: str = "/root/.hermes") -> list[dict[str, str]]:
-    """Bind-mount entries for each cache directory (host layout via ``get_hermes_dir``)."""
+def get_cache_directory_mounts(container_base: str = "/root/.synapse") -> list[dict[str, str]]:
+    """Bind-mount entries for each cache directory (host layout via ``get_synapse_dir``)."""
     return [_mount(h, c) for h, c in _cache_dir_roots(container_base, create_missing=True)]
 
 
@@ -381,11 +381,11 @@ def _remap_cache_path(path: str, container_base: str, src: str, dst: str, join: 
     return None
 
 
-def map_cache_path_to_container(host_path: str, container_base: str = "/root/.hermes") -> Optional[str]:
+def map_cache_path_to_container(host_path: str, container_base: str = "/root/.synapse") -> Optional[str]:
     """POSIX container path for a host path under an auto-mounted cache dir, else None.
 
     Also matches through symlinks: ``@file:`` expansion hands over RESOLVED paths while the mount roots keep
-    HERMES_HOME's configured spelling, so a symlinked home (``~/.hermes`` -> dotfiles, macOS ``/var`` ->
+    SYNAPSE_HOME's configured spelling, so a symlinked home (``~/.synapse`` -> dotfiles, macOS ``/var`` ->
     ``/private/var``) left a staged attachment's host path in front of the sandboxed agent (#103147)."""
     def join(root: str, rel: Path) -> str:
         return posixpath.join(root, rel.as_posix())
@@ -404,7 +404,7 @@ def map_cache_path_to_container(host_path: str, container_base: str = "/root/.he
     return None
 
 
-def from_agent_visible_cache_path(container_path: str, container_base: str = "/root/.hermes") -> str:
+def from_agent_visible_cache_path(container_path: str, container_base: str = "/root/.synapse") -> str:
     """Inverse of :func:`to_agent_visible_cache_path`; unchanged unless Docker + cache dir."""
     if _terminal_backend() != "docker":
         return container_path
@@ -412,7 +412,7 @@ def from_agent_visible_cache_path(container_path: str, container_base: str = "/r
     return mapped if mapped is not None else container_path
 
 
-# Backends whose file-sync lands under the remote home: ``~/.hermes`` is
+# Backends whose file-sync lands under the remote home: ``~/.synapse`` is
 # expanded by the remote shell, so it resolves regardless of the actual home.
 _HOME_RELATIVE_BACKENDS = frozenset({"ssh", "daytona", "vercel_sandbox"})
 
@@ -448,18 +448,18 @@ def _docker_cache_path(host_path: str, mapped: str | None, task_id: str | None) 
     return None
 
 
-def to_agent_visible_cache_path(host_path: str, container_base: str = "/root/.hermes", *,
+def to_agent_visible_cache_path(host_path: str, container_base: str = "/root/.synapse", *,
                                 task_id: str | None = None, host_spill: bool = False) -> str | None:
     """Translate a host cache path for the active backend, or None for an unmounted Docker cache.
 
     Mirrors ``_agent_cache_base_for_env`` in tools/image_generation_tool.py: docker/modal mount at
-    ``/root/.hermes``; ssh/daytona/vercel_sandbox under ``~/.hermes``; plugin backends declare
+    ``/root/.synapse``; ssh/daytona/vercel_sandbox under ``~/.synapse``; plugin backends declare
     ``cache_path_base`` (None = host paths stay correct, e.g. the singularity plugin); local/unknown
     unchanged.
 
-    * docker / modal — bind-mounted (docker) or per-file-synced (modal) at ``/root/.hermes`` (the
+    * docker / modal — bind-mounted (docker) or per-file-synced (modal) at ``/root/.synapse`` (the
     *container_base* default). * ssh / daytona / vercel_sandbox — file-synced under the remote user's home;
-    ``~/.hermes`` is shell-expanded by the remote shell, so tool commands resolve it regardless of the
+    ``~/.synapse`` is shell-expanded by the remote shell, so tool commands resolve it regardless of the
     actual remote home. Previously these backends synced the bytes but still rendered the dangling host path
     (#76577 gap).
     """
@@ -468,7 +468,7 @@ def to_agent_visible_cache_path(host_path: str, container_base: str = "/root/.he
     _ensure_terminal_env_bridged()
     backend = _terminal_backend()
     if backend in _HOME_RELATIVE_BACKENDS:
-        container_base = "~/.hermes"
+        container_base = "~/.synapse"
     elif backend not in ("docker", "modal"):
         try:
             from agent.terminal_env_registry import provider_flag
@@ -482,12 +482,12 @@ def to_agent_visible_cache_path(host_path: str, container_base: str = "/root/.he
     mapped = map_cache_path_to_container(host_path, container_base=container_base)
     # Desktop can stage a paste in the launch home before the turn routes to a named profile.
     if backend == "docker" and (mapped is not None or host_spill or
-            Path(host_path).resolve().is_relative_to(get_default_hermes_root().resolve() / "composer-pastes")):
+            Path(host_path).resolve().is_relative_to(get_default_synapse_root().resolve() / "composer-pastes")):
         return _docker_cache_path(host_path, mapped, task_id)
     return mapped if mapped is not None else host_path
 
 
-def iter_cache_files(container_base: str = "/root/.hermes") -> list[dict[str, str]]:
+def iter_cache_files(container_base: str = "/root/.synapse") -> list[dict[str, str]]:
     """Per-file cache entries (Modal upload/resync); skips symlinks. ``cache/generated`` is
     never swept, so only its files from the last ``MEDIA_CACHE_MAX_AGE_HOURS`` are synced —
     otherwise every remote sync would re-walk and upload the whole generation history."""

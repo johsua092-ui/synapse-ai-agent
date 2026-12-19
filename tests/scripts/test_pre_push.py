@@ -58,7 +58,7 @@ def test_plan_checks_handles_dependents_deletions_and_package_owned_typecheck(tm
     for rel in (
         "pkg/mod.py",
         "apps/shared/src/format.ts",
-        "ui-tui/packages/hermes-ink/src/box.ts",
+        "ui-tui/packages/synapse-ink/src/box.ts",
         "apps/desktop/src/app.tsx",
         "apps/desktop/scripts/helper.mjs",
         "scripts/ci/oxlint-check.mjs",
@@ -222,13 +222,13 @@ def test_snapshot_fallback_runs_js_lane_isolated_from_dirty_or_other_checkout(tm
     base_sha = _git(repo, "rev-parse", "HEAD")
     _git(repo, "update-ref", "refs/remotes/origin/main", base_sha)
 
-    # Create mock node_modules with a workspace symlink apps/desktop/node_modules/@hermes/shared -> apps/shared.
+    # Create mock node_modules with a workspace symlink apps/desktop/node_modules/@synapse/shared -> apps/shared.
     (repo / "node_modules/oxlint/bin").mkdir(parents=True)
     (repo / "node_modules/oxlint/bin/oxlint").write_text("", encoding="utf-8")
-    (repo / "apps/desktop/node_modules/@hermes").mkdir(parents=True)
+    (repo / "apps/desktop/node_modules/@synapse").mkdir(parents=True)
     pre_push._symlink_path(
         repo / "apps/shared",
-        repo / "apps/desktop/node_modules/@hermes/shared",
+        repo / "apps/desktop/node_modules/@synapse/shared",
         is_dir=True,
     )
     (repo / ".gitignore").write_text("node_modules/\n", encoding="utf-8")
@@ -244,7 +244,7 @@ def test_snapshot_fallback_runs_js_lane_isolated_from_dirty_or_other_checkout(tm
     feat_sha = _git(repo, "rev-parse", "HEAD")
 
     # Add an unrelated untracked file on feat-ts (dirty tree) and verify JS lane runs on snapshot
-    # without seeing the untracked file and with @hermes/shared redirected into the snapshot.
+    # without seeing the untracked file and with @synapse/shared redirected into the snapshot.
     (repo / "untracked_noise.txt").write_text("noise\n", encoding="utf-8")
 
     observed: list[tuple[str, Path, bool, Path]] = []
@@ -254,7 +254,7 @@ def test_snapshot_fallback_runs_js_lane_isolated_from_dirty_or_other_checkout(tm
         for job in jobs:
             snap_root = job.cwd if job.label.startswith("typecheck") else job.cwd.parents[1]
             untracked_visible = (snap_root / "untracked_noise.txt").exists()
-            shared_link = (snap_root / "apps/desktop/node_modules/@hermes/shared").resolve()
+            shared_link = (snap_root / "apps/desktop/node_modules/@synapse/shared").resolve()
             observed.append((job.label, snap_root, untracked_visible, shared_link))
         return 1  # Simulate TS2322 failure
 
@@ -278,9 +278,9 @@ def test_snapshot_fallback_runs_js_lane_isolated_from_dirty_or_other_checkout(tm
     # Windows directory junctions (where is_symlink() is False) must also redirect into the snapshot.
     snap = tmp_path / "junction-snap"
     (snap / "apps/shared").mkdir(parents=True)
-    (snap / "apps/desktop/node_modules/@hermes").mkdir(parents=True)
-    dest = snap / "apps/desktop/node_modules/@hermes/shared"
-    entry = repo / "apps/desktop/node_modules/@hermes/shared"
+    (snap / "apps/desktop/node_modules/@synapse").mkdir(parents=True)
+    dest = snap / "apps/desktop/node_modules/@synapse/shared"
+    entry = repo / "apps/desktop/node_modules/@synapse/shared"
     monkeypatch.setattr(Path, "is_symlink", lambda _self: False)
     monkeypatch.setattr(pre_push, "is_junction", lambda p: p == entry)
     pre_push._mirror_nm_entry(
@@ -421,7 +421,7 @@ def test_desktop_design_tokens_skips_gitignored_files(tmp_path):
 
 def test_fast_path_catches_windows_footgun_and_detached_spawn(tmp_path, capsys):
     repo = _init_repo(tmp_path)
-    shutil.copytree(REPO / "hermes_agent", repo / "hermes_agent", ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copytree(REPO / "synapse_agent", repo / "synapse_agent", ignore=shutil.ignore_patterns("__pycache__"))
     shutil.copy2(REPO / "scripts/check-windows-footguns.py", repo / "scripts/check-windows-footguns.py")
     shutil.copy2(REPO / "scripts/check_detached_spawns.py", repo / "scripts/check_detached_spawns.py")
     _git(repo, "add", "--all")
@@ -458,7 +458,7 @@ def test_fast_path_catches_windows_footgun_and_detached_spawn(tmp_path, capsys):
 
 def test_fast_path_runs_scoped_py_guards_line_endings_and_trigger_guards(tmp_path, capsys):
     repo = _init_repo(tmp_path)
-    shutil.copytree(REPO / "hermes_agent", repo / "hermes_agent", ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copytree(REPO / "synapse_agent", repo / "synapse_agent", ignore=shutil.ignore_patterns("__pycache__"))
     (repo / "scripts/ci").mkdir(parents=True, exist_ok=True)
     (repo / "scripts/code_health").mkdir(parents=True, exist_ok=True)
     for rel in (

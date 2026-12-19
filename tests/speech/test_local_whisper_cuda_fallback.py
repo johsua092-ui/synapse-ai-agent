@@ -55,10 +55,10 @@ def wav(tmp_path):
 
 @pytest.fixture
 def no_cuda_host(tmp_path, monkeypatch):
-    hermes_home = tmp_path / ".hermes"
-    hermes_home.mkdir()
-    (hermes_home / "config.yaml").write_text("stt:\n  provider: local\n  local:\n    vad: false\n")
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    synapse_home = tmp_path / ".synapse"
+    synapse_home.mkdir()
+    (synapse_home / "config.yaml").write_text("stt:\n  provider: local\n  local:\n    vad: false\n")
+    monkeypatch.setenv("SYNAPSE_HOME", str(synapse_home))
     monkeypatch.setattr(tr, "_HAS_FASTER_WHISPER", True)
     monkeypatch.setattr(local, "_should_force_faster_whisper_cpu", lambda: False)
     monkeypatch.setattr(local, "_cuda_unusable", None, raising=False)

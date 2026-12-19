@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-import type { ModelOptionProvider } from '@hermes/shared'
+import type { ModelOptionProvider } from '@synapse/shared'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { type RefObject, useRef, useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'

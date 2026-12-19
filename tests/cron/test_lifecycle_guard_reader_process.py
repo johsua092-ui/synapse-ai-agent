@@ -15,7 +15,7 @@ import pytest
 
 from cron import lifecycle_guard
 
-_LIFECYCLE_LINE = "hermes gateway " + "restart\n"
+_LIFECYCLE_LINE = "synapse gateway " + "restart\n"
 
 
 def _child(tmp_path, monkeypatch, source: str) -> None:
@@ -86,7 +86,7 @@ def test_a_reader_that_cannot_start_fails_closed(tmp_path, monkeypatch):
 @pytest.mark.parametrize("kind", ["oversized", "fifo"])
 def test_a_refusal_survives_a_thread_reaping_every_child(tmp_path, kind):
     """The kanban dispatcher's reaper collects any exited child; a refusal must still read as one."""
-    from hermes_cli.kanban_db_dispatch import reap_worker_zombies
+    from synapse_cli.kanban_db_dispatch import reap_worker_zombies
 
     target = tmp_path / kind
     if kind == "fifo":

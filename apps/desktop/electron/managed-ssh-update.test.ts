@@ -358,14 +358,14 @@ test('update-all deduplicates the same recovery scope and keeps primary preceden
 test.runIf(process.platform !== 'win32').each([0, 23])(
   'POSIX managed launcher executes the updater command and atomically publishes status %i',
   async (exitCode: number): Promise<void> => {
-    const home: string = await mkdtemp(path.join(os.tmpdir(), 'hermes managed launch '))
+    const home: string = await mkdtemp(path.join(os.tmpdir(), 'synapse managed launch '))
     const shell: string = (await exec('command -v bash', { shell: 'bash' })).stdout.trim()
-    const launcher: string = path.join(home, 'hermes launcher')
+    const launcher: string = path.join(home, 'synapse launcher')
 
     try {
       await writeFile(
         launcher,
-        `#!${shell}\nprintf '%s\\n' "$@" "$HERMES_HOME" "$HERMES_UPDATE_CORRELATION_ID" "$HERMES_UPDATE_ORIGIN_PROFILE" "$HERMES_UPDATE_ORIGIN_HOME" "$HERMES_UPDATE_OUTPUT_PATH"\nexit ${exitCode}\n`,
+        `#!${shell}\nprintf '%s\\n' "$@" "$SYNAPSE_HOME" "$SYNAPSE_UPDATE_CORRELATION_ID" "$SYNAPSE_UPDATE_ORIGIN_PROFILE" "$SYNAPSE_UPDATE_ORIGIN_HOME" "$SYNAPSE_UPDATE_OUTPUT_PATH"\nexit ${exitCode}\n`,
         { encoding: 'utf8', mode: 0o700 }
       )
 
@@ -373,13 +373,13 @@ test.runIf(process.platform !== 'win32').each([0, 23])(
         {
           ssh: { exec: async (): Promise<string> => '' },
           platform: 'Linux',
-          hermesPath: launcher,
-          hermesHome: home
+          synapsePath: launcher,
+          synapseHome: home
         },
         CORRELATION
       )
 
-      const { stdout, stderr } = await exec(command, { shell, env: { ...process.env, HOME: home, HERMES_HOME: home } })
+      const { stdout, stderr } = await exec(command, { shell, env: { ...process.env, HOME: home, SYNAPSE_HOME: home } })
       const statusPath: string = path.join(home, `.update_exit_code.${CORRELATION}`)
       const logPath: string = path.join(home, 'logs', `desktop-update-${CORRELATION}.log`)
       let status: string | undefined
@@ -422,9 +422,9 @@ test('Windows managed launcher starts a hidden child and leaves exit 75 to the e
     {
       ssh: { exec: async () => '' },
       platform: 'Windows',
-      hermesPath: 'C:\\Hermes\\hermes.exe',
-      hermesHome: 'C:\\Users\\alice\\.hermes',
-      pythonPath: 'C:\\Hermes\\python.exe'
+      synapsePath: 'C:\\Synapse\\synapse.exe',
+      synapseHome: 'C:\\Users\\alice\\.synapse',
+      pythonPath: 'C:\\Synapse\\python.exe'
     },
     CORRELATION
   )
@@ -439,9 +439,9 @@ test('Windows managed launcher starts a hidden child and leaves exit 75 to the e
 
   assert.match(wrapper, /update --yes/)
   assert.doesNotMatch(wrapper, /update --yes --gateway/)
-  assert.match(wrapper, /HERMES_UPDATE_WINDOWS_DETACHED/)
-  assert.match(wrapper, /HERMES_UPDATE_TAURI_READY_PATH/)
-  assert.match(wrapper, /HERMES_UPDATE_TAURI_OUTCOME_PATH/)
+  assert.match(wrapper, /SYNAPSE_UPDATE_WINDOWS_DETACHED/)
+  assert.match(wrapper, /SYNAPSE_UPDATE_TAURI_READY_PATH/)
+  assert.match(wrapper, /SYNAPSE_UPDATE_TAURI_OUTCOME_PATH/)
   assert.match(wrapper, /\$rc -ne 75/)
   assert.match(wrapper, /\$handoffAccepted=/)
   assert.match(wrapper, new RegExp(`update_launch_intent\\.${CORRELATION}`))
@@ -466,7 +466,7 @@ test('remote observation rejects a receipt for another correlation', () => {
 test.runIf(process.platform !== 'win32')(
   'POSIX observer reads the exact correlation receipt and terminal marker from disk',
   async () => {
-    const home = await mkdtemp(path.join(os.tmpdir(), 'hermes-managed-update-'))
+    const home = await mkdtemp(path.join(os.tmpdir(), 'synapse-managed-update-'))
 
     try {
       const receipts = path.join(home, 'logs', 'update_receipts')
@@ -488,8 +488,8 @@ test.runIf(process.platform !== 'win32')(
         {
           ssh: { exec: async () => '' },
           platform: 'Linux',
-          hermesPath: '/opt/hermes/hermes',
-          hermesHome: home
+          synapsePath: '/opt/synapse/synapse',
+          synapseHome: home
         },
         CORRELATION
       )
@@ -511,7 +511,7 @@ test.runIf(process.platform !== 'win32')(
 test.runIf(process.platform !== 'win32')(
   'a committed update that still owes a step stays a success but names the owed step',
   async () => {
-    const home = await mkdtemp(path.join(os.tmpdir(), 'hermes-managed-owed-'))
+    const home = await mkdtemp(path.join(os.tmpdir(), 'synapse-managed-owed-'))
 
     const run = async (
       followups: unknown[],
@@ -533,7 +533,7 @@ test.runIf(process.platform !== 'win32')(
       )
 
       const command = buildRemoteUpdateObservationCommand(
-        { ssh: { exec: async () => '' }, platform: 'Linux', hermesPath: '/opt/hermes/hermes', hermesHome: home },
+        { ssh: { exec: async () => '' }, platform: 'Linux', synapsePath: '/opt/synapse/synapse', synapseHome: home },
         CORRELATION
       )
 
@@ -565,14 +565,14 @@ test.runIf(process.platform !== 'win32')(
       assert.equal(owed.restoreOk, true)
       assert.deepEqual(owed.owed, [{ step: 'dependencies', reason: 'sync failed' }])
       assert.match(owed.message || '', /still owed: dependencies \(sync failed\)/)
-      assert.match(owed.message || '', /hermes update/)
+      assert.match(owed.message || '', /synapse update/)
       assert.match(managedSshUpdateAllRow({ id: 'home' }, owed).detail || '', /dependencies/)
 
       const clean = await run([])
 
       assert.equal(clean.ok, true)
       assert.equal(clean.owed, undefined)
-      assert.equal(clean.message, 'Remote Hermes updated and every managed SSH profile is ready.')
+      assert.equal(clean.message, 'Remote Synapse updated and every managed SSH profile is ready.')
 
       // The debt survives a failed restoration: update and restore verdicts stay independent.
       const unrestored = await run([{ step: 'dependencies', reason: 'sync failed' }], { restoreFails: true })
@@ -587,7 +587,7 @@ test.runIf(process.platform !== 'win32')(
 
       // record_user_action turns a success into partial/exit 1: its exact manual instruction is shown,
       // and the rerun advice is never offered for a parked stash.
-      const instruction = 'Run `git stash apply stash@{0}` in /opt/hermes to restore your local changes.'
+      const instruction = 'Run `git stash apply stash@{0}` in /opt/synapse to restore your local changes.'
 
       const partial = await run([], {
         exitCode: 1,
@@ -601,7 +601,7 @@ test.runIf(process.platform !== 'win32')(
       const detail = managedSshUpdateAllRow({ id: 'home' }, partial).detail || ''
       assert.ok(detail.includes(instruction), detail)
       assert.match(detail, /local_changes/)
-      assert.doesNotMatch(detail, /Re-run `hermes update`/)
+      assert.doesNotMatch(detail, /Re-run `synapse update`/)
     } finally {
       await rm(home, { force: true, recursive: true })
     }
@@ -611,7 +611,7 @@ test.runIf(process.platform !== 'win32')(
 test.runIf(process.platform !== 'win32')(
   'managed observer unwraps a named profile home for the install-wide marker',
   async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), 'hermes-managed-profile-marker-'))
+    const root = await mkdtemp(path.join(os.tmpdir(), 'synapse-managed-profile-marker-'))
     const profileHome = path.join(root, 'profiles', 'research')
 
     // A v2 claim whose owner is gone and whose delegate is alive at its creation time.
@@ -627,7 +627,7 @@ test.runIf(process.platform !== 'win32')(
       const now = Math.floor(Date.now() / 1000)
       await mkdir(profileHome, { recursive: true })
       await writeFile(
-        path.join(root, '.hermes-update-in-progress'),
+        path.join(root, '.synapse-update-in-progress'),
         `0\n${now}\nct:${ct}\ndelegate:${delegate.pid} ct:${ct}\nrun:desk-1\n`
       )
 
@@ -635,8 +635,8 @@ test.runIf(process.platform !== 'win32')(
         {
           ssh: { exec: async () => '' },
           platform: 'Linux',
-          hermesPath: '/opt/hermes/hermes',
-          hermesHome: profileHome
+          synapsePath: '/opt/synapse/synapse',
+          synapseHome: profileHome
         },
         CORRELATION
       )
@@ -656,7 +656,7 @@ test.runIf(process.platform !== 'win32')(
 test.runIf(process.platform !== 'win32')(
   'managed observer reads a named profile update receipt from the root home the CLI writes',
   async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), 'hermes-managed-profile-receipt-'))
+    const root = await mkdtemp(path.join(os.tmpdir(), 'synapse-managed-profile-receipt-'))
     const profileHome = path.join(root, 'profiles', 'research')
 
     const receipt = (outcome: string) =>
@@ -682,8 +682,8 @@ test.runIf(process.platform !== 'win32')(
         {
           ssh: { exec: async () => '' },
           platform: 'Linux',
-          hermesPath: '/opt/hermes/hermes',
-          hermesHome: profileHome
+          synapsePath: '/opt/synapse/synapse',
+          synapseHome: profileHome
         },
         CORRELATION
       )
@@ -724,9 +724,9 @@ test('Windows coordinator handoff is pending until its marker clears and correla
 
   const target = {
     platform: 'Windows' as const,
-    hermesPath: 'C:\\Hermes\\hermes.exe',
-    hermesHome: 'C:\\Users\\alice\\.hermes',
-    pythonPath: 'C:\\Hermes\\python.exe',
+    synapsePath: 'C:\\Synapse\\synapse.exe',
+    synapseHome: 'C:\\Users\\alice\\.synapse',
+    pythonPath: 'C:\\Synapse\\python.exe',
     ssh: {
       exec: async () => {
         const reply = replies[Math.min(calls, replies.length - 1)]
@@ -752,8 +752,8 @@ test('terminal status without its durable receipt fails instead of claiming succ
 
   const target = {
     platform: 'Linux' as const,
-    hermesPath: '~/.local/bin/hermes',
-    hermesHome: '~/.hermes',
+    synapsePath: '~/.local/bin/synapse',
+    synapseHome: '~/.synapse',
     ssh: { exec: async () => observation({ marker: 'absent', exitCode: 0 }) }
   }
 
@@ -775,8 +775,8 @@ test('live or malformed remote markers fail actionably at bounded update and rec
 
     const target = {
       platform: 'Linux' as const,
-      hermesPath: '~/.local/bin/hermes',
-      hermesHome: '~/.hermes',
+      synapsePath: '~/.local/bin/synapse',
+      synapseHome: '~/.synapse',
       ssh: { exec: async () => observation({ marker, ...(marker === 'live' ? { markerPid: 44 } : {}) }) }
     }
 
@@ -800,8 +800,8 @@ test('a journaled launch requires correlated terminal proof or an observed live-
 
   const target = {
     platform: 'Linux' as const,
-    hermesPath: '~/.local/bin/hermes',
-    hermesHome: '~/.hermes',
+    synapsePath: '~/.local/bin/synapse',
+    synapseHome: '~/.synapse',
     ssh: { exec: async () => observation({ marker: 'absent' }) }
   }
 
@@ -834,8 +834,8 @@ test('remote launch intent fences crash recovery even before the local journal r
 
   const target = {
     platform: 'Linux' as const,
-    hermesPath: '~/.local/bin/hermes',
-    hermesHome: '~/.hermes',
+    synapsePath: '~/.local/bin/synapse',
+    synapseHome: '~/.synapse',
     ssh: { exec: async () => observation({ marker: 'absent', launchIntent: 'present' }) }
   }
 
@@ -1240,7 +1240,7 @@ test('a connection attached to the remote host gateway is a per-row skip: Deskto
 
   assert.equal(blocker?.reason, 'remote-gateway-attached')
   assert.match(blocker?.message || '', /gateway running on the remote \(default, work\)/)
-  assert.match(blocker?.message || '', /Run `hermes update` on the remote/)
+  assert.match(blocker?.message || '', /Run `synapse update` on the remote/)
 
   const row: any = managedSshUpdateAllRow({ connectionId: 'box' }, refusedManagedSshUpdate('box', CORRELATION, blocker!.message, blocker!.reason))
   assert.equal(row.skipped, true)
@@ -1316,8 +1316,8 @@ test('a local apply refuses, without spawning anything, while a managed operatio
   )
 })
 
-test('a blocked gateway migration names its own fix, not a rerun of hermes update', async () => {
-  const reason = 'Two profiles share TELEGRAM_BOT_TOKEN. After fixing the above, run:  hermes gateway migrate --multiplex'
+test('a blocked gateway migration names its own fix, not a rerun of synapse update', async () => {
+  const reason = 'Two profiles share TELEGRAM_BOT_TOKEN. After fixing the above, run:  synapse gateway migrate --multiplex'
 
   const result = await runManagedSshUpdate({
     connectionId: 'home',
@@ -1337,5 +1337,5 @@ test('a blocked gateway migration names its own fix, not a rerun of hermes updat
 
   assert.equal(result.ok, true)
   assert.ok((result.message || '').includes(reason), result.message)
-  assert.doesNotMatch(result.message || '', /Re-run `hermes update`/)
+  assert.doesNotMatch(result.message || '', /Re-run `synapse update`/)
 })

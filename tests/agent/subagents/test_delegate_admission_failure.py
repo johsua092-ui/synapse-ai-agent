@@ -161,7 +161,7 @@ def test_a_conflict_refusal_tells_the_parent_why(harness):
 
 
 def test_last_unit_collision_prevents_the_whole_split_from_running(harness, monkeypatch, tmp_path):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     batch, parent, children, writers = _batch(3)
     batch.live_deleg_id = "split"
     background._persist_dispatch({"delegation_id": "split-3", "session_key": "original", "dispatched_at": time.time()})
@@ -176,7 +176,7 @@ def test_last_unit_collision_prevents_the_whole_split_from_running(harness, monk
 
 
 def test_failed_first_submit_withdraws_the_whole_split_before_inline(harness, monkeypatch, tmp_path):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     batch, *_ = _batch(3)
     batch.live_deleg_id = "split"
     ids = [f"split-{i}" for i in (1, 2, 3)]
@@ -240,7 +240,7 @@ def test_a_failed_withdrawal_runs_the_remaining_units_inline(harness, monkeypatc
     from concurrent.futures import Future
     from persistence.sqlite.authority.coordination import SQLiteCoordinationRepository
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     monkeypatch.setattr(background, "_records", {})  # split-1 is accepted and never started
     batch, *_ = _batch(3)
     batch.live_deleg_id = "split"
@@ -279,7 +279,7 @@ def test_a_failed_withdrawal_runs_the_remaining_units_inline(harness, monkeypatc
 @pytest.mark.parametrize("detached_only", [False, True])
 @pytest.mark.parametrize("count", [1, 3])
 def test_retirement_never_offers_background_work(harness, monkeypatch, detached_only, count):
-    from hermes_cli.backend_retirement import retirement
+    from synapse_cli.backend_retirement import retirement
 
     monkeypatch.setattr(retirement, "acquire", lambda: False)
     monkeypatch.setattr(background, "_persist_dispatch", lambda *args: pytest.fail("registered while retiring"))

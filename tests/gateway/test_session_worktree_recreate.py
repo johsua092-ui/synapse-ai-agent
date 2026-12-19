@@ -1,7 +1,7 @@
 """A turn in a chat whose worktree was removed gets a new tree at the same path and a warning, instead
 of the "folder is gone, start a new chat" refusal. Real gateway, real git, loopback model, both
 execution routes (in-process; the managed worker of a safe-mode session), and both records of a
-tree: the launcher's (a ``-w`` tree Hermes' quit removed) and git's own (a folder deleted by hand)."""
+tree: the launcher's (a ``-w`` tree Synapse' quit removed) and git's own (a folder deleted by hand)."""
 import asyncio
 import json
 import shutil
@@ -36,12 +36,12 @@ def test_turn_in_removed_worktree_recreates_it_and_warns(tmp_path, safe_mode, re
     _git('init', '-q', '-b', 'main', cwd=repo)
     _git(*ident, 'commit', '-q', '--allow-empty', '-m', 'base', cwd=repo)
     tree = repo / '.worktrees' / 'wt'
-    _git('worktree', 'add', '-q', '-b', 'hermes/wt', str(tree), cwd=repo)
+    _git('worktree', 'add', '-q', '-b', 'synapse/wt', str(tree), cwd=repo)
     _git(*ident, 'commit', '-q', '--allow-empty', '-m', 'on the branch', cwd=tree)
     branch_head = _git('rev-parse', 'HEAD', cwd=tree)
     if recorded:  # what the ``-w`` launcher writes for each tree it makes
         (home / 'tui_worktrees.json').write_text(json.dumps({'version': 1, 'trees': {
-            str(tree): {'path': str(tree), 'branch': 'hermes/wt', 'repo_root': str(repo)}}}))
+            str(tree): {'path': str(tree), 'branch': 'synapse/wt', 'repo_root': str(repo)}}}))
 
     peer = ThreadingHTTPServer(('127.0.0.1', 0), Model)
     peer.requests, peer.blocked, peer.release = [], threading.Event(), threading.Event()
@@ -51,7 +51,7 @@ def test_turn_in_removed_worktree_recreates_it_and_warns(tmp_path, safe_mode, re
         'gateway': {'multiplex_profiles': False}, 'model': {'provider': 'custom', 'default': 'm', 'base_url': url},
         'auxiliary': {'title_generation': {'enabled': False}}, 'platform_toolsets': {'cli': []}}))
     env = child_env()
-    env.update(HOME=str(user), USERPROFILE=str(user), HERMES_HOME=str(home), PYTHONPATH=str(root),
+    env.update(HOME=str(user), USERPROFILE=str(user), SYNAPSE_HOME=str(home), PYTHONPATH=str(root),
                OPENAI_API_KEY='loopback-only', OPENAI_BASE_URL=url, PYTHONUNBUFFERED='1')
 
     def admission(name):

@@ -1,6 +1,6 @@
 import { atom } from 'nanostores'
 
-import { cancelOAuthSession } from '@/hermes'
+import { cancelOAuthSession } from '@/synapse'
 import type { OnboardingScope } from '@/store/onboarding-scope'
 
 /** One CLI sign-in the user asked for, from the click that picked its account to the moment it ends.

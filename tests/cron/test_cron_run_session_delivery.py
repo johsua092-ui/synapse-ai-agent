@@ -13,7 +13,7 @@ from cron import executions, jobs, scheduler, scheduler_authority
 from gateway.config import GatewayConfig, Platform, PlatformConfig
 from gateway.platforms.base import SendResult
 from gateway.session_context import get_session_env, scoped_current_session_id
-from hermes_cli import gateway_client
+from synapse_cli import gateway_client
 
 
 def _peer(monkeypatch, call):
@@ -59,11 +59,11 @@ class _Adapter:
         self.sent = []
 
     async def send(self, chat_id, content, metadata=None, **_kw):
-        self.sent.append((get_session_env('HERMES_SESSION_ID'), (metadata or {}).get('session_id')))
+        self.sent.append((get_session_env('SYNAPSE_SESSION_ID'), (metadata or {}).get('session_id')))
         return SendResult(success=True, message_id='m1')
 
     async def send_document(self, **kwargs):
-        self.media_session = get_session_env('HERMES_SESSION_ID')
+        self.media_session = get_session_env('SYNAPSE_SESSION_ID')
         return SendResult(success=True, message_id='m2')
 
 

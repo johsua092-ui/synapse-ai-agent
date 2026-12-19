@@ -66,7 +66,7 @@ test.beforeAll(async () => {
   // LCD text needs whole device pixels: at a fractional scale Chromium draws every glyph grey.
   browser = await chromium.launch({
     args: ['--force-device-scale-factor=1'],
-    executablePath: process.env.HERMES_E2E_CHROMIUM || undefined
+    executablePath: process.env.SYNAPSE_E2E_CHROMIUM || undefined
   })
 })
 

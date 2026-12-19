@@ -8,7 +8,7 @@ maintainer: postoncehq
 tier: community
 category: tools
 docs_url: https://github.com/postoncehq/sortviral-skills/blob/51b2c60016423ba077fe6b0ab0c0bac1e2d7e88c/README.md
-requires_hermes: ">=0.21.6"
+requires_synapse: ">=0.21.6"
 platforms: []
 capabilities:
   provides_tools: []

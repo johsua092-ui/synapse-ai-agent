@@ -34,7 +34,7 @@ async def probe(peer):
     from gateway.run_api import start_gateway_api, stop_gateway_api
     from gateway.session_authority import admission_row, initialize_session_authority
     from gateway.session_contract import SessionRef
-    from hermes_cli import web_server
+    from synapse_cli import web_server
 
     runner = GatewayRunner()
     await initialize_session_authority(runner, profile_id='default', instance_id='api-peer')
@@ -49,7 +49,7 @@ async def probe(peer):
     try:
         async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=35)) as client:
             url = f'http://127.0.0.1:{api_port}/v1/chat/completions'
-            headers = {'Authorization': 'Bearer api-probe-owned-secret', 'X-Hermes-Session-Id': 'api-shared'}
+            headers = {'Authorization': 'Bearer api-probe-owned-secret', 'X-Synapse-Session-Id': 'api-shared'}
             body = {'messages': [{'role': 'system', 'content': 'API_STABLE_SYSTEM'}, {'role': 'user', 'content': 'MESSAGING_WARM'}]}
             async with client.post(url, json=body) as denied:
                 assert denied.status == 401
@@ -142,7 +142,7 @@ async def probe(peer):
                     assert len(peer.requests) == count, 'retry reexecuted canonical admission'
                     assert 'BLOCK_FIFO' in json.dumps(peer.requests[-1]['messages']), 'queued API used stale admission-time history'
                     assert authority.agent(ref) is agent
-                Path(os.environ['HERMES_HOME'], 'receipt.json').write_text(json.dumps({'same_agent': True, 'rows': rows, 'http': data, 'frames': frames}))
+                Path(os.environ['SYNAPSE_HOME'], 'receipt.json').write_text(json.dumps({'same_agent': True, 'rows': rows, 'http': data, 'frames': frames}))
     finally:
         await stop_gateway_api(handle)
         await adapter.disconnect()
@@ -155,9 +155,9 @@ if __name__ == '__main__':
     threading.Thread(target=peer.serve_forever, daemon=True).start()
     base = f'http://127.0.0.1:{peer.server_port}/v1'
     os.environ.update(OPENAI_API_KEY='loopback-only', OPENAI_BASE_URL=base)
-    Path(os.environ['HERMES_HOME'], 'config.yaml').write_text(
+    Path(os.environ['SYNAPSE_HOME'], 'config.yaml').write_text(
         f'model:\n  default: local-wire-stub\n  provider: custom\n  base_url: {base}\n'
-        f'auxiliary:\n  title_generation:\n    enabled: false\nterminal:\n  cwd: {os.environ["HERMES_HOME"]}\n')
+        f'auxiliary:\n  title_generation:\n    enabled: false\nterminal:\n  cwd: {os.environ["SYNAPSE_HOME"]}\n')
     code = 0
     try:
         asyncio.run(probe(peer))

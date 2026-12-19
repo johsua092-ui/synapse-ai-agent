@@ -32,7 +32,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 
-from hermes_agent.compat.paths import current_path
+from synapse_agent.compat.paths import current_path
 from pm.filesystem import is_junction
 from scripts.check_detached_spawns import (
     SCAN_ROOT_FILES as _DETACHED_ROOT_FILES,
@@ -50,7 +50,7 @@ _EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 _PATH_ARG_LIMIT = 500
 # Mirrors ALL_ROOTS in scripts/check-windows-footguns.py so scoped footguns match `--all` scope.
 _FOOTGUN_ROOTS = (
-    "hermes_cli",
+    "synapse_cli",
     "gateway",
     "tools",
     "browser",
@@ -104,12 +104,12 @@ class WorkspaceSpec:
     dependents: tuple[str, ...] = ()
 
 
-# Longest root prefix first so ui-tui/packages/hermes-ink matches before ui-tui.
+# Longest root prefix first so ui-tui/packages/synapse-ink matches before ui-tui.
 # Package typecheck commands stay owned by each workspace's package.json (`pnpm run typecheck`).
 WORKSPACES: tuple[WorkspaceSpec, ...] = (
     WorkspaceSpec(
-        name="hermes-ink",
-        root="ui-tui/packages/hermes-ink",
+        name="synapse-ink",
+        root="ui-tui/packages/synapse-ink",
         lint_roots=("src/",),
         diff_scoped_oxlint=False,
         dependents=("ui-tui",),
@@ -336,7 +336,7 @@ def _full_guard_triggers(
             or p
             in {
                 "persistence_assembly.py",
-                "hermes_state_loop_guard.py",
+                "synapse_state_loop_guard.py",
                 "tools/session_search_tool.py",
                 "scripts/ci/check_backend_imports.py",
                 "scripts/ci/state_db_access_allowlist.tsv",
@@ -761,7 +761,7 @@ def _mirror_nm_entry(entry: Path, dest: Path, repo_resolved: Path, repo_nm: Path
     if dest.exists() or _is_link(dest):
         return
     resolved = entry.resolve()
-    # Workspace links (including Windows directory junctions, e.g. @hermes/shared -> apps/shared)
+    # Workspace links (including Windows directory junctions, e.g. @synapse/shared -> apps/shared)
     # must point into the snapshot tree so typecheck evaluates the pushed commit's code.
     if _is_link(entry):
         try:
@@ -836,7 +836,7 @@ def _judge_commit_snapshot(
     git_dir = gitio.git(repo, "rev-parse", "--absolute-git-dir").strip()
     effective_base = base or _resolve_push_base(repo, None, local_sha, None)
     changed = _changed_files(repo, effective_base, local_sha)
-    with tempfile.TemporaryDirectory(prefix="hermes-prepush-snap-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="synapse-prepush-snap-") as tmp:
         tree_dir = Path(tmp) / "tree"
         tree_dir.mkdir()
         index_file = Path(tmp) / "index"

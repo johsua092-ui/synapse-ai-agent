@@ -22,7 +22,7 @@ _finite_holds: ContextVar[_FiniteHolds | None] = ContextVar('finite_holds', defa
 _held_process_ids: Counter[str] = Counter()
 _holds_lock = threading.Lock()  # a registration and the turn's close never interleave
 _unattended_turn = ContextVar('unattended_turn', default=False)
-_hermes_launched_turn = ContextVar('hermes_launched_turn', default=False)
+_synapse_launched_turn = ContextVar('synapse_launched_turn', default=False)
 
 
 def finite_turn_required():
@@ -33,12 +33,12 @@ def finite_turn_required():
 
 def is_finite_turn() -> bool:
     """Whether this turn ends its run (``chat -q``, ``-z``): the admission's finite flag, else (no
-    admission bound it) the standalone one-shot CLI's ``HERMES_SINGLE_QUERY_SESSION`` marker."""
+    admission bound it) the standalone one-shot CLI's ``SYNAPSE_SINGLE_QUERY_SESSION`` marker."""
     finite = finite_turn_required()
     if finite is not None:
         return finite is True
     from gateway.session_context import get_session_env
-    return get_session_env("HERMES_SINGLE_QUERY_SESSION") == "1"
+    return get_session_env("SYNAPSE_SINGLE_QUERY_SESSION") == "1"
 
 
 FINITE_CLARIFY_NOTICE = (
@@ -52,16 +52,16 @@ def finite_clarify_reply():
 
 
 def unattended_turn():
-    # `hermes -z`: nobody can answer a prompt, so the classic one-shot contract auto-approves
-    # (legacy oneshot.py set HERMES_YOLO_MODE). `-q` stays single-query (approvals.single_query_mode).
+    # `synapse -z`: nobody can answer a prompt, so the classic one-shot contract auto-approves
+    # (legacy oneshot.py set SYNAPSE_YOLO_MODE). `-q` stays single-query (approvals.single_query_mode).
     return _unattended_turn.get()
 
 
-def hermes_launched_turn():
-    """A finite turn a Hermes turn submitted (its ``chat -q`` ran under the terminal tool, or a Kanban
+def synapse_launched_turn():
+    """A finite turn a Synapse turn submitted (its ``chat -q`` ran under the terminal tool, or a Kanban
     worker): no person asked for it, so its remote repository writes are refused like the
     starting turn's (``approval.gate``). Admission only ever adds this, never clears it."""
-    return _hermes_launched_turn.get()
+    return _synapse_launched_turn.get()
 
 
 def hold_for_finite_turn(session) -> bool:
@@ -85,10 +85,10 @@ def held_for_finite_turn(session_id: str) -> bool:
 
 
 @contextmanager
-def finite_turn_scope(finite, unattended=False, hermes_launched=False):
+def finite_turn_scope(finite, unattended=False, synapse_launched=False):
     token = _finite_turn.set(finite)
     unattended_token = _unattended_turn.set(bool(finite and unattended))
-    launched_token = _hermes_launched_turn.set(bool(finite and hermes_launched))
+    launched_token = _synapse_launched_turn.set(bool(finite and synapse_launched))
     holds = _FiniteHolds() if finite is True else None
     holds_token = _finite_holds.set(holds)
     try:
@@ -104,7 +104,7 @@ def finite_turn_scope(finite, unattended=False, hermes_launched=False):
                     else:
                         _held_process_ids.pop(sid, None)
         _finite_holds.reset(holds_token)
-        _hermes_launched_turn.reset(launched_token)
+        _synapse_launched_turn.reset(launched_token)
         _unattended_turn.reset(unattended_token)
         _finite_turn.reset(token)
 
@@ -117,21 +117,21 @@ def admit_finite(params, *, submitter=None):
         raise AuthorityRefusal('invalid_params')
     if params.get('unattended') and submitter is not None and not _may_run_unattended(*submitter):
         raise AuthorityRefusal('invalid_params')
-    # Any client may say a Hermes turn launched it: the flag only takes trust away, so it needs no
+    # Any client may say a Synapse turn launched it: the flag only takes trust away, so it needs no
     # authority. ``false`` is its absence; ``true`` has a meaning only on a finite turn.
-    if 'hermes_launched' in params and (type(params['hermes_launched']) is not bool
-                                        or (params['hermes_launched'] and params.get('finite') is not True)):
+    if 'synapse_launched' in params and (type(params['synapse_launched']) is not bool
+                                        or (params['synapse_launched'] and params.get('finite') is not True)):
         raise AuthorityRefusal('invalid_params')
     if 'finite' not in params:
         return {}
     if type(params['finite']) is not bool:
         raise AuthorityRefusal('invalid_params')
     return {'finite': params['finite'], **({'unattended': True} if params.get('unattended') else {}),
-            **({'hermes_launched': True} if params.get('hermes_launched') else {})}
+            **({'synapse_launched': True} if params.get('synapse_launched') else {})}
 
 
 def _may_run_unattended(connection, ref):
-    """``hermes -z`` parity: main auto-approved only inside the one-shot's own process. Over the wire that
+    """``synapse -z`` parity: main auto-approved only inside the one-shot's own process. Over the wire that
     is the private local bootstrap ticket (no dashboard / remote identity), the session's creator (no
     operator attach) and a CLI-surface session (never a Desktop, TUI, ACP or Bot Chat others watch)."""
     from gateway.session_policy import policy_for_source
@@ -149,7 +149,7 @@ async def execute_finite_admission(authority, ref, row):
     from gateway.session_cli_turn import cli_turn_scope
     row = await execution_surface_row(authority, ref, row)
     with finite_turn_scope(row['payload'].get('finite', False), row['payload'].get('unattended') is True,
-                           row['payload'].get('hermes_launched') is True), \
+                           row['payload'].get('synapse_launched') is True), \
             surface_turn_scope(row['payload'].get('surface_v1')), \
             display_turn_scope(row['admission_id'], row['payload'].get('display_v1')), \
             submission_turn_scope(row['admission_id'], row.get('request_id'), row.get('submission_ids')), \

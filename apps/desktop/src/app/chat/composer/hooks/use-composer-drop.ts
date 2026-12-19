@@ -1,4 +1,4 @@
-import { LOCAL_CONNECTION_ID } from '@hermes/shared'
+import { LOCAL_CONNECTION_ID } from '@synapse/shared'
 import { type DragEvent as ReactDragEvent, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 
 import { connectionAuthorityKey } from '@/app/session/hooks/use-prompt-actions/submission-destination'
@@ -15,7 +15,7 @@ import {
   clipboardFileDrops,
   type DroppedFile,
   extractDroppedFiles,
-  HERMES_PATHS_MIME,
+  SYNAPSE_PATHS_MIME,
   type OsDropStagingContext,
   partitionDroppedFiles
 } from '../../hooks/use-composer-actions'
@@ -98,7 +98,7 @@ export function useComposerDrop({
   })
 
   const handleDragEnter = (event: ReactDragEvent<HTMLFormElement>) => {
-    if (!onAttachDroppedItems || !dragHasAttachments(event.dataTransfer, HERMES_PATHS_MIME)) {
+    if (!onAttachDroppedItems || !dragHasAttachments(event.dataTransfer, SYNAPSE_PATHS_MIME)) {
       return
     }
 
@@ -111,7 +111,7 @@ export function useComposerDrop({
   }
 
   const handleDragOver = (event: ReactDragEvent<HTMLFormElement>) => {
-    if (!onAttachDroppedItems || !dragHasAttachments(event.dataTransfer, HERMES_PATHS_MIME)) {
+    if (!onAttachDroppedItems || !dragHasAttachments(event.dataTransfer, SYNAPSE_PATHS_MIME)) {
       return
     }
 
@@ -187,7 +187,7 @@ export function useComposerDrop({
     requestMainFocus()
     // Webapp stages on the window's route, which can already differ from this
     // chat's owner before the paste. Reject the whole batch before its first byte.
-    if (window.hermesDesktop?.stageFileForAttach) {
+    if (window.synapseDesktop?.stageFileForAttach) {
       const active = $connection.get()
       const uploadProfile = active?.profile?.trim() || windowProfileOverride() || 'default'
       const switchTarget = connectionId && connectionId !== (active?.connectionId ?? LOCAL_CONNECTION_ID)
@@ -230,7 +230,7 @@ export function useComposerDrop({
   }, [surfaceId])
 
   const handleInputDragOver = (event: ReactDragEvent<HTMLDivElement>) => {
-    if (!dragHasAttachments(event.dataTransfer, HERMES_PATHS_MIME)) {
+    if (!dragHasAttachments(event.dataTransfer, SYNAPSE_PATHS_MIME)) {
       return
     }
 
@@ -240,7 +240,7 @@ export function useComposerDrop({
   }
 
   const handleInputDrop = (event: ReactDragEvent<HTMLDivElement>) => {
-    if (!dragHasAttachments(event.dataTransfer, HERMES_PATHS_MIME)) {
+    if (!dragHasAttachments(event.dataTransfer, SYNAPSE_PATHS_MIME)) {
       // A plain text drag within the editor mutates the DOM without a
       // React-visible beforeinput (insertFromDrop), so the undo snapshot has
       // to be banked here — before Chromium applies the move.

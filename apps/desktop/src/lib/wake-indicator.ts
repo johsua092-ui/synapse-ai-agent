@@ -14,7 +14,7 @@ function pushState(state: WakeIndicatorState): void {
   }
 
   lastState = state
-  window.hermesDesktop?.wakeIndicator?.setState(state)
+  window.synapseDesktop?.wakeIndicator?.setState(state)
 }
 
 /** How many wake detections this window has seen. A counter, not a mirror of any listener state:

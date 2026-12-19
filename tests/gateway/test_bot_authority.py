@@ -3,12 +3,12 @@ import os
 from pathlib import Path
 import subprocess
 import sys
-from tests.fixtures.child_env import hermes_child_env
+from tests.fixtures.child_env import synapse_child_env
 
 
 def test_bot_delivery_busy_retry_keeps_exact_target(tmp_path):
     root = Path(__file__).resolve().parents[2]
-    env = hermes_child_env(('PATH', 'LANG', 'TZ', 'TIRITH_ENABLED'))
+    env = synapse_child_env(('PATH', 'LANG', 'TZ', 'TIRITH_ENABLED'))
     env['PYTHONPATH'] = str(root)
     proc = subprocess.run([sys.executable, str(root / 'tests/gateway/fixtures/bot_authority_peer.py'),
                            str(tmp_path)], cwd=root, env=env, stdin=subprocess.DEVNULL,

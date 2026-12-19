@@ -85,7 +85,7 @@ WAIVABLE = {
     "install-e2e": Caller(
         "Install and update E2E",
         # The source gate requires executed coverage on every OS (install-e2e.yml source-gate).
-        coverage=re.compile(r"(?P<group>linux|macos|windows): .+ / (?:install & update|e2e|Hermes-Setup\.dmg)"),
+        coverage=re.compile(r"(?P<group>linux|macos|windows): .+ / (?:install & update|e2e|Synapse-Setup\.dmg)"),
         groups=frozenset({"linux", "macos", "windows"})),
     "bootstrap-version": Caller("Bootstrap installer release identity"),
     "windows-packaged": Caller("Windows signed-package acceptance"),

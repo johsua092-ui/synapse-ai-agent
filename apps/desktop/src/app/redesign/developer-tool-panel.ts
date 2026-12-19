@@ -64,7 +64,7 @@ const WIDTH_PROPERTY = '--developer-tool-panel-width'
  *  the token default (tokens/space.css `--portal-tool-panel-width`). Global: it is about this
  *  machine's screen, not a profile or a session. */
 export const $developerToolPanelWidth = persistentAtom<null | number>(
-  'hermes.desktop.developerToolPanelWidth',
+  'synapse.desktop.developerToolPanelWidth',
   null,
   Codecs.json<null | number>(value => (typeof value === 'number' && value > 0 ? value : null))
 )

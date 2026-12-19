@@ -1,4 +1,4 @@
-// window.hermesDesktop.userDevice: the preload surface over hermes:user-device:*.
+// window.synapseDesktop.userDevice: the preload surface over synapse:user-device:*.
 import type {
   DeviceAuthorizeRequestParams,
   DeviceCancelRequestParams,

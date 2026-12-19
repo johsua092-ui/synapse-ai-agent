@@ -15,7 +15,7 @@ from gateway.session_authority import LiveSession, SessionAuthority, admission_r
 from gateway.session_contract import SessionRef
 from gateway.session_controls import AuthorityConnection
 from gateway.session_settlement_recovery import commit_and_publish
-from hermes_cli import gateway_client
+from synapse_cli import gateway_client
 from persistence_assembly import open_persistence, profile_scope
 from tests.fixtures.storage_seed import seed_session, seed_messages
 from tui_gateway import owner_forward
@@ -44,7 +44,7 @@ class _Socket:
 async def test_long_history_forward_admits_once_and_relays_completion(tmp_path, monkeypatch):
     from gateway import session_local_recovery
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     db = open_persistence(profile_scope(home=tmp_path))
     key, emitted, resumes, history_reads = "long-chat", [], [], []
     loop = asyncio.get_running_loop()

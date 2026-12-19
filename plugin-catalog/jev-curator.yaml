@@ -1,12 +1,12 @@
 name: jev-curator
-repo: https://github.com/anpicasso/hermes-jev-curator
+repo: https://github.com/anpicasso/synapse-jev-curator
 sha: ed2f40d33743c315f3e9de9579841750a28f5b78
 subdir: plugin
 description: >-
-  TypeSafe Jev semantic governance for Hermes' native Curator: classifies
+  TypeSafe Jev semantic governance for Synapse' native Curator: classifies
   relationships between complete skill packages, produces content-hash-bound,
   fail-closed consolidation plans, and locally guards background destructive
-  skill_manage calls while Hermes retains control of backups and mutations. A
+  skill_manage calls while Synapse retains control of backups and mutations. A
   profile-scoped 60-second lifecycle debounce coalesces skill changes into dry
   refreshes. Disclosure — no egress occurs by default; after
   allow_content_egress is explicitly enabled, redacted bounded skill content is
@@ -16,9 +16,9 @@ description: >-
 maintainer: anpicasso
 tier: community
 category: automation
-requires_hermes: ">=0.23.1"
-docs_url: https://github.com/anpicasso/hermes-jev-curator/blob/ed2f40d33743c315f3e9de9579841750a28f5b78/README.md
-image: https://raw.githubusercontent.com/anpicasso/hermes-jev-curator/ed2f40d33743c315f3e9de9579841750a28f5b78/docs/banner.png
+requires_synapse: ">=0.23.1"
+docs_url: https://github.com/anpicasso/synapse-jev-curator/blob/ed2f40d33743c315f3e9de9579841750a28f5b78/README.md
+image: https://raw.githubusercontent.com/anpicasso/synapse-jev-curator/ed2f40d33743c315f3e9de9579841750a28f5b78/docs/banner.png
 version: "0.1.1"
 platforms: []
 capabilities:

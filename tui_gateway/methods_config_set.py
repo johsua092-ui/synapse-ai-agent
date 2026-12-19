@@ -6,8 +6,8 @@ Keys match exactly except ``details_mode.<section>`` (prefix) and ``_DISPLAY_TOG
 
 import os
 
-from hermes_cli.config_backend import ConfigWriteError
-from hermes_constants import INDICATOR_STYLES
+from synapse_cli.config_backend import ConfigWriteError
+from synapse_constants import INDICATOR_STYLES
 from speech.voice.live_engines import VOICE_CHAT_MODES
 
 from .method_ctx import HandlerRegistry, bind_module
@@ -26,8 +26,8 @@ class ManagedKeyError(ConfigWriteError):
 
 def _refuse_managed_keys(*key_paths: str) -> None:
     """Refuse the whole write when the managed scope pins any of these exact dotted leaves, with
-    the refusal ``hermes config set`` prints for the same key."""
-    from hermes_cli.config_store import managed_key_refusal
+    the refusal ``synapse config set`` prints for the same key."""
+    from synapse_cli.config_store import managed_key_refusal
     for key_path in key_paths:
         if msg := managed_key_refusal(key_path, "set"):
             raise ManagedKeyError(msg, code="config_key_managed")
@@ -39,14 +39,14 @@ def _refuse_managed_model_pick(reasoning_effort: str = "", result=None) -> None:
     changed), plus agent.reasoning_effort when ``--reasoning`` parses: refused whole before anything
     is switched or persisted. Without ``result`` (before resolution, or a pick queued mid-turn): the
     always-written keys. With the resolved ``result``: its exact plan, conditional clears included."""
-    from hermes_cli import managed_scope
-    from hermes_constants import parse_reasoning_effort
+    from synapse_cli import managed_scope
+    from synapse_constants import parse_reasoning_effort
     if not managed_scope.managed_config_keys():
         return
     plan = ["default", "provider", "base_url", "api_mode"]
     if result is not None:
-        from hermes_cli.config import read_user_config_raw
-        from hermes_cli.model_switch import model_selection_config_updates
+        from synapse_cli.config import read_user_config_raw
+        from synapse_cli.model_switch import model_selection_config_updates
         plan = list(model_selection_config_updates(result, read_user_config_raw().get("model")))
     effort_key = ("agent.reasoning_effort",) if parse_reasoning_effort(reasoning_effort or None) else ()
     _refuse_managed_keys(*(f"model.{key}" for key in plan), *effort_key)
@@ -106,7 +106,7 @@ def _stash_pending_model_switch(rid, key, value, session, confirmed, parsed):
     reads every iteration): stash the pick for the NEXT turn start. Selection guards run HERE (the
     only moment a confirm round-trip is possible; an unconfirmed stashed pick is dropped at turn
     start) — on a warning nothing is stashed."""
-    from hermes_cli.model_switch import resolve_persist_behavior
+    from synapse_cli.model_switch import resolve_persist_behavior
     # A persisting pick that writes a pinned key is refused NOW, not acked and dropped at turn start.
     # resolve_persist_behavior, not --global alone: persist_switch_by_default counts. Only the keys it
     # always writes: a conditional clear depends on the route resolved at turn start, where
@@ -142,7 +142,7 @@ def _cfgset_guarded(fn):
     """Setter whose uncaught exception becomes ``_err(rid, 5001, str(e))``. A config backend's
     refusal (locked key, refused value) passes through to ``config.set``'s 4002 answer, like the
     unguarded setters'."""
-    from hermes_cli.config_backend import ConfigWriteError
+    from synapse_cli.config_backend import ConfigWriteError
 
     def setter(rid, params, key, value, session):
         try:
@@ -163,7 +163,7 @@ def _set_model(rid, params, key, value, session):
         return _err(rid, 4002, "model value required")
     confirmed = bool(params.get("confirm_expensive_model", False))
     if session:
-        from hermes_cli.model_switch import parse_model_switch_args
+        from synapse_cli.model_switch import parse_model_switch_args
         sid = params.get("session_id", "")
         parsed_flags = parse_model_switch_args(value)
         # Compute-host sessions ALWAYS defer, busy or idle. Their live agent is in
@@ -202,11 +202,11 @@ def _set_model(rid, params, key, value, session):
         # --once keeps its specific 5001; other sessionless model sets 4001 so
         # --global cannot persist profile defaults before session.create (#106397:
         # an older Desktop client sent a fresh-draft pick this way).
-        from hermes_cli.model_switch import parse_model_switch_args
+        from synapse_cli.model_switch import parse_model_switch_args
         if parse_model_switch_args(str(value)).is_once:
             result = _apply_model_switch("", {"agent": None}, value, confirm_expensive_model=confirmed)
         else:
-            # One string for every client: the Ink TUI (dashboard /chat, `hermes --tui`) has no
+            # One string for every client: the Ink TUI (dashboard /chat, `synapse --tui`) has no
             # Settings; the dashboard has a Models page; only the Desktop has Settings -> Models.
             return _err(rid, 4001, "config.set model requires a live session; to change the "
                         "profile default run /setup, or use the Models page (dashboard) / "
@@ -237,7 +237,7 @@ def _set_fast(rid, params, key, value, session):
         return _err(rid, 4002, f"unknown fast mode: {value}")
     overrides = None
     if nv in ("fast", "ultrafast"):
-        from hermes_cli.models import resolve_fast_mode_overrides
+        from synapse_cli.models import resolve_fast_mode_overrides
         if agent is not None:
             target_model = getattr(agent, "model", None)
         else:  # a pre-build session may carry a picked model (desktop draft): validate against THAT
@@ -297,7 +297,7 @@ def _set_verbose(rid, params, key, value, session):
 
 def _set_focus(rid, params, key, value, session):
     # /verbose focus: enabling stashes the configured tool_progress mode and pins it "off"; disabling restores.
-    from hermes_cli.focus_view import FOCUS_TOOL_PROGRESS_MODE, normalize_tool_progress_mode, resolve_focus_arg
+    from synapse_cli.focus_view import FOCUS_TOOL_PROGRESS_MODE, normalize_tool_progress_mode, resolve_focus_arg
     d_f = _display_cfg()
     cur_focus = bool(d_f.get("focus_view", False))
     action, target = resolve_focus_arg(str(value or ""), cur_focus)
@@ -352,11 +352,11 @@ def _set_yolo(rid, params, key, value, session):
         enable = toggle_session_yolo(session["session_key"], _BOOL_WORDS.get(raw), persist=persist)
         _emit_session_info(params.get("session_id", ""), session)
     else:
-        enable = _BOOL_WORDS.get(raw, not is_truthy_value(os.environ.get("HERMES_YOLO_MODE")))
+        enable = _BOOL_WORDS.get(raw, not is_truthy_value(os.environ.get("SYNAPSE_YOLO_MODE")))
         if enable:
-            os.environ["HERMES_YOLO_MODE"] = "1"
+            os.environ["SYNAPSE_YOLO_MODE"] = "1"
         else:
-            os.environ.pop("HERMES_YOLO_MODE", None)
+            os.environ.pop("SYNAPSE_YOLO_MODE", None)
     return _kv(rid, key, "1" if enable else "0", scope=scope if scope == "global" else "session")
 
 
@@ -380,7 +380,7 @@ def _reasoning_route(session) -> tuple:
     if isinstance(override, dict) and override.get("model"):
         return (override.get("provider"), override["model"], override.get("base_url"), override.get("api_mode"))
     try:
-        from hermes_cli.config import load_config_readonly
+        from synapse_cli.config import load_config_readonly
         model_cfg = (load_config_readonly() or {}).get("model") or {}
     except (OSError, ValueError):
         model_cfg = {}
@@ -392,7 +392,7 @@ def _reasoning_route(session) -> tuple:
 
 @_cfgset_guarded
 def _set_reasoning(rid, params, key, value, session):
-    from hermes_constants import parse_reasoning_effort
+    from synapse_constants import parse_reasoning_effort
     arg = _word(value)
     scope = _word(params.get("scope"))
     for words, reported, fields, thinking, show in _REASONING_DISPLAY_WORDS:
@@ -402,7 +402,7 @@ def _set_reasoning(rid, params, key, value, session):
                 session["show_reasoning"] = show
             return _kv(rid, key, reported)
     parsed = parse_reasoning_effort(arg)
-    from hermes_cli.reasoning_persistent import persistent_rejection
+    from synapse_cli.reasoning_persistent import persistent_rejection
     refusal = persistent_rejection(arg, *_reasoning_route(session)) if arg == "persistent" else None
     if parsed is None or refusal:
         return _err(rid, 4002, refusal or f"unknown reasoning value: {value}")
@@ -516,7 +516,7 @@ def _set_cwd(rid, params, key, value, session):
     _write_config_key("terminal.cwd", cwd)
     # ``TERMINAL_CWD`` belongs to the launch process. Keep launch-profile updates live, but never
     # publish an explicit or session-bound secondary profile's cwd into that process-wide carrier.
-    if Path(get_hermes_home()).resolve() == Path(_hermes_home).resolve():
+    if Path(get_synapse_home()).resolve() == Path(_synapse_home).resolve():
         os.environ["TERMINAL_CWD"] = cwd
     return _kv(rid, "terminal.cwd", cwd, cwd=cwd, branch=git_probe.branch(cwd))
 
@@ -532,8 +532,8 @@ def _set_prompt(rid, params, key, value, session):
 def _set_personality(rid, params, key, value, session):
     _refuse_managed_keys("display.personality")  # persist_personality writes it without this check
     pname, new_prompt = _validate_personality(str(value or ""), _load_cfg_raw())
-    # Persists via hermes_cli.personality (single owner), never the user-owned system prompt.
-    from hermes_cli.personality import persist_personality
+    # Persists via synapse_cli.personality (single owner), never the user-owned system prompt.
+    from synapse_cli.personality import persist_personality
     persist_personality(pname)
     history_reset, info = _apply_personality_to_session(params.get("session_id", ""), session, new_prompt, pname)
     return _kv(rid, key, str(value or "none"), history_reset=history_reset,
@@ -600,10 +600,10 @@ def _(rid, params: dict) -> dict:
         handler = _set_display_toggle
     if handler is None:
         return _err(rid, 4002, f"unknown config key: {key}")
-    from hermes_cli.config_backend import ConfigWriteError
+    from synapse_cli.config_backend import ConfigWriteError
     try:
         return handler(rid, params, key, value, session)
-    except ManagedKeyError as exc:  # administrator-pinned (`hermes config set` refuses it too): nothing saved
+    except ManagedKeyError as exc:  # administrator-pinned (`synapse config set` refuses it too): nothing saved
         return _err(rid, 4030, str(exc))
     except ConfigWriteError as exc:  # a locked key or a value the config backend refused: nothing saved
         return _err(rid, 4002, str(exc))

@@ -15,7 +15,7 @@ import pytest
 import pm.workspace as ws
 
 QQBOT = (
-    '[project]\nname = "hermes-qqbot"\nversion = "2.0.0"\nreadme = "README.md"\n'
+    '[project]\nname = "synapse-qqbot"\nversion = "2.0.0"\nreadme = "README.md"\n'
     'description = "QQ Bot platform"\nrequires-python = ">=3.11"\n'
     'dependencies = ["httpx>=0.27", "aiohttp>=3.9"]\n'
     '[project.optional-dependencies]\nsilk = ["pilk>=0.2.4,<0.3"]\n'
@@ -97,7 +97,7 @@ def test_shared_virtual_member_snapshots_only_its_metadata(tmp_path):
     qqbot = next(member for member in members if member.parent.name == "plugin-sources")
     assert sorted(path.name for path in qqbot.iterdir()) == ["pyproject.toml"]
     project = tomllib.loads((qqbot / "pyproject.toml").read_text(encoding="utf-8"))["project"]
-    assert project == {"name": f"hermes-plugin-{qqbot.name}", "version": "2.0.0", "requires-python": ">=3.11",
+    assert project == {"name": f"synapse-plugin-{qqbot.name}", "version": "2.0.0", "requires-python": ">=3.11",
                        "dependencies": ["httpx>=0.27", "aiohttp>=3.9"],
                        "optional-dependencies": {"silk": ["pilk>=0.2.4,<0.3"]}}
     assert [path.name for path in (root / "plugin-sources").iterdir()] == [qqbot.name]

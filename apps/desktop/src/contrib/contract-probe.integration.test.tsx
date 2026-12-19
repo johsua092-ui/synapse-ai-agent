@@ -275,7 +275,7 @@ it('paints a contributed theme from its own palette in both shells', () => {
 
     const root = window.document.documentElement
     const result = {
-      theme: root.dataset.hermesTheme,
+      theme: root.dataset.synapseTheme,
       custom: root.hasAttribute('data-custom-skin'),
       background: root.style.getPropertyValue('--theme-background-seed'),
       foreground: root.style.getPropertyValue('--theme-foreground'),

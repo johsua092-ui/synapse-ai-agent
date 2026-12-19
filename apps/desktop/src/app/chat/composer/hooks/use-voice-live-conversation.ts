@@ -55,10 +55,10 @@ interface VoiceLiveConversationOptions {
   enabled: boolean
   /** Which live engine to mount (latched at conversation start). */
   mode?: LiveEngineMode
-  /** Redirect the Hermes turn already running (`session.redirect`); false when refused. */
+  /** Redirect the Synapse turn already running (`session.redirect`); false when refused. */
   onSteer?: (text: string) => Promise<boolean> | boolean
   /** Hand the running turn what the user said that the voice did not hand off (`session.steer`, a
-   *  hidden note: Hermes applies it if it changes the task); false when the turn could not take it. */
+   *  hidden note: Synapse applies it if it changes the task); false when the turn could not take it. */
   onAside?: (text: string) => Promise<boolean> | boolean
   onFatalError?: () => void
   /** The session for `mode` would not start (not a microphone error). Return true when the caller
@@ -69,11 +69,11 @@ interface VoiceLiveConversationOptions {
   onAuthFallback?: (fallback: LiveAuthFallback, mode: LiveEngineMode) => void
   /** Start a new call after the service ended this one (the end notice's "Call again"). */
   onReconnect?: () => void
-  /** Interrupt the in-flight Hermes turn (Stop-button seam). Fired when a new
+  /** Interrupt the in-flight Synapse turn (Stop-button seam). Fired when a new
    *  delegation supersedes one still running. */
   onInterrupt?: () => Promise<void> | void
   onStopWord?: () => void
-  /** Submit a Hermes turn: `text` is the user's last words (the bubble and the
+  /** Submit a Synapse turn: `text` is the user's last words (the bubble and the
    *  persisted row), `voiceContext` the recent spoken exchange for the model. */
   onSubmit: (text: string, voiceContext: string) => Promise<void> | void
   /** The voice starts a line in its own words: where to show it once it is over (bound now, to
@@ -125,12 +125,12 @@ export function liveEndedMessage(
  * Live voice conversation engine (GPT-Live, Grok Voice or Gemini Live, from
  * `LIVE_ENGINES`) — same public shape as `useVoiceConversation` so the
  * composer can mount either from `voice.voice_chat_mode`. Hanging up closes
- * the vendor session only: a delegated Hermes turn still running finishes in
+ * the vendor session only: a delegated Synapse turn still running finishes in
  * the chat.
  *
  * Status mapping: `listening` = session up, voice idle; `speaking` = the
  * remote track is producing audio; `thinking` = a delegation is in flight in
- * Hermes. There is no `transcribing` phase: the voice model owns speech.
+ * Synapse. There is no `transcribing` phase: the voice model owns speech.
  */
 export function useVoiceLiveConversation({
   busy,
@@ -225,7 +225,7 @@ export function useVoiceLiveConversation({
   const floorRef = useRef(initialFloor)
   // Bumped by every delegation: a steer refused after a newer request or a cancel must not resubmit.
   const delegationGenRef = useRef(0)
-  // This call has handed Hermes a task: a status question is about it.
+  // This call has handed Synapse a task: a status question is about it.
   const taskInCallRef = useRef(false)
   // The last user words a delegation took (`delegationPrompt`'s `delegatedThrough`): a later request
   // must not repeat them. A new call's fragments are new objects, so it starts clean.
@@ -234,7 +234,7 @@ export function useVoiceLiveConversation({
   // that then arrives with no newer words is for those words (its restating ack read as an answer).
   const captionTakenFromRef = useRef<null | { from: LiveTranscriptFragment | null }>(null)
   const progressCadenceRef = useRef(new ProgressCadence())
-  // Hermes' reply is playing: later sentences follow it without waiting for silence, until the
+  // Synapse' reply is playing: later sentences follow it without waiting for silence, until the
   // user speaks over it (then the voice answers them first, and the rest waits for quiet).
   const resultFlowingRef = useRef(false)
   // The card asked aloud and the user's spoken answer to it.
@@ -250,7 +250,7 @@ export function useVoiceLiveConversation({
       })
   )
 
-  // The voice's own words as chat captions; what it reads for Hermes the transport marks `relayed`.
+  // The voice's own words as chat captions; what it reads for Synapse the transport marks `relayed`.
   const [spokenLines] = useState(
     () =>
       new LiveVoiceCaptions({
@@ -312,12 +312,12 @@ export function useVoiceLiveConversation({
     seedHistory
   }
 
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
+  // eslint-disable-next-line synapse-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
   useEffect(() => {
     enabledRef.current = enabled
   }, [enabled])
 
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
+  // eslint-disable-next-line synapse-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
   useEffect(() => {
     busyRef.current = busy
   }, [busy])
@@ -504,22 +504,22 @@ export function useVoiceLiveConversation({
     }
 
     /** A status question about this call's task ("how far along are you?") is the voice's to answer
-     *  from the task's state, never a Hermes turn: one would interrupt the task, or answer it a second
+     *  from the task's state, never a Synapse turn: one would interrupt the task, or answer it a second
      *  time once it is done. An answer that finished while the user asked is still said, once, when
      *  they stop (the reply drive). */
     const asksStatus = (prompt: string, action: VoiceLiveDelegationOptions['action']) =>
       action !== 'cancel' && taskInCallRef.current && isVoiceStatusQuestion(prompt)
 
-    /** Not a Hermes turn: a status question (above), or a hand-off with nothing the user said and
+    /** Not a Synapse turn: a status question (above), or a hand-off with nothing the user said and
      *  no request the engine named. That one is the voice's own words: GPT-Live at call start voiced
      *  an invented "user" question and delegated it, and the transcript filed as the request had
-     *  Hermes answer it. A hand-off carries only words the user's input transcription produced. */
-    const notForHermes = (prompt: string, action: VoiceLiveDelegationOptions['action']) =>
+     *  Synapse answer it. A hand-off carries only words the user's input transcription produced. */
+    const notForSynapse = (prompt: string, action: VoiceLiveDelegationOptions['action']) =>
       (action !== 'cancel' && !prompt) || asksStatus(prompt, action)
 
     /** A status question said in the same breath as a change ("…swap Paris for Rome. How's it
      *  going?": one utterance, the pause between them is under the settle) is still the voice's to
-     *  answer: only the change reaches Hermes. A bare status question stays whole for asksStatus. */
+     *  answer: only the change reaches Synapse. A bare status question stays whole for asksStatus. */
     const withoutTaskStatus = (prompt: string, action: VoiceLiveDelegationOptions['action']) =>
       (action !== 'cancel' && taskInCallRef.current && withoutStatusQuestions(prompt)) || prompt
 
@@ -658,9 +658,9 @@ export function useVoiceLiveConversation({
         const ignored =
           options?.action === 'aside'
             ? // Judged whole: "Use Rome. How's it going?" is a change even though "Use Rome." alone is
-              // too short to read as one; Hermes still gets only the change (heardPrompt).
+              // too short to read as one; Synapse still gets only the change (heardPrompt).
               !(await asideForTask(utterance, options.request ?? ''))
-            : notForHermes(heardPrompt, options?.action)
+            : notForSynapse(heardPrompt, options?.action)
 
         if (ignored) {
           // The voice answers a status question itself: those words are handled, never the next
@@ -688,7 +688,7 @@ export function useVoiceLiveConversation({
           return
         }
 
-        // What the user just said became a Hermes request: its prompt row shows it.
+        // What the user just said became a Synapse request: its prompt row shows it.
         spokenLines.delegated()
 
         // "The second one." / "Yes, go ahead." answers the card the turn is blocked on, not a new task.
@@ -761,7 +761,7 @@ export function useVoiceLiveConversation({
           refreshStatus()
           void Promise.resolve(latest.current.onSubmit(prompt, turnContext)).catch(error => {
             notifyError(error, voiceCopy.liveDelegationFailed)
-            session.speak(delegationId, 'Sorry, I could not reach Hermes for that request.')
+            session.speak(delegationId, 'Sorry, I could not reach Synapse for that request.')
             setDelegation(null)
             refreshStatus()
           })
@@ -848,10 +848,10 @@ export function useVoiceLiveConversation({
     voiceCopy
   ])
 
-  // Drive the reply back into the voice: stream commentary as Hermes writes
+  // Drive the reply back into the voice: stream commentary as Synapse writes
   // it (sentence-chunked), quiet tool progress as thinking appends, and clear
   // the delegation when the turn settles.
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- turn-coordination refs (delegation id / spoken cursor), not atom mirrors
+  // eslint-disable-next-line synapse-desktop/no-atom-mirrored-ref -- turn-coordination refs (delegation id / spoken cursor), not atom mirrors
   useEffect(() => {
     const session = sessionRef.current
     const delegationId = delegationRef.current
@@ -966,7 +966,7 @@ export function useVoiceLiveConversation({
 
       // Idle must hold for a moment before the turn counts as over: the first submit in a new chat
       // re-homes the draft onto its real session, and a steer seals the partial answer and restarts
-      // the turn, and busy reads false for a beat in both while Hermes is still working.
+      // the turn, and busy reads false for a beat in both while Synapse is still working.
       const idleSettled = idleSinceRef.current !== null && now - idleSinceRef.current >= idleHoldMsRef.current
 
       const response = corrections.speakable(latest.current.pendingResponse(), {
@@ -1039,7 +1039,7 @@ export function useVoiceLiveConversation({
   // up starts that engine. Declared before the enable effect, so the first start is that effect's.
   const effectModeRef = useRef(mode)
 
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- last-seen engine, not an atom mirror
+  // eslint-disable-next-line synapse-desktop/no-atom-mirrored-ref -- last-seen engine, not an atom mirror
   useEffect(() => {
     if (mode === effectModeRef.current) {
       return
@@ -1052,7 +1052,7 @@ export function useVoiceLiveConversation({
     }
   }, [enabled, mode, start])
 
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
+  // eslint-disable-next-line synapse-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
   useEffect(() => {
     if (enabled && !wasEnabledRef.current) {
       void start()

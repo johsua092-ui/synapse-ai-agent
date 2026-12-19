@@ -10,7 +10,7 @@
  *
  * Every query key and the persisted board selection are scoped by the ACTIVE
  * CONNECTION (`host.state.connectionId`): a board lives on ONE gateway, so a
- * connection switch must be a clean cache miss (the hermes-bots roster
+ * connection switch must be a clean cache miss (the synapse-bots roster
  * pattern), and each gateway remembers its own selected board instead of
  * pinning a slug the next gateway 404s on.
  */
@@ -25,7 +25,7 @@ import {
   type PluginTranslate,
   queryClient,
   useValue
-} from '@hermes/plugin-sdk'
+} from '@synapse/plugin-sdk'
 
 // Native completion notification.
 import { bindCompletionNotify, type CompletionEvent, onKanbanEventsFrame } from './completion-notify'
@@ -445,7 +445,7 @@ export const fetchBoards = () => call<BoardsResponse>('/boards')
 
 export const fetchProfiles = () => call<{ profiles: KanbanProfile[] }>('/profiles')
 
-/** First-class Hermes projects, for scoping a board's default workspace. */
+/** First-class Synapse projects, for scoping a board's default workspace. */
 /** Every agent's projects, each tagged with its owning agent (boards are shared by all agents). */
 export async function fetchAgentProjects(): Promise<{ projects: KanbanAgentProject[] }> {
   const { projects } = await call<{ projects: Array<Omit<KanbanAgentProject, 'profile'> & { profile?: string }> }>(

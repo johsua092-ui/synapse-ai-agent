@@ -3,7 +3,7 @@ import { act, renderHook } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type * as SessionsApi from '@/api/sessions'
-import type { SessionInfo, SidebarSessionsResponse } from '@/hermes'
+import type { SessionInfo, SidebarSessionsResponse } from '@/synapse'
 import type * as GatewayStore from '@/store/gateway'
 import { recordPortalBackendProjectSupport } from '@/store/portal-projects'
 import { persistPortalSessionMembership } from '@/store/portal-projects-sync'
@@ -17,7 +17,7 @@ import { useSessionListActions } from './use-session-list-actions'
 const listSidebarSessions = vi.fn()
 const setSessionProjectMembershipRemote = vi.fn()
 
-vi.mock('@/hermes', async importOriginal => ({
+vi.mock('@/synapse', async importOriginal => ({
   ...(await importOriginal<Record<string, unknown>>()),
   getCronJobs: async () => [],
   listSidebarSessions: (...args: unknown[]) => listSidebarSessions(...args)

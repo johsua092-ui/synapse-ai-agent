@@ -1,6 +1,6 @@
 """Live, tail-able transcripts for delegated subagents.
 
-One append-only log per child under ``<hermes_home>/cache/delegation/live/
+One append-only log per child under ``<synapse_home>/cache/delegation/live/
 <delegation_id>/task-<n>.log``, pre-created with a header at dispatch (so
 ``tail -f`` attaches immediately). Per-session Docker keeps these paths on the host;
 other remote terminal backends may mount ``cache/delegation`` read-only, so
@@ -49,17 +49,17 @@ def show_transcript_paths() -> bool:
 
 
 def live_transcript_root(home: Optional[Path] = None) -> Path:
-    """Root directory for live transcripts (profile-safe, never ~/.hermes).
+    """Root directory for live transcripts (profile-safe, never ~/.synapse).
 
     Pass ``home`` when the caller holds stable parent-owned profile state
-    (e.g. the parent agent's SessionDB path). Ambient ``get_hermes_home()``
+    (e.g. the parent agent's SessionDB path). Ambient ``get_synapse_home()``
     consults a ContextVar that raw ``threading.Thread`` boundaries drop, so
     in a multi-profile process an ambient resolve can land transcripts under
-    whatever profile the process-wide ``HERMES_HOME`` names at that moment
+    whatever profile the process-wide ``SYNAPSE_HOME`` names at that moment
     (#91996).
     """
-    from hermes_constants import get_hermes_dir
-    return get_hermes_dir("cache/delegation", "delegation_cache", home=home) / "live"
+    from synapse_constants import get_synapse_dir
+    return get_synapse_dir("cache/delegation", "delegation_cache", home=home) / "live"
 
 
 @contextmanager
@@ -118,7 +118,7 @@ class LiveTranscriptWriter:
             d.mkdir(parents=True, exist_ok=True)
             path = d / f"task-{task_index}.log"
             path.write_text(
-                "=== Hermes subagent live transcript ===\n"
+                "=== Synapse subagent live transcript ===\n"
                 f"delegation: {delegation_id}   task: {task_index}\n"
                 f"goal: {_redact(goal_line)}\n"  # header bypasses event(), so redact here too
                 f"started: {time.strftime(_TIME_FMT)}\n"

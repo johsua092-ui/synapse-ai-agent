@@ -30,7 +30,7 @@ import { $localModelsEnabled } from '@/store/local-models-flag'
 import { localModelsKey, localModelsOwner } from '@/store/local-runtime-jobs'
 import { $visibleModels } from '@/store/model-visibility'
 import { $shellChoice } from '@/store/shell-variant'
-import type { LocalRuntimeJob } from '@/types/hermes'
+import type { LocalRuntimeJob } from '@/types/synapse'
 
 import { ModelCatalogMenu, ModelMenuCloseContext, type ModelMenuController } from '../../model-catalog-menu'
 import { resetRecentModels } from '../filter-state'
@@ -45,7 +45,7 @@ beforeAll(() => {
 const getGlobalModelOptions = vi.fn()
 const closeMenu = vi.fn()
 
-vi.mock('@/hermes', () => ({
+vi.mock('@/synapse', () => ({
   getGlobalModelOptions: (...args: unknown[]) => getGlobalModelOptions(...args),
   getLocalModelsJobs: vi.fn(async () => {
     const { localModelsKey, localModelsOwner } = await import('@/store/local-runtime-jobs')

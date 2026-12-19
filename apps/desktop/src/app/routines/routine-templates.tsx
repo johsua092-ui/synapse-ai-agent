@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { SearchField } from '@/components/ui/search-field'
 import { Skeleton } from '@/components/ui/skeleton'
-import type { AutomationBlueprint } from '@/hermes'
+import type { AutomationBlueprint } from '@/synapse'
 import { useI18n } from '@/i18n'
 
 import { capitalized } from './routine-schedule'

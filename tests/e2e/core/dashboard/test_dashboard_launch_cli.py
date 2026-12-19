@@ -1,7 +1,7 @@
-"""``hermes dashboard`` hands the browser its session token through a one-use launch link, and only
+"""``synapse dashboard`` hands the browser its session token through a one-use launch link, and only
 on a terminal: output that goes to a pipe or a service manager's log never carries a live link.
 
-Real CLI processes over real loopback sockets: the first ``hermes dashboard`` writes to a pipe (as under
+Real CLI processes over real loopback sockets: the first ``synapse dashboard`` writes to a pipe (as under
 a service manager); a second one, run from a terminal (a pty), reattaches to it and prints a link minted
 with the token the first wrote user-only beside its host record. Spending that link over a real socket
 runs the Linux owner check on the connection.
@@ -21,7 +21,7 @@ from . import _helpers as H
 
 pytestmark = pytest.mark.platforms("linux")
 
-_INSTRUCTION = "Run `hermes dashboard` in a terminal"
+_INSTRUCTION = "Run `synapse dashboard` in a terminal"
 
 
 @pytest.fixture(scope="module")
@@ -36,8 +36,8 @@ def dash(tmp_path_factory: pytest.TempPathFactory):
 
 
 def _second_dashboard(dash: H.Dashboard, *, terminal: bool) -> str:
-    argv = [sys.executable, "-m", "hermes_cli.main", "dashboard", "--no-open", "--skip-build"]
-    env = dash.sb.env({"HERMES_WEB_DIST": str(dash.sb.root / "web_dist")})
+    argv = [sys.executable, "-m", "synapse_cli.main", "dashboard", "--no-open", "--skip-build"]
+    env = dash.sb.env({"SYNAPSE_WEB_DIST": str(dash.sb.root / "web_dist")})
     if not terminal:
         done = subprocess.run(argv, cwd=str(dash.sb.home), env=env, stdin=subprocess.DEVNULL,
                               capture_output=True, text=True, timeout=120, check=False)
@@ -88,10 +88,10 @@ def test_a_second_dashboard_in_a_terminal_prints_a_link_that_signs_a_tab_in(dash
     page = dash.http.get("/webapp/launch")
     assert page.status_code == 200 and dash.token not in page.text
     ticket = parse_qs(urlsplit(link).fragment)["ticket"][0]
-    spent = dash.http.post("/webapp/window-session", headers={"Origin": dash.base, "X-Hermes-Window-Ticket": ticket})
+    spent = dash.http.post("/webapp/window-session", headers={"Origin": dash.base, "X-Synapse-Window-Ticket": ticket})
     assert spent.status_code == 200, spent.text
     assert spent.json()["token"] == dash.token
     assert dash.http.get("/api/config", headers={H.TOKEN_HEADER: spent.json()["token"]}).status_code == 200
-    again = dash.http.post("/webapp/window-session", headers={"Origin": dash.base, "X-Hermes-Window-Ticket": ticket})
+    again = dash.http.post("/webapp/window-session", headers={"Origin": dash.base, "X-Synapse-Window-Ticket": ticket})
     assert again.status_code == 403
     assert re.search(r"Managing profile 'default'", printed)

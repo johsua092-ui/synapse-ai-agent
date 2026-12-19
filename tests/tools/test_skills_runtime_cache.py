@@ -35,7 +35,7 @@ def skill_tree(tmp_path, monkeypatch):
     _write(src, "scripts/helper.py", "ANSWER = 1\n")
     _write(src, "references/notes.md", "Shipped reference.\n")
     skills = base / "skills"
-    monkeypatch.setattr(ss, "HERMES_HOME", base)
+    monkeypatch.setattr(ss, "SYNAPSE_HOME", base)
     monkeypatch.setattr(ss, "SKILLS_DIR", skills)
     monkeypatch.setattr(ss, "MANIFEST_FILE", skills / ".bundled_manifest")
     monkeypatch.setattr(ss, "_get_bundled_dir", lambda: bundled)

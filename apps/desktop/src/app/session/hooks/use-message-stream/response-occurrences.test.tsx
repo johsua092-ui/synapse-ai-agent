@@ -1,9 +1,9 @@
-import type { GatewayEventName } from '@hermes/shared'
+import type { GatewayEventName } from '@synapse/shared'
 import { act, cleanup } from '@testing-library/react'
 import { afterEach, expect, it } from 'vitest'
 
 import { type ChatMessage, chatMessageText, toChatMessages } from '@/lib/chat-messages'
-import type { SessionMessage } from '@/types/hermes'
+import type { SessionMessage } from '@/types/synapse'
 
 import { renderMessageStream } from './test-harness'
 

@@ -21,7 +21,7 @@ it("a pop-out's failed first dial parks on its own Cloud machine, never the app'
   $connectionsRegistry.set({ connections: [cloudRow('owl'), cloudRow('lark')], primary: 'owl' } as never)
   window.history.replaceState(null, '', '/?win=secondary&connectionId=lark&profile=default')
 
-  expect(parkCloudPrimaryBoot(new Error('Timed out connecting to Hermes backend after 8000ms'), () => true)).toBe(true)
+  expect(parkCloudPrimaryBoot(new Error('Timed out connecting to Synapse backend after 8000ms'), () => true)).toBe(true)
   expect($primaryGatewayRoute.get().connectionId).toBe('lark')
 })
 
@@ -32,7 +32,7 @@ it('a pop-out opened onto a machine that is not a Cloud row keeps its own recove
   } as never)
   window.history.replaceState(null, '', '/?win=secondary&connectionId=box&profile=default')
 
-  expect(parkCloudPrimaryBoot(new Error('Timed out connecting to Hermes backend after 8000ms'), () => true)).toBe(false)
+  expect(parkCloudPrimaryBoot(new Error('Timed out connecting to Synapse backend after 8000ms'), () => true)).toBe(false)
   expect($primaryGatewayRoute.get().connectionId).toBeNull()
 })
 

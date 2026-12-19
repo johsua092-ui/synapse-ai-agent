@@ -11,7 +11,7 @@ from agent.prompt_builder import build_skills_system_prompt, clear_skills_system
 from agent.skill_utils import SKILL_PROMPT_DESC_LIMIT, clip_skill_description
 from agent.skills_index_delta import index_entries
 
-LONG = "Use when cutting, publishing, or abandoning a hermes-agent release and its notes."
+LONG = "Use when cutting, publishing, or abandoning a synapse-agent release and its notes."
 
 
 @pytest.fixture(autouse=True)
@@ -28,14 +28,14 @@ def _skill(root, rel, desc):
 
 
 def test_index_rows_carry_each_name_once_and_never_a_half_word(monkeypatch, tmp_path):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     skills = tmp_path / "skills"
     _skill(skills, "creative/ascii-art", "ASCII art banners.")
     _skill(skills, "creative/pixel-art", "Pixel art sprites.")
     (skills / "creative" / "DESCRIPTION.md").write_text(
         "---\ndescription: Creative content generation and visual design tools.\n---\n", encoding="utf-8")
     _skill(skills, "computer-use", "Drive the desktop.")  # a top-level skill is its own category
-    _skill(skills, "github/hermes-release", LONG)
+    _skill(skills, "github/synapse-release", LONG)
 
     prompt = build_skills_system_prompt()
     block = re.search(r"<available_skills>\n(.*?)\n</available_skills>", prompt, re.DOTALL).group(1)
@@ -43,14 +43,14 @@ def test_index_rows_carry_each_name_once_and_never_a_half_word(monkeypatch, tmp_
 
     assert "  creative:" in lines and "Creative content generation" not in block
     assert "  - computer-use: Drive the desktop." in lines and "  computer-use:" not in lines
-    release = next(line for line in lines if "hermes-release" in line)
-    assert release.startswith("  - hermes-release: ")
+    release = next(line for line in lines if "synapse-release" in line)
+    assert release.startswith("  - synapse-release: ")
     shown = release.split(": ", 1)[1]
     assert len(shown) <= SKILL_PROMPT_DESC_LIMIT and shown.endswith("...")
     kept = shown[:-3]
     assert LONG.startswith(kept) and LONG[len(kept)] in " ,"  # cut lands between words
     # The turn-delta parser reads flattened rows like nested ones.
-    assert set(index_entries(prompt)) == {"ascii-art", "pixel-art", "computer-use", "hermes-release"}
+    assert set(index_entries(prompt)) == {"ascii-art", "pixel-art", "computer-use", "synapse-release"}
 
 
 @pytest.mark.parametrize("sep", ["\t", "\u00a0"], ids=["tab", "nbsp"])
@@ -71,7 +71,7 @@ def test_line_breaks_in_a_description_keep_each_skill_one_row(monkeypatch, tmp_p
     """A YAML literal block or an escaped Unicode line separator must not split a row: the delta
     parser reads rows by line, so a wrapped bullet became a phantom skill and the real row lost
     its tail. Tabs and NBSP are word spacing, not row ends, and stay as written."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     monkeypatch.setattr("agent.prompt_builder.get_skill_desc_limit", lambda: 200)
     skills = tmp_path / "skills"
     _skill(skills, "notes/literal", "|\n  Take notes.\n  - ghost: not a skill\n  Tab\there.")
@@ -86,18 +86,18 @@ def test_line_breaks_in_a_description_keep_each_skill_one_row(monkeypatch, tmp_p
 def test_index_desc_limit_widens_the_index_and_rebuilds_a_stale_snapshot(monkeypatch, tmp_path):
     """skills.index_desc_limit shows the full description; flipping it back clips again even though
     no SKILL.md changed (the on-disk snapshot and LRU must not serve rows clipped at the old width)."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-    _skill(tmp_path / "skills", "github/hermes-release", LONG)
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
+    _skill(tmp_path / "skills", "github/synapse-release", LONG)
     config = tmp_path / "config.yaml"
 
     def release_row(fresh_process: bool):
         if fresh_process:  # drop only the in-process LRU; the disk snapshot stays
             clear_skills_system_prompt_cache()
-        return index_entries(build_skills_system_prompt())["hermes-release"]
+        return index_entries(build_skills_system_prompt())["synapse-release"]
 
     assert release_row(fresh_process=False).endswith("...")
     config.write_text("skills:\n  index_desc_limit: 200\n", encoding="utf-8")
-    assert release_row(fresh_process=False) == f"  - hermes-release: {LONG}"  # LRU must not serve the old width
+    assert release_row(fresh_process=False) == f"  - synapse-release: {LONG}"  # LRU must not serve the old width
     config.write_text("skills:\n  index_desc_limit: 5\n", encoding="utf-8")  # below the floor: 60
     assert release_row(fresh_process=True).endswith("...")  # nor the disk snapshot
     config.write_text("skills:\n  index_desc_limit: \"\u00b2\"\n", encoding="utf-8")  # isdigit() but not int()

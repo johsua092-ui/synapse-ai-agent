@@ -5,7 +5,7 @@ import time
 import psutil
 import pytest
 
-from hermes_cli.process_identity import worker_birth
+from synapse_cli.process_identity import worker_birth
 from agent.runtime_session_store import RuntimeSessionStore
 from persistence.core.errors import AuthorityRefusal
 from tests.fixtures.storage_holder import raw_holder
@@ -132,13 +132,13 @@ def test_a_full_report_budget_reaches_the_worker_model_and_keeps_its_store_writa
     from agent import runtime_session_store
     from agent.subagents import background, worker_ledger
     from gateway.session_worker_delegation import persist_worker_delegation
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from synapse_constants import reset_synapse_home_override, set_synapse_home_override
     from persistence.authority import coordination as coordination_spec
     monkeypatch.setattr(runtime_session_store, '_worker_process', True)
     monkeypatch.setattr(worker_ledger, '_store', None)
     monkeypatch.setattr(coordination_spec, 'DELEGATION_MAX_DURABLE_PENDING', 1)
     background._reset_for_tests()
-    token = set_hermes_home_override(str(tmp_path))
+    token = set_synapse_home_override(str(tmp_path))
     db = storage_handle(tmp_path)
     seed_session(db, 'parent', 'cli')
     handle = storage_handle(tmp_path)
@@ -175,5 +175,5 @@ def test_a_full_report_budget_reaches_the_worker_model_and_keeps_its_store_writa
     finally:
         store.close()
         db.close()
-        reset_hermes_home_override(token)
+        reset_synapse_home_override(token)
         background._reset_for_tests()

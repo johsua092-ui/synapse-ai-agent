@@ -4,7 +4,7 @@ sha: 653cc8426a01d767c1cf7a7045306d246492f38f
 subdir: plugin
 description: >-
   Personal portfolio ledger, market data and Agent-run research. Connect to the
-  official OAuth MCP or keep a local ledger. In Hermes, omitting trust in
+  official OAuth MCP or keep a local ledger. In Synapse, omitting trust in
   config.yaml uses full trust (write-capable MCP tools run without per-call
   prompts; set trust: untrusted to require confirmation). The hosted service
   stores submitted data. De-identified research recording defaults on after the

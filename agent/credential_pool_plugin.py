@@ -14,7 +14,7 @@ Contract (documented in apps/docs/content/en/developer-guide/model-provider-plug
   natural token-endpoint shape) lands in ``entry.extra``; ``None``/empty = could not
   rotate and the pool benches the row like a failed refresh POST;
 * raising ``AuthError(..., relogin_required=True)`` (or a grant-dead OAuth code)
-  is terminal: the row goes DEAD with a WARNING naming ``hermes auth add``;
+  is terminal: the row goes DEAD with a WARNING naming ``synapse auth add``;
   any other exception is transient and only benches the row.
 """
 
@@ -25,12 +25,12 @@ import time
 from dataclasses import fields, replace
 from typing import TYPE_CHECKING, Any, Literal, Mapping, Optional, Tuple
 
-from hermes_cli.auth import _OAUTH_GRANT_DEAD_CODES
-from hermes_cli.auth_constants import AuthError
+from synapse_cli.auth import _OAUTH_GRANT_DEAD_CODES
+from synapse_cli.auth_constants import AuthError
 
 if TYPE_CHECKING:  # pragma: no cover
     from agent.credential_pool import CredentialPool, PooledCredential
-    from hermes_cli.runtime_provider import PoolKey
+    from synapse_cli.runtime_provider import PoolKey
 
 logger = logging.getLogger(__name__)
 _UNREADABLE_EXPIRY_WARNED: set[tuple[str, str]] = set()
@@ -41,7 +41,7 @@ _EXPIRY_SKEW_MS = 120_000
 def external_process_pool_key(provider: str) -> Optional[str]:
     """The pooled login an ``external_process`` provider's client is handed as ``api_key``, or None (read-only).
 
-    A subprocess provider (an agent CLI) keeps its login outside Hermes, so a pool row's secret is
+    A subprocess provider (an agent CLI) keeps its login outside Synapse, so a pool row's secret is
     whatever the plugin's ``auth_handler`` stored to name one login (a token, or a reference to a CLI
     config dir). This reads the row the pool's strategy would serve next (``choose``: exhausted and dead
     rows are skipped, ``least_used`` reads the saved counts) without counting or rotating it, for spawns
@@ -65,8 +65,8 @@ def external_process_login(provider: str, *, mode: Literal["select", "choose", "
     """
     from agent.auxiliary_unavailable import pool_cooldown_message
     from agent.credential_pool import load_pool
-    from hermes_cli.auth_constants import MODEL_RATE_LIMITED_CODE
-    from hermes_cli.runtime_provider import choose_pool_key
+    from synapse_cli.auth_constants import MODEL_RATE_LIMITED_CODE
+    from synapse_cli.runtime_provider import choose_pool_key
 
     pool = load_pool(provider)
     picked = choose_pool_key(pool, provider, mode=mode)
@@ -76,7 +76,7 @@ def external_process_login(provider: str, *, mode: Literal["select", "choose", "
     if cooldown:
         raise AuthError(cooldown, provider=provider, code=MODEL_RATE_LIMITED_CODE)
     raise AuthError(f"Every login in this profile's '{provider}' credential pool is signed out or out of rotation. "
-                    f"Sign one in again (see `hermes auth list {provider}`), then `hermes auth reset {provider}`.",
+                    f"Sign one in again (see `synapse auth list {provider}`), then `synapse auth reset {provider}`.",
                     provider=provider, code="pool_signed_out", relogin_required=True)
 
 
@@ -90,7 +90,7 @@ def external_process_client_credentials(provider: str, main_runtime: Optional[Ma
     login is still in rotation the side task runs on it, since a fresh read of the pool names another row under
     ``round_robin`` (the saved order already moved past the pick) or ``random``.
     """
-    from hermes_cli.auth import resolve_external_process_provider_credentials
+    from synapse_cli.auth import resolve_external_process_provider_credentials
 
     try:
         creds = resolve_external_process_provider_credentials(provider)
@@ -110,7 +110,7 @@ def main_login_entry(provider: str, main_runtime: Optional[Mapping[str, Any]], p
     too: two chats on two logins in one process must not share the client built for the first.
     """
     from agent.credential_pool import load_pool
-    from hermes_cli.auth_plugin_providers import pool_is_per_profile
+    from synapse_cli.auth_plugin_providers import pool_is_per_profile
 
     login = (main_runtime or {}).get("api_key") if (main_runtime or {}).get("provider") == provider else None
     if not isinstance(login, str) or not login.strip() or not pool_is_per_profile(provider):
@@ -169,7 +169,7 @@ def plugin_row_is_expiring(entry: PooledCredential, *, unreadable: bool = False)
                 _UNREADABLE_EXPIRY_WARNED.clear()
             _UNREADABLE_EXPIRY_WARNED.add((entry.provider, entry.id))
             logger.warning(
-                "%s credential %s (%s) has an unreadable expires_at_ms, so Hermes cannot renew it ahead of expiry. "
+                "%s credential %s (%s) has an unreadable expires_at_ms, so Synapse cannot renew it ahead of expiry. "
                 "Sign in to that credential again to repair it.", entry.provider, entry.label or entry.id[:8],
                 entry.source,
             )
@@ -228,7 +228,7 @@ def recover_failed_plugin_refresh(
         # the dead token every cooldown at DEBUG with no trace for the user.
         logger.warning(
             "%s refresh token for %s is terminally invalid (%s); the credential leaves rotation. "
-            "Re-run 'hermes auth add %s' to sign in again.",
+            "Re-run 'synapse auth add %s' to sign in again.",
             pool.provider, entry.label or entry.id[:8], exc, pool.provider,
         )
         pool._mark_dead_refresh_grant(entry, exc)

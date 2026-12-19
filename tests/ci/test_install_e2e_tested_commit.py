@@ -11,7 +11,7 @@ import os
 import subprocess
 from pathlib import Path
 
-import hermes_yaml
+import synapse_yaml
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -27,7 +27,7 @@ def _git(cwd: Path, *args: str) -> str:
 
 
 def _jobs() -> dict:
-    return hermes_yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["jobs"]
+    return synapse_yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["jobs"]
 
 
 def _check_step() -> dict:

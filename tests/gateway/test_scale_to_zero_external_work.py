@@ -15,8 +15,8 @@ import pytest
 
 def _dashboard_backend(home, mode, outcome, channel):
     """Run the real dashboard turn and delegation lifecycles without model/network calls."""
-    os.environ["HERMES_HOME"] = home
-    os.environ["HERMES_TEST_ISOLATION"] = "1"
+    os.environ["SYNAPSE_HOME"] = home
+    os.environ["SYNAPSE_TEST_ISOLATION"] = "1"
 
     def no_network(event, _args):
         if event in {"socket.connect", "socket.getaddrinfo", "socket.bind"}:
@@ -24,7 +24,7 @@ def _dashboard_backend(home, mode, outcome, channel):
 
     sys.addaudithook(no_network)
     from agent import relay_runtime
-    from hermes_state import SessionDB
+    from synapse_state import SessionDB
     from tests.agent.test_cross_process_turn_lease import _agent_with_db
     from tests.tui_gateway.test_auto_continue import _session
     from tools import async_delegation
@@ -85,7 +85,7 @@ def _dashboard_backend(home, mode, outcome, channel):
                 ),
             )
             patch.setattr("agent.conversation_loop.run_conversation", model_call)
-            patch.setattr(server, "_hermes_home", Path(home))
+            patch.setattr(server, "_synapse_home", Path(home))
             patch.setattr(server, "write_json", lambda _frame: True)
             patch.setattr(server, "_wire_callbacks", lambda _sid: None)
             patch.setattr(server, "_sync_agent_model_with_config", lambda *_a: None)
@@ -153,7 +153,7 @@ def _idle_runner():
 def test_detached_backend_work_blocks_idle_until_finished(
     tmp_path, monkeypatch, mode, outcome
 ):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     context = multiprocessing.get_context("spawn")
     channel, worker_channel = context.Pipe()
     backend = context.Process(

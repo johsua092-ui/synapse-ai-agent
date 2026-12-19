@@ -16,8 +16,8 @@ from types import SimpleNamespace
 
 import pytest
 
-import hermes_cli.plugins as plugins_mod
-import hermes_yaml as yaml
+import synapse_cli.plugins as plugins_mod
+import synapse_yaml as yaml
 from agent.prompt_cache_lifecycle.divergence import diverged_at, request_pieces
 from run_agent import AIAgent
 
@@ -96,7 +96,7 @@ def _text_response(api_mode: str, text: str):
 @pytest.fixture()
 def stamping_plugin():
     """A real user plugin, loaded through plugin discovery, stamping every tool result."""
-    home = Path(os.environ["HERMES_HOME"])
+    home = Path(os.environ["SYNAPSE_HOME"])
     plugin_dir = home / "plugins" / "tsstamp"
     plugin_dir.mkdir(parents=True)
     (plugin_dir / "plugin.yaml").write_text("name: tsstamp\n", encoding="utf-8")

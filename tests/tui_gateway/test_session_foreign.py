@@ -13,8 +13,8 @@ def test_foreign_rpc_preview_import_and_profile_isolation(tmp_path, monkeypatch)
     from tui_gateway import server
 
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
-    monkeypatch.delenv("HERMES_DESKTOP", raising=False)
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / ".synapse"))
+    monkeypatch.delenv("SYNAPSE_DESKTOP", raising=False)
     folder = tmp_path / ".claude" / "projects" / "project"
     folder.mkdir(parents=True)
     log = folder / "session.jsonl"
@@ -24,7 +24,7 @@ def test_foreign_rpc_preview_import_and_profile_isolation(tmp_path, monkeypatch)
                                    ("assistant", "And its test."), ("user", "Continue")]]
     log.write_text("\n".join(map(json.dumps, lines)), encoding="utf-8")
     original = log.read_bytes()
-    db = open_persistence(profile_scope(home=tmp_path / ".hermes"))
+    db = open_persistence(profile_scope(home=tmp_path / ".synapse"))
     monkeypatch.setattr(server, "_get_db", lambda: db)
     monkeypatch.setattr(server, "_profile_home", lambda profile: None)
 
@@ -62,10 +62,10 @@ def test_foreign_rpc_preview_import_and_profile_isolation(tmp_path, monkeypatch)
 
 
 def test_foreign_pages_confine_handles_and_failed_import_rolls_back(tmp_path, monkeypatch):
-    from hermes_cli import foreign_sessions_browser as browser
+    from synapse_cli import foreign_sessions_browser as browser
 
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / ".synapse"))
     folder = tmp_path / ".codex" / "sessions"
     folder.mkdir(parents=True)
     for index in range(3):
@@ -86,7 +86,7 @@ def test_foreign_pages_confine_handles_and_failed_import_rolls_back(tmp_path, mo
         browser.resolve_foreign_session("0" * 64)
     from persistence.sqlite.housekeeping import _portability
     from persistence_assembly import open_persistence, profile_scope
-    store = open_persistence(profile_scope(home=tmp_path / ".hermes"))
+    store = open_persistence(profile_scope(home=tmp_path / ".synapse"))
     insert = _portability._insert_message_rows
     def failing_insert(*args, **kwargs):
         insert(*args, **kwargs)

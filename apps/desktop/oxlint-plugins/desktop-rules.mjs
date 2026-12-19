@@ -266,7 +266,7 @@ const noBareTargetBlank = {
 }
 
 export default {
-  meta: { name: 'hermes-desktop' },
+  meta: { name: 'synapse-desktop' },
   rules: {
     'no-portal-arbitrary': noPortalArbitrary,
     'no-atom-mirrored-ref': noAtomMirroredRef,

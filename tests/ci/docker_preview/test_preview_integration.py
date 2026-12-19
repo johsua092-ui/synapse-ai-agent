@@ -33,7 +33,7 @@ BASE = "0.23.3"
 RUN_ID = 4242
 ACTIVE_RUN_ID = 77
 COMMENT_ID = 987
-REPO_API = "/repos/NousResearch/hermes-agent"
+REPO_API = "/repos/NousResearch/synapse-agent"
 COMMAND = re.compile(r"python3 -m scripts\.ci\.docker_preview (\S+)")
 STEP_OUTPUT = re.compile(r"\$\{\{ steps\.([A-Za-z0-9_-]+)\.outputs\.([A-Za-z0-9_-]+) \}\}")
 
@@ -359,7 +359,7 @@ PULL_PATH = f"{REPO_API}/pulls/{PR}"
 
 def pull(head: str) -> dict:
     return {"number": PR, "state": "open", "base": {"repo": {"full_name": fakes.REPOSITORY}},
-            "head": {"sha": head, "repo": {"full_name": "someone/hermes-agent"}}}
+            "head": {"sha": head, "repo": {"full_name": "someone/synapse-agent"}}}
 
 
 def auth_steps(monkeypatch, tmp_path, body: str, head_now: str) -> tuple[str, dict]:

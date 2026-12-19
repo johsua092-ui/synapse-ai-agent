@@ -102,7 +102,7 @@ async def test_flush_racing_the_timer_starts_one_run_and_later_arrivals_wait():
 @pytest.mark.parametrize("bad", [float("nan"), float("inf"), float("-inf"), -1, 0, True])
 def test_validate_batch_config_rejects_nonfinite_and_bool(bad):
     from gateway.platforms.webhook_batch import validate_batch_config
-    from hermes_cli.webhook import _route_batch
+    from synapse_cli.webhook import _route_batch
     from types import SimpleNamespace
 
     with pytest.raises(ValueError):

@@ -14,7 +14,7 @@ vi.mock('@/app/chat/composer/focus', async importOriginal => ({
   requestComposerSubmit: submit
 }))
 
-const original = window.hermesDesktop
+const original = window.synapseDesktop
 
 const readFileText = vi.fn(async (path: string) => ({
   path,
@@ -27,13 +27,13 @@ beforeEach(() => {
   submit.mockClear()
   readFileText.mockClear()
   $currentCwd.set('/work')
-  window.hermesDesktop = { ...original, readFileText }
+  window.synapseDesktop = { ...original, readFileText }
 })
 
 afterEach(() => {
   cleanup()
   $currentCwd.set('')
-  window.hermesDesktop = original
+  window.synapseDesktop = original
 })
 
 async function mountFrame(target?: string) {
@@ -64,7 +64,7 @@ async function mountFrame(target?: string) {
       window.dispatchEvent(
         new MessageEvent('message', {
           source: iframe.contentWindow,
-          data: { type: 'hermes-inline-preview-size', token, ...size }
+          data: { type: 'synapse-inline-preview-size', token, ...size }
         })
       )
     })
@@ -152,8 +152,8 @@ describe('inline preview widget intents', () => {
 
     await act(async () => {
       for (const data of [
-        { id: 1, prompt: 'refresh the chart', token, type: 'hermes-inline-preview-intent' },
-        { height: 437, token, type: 'hermes-inline-preview-size' }
+        { id: 1, prompt: 'refresh the chart', token, type: 'synapse-inline-preview-intent' },
+        { height: 437, token, type: 'synapse-inline-preview-size' }
       ]) {
         window.dispatchEvent(new MessageEvent('message', { data, source }))
       }
@@ -170,7 +170,7 @@ describe('inline preview widget intents', () => {
       window.dispatchEvent(
         new MessageEvent('message', {
           source: iframe.contentWindow,
-          data: { id: 1, prompt: 'refresh the chart', token, type: 'hermes-inline-preview-intent' }
+          data: { id: 1, prompt: 'refresh the chart', token, type: 'synapse-inline-preview-intent' }
         })
       )
     })

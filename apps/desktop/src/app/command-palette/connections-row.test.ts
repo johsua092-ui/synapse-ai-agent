@@ -12,14 +12,14 @@ const finds = (label: string, keywords: string[], query: string): boolean =>
 describe('the ⌘K Connections row', () => {
   it('names the redesign’s top-level Connections page plainly, and typing "Connections" finds it, not Machines', () => {
     const terms = connectionsSearchTerms({
-      capLabel: 'Hermes Market',
+      capLabel: 'Synapse Market',
       classicTitle: 'Connectors',
       portal: true,
       redesignTitle: 'Connections'
     })
 
     expect(terms.connectors.label).toBe('Connections')
-    expect(terms.connectors.label).not.toContain('Hermes Market')
+    expect(terms.connectors.label).not.toContain('Synapse Market')
     expect(terms.connectors.title).toBe('Connections')
     expect(terms.connectors.keywords).toEqual(expect.arrayContaining(['connections', 'connectors']))
     expect(finds(terms.connectors.label, terms.connectors.keywords, 'connections')).toBe(true)

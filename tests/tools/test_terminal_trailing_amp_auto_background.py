@@ -22,11 +22,11 @@ def _env_config(cwd):
 
 def test_trailing_amp_runs_as_tracked_background_through_the_same_guards(tmp_path, monkeypatch):
     """Real local backend + registry: one tracked session, the payload runs once, the approval
-    guard sees the command that actually runs, and the result says what Hermes did."""
+    guard sees the command that actually runs, and the result says what Synapse did."""
     from terminal_backends.process_registry import process_registry
     from tools.terminal_tool import terminal_tool
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hh"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / "hh"))
     marker = tmp_path / "ran"
     seen = []
 
@@ -58,7 +58,7 @@ def test_trailing_amp_runs_as_tracked_background_through_the_same_guards(tmp_pat
     ("nohup ./worker.sh > /dev/null 2>&1 &", "nohup/disown/setsid"),
     ("python3 -m http.server 8765", "long-lived server"),
     # Approval keys on the `&` here (gateway outside its service manager): no conversion.
-    ("hermes gateway run &", "'&' backgrounding"),
+    ("synapse gateway run &", "'&' backgrounding"),
 ])
 def test_ambiguous_backgrounding_is_still_refused_unchanged(tmp_path, command, expected):
     from tools.terminal_tool import terminal_tool
@@ -76,7 +76,7 @@ def test_converted_command_never_gets_relaunch_hint_even_with_another_hint(tmp_p
     from tools.terminal_tool import terminal_tool
     from tools.terminal_tool_background import _HOMEBREW_CI_POLLER_HINT, _SILENT_BACKGROUND_HINT
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hh"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / "hh"))
     with patch("tools.terminal_tool._get_env_config", return_value=_env_config(tmp_path)), \
          patch("tools.terminal_tool._start_cleanup_thread"), \
          patch("tools.terminal_tool._check_all_guards", return_value={"approved": True}):
@@ -93,7 +93,7 @@ def test_converted_command_never_gets_relaunch_hint_even_with_another_hint(tmp_p
     'pid="$(sleep 60 >/dev/null 2>&1 & echo $!)" && printf "%s" "$pid" &',
     'pid="`sleep 60 >/dev/null 2>&1 & echo $!`" && printf "%s" "$pid" &',
     # Same danger, different approval key: a pre-approval of the stripped key must not apply.
-    "hermes gateway run && cp src .env &",
+    "synapse gateway run && cp src .env &",
     # The escaped space belongs to the argument.
     "printf '<%s>' trailing\\ &",
 ])

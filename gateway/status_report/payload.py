@@ -12,9 +12,9 @@ from gateway.disk_status import collect_disk_status
 from gateway.memory_status import collect_memory_status
 from gateway.status import get_process_start_time, read_runtime_status
 from gateway.status_report.public import public_exit_reason, public_platform_entry
-from hermes_cli.auth import get_nous_session_validity
-from hermes_cli.version_info import get_version_info
-from hermes_constants import get_hermes_home
+from synapse_cli.auth import get_nous_session_validity
+from synapse_cli.version_info import get_version_info
+from synapse_constants import get_synapse_home
 
 logger = logging.getLogger(__name__)
 
@@ -47,7 +47,7 @@ def read_status_source() -> dict[str, Any]:
         "gateway_exit_reason": runtime.get("exit_reason"),
         "gateway_platforms": _own_platforms(runtime.get("platforms")),
     }
-    home = get_hermes_home()
+    home = get_synapse_home()
     readers: tuple[tuple[str, Callable[[], Any]], ...] = (
         ("nous_session_valid", get_nous_session_validity),
         ("version", lambda: get_version_info().base_version),

@@ -15,7 +15,7 @@ import logging
 from typing import Any
 
 from cron.cancellation import finish_lost_execution
-from cron.jobs import _hermes_now, _machine_id, _under_fire_fence, _with_job, save_jobs
+from cron.jobs import _synapse_now, _machine_id, _under_fire_fence, _with_job, save_jobs
 
 logger = logging.getLogger(__name__)
 
@@ -29,7 +29,7 @@ def adopt_fire_claim_owner(job_id: str, *, expected_owner: str) -> bool:
         claim = job.get("fire_claim")
         if not isinstance(claim, dict) or claim.get("by") != expected_owner:
             return False
-        claim["at"] = _hermes_now().isoformat()
+        claim["at"] = _synapse_now().isoformat()
         claim["adopted_by"] = _machine_id()
         save_jobs(jobs)
         return True

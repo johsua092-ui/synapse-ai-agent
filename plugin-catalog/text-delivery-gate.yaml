@@ -6,7 +6,7 @@ description: "Deterministic delivery gate for agent replies and file writes. Two
 maintainer: MORTEN-BUUR
 tier: community
 category: tools
-requires_hermes: ">=1.0.0"
+requires_synapse: ">=1.0.0"
 version: "0.7.0"
 docs_url: https://github.com/MORTEN-BUUR/text-delivery-gate#readme
 readme: true

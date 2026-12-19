@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from hermes_cli.config_store import without_config_backups
+from synapse_cli.config_store import without_config_backups
 
 if TYPE_CHECKING:
     from agent.credential_pool import PooledCredential
@@ -14,7 +14,7 @@ if TYPE_CHECKING:
 def anthropic_usage_rows() -> list[PooledCredential]:
     """Hydrate a detached snapshot, without load_pool's grant healing, writes or counters."""
     from agent.credential_pool import PooledCredential, hydrate_pool_rows
-    from hermes_cli.auth import read_credential_pool
+    from synapse_cli.auth import read_credential_pool
 
     raw = read_credential_pool("anthropic")
     entries = [PooledCredential.from_dict("anthropic", payload) for payload in raw]
@@ -35,9 +35,9 @@ def anthropic_usage_token(rows: list[PooledCredential] | None = None, *, refresh
     from agent.credential_pool_model_cooldowns import model_cooldown_until
     from agent.credential_pool_plugin import plugin_row_is_expiring
     from agent.credential_pool_selection import eligible_pool_entries, pick_pool_entry
-    from hermes_cli.auth_oauth_grants import anthropic_heal_pending
-    from hermes_cli.runtime_provider import anthropic_catalog_route
-    from hermes_cli.runtime_provider_custom import owned_config_url_credential
+    from synapse_cli.auth_oauth_grants import anthropic_heal_pending
+    from synapse_cli.runtime_provider import anthropic_catalog_route
+    from synapse_cli.runtime_provider_custom import owned_config_url_credential
 
     model = (_load_config_safe() or {}).get("model")
     model = model if isinstance(model, dict) else {}

@@ -1,4 +1,4 @@
-"""``session.create`` with a ``--provider <entry>`` pick and no ``-m`` (``hermes -z``, stream-json): the
+"""``session.create`` with a ``--provider <entry>`` pick and no ``-m`` (``synapse -z``, stream-json): the
 session runs the entry's own default model, and an exact retry (launch key included, or after the entry's
 default changed) returns it (#86978)."""
 import pytest

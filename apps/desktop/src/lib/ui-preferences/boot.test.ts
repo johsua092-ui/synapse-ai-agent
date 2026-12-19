@@ -12,16 +12,16 @@ import { parseUiPreferencesWrite, readUiPreferences, writeUiPreferences } from '
 import { bootRenderer } from './boot'
 import { startUiPreferencesSync, type UiPreferencesBridge, type UiPreferencesSnapshot } from './sync'
 
-const FAVORITES = 'hermes.desktop.favorite-models'
-const DENSITY = 'hermes.desktop.sessionListDensity'
+const FAVORITES = 'synapse.desktop.favorite-models'
+const DENSITY = 'synapse.desktop.sessionListDensity'
 const dirs: string[] = []
 const tick = (ms = 400) => new Promise(resolve => setTimeout(resolve, ms))
 
 afterEach(() => {
   window.localStorage.clear()
   clearWebappSession()
-  Reflect.deleteProperty(window, 'hermesDesktop')
-  document.documentElement.removeAttribute('data-hermes-desktop-host')
+  Reflect.deleteProperty(window, 'synapseDesktop')
+  document.documentElement.removeAttribute('data-synapse-desktop-host')
   vi.useRealTimers()
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
@@ -36,7 +36,7 @@ afterEach(() => {
 // itself: a store that read localStorage first kept a stale value, and its
 // next write replaced the host's favourites (#145536 review, finding 1).
 it('no store module evaluates before the machine store hydrated, so its next write keeps the host’s values', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hermes-ui-boot-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'synapse-ui-boot-'))
   dirs.push(dir)
   const file = path.join(dir, 'ui-preferences.json')
   await writeUiPreferences(file, { values: { [FAVORITES]: '["host::A","host::B"]' } })
@@ -47,7 +47,7 @@ it('no store module evaluates before the machine store hydrated, so its next wri
     write: payload => writeUiPreferences(file, parseUiPreferencesWrite(payload))
   }
 
-  window.hermesDesktop = { uiPreferences: bridge } as unknown as typeof window.hermesDesktop
+  window.synapseDesktop = { uiPreferences: bridge } as unknown as typeof window.synapseDesktop
 
   const favorites = await bootRenderer(() => import('@/store/favorite-models'))
   const stop = startUiPreferencesSync(bridge)
@@ -135,7 +135,7 @@ describe('Webapp boot snapshot handoff', () => {
         const fav = await import('@/store/favorite-models')
 
         expect(installBrowserDesktopBridge()).toBe(true)
-        stop = freshStart(window.hermesDesktop?.uiPreferences)
+        stop = freshStart(window.synapseDesktop?.uiPreferences)
 
         return fav
       })
@@ -143,7 +143,7 @@ describe('Webapp boot snapshot handoff', () => {
       await tick()
 
       expect(api.getCalls()).toBe(1)
-      expect(window.hermesDesktop?.uiPreferences?.snapshot).toEqual(bootSnap)
+      expect(window.synapseDesktop?.uiPreferences?.snapshot).toEqual(bootSnap)
       expect(window.localStorage.getItem(DENSITY)).toBe('compact')
       expect(favorites.$favoriteModels.get()).toEqual(['host::A'])
 
@@ -185,13 +185,13 @@ describe('Webapp boot snapshot handoff', () => {
         const { startUiPreferencesSync: freshStart } = await import('./sync')
 
         expect(installBrowserDesktopBridge()).toBe(true)
-        stop = freshStart(window.hermesDesktop?.uiPreferences)
+        stop = freshStart(window.synapseDesktop?.uiPreferences)
       })
 
       await tick()
 
       expect(api.getCalls()).toBe(1)
-      expect(window.hermesDesktop?.uiPreferences?.snapshot).toEqual(emptySnap)
+      expect(window.synapseDesktop?.uiPreferences?.snapshot).toEqual(emptySnap)
       expect(api.patchBodies).toEqual([{ seed: true, values: { [DENSITY]: 'detailed' } }])
     } finally {
       stop()
@@ -227,8 +227,8 @@ describe('Webapp boot snapshot handoff', () => {
         const { startUiPreferencesSync: freshStart } = await import('./sync')
 
         expect(installBrowserDesktopBridge()).toBe(true)
-        expect(window.hermesDesktop?.uiPreferences?.snapshot).toBeUndefined()
-        stop = freshStart(window.hermesDesktop?.uiPreferences)
+        expect(window.synapseDesktop?.uiPreferences?.snapshot).toBeUndefined()
+        stop = freshStart(window.synapseDesktop?.uiPreferences)
       })
 
       await vi.advanceTimersByTimeAsync(1500)
@@ -270,8 +270,8 @@ describe('Webapp boot snapshot handoff', () => {
         const { startUiPreferencesSync: freshStart } = await import('./sync')
 
         expect(installBrowserDesktopBridge()).toBe(true)
-        expect(window.hermesDesktop?.uiPreferences?.snapshot).toBeUndefined()
-        stop = freshStart(window.hermesDesktop?.uiPreferences)
+        expect(window.synapseDesktop?.uiPreferences?.snapshot).toBeUndefined()
+        stop = freshStart(window.synapseDesktop?.uiPreferences)
       })
 
       await tick()
@@ -286,16 +286,16 @@ describe('Webapp boot snapshot handoff', () => {
   it('rebases a change carried over a reload onto the store as it is at sync start, not the boot snapshot', async () => {
     vi.resetModules()
     seedWebappSession('webapp-token')
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hermes-ui-boot-'))
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'synapse-ui-boot-'))
     dirs.push(dir)
     const file = path.join(dir, 'ui-preferences.json')
     await writeUiPreferences(file, { values: { [FAVORITES]: '["host::A"]' } })
     // The previous load of this tab joined the store and added C, unsent.
-    window.localStorage.setItem('hermes:ui-preferences:generation', readUiPreferences(file).generation ?? '')
+    window.localStorage.setItem('synapse:ui-preferences:generation', readUiPreferences(file).generation ?? '')
     window.localStorage.setItem(FAVORITES, '["host::A","mine::C"]')
-    window.sessionStorage.setItem('hermes:ui-preferences:tab', 'previous-load')
+    window.sessionStorage.setItem('synapse:ui-preferences:tab', 'previous-load')
     window.localStorage.setItem(
-      'hermes:ui-preferences:outbox:previous-load',
+      'synapse:ui-preferences:outbox:previous-load',
       JSON.stringify({
         bases: { [FAVORITES]: '["host::A"]' },
         beat: Date.now(),
@@ -321,7 +321,7 @@ describe('Webapp boot snapshot handoff', () => {
         const { startUiPreferencesSync: freshStart } = await import('./sync')
 
         expect(installBrowserDesktopBridge()).toBe(true)
-        stop = freshStart(window.hermesDesktop?.uiPreferences)
+        stop = freshStart(window.synapseDesktop?.uiPreferences)
       })
 
       await tick()
@@ -329,18 +329,18 @@ describe('Webapp boot snapshot handoff', () => {
       expect(JSON.parse(readUiPreferences(file).values[FAVORITES]).sort()).toEqual(['host::A', 'mine::C', 'peer::B'])
     } finally {
       stop()
-      window.sessionStorage.removeItem('hermes:ui-preferences:tab')
+      window.sessionStorage.removeItem('synapse:ui-preferences:tab')
     }
   })
 
   it('rebases the first change made after mount onto the store as it is then, not the boot snapshot', async () => {
     vi.resetModules()
     seedWebappSession('webapp-token')
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hermes-ui-boot-'))
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'synapse-ui-boot-'))
     dirs.push(dir)
     const file = path.join(dir, 'ui-preferences.json')
     await writeUiPreferences(file, { values: { [FAVORITES]: '["host::A"]' } })
-    window.localStorage.setItem('hermes:ui-preferences:generation', readUiPreferences(file).generation ?? '')
+    window.localStorage.setItem('synapse:ui-preferences:generation', readUiPreferences(file).generation ?? '')
 
     const json = (snapshot: UiPreferencesSnapshot) => new Response(JSON.stringify(snapshot), { status: 200 })
 
@@ -361,7 +361,7 @@ describe('Webapp boot snapshot handoff', () => {
         const fav = await import('@/store/favorite-models')
 
         expect(installBrowserDesktopBridge()).toBe(true)
-        stop = freshStart(window.hermesDesktop?.uiPreferences)
+        stop = freshStart(window.synapseDesktop?.uiPreferences)
 
         return fav
       })
@@ -396,6 +396,6 @@ describe('Webapp boot snapshot handoff', () => {
 
     const { installBrowserDesktopBridge } = await import('@/lib/browser-desktop-bridge')
     expect(installBrowserDesktopBridge()).toBe(true)
-    expect(window.hermesDesktop?.uiPreferences?.snapshot).toBeUndefined()
+    expect(window.synapseDesktop?.uiPreferences?.snapshot).toBeUndefined()
   })
 })

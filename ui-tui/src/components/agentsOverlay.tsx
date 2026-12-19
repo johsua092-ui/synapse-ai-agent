@@ -1,5 +1,5 @@
-import { Box, NoSelect, ScrollBox, type ScrollBoxHandle, Text, useInput, useStdout, wrapAnsi } from '@hermes/ink'
-import type { DelegationPauseResponse, DelegationStatusResponse, SubagentInterruptResponse } from '@hermes/shared/gateway-types'
+import { Box, NoSelect, ScrollBox, type ScrollBoxHandle, Text, useInput, useStdout, wrapAnsi } from '@synapse/ink'
+import type { DelegationPauseResponse, DelegationStatusResponse, SubagentInterruptResponse } from '@synapse/shared/gateway-types'
 import { useStore } from '@nanostores/react'
 import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 

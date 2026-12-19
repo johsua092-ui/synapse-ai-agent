@@ -25,7 +25,7 @@ vi.mock('@/store/projects', async importOriginal => ({
   refreshProjectTree: vi.fn().mockResolvedValue(undefined)
 }))
 
-import type { SessionInfo } from '@/hermes'
+import type { SessionInfo } from '@/synapse'
 import {
   $portalAgentProjects,
   $portalOptimisticSessionProject,

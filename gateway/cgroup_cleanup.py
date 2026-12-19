@@ -58,7 +58,7 @@ def _parent_is_systemd() -> bool:
 
 
 def _live_gateway_among(pids: list[int]) -> bool:
-    """True when one of ``pids`` is a live Hermes gateway runtime.
+    """True when one of ``pids`` is a live Synapse gateway runtime.
 
     A PID whose command line can't be read has already exited (or is a
     zombie) — exactly what the reaper clears — so only a readable,
@@ -115,7 +115,7 @@ def reap_cgroup(cgroup_path: str | None = None) -> int | None:
 def reap_foreground_scopes() -> bool:
     """Stop the foreground scopes of every gateway PID that is no longer alive.
 
-    A foreground ``terminal`` command runs in ``hermes-fg-<gateway pid>-*.scope``
+    A foreground ``terminal`` command runs in ``synapse-fg-<gateway pid>-*.scope``
     (see #70716), which neither this unit's ``KillMode=`` nor the cgroup reap above
     reaches: the gateway stops its own scopes from inside the process, so a gateway that
     was SIGKILLed never runs that funnel, and the next gateway has a new PID.

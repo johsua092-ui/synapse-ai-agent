@@ -419,7 +419,7 @@ describe('web React Hooks error rules', () => {
 })
 
 describe('apps/desktop custom Oxlint plugin rules', () => {
-  test('fires all three hermes-desktop custom rules on invalid fixtures', () => {
+  test('fires all three synapse-desktop custom rules on invalid fixtures', () => {
     const dir = makeTempDir('desktop-rules-')
     const pluginPath = path.join(
       REPO_ROOT,
@@ -434,9 +434,9 @@ describe('apps/desktop custom Oxlint plugin rules', () => {
         categories: { correctness: 'off' },
         jsPlugins: [pluginPath],
         rules: {
-          'hermes-desktop/no-portal-arbitrary': 'error',
-          'hermes-desktop/no-atom-mirrored-ref': 'error',
-          'hermes-desktop/no-inline-render': 'error'
+          'synapse-desktop/no-portal-arbitrary': 'error',
+          'synapse-desktop/no-atom-mirrored-ref': 'error',
+          'synapse-desktop/no-inline-render': 'error'
         }
       })
     )
@@ -466,8 +466,8 @@ describe('apps/desktop custom Oxlint plugin rules', () => {
     const errorCodes = parsed.diagnostics
       .filter(d => d.severity === 'error')
       .map(d => d.code)
-    expect(errorCodes).toContain('hermes-desktop(no-portal-arbitrary)')
-    expect(errorCodes).toContain('hermes-desktop(no-atom-mirrored-ref)')
-    expect(errorCodes).toContain('hermes-desktop(no-inline-render)')
+    expect(errorCodes).toContain('synapse-desktop(no-portal-arbitrary)')
+    expect(errorCodes).toContain('synapse-desktop(no-atom-mirrored-ref)')
+    expect(errorCodes).toContain('synapse-desktop(no-inline-render)')
   }, SPAWN_TIMEOUT_MS)
 })

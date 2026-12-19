@@ -134,7 +134,7 @@ def test_the_stats_line_waits_one_window_after_the_first_read(tmp_path, monkeypa
     holder = StoreHolder(tmp_path / "state.db")
     create_session(holder, "s1", "cli", model="m")
     try:
-        with caplog.at_level(logging.INFO, logger="hermes_state"):
+        with caplog.at_level(logging.INFO, logger="synapse_state"):
             get_session(holder, "s1")
             assert not [r for r in caplog.records if "read pool stats" in r.getMessage()]
             clock[0] += readpool._POOL_EXHAUSTION_WARN_INTERVAL_S + 1
@@ -212,7 +212,7 @@ def test_a_window_of_writer_reads_still_logs_its_stats_line(tmp_path, monkeypatc
     try:
         monkeypatch.setattr(holder, "_checkout_read_conn", lambda: None)
         clock[0] += readpool._POOL_EXHAUSTION_WARN_INTERVAL_S + 1
-        with caplog.at_level(logging.INFO, logger="hermes_state"):
+        with caplog.at_level(logging.INFO, logger="synapse_state"):
             get_session(holder, "s1")
         lines = [r.getMessage() for r in caplog.records if "read pool stats" in r.getMessage()]
         assert len(lines) == 1 and "writer_reads=1" in lines[0], lines

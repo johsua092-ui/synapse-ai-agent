@@ -16,7 +16,7 @@ from agent.i18n import t
 from gateway.config import Platform
 from gateway.platforms.event import MessageEvent
 from gateway.session_transcript import TranscriptReadError
-from hermes_cli.status_report import STATUS_STAMP, build_status_fields
+from synapse_cli.status_report import STATUS_STAMP, build_status_fields
 from persistence.core.errors import FenceStale
 
 if TYPE_CHECKING:
@@ -80,7 +80,7 @@ def _lookup_failure_reply(result) -> str | None:
     """The one /billing verdict for a billing lookup (credits view or subscription state): an outage →
     retry, a refused/missing credential → sign in again, else None (render the result). ``None`` is a
     crash inside the lookup, which is not a logout."""
-    from hermes_cli.nous_billing import BillingLookupFailure
+    from synapse_cli.nous_billing import BillingLookupFailure
     if result is None or result.failure is BillingLookupFailure.RETRYABLE:
         return t("gateway.topup.billing_unreachable")
     return None if result.logged_in else t("gateway.credits.not_logged_in")
@@ -97,7 +97,7 @@ async def _quiet(call, default=None):
 # English source for the transcript-read-failure reply; callers render ``history_unreadable()``
 # (``gateway.shared.history_unreadable``) so the active language applies.
 HISTORY_UNREADABLE = ("⚠️ I can't read this conversation's history right now (your earlier messages "
-                      "exist but cannot be loaded). Run `hermes doctor --fix` on the host, or use /new "
+                      "exist but cannot be loaded). Run `synapse doctor --fix` on the host, or use /new "
                       "to start fresh.")
 
 
@@ -447,7 +447,7 @@ class GatewayStatusCommandsMixin:
         read under the owning profile (its plugins and login). Fail-open: never breaks /status."""
         if not provider:
             return []
-        from hermes_cli.status_report import account_usage_status_lines
+        from synapse_cli.status_report import account_usage_status_lines
         try:
             with self._profile_scope_for_source(source):
                 return account_usage_status_lines(provider)
@@ -459,7 +459,7 @@ class GatewayStatusCommandsMixin:
         """What /egress shows, under the owning profile (slash dispatch does not bind it on a
         multiplexed runner); empty when that profile never set the egress proxy up or the caller
         lacks the ``status-egress`` permission."""
-        from hermes_cli.status_report import egress_status_lines
+        from synapse_cli.status_report import egress_status_lines
         if self._check_slash_access(source, "status-egress"):
             return []
         try:
@@ -472,7 +472,7 @@ class GatewayStatusCommandsMixin:
     def _egress_status_text(self, source) -> str:
         """The egress proxy status under the owning profile: /status's answer to a caller admitted by
         ``status-egress`` alone (what /egress showed)."""
-        from hermes_cli.proxy_cli import format_status_text
+        from synapse_cli.proxy_cli import format_status_text
         with self._profile_scope_for_source(source):
             return format_status_text()
 
@@ -904,7 +904,7 @@ class GatewayStatusCommandsMixin:
                 finally:
                     store.close()
 
-            # Not a bare hop: ``profile_scope()`` resolves ``get_hermes_home()`` at call time, a
+            # Not a bare hop: ``profile_scope()`` resolves ``get_synapse_home()`` at call time, a
             # contextvar set by ``_profile_runtime_scope``; a default-executor hop starts with an
             # EMPTY context and would read the DEFAULT profile's state.db.
             return await self._run_in_executor_with_context(_run_insights)

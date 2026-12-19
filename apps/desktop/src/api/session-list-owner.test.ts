@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { resolveResumeOwner } from '@/app/session/hooks/use-session-actions/resume-owner'
-import type { HermesApiRequest } from '@/global'
+import type { SynapseApiRequest } from '@/global'
 import { sessionOwnerRouteFromRow } from '@/store/session-request-router'
 import { deferred } from '@/test/deferred'
 import { installRestBridge } from '@/test/rest-bridge'
@@ -55,7 +55,7 @@ describe('session lists on a local primary with a legacy per-profile remote over
 
     const [row] = (await list()).sessions
 
-    expect((api.mock.calls[0][0] as HermesApiRequest).connectionId).toBeUndefined()
+    expect((api.mock.calls[0][0] as SynapseApiRequest).connectionId).toBeUndefined()
     expect(resumeRoute(row)).toEqual({ resolvedConnectionId: '', sessionOwner: 'work' })
   })
 

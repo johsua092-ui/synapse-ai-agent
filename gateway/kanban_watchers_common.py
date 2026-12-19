@@ -99,7 +99,7 @@ def _resolve_auto_decompose_settings(load_config: Callable[[], Any]) -> tuple[bo
 def _gc_retention_days() -> int:
     """``kanban.done_sub_retention_days`` (default 30; 0 disables), re-read per sweep; fails safe to 30."""
     try:
-        from hermes_cli.config import load_config
+        from synapse_cli.config import load_config
 
         return int(((load_config() or {}).get("kanban") or {}).get("done_sub_retention_days", 30))
     except Exception:
@@ -107,7 +107,7 @@ def _gc_retention_days() -> int:
 
 
 def _kanban_dispatch_allowed() -> bool:
-    """False while the global emergency stop (`hermes pause`) is engaged.
+    """False while the global emergency stop (`synapse pause`) is engaged.
 
     Checked every tick before spawning, so a pause applies on the next tick;
     in-flight workers are never touched. Fails open if estop is unimportable.

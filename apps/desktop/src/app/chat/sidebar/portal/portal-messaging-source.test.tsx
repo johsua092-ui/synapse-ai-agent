@@ -7,7 +7,7 @@ import { $apiRequestScope } from '@/api/client'
 import { sampleSidebarMessagingState } from '@/app/contrib/hooks/use-desktop-metrics'
 import { StableNavigateProvider } from '@/app/stable-navigate'
 import { RootTooltipProvider } from '@/components/ui/tooltip'
-import type { SessionInfo } from '@/hermes'
+import type { SessionInfo } from '@/synapse'
 import { en } from '@/i18n/en'
 import { MESSAGING_SESSION_SOURCE_IDS, messagingSessionSource, sessionSourceLabel } from '@/lib/session-source'
 import {

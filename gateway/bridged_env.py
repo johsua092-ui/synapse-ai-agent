@@ -1,7 +1,7 @@
 """Ownership markers of the YAML -> env bridge (``gateway.platforms._shared.yaml_env_setter``).
 
 Stdlib only: the subprocess env builders (``terminal_backends.local``) read these on the
-post-update restart path, which must import nothing heavy (``hermes_cli.update_cmd_commit``), and
+post-update restart path, which must import nothing heavy (``synapse_cli.update_cmd_commit``), and
 ``launch_secret_scope`` follows them from a remote config backend's cold token fetch, where importing
 ``gateway.platforms`` would read config.
 """
@@ -13,7 +13,7 @@ import os
 import threading
 from typing import Any, Optional
 
-BRIDGED_ENV_MARKER_PREFIX = "HERMES_BRIDGED_"
+BRIDGED_ENV_MARKER_PREFIX = "SYNAPSE_BRIDGED_"
 # Held for a whole bridging load (``gateway.platforms._shared.yaml_env_refresh``): its writes publish all-or-nothing.
 YAML_ENV_LOCK = threading.RLock()
 
@@ -75,7 +75,7 @@ def follow_bridged_env(scope: dict) -> None:
     caller applies ``.env`` and secret sources over this.
     ``allow_all_users`` is bridged without a marker: a frozen grant the live env no longer holds was
     revoked (only the bridge clears it); a live one reaches the mapping via the secret snapshot's allow-all layer
-    (``hermes_cli.secret_snapshot``)."""
+    (``synapse_cli.secret_snapshot``)."""
     from gateway.config_loader import bridged_allow_all_users
 
     with YAML_ENV_LOCK:  # a load in progress is published all-or-nothing: never read its partial writes

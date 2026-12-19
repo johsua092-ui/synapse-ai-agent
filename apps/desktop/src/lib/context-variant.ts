@@ -1,4 +1,4 @@
-/** Codex's opt-in large-context sibling (`gpt-6-sol` → `gpt-6-sol-900k`): a Hermes-side
+/** Codex's opt-in large-context sibling (`gpt-6-sol` → `gpt-6-sol-900k`): a Synapse-side
  *  alias the backend synthesizes from the account catalog and strips before the wire. */
 export const CONTEXT_VARIANT_SUFFIX = '-900k'
 

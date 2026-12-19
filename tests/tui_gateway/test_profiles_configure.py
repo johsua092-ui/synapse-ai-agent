@@ -11,18 +11,18 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-import hermes_yaml as yaml
+import synapse_yaml as yaml
 
 from tui_gateway import server
 
 
 @pytest.fixture
 def profile_dir(tmp_path, monkeypatch) -> Path:
-    """A temp HERMES_HOME root with one named profile, ``bot``, at ``<root>/profiles/bot``."""
-    root = tmp_path / "hermes_home"
+    """A temp SYNAPSE_HOME root with one named profile, ``bot``, at ``<root>/profiles/bot``."""
+    root = tmp_path / "synapse_home"
     path = root / "profiles" / "bot"
     path.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SYNAPSE_HOME", str(root))
     return path
 
 
@@ -49,23 +49,23 @@ def test_describe_matches_the_runtime_once_legacy_disabled_is_migrated(profile_d
     migration turns it into the ``enabled: false`` the runtime resolver honours."""
     from tests.migration_helpers import run_migrations
     from tools.toolsets import enabled_mcp_server_names
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from synapse_constants import reset_synapse_home_override, set_synapse_home_override
 
     _write_mcp(profile_dir, {
         "on": {"command": "on", "enabled": True},
         "off": {"command": "off", "enabled": False},
-        # `hermes mcp add` writes `enabled: true`; the old editor then only added `disabled: true`.
+        # `synapse mcp add` writes `enabled: true`; the old editor then only added `disabled: true`.
         "legacy-off": {"command": "legacy", "enabled": True, "disabled": True},
         "implicit-on": {"command": "implicit"},
     })
     expected = {"on": True, "off": False, "legacy-off": False, "implicit-on": True}
     assert _described() == expected
 
-    token = set_hermes_home_override(profile_dir)
+    token = set_synapse_home_override(profile_dir)
     try:
         run_migrations(45, {"env_added": [], "config_added": [], "warnings": []}, quiet=True)
     finally:
-        reset_hermes_home_override(token)
+        reset_synapse_home_override(token)
 
     live = enabled_mcp_server_names({"mcp_servers": _read_mcp(profile_dir)})
     assert {name: name in live for name in expected} == expected == _described()
@@ -91,7 +91,7 @@ def test_configure_toggle_is_what_the_runtime_resolver_and_describe_see(profile_
 def test_configure_under_ignore_user_config_writes_nothing(profile_dir, monkeypatch):
     _write_mcp(profile_dir, {"on": {"command": "on", "enabled": True}})
     before = (profile_dir / "config.yaml").read_text(encoding="utf-8")
-    monkeypatch.setenv("HERMES_IGNORE_USER_CONFIG", "1")
+    monkeypatch.setenv("SYNAPSE_IGNORE_USER_CONFIG", "1")
     resp = server._methods["profiles.configure"](
         1, {"name": "bot", "soul": "new soul", "description": "new", "enabled_mcp_servers": []})
     assert "--ignore-user-config" in resp["error"]["message"]

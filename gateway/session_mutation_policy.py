@@ -24,7 +24,7 @@ async def prepare_reasoning(authority, live, payload, prepared):
     (``/reasoning reset``) gives the level back to the profile."""
     from gateway.session_policy import pin_reasoning_effort, profile_config, restore_policy, unpin_reasoning
     old = restore_policy(prepared['snapshot']['receipt']['policy'])
-    from hermes_cli.reasoning_persistent import is_persistent
+    from synapse_cli.reasoning_persistent import is_persistent
     if is_persistent(payload['effort']):
         # Persistent is GPT-6.3 Astra's alone: measured on the route the session runs now.
         from gateway.session_mutation_model import _current_route, refuse_persistent
@@ -45,7 +45,7 @@ async def prepare_workspace(authority, live, payload, prepared):
     """Move to project: execution cwd and TERMINAL_CWD move together (restore_policy's invariant)."""
     import os
     from gateway.session_policy import restore_policy
-    from hermes_constants import translate_cwd_for_wsl_backend
+    from synapse_constants import translate_cwd_for_wsl_backend
     from tui_gateway import git_probe
     old = restore_policy(prepared['snapshot']['receipt']['policy'])
 

@@ -16,8 +16,8 @@ def installed(tmp_path, monkeypatch):
     (src / "references").mkdir(parents=True)
     (src / "SKILL.md").write_text("---\nname: example\n---\nOriginal instructions.\n")
     (src / "references/shipped.md").write_text("Shipped reference.\n")
-    monkeypatch.setenv("HERMES_HOME", str(home))
-    monkeypatch.setenv("HERMES_BUNDLED_SKILLS", str(bundle))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_BUNDLED_SKILLS", str(bundle))
     assert ss.sync_skills(quiet=True)["copied"] == ["example"]
     return home, src, home / "skills/category/example"
 
@@ -65,14 +65,14 @@ def test_local_references_survive_repeated_updates(installed, monkeypatch, tmp_p
     assert not remove_pristine_bundled_skills()["removed"]
     assert local.exists()
     # Same names in another home must not consume A's reference ownership metadata.
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "other-home"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / "other-home"))
     assert ss.sync_skills(quiet=True)["copied"] == ["example"]
     other = ss._skills_dir() / "category/example"
     (other / "references/shipped.md").write_text("B's new local reference.\n")
     (src / "SKILL.md").write_text("---\nname: example\n---\nUpstream v3.\n")
     assert ss.sync_skills(quiet=True)["updated"] == ["example"]
     assert (other / "references/shipped.md").read_text() == "B's new local reference.\n"
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     readonly = [src, *src.rglob("*")] if legacy == "readonly" else []
     for path in readonly:
         path.chmod(0o555 if path.is_dir() else 0o444)

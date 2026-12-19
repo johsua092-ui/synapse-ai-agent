@@ -124,18 +124,18 @@ def test_auth_bench_does_not_arm_a_revert(monkeypatch):
 
 
 def test_revert_never_swaps_back_onto_a_login_another_process_removed(monkeypatch):
-    """`hermes auth remove` in another process takes the benched login out of the store while this
+    """`synapse auth remove` in another process takes the benched login out of the store while this
     session waits to go back to it; once the bench lifts, the session must stay on the login it has
     rather than resume sending requests with the removed one."""
     import json
 
-    from hermes_constants import get_hermes_home
+    from synapse_constants import get_synapse_home
 
     def _row(entry_id, label, priority, token):
         return {"id": entry_id, "label": label, "auth_type": "api_key", "priority": priority,
                 "access_token": token, "base_url": _BASE, "source": "manual"}
 
-    (get_hermes_home() / "auth.json").write_text(json.dumps({"version": 1, "providers": {}, "credential_pool": {
+    (get_synapse_home() / "auth.json").write_text(json.dumps({"version": 1, "providers": {}, "credential_pool": {
         "anthropic": [_row("pref0000", "primary-key", 0, "sk-ant-api03-PREF"),
                       _row("fall0000", "backup-key", 1, "sk-ant-api03-FALL")]}}))
     agent = _LiveAgent(cp.load_pool("anthropic"))
@@ -144,7 +144,7 @@ def test_revert_never_swaps_back_onto_a_login_another_process_removed(monkeypatc
     assert recovered and agent.api_key == "sk-ant-api03-FALL"
     assert agent._credential_pool_revert_id == "pref0000"
 
-    elsewhere = cp.load_pool("anthropic")  # the `hermes auth remove anthropic 1` process
+    elsewhere = cp.load_pool("anthropic")  # the `synapse auth remove anthropic 1` process
     assert elsewhere.remove_index(1).id == "pref0000"
 
     _expire_cooldowns(monkeypatch)

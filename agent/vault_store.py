@@ -8,9 +8,9 @@ the browser fill path and never enter tool results, logs, or the session DB.
 
 Design notes:
 - Follows the repo's "default frictionless, 0600 files OK" policy: the key
-  file and vault file are created 0600 under ``<HERMES_HOME>/vault/``.
+  file and vault file are created 0600 under ``<SYNAPSE_HOME>/vault/``.
   ``vault.key_storage: keychain`` (opt-in) keeps the key in the OS keychain
-  instead (agent/vault_keychain.py); ``hermes vault key migrate`` moves it.
+  instead (agent/vault_keychain.py); ``synapse vault key migrate`` moves it.
 - Ported design (opaque-handle vault fill) from Merit-Systems/OpenInstinct
   (MIT): lib/manager/server/secret-store.ts + vault services.
 - Three item kinds: ``login`` (password-only secret), ``payment`` (card fields) and
@@ -32,9 +32,9 @@ from datetime import datetime, timezone, UTC
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 from urllib.parse import urlsplit
-from hermes_dir_acl import make_user_dir
+from synapse_dir_acl import make_user_dir
 
-from hermes_constants import get_hermes_home
+from synapse_constants import get_synapse_home
 from utils import atomic_write_bytes
 
 logger = logging.getLogger(__name__)
@@ -44,7 +44,7 @@ VAULT_KINDS = ("login", "payment", "address")
 LOGIN_IDENTIFIER_TYPES = ("email", "phone", "username")
 
 # Canonical secret-payload fields per non-login kind. Each maps to the WHATWG autocomplete token the
-# browser fill targets (agent/vault_login_classifier.py); the Desktop Add dialog and `hermes vault add`
+# browser fill targets (agent/vault_login_classifier.py); the Desktop Add dialog and `synapse vault add`
 # both write these names, so the fill never has to guess a user's ad-hoc field naming.
 PAYMENT_FIELDS = {
     "card_number": "cc-number", "cardholder_name": "cc-name", "exp_month": "cc-exp-month",
@@ -73,7 +73,7 @@ except ImportError:  # pragma: no cover - platform-specific fallback
 
 def configured_key_storage() -> str:
     """``vault.key_storage``: where a NEW vault's key goes (``file`` default, or ``keychain``)."""
-    from hermes_cli.config import load_config_readonly
+    from synapse_cli.config import load_config_readonly
 
     section = load_config_readonly().get("vault") or {}
     value = section.get("key_storage") if isinstance(section, dict) else None
@@ -253,11 +253,11 @@ class VaultItemMeta:
 
 
 class VaultStore:
-    """Encrypted, profile-scoped vault under ``<HERMES_HOME>/vault/``."""
+    """Encrypted, profile-scoped vault under ``<SYNAPSE_HOME>/vault/``."""
 
     def __init__(self, base_dir: Optional[Path] = None):
         self._base = Path(base_dir) if base_dir is not None else (
-            Path(get_hermes_home()) / "vault"
+            Path(get_synapse_home()) / "vault"
         )
         self._vault_path = self._base / "vault.json.enc"
         self._key_path = self._base / "vault.key"
@@ -270,11 +270,11 @@ class VaultStore:
     def _ensure_dir(self) -> None:
         make_user_dir(self._base, mode=0o700, parents=True, exist_ok=True)
         # Route through the canonical securer (honors managed/NixOS
-        # group-share mode and HERMES_UID/GID ownership) rather than a
+        # group-share mode and SYNAPSE_UID/GID ownership) rather than a
         # bespoke chmod — same requirement as the browser-profile snapshot
         # dir (f1d05c review).
         try:
-            from hermes_cli.config import _secure_dir
+            from synapse_cli.config import _secure_dir
 
             _secure_dir(self._base)
         except Exception:
@@ -286,7 +286,7 @@ class VaultStore:
     @contextmanager
     def _locked(self):
         """Serialize read-modify-write cycles across threads AND processes: the Desktop gateway, a CLI
-        `hermes vault add` and a TUI slash worker all write the same ``vault.json.enc``; two unlocked
+        `synapse vault add` and a TUI slash worker all write the same ``vault.json.enc``; two unlocked
         writers would drop each other's items."""
         with _LOCK:
             self._ensure_dir()
@@ -347,16 +347,16 @@ class VaultStore:
 
     def _missing_key_message(self, why: str) -> str:
         return (f"The vault key could not be found ({why}). vault.json.enc in {self._base} was left untouched. "
-                "If this profile came from another machine, run `hermes vault key migrate --to file` there and "
+                "If this profile came from another machine, run `synapse vault key migrate --to file` there and "
                 "copy its vault.key next to vault.json.enc; if the keychain entry was deleted, restore it from a "
-                "keychain backup. `hermes vault key` shows where the key is expected. To start over instead, "
+                "keychain backup. `synapse vault key` shows where the key is expected. To start over instead, "
                 "delete vault.json.enc (its saved items are lost).")
 
     def _conflicting_key_message(self) -> str:
         # Never overwrite or delete the other copy here: it may be the only key that opens the vault.
         return (f"{self._key_path} does not decrypt vault.json.enc, so the key was not moved and nothing "
                 "was deleted. If the vault's key is in the OS keychain, move this vault.key aside and run "
-                "`hermes vault key` again.")
+                "`synapse vault key` again.")
 
     def _create_key(self) -> bytes:
         from cryptography.fernet import Fernet
@@ -405,7 +405,7 @@ class VaultStore:
         except kc.KeychainUnavailable as exc:
             raise VaultError(
                 f"its key is in the OS keychain, which this session cannot use ({exc}). Clone from a session "
-                "that can reach the keychain, or run `hermes vault key migrate --to file` on the source first.") from exc
+                "that can reach the keychain, or run `synapse vault key migrate --to file` on the source first.") from exc
         try:
             kc.write_ref(self._keyref_path, mine)
         except OSError:
@@ -456,7 +456,7 @@ class VaultStore:
     # -- key storage ---------------------------------------------------------
 
     def key_location(self) -> dict[str, Any]:
-        """Where this vault's key lives (never the key itself), for ``hermes vault key``."""
+        """Where this vault's key lives (never the key itself), for ``synapse vault key``."""
         from agent import vault_keychain as kc
 
         ref = kc.read_ref(self._keyref_path)

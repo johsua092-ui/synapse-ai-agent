@@ -1,4 +1,4 @@
-import { compactNumber } from '@hermes/shared'
+import { compactNumber } from '@synapse/shared'
 import { useStore } from '@nanostores/react'
 import { useQuery } from '@tanstack/react-query'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
@@ -16,13 +16,13 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { RowButton } from '@/components/ui/row-button'
 import { OverflowTip } from '@/components/ui/tooltip'
-import type { CronJob, MessagingPlatformsResponse } from '@/hermes'
+import type { CronJob, MessagingPlatformsResponse } from '@/synapse'
 import { useI18n } from '@/i18n'
 import { isDesktopToolsetVisible } from '@/lib/desktop-toolsets'
 import { platformStatusTone } from '@/lib/platform-status'
 import { withTimeout } from '@/lib/with-timeout'
-import { useBots } from '@/plugins/hermes-bots/i18n'
-import { startBotScreen } from '@/plugins/hermes-bots/screen-open'
+import { useBots } from '@/plugins/synapse-bots/i18n'
+import { startBotScreen } from '@/plugins/synapse-bots/screen-open'
 import { $connectionsRegistry } from '@/store/connection-registry-state'
 import { $activeConnectionId } from '@/store/connections'
 import { $fleetRoster, refreshFleetRoster } from '@/store/fleet-roster'
@@ -33,14 +33,14 @@ import { notifyError } from '@/store/notifications'
 import { machineOrderKey } from '@/store/portal-agent-order'
 import { $profiles } from '@/store/profile'
 import { $gatewayState, $sessionProfilesUsage } from '@/store/session'
-import type { ProfileInfo, ToolsetInfo } from '@/types/hermes'
+import type { ProfileInfo, ToolsetInfo } from '@/types/synapse'
 
 import { useConnectorsCount, usePluginsCount } from '../capabilities/capability-counts'
 import { useSkillsQuery } from '../capabilities/skills/skills-data'
 import { useToolsetsQuery } from '../capabilities/toolsets/toolsets-data'
 import { gatewayLabel } from '../chat/sidebar/gateway-group-model'
 import { useSimplifiedAgents } from '../chat/sidebar/use-simplified-agents'
-import { useHermesConfigRecord } from '../hooks/use-config-record'
+import { useSynapseConfigRecord } from '../hooks/use-config-record'
 import { PageBreadcrumb } from '../redesign/page-breadcrumb'
 import { PageHeader, PageHeaderSentinel } from '../redesign/page-header'
 import { PageHero } from '../redesign/page-hero'
@@ -91,7 +91,7 @@ export function AgentOverview({ onClose, onOpenChat, owner, profile }: AgentOver
   const gateway = useAgentMachineLabel(owner)
   const offline = useAgentMachineOffline(owner)
 
-  const config = useHermesConfigRecord(owner)
+  const config = useSynapseConfigRecord(owner)
   const skills = useSkillsQuery(owner)
   const tools = useToolsetsQuery(owner)
   // Its row opens the Connections page, which lists a signed-in ChatGPT: the count includes it too.

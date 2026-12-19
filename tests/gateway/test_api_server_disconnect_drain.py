@@ -84,7 +84,7 @@ async def test_a_cancelled_handlers_worker_finishes_its_write_before_the_stores_
 @pytest.mark.asyncio
 async def test_cancelled_store_aio_handler_finishes_before_disconnect_closes_session_store(monkeypatch):
     """A cancelled ``store.aio`` call stays counted until its executor worker exits (#165801)."""
-    from hermes_constants import get_hermes_home
+    from synapse_constants import get_synapse_home
 
     monkeypatch.setattr(drain, "STORE_CLOSE_WAIT_S", 0.0)
     adapter = APIServerAdapter(PlatformConfig(enabled=True))
@@ -99,7 +99,7 @@ async def test_cancelled_store_aio_handler_finishes_before_disconnect_closes_ses
         session_store.write()
 
     session_store = _AioSessionStore(_aio_write)
-    adapter._home_stores[str(get_hermes_home())] = session_store
+    adapter._home_stores[str(get_synapse_home())] = session_store
 
     wrapped = adapter._store_beside(await adapter._ensure_store_async())
     handler = asyncio.ensure_future(wrapped.aio.sessions.write())

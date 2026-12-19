@@ -9,9 +9,9 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 // a previously burned heal token, not $userPlacedPanes. The invariant is
 // boot-scoped, so an intra-session drag sticks until the next launch.
 
-const TREE_KEY = 'hermes.desktop.layoutTree.v2'
-const USER_PLACED_KEY = 'hermes.desktop.userPlacedPanes.v1'
-const LEGACY_HEAL_KEY = 'hermes.desktop.paneDockHeals.v1'
+const TREE_KEY = 'synapse.desktop.layoutTree.v2'
+const USER_PLACED_KEY = 'synapse.desktop.userPlacedPanes.v1'
+const LEGACY_HEAL_KEY = 'synapse.desktop.paneDockHeals.v1'
 
 // The shipped regression shape: sessions and bots as SIBLING groups in a
 // column (the old `pos: 'bottom'` split), workspace beside them.
@@ -28,7 +28,7 @@ const stackedTree = {
       weights: [1, 1],
       children: [
         { type: 'group', id: 'g-sessions', panes: ['sessions'], active: 'sessions' },
-        { type: 'group', id: 'g-bots', panes: ['hermes-bots:pane'], active: 'hermes-bots:pane' }
+        { type: 'group', id: 'g-bots', panes: ['synapse-bots:pane'], active: 'synapse-bots:pane' }
       ]
     },
     { type: 'group', id: 'g-main', panes: ['workspace'], active: 'workspace' }
@@ -46,7 +46,7 @@ describe('enforced dock (stacked Bots pane → sessions-zone tab, every boot)', 
   beforeEach(() => {
     window.localStorage.clear()
     // Pins the classic shell, whose layout keeps the keys asserted here.
-    window.localStorage.setItem('hermes.desktop.agentShell.v1', 'false')
+    window.localStorage.setItem('synapse.desktop.agentShell.v1', 'false')
     vi.resetModules()
   })
 
@@ -76,7 +76,7 @@ describe('enforced dock (stacked Bots pane → sessions-zone tab, every boot)', 
       render: () => null
     })
     registry.register({
-      id: 'hermes-bots:pane',
+      id: 'synapse-bots:pane',
       area: 'panes',
       title: 'Bots',
       data: {
@@ -88,7 +88,7 @@ describe('enforced dock (stacked Bots pane → sessions-zone tab, every boot)', 
 
     if (options.routines) {
       registry.register({
-        id: 'hermes-bots:routines',
+        id: 'synapse-bots:routines',
         area: 'panes',
         title: 'Cronjobs',
         data: { placement: 'main', dock: { pane: 'workspace', pos: 'right', enforce: true } },
@@ -108,39 +108,39 @@ describe('enforced dock (stacked Bots pane → sessions-zone tab, every boot)', 
 
     tree.watchContributedPanes()
 
-    const group = model.findGroupOfPane(tree.$layoutTree.get()!, 'hermes-bots:pane')!
+    const group = model.findGroupOfPane(tree.$layoutTree.get()!, 'synapse-bots:pane')!
 
-    expect(group.panes).toEqual(['sessions', 'hermes-bots:pane'])
+    expect(group.panes).toEqual(['sessions', 'synapse-bots:pane'])
     // Silent like adoption — the enforce must not steal the sessions tab.
     expect(group.active).toBe('sessions')
     // The persisted tree carries the tabbed shape (survives the next boot).
     const persisted = JSON.parse(window.localStorage.getItem(TREE_KEY)!) as { children?: unknown[] }
 
-    expect(JSON.stringify(persisted)).toContain('"panes":["sessions","hermes-bots:pane"]')
+    expect(JSON.stringify(persisted)).toContain('"panes":["sessions","synapse-bots:pane"]')
   })
 
   it('re-homes even a USER-PLACED pane — the owner invariant beats the drag record', async () => {
-    window.localStorage.setItem(USER_PLACED_KEY, JSON.stringify(['hermes-bots:pane']))
+    window.localStorage.setItem(USER_PLACED_KEY, JSON.stringify(['synapse-bots:pane']))
 
     const { model, tree } = await setup()
 
     tree.watchContributedPanes()
 
-    const group = model.findGroupOfPane(tree.$layoutTree.get()!, 'hermes-bots:pane')!
+    const group = model.findGroupOfPane(tree.$layoutTree.get()!, 'synapse-bots:pane')!
 
-    expect(group.panes).toEqual(['sessions', 'hermes-bots:pane'])
+    expect(group.panes).toEqual(['sessions', 'synapse-bots:pane'])
   })
 
   it('re-homes even when the retired heal token was already burned, and clears the stale ledger', async () => {
-    window.localStorage.setItem(LEGACY_HEAL_KEY, JSON.stringify(['hermes-bots:pane:sessions-tab-v1']))
+    window.localStorage.setItem(LEGACY_HEAL_KEY, JSON.stringify(['synapse-bots:pane:sessions-tab-v1']))
 
     const { model, tree } = await setup()
 
     tree.watchContributedPanes()
 
-    const group = model.findGroupOfPane(tree.$layoutTree.get()!, 'hermes-bots:pane')!
+    const group = model.findGroupOfPane(tree.$layoutTree.get()!, 'synapse-bots:pane')!
 
-    expect(group.panes).toEqual(['sessions', 'hermes-bots:pane'])
+    expect(group.panes).toEqual(['sessions', 'synapse-bots:pane'])
     // The one-time-heal ledger is dead state now — importing the store drops it.
     expect(window.localStorage.getItem(LEGACY_HEAL_KEY)).toBeNull()
   })
@@ -151,7 +151,7 @@ describe('enforced dock (stacked Bots pane → sessions-zone tab, every boot)', 
     tree.watchContributedPanes()
 
     // Sanity: enforced into the strip.
-    expect(model.findGroupOfPane(tree.$layoutTree.get()!, 'hermes-bots:pane')!.panes).toContain('sessions')
+    expect(model.findGroupOfPane(tree.$layoutTree.get()!, 'synapse-bots:pane')!.panes).toContain('sessions')
 
     // The user drags the pane back out into its own zone below sessions.
     tree.$layoutTree.set(JSON.parse(JSON.stringify(stackedTree)))
@@ -166,9 +166,9 @@ describe('enforced dock (stacked Bots pane → sessions-zone tab, every boot)', 
       render: () => null
     })
 
-    const group = model.findGroupOfPane(tree.$layoutTree.get()!, 'hermes-bots:pane')!
+    const group = model.findGroupOfPane(tree.$layoutTree.get()!, 'synapse-bots:pane')!
 
-    expect(group.panes).toEqual(['hermes-bots:pane'])
+    expect(group.panes).toEqual(['synapse-bots:pane'])
   })
 
   it('re-homes again on the NEXT boot after a drag persisted the stacked shape', async () => {
@@ -185,9 +185,9 @@ describe('enforced dock (stacked Bots pane → sessions-zone tab, every boot)', 
 
     second.tree.watchContributedPanes()
 
-    const group = second.model.findGroupOfPane(second.tree.$layoutTree.get()!, 'hermes-bots:pane')!
+    const group = second.model.findGroupOfPane(second.tree.$layoutTree.get()!, 'synapse-bots:pane')!
 
-    expect(group.panes).toEqual(['sessions', 'hermes-bots:pane'])
+    expect(group.panes).toEqual(['sessions', 'synapse-bots:pane'])
   })
 
   it('shows the tab strip when already co-located but hidden with bots active (community "only Bots shows" regression)', async () => {
@@ -205,8 +205,8 @@ describe('enforced dock (stacked Bots pane → sessions-zone tab, every boot)', 
         {
           type: 'group',
           id: 'g-left',
-          panes: ['sessions', 'hermes-bots:pane'],
-          active: 'hermes-bots:pane',
+          panes: ['sessions', 'synapse-bots:pane'],
+          active: 'synapse-bots:pane',
           headerHidden: true
         },
         { type: 'group', id: 'g-main', panes: ['workspace'], active: 'workspace' }
@@ -217,11 +217,11 @@ describe('enforced dock (stacked Bots pane → sessions-zone tab, every boot)', 
 
     tree.watchContributedPanes()
 
-    const group = model.findGroupOfPane(tree.$layoutTree.get()!, 'hermes-bots:pane')!
+    const group = model.findGroupOfPane(tree.$layoutTree.get()!, 'synapse-bots:pane')!
 
     // Both panes stay put — but the strip is visible so SESSIONS is reachable
     // again. The active tab is NOT stolen mid-boot.
-    expect(group.panes).toEqual(['sessions', 'hermes-bots:pane'])
+    expect(group.panes).toEqual(['sessions', 'synapse-bots:pane'])
     expect(tree.tabStripVisibleForGroup(group)).toBe(true)
   })
 
@@ -235,8 +235,8 @@ describe('enforced dock (stacked Bots pane → sessions-zone tab, every boot)', 
         {
           type: 'group',
           id: 'g-sessions',
-          panes: ['sessions', 'hermes-bots:pane', 'hermes-bots:routines'],
-          active: 'hermes-bots:pane'
+          panes: ['sessions', 'synapse-bots:pane', 'synapse-bots:routines'],
+          active: 'synapse-bots:pane'
         },
         { type: 'group', id: 'g-main', panes: ['workspace'], active: 'workspace' }
       ]
@@ -246,12 +246,12 @@ describe('enforced dock (stacked Bots pane → sessions-zone tab, every boot)', 
 
     tree.watchContributedPanes()
 
-    const botsGroup = model.findGroupOfPane(tree.$layoutTree.get()!, 'hermes-bots:pane')!
-    const routinesGroup = model.findGroupOfPane(tree.$layoutTree.get()!, 'hermes-bots:routines')!
+    const botsGroup = model.findGroupOfPane(tree.$layoutTree.get()!, 'synapse-bots:pane')!
+    const routinesGroup = model.findGroupOfPane(tree.$layoutTree.get()!, 'synapse-bots:routines')!
 
-    expect(botsGroup.panes).toEqual(['sessions', 'hermes-bots:pane'])
-    expect(botsGroup.active).toBe('hermes-bots:pane')
-    expect(routinesGroup.panes).toEqual(['hermes-bots:routines'])
+    expect(botsGroup.panes).toEqual(['sessions', 'synapse-bots:pane'])
+    expect(botsGroup.active).toBe('synapse-bots:pane')
+    expect(routinesGroup.panes).toEqual(['synapse-bots:routines'])
     expect(routinesGroup.id).not.toBe(botsGroup.id)
   })
 
@@ -265,15 +265,15 @@ describe('enforced dock (stacked Bots pane → sessions-zone tab, every boot)', 
         {
           type: 'group',
           id: 'g-sessions',
-          panes: ['sessions', 'hermes-bots:pane'],
-          active: 'hermes-bots:pane'
+          panes: ['sessions', 'synapse-bots:pane'],
+          active: 'synapse-bots:pane'
         },
         { type: 'group', id: 'g-main', panes: ['workspace'], active: 'workspace' },
         {
           type: 'group',
           id: 'g-routines',
-          panes: ['hermes-bots:routines'],
-          active: 'hermes-bots:routines'
+          panes: ['synapse-bots:routines'],
+          active: 'synapse-bots:routines'
         }
       ]
     }

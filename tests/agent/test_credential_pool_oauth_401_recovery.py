@@ -51,7 +51,7 @@ def endpoint(monkeypatch):
 def _row(eid, *, access=None, refresh=None, expires_in_ms=_EIGHT_HOURS_MS, priority=0):
     return PooledCredential(
         provider="anthropic", id=eid, label=eid, auth_type=AUTH_TYPE_OAUTH, priority=priority,
-        source="manual:hermes_pkce", access_token=f"{eid}-at-0" if access is None else access,
+        source="manual:synapse_pkce", access_token=f"{eid}-at-0" if access is None else access,
         refresh_token=refresh or f"{eid}-rt-0", expires_at_ms=int(time.time() * 1000) + expires_in_ms,
         base_url=_API,
     )
@@ -124,7 +124,7 @@ class TestStale401AfterRotation:
         assert endpoint.posts == ["claude-3-rt-1"]
         assert got.access_token == "claude-3-at-2"
 
-    @pytest.mark.parametrize("source", ["manual:hermes_pkce", "claude_code"])
+    @pytest.mark.parametrize("source", ["manual:synapse_pkce", "claude_code"])
     def test_siblings_sharing_a_pool_do_not_revoke_each_other(
         self, endpoint, fake_pool_store, source, monkeypatch, tmp_path,
     ):
@@ -286,7 +286,7 @@ class TestCapAdoptsAPeerRotation:
         assert child.api_key == "claude-3-at-3"
         assert endpoint.posts == ["claude-3-rt-0", "claude-3-rt-1", "claude-3-rt-2"]
 
-    @pytest.mark.parametrize("source", ["manual:hermes_pkce", "claude_code"])
+    @pytest.mark.parametrize("source", ["manual:synapse_pkce", "claude_code"])
     def test_a_token_the_shared_pool_already_holds_is_adopted_at_the_cap(
         self, endpoint, fake_pool_store, source, monkeypatch, tmp_path,
     ):
@@ -307,7 +307,7 @@ def test_a_truncated_reply_ends_the_episode_before_its_continuation(endpoint, fa
     monkeypatch.setattr(trc, "stop_thinking_spinner", lambda agent, spinner: None)
     monkeypatch.setattr("agent.turn_recovery.validate_response_shape", lambda agent, response: (False, None))
     monkeypatch.setattr("agent.turn_usage.note_response_reasoning_tokens", lambda agent, response: None)
-    monkeypatch.setattr("hermes_cli.observability.shared_metrics_harness.record_reply_finish", lambda *a: None)
+    monkeypatch.setattr("synapse_cli.observability.shared_metrics_harness.record_reply_finish", lambda *a: None)
     monkeypatch.setattr(trc, "_derive_finish_reason", lambda agent, response, messages: "length")
     monkeypatch.setattr(trc, "recover_from_truncation", lambda *a, **k: types.SimpleNamespace(
         action="continue", result=None, messages=[], length_continue_retries=1, truncated_response_parts=[],
@@ -331,7 +331,7 @@ def test_a_truncated_reply_ends_the_episode_before_its_continuation(endpoint, fa
 
 
 @pytest.mark.parametrize("provider,source", [
-    ("anthropic", "manual:hermes_pkce"), ("anthropic", "claude_code"), ("openai-codex", "device_code"), ("nous", "device_code"),
+    ("anthropic", "manual:synapse_pkce"), ("anthropic", "claude_code"), ("openai-codex", "device_code"), ("nous", "device_code"),
 ])
 def test_a_capped_refresh_never_reaches_the_post_on_any_provider_branch(
     provider, source, fake_pool_store, monkeypatch, tmp_path,
@@ -368,10 +368,10 @@ class _CodexEndpoint(list):
 
 @pytest.fixture
 def codex_endpoint(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     server = _CodexEndpoint()
-    monkeypatch.setattr("hermes_cli.auth.refresh_codex_oauth_pure", server.refresh)
-    monkeypatch.setattr("hermes_cli.auth_codex.refresh_codex_oauth_pure", server.refresh)
+    monkeypatch.setattr("synapse_cli.auth.refresh_codex_oauth_pure", server.refresh)
+    monkeypatch.setattr("synapse_cli.auth_codex.refresh_codex_oauth_pure", server.refresh)
     return server
 
 
@@ -387,11 +387,11 @@ def _codex_child(pool):
 
 
 def test_a_capped_codex_401_mentioning_a_usage_limit_never_lets_the_quota_probe_post(codex_endpoint, monkeypatch):
-    from hermes_cli.auth import read_credential_pool
-    from hermes_cli.auth_codex import _entry_is_rate_limit_exhausted
+    from synapse_cli.auth import read_credential_pool
+    from synapse_cli.auth_codex import _entry_is_rate_limit_exhausted
 
     codex_endpoint.ttl_s = -60
-    monkeypatch.setattr("hermes_cli.auth._probe_codex_quota_restored", lambda *a, **k: False)
+    monkeypatch.setattr("synapse_cli.auth._probe_codex_quota_restored", lambda *a, **k: False)
     pool = CredentialPool("openai-codex", [_codex_row(-60)])
     child = _codex_child(pool)
     error = {"message": "Token could not be verified (usage limit check)"}
@@ -416,7 +416,7 @@ def test_a_codex_401_for_the_current_token_still_refreshes_unless_capped(codex_e
     assert (got is None) is (not allow_post)
 
 
-@pytest.mark.parametrize("source", ["manual:hermes_pkce", "claude_code"])
+@pytest.mark.parametrize("source", ["manual:synapse_pkce", "claude_code"])
 def test_a_forced_refresh_without_a_failed_key_never_reads_the_expiry(endpoint, fake_pool_store, source, monkeypatch, tmp_path):
     monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path))
     monkeypatch.setattr("agent.anthropic_credentials._write_claude_code_credentials", lambda *a, **k: None)

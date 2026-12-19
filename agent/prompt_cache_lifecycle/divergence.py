@@ -11,7 +11,7 @@ breakpoint (``cache_control`` keys appear or vanish, a message's string content 
 unwrapped from one text part). A live Claude route over Nous reads all of these as the same cached
 prefix, and a run comparing raw bytes flagged a "break" there on every turn.
 
-``none`` means Hermes resent the whole previous prompt, so a cold read after it is the provider's.
+``none`` means Synapse resent the whole previous prompt, so a cold read after it is the provider's.
 """
 
 from __future__ import annotations

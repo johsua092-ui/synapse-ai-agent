@@ -3,11 +3,11 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { setSessionArchived } from '@/hermes'
+import { setSessionArchived } from '@/synapse'
 import { en } from '@/i18n/en'
 import { rememberArchivedSession, resetArchiveUndoHistory, takeLastArchivedSession } from '@/store/archive-undo'
 import { $messagingSessions, $sessions, setMessagingSessions, setSessions } from '@/store/session'
-import type { SessionInfo } from '@/types/hermes'
+import type { SessionInfo } from '@/types/synapse'
 
 import { SessionsSettings } from './sessions-settings'
 import { settingsPagesCopy } from './settings-pages-copy'
@@ -17,9 +17,9 @@ vi.mock('@/i18n', () => ({
   useI18n: () => ({ locale: 'en', t: en })
 }))
 
-vi.mock('@/hermes', async importOriginal => ({
+vi.mock('@/synapse', async importOriginal => ({
   ...(await importOriginal<Record<string, unknown>>()),
-  getHermesConfigRecord: vi.fn().mockResolvedValue({ config: {} }),
+  getSynapseConfigRecord: vi.fn().mockResolvedValue({ config: {} }),
   setSessionArchived: vi.fn().mockResolvedValue(undefined)
 }))
 
@@ -211,12 +211,12 @@ describe('SessionsSettings archive deep link', () => {
 
 describe('SessionsSettings default directory in a browser tab', () => {
   afterEach(() => {
-    delete document.documentElement.dataset.hermesDesktopHost
-    Reflect.deleteProperty(window, 'hermesDesktop')
+    delete document.documentElement.dataset.synapseDesktopHost
+    Reflect.deleteProperty(window, 'synapseDesktop')
   })
 
   it('picks through the server folder browser instead of the native dialog', async () => {
-    document.documentElement.dataset.hermesDesktopHost = 'browser'
+    document.documentElement.dataset.synapseDesktopHost = 'browser'
 
     const settings = {
       getDefaultProjectDir: vi.fn().mockResolvedValue({ defaultLabel: 'Server workspace', dir: null, resolvedCwd: '' }),
@@ -224,7 +224,7 @@ describe('SessionsSettings default directory in a browser tab', () => {
       setDefaultProjectDir: vi.fn(async (dir: null | string) => ({ dir }))
     }
 
-    Object.assign(window, { hermesDesktop: { settings } })
+    Object.assign(window, { synapseDesktop: { settings } })
     selectDesktopPaths.mockReset().mockResolvedValue(['/srv/work'])
 
     render(<SessionsSettings subpage="default-directory" />)

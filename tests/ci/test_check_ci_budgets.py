@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 from ruamel.yaml import YAML
 
-from hermes_platform.resolver import locate_command
+from synapse_platform.resolver import locate_command
 from scripts.ci import check_ci_budgets
 
 ROOT = Path(__file__).resolve().parents[2]

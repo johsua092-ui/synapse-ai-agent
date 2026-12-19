@@ -1,7 +1,7 @@
 """A plugin slash command registered with ``busy_policy="dispatch"`` runs while the chat's turn
 does (a side thread beside the main turn), on both messaging busy paths; one registered without
 it keeps main's behaviour (queued or read as a follow-up). The plugin loads through real discovery
-from a temp ``HERMES_HOME``."""
+from a temp ``SYNAPSE_HOME``."""
 
 from __future__ import annotations
 
@@ -9,11 +9,11 @@ import os
 from pathlib import Path
 from unittest.mock import AsyncMock
 
-import hermes_yaml as yaml
+import synapse_yaml as yaml
 import pytest
 
 import gateway.run as gateway_run
-import hermes_cli.plugins as plugins_mod
+import synapse_cli.plugins as plugins_mod
 from gateway.config import Platform
 from gateway.platforms.event import MessageEvent
 from gateway.session import SessionSource
@@ -29,11 +29,11 @@ _REPLIES = {"side-look": "side: x", "side_snake": "snake: x"}  # the busy_policy
 
 @pytest.fixture
 def sidecar(monkeypatch):
-    plugin_dir = Path(os.environ["HERMES_HOME"]) / "plugins" / "sidecar"
+    plugin_dir = Path(os.environ["SYNAPSE_HOME"]) / "plugins" / "sidecar"
     plugin_dir.mkdir(parents=True)
     (plugin_dir / "plugin.yaml").write_text(yaml.safe_dump({"name": "sidecar"}), encoding="utf-8")
     (plugin_dir / "__init__.py").write_text(_BODY, encoding="utf-8")
-    (Path(os.environ["HERMES_HOME"]) / "config.yaml").write_text(
+    (Path(os.environ["SYNAPSE_HOME"]) / "config.yaml").write_text(
         yaml.safe_dump({"plugins": {"enabled": ["sidecar"]}}), encoding="utf-8")
     monkeypatch.setattr(plugins_mod, "_plugin_manager", plugins_mod.PluginManager())
     plugins_mod.discover_plugins(force=True)
@@ -81,7 +81,7 @@ async def test_the_busy_handler_reads_the_routed_profiles_plugins(monkeypatch):
     The adapter's busy guard runs before routing (ambient profile: no such plugin), so the lookup
     belongs to the busy handler, which runs in the routed profile's scope."""
     from gateway.run import _async_profile_runtime_scope
-    routed = Path(os.environ["HERMES_HOME"]) / "profiles" / "routed"
+    routed = Path(os.environ["SYNAPSE_HOME"]) / "profiles" / "routed"
     plugin_dir = routed / "plugins" / "sidecar"
     plugin_dir.mkdir(parents=True)
     (plugin_dir / "plugin.yaml").write_text(yaml.safe_dump({"name": "sidecar"}), encoding="utf-8")

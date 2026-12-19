@@ -1,6 +1,6 @@
 """First-use consent: the per-profile allowlist of ``(event, command)`` pairs, the TTY prompt, the
-opt-in channels (``--accept-hooks`` / ``HERMES_ACCEPT_HOOKS`` / ``hooks_auto_accept``) and the
-script facts ``hermes hooks`` reports."""
+opt-in channels (``--accept-hooks`` / ``SYNAPSE_ACCEPT_HOOKS`` / ``hooks_auto_accept``) and the
+script facts ``synapse hooks`` reports."""
 
 from __future__ import annotations
 
@@ -14,14 +14,14 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Iterator, Optional
 
-from hermes_cli._subprocess_compat import split_command_line
+from synapse_cli._subprocess_compat import split_command_line
 
 try:
     import fcntl  # POSIX only; Windows falls back to best-effort without flock.
 except ImportError:  # pragma: no cover
     fcntl = None  # type: ignore[assignment]
 
-from hermes_constants import get_hermes_home
+from synapse_constants import get_synapse_home
 from utils import atomic_json_write
 
 from agent.shell_hooks.spec import ShellHookSpec
@@ -69,7 +69,7 @@ def _consented(spec: ShellHookSpec, accept: bool, allowed: set[tuple[str, str]],
 
 def allowlist_path() -> Path:
     """Path to the per-user shell-hook allowlist file."""
-    return get_hermes_home() / ALLOWLIST_FILENAME
+    return get_synapse_home() / ALLOWLIST_FILENAME
 
 
 def _read_allowlist() -> tuple[dict[str, Any], bool]:
@@ -137,7 +137,7 @@ def _prompt_and_record(event: str, command: str, *, accept_hooks: bool, wakes: b
     if not sys.stdin.isatty():
         return False
     print(
-        f"\n⚠ Hermes is about to register a shell hook that will run a\n  command on your behalf.\n\n"
+        f"\n⚠ Synapse is about to register a shell hook that will run a\n  command on your behalf.\n\n"
         f"    Event:   {event}\n    Command: {command}\n"
         + ("    Mode:    async_rewake (runs in the background and can start\n"
            "             a new turn in this session when it exits 2)\n" if wakes else "")
@@ -182,18 +182,18 @@ def _command_script_path(command: str) -> str:
 
 
 def _resolve_effective_accept(cfg: dict[str, Any], accept_hooks_arg: bool) -> bool:
-    """Any truthy opt-in channel wins: explicit arg, this process's --accept-hooks, HERMES_ACCEPT_HOOKS,
+    """Any truthy opt-in channel wins: explicit arg, this process's --accept-hooks, SYNAPSE_ACCEPT_HOOKS,
     hooks_auto_accept."""
     from utils import env_var_enabled
-    if accept_hooks_arg or _process_accept or env_var_enabled("HERMES_ACCEPT_HOOKS"):
+    if accept_hooks_arg or _process_accept or env_var_enabled("SYNAPSE_ACCEPT_HOOKS"):
         return True
     cfg_val = cfg.get("hooks_auto_accept", False)
     return cfg_val if isinstance(cfg_val, bool) else isinstance(cfg_val, str) and cfg_val.strip().lower() in _TRUTHY
 
 
 def accept_for_process() -> None:
-    """This process's own ``--accept-hooks`` (``hermes gateway run --accept-hooks``): an opt-in in
-    force for its lifetime, as ``HERMES_ACCEPT_HOOKS`` would be, without exporting that variable to
+    """This process's own ``--accept-hooks`` (``synapse gateway run --accept-hooks``): an opt-in in
+    force for its lifetime, as ``SYNAPSE_ACCEPT_HOOKS`` would be, without exporting that variable to
     every tool subprocess."""
     global _process_accept
     _process_accept = True

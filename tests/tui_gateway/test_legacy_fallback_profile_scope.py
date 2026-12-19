@@ -16,8 +16,8 @@ def homes(tmp_path, monkeypatch):
     launch = tmp_path / 'root'
     bee = launch / 'profiles' / 'bee'
     bee.mkdir(parents=True)
-    monkeypatch.setenv('HERMES_HOME', str(launch))
-    monkeypatch.setattr(server, '_hermes_home', launch)
+    monkeypatch.setenv('SYNAPSE_HOME', str(launch))
+    monkeypatch.setattr(server, '_synapse_home', launch)
     monkeypatch.setattr(server, '_db', None)
     return server, launch, bee
 

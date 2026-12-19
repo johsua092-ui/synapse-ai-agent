@@ -23,15 +23,15 @@ export function createMacSigner(policy, { env = process.env, makeCache = createM
     const inheritedIgnore = opts.ignore
     /** @param {string} file */
     const ignored = file => (typeof inheritedIgnore === 'function' && inheritedIgnore(file)) || policy.ignore(file)
-    // Release builds (HERMES_MAC_SIGNATURE_CACHE) sign loose payload binaries through
+    // Release builds (SYNAPSE_MAC_SIGNATURE_CACHE) sign loose payload binaries through
     // the signature cache with the arguments osx-sign would use (inherited
     // entitlements, hardened runtime, secure timestamp); osx-sign then skips them
     // and still seals every bundle and the app.
     const identity = opts.identity
-    const enabled = target === 'mac' && env.HERMES_MAC_SIGNATURE_CACHE && identity &&
+    const enabled = target === 'mac' && env.SYNAPSE_MAC_SIGNATURE_CACHE && identity &&
       policy.entitlementsInherit && policy.hardenedRuntime
     const cache = enabled && policy.entitlementsInherit ? makeCache({
-      root: env.HERMES_MAC_SIGNATURE_CACHE, teamId: await team(identity, opts.keychain), identity,
+      root: env.SYNAPSE_MAC_SIGNATURE_CACHE, teamId: await team(identity, opts.keychain), identity,
       keychain: opts.keychain, entitlements: policy.entitlementsInherit
     }) : null
     /** @type {Set<string>} */

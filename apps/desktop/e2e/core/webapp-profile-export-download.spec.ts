@@ -41,9 +41,9 @@ function parseTarGzMembers(gzBytes: Buffer): Map<string, Buffer> {
 
 test('browser Webapp exports a profile as a scrubbed tar.gz download and falls back cleanly on older gateways', async () => {
   await withWebapp('profile-export-download', async (sandbox, provider, browser) => {
-    const analystHome = path.join(sandbox.hermesHome, 'profiles', 'analyst')
+    const analystHome = path.join(sandbox.synapseHome, 'profiles', 'analyst')
     writeProviderHome(analystHome, provider.url)
-    fs.writeFileSync(path.join(sandbox.hermesHome, 'SOUL.md'), 'General helper.\n')
+    fs.writeFileSync(path.join(sandbox.synapseHome, 'SOUL.md'), 'General helper.\n')
     fs.writeFileSync(path.join(analystHome, 'SOUL.md'), ANALYST_SOUL)
     fs.writeFileSync(path.join(analystHome, '.env'), `OPENAI_API_KEY=${SYNTHETIC_SECRET}\n`)
 
@@ -57,7 +57,7 @@ test('browser Webapp exports a profile as a scrubbed tar.gz download and falls b
       const page = await context.newPage()
       await page.goto(webappLaunchLink(sandbox))
 
-      const nav = page.getByRole('navigation', { name: 'Hermes', exact: true })
+      const nav = page.getByRole('navigation', { name: 'Synapse', exact: true })
       const agentsButton = nav.getByRole('button', { name: 'Agents', exact: true })
       await expect(agentsButton).toBeVisible({ timeout: 120_000 })
       await agentsButton.click()
@@ -115,7 +115,7 @@ test('browser Webapp exports a profile as a scrubbed tar.gz download and falls b
       await expect(exportItem).toBeVisible()
       await exportItem.click()
 
-      await expect(notifications.filter({ hasText: 'hermes profile export analyst' })).toBeVisible({
+      await expect(notifications.filter({ hasText: 'synapse profile export analyst' })).toBeVisible({
         timeout: 15_000
       })
       expect(unexpectedDownloads).toBe(0)

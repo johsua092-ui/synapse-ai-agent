@@ -70,11 +70,11 @@ const PNG_INDIGO = makeSolidPng(240, 140, 79, 70, 229)
 
 function seedScreenshotSession(
   sandboxHome: string,
-  hermesHome: string,
+  synapseHome: string,
   env: Record<string, string>
 ): { browserShot: string; homeShot: string; spacedShot: string } {
   const capturesDir = path.join(sandboxHome, 'captures')
-  const cacheImagesDir = path.join(hermesHome, 'cache', 'images')
+  const cacheImagesDir = path.join(synapseHome, 'cache', 'images')
   fs.mkdirSync(capturesDir, { recursive: true })
   fs.mkdirSync(cacheImagesDir, { recursive: true })
 
@@ -91,12 +91,12 @@ function seedScreenshotSession(
     '',
     `![Browser capture](file://${browserShot})`,
     '',
-    '![Home cache capture](~/.hermes/cache/images/desktop-shot.png)',
+    '![Home cache capture](~/.synapse/cache/images/desktop-shot.png)',
     '',
     `![Spaced capture](<${spacedShot}>)`
   ].join('\n')
 
-  const python = process.env.HERMES_E2E_PYTHON || 'python3'
+  const python = process.env.SYNAPSE_E2E_PYTHON || 'python3'
 
   const script = `
 import json, sys
@@ -156,7 +156,7 @@ with open_persistence(profile_scope(home=home)) as db:
     ]])
 `
 
-  execFileSync(python, ['-c', script, hermesHome, SESSION_ID, SESSION_TITLE, browserShot, assistantMarkdown], {
+  execFileSync(python, ['-c', script, synapseHome, SESSION_ID, SESSION_TITLE, browserShot, assistantMarkdown], {
     cwd: REPO_ROOT,
     encoding: 'utf8',
     env,
@@ -169,20 +169,20 @@ with open_persistence(profile_scope(home=home)) as db:
 test('Webapp renders file://, ~/, spaced-path markdown screenshots and tool screenshot_path inline without blocking', async () => {
   await withWebapp('agent-screenshot-display', async (sandbox, _provider, browser) => {
     seedUiPreferences(
-      sandbox.hermesHome,
+      sandbox.synapseHome,
       {
         ...DISCOVERY_SPLASHES_SEEN,
-        'hermes-desktop-mode-v1': 'dark',
-        'hermes-desktop-theme-v2': 'portal',
-        'hermes-desktop-tips-enabled-v1': 'false',
-        'hermes.desktop.guidance.v1': JSON.stringify({
-          ...(JSON.parse(DISCOVERY_SPLASHES_SEEN['hermes.desktop.guidance.v1']) as Record<string, string>),
+        'synapse-desktop-mode-v1': 'dark',
+        'synapse-desktop-theme-v2': 'portal',
+        'synapse-desktop-tips-enabled-v1': 'false',
+        'synapse.desktop.guidance.v1': JSON.stringify({
+          ...(JSON.parse(DISCOVERY_SPLASHES_SEEN['synapse.desktop.guidance.v1']) as Record<string, string>),
           usageStatsOffer: 'cleared'
         })
       },
       { overwrite: true }
     )
-    seedScreenshotSession(sandbox.home, sandbox.hermesHome, coreAppEnv(sandbox))
+    seedScreenshotSession(sandbox.home, sandbox.synapseHome, coreAppEnv(sandbox))
 
     const context = await browser.newContext({ viewport: { width: 1280, height: 800 } })
 

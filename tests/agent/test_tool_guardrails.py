@@ -200,7 +200,7 @@ def test_identical_call_streak_steers_any_tool_without_halting():
     # the idempotent_tools no-progress check. The consecutive-identical
     # streak (observe_call) is tool-agnostic; #96247: it steers, never halts.
     controller = ToolCallGuardrailController(ToolCallGuardrailConfig(no_progress_block_after=5))
-    args = {"command": "hermes config get memory.provider"}
+    args = {"command": "synapse config get memory.provider"}
     for i in range(1, 5):
         controller.after_call("terminal", args, "local\n", failed=False)
         assert controller.observe_call("terminal", args, "local\n", failed=False).steer is None, f"steered early at {i}"

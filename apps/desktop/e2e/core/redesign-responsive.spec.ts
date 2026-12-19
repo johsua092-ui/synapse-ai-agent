@@ -10,17 +10,17 @@ test('redesigned web app stays usable on touch screens and restores the classic 
   const provider = await startScriptedProvider()
   provider.script('U1-agent', [{ text: ['The agent chat is ready.'] }])
   const sandbox = createCoreSandbox('redesign-responsive')
-  writeProviderHome(sandbox.hermesHome, provider.url)
-  appendFileSync(sandbox.hermesHome + '/config.yaml', `\nwebapp:\n  enabled: true\n  port: ${await freePort()}\n`)
-  const browser = await chromium.launch({ executablePath: process.env.HERMES_E2E_CHROMIUM })
+  writeProviderHome(sandbox.synapseHome, provider.url)
+  appendFileSync(sandbox.synapseHome + '/config.yaml', `\nwebapp:\n  enabled: true\n  port: ${await freePort()}\n`)
+  const browser = await chromium.launch({ executablePath: process.env.SYNAPSE_E2E_CHROMIUM })
 
   try {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
     // An unrelated release notification must not cover the touch-sized rail; opt into background
     // artwork explicitly since fresh installs default to no artwork (artwork.ts).
     await context.addInitScript(() => {
-      localStorage.setItem('hermes:update-toast-snooze-until', String(Date.now() + 86_400_000))
-      localStorage.setItem('hermes.desktop.portalArtwork.v1', 'wing')
+      localStorage.setItem('synapse:update-toast-snooze-until', String(Date.now() + 86_400_000))
+      localStorage.setItem('synapse.desktop.portalArtwork.v1', 'wing')
     })
     const page = await context.newPage()
     page.setDefaultTimeout(12_000)
@@ -50,12 +50,12 @@ test('redesigned web app stays usable on touch screens and restores the classic 
       }
 
       await expect(nav).toBeVisible()
-      await nav.getByRole('button', { name: 'Hermes Market', exact: true }).tap()
+      await nav.getByRole('button', { name: 'Synapse Market', exact: true }).tap()
       await expect(page).toHaveURL(/#\/capabilities/)
 
       if (compact) {
         // Picking Market closes the chat sheet. The loading frame has a workspace menu
-        // until Market's sticky bar takes over, and both frames say “Hermes Market”.
+        // until Market's sticky bar takes over, and both frames say “Synapse Market”.
         await expect(nav).toBeHidden()
         await page
           .locator('[data-slot="portal-workspace-page-nav-toggle"], [data-slot="page-nav-toggle"]')
@@ -65,7 +65,7 @@ test('redesigned web app stays usable on touch screens and restores the classic 
 
       await expect(nav).toBeVisible()
       const market = page.locator('[data-capabilities-v2]')
-      await expect(market.getByRole('heading', { name: 'Hermes Market', exact: true })).toBeVisible()
+      await expect(market.getByRole('heading', { name: 'Synapse Market', exact: true })).toBeVisible()
       await nav.getByRole('button', { name: 'Chats', exact: true }).tap()
       await expect(composer(page)).toBeVisible()
       const sidebar = page.locator('.portal-sidebar')
@@ -393,7 +393,7 @@ async function exerciseAgentOverview(page: Page) {
   const rail = page.locator('[data-slot="global-nav"]')
   await rail.getByRole('button', { name: 'Agents', exact: true }).tap()
   await page
-    .getByRole('button', { name: /^(hermes|default) · /i })
+    .getByRole('button', { name: /^(synapse|default) · /i })
     .first()
     .tap()
   const askBeforeActing = page.getByRole('button', { name: /^Ask before acting\b/ })

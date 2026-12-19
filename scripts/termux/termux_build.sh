@@ -14,7 +14,7 @@
 # image (from pm/lock.json's termux-docker package). No opt-out flags.
 #
 # Inputs (host mode, all required):
-#   --repo <dir>   hermes-agent checkout to build from (must contain the tag)
+#   --repo <dir>   synapse-agent checkout to build from (must contain the tag)
 #   --tag <tag>    immutable release tag (vX.Y.Z or canary.<UTC timestamp>-vX.Y.Z)
 #   --out <dir>    output dir (wheelhouse/ + index.json + SHA256SUMS land here)
 
@@ -81,7 +81,7 @@ if [ "${1:-}" = "--in-container" ]; then
     # pin table drifts from the pool, cmake cannot start and scikit-build-core compiles one from
     # PyPI source, which takes 30 minutes to fail. Say so now.
     cmake -E capabilities >/dev/null 2>&1 \
-        || fail "container cmake cannot start (payload libc++ older than apt's? run: hermes pm update --termux)"
+        || fail "container cmake cannot start (payload libc++ older than apt's? run: synapse pm update --termux)"
     # BINARIES, not package names: the rust package provides rustc/cargo
     # (there is no `rust` binary).
     for tool in clang rustc cargo make git; do
@@ -120,10 +120,10 @@ if [ "${1:-}" = "--in-container" ]; then
     export PROTOC_BIN_PATH="$PREFIX/bin/protoc"
     log "Preparing the scratch build environment through PM"
     mkdir -p "$PREFIX/tmp"
-    BUILD_ROOT="$(mktemp -d "$PREFIX/tmp/hermes-build-XXXXXX")"
+    BUILD_ROOT="$(mktemp -d "$PREFIX/tmp/synapse-build-XXXXXX")"
     BUILD_VENV="$BUILD_ROOT/venv"
-    export HERMES_HOME="$BUILD_ROOT/home"
-    export HERMES_RUNTIME_DIR="$BUILD_ROOT/tools"
+    export SYNAPSE_HOME="$BUILD_ROOT/home"
+    export SYNAPSE_RUNTIME_DIR="$BUILD_ROOT/tools"
     PYTHONPATH="$(cd "$HERE/../.." && pwd)"
     export PYTHONPATH
     "$PY" "$HERE/build_environment.py" prepare-tools \

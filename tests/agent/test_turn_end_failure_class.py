@@ -13,7 +13,7 @@ from unittest.mock import patch
 
 import pytest
 
-from hermes_cli import lifecycle
+from synapse_cli import lifecycle
 from tests.fakes.fake_llm_provider import Error, Text
 
 _FAILURE_KEYS = {"failure_class", "failure_retryable", "failure_resets_at", "failure_attempts"}
@@ -22,7 +22,7 @@ _PROVIDER_TEXT = "slow down: provider-body-marker-7f3a"
 
 def _run(tmp_path, monkeypatch, script, *, max_retries, backoff=0.0, interrupt_after=None, recovery_cycles=0):
     from run_agent import AIAgent
-    from tests.fakes.fake_llm_provider import FakeLLMServer, write_hermes_home
+    from tests.fakes.fake_llm_provider import FakeLLMServer, write_synapse_home
 
     events = []
     real_invoke = lifecycle.invoke_hook
@@ -32,11 +32,11 @@ def _run(tmp_path, monkeypatch, script, *, max_retries, backoff=0.0, interrupt_a
         return real_invoke(name, **kwargs)
 
     with FakeLLMServer(script) as srv:
-        home = write_hermes_home(tmp_path / ".hermes", srv.base_url)
+        home = write_synapse_home(tmp_path / ".synapse", srv.base_url)
         config = home / "config.yaml"
         config.write_text(config.read_text().replace("api_max_retries: 1", (
             f"api_max_retries: {max_retries}\n  auto_recovery_cycles: {recovery_cycles}")))
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        monkeypatch.setenv("SYNAPSE_HOME", str(home))
         agent = AIAgent(model="fake-model", provider="custom", base_url=srv.base_url, api_key="fake-key",
                         quiet_mode=True, skip_context_files=True, skip_memory=True, enabled_toolsets=["memory"])
         if interrupt_after is not None:
@@ -45,7 +45,7 @@ def _run(tmp_path, monkeypatch, script, *, max_retries, backoff=0.0, interrupt_a
                 agent.interrupt("stop")
             threading.Thread(target=_interrupt, daemon=True).start()
         with (
-            patch("hermes_cli.lifecycle.invoke_hook", side_effect=recording_invoke),
+            patch("synapse_cli.lifecycle.invoke_hook", side_effect=recording_invoke),
             patch("agent.retry_utils.jittered_backoff", return_value=backoff),
             patch("agent.retry_utils.adaptive_rate_limit_backoff", return_value=(backoff, None)),
             patch("agent.retry_utils.RETRY_AFTER_CAP_S", backoff),  # Retry-After is read, not waited out

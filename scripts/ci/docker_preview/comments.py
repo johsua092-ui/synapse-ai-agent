@@ -22,7 +22,7 @@ from enum import Enum
 from scripts.ci.docker_preview import registry, tags
 from scripts.ci.docker_preview.github import Fetch
 
-REPOSITORY = "NousResearch/hermes-agent"
+REPOSITORY = "NousResearch/synapse-agent"
 RUN_URL_PREFIX = f"https://github.com/{REPOSITORY}/actions/runs/"
 IMAGE = registry.IMAGE
 # The same literal as the gate's: a GitHub login, which cannot open Markdown, HTML or a mention.

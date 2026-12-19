@@ -1,5 +1,5 @@
 /**
- * Is this someone who used Hermes before the redesign? Only they get the rename splash: a
+ * Is this someone who used Synapse before the redesign? Only they get the rename splash: a
  * brand-new install meets the redesign's words first and has nothing to translate.
  *
  * The answer comes from what is on the machine, not from a version history the app never kept:

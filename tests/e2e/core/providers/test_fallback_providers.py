@@ -1,7 +1,7 @@
-"""Provider fallback (``fallback_providers``) through REAL ``hermes -z`` processes.
+"""Provider fallback (``fallback_providers``) through REAL ``synapse -z`` processes.
 
 Two loopback fakes stand in for two vendors: the primary and the fallback. Everything
-between the CLI and those sockets is real Hermes: config loading, credential resolution,
+between the CLI and those sockets is real Synapse: config loading, credential resolution,
 the retry ladder, fallback activation and the fallback client.
 
 Proven here:
@@ -125,7 +125,7 @@ def _expired_nous_auth() -> dict:
     return {"version": 1, "active_provider": "nous", "providers": {"nous": {
         "portal_base_url": "https://portal.nousresearch.com",
         "inference_base_url": "https://inference-api.nousresearch.com/v1",
-        "client_id": "hermes-cli", "token_type": "Bearer", "scope": "inference:invoke",
+        "client_id": "synapse-cli", "token_type": "Bearer", "scope": "inference:invoke",
         "access_token": _jwt({"sub": "e2e-user", "scope": "inference:invoke", "exp": past}),
         "refresh_token": "refresh-e2e", "obtained_at": iso, "expires_in": 3600, "expires_at": iso,
         "agent_key": None, "agent_key_id": None, "agent_key_expires_at": None,
@@ -182,12 +182,12 @@ def test_primary_credential_resolution_failure_falls_back(tmp_path, portal_kind:
     dead = f"http://127.0.0.1:{_closed_port()}"
     with _portal(portal_kind) as (portal_url, portal_hits), FakeLLMServer(default_text="FROM-FALLBACK") as fallback:
         env = {
-            "HERMES_PORTAL_BASE_URL": portal_url,
+            "SYNAPSE_PORTAL_BASE_URL": portal_url,
             # Nothing may reach a real vendor host; the loopback fakes stay direct.
             "HTTPS_PROXY": dead, "HTTP_PROXY": dead, "NO_PROXY": "127.0.0.1,localhost",
-            "HERMES_NOUS_TIMEOUT_SECONDS": "5",
+            "SYNAPSE_NOUS_TIMEOUT_SECONDS": "5",
         }
-        cfg = {"model": {"provider": "nous", "default": "Hermes-4-70B", "context_length": 128000},
+        cfg = {"model": {"provider": "nous", "default": "Synapse-4-70B", "context_length": 128000},
                "fallback_providers": _fallback_entry(fallback)}
         h = Home(tmp_path).write(cfg, {"OPENAI_API_KEY": "sk-fake"}, auth=_expired_nous_auth())
         run = bounded_turn(h, PROMPT, TURN_BUDGET, env=env)

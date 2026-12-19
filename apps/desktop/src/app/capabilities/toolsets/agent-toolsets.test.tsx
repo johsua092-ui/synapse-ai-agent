@@ -3,9 +3,9 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 
-import type { HermesApiRequest } from '@/global'
+import type { SynapseApiRequest } from '@/global'
 import { queryClient } from '@/lib/query-client'
-import type { ToolsetInfo } from '@/types/hermes'
+import type { ToolsetInfo } from '@/types/synapse'
 
 import { AgentToolsets } from './agent-toolsets'
 
@@ -20,11 +20,11 @@ const toolset: ToolsetInfo = {
 
 beforeEach(() => {
   queryClient.clear()
-  window.hermesDesktop = {
-    ...window.hermesDesktop,
+  window.synapseDesktop = {
+    ...window.synapseDesktop,
     // The toolset's own settings panel loads its provider matrix; an empty one is enough here.
-    api: async (_request: HermesApiRequest) => ({})
-  } as typeof window.hermesDesktop
+    api: async (_request: SynapseApiRequest) => ({})
+  } as typeof window.synapseDesktop
 })
 
 afterEach(cleanup)

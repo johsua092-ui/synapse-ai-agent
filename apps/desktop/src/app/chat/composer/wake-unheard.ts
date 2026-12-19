@@ -11,7 +11,7 @@ export function titleCasePhrase(phrase: string): string {
 }
 
 /** What the wake switch says about phrases the ear will not answer to, e.g. "The wake model can't
- *  recognise 'Hey José' (Hermes); …" or "'Hey Team' is also set for b; it opens a" — '' when every
+ *  recognise 'Hey José' (Synapse); …" or "'Hey Team' is also set for b; it opens a" — '' when every
  *  phrase is heard. */
 export function useWakeUnheardNotice(): string {
   const { t } = useI18n()

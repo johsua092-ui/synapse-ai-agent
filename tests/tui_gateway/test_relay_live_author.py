@@ -60,10 +60,10 @@ def turn_env(monkeypatch, tmp_path):
 def test_live_relay_forwards_sender_to_canonical_authority(tmp_path, monkeypatch):
     from bots import live_delivery as bot_live_delivery
 
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".synapse"
     (home / "profiles" / "ops").mkdir(parents=True)
     (home / "profiles" / "ops" / "config.yaml").touch()  # identity marker: bare dirs are not profiles
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     submitted = []
     receipt = {"status": "queued", "delivery_id": "a" * 32, "admission_id": "admission"}
     monkeypatch.setattr(bot_live_delivery, "authority_delivery",

@@ -66,13 +66,13 @@ async def _gateway(monkeypatch):
     from gateway.runtime_bootstrap import TicketStore
     from gateway.session import SessionStore
     from gateway.session_authority import initialize_session_authority
-    from hermes_cli import gateway_client, gateway_runtime
-    from hermes_cli import web_server as web
-    from hermes_cli import web_server_chat
-    from hermes_cli import web_server_session_relay as relay_mod
-    from hermes_constants import get_hermes_home
+    from synapse_cli import gateway_client, gateway_runtime
+    from synapse_cli import web_server as web
+    from synapse_cli import web_server_chat
+    from synapse_cli import web_server_session_relay as relay_mod
+    from synapse_constants import get_synapse_home
 
-    home = Path(get_hermes_home()).resolve()  # the home the session store opens
+    home = Path(get_synapse_home()).resolve()  # the home the session store opens
     monkeypatch.setattr(run, '_load_gateway_config', lambda *path: {'platform_toolsets': {'cli': []}})
     store = SessionStore(home / 'sessions', GatewayConfig())
     runner = SimpleNamespace(session_store=store, _session_db=store.persistence, adapters={}, _draining=False,
@@ -127,7 +127,7 @@ async def _gateway(monkeypatch):
 async def _relayed_connection(rig, identity):
     """The gateway connection of a dashboard socket admitted with *identity* and relayed to the gateway."""
     from gateway.session_controls import AuthorityConnection
-    from hermes_cli import web_server_session_relay as relay_mod
+    from synapse_cli import web_server_session_relay as relay_mod
 
     await relay_mod.SessionRelay(rig.home).relay(_ClientSocket(), identity, None)
     (admission,) = rig.admitted
@@ -219,7 +219,7 @@ def test_the_mark_is_minted_only_for_an_interactive_dashboard_sign_in(tmp_path):
 async def test_a_gateway_older_than_the_mark_still_serves_the_relayed_chat(monkeypatch):
     """The code on disk was updated under a running gateway: it refuses the parameter it does not
     know, and the dashboard's chat must still reach it (as a terminal client's, as before)."""
-    from hermes_cli import gateway_client
+    from synapse_cli import gateway_client
     rig = await _gateway(monkeypatch)
     newer = gateway_client.private_control_query
 

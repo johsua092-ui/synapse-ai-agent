@@ -7,7 +7,7 @@ import { group, split } from '@/components/pane-shell/tree/model'
 import { $layoutTree, noteActiveTreeGroup } from '@/components/pane-shell/tree/store'
 import { SidebarProvider } from '@/components/ui/sidebar'
 import { registry } from '@/contrib/registry'
-import * as hermesApi from '@/hermes'
+import * as synapseApi from '@/synapse'
 import { en } from '@/i18n/en'
 import { $connectionsRegistry } from '@/store/connection-registry-state'
 import {
@@ -570,7 +570,7 @@ describe('ChatSidebar messaging owners', () => {
     expect(titlesIn(telegramGroups()[1])).toEqual(['work-1', 'work-2'])
     expect(screen.queryByRole('button', { name: /^Load \d+ more$/ })).toBeNull()
 
-    fireEvent.click(within(telegramGroups()[0]).getByRole('button', { name: 'Hide Hermes sessions' }))
+    fireEvent.click(within(telegramGroups()[0]).getByRole('button', { name: 'Hide Synapse sessions' }))
 
     expect(screen.queryByText('default-1')).toBeNull()
     expect(screen.getByText('desk')).toBeTruthy()
@@ -632,7 +632,7 @@ describe('ChatSidebar Hide messaging chats across pinned, archived, messaging se
   })
 
   it('hides messaging chats across pinned, messaging sections, archived, and server search and restores them when unchecked', async () => {
-    vi.spyOn(hermesApi, 'searchSessions').mockResolvedValue({
+    vi.spyOn(synapseApi, 'searchSessions').mockResolvedValue({
       results: [
         {
           last_active: 12,

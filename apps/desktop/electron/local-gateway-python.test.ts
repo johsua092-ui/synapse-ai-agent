@@ -14,7 +14,7 @@ test.skipIf(process.platform === 'win32')('Python ticket bridge pins profile, ow
   const mux = await shortSocketTmpDir('gw-bridge-mux-')
   const root = path.resolve('../..')
   // The JS-only CI runner has no repository venv; this helper uses stdlib only.
-  const python = process.env.HERMES_TEST_PYTHON || 'python3'
+  const python = process.env.SYNAPSE_TEST_PYTHON || 'python3'
   // Real serialized endpoints include control_home (null for the launch profile).
   // The bridge must merge the default rather than pass a duplicate Python keyword.
   const endpoint = { profile_id: home, instance_id: 'owner', runtime_protocol: 1, control_home: null }
@@ -29,11 +29,11 @@ test.skipIf(process.platform === 'win32')('Python ticket bridge pins profile, ow
 
   await new Promise<void>(resolve => server.listen(path.join(home, 'gateway.sock'), resolve))
   await fs.chmod(path.join(home, 'gateway.sock'), 0o600)
-  const backend = { command: python, env: { PYTHONPATH: root, HERMES_HOME: '/must-not-win' } }
+  const backend = { command: python, env: { PYTHONPATH: root, SYNAPSE_HOME: '/must-not-win' } }
   const cwd = path.join(home, 'project')
-  await fs.mkdir(path.join(cwd, 'hermes_cli'), { recursive: true })
-  await fs.writeFile(path.join(cwd, 'hermes_cli', '__init__.py'), '')
-  await fs.writeFile(path.join(cwd, 'hermes_cli', 'gateway_client.py'), 'def _session_ticket(*args, **kwargs):\n    return "untrusted-project-ticket"\n')
+  await fs.mkdir(path.join(cwd, 'synapse_cli'), { recursive: true })
+  await fs.writeFile(path.join(cwd, 'synapse_cli', '__init__.py'), '')
+  await fs.writeFile(path.join(cwd, 'synapse_cli', 'gateway_client.py'), 'def _session_ticket(*args, **kwargs):\n    return "untrusted-project-ticket"\n')
 
   try {
     for (const purpose of ['interactive', 'native-http', 'native-profile-create'] as const) {
@@ -55,7 +55,7 @@ test.skipIf(process.platform === 'win32')('Python ticket bridge pins profile, ow
     const { execFileSync } = await import('node:child_process')
 
     const unsafe = () => execFileSync(python, ['-c', 'import sys; from pathlib import Path; '
-      + 'from hermes_cli.gateway_runtime_discovery import home_mode_unsafe as u; p = Path(sys.argv[1]); '
+      + 'from synapse_cli.gateway_runtime_discovery import home_mode_unsafe as u; p = Path(sys.argv[1]); '
       + 'print(int(u(p.lstat(), p)))', home], { env: { ...process.env, PYTHONPATH: root }, encoding: 'utf8' }).trim() === '1'
 
     const expectVerdict = async () => {

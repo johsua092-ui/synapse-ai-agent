@@ -6,7 +6,7 @@ import pytest
 from gateway.bridged_env import check_bridged_env
 from gateway.platforms._shared import bridged_env_digest, bridged_env_marker, yaml_env_setter
 
-NAME = "HERMES_TEST_BRIDGED_CHECK"
+NAME = "SYNAPSE_TEST_BRIDGED_CHECK"
 
 
 def _real_writes_raise(name, value) -> bool:
@@ -38,7 +38,7 @@ def test_the_write_probe_restores_values_it_overwrites(monkeypatch):
 @pytest.mark.parametrize(
     ("name", "value"),
     [(NAME, "true"), (NAME, ["a", "b"]), (NAME, "é"), (NAME, "a\0b"), (NAME, "\ud800"), (NAME, "\udcff"),
-     ("HERMES_TEST=KEY", "v"), ("HERMES_TEST\0KEY", "v"), ("", "v"), ("HERMES_TEST_\ud800", "v")],
+     ("SYNAPSE_TEST=KEY", "v"), ("SYNAPSE_TEST\0KEY", "v"), ("", "v"), ("SYNAPSE_TEST_\ud800", "v")],
     ids=["plain", "list", "non-ascii", "nul-value", "lone-surrogate", "surrogateescape-byte",
          "equals-in-name", "nul-in-name", "empty-name", "lone-surrogate-in-name"],
 )

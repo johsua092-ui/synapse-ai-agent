@@ -21,7 +21,7 @@ import { codiconIcon } from '@/components/ui/codicon'
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command'
 import { HighlightMatches } from '@/components/ui/highlight-matches'
 import { KbdCombo } from '@/components/ui/kbd'
-import { getHermesConfigRecord, listAllProfileSessions } from '@/hermes'
+import { getSynapseConfigRecord, listAllProfileSessions } from '@/synapse'
 import { useMediaQuery } from '@/hooks/use-media-query'
 import { type Translations, useI18n } from '@/i18n'
 import { sessionTitle } from '@/lib/chat-runtime'
@@ -474,7 +474,7 @@ const PaletteRow = memo(function PaletteRow({
   )
 })
 
-// Hermes session ids: <YYYYMMDD>_<HHMMSS>_<6 hex>. Used to offer a direct
+// Synapse session ids: <YYYYMMDD>_<HHMMSS>_<6 hex>. Used to offer a direct
 // "Go to session ‹id›" jump for ids that aren't in the recent-200 list.
 const SESSION_ID_RE = /^\d{8}_\d{6}_[a-f0-9]{6}$/
 
@@ -499,7 +499,7 @@ const sessionKeywords = (session: SessionEntry, ...tags: string[]): string[] =>
   [...tags, 'chat', 'session', session.preview, session.git_branch].filter((word): word is string => !!word)
 
 /** The redesign's rail name for the destination classic calls "Capabilities". */
-const REDESIGN_CAPABILITIES_LABEL = 'Hermes Market'
+const REDESIGN_CAPABILITIES_LABEL = 'Synapse Market'
 
 interface ConnectionsSearchTermsOptions {
   /** The Capabilities heading the row sits under. */
@@ -513,7 +513,7 @@ interface ConnectionsSearchTermsOptions {
 
 /**
  * The rows that talk about connections in the root palette. The redesign has two destinations:
- * Connections owns the word (apps, MCP, messaging) and Hermes Market owns skills and plugins; classic
+ * Connections owns the word (apps, MCP, messaging) and Synapse Market owns skills and plugins; classic
  * keeps its single Capabilities row, whose Connectors tab is what "connections" has always found.
  * `title` names the destination's own row; `label` names the redesign's plain Connections page and
  * classic's deep-link row under the Capabilities heading.
@@ -763,7 +763,7 @@ function CommandPaletteBody({ onExited }: { onExited: () => void }) {
   // reopen paints from cache and revalidates in the background.
   const configQuery = useQuery({
     queryKey: ['command-palette', 'config'],
-    queryFn: () => getHermesConfigRecord()
+    queryFn: () => getSynapseConfigRecord()
   })
 
   // staleTime 0 (not the 60s client default): renames, pins, and archives
@@ -1002,7 +1002,7 @@ function CommandPaletteBody({ onExited }: { onExited: () => void }) {
                   action: 'nav.capabilities' as const,
                   icon: Wrench,
                   id: 'nav-capabilities',
-                  keywords: ['skills', 'plugins', 'tools', 'capabilities', 'hermes market', 'market'],
+                  keywords: ['skills', 'plugins', 'tools', 'capabilities', 'synapse market', 'market'],
                   label: REDESIGN_CAPABILITIES_LABEL,
                   run: go(CAPABILITIES_ROUTE)
                 }
@@ -1098,20 +1098,20 @@ function CommandPaletteBody({ onExited }: { onExited: () => void }) {
           {
             icon: RefreshCw,
             id: 'cc-restart-gateway',
-            keywords: ['machine', 'hermes', 'gateway', 'restart', 'messaging', 'reconnect', 'system'],
+            keywords: ['machine', 'synapse', 'gateway', 'restart', 'messaging', 'reconnect', 'system'],
             label: cc.restartGateway,
             run: () => void runGatewayRestart(undefined, { confirm: true })
           },
-          // Hermes Cloud updates its agents itself.
+          // Synapse Cloud updates its agents itself.
           ...(updateVersionLabel === null
             ? []
             : [
                 {
                   detail: updateVersionLabel,
                   icon: Download,
-                  id: 'cc-update-hermes',
-                  keywords: ['update', 'upgrade', 'hermes', 'version', 'system', 'restart'],
-                  label: cc.updateHermes,
+                  id: 'cc-update-synapse',
+                  keywords: ['update', 'upgrade', 'synapse', 'version', 'system', 'restart'],
+                  label: cc.updateSynapse,
                   run: () => requestActiveUpdate()
                 }
               ]),

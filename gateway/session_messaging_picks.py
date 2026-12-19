@@ -43,10 +43,10 @@ async def _pick_model(authority, owner, live, payload, row):
     as its session override. Returns the receipt fields, or the guard's confirmation request."""
     from gateway.session_mutation_model import _Route, _selection_guard_refusal, is_model_reset, resolve_model_pick
     from gateway.slash_commands_model import _ModelSwitchContext, _model_switch_skew_guard
-    from hermes_constants import get_hermes_home
+    from synapse_constants import get_synapse_home
     runner = authority.runner
     ctx = _ModelSwitchContext(session_key=live.route, source=live.source,
-                              config_path=get_hermes_home() / 'config.yaml', persist_global=False)
+                              config_path=get_synapse_home() / 'config.yaml', persist_global=False)
     ctx.read_config()
     if is_model_reset(payload):  # the chat's own `/model reset`: its override goes, its reply is the note
         note = await runner._handle_model_reset(None, ctx)

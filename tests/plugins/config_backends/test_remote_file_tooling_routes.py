@@ -1,4 +1,4 @@
-"""Backup, restore and transfer copy config.yaml; a Remote Config agent has none (a Hermes Cloud
+"""Backup, restore and transfer copy config.yaml; a Remote Config agent has none (a Synapse Cloud
 agent). The dashboard API says so on ``/api/status`` (``config_file_tooling``) and refuses those
 routes up front with a 409, instead of spawning a command that dies mid-run with the same message.
 """
@@ -24,7 +24,7 @@ from .stub_plane import StubPlane, remote_env
 def plane(tmp_path, monkeypatch):
     home = Path(tmp_path) / "home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     with StubPlane() as p:
         for k, v in remote_env(p).items():
             monkeypatch.setenv(k, v)
@@ -39,9 +39,9 @@ def plane(tmp_path, monkeypatch):
 
 @pytest.fixture
 def client(monkeypatch):
-    from hermes_cli import web_server
-    from hermes_cli.web_routers import import_ops, ops
-    from hermes_cli.web_server_gateway import _split_profile_selector
+    from synapse_cli import web_server
+    from synapse_cli.web_routers import import_ops, ops
+    from synapse_cli.web_server_gateway import _split_profile_selector
 
     spawned: list[list[str]] = []
 
@@ -50,7 +50,7 @@ def client(monkeypatch):
         return {"ok": True, "name": "backup"}
 
     monkeypatch.setattr(ops, "_spawn_action", _spawn)
-    monkeypatch.setattr(import_ops, "_spawn_hermes_action",
+    monkeypatch.setattr(import_ops, "_spawn_synapse_action",
                         lambda args, *_a, **_kw: _spawn(_split_profile_selector(args)[1]) and SimpleNamespace(pid=1))
     monkeypatch.setattr(web_server.app.state, "auth_required", False, raising=False)
     http = TestClient(web_server.app, base_url="http://127.0.0.1:8080")
@@ -72,7 +72,7 @@ def test_remote_config_agent_advertises_no_config_file_and_refuses_backup(plane,
 
 
 def test_file_backend_keeps_backup(tmp_path, monkeypatch, client):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     assert client.get("/api/status").json()["config_file_tooling"] is True
 
     assert client.post("/api/ops/backup", json={}).status_code == 200
@@ -100,7 +100,7 @@ def test_refused_restore_upload_is_never_parsed(plane, client, monkeypatch):
 
 
 def test_file_backend_keeps_restore_upload(tmp_path, monkeypatch, client):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     archive = io.BytesIO()
     with zipfile.ZipFile(archive, "w") as zf:
         zf.writestr("manifest.json", "{}")

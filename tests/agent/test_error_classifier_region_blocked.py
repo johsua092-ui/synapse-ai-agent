@@ -3,7 +3,7 @@
 OpenAI answers 403 ``unsupported_country_region_territory`` ("Country, region, or territory not
 supported"), and aggregators answer 403 "This model is not available in your country". The request
 reaches the provider and the key is accepted, so ``_status_403`` used to fall through to its
-bare-403 default (``auth``) and print key-rotation / ``hermes setup`` guidance for a credential
+bare-403 default (``auth``) and print key-rotation / ``synapse setup`` guidance for a credential
 that was never the problem. Each case here is a 403 whose BODY names a region.
 """
 import pytest
@@ -40,6 +40,6 @@ def test_region_copy_names_the_region_not_the_key():
     result = classify_api_error(_APIError(body, 403), provider="opencode-go")
     copy = nonretryable_copy(result, provider="opencode-go", model="gpt-5.6-luna", summary=body)
     assert "region" in copy.lower()
-    for wrong in ("API key", "hermes setup", "User-Agent", "firewall"):
+    for wrong in ("API key", "synapse setup", "User-Agent", "firewall"):
         assert wrong not in copy
     assert body in copy

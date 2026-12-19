@@ -22,7 +22,7 @@ from agent.credential_pool import STATUS_DEAD, STATUS_EXHAUSTED, PooledCredentia
 from agent.credential_pool_selection import persisted_row
 from agent.credential_sources import claude_code_row_off
 from agent.interrupt_compat import _accepts_keyword
-from hermes_cli.auth import _credential_token_pair, read_credential_pool
+from synapse_cli.auth import _credential_token_pair, read_credential_pool
 
 
 def _is_benched(pool: Any, entry: PooledCredential) -> bool:

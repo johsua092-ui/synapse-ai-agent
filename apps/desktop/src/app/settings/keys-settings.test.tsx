@@ -14,7 +14,7 @@ const revealEnvVar = vi.fn()
 
 stubResizeObserver()
 
-vi.mock('@/hermes', () => ({
+vi.mock('@/synapse', () => ({
   deleteEnvVar: (key: string, profile?: string) => deleteEnvVar(key, profile),
   getEnvVars: (profile?: null | string) => getEnvVars(profile),
   revealEnvVar: (key: string, profile?: string) => revealEnvVar(key, profile),

@@ -10,12 +10,12 @@ name: Install & Update E2E
 #   Matrix: linux     the real curl|bash install one-liner, isolated by a
 #                     git URL redirect to a local bare clone
 #                     (install-e2e-run.yml)
-#   Matrix: windows   the real desktop user flow: website Hermes-Setup.exe
+#   Matrix: windows   the real desktop user flow: website Synapse-Setup.exe
 #                     clicked by AutoHotkey, update via the app, Playwright
 #                     clicking "Update now" (install-e2e-windows-run.yml)
 #   Matrix: macos     script installs on the shared OS-agnostic driver,
 #                     plus the real desktop user flow: website
-#                     Hermes-Setup.dmg mounted and run, updates via the
+#                     Synapse-Setup.dmg mounted and run, updates via the
 #                     app under Playwright (install-e2e-macos-run.yml)
 #
 # Every combination is dispatched to its OS's run workflow; the run
@@ -49,7 +49,7 @@ on:
         default: ''
       # A leg that failed on a broken test: rerun it against the same candidate with the fixed
       # tests by passing the overlay `python scripts/release.py test-overlay` prints (the
-      # candidate with only tests/ replaced); the product and HERMES_TESTED_COMMIT stay `commit`.
+      # candidate with only tests/ replaced); the product and SYNAPSE_TESTED_COMMIT stay `commit`.
       tested-commit:
         description: 'Test overlay to check out for the test code: a commit whose only parent is `commit` and that changes nothing outside tests/ (release.py test-overlay). Empty = the candidate''s own tests.'
         required: false
@@ -144,7 +144,7 @@ concurrency:
 
 env:
   # A stable run is on the default branch, so GITHUB_SHA is not the commit under test.
-  HERMES_TESTED_COMMIT: ${{ inputs.commit || github.sha }}
+  SYNAPSE_TESTED_COMMIT: ${{ inputs.commit || github.sha }}
 
 jobs:
   pick-releases:
@@ -425,8 +425,8 @@ jobs:
       matrix:
         include:
           - { os: linux, runner: blacksmith-4vcpu-ubuntu-2404, packages: ffmpeg, assets: '' }
-          - { os: macos, runner: blacksmith-6vcpu-macos-latest, packages: ffmpeg, assets: 'Hermes-Setup.dmg' }
-          - { os: windows, runner: blacksmith-4vcpu-windows-2025, packages: 'ffmpeg,ripgrep', assets: 'Hermes-Setup.exe AutoHotkey_2.0.19.zip' }
+          - { os: macos, runner: blacksmith-6vcpu-macos-latest, packages: ffmpeg, assets: 'Synapse-Setup.dmg' }
+          - { os: windows, runner: blacksmith-4vcpu-windows-2025, packages: 'ffmpeg,ripgrep', assets: 'Synapse-Setup.exe AutoHotkey_2.0.19.zip' }
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     steps:
@@ -474,7 +474,7 @@ jobs:
           for name in $ASSETS; do
             case "$name" in
               AutoHotkey_*) url="https://github.com/AutoHotkey/AutoHotkey/releases/download/v2.0.19/$name" ;;
-              *) url="https://hermes-assets.nousresearch.com/$name" ;;
+              *) url="https://synapse-assets.nousresearch.com/$name" ;;
             esac
             curl -fsSL --retry 5 --retry-all-errors --retry-delay 5 --connect-timeout 20 --max-time 300 \
               -o "$RUNNER_TEMP/e2e-inputs/$name" "$url"

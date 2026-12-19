@@ -25,42 +25,42 @@ const PREVIEW = {
   stateName: 'In Progress',
   stateType: 'started',
   teamKey: 'HADESK',
-  teamName: 'Hermes Desktop',
+  teamName: 'Synapse Desktop',
   title: 'Linear issue link previews',
   updatedAt: '2026-12-05T08:00:44Z',
-  url: 'https://linear.app/hermes/issue/HADESK-455/linear-issue-link-previews',
-  workspace: 'hermes'
+  url: 'https://linear.app/synapse/issue/HADESK-455/linear-issue-link-previews',
+  workspace: 'synapse'
 }
 
 describe('parseLinearIssueUrl', () => {
   it.each([
-    ['https://linear.app/hermes/issue/HADESK-455', '', ''],
-    ['https://linear.app/hermes/issue/HADESK-455/', '', ''],
-    ['https://linear.app/hermes/issue/HADESK-455/linear-issue-link-previews', 'linear-issue-link-previews', ''],
-    ['https://linear.app/hermes/issue/HADESK-455/link-previews#comment-3f2a9c1e', 'link-previews', 'comment-3f2a9c1e'],
-    ['https://linear.app/hermes/issue/HADESK-455?view=board', '', ''],
-    ['https://linear.app/Hermes/issue/hadesk-455', '', ''],
-    ['http://www.linear.app/hermes/issue/HADESK-455', '', '']
+    ['https://linear.app/synapse/issue/HADESK-455', '', ''],
+    ['https://linear.app/synapse/issue/HADESK-455/', '', ''],
+    ['https://linear.app/synapse/issue/HADESK-455/linear-issue-link-previews', 'linear-issue-link-previews', ''],
+    ['https://linear.app/synapse/issue/HADESK-455/link-previews#comment-3f2a9c1e', 'link-previews', 'comment-3f2a9c1e'],
+    ['https://linear.app/synapse/issue/HADESK-455?view=board', '', ''],
+    ['https://linear.app/Synapse/issue/hadesk-455', '', ''],
+    ['http://www.linear.app/synapse/issue/HADESK-455', '', '']
   ])('parses %s', (href, slug, fragment) => {
-    expect(parseLinearIssueUrl(href)).toEqual({ fragment, identifier: 'HADESK-455', slug, workspace: 'hermes' })
+    expect(parseLinearIssueUrl(href)).toEqual({ fragment, identifier: 'HADESK-455', slug, workspace: 'synapse' })
   })
 
   it.each([
-    'https://linear.app/hermes/project/desktop-polish',
-    'https://linear.app/hermes/issue/HADESK-0',
-    'https://linear.app/hermes/issue/HADESK-012',
-    'https://linear.app/hermes/issue/455',
-    'https://linear.app/hermes/issue/1ABC-4',
-    'https://linear.app/hermes/issue/TOOLONGTEAMK-4',
-    'https://linear.app/-hermes/issue/HADESK-455',
+    'https://linear.app/synapse/project/desktop-polish',
+    'https://linear.app/synapse/issue/HADESK-0',
+    'https://linear.app/synapse/issue/HADESK-012',
+    'https://linear.app/synapse/issue/455',
+    'https://linear.app/synapse/issue/1ABC-4',
+    'https://linear.app/synapse/issue/TOOLONGTEAMK-4',
+    'https://linear.app/-synapse/issue/HADESK-455',
     'https://linear.app/her.mes/issue/HADESK-455',
-    'https://linear.app/hermes/issue/HADESK-455/slug/extra',
-    'https://linear.app.evil.example/hermes/issue/HADESK-455',
-    'https://app.linear.app/hermes/issue/HADESK-455',
-    'https://user:pw@linear.app/hermes/issue/HADESK-455',
-    'https://linear.app:8443/hermes/issue/HADESK-455',
-    'ftp://linear.app/hermes/issue/HADESK-455',
-    'linear.app/hermes/issue/HADESK-455',
+    'https://linear.app/synapse/issue/HADESK-455/slug/extra',
+    'https://linear.app.evil.example/synapse/issue/HADESK-455',
+    'https://app.linear.app/synapse/issue/HADESK-455',
+    'https://user:pw@linear.app/synapse/issue/HADESK-455',
+    'https://linear.app:8443/synapse/issue/HADESK-455',
+    'ftp://linear.app/synapse/issue/HADESK-455',
+    'linear.app/synapse/issue/HADESK-455',
     '',
     null
   ])('rejects %s', href => {
@@ -69,13 +69,13 @@ describe('parseLinearIssueUrl', () => {
 })
 
 describe('isRestatedLinearIssueLabel', () => {
-  const ref = parseLinearIssueUrl('https://linear.app/hermes/issue/HADESK-455/link-previews')!
+  const ref = parseLinearIssueUrl('https://linear.app/synapse/issue/HADESK-455/link-previews')!
 
   it.each([
     '',
-    'https://linear.app/hermes/issue/HADESK-455',
-    'https://linear.app/hermes/issue/HADESK-455/link-previews#comment-1',
-    'linear.app/Hermes/issue/hadesk-455',
+    'https://linear.app/synapse/issue/HADESK-455',
+    'https://linear.app/synapse/issue/HADESK-455/link-previews#comment-1',
+    'linear.app/Synapse/issue/hadesk-455',
     'HADESK-455',
     'hadesk-455'
   ])('shortens %j', label => {
@@ -88,14 +88,14 @@ describe('isRestatedLinearIssueLabel', () => {
     'HADESK-4550',
     'HADESK-456',
     'https://linear.app/other/issue/HADESK-455',
-    'https://linear.app/hermes/issue/HADESK-456'
+    'https://linear.app/synapse/issue/HADESK-456'
   ])('keeps %j', label => {
     expect(isRestatedLinearIssueLabel(label, ref)).toBe(false)
   })
 })
 
 describe('loadLinearIssuePreview', () => {
-  const ref = { identifier: 'HADESK-455', workspace: 'hermes' }
+  const ref = { identifier: 'HADESK-455', workspace: 'synapse' }
   let api: Mock
 
   beforeEach(() => {
@@ -104,14 +104,14 @@ describe('loadLinearIssuePreview', () => {
     setApiRequestProfile(null)
     __resetLinearIssuePreviewCache()
     api = vi.fn()
-    Object.defineProperty(window, 'hermesDesktop', { configurable: true, value: { api }, writable: true })
+    Object.defineProperty(window, 'synapseDesktop', { configurable: true, value: { api }, writable: true })
   })
 
   afterEach(() => {
     setApiRequestLocalMode(false)
     setApiRequestConnection(null)
     setApiRequestProfile(null)
-    Object.defineProperty(window, 'hermesDesktop', { configurable: true, value: undefined, writable: true })
+    Object.defineProperty(window, 'synapseDesktop', { configurable: true, value: undefined, writable: true })
     vi.useRealTimers()
   })
 
@@ -120,14 +120,14 @@ describe('loadLinearIssuePreview', () => {
     api.mockReturnValueOnce(answer.promise)
 
     const a = loadLinearIssuePreview(ref)
-    const b = loadLinearIssuePreview({ identifier: 'hadesk-455', workspace: 'Hermes' })
+    const b = loadLinearIssuePreview({ identifier: 'hadesk-455', workspace: 'Synapse' })
 
     answer.resolve(PREVIEW)
     expect(await a).toEqual({ data: PREVIEW, status: 'ready' })
     expect(await b).toEqual({ data: PREVIEW, status: 'ready' })
     expect(await loadLinearIssuePreview(ref)).toEqual({ data: PREVIEW, status: 'ready' })
     expect(api).toHaveBeenCalledTimes(1)
-    expect(api.mock.calls[0][0].path).toBe('/api/linear/issue?identifier=HADESK-455&workspace=hermes')
+    expect(api.mock.calls[0][0].path).toBe('/api/linear/issue?identifier=HADESK-455&workspace=synapse')
     expect(api.mock.calls[0][0]).toMatchObject({ passive: true, timeoutMs: 15_000 })
     expect(peekLinearIssuePreview(ref)).toEqual({ data: PREVIEW, status: 'ready' })
   })
@@ -250,7 +250,7 @@ describe('loadLinearIssuePreview', () => {
     })
 
     const ids = Array.from({ length: 8 }, (_, i) => `HADESK-${i + 1}`)
-    const lookups = ids.map(identifier => loadLinearIssuePreview({ identifier, workspace: 'hermes' }))
+    const lookups = ids.map(identifier => loadLinearIssuePreview({ identifier, workspace: 'synapse' }))
     const flush = () => new Promise(resolve => setTimeout(resolve, 0))
 
     await flush()
@@ -283,7 +283,7 @@ describe('loadLinearIssuePreview', () => {
     api.mockImplementation(() => new Promise(resolve => resolvers.push(() => resolve(PREVIEW))))
 
     const ids = Array.from({ length: 6 }, (_, i) => `HADESK-${i + 1}`)
-    const lookups = ids.map(identifier => loadLinearIssuePreview({ identifier, workspace: 'hermes' }).catch(() => null))
+    const lookups = ids.map(identifier => loadLinearIssuePreview({ identifier, workspace: 'synapse' }).catch(() => null))
     const flush = () => new Promise(resolve => setTimeout(resolve, 0))
 
     await flush()
@@ -302,11 +302,11 @@ describe('loadLinearIssuePreview', () => {
   })
 
   it('does not call anything without a bridge', async () => {
-    Object.defineProperty(window, 'hermesDesktop', { configurable: true, value: undefined, writable: true })
+    Object.defineProperty(window, 'synapseDesktop', { configurable: true, value: undefined, writable: true })
     expect(await loadLinearIssuePreview(ref)).toEqual({ retryable: false, status: 'error' })
   })
 
   it('keys workspace case-insensitively and identifier upper-cased', () => {
-    expect(linearIssueKey({ identifier: 'hadesk-1', workspace: 'Hermes' })).toBe('hermes/HADESK-1')
+    expect(linearIssueKey({ identifier: 'hadesk-1', workspace: 'Synapse' })).toBe('synapse/HADESK-1')
   })
 })

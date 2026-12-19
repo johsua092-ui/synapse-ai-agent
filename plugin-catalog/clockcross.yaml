@@ -1,7 +1,7 @@
 name: clockcross
 repo: https://github.com/rodricksz4h5/clockcross
 sha: bf77f0079b3512e1059b758a3a7f9ca4e94e4d0f
-subdir: hermes
+subdir: synapse
 version: "0.1.0"
 title: clockcross
 description: >-
@@ -17,7 +17,7 @@ description: >-
   Disclosure — reads, read-only, the design files, include directories, project
   file and SDC files you name, plus every file the sources `include and every
   existing file a string literal names (memory files for $readmemh); each is
-  checked against Hermes' read denylist and a 64 MiB size limit before Yosys
+  checked against Synapse' read denylist and a 64 MiB size limit before Yosys
   starts. Yosys always runs as the yowasp-yosys WebAssembly build (never a
   native yosys) through the current Python interpreter, as a subprocess with a
   minimal environment, no stdin and a 10-minute budget, and it can see only a
@@ -30,8 +30,8 @@ description: >-
 maintainer: rodricksz4h5
 tier: community
 category: tools
-requires_hermes: ">=0.22.0"
-docs_url: https://github.com/rodricksz4h5/clockcross/tree/bf77f0079b3512e1059b758a3a7f9ca4e94e4d0f/hermes
+requires_synapse: ">=0.22.0"
+docs_url: https://github.com/rodricksz4h5/clockcross/tree/bf77f0079b3512e1059b758a3a7f9ca4e94e4d0f/synapse
 capabilities:
   provides_tools:
     - cdc_check

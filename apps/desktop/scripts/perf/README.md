@@ -9,7 +9,7 @@ client, arg parsing, stats, and output (and never had a baseline).
 
 ```bash
 # Isolated instance (recommended) — no running app or LLM credits needed.
-# Its own --user-data-dir + HERMES_HOME means it never collides with `hgui`.
+# Its own --user-data-dir + SYNAPSE_HOME means it never collides with `hgui`.
 pnpm run perf --spawn
 
 # Or: launch an isolated instance once, attach repeatedly (faster iteration).
@@ -29,9 +29,9 @@ pnpm run perf cold-start stream keystroke transcript --spawn --prod --update-bas
 ## Profiling an existing workspace
 
 ```bash
-node scripts/perf/run.mjs live-window --seconds 15 --json ~/.hermes/cache/scratch/live-window.json
+node scripts/perf/run.mjs live-window --seconds 15 --json ~/.synapse/cache/scratch/live-window.json
 # Attribution is a separate pass, not an FPS comparison:
-node scripts/perf/run.mjs live-window --seconds 10 --cpuprofile ~/.hermes/cache/scratch
+node scripts/perf/run.mjs live-window --seconds 10 --cpuprofile ~/.synapse/cache/scratch
 ```
 
 `live-window` never opens/closes tabs, seeds messages, moves focus, or forces GC.
@@ -54,11 +54,11 @@ captured with `--prod`.
 The measurement this harness exists to run was historically blocked: a running
 `hgui` holds the Electron single-instance lock, so a second instance quit
 immediately. `--spawn` / `perf:serve` launch with their own `--user-data-dir`
-(separate lock scope), their own `HERMES_HOME` (separate backend + sessions),
+(separate lock scope), their own `SYNAPSE_HOME` (separate backend + sessions),
 and their own `--remote-debugging-port`. Synthetic scenarios drive `$messages`
 directly via `window.__PERF_DRIVE__`, so no LLM credits are spent.
 
-The isolated home is seeded from `~/.hermes` (`config.yaml`, `.env`, `auth.json`)
+The isolated home is seeded from `~/.synapse` (`config.yaml`, `.env`, `auth.json`)
 so it skips onboarding, with every messaging platform written back as
 `enabled: false` in canonical and overriding shorthand blocks (`lib/seed-home.mjs`),
 without changing unrelated YAML scalar values. Its gateway must never open a second

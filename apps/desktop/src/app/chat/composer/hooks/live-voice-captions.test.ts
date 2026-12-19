@@ -1,4 +1,4 @@
-// A live call's captions: the voice's own lines, never what it reads out for Hermes, and the user's
+// A live call's captions: the voice's own lines, never what it reads out for Synapse, and the user's
 // words it answered itself shown as "You said" right before that answer.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -43,7 +43,7 @@ afterEach(() => {
 })
 
 describe('live voice captions', () => {
-  it("shows the user's question no Hermes turn took, then the voice's answer to it, even when it restates the result", () => {
+  it("shows the user's question no Synapse turn took, then the voice's answer to it, even when it restates the result", () => {
     const { captions, filed } = call()
 
     captions.voiceSaid(voice('The tests are fixed and all three pass now.', 0, { relayed: true }))
@@ -62,7 +62,7 @@ describe('live voice captions', () => {
     ])
   })
 
-  it('a request a Hermes turn took shows as its prompt row, not as "You said"; the acknowledgement still shows', () => {
+  it('a request a Synapse turn took shows as its prompt row, not as "You said"; the acknowledgement still shows', () => {
     const { captions, filed } = call()
 
     captions.userSaid(user('Fix the failing test in the bike shop project.'))

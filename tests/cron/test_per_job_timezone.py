@@ -21,7 +21,7 @@ import pytest
 
 pytest.importorskip("croniter")
 
-import hermes_time
+import synapse_time
 from cron import jobs
 
 LA = ZoneInfo("America/Los_Angeles")
@@ -34,17 +34,17 @@ DAILY_9AM = "0 9 * * *"
 
 @pytest.fixture
 def la_profile(monkeypatch):
-    """Configure the profile zone the way production does: ``HERMES_TIMEZONE`` + cache reset."""
-    monkeypatch.setenv("HERMES_TIMEZONE", "America/Los_Angeles")
-    hermes_time.reset_cache()
+    """Configure the profile zone the way production does: ``SYNAPSE_TIMEZONE`` + cache reset."""
+    monkeypatch.setenv("SYNAPSE_TIMEZONE", "America/Los_Angeles")
+    synapse_time.reset_cache()
     yield LA
-    hermes_time.reset_cache()
+    synapse_time.reset_cache()
 
 
 @pytest.fixture
 def cron_store(tmp_path, monkeypatch):
     """Isolated store + a frozen clock the test moves explicitly."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
 
     class Clock:
         instant = datetime(2026, 10, 22, 12, 0, tzinfo=NY)
@@ -53,11 +53,11 @@ def cron_store(tmp_path, monkeypatch):
             self.instant = value
 
         def now(self):
-            # Production shape: _hermes_now() is aware in the PROFILE zone.
-            return self.instant.astimezone(hermes_time.get_timezone() or LA)
+            # Production shape: _synapse_now() is aware in the PROFILE zone.
+            return self.instant.astimezone(synapse_time.get_timezone() or LA)
 
     clock = Clock()
-    monkeypatch.setattr(jobs, "_hermes_now", clock.now)
+    monkeypatch.setattr(jobs, "_synapse_now", clock.now)
     with jobs.use_cron_store(tmp_path / "cron"):
         yield clock
 
@@ -235,7 +235,7 @@ class TestGraceMinutesOverride:
     def test_zero_grace_skips_outright_when_catch_up_is_disabled(
         self, la_profile, cron_store, tmp_path,
     ):
-        """``0`` = never catch up. Hermes still runs a beyond-window miss once by default
+        """``0`` = never catch up. Synapse still runs a beyond-window miss once by default
         (``cron.catch_up_missed``); with catch-up disabled the zero window is what makes the
         skip, while a job with a wide override still fires."""
         (tmp_path / "config.yaml").write_text(
@@ -370,5 +370,5 @@ def test_thread_horizon_reads_an_offset_less_one_shot_in_the_pinned_zone(la_prof
 
     now = datetime(2026, 10, 22, 8, 30, tzinfo=NY)
     cron_store.set(now)
-    monkeypatch.setattr(hermes_time, "now", lambda: now)
+    monkeypatch.setattr(synapse_time, "now", lambda: now)
     assert _first_fire_within_thread_horizon("2026-10-22T09:00:00", "America/New_York") is True

@@ -1,4 +1,4 @@
-import { PROFILE_ID_ARG_RE } from '@hermes/shared/profile-id'
+import { PROFILE_ID_ARG_RE } from '@synapse/shared/profile-id'
 import { useEffect, useRef, useState } from 'react'
 
 import type { ProfileScope } from '@/api/client'
@@ -16,14 +16,14 @@ import { Field, FieldHint } from '@/components/ui/field'
 import { SanitizedInput } from '@/components/ui/sanitized-input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
-import { createProfile, updateProfileSoul } from '@/hermes'
+import { createProfile, updateProfileSoul } from '@/synapse'
 import { useI18n } from '@/i18n'
 import { dropBrowserProfilePrefs } from '@/lib/browser-profile-prefs'
 import { errorPageText } from '@/lib/error-page-text'
 import { AlertTriangle } from '@/lib/icons'
 import { slug } from '@/lib/sanitize'
 import { shellCopy } from '@/lib/shell-copy'
-import type { ProfileInfo } from '@/types/hermes'
+import type { ProfileInfo } from '@/types/synapse'
 
 export function isValidProfileName(name: string): boolean {
   return PROFILE_ID_ARG_RE.test(name.trim())

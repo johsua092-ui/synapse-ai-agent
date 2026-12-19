@@ -19,7 +19,7 @@ import psutil
 import pytest
 from tests.gateway.fixtures.storage_handles import close_storage_handles, storage_handle
 
-from hermes_cli.process_identity import worker_birth
+from synapse_cli.process_identity import worker_birth
 from persistence_assembly import open_persistence, profile_scope
 from tests.fixtures.storage_holder import raw_holder
 from tests.fixtures.storage_seed import seed_session
@@ -112,7 +112,7 @@ def test_managed_worker_completes_through_interpreter_trampoline(tmp_path):
         'model': {'provider': 'custom', 'default': 'managed-model', 'base_url': url},
         'auxiliary': {'title_generation': {'enabled': False}}, 'platform_toolsets': {'cli': []}}), encoding='utf-8')
     env = child_env()
-    env.update(HOME=str(user), USERPROFILE=str(user), HERMES_HOME=str(home), PYTHONPATH=str(root),
+    env.update(HOME=str(user), USERPROFILE=str(user), SYNAPSE_HOME=str(home), PYTHONPATH=str(root),
                OPENAI_API_KEY='loopback-only', OPENAI_BASE_URL=url, PYTHONUNBUFFERED='1', UGW_TRAMPOLINE=str(trampoline))
 
     def query(sql, args=()):

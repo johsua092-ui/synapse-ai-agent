@@ -1,5 +1,5 @@
 /**
- * Copy this computer's agents (profiles) into a Hermes Cloud machine, beside the agents already
+ * Copy this computer's agents (profiles) into a Synapse Cloud machine, beside the agents already
  * there. The source packs the chosen profiles (`POST /api/ops/transfer/pack`: each one's files,
  * chats and API keys, never its sign-ins), the pack streams over like a backup, and the cloud
  * machine adds each as a NEW profile under the name chosen here (`POST /api/ops/transfer/profiles`),
@@ -7,7 +7,7 @@
  * Pure async over an injected `request`, so it is tested without Electron.
  */
 
-import { randomUuid } from '@hermes/shared'
+import { randomUuid } from '@synapse/shared'
 
 import {
   copyArchive,
@@ -17,9 +17,9 @@ import {
   type TransferTiming
 } from './agent-transfer'
 
-/** A profile name a new agent can take: what `hermes_cli.profiles` accepts, never `default`. */
+/** A profile name a new agent can take: what `synapse_cli.profiles` accepts, never `default`. */
 const NAME_RE = /^[a-z0-9][a-z0-9_-]{0,63}$/
-const RESERVED = new Set(['default', 'hermes', 'root', 'sudo', 'test', 'tmp'])
+const RESERVED = new Set(['default', 'synapse', 'root', 'sudo', 'test', 'tmp'])
 const POLL_MS = 1_000
 const POLL_FAILURES = 10
 const NAME_MAX = 64
@@ -129,7 +129,7 @@ export async function cloudAgentNames(request: TransferRequestFn, target: Transf
     path: '/api/status'
   })
   if (!status?.profile_import) {
-    throw new Error('This cloud machine needs a Hermes update to receive agents side by side.')
+    throw new Error('This cloud machine needs a Synapse update to receive agents side by side.')
   }
   if (status.config_file_tooling === false) {
     throw new Error('This cloud machine keeps its settings in remote configuration, so it cannot receive agents.')

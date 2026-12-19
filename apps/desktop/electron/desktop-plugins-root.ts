@@ -1,4 +1,4 @@
-// The standalone desktop-plugin root (`<HERMES_HOME>/desktop-plugins`) and the
+// The standalone desktop-plugin root (`<SYNAPSE_HOME>/desktop-plugins`) and the
 // one-time migrations that make it the ONLY place desktop code loads from.
 //
 // A desktop plugin extends THIS APP — panes, palette commands, themes — not an
@@ -13,7 +13,7 @@
 //   2. `plugins/<name>/desktop/plugin.js` (default home AND every profile) —
 //      the desktop half of a unified agent+desktop package. The agent half
 //      stays where it is (it runs in that profile's gateway); the desktop half
-//      is COPIED out as `<root>/<name>/` with a `.hermes-package.json` marker
+//      is COPIED out as `<root>/<name>/` with a `.synapse-package.json` marker
 //      so the UI can pair it back to the agent row and re-copy on update.
 import fs from 'node:fs'
 import path from 'node:path'
@@ -53,7 +53,7 @@ export interface DesktopHalfMarker {
  *  git remote. Undefined for a folder that was copied in by hand. */
 async function packageOrigin(packageDir: string): Promise<Pick<DesktopHalfMarker, 'catalogName' | 'repo' | 'sha'>> {
   try {
-    const sidecar = JSON.parse(await fs.promises.readFile(path.join(packageDir, '.hermes-catalog.json'), 'utf8')) as {
+    const sidecar = JSON.parse(await fs.promises.readFile(path.join(packageDir, '.synapse-catalog.json'), 'utf8')) as {
       catalog_name?: string
       repo?: string
       sha?: string
@@ -85,7 +85,7 @@ const MANIFEST_FILES = ['plugin.yaml', 'plugin.yml', 'plugin.json'] as const
 
 /** The version the package's first manifest declares, spelled as written: YAML's failsafe schema keeps
  *  every scalar as text, so `version: 1.10` is `1.10`, as the agent row reads it
- *  (`declared_version` in `hermes_cli/plugins_manifest.py`). JSON is YAML, so `plugin.json` reads the same. */
+ *  (`declared_version` in `synapse_cli/plugins_manifest.py`). JSON is YAML, so `plugin.json` reads the same. */
 async function packageVersion(packageDir: string): Promise<Pick<DesktopHalfMarker, 'version'>> {
   for (const name of MANIFEST_FILES) {
     let text: string
@@ -150,7 +150,7 @@ async function listDirs(dir: string, followLinks = false): Promise<string[]> {
     const entries = await fs.promises.readdir(dir, { withFileTypes: true })
 
     // `Dirent.isDirectory()` is false for a symlink. A package root follows
-    // links to directories: `ln -s ~/src/my-plugin ~/.hermes/plugins/` is how a
+    // links to directories: `ln -s ~/src/my-plugin ~/.synapse/plugins/` is how a
     // plugin is developed in place, and the Python loader already follows it.
     const linkedDir = async (name: string) => {
       try {
@@ -181,17 +181,17 @@ export type LaunchedProfilePredicate = (profile: string) => boolean
 
 const NOT_LAUNCHED: LaunchedProfilePredicate = () => false
 
-/** Every hermes home the app knows about locally: the default plus each
+/** Every synapse home the app knows about locally: the default plus each
  *  profile, minus the homes of launched profiles. */
 export async function localHomes(
-  hermesHome: string,
+  synapseHome: string,
   isLaunched: LaunchedProfilePredicate = NOT_LAUNCHED
 ): Promise<string[]> {
-  const profiles = (await listDirs(path.join(hermesHome, 'profiles'))).filter(name => !isLaunched(name.toLowerCase()))
+  const profiles = (await listDirs(path.join(synapseHome, 'profiles'))).filter(name => !isLaunched(name.toLowerCase()))
 
   return [
-    ...(isLaunched('default') ? [] : [hermesHome]),
-    ...profiles.map(name => path.join(hermesHome, 'profiles', name))
+    ...(isLaunched('default') ? [] : [synapseHome]),
+    ...profiles.map(name => path.join(synapseHome, 'profiles', name))
   ]
 }
 
@@ -201,27 +201,27 @@ export async function localHomes(
  *  left in place for the user to delete rather than destroyed. Emptied profile
  *  roots are removed so the migration is a no-op on the next launch. */
 export function migrateProfileScopedDesktopPlugins(
-  hermesHome: string,
+  synapseHome: string,
   appRoot: string,
   isLaunched: LaunchedProfilePredicate = NOT_LAUNCHED
 ): Promise<string[]> {
-  return withDesktopPluginsRoot(appRoot, () => migrateProfileScoped(hermesHome, appRoot, isLaunched))
+  return withDesktopPluginsRoot(appRoot, () => migrateProfileScoped(synapseHome, appRoot, isLaunched))
 }
 
 async function migrateProfileScoped(
-  hermesHome: string,
+  synapseHome: string,
   appRoot: string,
   isLaunched: LaunchedProfilePredicate
 ): Promise<string[]> {
   const moved: string[] = []
 
-  for (const profile of await listDirs(path.join(hermesHome, 'profiles'))) {
+  for (const profile of await listDirs(path.join(synapseHome, 'profiles'))) {
     // A sandbox can write its own profile folder; never lift code out of it.
     if (isLaunched(profile.toLowerCase())) {
       continue
     }
 
-    const scopedRoot = path.join(hermesHome, 'profiles', profile, DESKTOP_PLUGINS_DIR)
+    const scopedRoot = path.join(synapseHome, 'profiles', profile, DESKTOP_PLUGINS_DIR)
 
     for (const entry of await listDirs(scopedRoot)) {
       const from = path.join(scopedRoot, entry)
@@ -663,20 +663,20 @@ const PLAIN_NAME = /^[^\\/]+$/
  *  passes keep following it (`followedPackages`). Refuses a profile this app does not know locally,
  *  including a launched one, whose home a sandbox can write. */
 export function adoptDesktopHalf(
-  hermesHome: string,
+  synapseHome: string,
   appRoot: string,
   profile: string,
   name: string,
   isLaunched: LaunchedProfilePredicate = NOT_LAUNCHED
 ): Promise<DesktopReconcileReport> {
   return withDesktopPluginsRoot(appRoot, async () => {
-    const home = profile === 'default' ? hermesHome : path.join(hermesHome, 'profiles', profile)
+    const home = profile === 'default' ? synapseHome : path.join(synapseHome, 'profiles', profile)
 
     if (![name, profile].every(part => PLAIN_NAME.test(part) && part !== '.' && part !== '..')) {
       throw new Error(`Not a plugin package: ${profile}/${name}`)
     }
 
-    if (!(await localHomes(hermesHome, isLaunched)).includes(home)) {
+    if (!(await localHomes(synapseHome, isLaunched)).includes(home)) {
       throw new Error(`No local agent named ${profile}`)
     }
 
@@ -702,11 +702,11 @@ export function adoptDesktopHalf(
  *  Launched profiles' homes are skipped: a sandbox could otherwise write a
  *  `plugin.js` there and have it copied into this app's renderer. */
 export async function reconcileUnifiedDesktopHalves(
-  hermesHome: string,
+  synapseHome: string,
   appRoot: string,
   isLaunched: LaunchedProfilePredicate = NOT_LAUNCHED
 ): Promise<string[]> {
-  return (await reconcileDesktopHalvesReport(hermesHome, appRoot, isLaunched)).published
+  return (await reconcileDesktopHalvesReport(synapseHome, appRoot, isLaunched)).published
 }
 
 /** A package whose desktop half this pass did not publish, and why (the plain-tree check, an unreadable folder). */
@@ -719,10 +719,10 @@ export interface RefusedDesktopHalf {
 }
 
 /** The agent a package under `<home>/plugins/<name>` belongs to. */
-function packageProfile(hermesHome: string, packageDir: string): string {
+function packageProfile(synapseHome: string, packageDir: string): string {
   const home = path.dirname(path.dirname(packageDir))
 
-  return path.resolve(home) === path.resolve(hermesHome) ? 'default' : path.basename(home)
+  return path.resolve(home) === path.resolve(synapseHome) ? 'default' : path.basename(home)
 }
 
 /** `published`: the root copies written or pruned. `refused`: packages whose desktop half was not published. */
@@ -734,15 +734,15 @@ export interface DesktopReconcileReport {
 /** `reconcileUnifiedDesktopHalves`, also naming each package it refused, so an install that just put one
  *  down can report its desktop half as failed instead of done. */
 export function reconcileDesktopHalvesReport(
-  hermesHome: string,
+  synapseHome: string,
   appRoot: string,
   isLaunched: LaunchedProfilePredicate = NOT_LAUNCHED
 ): Promise<DesktopReconcileReport> {
-  return withDesktopPluginsRoot(appRoot, () => reconcilePass(hermesHome, appRoot, isLaunched))
+  return withDesktopPluginsRoot(appRoot, () => reconcilePass(synapseHome, appRoot, isLaunched))
 }
 
 async function reconcilePass(
-  hermesHome: string,
+  synapseHome: string,
   appRoot: string,
   isLaunched: LaunchedProfilePredicate
 ): Promise<DesktopReconcileReport> {
@@ -752,7 +752,7 @@ async function reconcilePass(
   // A followed package whose new half was refused keeps its name: the app keeps that copy and reports
   // the refusal instead of switching to another home's package by itself.
   const held = new Set<string>()
-  const homes = await localHomes(hermesHome, isLaunched)
+  const homes = await localHomes(synapseHome, isLaunched)
   const followed = await followedPackages(homes, appRoot)
   const candidates: [string, string][] = [...followed]
 
@@ -786,7 +786,7 @@ async function reconcilePass(
       console.warn(`[desktop-plugins] skipping package ${name}: ${String(error)}`)
       refused.push({
         name,
-        profile: packageProfile(hermesHome, packageDir),
+        profile: packageProfile(synapseHome, packageDir),
         reason: error instanceof Error ? error.message : String(error)
       })
 

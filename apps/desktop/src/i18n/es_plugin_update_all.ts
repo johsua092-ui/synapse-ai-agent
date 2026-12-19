@@ -14,7 +14,7 @@ export const esPluginUpdateAll: PluginUpdateAllTranslations = {
   updatesAvailable: (count: number) =>
     count === 1 ? '1 actualización de plugin disponible' : `${count} actualizaciones de plugins disponibles`,
   checkFailed: 'No se pudieron buscar actualizaciones',
-  checkUnsupported: 'Este backend no puede buscar actualizaciones de plugins. Actualiza Hermes para activarlo',
+  checkUnsupported: 'Este backend no puede buscar actualizaciones de plugins. Actualiza Synapse para activarlo',
   autoUpdate: 'Actualización automática',
   autoUpdateTip: (hours: number) =>
     `Aplicar las actualizaciones de plugins automáticamente cuando el gateway compruebe (cada ${hours} h). El código nuevo se carga en sesiones nuevas.`,

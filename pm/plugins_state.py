@@ -29,8 +29,8 @@ def _profiles_root() -> Path:
 
 
 def _file_backend_selected() -> bool:
-    from hermes_cli import config_backend
-    from hermes_cli.config_backend_selection import selected_backend_name
+    from synapse_cli import config_backend
+    from synapse_cli.config_backend_selection import selected_backend_name
 
     return selected_backend_name() == config_backend.FileBackend.name
 
@@ -41,7 +41,7 @@ def _selection_readers(config_path: Path):
     (``pm.publication``): it has neither the remote config backend's client nor the plane credential, so a
     remote deployment never fails PM closed there. Every other process reads through the selected config
     backend; a file deployment never asks whether this is PM's runtime (the selector is all it needs)."""
-    from hermes_cli import config_backend
+    from synapse_cli import config_backend
 
     if _file_backend_selected():
         return config_backend.config_version, config_backend.read_config_doc, True
@@ -143,7 +143,7 @@ _REMEMBER_SELECTIONS: contextvars.ContextVar[bool] = contextvars.ContextVar("rem
 def remembering_selections() -> Iterator[None]:
     """Inside this block a selection pass keeps what it parsed in the cross-launch cache.
 
-    The launch's own currency check opts in (``hermes_cli.venv_sync``) when a file-backed source launch
+    The launch's own currency check opts in (``synapse_cli.venv_sync``) when a file-backed source launch
     answers it in-process. Every other reader (a dashboard or setup currency probe, admission,
     publication, eviction, a shipped caller's member list) uses a warm cache but writes nothing into the
     home: plugin discovery is a read."""
@@ -170,13 +170,13 @@ def _load_selection_cache() -> dict[str, Any]:
 
 
 def _store_selection_cache(homes: dict[str, Any]) -> None:
-    from hermes_constants import mkdir_under_hermes_home
+    from synapse_constants import mkdir_under_synapse_home
     from pm.filesystem import durable_write_bytes
 
     path = _selection_cache_path()
     payload = json.dumps({"version": _SELECTION_CACHE_VERSION, "homes": homes}).encode("utf-8")
     try:
-        mkdir_under_hermes_home(path.parent)
+        mkdir_under_synapse_home(path.parent)
         durable_write_bytes(path, payload)
     except OSError:
         pass  # an unwritable home just costs the parse next time
@@ -248,10 +248,10 @@ def _enabled_from_config(config: dict[str, Any], plugins_dir: Optional[Path] = N
     order. Each entry is resolved to the installed trees discovery loads for it and the dir it names by path in
     *plugins_dir* (``plugin_identity.path_tree``: a manifest-less or staged tree, the home's own ``<entry>``
     before a core-era key's catalog dir), and each tree is kept unless ``plugins.disabled`` names it: all by the
-    loader's own rule (``hermes_cli.plugin_identity``), so a fork, a nested copy or a core-era key gets the
+    loader's own rule (``synapse_cli.plugin_identity``), so a fork, a nested copy or a core-era key gets the
     verdict the loader gives it. ``tree`` is ``None`` for an entry nothing in *plugins_dir* answers to (a bundled
     plugin): the caller resolves it (``pm.workspace.selected_plugin_dir``), judged by the identity its name gives."""
-    from hermes_cli.plugin_identity import installed_trees, path_tree, plugin_identity, plugin_listed
+    from synapse_cli.plugin_identity import installed_trees, path_tree, plugin_identity, plugin_listed
     plugins_cfg = config.get("plugins")
     if not isinstance(plugins_cfg, dict):
         return []
@@ -269,7 +269,7 @@ def _enabled_from_config(config: dict[str, Any], plugins_dir: Optional[Path] = N
         by_path = path_tree(plugins_dir, name, trees) if plugins_dir is not None else None
         hits += [by_path] if by_path is not None else []
         if not hits:
-            from hermes_cli.left_core_migration import legacy_plugin_alias
+            from synapse_cli.left_core_migration import legacy_plugin_alias
             if not plugin_listed(plugin_identity(legacy_plugin_alias(name) or name, name), disabled):
                 out.append((name, None))
             continue
@@ -293,11 +293,11 @@ def dependency_homes() -> list[Path]:
     """Every home whose selection feeds the shared venv: the default home plus each LIVE profile.
     Enumerates the complete union or refuses; a partial scan cannot remove members.
 
-    Live means what ``hermes profile`` lists (hermes_constants): a valid id carrying an identity
+    Live means what ``synapse profile`` lists (synapse_constants): a valid id carrying an identity
     marker and no tombstone. Staging dirs (``.work.staging-*``), deleted profiles and stray
     marker-less dirs must not put plugins into the shared environment.
     """
-    from hermes_constants import PROFILE_ID_RE, named_profile_is_live
+    from synapse_constants import PROFILE_ID_RE, named_profile_is_live
     from pm.environments import dependency_home_root
 
     homes = [dependency_home_root()]
@@ -337,7 +337,7 @@ def enabled_selection(*, proposed_home=None, enabled=None, disabled=None, instal
 
     *staged* is the tree about to replace *installing*: default-on model-provider status is then
     judged on its manifest, so an update that changes ``kind`` is selected as it will be after the swap."""
-    from hermes_cli.plugin_identity import one_bundled_walk
+    from synapse_cli.plugin_identity import one_bundled_walk
     out: dict[Path, list[tuple[str, Optional[Path]]]] = {}
     homes = dependency_homes()
     cache = _SelectionCache()
@@ -399,7 +399,7 @@ def _model_provider_manifest_name(plugin_dir: Path, *, nested: bool = False) -> 
 def _model_provider_disabled(plugin_dir: Path, key: str, manifest_name: str, config: dict[str, Any]) -> bool:
     """Whether ``plugins.disabled`` names this model-provider plugin (union of ``plugin_identity`` and
     ``providers._plugin_disabled`` spellings)."""
-    from hermes_cli.plugin_identity import plugin_identity, plugin_listed
+    from synapse_cli.plugin_identity import plugin_identity, plugin_listed
 
     disabled = (config.get("plugins") or {}).get("disabled") or []
     if not disabled:

@@ -11,7 +11,7 @@ export const PORTAL_READING_WIDTHS = ['comfortable', 'wide', 'full'] as const
 export type PortalReadingWidth = (typeof PORTAL_READING_WIDTHS)[number]
 
 export const $portalReadingWidth = persistentAtom<PortalReadingWidth>(
-  'hermes.desktop.portalReadingWidth.v1',
+  'synapse.desktop.portalReadingWidth.v1',
   'comfortable',
   {
     decode: raw => (raw === 'wide' || raw === 'full' ? raw : 'comfortable'),

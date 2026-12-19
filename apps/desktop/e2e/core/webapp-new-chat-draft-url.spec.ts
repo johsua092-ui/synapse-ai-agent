@@ -50,7 +50,7 @@ const nonce = Math.random()
 const U = (n: number) => `U${n}-drafturl${nonce}`
 const A = (n: number) => `A${n}-drafturl${nonce}`
 
-const PYTHON = process.env.HERMES_E2E_PYTHON || 'python3'
+const PYTHON = process.env.SYNAPSE_E2E_PYTHON || 'python3'
 
 function freePort(host: string): Promise<number> {
   return new Promise((resolve, reject) => {
@@ -111,10 +111,10 @@ async function startGateway(
 ): Promise<Gateway> {
   const model = await startScriptedProvider()
   const sandbox = createCoreSandbox(label)
-  writeProviderHome(sandbox.hermesHome, model.url)
+  writeProviderHome(sandbox.synapseHome, model.url)
 
   for (const profile of extraProfiles) {
-    writeProviderHome(path.join(sandbox.hermesHome, 'profiles', profile), model.url)
+    writeProviderHome(path.join(sandbox.synapseHome, 'profiles', profile), model.url)
   }
 
   const port = await freePort('127.0.0.1')
@@ -133,8 +133,8 @@ async function startGateway(
       `dashboard:\n  basic_auth:\n    username: owner\n    password_hash: '${hash}'\n    secret: '${secret}'\n`
   }
 
-  fs.appendFileSync(path.join(sandbox.hermesHome, 'config.yaml'), config)
-  const started = run(sandbox, ['-m', 'hermes_cli.main', 'webapp', '--no-open', '--skip-build'])
+  fs.appendFileSync(path.join(sandbox.synapseHome, 'config.yaml'), config)
+  const started = run(sandbox, ['-m', 'synapse_cli.main', 'webapp', '--no-open', '--skip-build'])
   expect(started.code, started.output).toBe(0)
 
   return { forwarder: host === '127.0.0.1' ? null : await forward(host, port), host, model, origin, sandbox }
@@ -173,10 +173,10 @@ test('New chat picker syncs local ?profile= and remote #/?connection=...&profile
     const mini = await startGateway('drafturl-mini', '127.0.0.1', null, ['reviewer'])
     gateways.push(mini)
 
-    const miniToken = fs.readFileSync(path.join(mini.sandbox.hermesHome, 'webapp', 'session-token'), 'utf8').trim()
+    const miniToken = fs.readFileSync(path.join(mini.sandbox.synapseHome, 'webapp', 'session-token'), 'utf8').trim()
     expect(miniToken.length).toBeGreaterThan(20)
 
-    browser = await chromium.launch({ executablePath: process.env.HERMES_E2E_CHROMIUM || undefined })
+    browser = await chromium.launch({ executablePath: process.env.SYNAPSE_E2E_CHROMIUM || undefined })
     const context = await browser.newContext({ viewport: { width: 1280, height: 820 } })
     const page = await context.newPage()
     const hubWs = recordWebSockets(page)
@@ -230,9 +230,9 @@ test('New chat picker syncs local ?profile= and remote #/?connection=...&profile
       })
       .toBe(`?profile=work#/${encodeURIComponent(workSessionId)}`)
 
-    // 2. Pick local `Hermes` (default) while saved local default is `work` -> URL becomes ?profile=default#/,
+    // 2. Pick local `Synapse` (default) while saved local default is `work` -> URL becomes ?profile=default#/,
     //    survives reload, and sends to Hub `default`.
-    await pickNewChatAgent(page, 'Hermes · This device')
+    await pickNewChatAgent(page, 'Synapse · This device')
     await expect
       .poll(() => {
         const u = new URL(page.url())
@@ -274,7 +274,7 @@ test('New chat picker syncs local ?profile= and remote #/?connection=...&profile
     await expect(page.getByRole('group', { name: 'reviewer · Mini' }).locator('[data-active-agent]')).toBeVisible({
       timeout: 30_000
     })
-    await expect(page.getByRole('group', { name: 'Hermes · This device' }).locator('[data-active-agent]')).toHaveCount(
+    await expect(page.getByRole('group', { name: 'Synapse · This device' }).locator('[data-active-agent]')).toHaveCount(
       0
     )
     await expect
@@ -291,7 +291,7 @@ test('New chat picker syncs local ?profile= and remote #/?connection=...&profile
     const coldWs = recordWebSockets(coldTab)
     await coldTab.addInitScript(() => {
       window.localStorage.setItem(
-        'hermes:webapp:default-profile:/',
+        'synapse:webapp:default-profile:/',
         JSON.stringify({ connectionId: 'local', profile: 'work' })
       )
     })
@@ -306,7 +306,7 @@ test('New chat picker syncs local ?profile= and remote #/?connection=...&profile
       timeout: 30_000
     })
     await expect(
-      coldTab.getByRole('group', { name: 'Hermes · This device' }).locator('[data-active-agent]')
+      coldTab.getByRole('group', { name: 'Synapse · This device' }).locator('[data-active-agent]')
     ).toHaveCount(0)
     const coldUrl = new URL(coldTab.url())
     expect(coldUrl.search).toBe('')
@@ -354,9 +354,9 @@ test('New chat picker syncs local ?profile= and remote #/?connection=...&profile
       })
       .toBe(expectedNotesChatUrl)
 
-    const miniDefaultGroup = page.getByRole('group', { name: 'Hermes · Mini' })
+    const miniDefaultGroup = page.getByRole('group', { name: 'Synapse · Mini' })
     await expect(miniDefaultGroup).toBeVisible({ timeout: 60_000 })
-    await miniDefaultGroup.getByRole('button', { name: 'New chat with this agent: Hermes' }).click()
+    await miniDefaultGroup.getByRole('button', { name: 'New chat with this agent: Synapse' }).click()
     await expect(page.getByRole('tab', { name: 'Untitled chat', selected: true })).toBeVisible({ timeout: 30_000 })
     const afterStackUrl = new URL(page.url())
     expect(`${afterStackUrl.search}${afterStackUrl.hash}`).toBe(expectedNotesChatUrl)

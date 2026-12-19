@@ -2,7 +2,7 @@
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { CronJob } from '@/hermes'
+import type { CronJob } from '@/synapse'
 import { setPrimaryGatewayConnectionId } from '@/store/gateway'
 
 import {
@@ -18,7 +18,7 @@ import {
 import { normalizeRoutineConnectionId, type RoutineSource, useHeldOut } from './routine-source'
 import { useHeldDelete } from './use-held-delete'
 
-const KEY = 'hermes.desktop.routines.heldDeletes.v1'
+const KEY = 'synapse.desktop.routines.heldDeletes.v1'
 
 const brief: HeldRoutine = { id: 'brief', name: 'Daily brief', resume: true, scope: { connectionId: null, profile: 'ops' } }
 const review: HeldRoutine = { id: 'review', name: 'Weekly review', resume: false, scope: { connectionId: 'box', profile: 'default' } }

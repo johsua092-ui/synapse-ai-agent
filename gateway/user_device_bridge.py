@@ -1,6 +1,6 @@
 """The user's own computer behind a session: sticky device routes and their targeted requests.
 
-A Hermes Desktop app that reaches this backend from ANOTHER machine may declare the computer it runs
+A Synapse Desktop app that reaches this backend from ANOTHER machine may declare the computer it runs
 on (``client.capabilities {device}``, recorded on the transport by :func:`declare` from
 ``tui_gateway/connection_capabilities.py``). Each live session then has a **sticky device**: the
 descriptor and transport of the most recent device-declaring connection that attached to it or
@@ -80,7 +80,7 @@ class SessionDeviceRoute:
         if self.withdrawn:
             raise DeviceRequestError(0, "the user turned off Execution on this computer")
         if live is None or not self.connected():
-            raise DeviceRequestError(0, "the Hermes Desktop app is not connected")
+            raise DeviceRequestError(0, "the Synapse Desktop app is not connected")
         # The owning profile rides every request: the app judges that agent's setting, never the one on screen.
         owned = {**params, "profile": _profile_label(self.authority.profile_id)}
         result, error = ask_transport(live.event_stream, self.session_id, method, owned,
@@ -89,8 +89,8 @@ class SessionDeviceRoute:
             code = error.get("code")
             raise DeviceRequestError(code if isinstance(code, int) else 0, str(error.get("message") or "refused"))
         if not isinstance(result, dict):
-            raise DeviceRequestError(0, "the Hermes Desktop app did not answer" if self.connected()
-                                     else "the Hermes Desktop app is not connected")
+            raise DeviceRequestError(0, "the Synapse Desktop app did not answer" if self.connected()
+                                     else "the Synapse Desktop app is not connected")
         return result
 
 

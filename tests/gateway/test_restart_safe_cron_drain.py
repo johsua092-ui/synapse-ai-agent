@@ -12,7 +12,7 @@ from tests.gateway.restart_test_helpers import make_restart_runner
 @pytest.mark.asyncio
 @pytest.mark.parametrize("restart", [True, False])
 async def test_final_drain_only_skips_isolated_worker_on_restart(tmp_path, monkeypatch, restart):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     monkeypatch.setattr("cron.jobs.load_jobs", list)
     runner, _ = make_restart_runner()
     runner._restart_requested = restart
@@ -42,7 +42,7 @@ async def test_final_restart_drain_waits_for_same_id_in_another_profile(tmp_path
     homes = [tmp_path / "a", tmp_path / "b"]
     for index, home in enumerate(homes):
         home.mkdir()
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        monkeypatch.setenv("SYNAPSE_HOME", str(home))
         assert scheduler.try_register_running_job("shared-id")
         scheduler._record_external_cron_worker("shared-id", 4321 + index, scope_isolated=index == 0)
     polls = []
@@ -67,7 +67,7 @@ async def test_final_restart_drain_waits_for_same_id_in_another_profile(tmp_path
 async def test_final_restart_drain_skips_an_aged_isolated_worker(tmp_path, monkeypatch):
     """Age past the stale-inflight allowance makes a scoped worker ``wedged``, but it still
     owns its own scope and durable delivery, so it outlives the restart and must not hold the drain."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     monkeypatch.setattr("cron.jobs.load_jobs", list)
     runner, _ = make_restart_runner()
     runner._restart_requested = True
@@ -93,7 +93,7 @@ def test_graceful_restart_waits_for_scoped_agent_cron_worker(tmp_path, monkeypat
     from pathlib import Path
     from gateway.systemd_scope import GatewayChildDispatch
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     monkeypatch.setattr("cron.jobs.load_jobs", list)
     monkeypatch.setattr(
         "gateway.systemd_scope.restart_safe_gateway_child_argv",

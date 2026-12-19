@@ -24,7 +24,7 @@ import {
   $mobileAppRoute,
   checkMobileAppPaidPlan,
   cloudMoveApplies,
-  HERMES_MOBILE_URL,
+  SYNAPSE_MOBILE_URL,
   mobileAppPaidHere
 } from '@/store/mobile-app-notice'
 import { $newVersionReady } from '@/store/new-version'
@@ -454,7 +454,7 @@ function RoutineResultCard({ close, unseen }: TrayCardProps) {
   )
 }
 
-/** Hermes Mobile is out (store/mobile-app-notice.ts): news once for every install that reaches this
+/** Synapse Mobile is out (store/mobile-app-notice.ts): news once for every install that reaches this
  *  version, listed while a backend whose agents the phone could reach is connected. Its × clears it
  *  for good: the token never changes, and the tray keeps it while the item is away. */
 const $mobileAppItem = computed($gatewayState, (state): null | TrayItemState =>
@@ -462,7 +462,7 @@ const $mobileAppItem = computed($gatewayState, (state): null | TrayItemState =>
 )
 
 /** The mobile app's download page, and for a person on a paid Nous Portal plan a way to move their
- *  agents to Hermes Cloud, where they stay on for the app. The plan is read while the row shows,
+ *  agents to Synapse Cloud, where they stay on for the app. The plan is read while the row shows,
  *  again for each route or account the window moves to. */
 function MobileAppCard({ close, unseen }: TrayCardProps) {
   const copy = useDiscoveryCopy().mobileApp
@@ -487,7 +487,7 @@ function MobileAppCard({ close, unseen }: TrayCardProps) {
         label: copy.action,
         run: () => {
           close()
-          openExternalLink(HERMES_MOBILE_URL)
+          openExternalLink(SYNAPSE_MOBILE_URL)
         }
       }}
       description={offerCloud ? copy.cloudDescription : copy.description}

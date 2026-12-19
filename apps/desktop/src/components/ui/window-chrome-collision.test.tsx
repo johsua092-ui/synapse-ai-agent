@@ -2,7 +2,7 @@ import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { installTitlebarBandProperty } from '@/app/shell/use-touch-titlebar'
-import type { HermesConnection } from '@/global'
+import type { SynapseConnection } from '@/global'
 import { $connection } from '@/store/session'
 import { $shellChoice } from '@/store/shell-variant'
 
@@ -92,7 +92,7 @@ function stageGeometry(trigger: Box) {
 
 async function openMenu(trigger: Box, connection: object) {
   stageGeometry(trigger)
-  $connection.set({ nativeOverlayWidth: 0, ...connection } as unknown as HermesConnection)
+  $connection.set({ nativeOverlayWidth: 0, ...connection } as unknown as SynapseConnection)
   const uninstall = installTitlebarBandProperty()
 
   render(

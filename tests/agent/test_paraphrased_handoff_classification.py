@@ -115,11 +115,11 @@ def test_streamed_handoff_echo_never_reaches_the_display(first_reply, shown_firs
     from pathlib import Path
 
     from run_agent import AIAgent
-    from tests.fakes.fake_llm_provider import FakeLLMServer, Text, write_hermes_home
+    from tests.fakes.fake_llm_provider import FakeLLMServer, Text, write_synapse_home
 
     answer = "The parser bug is fixed."
     with FakeLLMServer([Text(first_reply, chunk_chars=6), Text(answer, chunk_chars=6)]) as srv:
-        write_hermes_home(Path(os.environ["HERMES_HOME"]), srv.base_url)
+        write_synapse_home(Path(os.environ["SYNAPSE_HOME"]), srv.base_url)
         agent = AIAgent(base_url=srv.base_url, api_key="sk-fake-e2e", provider="custom", model="fake-model",
                         quiet_mode=True, skip_context_files=True, skip_memory=True, enabled_toolsets=["todo"])
         shown: list = []

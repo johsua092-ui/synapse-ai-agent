@@ -48,7 +48,7 @@ function hangingTreeFixture() {
 
   if (process.platform === 'win32') {
     const python = execFileSync('python3', ['-c', 'import sys; print(sys.executable)'], { encoding: 'utf8' }).trim()
-    vi.stubEnv('HERMES_DESKTOP_PYTHON', python)
+    vi.stubEnv('SYNAPSE_DESKTOP_PYTHON', python)
   }
 
   const listening = (port: number): Promise<boolean> =>
@@ -155,14 +155,14 @@ test('windows git spawn uses a CREATE_NO_WINDOW host and does not rewrite git ar
     gitBin,
     args: gitArgs,
     isWindows: true,
-    pythonBin: 'C:\\hermes\\venv\\Scripts\\python.exe',
-    scriptPath: 'C:\\hermes\\no-console-git.py',
+    pythonBin: 'C:\\synapse\\venv\\Scripts\\python.exe',
+    scriptPath: 'C:\\synapse\\no-console-git.py',
     env: { GIT_TERMINAL_PROMPT: '0', PATH: 'C:\\Windows' }
   })
 
-  assert.equal(plan.command, 'C:\\hermes\\venv\\Scripts\\python.exe')
-  assert.deepEqual(plan.args, ['C:\\hermes\\no-console-git.py', ...gitArgs])
-  assert.equal(plan.env.HERMES_GIT_ARGV0, JSON.stringify(gitBin))
+  assert.equal(plan.command, 'C:\\synapse\\venv\\Scripts\\python.exe')
+  assert.deepEqual(plan.args, ['C:\\synapse\\no-console-git.py', ...gitArgs])
+  assert.equal(plan.env.SYNAPSE_GIT_ARGV0, JSON.stringify(gitBin))
   assert.equal(plan.env.GIT_TERMINAL_PROMPT, '0')
   assert.equal(plan.windowsHide, true)
   assert.deepEqual(plan.stdio, ['ignore', 'pipe', 'pipe'])
@@ -184,9 +184,9 @@ test('non-windows git spawn keeps the git binary and argv', () => {
   assert.equal(plan.creationFlags, 0)
 })
 
-test('bundled Git uses the stamped console Python even with a separate Hermes venv', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hermes-git-pair-'))
-  const toolsDir = path.join(dir, 'WindowsApps', 'Hermes', 'agent-payload', 'binary-store')
+test('bundled Git uses the stamped console Python even with a separate Synapse venv', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'synapse-git-pair-'))
+  const toolsDir = path.join(dir, 'WindowsApps', 'Synapse', 'agent-payload', 'binary-store')
   const storePython = path.join(toolsDir, 'custom-runtime', 'python.exe')
   const payload = { toolsDir, storePython }
   const external = path.join(dir, '.venv', 'Scripts', 'python.exe')
@@ -202,7 +202,7 @@ test('bundled Git uses the stamped console Python even with a separate Hermes ve
     }
 
     vi.spyOn(os, 'tmpdir').mockReturnValue(dir)
-    vi.stubEnv('HERMES_DESKTOP_PYTHON', external)
+    vi.stubEnv('SYNAPSE_DESKTOP_PYTHON', external)
     setNoConsoleGitRoots([], payload)
     const candidates = windowsGitCandidates(windowsGitEnv({}, toolsDir), fs)
     assert.equal(candidates.find(fs.existsSync), bundled)
@@ -210,7 +210,7 @@ test('bundled Git uses the stamped console Python even with a separate Hermes ve
     for (const git of [bundled, deep]) {
       const plan = spec(git)
       assert.equal(plan.command, storePython)
-      assert.equal(plan.options.env?.HERMES_GIT_ARGV0, JSON.stringify(git))
+      assert.equal(plan.options.env?.SYNAPSE_GIT_ARGV0, JSON.stringify(git))
       assert.ok(fs.existsSync(plan.args[0]))
       assert.deepEqual(plan.args.slice(1), args)
       assert.equal(plan.creationFlags, CREATE_NO_WINDOW)
@@ -231,8 +231,8 @@ test('bundled Git uses the stamped console Python even with a separate Hermes ve
     setNoConsoleGitRoots([], payload)
     fs.unlinkSync(storePython)
     assert.equal(spec(bundled).command, external)
-    vi.stubEnv('HERMES_DESKTOP_PYTHON', undefined)
-    vi.stubEnv('HERMES_DESKTOP_HERMES_ROOT', undefined)
+    vi.stubEnv('SYNAPSE_DESKTOP_PYTHON', undefined)
+    vi.stubEnv('SYNAPSE_DESKTOP_SYNAPSE_ROOT', undefined)
     const direct = spec(bundled)
     assert.equal(direct.command, bundled)
     assert.deepEqual(direct.args, args)
@@ -250,7 +250,7 @@ test('missing python does not rewrite git argv', () => {
     args: gitArgs,
     isWindows: true,
     pythonBin: null,
-    scriptPath: 'C:\\hermes\\no-console-git.py'
+    scriptPath: 'C:\\synapse\\no-console-git.py'
   })
 
   assert.equal(plan.command, 'git.exe')
@@ -261,10 +261,10 @@ test('simple-git binary is the python host tuple on windows', () => {
   assert.deepEqual(
     simpleGitBinary('git.exe', {
       isWindows: true,
-      pythonBin: 'C:\\hermes\\venv\\Scripts\\python.exe',
-      scriptPath: 'C:\\hermes\\no-console-git.py'
+      pythonBin: 'C:\\synapse\\venv\\Scripts\\python.exe',
+      scriptPath: 'C:\\synapse\\no-console-git.py'
     }),
-    ['C:\\hermes\\venv\\Scripts\\python.exe', 'C:\\hermes\\no-console-git.py']
+    ['C:\\synapse\\venv\\Scripts\\python.exe', 'C:\\synapse\\no-console-git.py']
   )
 })
 
@@ -272,18 +272,18 @@ test('python resolver skips pythonw and the WindowsApps stub', () => {
   const python = resolveNoConsolePython({
     isWindows: true,
     env: {
-      HERMES_DESKTOP_PYTHON: 'C:\\Users\\me\\AppData\\Local\\Microsoft\\WindowsApps\\python.exe',
-      HERMES_DESKTOP_HERMES_ROOT: 'D:\\hermes'
+      SYNAPSE_DESKTOP_PYTHON: 'C:\\Users\\me\\AppData\\Local\\Microsoft\\WindowsApps\\python.exe',
+      SYNAPSE_DESKTOP_SYNAPSE_ROOT: 'D:\\synapse'
     },
     roots: ['E:\\src'],
     fileExists: () => true
   })
 
-  assert.equal(python, path.win32.join('D:\\hermes', '.venv', 'Scripts', 'python.exe'))
+  assert.equal(python, path.win32.join('D:\\synapse', '.venv', 'Scripts', 'python.exe'))
   assert.equal(
     resolveNoConsolePython({
       isWindows: true,
-      env: { HERMES_DESKTOP_PYTHON: 'C:\\hermes\\venv\\Scripts\\pythonw.exe' },
+      env: { SYNAPSE_DESKTOP_PYTHON: 'C:\\synapse\\venv\\Scripts\\pythonw.exe' },
       roots: [],
       fileExists: () => true
     }),
@@ -292,7 +292,7 @@ test('python resolver skips pythonw and the WindowsApps stub', () => {
   assert.equal(
     resolveNoConsolePython({
       isWindows: true,
-      env: { HERMES_DESKTOP_PYTHON: 'C:\\Users\\me\\AppData\\Local\\Microsoft\\WindowsApps\\python.exe' },
+      env: { SYNAPSE_DESKTOP_PYTHON: 'C:\\Users\\me\\AppData\\Local\\Microsoft\\WindowsApps\\python.exe' },
       roots: [],
       fileExists: () => true
     }),
@@ -301,7 +301,7 @@ test('python resolver skips pythonw and the WindowsApps stub', () => {
 })
 
 test('host script forwards git argv unchanged and sets CREATE_NO_WINDOW', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hermes-no-console-git-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'synapse-no-console-git-'))
 
   try {
     const script = path.join(dir, 'host.py')
@@ -312,9 +312,9 @@ test('host script forwards git argv unchanged and sets CREATE_NO_WINDOW', () => 
       encoding: 'utf8',
       env: {
         ...process.env,
-        HERMES_GIT_ARGV0: JSON.stringify(gitBin),
-        HERMES_GIT_DRY_RUN: '1',
-        HERMES_GIT_NO_CONSOLE: '1'
+        SYNAPSE_GIT_ARGV0: JSON.stringify(gitBin),
+        SYNAPSE_GIT_DRY_RUN: '1',
+        SYNAPSE_GIT_NO_CONSOLE: '1'
       }
     })
 

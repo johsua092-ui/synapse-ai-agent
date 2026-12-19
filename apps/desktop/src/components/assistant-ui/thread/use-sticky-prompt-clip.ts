@@ -297,7 +297,7 @@ function observeStickyPromptClip(viewport: HTMLElement, content: HTMLElement, ed
   sizes.observe(viewport)
   sizes.observe(content)
   viewport.addEventListener('scroll', schedule, { passive: true })
-  const unsubscribeZoom = window.hermesDesktop?.zoom?.onChanged?.(schedule)
+  const unsubscribeZoom = window.synapseDesktop?.zoom?.onChanged?.(schedule)
 
   const dispose = () => {
     intersections.disconnect()

@@ -30,14 +30,14 @@ function handoffFixture(remote: boolean, scriptText: string = ''): { root: strin
   fs.mkdirSync(scriptDirectory, { recursive: true })
   fs.writeFileSync(path.join(scriptDirectory, IS_WINDOWS ? 'windows.ps1' : 'posix.sh'), scriptText)
   fs.writeFileSync(path.join(scriptDirectory, 'runtime.ps1'), '')
-  fs.mkdirSync(path.join(root, '.hermes', 'bin'), { recursive: true })
-  fs.writeFileSync(path.join(root, '.hermes', 'bin', 'hermes.exe'), '')
+  fs.mkdirSync(path.join(root, '.synapse', 'bin'), { recursive: true })
+  fs.writeFileSync(path.join(root, '.synapse', 'bin', 'synapse.exe'), '')
 
   const status: SourceUpdate = { supported: true, branch: 'main', targetSha: 'a'.repeat(40), updateAvailable: true }
 
   const deps: CheckoutStrategyDeps = {
     readSourceUpdate: async (): Promise<SourceUpdate> => status,
-    hermesHome: home,
+    synapseHome: home,
     isWindows: IS_WINDOWS,
     isMac: process.platform === 'darwin',
     defaultUpdateBranch: 'main',
@@ -48,7 +48,7 @@ function handoffFixture(remote: boolean, scriptText: string = ''): { root: strin
     remoteGatewayActive: (): boolean => remote,
     emitUpdateProgress: vi.fn(),
     rememberLog: vi.fn(),
-    startHermes: vi.fn(async (): Promise<void> => {}),
+    startSynapse: vi.fn(async (): Promise<void> => {}),
     stopBackendsForUpdate: async (): Promise<void> => {},
     repairMacUpdaterHelper: (): void => {},
     preflightStateDb: (): void => {},
@@ -62,11 +62,11 @@ function handoffFixture(remote: boolean, scriptText: string = ''): { root: strin
 
 /**
  * A legacy (pre-protocol-2) script's first act: it claims the marker in its
- * own name, echoing HERMES_UPDATE_STARTED_AT on line 2 (origin/main shape).
+ * own name, echoing SYNAPSE_UPDATE_STARTED_AT on line 2 (origin/main shape).
  * The vitest parent stands in for the live script process.
  */
 function scriptTakesMarker(home: string, options: Parameters<typeof updaterProcess.spawnUpdaterProcess>[2]): void {
-  fs.writeFileSync(markerPath(home), `${process.ppid}\n${options.env?.HERMES_UPDATE_STARTED_AT}\n`)
+  fs.writeFileSync(markerPath(home), `${process.ppid}\n${options.env?.SYNAPSE_UPDATE_STARTED_AT}\n`)
 }
 
 // One gateway per host (#117529): a Desktop served by a remote gateway must
@@ -86,7 +86,7 @@ it.each([true, false])(
       ): updaterProcess.UpdaterChild => {
         spawned.push(args)
         spawnOptions.push(options)
-        scriptTakesMarker(deps.hermesHome, options)
+        scriptTakesMarker(deps.synapseHome, options)
 
         return { unref: (): void => {} }
       }
@@ -100,7 +100,7 @@ it.each([true, false])(
       // script needs to outlive Electron as a detached child (#116161).
       expect(spawnOptions[0]?.detached).toBe(!IS_WINDOWS)
       if (IS_WINDOWS) {
-        const { parameters } = JSON.parse(spawnOptions[0]!.env!.HERMES_UPDATE_HANDOFF!)
+        const { parameters } = JSON.parse(spawnOptions[0]!.env!.SYNAPSE_UPDATE_HANDOFF!)
         expect(parameters.Branch).toBe('main')
         expect(parameters.NoGateway).toBe(remote ? true : undefined)
       } else {
@@ -151,8 +151,8 @@ it('cancels the live Windows wrapper tree when a legacy script misses the claim 
       ['/PID', '4242', '/T', '/F'],
       expect.objectContaining({ windowsHide: true })
     )
-    expect(closed).toHaveBeenCalledBefore(vi.mocked(deps.startHermes))
-    expect(deps.startHermes).toHaveBeenCalledOnce()
+    expect(closed).toHaveBeenCalledBefore(vi.mocked(deps.startSynapse))
+    expect(deps.startSynapse).toHaveBeenCalledOnce()
     expect(deps.quit).not.toHaveBeenCalled()
   } finally {
     fs.rmSync(root, { recursive: true, force: true })
@@ -175,7 +175,7 @@ it('the Windows hand-off wrapper is spawned non-detached so the script shares it
       options: Parameters<typeof updaterProcess.spawnUpdaterProcess>[2]
     ): updaterProcess.UpdaterChild => {
       spawned.push({ command, args, detached: options.detached })
-      scriptTakesMarker(deps.hermesHome, options)
+      scriptTakesMarker(deps.synapseHome, options)
 
       return { unref: (): void => {} }
     }
@@ -214,7 +214,7 @@ it('a failed hand-off spawn keeps the app alive and reports the failure in plain
       await createCheckoutStrategy(deps).apply()
 
     expect(result).toMatchObject({ ok: false, error: 'updater-spawn-failed' })
-    expect(result.message).toMatch(/Hermes keeps running/)
+    expect(result.message).toMatch(/Synapse keeps running/)
     expect(result.message).toMatch(/Details: .*ENOENT/)
     expect(result.message?.indexOf('Details:')).toBeGreaterThan(0)
     expect(deps.quit).not.toHaveBeenCalled()
@@ -241,8 +241,8 @@ it('a hand-off whose legacy script never takes the marker keeps the app alive an
     expect(deps.quit).not.toHaveBeenCalled()
     expect(deps.markQuittingForHandoff).not.toHaveBeenCalled()
     // Windows stopped its backends before spawning; POSIX never did.
-    expect(vi.mocked(deps.startHermes).mock.calls.length > 0).toBe(IS_WINDOWS)
-    expect(fs.existsSync(markerPath(deps.hermesHome))).toBe(false)
+    expect(vi.mocked(deps.startSynapse).mock.calls.length > 0).toBe(IS_WINDOWS)
+    expect(fs.existsSync(markerPath(deps.synapseHome))).toBe(false)
   } finally {
     fs.rmSync(root, { recursive: true, force: true })
   }
@@ -287,7 +287,7 @@ it.skipIf(IS_WINDOWS)('a timed-out hand-off kills the real script tree it spawne
     const result = await createCheckoutStrategy({ ...deps, handoffClaimTimeoutMs: 600 }).apply()
 
     expect(result).toMatchObject({ ok: false, error: 'updater-spawn-failed' })
-    expect(fs.existsSync(markerPath(deps.hermesHome))).toBe(false)
+    expect(fs.existsSync(markerPath(deps.synapseHome))).toBe(false)
     const latePid: number = Number(fs.readFileSync(grandchildPidFile, 'utf8').trim())
     const deadline: number = Date.now() + 3000
 
@@ -370,7 +370,7 @@ function mockProtocol2Spawn(home: string, script: 'adopts' | 'adopts-then-dies' 
       }
 
       const run = argAfter(args, '--handoff-run')
-      const startedAt = Number(options.env?.HERMES_UPDATE_STARTED_AT)
+      const startedAt = Number(options.env?.SYNAPSE_UPDATE_STARTED_AT)
 
       const claimant: Promise<void> =
         script === 'adopts'
@@ -391,7 +391,7 @@ function mockProtocol2Spawn(home: string, script: 'adopts' | 'adopts-then-dies' 
 describe.skipIf(IS_WINDOWS)('protocol 2 hand-off', () => {
   it('bridges with a run id, passes --handoff-run, and acknowledges the live adopting script', async (): Promise<void> => {
     const { root, deps } = handoffFixture(false, fakeHelperScript())
-    const runs = mockProtocol2Spawn(deps.hermesHome, 'adopts')
+    const runs = mockProtocol2Spawn(deps.synapseHome, 'adopts')
 
     try {
       expect(await createCheckoutStrategy({ ...deps, handoffClaimTimeoutMs: 10_000 }).apply()).toMatchObject({
@@ -405,7 +405,7 @@ describe.skipIf(IS_WINDOWS)('protocol 2 hand-off', () => {
       expect(bridge).toMatchObject({ pid: process.pid, run: runId })
       expect(bridge?.ct).not.toBeNull()
       expect(argAfter(runs[0]!.args, '--desktop-pid')).toBe(String(process.pid))
-      expect(helperCalls(deps.hermesHome)).toEqual([])
+      expect(helperCalls(deps.synapseHome)).toEqual([])
     } finally {
       fs.rmSync(root, { recursive: true, force: true })
     }
@@ -413,8 +413,8 @@ describe.skipIf(IS_WINDOWS)('protocol 2 hand-off', () => {
 
   it('R5: a script that adopted the run and died before the ack is a failed hand-off', async (): Promise<void> => {
     const { root, deps } = handoffFixture(false, fakeHelperScript())
-    fs.writeFileSync(path.join(deps.hermesHome, 'helper-verdict'), 'withdrawn')
-    const runs = mockProtocol2Spawn(deps.hermesHome, 'adopts-then-dies')
+    fs.writeFileSync(path.join(deps.synapseHome, 'helper-verdict'), 'withdrawn')
+    const runs = mockProtocol2Spawn(deps.synapseHome, 'adopts-then-dies')
 
     try {
       const result = await createCheckoutStrategy({ ...deps, handoffClaimTimeoutMs: 1_500 }).apply()
@@ -423,7 +423,7 @@ describe.skipIf(IS_WINDOWS)('protocol 2 hand-off', () => {
       expect(result).toMatchObject({ ok: false, error: 'updater-spawn-failed' })
       expect(deps.quit).not.toHaveBeenCalled()
       const runId = argAfter(runs[0]!.args, '--handoff-run')!
-      expect(helperCalls(deps.hermesHome)).toEqual([
+      expect(helperCalls(deps.synapseHome)).toEqual([
         `--marker-op withdraw --install-root ${root} --desktop-pid ${process.pid} --handoff-run ${runId}`
       ])
     } finally {
@@ -433,26 +433,26 @@ describe.skipIf(IS_WINDOWS)('protocol 2 hand-off', () => {
 
   // Review 5411223284 regression 1: a bridge the helper could not withdraw
   // stays adoptable by a late (setsid, unkillable) daemon. Reporting "did not
-  // start" and restarting the backend would run `hermes update` beside it.
+  // start" and restarting the backend would run `synapse update` beside it.
   it.each(['busy', 'error'])(
     'a withdraw that stays `%s` keeps the bridge and quits instead of restarting the backend',
     async (answer: string): Promise<void> => {
       const { root, deps } = handoffFixture(false, fakeHelperScript())
-      fs.writeFileSync(path.join(deps.hermesHome, 'helper-verdict'), answer === 'error' ? 'garbage' : answer)
-      const runs = mockProtocol2Spawn(deps.hermesHome, 'never')
+      fs.writeFileSync(path.join(deps.synapseHome, 'helper-verdict'), answer === 'error' ? 'garbage' : answer)
+      const runs = mockProtocol2Spawn(deps.synapseHome, 'never')
       const kill = vi.spyOn(updaterProcess, 'killHandoffTree')
 
       try {
         const result = await createCheckoutStrategy({ ...deps, handoffClaimTimeoutMs: 400 }).apply()
 
         expect(result).toMatchObject({ ok: true, handedOff: true })
-        expect(deps.startHermes).not.toHaveBeenCalled()
+        expect(deps.startSynapse).not.toHaveBeenCalled()
         expect(kill).not.toHaveBeenCalled()
         expect(deps.markQuittingForHandoff).toHaveBeenCalled()
         // Re-asked only while the lock is busy (an error re-asked could cost
         // 3 x 20 s, review K132354 P3), and Electron left the bytes alone.
-        expect(helperCalls(deps.hermesHome)).toHaveLength(answer === 'busy' ? 3 : 1)
-        expect(fs.readFileSync(markerPath(deps.hermesHome), 'utf8')).toBe(runs[0]!.bridgeAtSpawn)
+        expect(helperCalls(deps.synapseHome)).toHaveLength(answer === 'busy' ? 3 : 1)
+        expect(fs.readFileSync(markerPath(deps.synapseHome), 'utf8')).toBe(runs[0]!.bridgeAtSpawn)
       } finally {
         fs.rmSync(root, { recursive: true, force: true })
       }
@@ -461,8 +461,8 @@ describe.skipIf(IS_WINDOWS)('protocol 2 hand-off', () => {
 
   it('a definitive `withdrawn` reports the failure and kills the spawned tree', async (): Promise<void> => {
     const { root, deps } = handoffFixture(false, fakeHelperScript())
-    fs.writeFileSync(path.join(deps.hermesHome, 'helper-verdict'), 'withdrawn')
-    mockProtocol2Spawn(deps.hermesHome, 'never')
+    fs.writeFileSync(path.join(deps.synapseHome, 'helper-verdict'), 'withdrawn')
+    mockProtocol2Spawn(deps.synapseHome, 'never')
     const kill = vi.spyOn(updaterProcess, 'killHandoffTree').mockResolvedValue(undefined)
 
     try {
@@ -470,7 +470,7 @@ describe.skipIf(IS_WINDOWS)('protocol 2 hand-off', () => {
 
       expect(result).toMatchObject({ ok: false, error: 'updater-spawn-failed' })
       expect(kill).toHaveBeenCalledTimes(1)
-      expect(helperCalls(deps.hermesHome)).toHaveLength(1)
+      expect(helperCalls(deps.synapseHome)).toHaveLength(1)
       expect(deps.quit).not.toHaveBeenCalled()
     } finally {
       fs.rmSync(root, { recursive: true, force: true })
@@ -479,8 +479,8 @@ describe.skipIf(IS_WINDOWS)('protocol 2 hand-off', () => {
 
   it('`taken <pid>` from the withdraw helper is a late success', async (): Promise<void> => {
     const { root, deps } = handoffFixture(false, fakeHelperScript())
-    fs.writeFileSync(path.join(deps.hermesHome, 'helper-verdict'), 'taken 31337')
-    mockProtocol2Spawn(deps.hermesHome, 'never')
+    fs.writeFileSync(path.join(deps.synapseHome, 'helper-verdict'), 'taken 31337')
+    mockProtocol2Spawn(deps.synapseHome, 'never')
 
     try {
       expect(await createCheckoutStrategy({ ...deps, handoffClaimTimeoutMs: 300 }).apply()).toMatchObject({
@@ -494,15 +494,15 @@ describe.skipIf(IS_WINDOWS)('protocol 2 hand-off', () => {
 
   it('a dead marker is reclaimed by the script helper, then the bridge is created once', async (): Promise<void> => {
     const { root, deps } = handoffFixture(false, fakeHelperScript())
-    fs.writeFileSync(markerPath(deps.hermesHome), `${await deadPid()}\n${Math.floor(Date.now() / 1000)}\nct:1.000\n`)
-    fs.writeFileSync(path.join(deps.hermesHome, 'helper-verdict'), 'reclaimed')
-    const runs = mockProtocol2Spawn(deps.hermesHome, 'adopts')
+    fs.writeFileSync(markerPath(deps.synapseHome), `${await deadPid()}\n${Math.floor(Date.now() / 1000)}\nct:1.000\n`)
+    fs.writeFileSync(path.join(deps.synapseHome, 'helper-verdict'), 'reclaimed')
+    const runs = mockProtocol2Spawn(deps.synapseHome, 'adopts')
 
     try {
       expect(await createCheckoutStrategy({ ...deps, handoffClaimTimeoutMs: 10_000 }).apply()).toMatchObject({
         ok: true
       })
-      expect(helperCalls(deps.hermesHome)).toEqual([
+      expect(helperCalls(deps.synapseHome)).toEqual([
         `--marker-op reclaim --install-root ${root} --desktop-pid ${process.pid}`
       ])
       expect(parseUpdateMarker(runs[0]!.bridgeAtSpawn ?? '')?.pid).toBe(process.pid)
@@ -514,14 +514,14 @@ describe.skipIf(IS_WINDOWS)('protocol 2 hand-off', () => {
   it('R6: a dead marker whose checkout lock is still `held` refuses the hand-off and is left in place', async (): Promise<void> => {
     const { root, deps } = handoffFixture(false, fakeHelperScript())
     const body = `${await deadPid()}\n${Math.floor(Date.now() / 1000)}\nct:1.000\n`
-    fs.writeFileSync(markerPath(deps.hermesHome), body)
-    fs.writeFileSync(path.join(deps.hermesHome, 'helper-verdict'), 'held')
-    const runs = mockProtocol2Spawn(deps.hermesHome, 'adopts')
+    fs.writeFileSync(markerPath(deps.synapseHome), body)
+    fs.writeFileSync(path.join(deps.synapseHome, 'helper-verdict'), 'held')
+    const runs = mockProtocol2Spawn(deps.synapseHome, 'adopts')
 
     try {
       expect(await createCheckoutStrategy(deps).apply()).toMatchObject({ ok: false, error: 'update-already-running' })
       expect(runs).toHaveLength(0)
-      expect(fs.readFileSync(markerPath(deps.hermesHome), 'utf8')).toBe(body)
+      expect(fs.readFileSync(markerPath(deps.synapseHome), 'utf8')).toBe(body)
     } finally {
       fs.rmSync(root, { recursive: true, force: true })
     }
@@ -532,17 +532,17 @@ describe.skipIf(IS_WINDOWS)('protocol 2 hand-off', () => {
     const ct = (await import('../update-marker')).processCreateTime
     const own = await ct(process.pid)
     fs.writeFileSync(
-      markerPath(deps.hermesHome),
+      markerPath(deps.synapseHome),
       `${process.pid}\n${Math.floor(Date.now() / 1000)}\nct:${own!.toFixed(3)}\nrun:desk-old-run\n`
     )
-    fs.writeFileSync(path.join(deps.hermesHome, 'helper-verdict'), 'withdrawn')
-    const runs = mockProtocol2Spawn(deps.hermesHome, 'adopts')
+    fs.writeFileSync(path.join(deps.synapseHome, 'helper-verdict'), 'withdrawn')
+    const runs = mockProtocol2Spawn(deps.synapseHome, 'adopts')
 
     try {
       expect(await createCheckoutStrategy({ ...deps, handoffClaimTimeoutMs: 10_000 }).apply()).toMatchObject({
         ok: true
       })
-      expect(helperCalls(deps.hermesHome)).toEqual([
+      expect(helperCalls(deps.synapseHome)).toEqual([
         `--marker-op withdraw --install-root ${root} --desktop-pid ${process.pid} --handoff-run desk-old-run`
       ])
       expect(parseUpdateMarker(runs[0]!.bridgeAtSpawn ?? '')?.run).toBe(argAfter(runs[0]!.args, '--handoff-run'))
@@ -557,14 +557,14 @@ describe.skipIf(IS_WINDOWS)('protocol 2 hand-off', () => {
 // passes no run argument.
 it.skipIf(IS_WINDOWS)('a legacy script gets no bridge and no --handoff-run', async (): Promise<void> => {
   const { root, deps } = handoffFixture(false, '#!/usr/bin/env bash\necho legacy\n')
-  const runs = mockProtocol2Spawn(deps.hermesHome, 'never')
+  const runs = mockProtocol2Spawn(deps.synapseHome, 'never')
 
   try {
     await createCheckoutStrategy({ ...deps, handoffClaimTimeoutMs: 200 }).apply()
     expect(runs).toHaveLength(1)
     expect(runs[0]!.bridgeAtSpawn).toBeNull()
     expect(runs[0]!.args).not.toContain('--handoff-run')
-    expect(helperCalls(deps.hermesHome)).toEqual([])
+    expect(helperCalls(deps.synapseHome)).toEqual([])
   } finally {
     fs.rmSync(root, { recursive: true, force: true })
   }
@@ -573,7 +573,7 @@ it.skipIf(IS_WINDOWS)('a legacy script gets no bridge and no --handoff-run', asy
 // Windows protocol 2: the run id rides the wrapped PowerShell argv.
 it('the Windows protocol-2 hand-off passes -HandoffRun with the bridged run id', async (): Promise<void> => {
   const { root, deps } = handoffFixture(false)
-  fs.writeFileSync(path.join(root, 'scripts', 'desktop-update', 'windows.ps1'), '# hermes-handoff-protocol: 2\r\n')
+  fs.writeFileSync(path.join(root, 'scripts', 'desktop-update', 'windows.ps1'), '# synapse-handoff-protocol: 2\r\n')
   const resolveHandoff: typeof updaterProcess.resolveUpdateScriptHandoff = updaterProcess.resolveUpdateScriptHandoff
   vi.spyOn(updaterProcess, 'resolveUpdateScriptHandoff').mockImplementation(
     (updateRoot: string): updaterProcess.UpdateScriptHandoff | null => resolveHandoff(updateRoot, { isWindows: true })
@@ -588,24 +588,24 @@ it('the Windows protocol-2 hand-off passes -HandoffRun with the bridged run id',
     (_command: string, args: string[], options: { env?: NodeJS.ProcessEnv }) => {
       runs.push(args)
       envs.push(options.env ?? {})
-      bridge = fs.readFileSync(markerPath(deps.hermesHome), 'utf8')
+      bridge = fs.readFileSync(markerPath(deps.synapseHome), 'utf8')
 
       return { unref: (): void => {} }
     }
   )
   // This Desktop was relaunched by the previous hand-off and inherited its run id.
-  vi.stubEnv('HERMES_UPDATE_CORRELATION_ID', 'desk-1-previous-run')
+  vi.stubEnv('SYNAPSE_UPDATE_CORRELATION_ID', 'desk-1-previous-run')
 
   try {
     await createCheckoutStrategy({ ...deps, isWindows: true, markerHelper: helper, handoffClaimTimeoutMs: 200 }).apply()
     expect(runs[0]).not.toContain(branch)
     expect(runs[0]).not.toContain(root)
-    const { parameters } = JSON.parse(envs[0]!.HERMES_UPDATE_HANDOFF!)
+    const { parameters } = JSON.parse(envs[0]!.SYNAPSE_UPDATE_HANDOFF!)
     const runId = parameters.HandoffRun
     expect(runId).toMatch(/^desk-\d+-[0-9a-z]+-[0-9a-f]{4}$/)
     expect(parseUpdateMarker(bridge ?? '')?.run).toBe(runId)
     // The update runs under THIS run's id, the one its close-holder consent is bound to.
-    expect(envs[0]!.HERMES_UPDATE_CORRELATION_ID).toBe(runId)
+    expect(envs[0]!.SYNAPSE_UPDATE_CORRELATION_ID).toBe(runId)
     expect(parameters).toEqual({
       InstallRoot: root,
       Branch: branch,

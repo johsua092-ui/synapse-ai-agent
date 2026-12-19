@@ -1,5 +1,5 @@
 /**
- * The "finished" note a live voice gets once Hermes' task is over, so a later "how far along are
+ * The "finished" note a live voice gets once Synapse' task is over, so a later "how far along are
  * you?" is answered "that's done" instead of from the last progress note. Held until the voice has
  * finished saying the result: sent at the first quiet moment, or as soon as the user speaks (`send`:
  * a long result can run right up to their status question, and the voice answers it before the
@@ -16,7 +16,7 @@ const FINISHED_NOTE_POLL_MS = 300
 interface LiveFinishedNoteOptions {
   /** The transport of the call in progress (a new call replaces it). */
   session: () => null | VoiceLiveTransport
-  /** A Hermes task is running: the note is stale. */
+  /** A Synapse task is running: the note is stale. */
   delegating: () => boolean
   /** Neither the user nor the voice is talking at `now`. */
   floorFree: (now: number) => boolean

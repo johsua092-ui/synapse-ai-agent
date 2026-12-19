@@ -2,7 +2,7 @@
 // paints the next artwork of the theme's set behind the shell, until the person chooses one in "Make
 // it yours" (Onboarding 18695:18059), which it then paints for good. The art itself is CSS
 // (portal-artwork.css); this module only decides which one and mirrors it onto <html>.
-import { randomUuid } from '@hermes/shared'
+import { randomUuid } from '@synapse/shared'
 import { atom, computed } from 'nanostores'
 
 import { persistentAtom } from '@/lib/persisted'
@@ -82,7 +82,7 @@ export function appearanceArtBucket(choice: StoredArtworkChoice | null | undefin
 
 /** The artwork the person chose (defaults to NO_ARTWORK / no background on fresh installs), or
  *  ROTATE_ARTWORK / null when the user explicitly re-enables rotating launches via Settings' switch. */
-export const ARTWORK_CHOICE_KEY = 'hermes.desktop.portalArtwork.v1'
+export const ARTWORK_CHOICE_KEY = 'synapse.desktop.portalArtwork.v1'
 
 export const $artworkChoice = persistentAtom<StoredArtworkChoice | null>(ARTWORK_CHOICE_KEY, NO_ARTWORK, {
   decode: raw => (raw === NO_ARTWORK || raw === ROTATE_ARTWORK || isArtwork(raw) ? raw : NO_ARTWORK),
@@ -115,18 +115,18 @@ export function artworkForLaunch(stored: unknown, launch: string, mode: ArtworkM
 }
 
 /** Per device, not a shared preference: each machine and browser keeps its own rotation. */
-export const ARTWORK_KEY = 'hermes.desktop.artwork.v1'
+export const ARTWORK_KEY = 'synapse.desktop.artwork.v1'
 
 // The theme the window opens in, before the theme provider runs: the scheme it last painted
 // (themes/context.tsx, the same key index.html pre-paints from), else the OS's.
 const bootMode = (): ArtworkMode =>
-  (readKey('hermes-boot-color-scheme') ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) ===
+  (readKey('synapse-boot-color-scheme') ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) ===
   'light'
     ? 'light'
     : 'dark'
 
 /** Native windows share their main process's launch id; in a browser every page load is a launch. */
-const LAUNCH_ID = window.hermesDesktop?.launchId ?? randomUuid()
+const LAUNCH_ID = window.synapseDesktop?.launchId ?? randomUuid()
 
 /** Mirrors the artwork onto `<html data-artwork-dark/-light>` before the first paint, so a theme
  *  switch is a class flip with nothing to decide: the person's choice, else the launch's pick, made

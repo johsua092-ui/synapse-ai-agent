@@ -12,13 +12,13 @@ description: >-
   The pinned package supplies configuration and instructions, not local runtime
   code, telemetry, shell hooks, self-updates or a background service. The existing
   optional npm bridge is not launched by this portable manifest. Configure the
-  account header through the active Hermes profile's native MCP/secret settings;
+  account header through the active Synapse profile's native MCP/secret settings;
   the bundled portable connection has no credentials. Results preserve unknown
   and partial coverage; no signing, execution or safety/returns guarantee.
 maintainer: dexra-dev
 tier: community
 category: tools
-requires_hermes: ">=0.23.5"
+requires_synapse: ">=0.23.5"
 docs_url: https://github.com/dexra-dev/mcp/blob/4be32014c99a6f262383081776afe9bcaa371339/docs/plugins.md
 version: "1.0.0"
 platforms: []

@@ -26,8 +26,8 @@ from scripts.desktop_rig import paths
 _VENV_PROBE = (
     "import sys; print(next(p for p in sys.path if p.endswith('site-packages') and '/venv/' in p))"
 )
-# Inherited activation markers would make another tree's hermes-python reuse THIS tree's env.
-_ACTIVATION_VARS = ("__HERMES_ACTIVATED", "HERMES_PYTHON", "PYTHONPATH", "VIRTUAL_ENV", "PYTHONHOME")
+# Inherited activation markers would make another tree's synapse-python reuse THIS tree's env.
+_ACTIVATION_VARS = ("__SYNAPSE_ACTIVATED", "SYNAPSE_PYTHON", "PYTHONPATH", "VIRTUAL_ENV", "PYTHONHOME")
 
 
 def git(*args: str, cwd: Path = paths.REPO) -> str:
@@ -93,7 +93,7 @@ def clean_env() -> dict:
 
 
 def own_env_python() -> str:
-    """The venv interpreter of the env this tool runs in (``scripts/hermes-python`` activated
+    """The venv interpreter of the env this tool runs in (``scripts/synapse-python`` activated
     it). Fake-home backends need a real venv python: the toolchain python plus a site-packages
     PYTHONPATH exits with "no dependency environment is committed" under a fake HOME."""
     site = next(p for p in sys.path if p.endswith("site-packages") and "/venv/" in p)
@@ -102,9 +102,9 @@ def own_env_python() -> str:
 
 def activate(tree: Path, env: dict) -> str:
     """Run the tree's own activation (it syncs the tree's PM env and stages
-    ``<tree>/.hermes/bin/hermes``, the launcher Desktop's About reads the version from) and
+    ``<tree>/.synapse/bin/synapse``, the launcher Desktop's About reads the version from) and
     return that env's venv python."""
-    done = subprocess.run([str(tree / "scripts" / "hermes-python"), "-c", _VENV_PROBE], cwd=tree,
+    done = subprocess.run([str(tree / "scripts" / "synapse-python"), "-c", _VENV_PROBE], cwd=tree,
                           env=env, check=True, capture_output=True, text=True, encoding="utf-8", timeout=1800)
     site = Path(done.stdout.strip().splitlines()[-1])
     return str(site.parents[2] / "bin" / "python")

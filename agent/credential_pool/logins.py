@@ -2,7 +2,7 @@
 
 An agent CLI keeps each login itself; a pool row only names one (a token, or the CLI's config folder),
 as the provider's ``auth_handler`` stored it. ``ExternalLogins`` is how that plugin and the gateway's
-account screens read and change those rows. Hermes keeps the pool, its rotation and its storage, and a
+account screens read and change those rows. Synapse keeps the pool, its rotation and its storage, and a
 handle serves one registered external-process provider, never another provider's credentials.
 """
 
@@ -15,8 +15,8 @@ from typing import Literal
 from agent.credential_pool.entries import AUTH_TYPE_OAUTH, STATUS_DEAD, STATUS_EXHAUSTED, PooledCredential
 from agent.credential_pool.pool import CredentialPool
 from agent.credential_pool.seeding import load_pool
-from hermes_cli.auth_plugin_providers import pool_is_per_profile
-from hermes_constants import get_hermes_home
+from synapse_cli.auth_plugin_providers import pool_is_per_profile
+from synapse_constants import get_synapse_home
 
 LoginState = Literal["active", "ready", "rate_limited", "signed_out"]
 SOURCE_PREFIX = "manual:"
@@ -54,14 +54,14 @@ class ExternalLogins:
     """The pooled logins of one registered ``external_process`` provider in the active profile."""
 
     provider: str
-    _home: Path = field(default_factory=get_hermes_home, init=False, repr=False)
+    _home: Path = field(default_factory=get_synapse_home, init=False, repr=False)
 
     def __post_init__(self) -> None:
         if not pool_is_per_profile(self.provider):
             raise ValueError(f"{self.provider!r} is not a registered external-process provider")
 
     def _pool(self) -> CredentialPool:
-        if get_hermes_home() != self._home or not pool_is_per_profile(self.provider):
+        if get_synapse_home() != self._home or not pool_is_per_profile(self.provider):
             raise RuntimeError("The active profile or provider changed; reopen its logins")
         return load_pool(self.provider)
 

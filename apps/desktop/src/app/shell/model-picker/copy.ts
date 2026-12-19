@@ -56,7 +56,7 @@ const copy: Record<ModelPickerLocale, ModelPickerCopy> = {
     taskFilterNone: 'Task filter: none',
     taskFilterSort: 'Task filter: sorted by {sort}',
     taskRankingsBody: 'Sorted by benchmark scores. Results may vary by task.',
-    viewBench: 'View Hermes Bench'
+    viewBench: 'View Synapse Bench'
   },
   ar: {
     aboutTaskRankings: 'حول ترتيب المهام',
@@ -84,7 +84,7 @@ const copy: Record<ModelPickerLocale, ModelPickerCopy> = {
     taskFilterNone: 'عامل تصفية المهام: لا يوجد',
     taskFilterSort: 'عامل تصفية المهام: مرتبة حسب {sort}',
     taskRankingsBody: 'مرتبة حسب درجات المعايير. قد تختلف النتائج حسب المهمة.',
-    viewBench: 'عرض Hermes Bench'
+    viewBench: 'عرض Synapse Bench'
   },
   de: {
     aboutTaskRankings: 'Über Aufgaben-Rankings',
@@ -112,7 +112,7 @@ const copy: Record<ModelPickerLocale, ModelPickerCopy> = {
     taskFilterNone: 'Aufgabenfilter: keiner',
     taskFilterSort: 'Aufgabenfilter: sortiert nach {sort}',
     taskRankingsBody: 'Nach Benchmark-Ergebnissen sortiert. Die Ergebnisse können je nach Aufgabe variieren.',
-    viewBench: 'Hermes Bench ansehen'
+    viewBench: 'Synapse Bench ansehen'
   },
   es: {
     aboutTaskRankings: 'Acerca de las clasificaciones de tareas',
@@ -140,7 +140,7 @@ const copy: Record<ModelPickerLocale, ModelPickerCopy> = {
     taskFilterNone: 'Filtro de tareas: ninguno',
     taskFilterSort: 'Filtro de tareas: ordenados por {sort}',
     taskRankingsBody: 'Ordenados por puntuaciones de benchmark. Los resultados pueden variar según la tarea.',
-    viewBench: 'Ver Hermes Bench'
+    viewBench: 'Ver Synapse Bench'
   },
   fr: {
     aboutTaskRankings: 'À propos des classements de tâches',
@@ -168,7 +168,7 @@ const copy: Record<ModelPickerLocale, ModelPickerCopy> = {
     taskFilterNone: 'Filtre de tâches : aucun',
     taskFilterSort: 'Filtre de tâches : triés par {sort}',
     taskRankingsBody: 'Triés par scores de benchmark. Les résultats peuvent varier selon la tâche.',
-    viewBench: 'Voir Hermes Bench'
+    viewBench: 'Voir Synapse Bench'
   },
   ja: {
     aboutTaskRankings: 'タスクランキングについて',
@@ -196,7 +196,7 @@ const copy: Record<ModelPickerLocale, ModelPickerCopy> = {
     taskFilterNone: 'タスクフィルター: なし',
     taskFilterSort: 'タスクフィルター: {sort}',
     taskRankingsBody: 'ベンチマークスコアで並べ替えています。結果はタスクによって異なる場合があります。',
-    viewBench: 'Hermes Bench を見る'
+    viewBench: 'Synapse Bench を見る'
   },
   ko: {
     aboutTaskRankings: '작업 순위 정보',
@@ -224,7 +224,7 @@ const copy: Record<ModelPickerLocale, ModelPickerCopy> = {
     taskFilterNone: '작업 필터: 없음',
     taskFilterSort: '작업 필터: {sort}',
     taskRankingsBody: '벤치마크 점수로 정렬됩니다. 결과는 작업에 따라 달라질 수 있습니다.',
-    viewBench: 'Hermes Bench 보기'
+    viewBench: 'Synapse Bench 보기'
   },
   pt: {
     aboutTaskRankings: 'Sobre as classificações de tarefas',
@@ -252,7 +252,7 @@ const copy: Record<ModelPickerLocale, ModelPickerCopy> = {
     taskFilterNone: 'Filtro de tarefas: nenhum',
     taskFilterSort: 'Filtro de tarefas: ordenados por {sort}',
     taskRankingsBody: 'Ordenados por pontuações de benchmark. Os resultados podem variar conforme a tarefa.',
-    viewBench: 'Ver Hermes Bench'
+    viewBench: 'Ver Synapse Bench'
   },
   ru: {
     aboutTaskRankings: 'О рейтингах задач',
@@ -280,7 +280,7 @@ const copy: Record<ModelPickerLocale, ModelPickerCopy> = {
     taskFilterNone: 'Фильтр задач: нет',
     taskFilterSort: 'Фильтр задач: сортировка по {sort}',
     taskRankingsBody: 'Сортировка по результатам тестов. Результаты могут зависеть от задачи.',
-    viewBench: 'Открыть Hermes Bench'
+    viewBench: 'Открыть Synapse Bench'
   },
   'zh-CN': {
     aboutTaskRankings: '关于任务排名',
@@ -308,7 +308,7 @@ const copy: Record<ModelPickerLocale, ModelPickerCopy> = {
     taskFilterNone: '任务筛选：无',
     taskFilterSort: '任务筛选：按{sort}排序',
     taskRankingsBody: '按基准分数排序。结果可能因任务而异。',
-    viewBench: '查看 Hermes Bench'
+    viewBench: '查看 Synapse Bench'
   },
   'zh-TW': {
     aboutTaskRankings: '關於任務排名',
@@ -336,7 +336,7 @@ const copy: Record<ModelPickerLocale, ModelPickerCopy> = {
     taskFilterNone: '任務篩選：無',
     taskFilterSort: '任務篩選：依{sort}排序',
     taskRankingsBody: '依基準分數排序。結果可能因任務而異。',
-    viewBench: '查看 Hermes Bench'
+    viewBench: '查看 Synapse Bench'
   }
 }
 

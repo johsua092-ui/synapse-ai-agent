@@ -46,8 +46,8 @@ function readJson(file) {
   return JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''))
 }
 
-// Each harness keeps its own work-root layout: shas.json + hermes-home on
-// windows-e2e.ps1, shas.env + home/.hermes on macos-desktop-e2e.sh, and
+// Each harness keeps its own work-root layout: shas.json + synapse-home on
+// windows-e2e.ps1, shas.env + home/.synapse on macos-desktop-e2e.sh, and
 // known-failure-state.json + proof/update-evidence on windows-bundled-e2e.ps1.
 const WORK_ROOTS = {
   windows: root => ({
@@ -55,7 +55,7 @@ const WORK_ROOTS = {
     state: readJson(path.join(root, 'shas.json')),
     logs: {
       update: readOptional(path.join(root, 'logs', 'update.log')),
-      desktop: readOptional(path.join(root, 'hermes-home', 'logs', 'desktop.log')),
+      desktop: readOptional(path.join(root, 'synapse-home', 'logs', 'desktop.log')),
     },
   }),
   macos: root => {
@@ -64,10 +64,10 @@ const WORK_ROOTS = {
     return {
       platform: 'macos',
       state: { old: env.OLD_SHA, current: env.TARGET_SHA, old_ref: env.OLD_REF },
-      logs: { bootstrap: readOptional(path.join(root, 'home', '.hermes', 'logs', 'bootstrap-installer.log')) },
+      logs: { bootstrap: readOptional(path.join(root, 'home', '.synapse', 'logs', 'bootstrap-installer.log')) },
     }
   },
-  // The signed-package leg: the harness rotates %TEMP%\hermes-relaunch-waiter.log before the
+  // The signed-package leg: the harness rotates %TEMP%\synapse-relaunch-waiter.log before the
   // click and windows-update-evidence.ps1 copies the fresh one here with this leg's AppX events.
   'windows-bundled': root => {
     const evidence = path.join(root, 'proof', 'update-evidence')
@@ -77,7 +77,7 @@ const WORK_ROOTS = {
       state,
       context: { oldPid: state.old_pid },
       logs: {
-        waiter: readOptional(path.join(evidence, 'hermes-relaunch-waiter.log')),
+        waiter: readOptional(path.join(evidence, 'synapse-relaunch-waiter.log')),
         appx: readOptional(path.join(evidence, 'Microsoft-Windows-AppXDeploymentServer_Operational.txt')),
       },
     }

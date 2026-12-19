@@ -135,7 +135,7 @@ function matchesCollidingSibling(repoDir, gitExe, entry, group, blobCache) {
 
 // Historical tags (v2026.8.16.2-v2026.8.31) ship case-colliding paths that
 // APFS/NTFS checkouts leave modified with a sibling blob's bytes on disk.
-function inspectCaseCollisionDirty(repoDir, gitExe = process.env.HERMES_E2E_REAL_GIT || 'git') {
+function inspectCaseCollisionDirty(repoDir, gitExe = process.env.SYNAPSE_E2E_REAL_GIT || 'git') {
   const raw = runGit(gitExe, repoDir, ['-c', 'core.quotepath=false', 'status', '--porcelain=v2', '-z', '--untracked-files=all'], 'utf8')
   const entries = parsePorcelainV2Z(raw)
   if (entries.length === 0) return { ignoreCase: false, collisions: [], other: [] }
@@ -167,7 +167,7 @@ if (require.main === module) {
   const argv = process.argv.slice(2)
   const mode = argv[0]
   const repoDir = argv[1]
-  let gitExe = process.env.HERMES_E2E_REAL_GIT || 'git'
+  let gitExe = process.env.SYNAPSE_E2E_REAL_GIT || 'git'
   if (argv.length === 4 && argv[2] === '--git' && argv[3]) {
     gitExe = argv[3]
   } else if (argv.length !== 2) {

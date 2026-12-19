@@ -27,7 +27,7 @@ vi.mock('@/store/gateway', () => ({
   ensureGatewayForProfile,
   openGatewayForProfile
 }))
-vi.mock('@/hermes', () => ({
+vi.mock('@/synapse', () => ({
   getProfiles: vi.fn(async () => ({ profiles: [] })),
   setApiRequestProfile: vi.fn()
 }))
@@ -45,7 +45,7 @@ beforeEach(() => {
   $activeGatewayProfile.set('default')
   // resolveConnectionForAgent is best-effort; without a bridge it resolves
   // null and the previous descriptor stays, which is fine here.
-  Object.defineProperty(window, 'hermesDesktop', { configurable: true, value: undefined, writable: true })
+  Object.defineProperty(window, 'synapseDesktop', { configurable: true, value: undefined, writable: true })
 })
 
 describe('selectProfile', () => {
@@ -125,7 +125,7 @@ describe('selectProfile startup preference (#79886)', () => {
 
     const getConnectionConfig = vi.fn(async () => ({ mode: 'local' }))
 
-    Object.defineProperty(window, 'hermesDesktop', {
+    Object.defineProperty(window, 'synapseDesktop', {
       configurable: true,
       writable: true,
       value: {
@@ -192,7 +192,7 @@ describe('selectProfile startup preference (#79886)', () => {
 
     const getConnectionConfig = vi.fn(async () => ({ mode: 'local' }))
 
-    Object.defineProperty(window, 'hermesDesktop', {
+    Object.defineProperty(window, 'synapseDesktop', {
       configurable: true,
       writable: true,
       value: {
@@ -215,7 +215,7 @@ describe('selectProfile startup preference (#79886)', () => {
 
     const getConnectionConfig = vi.fn(async () => ({ mode: 'ssh' }))
 
-    Object.defineProperty(window, 'hermesDesktop', {
+    Object.defineProperty(window, 'synapseDesktop', {
       configurable: true,
       writable: true,
       value: {
@@ -225,10 +225,10 @@ describe('selectProfile startup preference (#79886)', () => {
       }
     })
 
-    selectProfile('macmini-hermes')
+    selectProfile('macmini-synapse')
 
-    await vi.waitFor(() => expect(ensureGatewayForProfile).toHaveBeenCalledWith('macmini-hermes'))
-    await vi.waitFor(() => expect(getConnection).toHaveBeenCalledWith('macmini-hermes'))
+    await vi.waitFor(() => expect(ensureGatewayForProfile).toHaveBeenCalledWith('macmini-synapse'))
+    await vi.waitFor(() => expect(getConnection).toHaveBeenCalledWith('macmini-synapse'))
     await new Promise(resolve => setTimeout(resolve, 0))
 
     expect(rememberProfile).not.toHaveBeenCalled()

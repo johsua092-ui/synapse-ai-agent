@@ -2,14 +2,14 @@
 # shellcheck shell=sh
 # Dashboard finish script. Companion to ./run.
 #
-# When HERMES_DASHBOARD is unset (or falsy), ./run exits 0 immediately.
+# When SYNAPSE_DASHBOARD is unset (or falsy), ./run exits 0 immediately.
 # Without this finish script, s6-supervise would just restart the run
 # script in a tight loop. By exiting 125 here, we tell s6-supervise
 # "this service has permanently failed; do not restart" — equivalent
 # to `s6-svc -O`. The supervise slot reports as down, matching reality
 # (no dashboard process is running).
 #
-# When HERMES_DASHBOARD IS enabled and the run script later exits or
+# When SYNAPSE_DASHBOARD IS enabled and the run script later exits or
 # is killed, we want s6-supervise to restart it (the whole point of
 # supervised lifecycle) — UNLESS the dashboard exited with EX_CONFIG
 # (78, the gateway's fatal-configuration marker; see gateway/restart.py).
@@ -31,7 +31,7 @@ fi
 PATH=/command:/usr/sbin:/usr/bin:/sbin:/bin
 export PATH
 
-case "${HERMES_DASHBOARD:-}" in
+case "${SYNAPSE_DASHBOARD:-}" in
     1|true|TRUE|True|yes|YES|Yes)
         # Dashboard was enabled — let s6-supervise restart on crash by
         # exiting non-125. (Pass-through any sensible default.)

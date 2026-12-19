@@ -31,7 +31,7 @@ function mount(resetsAt?: number) {
   const free = { ok: true, logged_in: true, org_id: orgId, paid_plan: false }
   const subscription = vi.fn().mockResolvedValue(free)
   const openExternal = vi.fn()
-  vi.stubGlobal('hermesDesktop', { openExternal })
+  vi.stubGlobal('synapseDesktop', { openExternal })
   $gateway.set({ request: subscription } as never)
 
   const messages = toChatMessages([

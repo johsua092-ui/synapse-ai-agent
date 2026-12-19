@@ -59,7 +59,7 @@ describe('a message held until sign up', () => {
   it('keeps a message that could not be sent in the composer rather than losing it', async () => {
     holdPrompt('Summarize a long document')
     const inserted = vi.fn()
-    window.addEventListener('hermes:composer-insert', event => inserted((event as CustomEvent).detail))
+    window.addEventListener('synapse:composer-insert', event => inserted((event as CustomEvent).detail))
     const submit = vi.fn(async () => Promise.reject(new Error('refused')))
 
     renderHook(() => useHeldPromptRun(submit))

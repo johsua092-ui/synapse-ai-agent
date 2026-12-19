@@ -44,7 +44,7 @@ async function load(file: string) {
 }
 
 it('onboarding skipped and tips seen or dismissed in one browser stay so in another (#145600)', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hermes-ui-guidance-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'synapse-ui-guidance-'))
   dirs.push(dir)
   const file = path.join(dir, 'ui-preferences.json')
 
@@ -67,7 +67,7 @@ it('onboarding skipped and tips seen or dismissed in one browser stay so in anot
 })
 
 it('the rename splash seen in one browser is not shown again in another', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hermes-ui-guidance-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'synapse-ui-guidance-'))
   dirs.push(dir)
   const file = path.join(dir, 'ui-preferences.json')
 
@@ -88,7 +88,7 @@ it('the rename splash seen in one browser is not shown again in another', async 
 })
 
 it('a newcomer’s first-time splash and finished tasks carry to their other browsers', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hermes-ui-guidance-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'synapse-ui-guidance-'))
   dirs.push(dir)
   const file = path.join(dir, 'ui-preferences.json')
 
@@ -116,7 +116,7 @@ it('a newcomer’s first-time splash and finished tasks carry to their other bro
 })
 
 it('rebases a post-boot guidance write onto a peer’s unseen renameSplash dismissal instead of wiping it', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hermes-ui-guidance-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'synapse-ui-guidance-'))
   dirs.push(dir)
   const file = path.join(dir, 'ui-preferences.json')
 
@@ -128,7 +128,7 @@ it('rebases a post-boot guidance write onto a peer’s unseen renameSplash dismi
   // in ui-preferences.json before Client A's watcher poll notices.
   await writeUiPreferences(file, {
     values: {
-      'hermes.desktop.guidance.v1': JSON.stringify({
+      'synapse.desktop.guidance.v1': JSON.stringify({
         firstTimeSplash: 'not_applicable',
         renameSplash: 'seen'
       })
@@ -140,7 +140,7 @@ it('rebases a post-boot guidance write onto a peer’s unseen renameSplash dismi
   await tick()
   clientA.stop()
 
-  const persisted = JSON.parse(readUiPreferences(file).values['hermes.desktop.guidance.v1'] ?? '{}')
+  const persisted = JSON.parse(readUiPreferences(file).values['synapse.desktop.guidance.v1'] ?? '{}')
   expect(persisted).toEqual({
     firstTimeSplash: 'not_applicable',
     renameSplash: 'seen'

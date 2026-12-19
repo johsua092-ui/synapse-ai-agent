@@ -32,7 +32,7 @@ test.each(['first dial', 'redial', 'same URL'])('checks the transfer destination
   if (stage === 'same URL') {
     await expect(reply).resolves.toMatchObject({ response: 'sent' })
   } else {
-    await expect(reply).rejects.toEqual({ hermesIpc: 'transfer-target-changed' })
+    await expect(reply).rejects.toEqual({ synapseIpc: 'transfer-target-changed' })
   }
   expect(fetch.mock.calls.map(([descriptor]) => descriptor)).not.toContain(edited)
   expect(ensure).toHaveBeenCalledTimes(stage === 'redial' ? 2 : 1)
@@ -64,7 +64,7 @@ test.each(['first dial', 'redial', 'unchanged'])('checks an SSH transfer source 
   if (stage === 'unchanged') {
     await expect(reply).resolves.toMatchObject({ response: 'sent' })
   } else {
-    await expect(reply).rejects.toEqual({ hermesIpc: 'transfer-target-changed' })
+    await expect(reply).rejects.toEqual({ synapseIpc: 'transfer-target-changed' })
   }
   expect(sentTo).not.toContain('two.example')
 })

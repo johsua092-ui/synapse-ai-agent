@@ -7,7 +7,7 @@ import type { MutableRefObject } from 'react'
 import { useEffect } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { getSession, type SessionInfo, setSessionArchived } from '@/hermes'
+import { getSession, type SessionInfo, setSessionArchived } from '@/synapse'
 import { resetArchiveUndoHistory, takeLastArchivedSession } from '@/store/archive-undo'
 import { beginGatewaySwitch, endGatewaySwitch } from '@/store/gateway-switch'
 import { $notifications, clearNotifications } from '@/store/notifications'
@@ -25,7 +25,7 @@ import type { ClientSessionState } from '../../../types'
 
 import { useSessionActions } from './index'
 
-vi.mock('@/hermes', async importOriginal => ({
+vi.mock('@/synapse', async importOriginal => ({
   ...(await importOriginal<Record<string, unknown>>()),
   deleteSession: vi.fn(),
   getSession: vi.fn(),

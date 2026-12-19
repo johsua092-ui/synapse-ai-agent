@@ -15,7 +15,7 @@ from contextlib import contextmanager
 
 import pytest
 
-from tools.mcp.auth import HermesTokenStorage, MCPOAuthManager, OAuthNonInteractiveError, suppress_interactive_oauth
+from tools.mcp.auth import SynapseTokenStorage, MCPOAuthManager, OAuthNonInteractiveError, suppress_interactive_oauth
 from tools.mcp.auth.coordinator import _ProviderEntry
 
 pytest.importorskip("mcp.client.auth.oauth2")
@@ -31,7 +31,7 @@ pytestmark = [
 def home(tmp_path, monkeypatch):
     home = tmp_path / "home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     return home
 
 
@@ -46,8 +46,8 @@ def _locked(directory):
         directory.chmod(mode)
 
 
-def _signed_in(home, server: str) -> HermesTokenStorage:
-    storage = HermesTokenStorage(server, hermes_home=home)
+def _signed_in(home, server: str) -> SynapseTokenStorage:
+    storage = SynapseTokenStorage(server, synapse_home=home)
     asyncio.run(storage.set_tokens(OAuthToken(access_token="at-1", token_type="Bearer", expires_in=3600)))
     return storage
 
@@ -58,7 +58,7 @@ def test_has_cached_tokens_raises_for_an_existing_token_file_it_cannot_inspect(h
     with _locked(storage._tokens_path().parent):
         with pytest.raises(PermissionError):
             storage.has_cached_tokens()
-    assert HermesTokenStorage("never_signed_in", hermes_home=home).has_cached_tokens() is False
+    assert SynapseTokenStorage("never_signed_in", synapse_home=home).has_cached_tokens() is False
 
 
 def _build(home, server: str):
@@ -79,14 +79,14 @@ def test_unattended_build_does_not_report_an_unreadable_token_file_as_never_sign
 def test_unattended_build_names_the_token_path_it_looked_for(home) -> None:
     with pytest.raises(OAuthNonInteractiveError) as raised:
         _build(home, "gmail")
-    assert str(HermesTokenStorage("gmail", hermes_home=home)._tokens_path()) in str(raised.value)
+    assert str(SynapseTokenStorage("gmail", synapse_home=home)._tokens_path()) in str(raised.value)
 
 
 def test_unreadable_token_dir_keeps_a_public_portable_server_unauthenticated(home) -> None:
     """An uninspectable ``mcp-tokens/`` is no evidence of a sign-in: a portable server with no auth
     of its own keeps its public connection, while an explicitly configured OAuth server still
     surfaces the ``OSError`` (transient) instead of being parked as never signed in."""
-    from hermes_cli.mcp_config import apply_portable_server_overrides
+    from synapse_cli.mcp_config import apply_portable_server_overrides
 
     storage = _signed_in(home, "sheets")
     with _locked(storage._tokens_path().parent):

@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import hermes_yaml
+import synapse_yaml
 from tests.ci import _gha_expr as gha
 
 WORKFLOW = Path(__file__).resolve().parents[2] / ".github" / "workflows" / "install-e2e.yml"
@@ -18,7 +18,7 @@ CHECK = "Check the dispatched commit"
 
 
 def _jobs() -> dict:
-    return hermes_yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["jobs"]
+    return synapse_yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["jobs"]
 
 
 def _needs(job: dict) -> set[str]:
@@ -80,7 +80,7 @@ def test_preparation_only_runs_checkout_dependent_steps_for_the_workflow_revisio
         ctx = {
             "inputs": {"commit": "branch", "tested-commit": overlay},
             "github": {"sha": workflow},
-            "matrix": {"os": "macos", "assets": "Hermes-Setup.dmg"},
+            "matrix": {"os": "macos", "assets": "Synapse-Setup.dmg"},
             "steps": {"check": {"outputs": {"sha": checked}}, "pick": {"outputs": {"sha": head}}},
         }
         outputs = {k: gha.render(v, ctx) for k, v in jobs["pick-releases"]["outputs"].items()}

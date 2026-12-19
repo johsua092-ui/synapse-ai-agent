@@ -20,7 +20,7 @@ from typing import Optional
 from cron import inbox as _inbox
 from cron.env_settings import cron_env_setting
 from cron.job_args import cron_send_base_url
-from hermes_cli.profile_env import is_process_home
+from synapse_cli.profile_env import is_process_home
 
 # Log-record parity with the origin module.
 logger = logging.getLogger("cron.scheduler")
@@ -107,11 +107,11 @@ def _preflight_check_provider_key(job: dict, cfg: dict) -> Optional[str]:
         return None  # fail-open: never block on a preflight-internal error
 
     requested = job.get("provider") or cron_default_provider(cfg) or None
-    model = job.get("model") or cron_env_setting("HERMES_MODEL") or ""
+    model = job.get("model") or cron_env_setting("SYNAPSE_MODEL") or ""
 
-    from hermes_cli.auth import AuthError, is_rate_limited_auth_error
+    from synapse_cli.auth import AuthError, is_rate_limited_auth_error
     try:
-        from hermes_cli.runtime_provider import resolve_runtime_provider
+        from synapse_cli.runtime_provider import resolve_runtime_provider
         kwargs = {"requested": requested, "target_model": model}
         if job.get("base_url"):
             kwargs["explicit_base_url"] = cron_send_base_url(job.get("provider"), job["base_url"])
@@ -123,8 +123,8 @@ def _preflight_check_provider_key(job: dict, cfg: dict) -> Optional[str]:
             return None
         return (
             f"provider credential missing: {exc} {_credential_store_scope_label()}. "
-            "Set the provider API key in .env (or `hermes setup`) for that home, or pin a "
-            "working provider via `hermes cron edit "
+            "Set the provider API key in .env (or `synapse setup`) for that home, or pin a "
+            "working provider via `synapse cron edit "
             f"{job.get('id')} --provider <p>`."
         )
     except Exception:
@@ -133,16 +133,16 @@ def _preflight_check_provider_key(job: dict, cfg: dict) -> Optional[str]:
 
 
 def _credential_store_scope_label() -> str:
-    """``[profile '<name>', HERMES_HOME <path>]`` for the home this preflight read credentials from.
+    """``[profile '<name>', SYNAPSE_HOME <path>]`` for the home this preflight read credentials from.
 
     The verdict must name the store it judged: a scheduler process whose home differs from the
-    shell where "the same credential works" (Docker HOME vs HERMES_HOME, a multiplexed satellite
+    shell where "the same credential works" (Docker HOME vs SYNAPSE_HOME, a multiplexed satellite
     profile, a gateway launched without the shell's env) otherwise reports a bare "No credentials
     stored" that cannot be told apart from a real login gap (#116213).
     """
-    from hermes_cli.profiles import get_active_profile_name
-    from hermes_constants import get_hermes_home
-    return f"[profile '{get_active_profile_name() or 'default'}', HERMES_HOME {get_hermes_home()}]"
+    from synapse_cli.profiles import get_active_profile_name
+    from synapse_constants import get_synapse_home
+    return f"[profile '{get_active_profile_name() or 'default'}', SYNAPSE_HOME {get_synapse_home()}]"
 
 
 class _RoutePass:
@@ -212,7 +212,7 @@ def _primary_profile_routes_for_current_home() -> list:
 
 def _resolved_profile_dir(name: str):
     try:
-        from hermes_cli.profiles import get_profile_dir
+        from synapse_cli.profiles import get_profile_dir
 
         return _sched.Path(get_profile_dir(name)).expanduser().resolve(strict=False)
     except Exception:  # health: allow BLE001 -- invalid or unresolvable profile names match no home
@@ -225,9 +225,9 @@ def _primary_route_tables_for_current_home():
     dispatch table from different reads. ``([], [])`` if this IS the primary home; ``([], None)``
     if the read fails — no route then lends the shared bot (fail closed)."""
     try:
-        from hermes_constants import get_default_hermes_root, get_hermes_home
-        primary_home = get_default_hermes_root()
-        current_home = _sched.Path(get_hermes_home()).expanduser().resolve(strict=False)
+        from synapse_constants import get_default_synapse_root, get_synapse_home
+        primary_home = get_default_synapse_root()
+        current_home = _sched.Path(get_synapse_home()).expanduser().resolve(strict=False)
         if primary_home.expanduser().resolve(strict=False) == current_home:
             return [], []  # this IS the primary home — nothing to consult
 
@@ -268,7 +268,7 @@ def _primary_route_tables_for_current_home():
 def _primary_routes(primary_home, *, strict_managed: bool = False) -> list:
     """Every ``profile_routes`` entry of the primary home, most-specific-first (dispatch order)."""
     # Same layers the primary gateway's own loader reads: routes pinned in the managed scope
-    # (/etc/hermes/config.yaml) never reached the raw user-file read (#121212), so preflight
+    # (/etc/synapse/config.yaml) never reached the raw user-file read (#121212), so preflight
     # false-blocked and routed delivery failed closed on centrally-managed installs.
     from gateway.config_loader import read_yaml_layers
     # The caller runs inside the SATELLITE's secret scope (the gateway drain walks satellites under
@@ -579,7 +579,7 @@ def _preflight_check_delivery(job: dict) -> Optional[str]:
             return (
                 f"delivery platform '{platform_name}' has no gateway "
                 "credentials configured (not connected). Configure it via "
-                "`hermes setup` or change the job's `deliver` target."
+                "`synapse setup` or change the job's `deliver` target."
             )
     return None
 
@@ -682,14 +682,14 @@ def prepare_no_agent_delivery(job: dict, job_id: str) -> None:
     per-run dotenv reload never runs for no_agent jobs; existing values win), then dry-runs the
     destination resolver the way agent preflight does. That dry run discovers plugins and loads the
     target-resolution code now, on the tree this process booted on: left for after the script, a
-    run spanning an in-place ``hermes update`` imported it from the new tree and the finished run
+    run spanning an in-place ``synapse update`` imported it from the new tree and the finished run
     was recorded as ``delivery_failed`` with an ImportError. Its verdict is ignored: no_agent jobs
     are not gated by preflight.
     """
     try:
-        from hermes_cli.env_loader import load_hermes_dotenv
+        from synapse_cli.env_loader import load_synapse_dotenv
 
-        load_hermes_dotenv(hermes_home=_sched._get_hermes_home())
+        load_synapse_dotenv(synapse_home=_sched._get_synapse_home())
     except Exception:
         logger.debug("Job '%s': no_agent .env reload failed", job_id, exc_info=True)
     try:

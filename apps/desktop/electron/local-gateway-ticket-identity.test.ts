@@ -15,7 +15,7 @@ import { shortSocketTmpDir } from './local-gateway.test-helpers'
 
 const ORIGIN = 'http://127.0.0.1:1234'
 const LINK = process.platform === 'win32' ? 'junction' : 'dir'
-const PYTHON = process.env.HERMES_TEST_PYTHON || (process.platform === 'win32' ? 'python' : 'python3')
+const PYTHON = process.env.SYNAPSE_TEST_PYTHON || (process.platform === 'win32' ? 'python' : 'python3')
 
 const endpointFor = (profile_id: string): GatewayEndpoint => ({
   profile_id, instance_id: 'owner', authority_epoch: 1, runtime_protocol: 1, api_origin: ORIGIN,
@@ -90,7 +90,7 @@ test.skipIf(process.platform === 'win32')('a linked profile mints for the home t
 
   try {
     expect(await nativeGatewayHttpHeaders(descriptor, `${ORIGIN}/api/sessions?profile=work`))
-      .toEqual({ 'X-Hermes-Gateway-Ticket': 'grant-1' })
+      .toEqual({ 'X-Synapse-Gateway-Ticket': 'grant-1' })
     await expect(mintLocalGatewayTicket(endpointFor(path.join(links, 'home')), 'native-http')).rejects.toThrow('Noncanonical gateway profile')
     await expect(mintLocalGatewayTicket({ ...endpointFor(root), control_home: path.join(links, 'home') }, 'native-http')).rejects.toThrow('Noncanonical gateway profile')
     const gone = await nativeGatewayHttpHeaders(descriptor, `${ORIGIN}/api/sessions?profile=gone`).catch(error => error)
@@ -122,7 +122,7 @@ test.skipIf(process.platform === 'win32')('a profile the gateway does not serve 
   try {
     const refused = await dial(`${ORIGIN}/api/sessions?profile=solo`).catch(error => error)
     expect([refused.message, isStaleLocalGatewayError(refused), forgets]).toEqual([`The gateway does not serve profile 'solo' (${solo})`, false, 0])
-    expect(await dial(`${ORIGIN}/api/sessions`)).toEqual({ 'X-Hermes-Gateway-Ticket': 'grant-2' })
+    expect(await dial(`${ORIGIN}/api/sessions`)).toEqual({ 'X-Synapse-Gateway-Ticket': 'grant-2' })
     expect(gateway.requests.map(request => request.profile_id)).toEqual([solo, root])
   } finally {
     await gateway.close()

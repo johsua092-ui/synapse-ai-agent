@@ -3,7 +3,7 @@
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 
-import hermes_yaml as yaml
+import synapse_yaml as yaml
 import pytest
 
 from gateway.config import GatewayConfig, Platform, PlatformConfig
@@ -78,7 +78,7 @@ async def test_telegram_routed_notes(two_homes, launch, target, observed, monkey
     else:
         assert 'unavailable' not in text
         if observed:
-            assert f'/root/.hermes/cache/documents/{name}]' in text and 'your file tools on this path' in text
+            assert f'/root/.synapse/cache/documents/{name}]' in text and 'your file tools on this path' in text
         else:
             assert text.count(name) == 2 and path not in text
 
@@ -177,7 +177,7 @@ async def test_voice_delivery(two_homes, flow, monkeypatch):
         if flow in ('queued', 'ssh', 'stt_failure'):
             prepared, _ = await runner._transcribe_pending_audio_event_once(event)
             assert prepared and path.name in prepared
-            assert ('~/.hermes/' if flow == 'ssh' else '/root/.hermes/') in prepared
+            assert ('~/.synapse/' if flow == 'ssh' else '/root/.synapse/') in prepared
         if flow == 'missing':
             path.unlink()
         if flow == 'failed' or readable:

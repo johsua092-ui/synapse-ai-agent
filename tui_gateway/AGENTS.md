@@ -1,23 +1,23 @@
 # tui_gateway/ + ui-tui/ — the TUI and its JSON-RPC backend
 
 Applies on top of the root `AGENTS.md`. The TUI fully replaces the classic prompt_toolkit CLI;
-activate with `hermes --tui` or `HERMES_TUI=1`. `tui_gateway` is ALSO the backend the Desktop app
+activate with `synapse --tui` or `SYNAPSE_TUI=1`. `tui_gateway` is ALSO the backend the Desktop app
 and the dashboard `/chat` talk to — changes here have three consumers.
 
 ## Process model
 
 ```
-hermes --tui
-  └─ Node (Ink)  ──WebSocket /api/ws, hermes-gateway-v1──  the profile's gateway owner
+synapse --tui
+  └─ Node (Ink)  ──WebSocket /api/ws, synapse-gateway-v1──  the profile's gateway owner
        │  (URL + single-use ticket:                              ├─ session authority: sessions, AIAgent, tools
        │   ui-tui/scripts/gateway_bootstrap.py)                  └─ tui_gateway handlers (non-session methods)
        └─ renders transcript, composer, prompts, activity
 ```
 
-Ink attaches to the profile's shared gateway owner (`hermes gateway run`, started on demand with
+Ink attaches to the profile's shared gateway owner (`synapse gateway run`, started on demand with
 its idle exit), never to a private child. `ui-tui/scripts/gateway_bootstrap.py` is a thin wrapper
-over `hermes_cli/gateway_runtime_attach.py::attach_gateway`, the attach `hermes gateway attach
---json` gives any other local client. Only `HERMES_TUI_GATEWAY_URL` (the dashboard's `/chat`)
+over `synapse_cli/gateway_runtime_attach.py::attach_gateway`, the attach `synapse gateway attach
+--json` gives any other local client. Only `SYNAPSE_TUI_GATEWAY_URL` (the dashboard's `/chat`)
 dials another URL, and then negotiates the wire from that listener's ready frame.
 
 TypeScript owns the screen. Python owns sessions, tools, model calls, and slash-command logic.
@@ -27,7 +27,7 @@ Never move agent behaviour into the renderer.
 
 Newline-delimited JSON-RPC frames over a WebSocket (`/api/ws`, `tui_gateway/ws.py`) or stdio
 (`tui_gateway/entry.py`), peer-to-peer. On the owner's ticketed socket, session methods (the
-`hermes-gateway-v1` `CANONICAL_METHODS` below) go to the session authority; other methods reach these
+`synapse-gateway-v1` `CANONICAL_METHODS` below) go to the session authority; other methods reach these
 handlers only with a full interactive grant (`ws_legacy_fallback.py`). Client→server method calls, server→client
 **requests** (the agent asking the user something: `approval`, `clarify`, `sudo`, `secret`, `vault.*`,
 `connection`, the desktop read/act bridges) and server→client `event` notifications. `tui_gateway/server.py`
@@ -47,14 +47,14 @@ in an existing topical sibling, registered in the table — no `if method == ...
 has a `Params` + `Result` model, every server→client request a `Params` + `Result`, every event a
 `Payload` — one Pydantic class each, `extra="forbid"` by default (`OpenModel` for producer-owned dicts).
 `register_method` refuses an undeclared name at import; the dispatcher rejects unknown param keys
-(`4000` + key path) and, under `HERMES_TEST_ISOLATION=1`, raises `ContractViolation` when a handler's
+(`4000` + key path) and, under `SYNAPSE_TEST_ISOLATION=1`, raises `ContractViolation` when a handler's
 result or an emitted payload does not match its model (production only logs). `apps/shared/src/
 gateway-contract.generated.ts` (`RpcMethods`, `ServerRequestMap`, `BackendGatewayEventMap` + every value
 shape) and `gateway-contract.openrpc.json` are rendered by `scripts/gen_gateway_contracts.py`;
 `tests/tui_gateway/contracts/test_generated.py` fails when they are stale, so the loop is: change the model →
 regenerate → `tsc` shows every consumer the field moved. `apps/shared/src/gateway-events.ts` only adds
 the client-local synthetic events and the `GatewayEvent` envelope on top.
-The native `hermes-gateway-v1` transport has a separate `CANONICAL_METHODS` catalog in
+The native `synapse-gateway-v1` transport has a separate `CANONICAL_METHODS` catalog in
 `contracts/canonical*.py`, declared with `canonical_method(...)`. `gateway/session_controls.py::
 AuthorityConnection` validates parameters and successful results against it; unknown/missing
 parameter keys return `4001 invalid_params`. Reuse a standalone model only when its wire is
@@ -73,21 +73,21 @@ New event = `event("<type>", Payload)` in `contracts/events.py`; the emitter is 
 
 One `serve` process may host sessions from several profile homes (Desktop pooled backends launch
 under a profile; the dashboard serves several). The launch profile is a profile: "default" means
-the launch home, never `~/.hermes`. The first non-launch home hosted flips
+the launch home, never `~/.synapse`. The first non-launch home hosted flips
 `launch_profile_policy.py` → `set_multiplex_active(True)`; without it every fail-closed guard is
 silently off. Every method that reads or writes home-, config- or `.env`-derived state runs under
 `server.py::@_profile_scoped` (resolved from the live session's `profile_home`, or the explicit
 `profile` argument for sessionless calls) and, for tool/agent construction,
 `methods_tools.py::_profile_scoped_rpc`; the tokens come from `model_switch.py::
 _profile_runtime_scope_tokens(profile_home)` — home + secret scope + terminal scope together.
-**A method that sets only `get_hermes_home_override()` is half-bound**: config paths resolve to the
+**A method that sets only `get_synapse_home_override()` is half-bound**: config paths resolve to the
 right profile while credentials and `TERMINAL_*` policy still come from the launch profile.
 Off-turn paths bind the same way: `session_lifecycle.py::_finalize_session` / `_teardown_session`
 enter `_session_profile_runtime_scope(session)` around `on_session_end`, the memory commit and
 `agent.close()` (their callers are unscoped reapers, Timers, atexit and pool threads); background
 threads start via `agent.memory_provider.spawn_context_thread`, never bare `threading.Thread`;
 children act for the served profile through `terminal_backends/local.py::served_profile_child_env`
-(`hermes -p X` workers, `key_cmd` helpers, browser drivers), never `dict(os.environ)`. Find
+(`synapse -p X` workers, `key_cmd` helpers, browser drivers), never `dict(os.environ)`. Find
 unscoped handlers before adding one: `search_files` for `^(async )?def ` with
 `file_glob="methods_*.py"` in `tui_gateway/`, `context=1`, and check each for `_profile_scoped`. Probe with two on-disk homes and a `.env` name present only in the secondary:
 call the method for that session and assert the secondary's value resolves and the launch
@@ -151,7 +151,7 @@ retains its legacy unscoped contract.
 and skill-derived commands. `complete.slash` uses the existing CLI completer (registry, plugins,
 skills/bundles, argument completions); quick commands remain catalog-only. Shared data builders
 live in `tui_gateway/command_discovery.py`, without importing the legacy server. Definitions
-come from `hermes_cli/commands.py` (`hermes_cli/AGENTS.md`).
+come from `synapse_cli/commands.py` (`synapse_cli/AGENTS.md`).
 
 The canonical gateway exposes the same two discovery RPCs through `gateway/session_discovery.py`.
 It requires authenticated `session:read` capability and the authority's exact profile before any
@@ -218,9 +218,9 @@ parameter is a legacy wire extension, not a new canonical control.
 ```bash
 cd ui-tui
 pnpm install       # first time
-pnpm run dev       # watch mode (rebuilds hermes-ink + tsx --watch)
+pnpm run dev       # watch mode (rebuilds synapse-ink + tsx --watch)
 pnpm start         # production
-pnpm run build     # full build (hermes-ink + tsc)
+pnpm run build     # full build (synapse-ink + tsc)
 pnpm run typecheck # tsc --noEmit
 pnpm run lint      # eslint
 pnpm run fmt       # prettier

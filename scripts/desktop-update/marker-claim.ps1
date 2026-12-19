@@ -62,8 +62,8 @@ function Invoke-MarkerAdoptRun($Read, [int]$Desktop, [string]$Run) {
 # it spawned (its cmd.exe wrapper) instead of itself. It is adopted iff it does
 # not name the Desktop and
 #   the named pid is alive: it is our parent AND (its parent is the Desktop OR
-#                           line 2 == HERMES_UPDATE_STARTED_AT);
-#   the named pid is gone:  line 2 == HERMES_UPDATE_STARTED_AT (`start /b`
+#                           line 2 == SYNAPSE_UPDATE_STARTED_AT);
+#   the named pid is gone:  line 2 == SYNAPSE_UPDATE_STARTED_AT (`start /b`
 #                           wrappers exit at once).
 function Test-MarkerLauncherRule($Facts) {
     if (-not $Facts.V1 -or $Facts.NamesDesktop) { return $false }
@@ -72,8 +72,8 @@ function Test-MarkerLauncherRule($Facts) {
 }
 
 function Test-MarkerEnvStartedAt([string]$Line2) {
-    # HERMES_UPDATE_STARTED_AT is plain ASCII digits (no sign, no spaces) of line 2's value.
-    $e = [string]$env:HERMES_UPDATE_STARTED_AT
+    # SYNAPSE_UPDATE_STARTED_AT is plain ASCII digits (no sign, no spaces) of line 2's value.
+    $e = [string]$env:SYNAPSE_UPDATE_STARTED_AT
     if ($e -cnotmatch '\A[0-9]+\z' -or $Line2 -cnotmatch '\A[0-9]+\z') { return $false }
     $e = $e.TrimStart('0'); $want = $Line2.TrimStart('0')
     return $e -ceq $want
@@ -140,7 +140,7 @@ function Invoke-MarkerClaim {
     $script:ResultRunId = if ($HandoffRun) { $HandoffRun } else { [Guid]::NewGuid().ToString("N") }
     $epoch = Get-UnixNow
     $startedAt = 0L
-    $hasStartedAt = [int64]::TryParse($env:HERMES_UPDATE_STARTED_AT, [ref]$startedAt)
+    $hasStartedAt = [int64]::TryParse($env:SYNAPSE_UPDATE_STARTED_AT, [ref]$startedAt)
     if (-not $hasStartedAt -or $startedAt -gt $epoch -or ($epoch - $startedAt) -gt $script:MarkerCeilingSeconds) {
         $startedAt = $epoch
     }
@@ -179,7 +179,7 @@ function Invoke-MarkerClaim {
 }
 
 function Add-MarkerDelegate([int[]]$Candidates, [Diagnostics.Process]$StartedProcess) {
-    # Name a running updater process (the `hermes update` child BEFORE it is
+    # Name a running updater process (the `synapse update` child BEFORE it is
     # resumed, or a member of a tree that could not be quiesced) as the
     # delegate so every reader keeps the marker LIVE exactly as long as that
     # process lives. Only while line 1 is still our exact incarnation.
@@ -323,7 +323,7 @@ function Update-MarkerHeartbeat {
 function Start-MarkerCustodian {
     # An old packaged Desktop judges the marker by lines 1 and 2 alone (never
     # the delegate or the marker lock), and we can be killed outright
-    # (taskkill /F runs no finally) while the resumed `hermes update` or a
+    # (taskkill /F runs no finally) while the resumed `synapse update` or a
     # completion survivor still mutates the checkout. A takeover after our
     # death would leave an instant in which line 1 names a dead pid. So, before
     # any update work starts, a hidden watcher process that outlives us is

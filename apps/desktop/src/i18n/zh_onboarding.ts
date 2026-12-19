@@ -1,12 +1,12 @@
 import type { TranslationOverrides } from './define-locale'
 
 export const zhOnboarding: TranslationOverrides['onboarding'] = {
-  headerTitle: '开始设置 Hermes Agent',
+  headerTitle: '开始设置 Synapse Agent',
   headerDesc: '连接模型提供方即可开始对话。大多数选项只需一次点击。',
-  preparingInstall: 'Hermes 正在完成安装。首次运行通常不到一分钟。',
-  starting: '正在启动 Hermes…',
+  preparingInstall: 'Synapse 正在完成安装。首次运行通常不到一分钟。',
+  starting: '正在启动 Synapse…',
   setupSlowTitle: '设置所需时间比平常更长。',
-  setupSlowBody: 'Hermes 仍在后台启动。',
+  setupSlowBody: 'Synapse 仍在后台启动。',
   continueWithoutSetup: '跳过设置并继续',
   lookingUpProviders: '正在查找提供方...',
   collapse: '收起',
@@ -15,7 +15,7 @@ export const zhOnboarding: TranslationOverrides['onboarding'] = {
   chooseLater: '稍后再选择提供方',
   recommended: '推荐',
   connected: '已连接',
-  featuredPitch: '一个订阅，300+ 前沿模型 — 运行 Hermes 的推荐方式',
+  featuredPitch: '一个订阅，300+ 前沿模型 — 运行 Synapse 的推荐方式',
   fireworksPitch: '直接模型 API — Fireworks 托管的前沿模型',
   localModelsTitle: '本地运行模型',
   localModelsPitch: '无需账号——下载模型，在本机运行',
@@ -28,7 +28,7 @@ export const zhOnboarding: TranslationOverrides['onboarding'] = {
     xai: { short: 'Grok 模型', description: '直接访问 xAI Grok 模型。' },
     local: {
       short: '自托管',
-      description: '将 Hermes 指向本地或自托管的 OpenAI 兼容端点 (vLLM、llama.cpp、Ollama 等)。'
+      description: '将 Synapse 指向本地或自托管的 OpenAI 兼容端点 (vLLM、llama.cpp、Ollama 等)。'
     }
   },
   backToSignIn: '返回登录',
@@ -42,7 +42,7 @@ export const zhOnboarding: TranslationOverrides['onboarding'] = {
   update: '更新',
   flowSubtitles: {
     pkce: '打开浏览器登录，然后回到这里继续',
-    device_code: '在浏览器中打开验证页面 — Hermes 会自动连接',
+    device_code: '在浏览器中打开验证页面 — Synapse 会自动连接',
     external: '先在终端登录一次，然后回来继续对话'
   },
   startingSignIn: provider => `正在为 ${provider} 启动登录...`,
@@ -55,7 +55,7 @@ export const zhOnboarding: TranslationOverrides['onboarding'] = {
   pickDifferentProvider: '选择其他提供方',
   signInWith: provider => `使用 ${provider} 登录`,
   openedBrowser: provider => `已在浏览器中打开 ${provider}。`,
-  authorizeThere: '请在那里授权 Hermes。',
+  authorizeThere: '请在那里授权 Synapse。',
   copyAuthCode: '如果浏览器没有自动返回此处，请从浏览器地址栏复制授权码或完整的回调 URL，并粘贴到下面。',
   pasteAuthCode: '粘贴授权码或回调 URL',
   reopenAuthPage: '重新打开授权页面',
@@ -76,7 +76,7 @@ export const zhOnboarding: TranslationOverrides['onboarding'] = {
   startChatting: '开始',
   docs: provider => `${provider} 文档`,
   cliSignIn: {
-    intro: '浏览器会打开登录页面。在那里确认后，其余的交给 Hermes。',
+    intro: '浏览器会打开登录页面。在那里确认后，其余的交给 Synapse。',
     runYourself: '更习惯终端？自己运行命令',
     starting: '正在打开登录页面…',
     opened: '登录页面已在浏览器中打开。在那里确认后会自动完成。如果页面显示的是代码，请粘贴到下面。',
@@ -88,10 +88,10 @@ export const zhOnboarding: TranslationOverrides['onboarding'] = {
     waiting: '正在等待你在浏览器中完成…',
     accountAddedTitle: '已添加账户',
     signedInAgainTitle: '已登录',
-    accountAdded: provider => `已添加另一个 ${provider} 账号。某个账号达到套餐上限时，Hermes 会切换到下一个。`,
+    accountAdded: provider => `已添加另一个 ${provider} 账号。某个账号达到套餐上限时，Synapse 会切换到下一个。`,
     signedInAgain: provider => `${provider} 账号已重新登录。`,
     accountsTitle: '账号',
-    accountsIntro: 'Hermes 一次使用一个账号，达到套餐上限时切换到下一个。',
+    accountsIntro: 'Synapse 一次使用一个账号，达到套餐上限时切换到下一个。',
     addAccount: provider => `添加另一个 ${provider} 账号`,
     stateActive: '使用中',
     stateReady: '就绪',
@@ -99,6 +99,6 @@ export const zhOnboarding: TranslationOverrides['onboarding'] = {
     stateRateLimited: time => `已达套餐上限 · ${time} 恢复`,
     signInAgain: '重新登录',
     remove: label => `移除 ${label}`,
-    removeDetail: 'Hermes 将停止使用此账户，并删除它在这台电脑上的登录信息。账户本身不受影响。'
+    removeDetail: 'Synapse 将停止使用此账户，并删除它在这台电脑上的登录信息。账户本身不受影响。'
   }
 }

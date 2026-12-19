@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type * as Hermes from '@/hermes'
+import type * as Synapse from '@/synapse'
 
 // Radix Select calls scrollIntoView / pointer-capture APIs jsdom lacks.
 beforeAll(() => {
@@ -13,8 +13,8 @@ beforeAll(() => {
 
 const getGlobalModelOptions = vi.fn()
 
-vi.mock('@/hermes', async importOriginal => ({
-  ...(await importOriginal<typeof Hermes>()),
+vi.mock('@/synapse', async importOriginal => ({
+  ...(await importOriginal<typeof Synapse>()),
   getGlobalModelOptions: () => getGlobalModelOptions()
 }))
 
@@ -27,7 +27,7 @@ beforeEach(() => {
     providers: [
       { name: 'GitHub Copilot', slug: 'copilot', models: ['gpt-5-mini', 'gpt-5.4-mini'] },
       { name: 'OpenAI Codex', slug: 'openai-codex', models: ['gpt-5.4-mini'] },
-      { name: 'Nous', slug: 'nous', models: ['hermes-4'] }
+      { name: 'Nous', slug: 'nous', models: ['synapse-4'] }
     ]
   })
 })
@@ -108,7 +108,7 @@ describe('FallbackModelsField', () => {
     const rerender = await renderFieldWithRerender(CHAIN)
     expect(screen.getAllByLabelText('Remove')).toHaveLength(2)
 
-    rerender([{ provider: 'nous', model: 'hermes-4' }])
+    rerender([{ provider: 'nous', model: 'synapse-4' }])
 
     await waitFor(() => expect(screen.getAllByLabelText('Remove')).toHaveLength(1))
   })

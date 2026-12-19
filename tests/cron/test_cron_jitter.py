@@ -10,10 +10,10 @@ from cron import jobs_time
 
 
 @pytest.fixture
-def hermes_env(tmp_path, monkeypatch):
-    home = tmp_path / ".hermes"
+def synapse_env(tmp_path, monkeypatch):
+    home = tmp_path / ".synapse"
     (home / "cron").mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     import importlib
 
     import cron.jobs
@@ -43,7 +43,7 @@ def test_invalid_values_are_rejected(value):
 
 # -- storage -------------------------------------------------------------------------------------
 
-def test_create_stores_jitter_and_omits_it_when_unset(hermes_env):
+def test_create_stores_jitter_and_omits_it_when_unset(synapse_env):
     from cron.jobs import create_job, get_job
 
     with_jitter = create_job(prompt="digest", schedule="0 9 * * *", jitter_seconds=300)
@@ -53,7 +53,7 @@ def test_create_stores_jitter_and_omits_it_when_unset(hermes_env):
     assert "jitter_seconds" not in get_job(without["id"])
 
 
-def test_create_rejects_an_invalid_jitter(hermes_env):
+def test_create_rejects_an_invalid_jitter(synapse_env):
     from cron.jobs import create_job, load_jobs
 
     with pytest.raises(ValueError, match="jitter_seconds"):
@@ -61,7 +61,7 @@ def test_create_rejects_an_invalid_jitter(hermes_env):
     assert load_jobs() == []
 
 
-def test_update_sets_and_clears_jitter(hermes_env):
+def test_update_sets_and_clears_jitter(synapse_env):
     from cron.jobs import create_job, get_job, update_job
 
     job = create_job(prompt="digest", schedule="0 9 * * *")
@@ -72,7 +72,7 @@ def test_update_sets_and_clears_jitter(hermes_env):
     assert "jitter_seconds" not in get_job(job["id"])
 
 
-def test_cronjob_tool_create_and_update(hermes_env):
+def test_cronjob_tool_create_and_update(synapse_env):
     import json
 
     from cron.jobs import get_job
@@ -95,7 +95,7 @@ def _clock(monkeypatch, start):
     import cron.jobs
 
     clock = {"now": start}
-    monkeypatch.setattr(cron.jobs, "_hermes_now", lambda: clock["now"])
+    monkeypatch.setattr(cron.jobs, "_synapse_now", lambda: clock["now"])
     return clock
 
 
@@ -109,7 +109,7 @@ def _restart():
     return importlib.reload(cron.jobs)
 
 
-def test_a_synchronized_slot_spreads_late_only_with_offsets_stable_across_restart(hermes_env, monkeypatch):
+def test_a_synchronized_slot_spreads_late_only_with_offsets_stable_across_restart(synapse_env, monkeypatch):
     from cron import jobs
     from cron.occurrences import spread_offset_seconds
 
@@ -120,7 +120,7 @@ def test_a_synchronized_slot_spreads_late_only_with_offsets_stable_across_restar
     assert all(0 <= o <= 300 for o in offsets.values()) and len(set(offsets.values())) > 1
 
     jobs = _restart()
-    monkeypatch.setattr(jobs, "_hermes_now", lambda: clock["now"])
+    monkeypatch.setattr(jobs, "_synapse_now", lambda: clock["now"])
     from cron.occurrences import spread_offset_seconds as after_restart
     assert {jid: after_restart(jobs.get_job(jid), SLOT.isoformat()) for jid in offsets} == offsets
 
@@ -139,7 +139,7 @@ def test_a_synchronized_slot_spreads_late_only_with_offsets_stable_across_restar
         assert len(steps) == 1 and offsets[jid] <= steps[0] < offsets[jid] + 15
 
 
-def test_one_shots_manual_runs_and_provider_fires_are_never_spread(hermes_env, monkeypatch):
+def test_one_shots_manual_runs_and_provider_fires_are_never_spread(synapse_env, monkeypatch):
     from cron import jobs
     from cron.scheduler_provider import InProcessCronScheduler
 
@@ -161,7 +161,7 @@ def test_one_shots_manual_runs_and_provider_fires_are_never_spread(hermes_env, m
     assert claimed is not None and claimed["_scheduled_instant"] == SLOT.isoformat()
 
 
-def test_spread_holds_uses_elapsed_utc_across_dst_rollback(hermes_env):
+def test_spread_holds_uses_elapsed_utc_across_dst_rollback(synapse_env):
     from zoneinfo import ZoneInfo
     from cron.occurrences import spread_holds, spread_offset_seconds
 
@@ -181,7 +181,7 @@ def test_spread_holds_uses_elapsed_utc_across_dst_rollback(hermes_env):
     assert spread_holds(job, due_at, now) is False
 
 
-def test_spread_offset_is_stable_across_restarts_for_irregular_cron(hermes_env, monkeypatch):
+def test_spread_offset_is_stable_across_restarts_for_irregular_cron(synapse_env, monkeypatch):
     from cron import jobs
     from cron.occurrences import spread_offset_seconds
 
@@ -203,9 +203,9 @@ def test_spread_offset_is_stable_across_restarts_for_irregular_cron(hermes_env, 
     assert first == second
 
 
-def test_held_jittered_job_is_not_flagged_overdue_in_list_or_doctor(hermes_env, monkeypatch):
+def test_held_jittered_job_is_not_flagged_overdue_in_list_or_doctor(synapse_env, monkeypatch):
     from cron.occurrences import spread_offset_seconds
-    from hermes_cli.cron import _next_run_overdue_issue, _next_run_row
+    from synapse_cli.cron import _next_run_overdue_issue, _next_run_row
 
     slot = datetime(2026, 12, 18, 9, 0, tzinfo=UTC)
     job = {
@@ -226,15 +226,15 @@ def test_held_jittered_job_is_not_flagged_overdue_in_list_or_doctor(hermes_env, 
     assert offset > 1800
 
     # Inside the spread window (nominal slot > 15m ago, but still before nominal + offset): NOT overdue.
-    import hermes_time
+    import synapse_time
 
-    monkeypatch.setattr(hermes_time, "now", lambda: slot + timedelta(seconds=offset - 60))
+    monkeypatch.setattr(synapse_time, "now", lambda: slot + timedelta(seconds=offset - 60))
     label, _ = _next_run_row(job)
     assert label == "Next run"
     assert _next_run_overdue_issue(job["next_run_at"], job=job) is None
 
     # Past nominal + offset + 15m grace: genuinely overdue.
-    monkeypatch.setattr(hermes_time, "now", lambda: slot + timedelta(seconds=offset + 16 * 60))
+    monkeypatch.setattr(synapse_time, "now", lambda: slot + timedelta(seconds=offset + 16 * 60))
     label, _ = _next_run_row(job)
     assert label == "Overdue"
     assert _next_run_overdue_issue(job["next_run_at"], job=job) is not None

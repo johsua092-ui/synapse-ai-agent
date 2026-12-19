@@ -9,10 +9,10 @@ afterEach(() => {
 
 describe('startWebAccess', () => {
   it('waits as long as a Webapp build can take', async () => {
-    // Start builds the bundle first, as `hermes webapp` does; that build can wait up to 30 minutes
+    // Start builds the bundle first, as `synapse webapp` does; that build can wait up to 30 minutes
     // for another one, far past the default request timeout.
     const api = vi.fn(async () => ({}))
-    vi.stubGlobal('hermesDesktop', { api })
+    vi.stubGlobal('synapseDesktop', { api })
 
     await startWebAccess('lan')
 

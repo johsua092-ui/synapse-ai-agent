@@ -16,16 +16,16 @@ import { writeKey } from '../storage'
 import { captureOwnPreferences, hydrateFromSnapshot, startUiPreferencesSync, type UiPreferencesBridge } from './sync'
 
 // The renderer sync against the real native writer on a real file (#145536 review).
-const DENSITY = 'hermes.desktop.sessionListDensity'
-const MODE = 'hermes-desktop-mode-v1'
-const THEME = 'hermes-desktop-theme-v2'
-const USER_THEMES = 'hermes-desktop-user-themes-v1'
-const KEYBINDS = 'hermes.desktop.keybinds'
+const DENSITY = 'synapse.desktop.sessionListDensity'
+const MODE = 'synapse-desktop-mode-v1'
+const THEME = 'synapse-desktop-theme-v2'
+const USER_THEMES = 'synapse-desktop-user-themes-v1'
+const KEYBINDS = 'synapse.desktop.keybinds'
 const dirs: string[] = []
 const tick = (ms = 400) => new Promise(resolve => setTimeout(resolve, ms))
 
 function storeFile(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hermes-ui-sync-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'synapse-ui-sync-'))
   dirs.push(dir)
 
   return path.join(dir, 'ui-preferences.json')

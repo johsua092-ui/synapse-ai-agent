@@ -35,11 +35,11 @@ async def _desktop(tmp_path, monkeypatch, turns, *, configured=True):
     from gateway.session_controls import AuthorityConnection
     from tui_gateway import server
 
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".synapse"
     home.mkdir()
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
-    monkeypatch.setattr(server, "_hermes_home", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
+    monkeypatch.setattr(server, "_synapse_home", str(home))
     monkeypatch.setattr(server, "_db", None)
     if configured:
         (home / ".env").write_text("OPENROUTER_API_KEY=sk-or-test\n", encoding="utf-8")
@@ -90,14 +90,14 @@ async def _request(desktop, rid, method, params, *, sessionless=True):
 
 @pytest.mark.asyncio
 async def test_sessionless_progress_survives_completion_and_stale_window_without_inference(tmp_path, monkeypatch):
-    from hermes_cli import onboarding_run
+    from synapse_cli import onboarding_run
     turns = []
     desktop = await _desktop(tmp_path, monkeypatch, turns, configured=False)
     try:
         def no_inference(**kwargs):
             raise AssertionError("Setup must never require inference or provision access")
-        monkeypatch.setattr("hermes_cli.welcome_trial.inference_available", no_inference)
-        monkeypatch.setattr("hermes_cli.welcome_trial.claim_desktop_free_tier", no_inference)
+        monkeypatch.setattr("synapse_cli.welcome_trial.inference_available", no_inference)
+        monkeypatch.setattr("synapse_cli.welcome_trial.claim_desktop_free_tier", no_inference)
         fresh = await _request(desktop, 0, "onboarding.state", {"assume_fresh": True})
         assert fresh["result"] == {"run": True, "eligible": True, "step": "preferences", "started": False}
         started = await _request(desktop, 1, "onboarding.set_run", {"run": True})
@@ -128,7 +128,7 @@ async def test_sessionless_progress_survives_completion_and_stale_window_without
 async def test_retirement_preserves_history_and_late_old_tool_cannot_finish_new_guide(tmp_path, monkeypatch):
     from agent import onboarding_record
     from session_rules.onboarding_flow import End
-    from hermes_cli import onboarding_run
+    from synapse_cli import onboarding_run
     from tools.setup_beat_tool import setup_beat_tool
     turns = []
     desktop = await _desktop(tmp_path, monkeypatch, turns)
@@ -188,12 +188,12 @@ async def test_setup_dispatch_requires_operator_and_preserves_root_scope(tmp_pat
     from gateway.session_authorities import SessionAuthorities
     from gateway.session_authority import initialize_session_authority
     from gateway.session_controls import AuthorityConnection
-    from hermes_cli.config import read_user_config_raw
+    from synapse_cli.config import read_user_config_raw
     from persistence_assembly import open_persistence, profile_scope
     from tui_gateway.ws_legacy_fallback import legacy_fallback_allowed
 
     desktop = await _desktop(tmp_path, monkeypatch, [])
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".synapse"
     root_config = home / "config.yaml"
     root_config.write_text(
         root_config.read_text(encoding="utf-8")

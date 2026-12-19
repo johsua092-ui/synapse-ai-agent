@@ -56,7 +56,7 @@ describe('/wake slash command', () => {
       'wake.start': {
         enabled_persisted: false,
         persist_error: 'read-only file system',
-        phrase: 'hey hermes',
+        phrase: 'hey synapse',
         provider: 'sherpa',
         started: true
       }
@@ -65,7 +65,7 @@ describe('/wake slash command', () => {
     await run('on')
 
     expect(printed(sys)).toBe(
-      'wake: listening for “hey hermes” · sherpa · couldn\'t save the setting: read-only file system'
+      'wake: listening for “hey synapse” · sherpa · couldn\'t save the setting: read-only file system'
     )
   })
 
@@ -79,14 +79,14 @@ describe('/wake slash command', () => {
 
   it('/wake on calls wake.start with surface tui and reports listening', async () => {
     const { rpc, run, sys } = buildCtx({
-      'wake.start': { phrase: 'hey hermes', provider: 'openwakeword', started: true }
+      'wake.start': { phrase: 'hey synapse', provider: 'openwakeword', started: true }
     })
 
     await run('on')
 
     expect(rpc).toHaveBeenCalledWith('wake.start', { persist: true, surface: 'tui' })
     expect(printed(sys)).toContain('listening')
-    expect(printed(sys)).toContain('hey hermes')
+    expect(printed(sys)).toContain('hey synapse')
     expect(printed(sys)).toContain('openwakeword')
   })
 
@@ -165,7 +165,7 @@ describe('/wake slash command', () => {
         listening: true,
         owned_by_caller: true,
         owner_surface: 'tui',
-        phrase: 'hey hermes',
+        phrase: 'hey synapse',
         provider: 'openwakeword'
       }
     })
@@ -176,7 +176,7 @@ describe('/wake slash command', () => {
 
     const out = printed(sys)
     expect(out).toContain('listening')
-    expect(out).toContain('hey hermes')
+    expect(out).toContain('hey synapse')
     expect(out).toContain('openwakeword')
   })
 
@@ -195,7 +195,7 @@ describe('/wake slash command', () => {
         listening: false,
         owned_by_caller: false,
         owner_surface: 'gui',
-        phrase: 'hey hermes'
+        phrase: 'hey synapse'
       }
     })
 

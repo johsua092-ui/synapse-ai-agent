@@ -1,6 +1,6 @@
 // A worktree refused for a nearly full disk, from either path that creates one:
 // Electron (electron/worktree-disk-space.ts) rejects with
-// "worktree_low_disk: {detail}", the REST mirror (hermes_cli/web_git.py) with
+// "worktree_low_disk: {detail}", the REST mirror (synapse_cli/web_git.py) with
 // HTTP "507: {"detail": {...}}". ipcRenderer.invoke keeps only the message
 // ("Error invoking remote method …: Error: …"), so both are read from the JSON
 // after the first "{". The user decides: create it anyway, or cancel.

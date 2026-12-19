@@ -1,7 +1,7 @@
 """A Cloud agent's first remote config read, in a cold process, with the Nous credential.
 
 In Cloud mode (no ``GATEWAY_RELAY_IDP_*``) the plane bearer is the Nous Portal access token from the
-profile's ``auth.json``. Resolving it imports ``hermes_cli.auth`` inside the profile's first fetch;
+profile's ``auth.json``. Resolving it imports ``synapse_cli.auth`` inside the profile's first fetch;
 that import discovers model providers, and provider discovery reads config (the gate on
 pip-installed provider plugins). That read used to wait on the fetch's own lock forever, so a Cloud
 agent never booted (stage2's ``refresh_dependencies`` hung). These tests run real imports in a
@@ -29,13 +29,13 @@ STAGE2_SNIPPET = """
 import json, os, sys
 from pathlib import Path
 from pm.recovery import refresh_dependencies  # stage2-hook.sh's import
-assert "hermes_cli.auth" not in sys.modules and "hermes_cli.config" not in sys.modules  # cold
+assert "synapse_cli.auth" not in sys.modules and "synapse_cli.config" not in sys.modules  # cold
 from pm.workspace import enabled_member_dirs
 enabled_member_dirs()  # refresh_dependencies -> venv_is_current -> expected_stamp reads this first
 import providers
-if os.environ.get("PROBE_PROVIDER"):  # a $HERMES_HOME provider plugin loads once config is loaded
+if os.environ.get("PROBE_PROVIDER"):  # a $SYNAPSE_HOME provider plugin loads once config is loaded
     assert providers.get_provider_profile("probe-provider") is not None
-from hermes_cli.config import load_config
+from synapse_cli.config import load_config
 print("RESULT=" + json.dumps(load_config()["display"]["skin"]))
 """
 
@@ -46,7 +46,7 @@ def _iso(offset_s: float) -> str:
 
 def _auth_json(plane: StubPlane, *, expired: bool) -> dict:
     nous = {"access_token": "expired-token" if expired else NOUS_TOKEN, "refresh_token": "nous-refresh-1",
-            "client_id": "hermes-cli-vps", "portal_base_url": plane.url,
+            "client_id": "synapse-cli-vps", "portal_base_url": plane.url,
             "expires_at": _iso(-3600 if expired else 3600)}
     return {"version": 1, "active_provider": "nous", "providers": {"nous": nous}}
 
@@ -74,7 +74,7 @@ PROBE_INIT = (
 
 
 def _install_probe_provider(home: Path, layout: str) -> None:
-    """A $HERMES_HOME provider plugin: importing one reads ``plugins.isolation`` from config."""
+    """A $SYNAPSE_HOME provider plugin: importing one reads ``plugins.isolation`` from config."""
     plugin = home / "plugins" / ("model-providers/probe" if layout == "model-providers" else "probe")
     plugin.mkdir(parents=True)
     (plugin / "plugin.yaml").write_text("name: probe\nkind: model-provider\nversion: 0.0.1\n")
@@ -92,13 +92,13 @@ def test_cloud_agent_first_remote_read_completes_cold(tmp_path, expired, layout)
         plane.upper = {"display": {"skin": "ares"}}
         (home / "auth.json").write_text(json.dumps(_auth_json(plane, expired=expired)))
         env = {k: v for k, v in os.environ.items() if k in {"PATH", "LANG", "TZ", "TMPDIR", "PYTHONHASHSEED"}}
-        env.update(HOME=str(tmp_path), HERMES_HOME=str(home), PYTHONPATH=str(REPO), PYTHONDONTWRITEBYTECODE="1",
-                   HERMES_CONFIG_BACKEND="remote", HERMES_CONFIG_REMOTE_URL=plane.url,
-                   HERMES_CONFIG_INSTANCE_ID=INSTANCE, PROBE_PROVIDER="1" if layout else "")
+        env.update(HOME=str(tmp_path), SYNAPSE_HOME=str(home), PYTHONPATH=str(REPO), PYTHONDONTWRITEBYTECODE="1",
+                   SYNAPSE_CONFIG_BACKEND="remote", SYNAPSE_CONFIG_REMOTE_URL=plane.url,
+                   SYNAPSE_CONFIG_INSTANCE_ID=INSTANCE, PROBE_PROVIDER="1" if layout else "")
         assert not any(k.startswith("GATEWAY_RELAY_IDP_") for k in env)  # Cloud: the Nous credential
 
         assert _value(_run([sys.executable, "-c", STAGE2_SNIPPET], env)) == "ares"
-        cli = _run([sys.executable, "-m", "hermes_cli.main", "config", "get", "display.skin"], env)
+        cli = _run([sys.executable, "-m", "synapse_cli.main", "config", "get", "display.skin"], env)
         assert cli.returncode == 0, cli.stderr[-3000:]
         assert cli.stdout.strip().splitlines()[-1] == "ares"
 
@@ -110,14 +110,14 @@ def test_cloud_agent_first_remote_read_completes_cold(tmp_path, expired, layout)
 
 AUTH_IMPORT_READS_NO_CONFIG = """
 import sys
-import hermes_cli.config_backend as cb
+import synapse_cli.config_backend as cb
 reads = []
 def refuse(*a, **k):
     reads.append(1)
     raise cb.ConfigBackendUnavailable("this test's backend refuses every read")
 cb._route = refuse  # every config read, through any backend, now raises
-import hermes_cli.auth
-from hermes_cli.auth import resolve_nous_access_token
+import synapse_cli.auth
+from synapse_cli.auth import resolve_nous_access_token
 assert resolve_nous_access_token() == sys.argv[1]
 assert reads == [], reads
 print("RESULT=" + '"ok"')
@@ -125,15 +125,15 @@ print("RESULT=" + '"ok"')
 
 
 def test_importing_auth_and_resolving_the_nous_token_read_no_config(tmp_path):
-    """The Cloud credential path (import hermes_cli.auth, resolve the Nous token) must not need the
+    """The Cloud credential path (import synapse_cli.auth, resolve the Nous token) must not need the
     config it is used to fetch: under a backend whose every read raises, both succeed cold."""
     home = tmp_path / "home"
     home.mkdir()
-    _install_probe_provider(home, "model-providers")  # a $HERMES_HOME provider plugin is not read either
+    _install_probe_provider(home, "model-providers")  # a $SYNAPSE_HOME provider plugin is not read either
     with StubPlane() as plane:
         (home / "auth.json").write_text(json.dumps(_auth_json(plane, expired=False)))
         env = {k: v for k, v in os.environ.items() if k in {"PATH", "LANG", "TZ", "TMPDIR", "PYTHONHASHSEED"}}
-        env.update(HOME=str(tmp_path), HERMES_HOME=str(home), PYTHONPATH=str(REPO), PYTHONDONTWRITEBYTECODE="1")
+        env.update(HOME=str(tmp_path), SYNAPSE_HOME=str(home), PYTHONPATH=str(REPO), PYTHONDONTWRITEBYTECODE="1")
         assert _value(_run([sys.executable, "-c", AUTH_IMPORT_READS_NO_CONFIG, NOUS_TOKEN], env)) == "ok"
 
 
@@ -142,7 +142,7 @@ import json, os, sys, threading
 from pathlib import Path
 from plugins.config_backends.remote import client
 from plugins.config_backends.remote import get_remote_backend
-home = Path(os.environ["HERMES_HOME"])
+home = Path(os.environ["SYNAPSE_HOME"])
 in_fetch, imported = threading.Event(), threading.Event()
 real_request = client.request
 waited = {}
@@ -153,20 +153,20 @@ def request(method, *args, **kwargs):  # thread A, holding the profile's fetch l
 client.request = request
 def b():
     in_fetch.wait(20)
-    import hermes_cli.auth  # cold, while A holds the fetch lock
+    import synapse_cli.auth  # cold, while A holds the fetch lock
     imported.set()
 tb = threading.Thread(target=b, daemon=True)
 tb.start()
 get_remote_backend().version(home)  # thread A: the profile's first read
 tb.join(20)
 assert waited.get("b_done") and not tb.is_alive(), "the cold auth import waited for the fetch in flight"
-from hermes_cli.config import load_config
+from synapse_cli.config import load_config
 print("RESULT=" + json.dumps(load_config()["display"]["skin"]))
 """
 
 
 def test_cold_auth_import_on_another_thread_never_waits_for_the_fetch(tmp_path):
-    """Thread A holds a profile's fetch lock; thread B cold-imports hermes_cli.auth. The import
+    """Thread A holds a profile's fetch lock; thread B cold-imports synapse_cli.auth. The import
     must not read config (it would wait for A's fetch while A, resolving its own credential, can
     need the import lock B holds)."""
     from .stub_plane import remote_env
@@ -176,7 +176,7 @@ def test_cold_auth_import_on_another_thread_never_waits_for_the_fetch(tmp_path):
     with StubPlane() as plane:
         plane.upper = {"display": {"skin": "ares"}}
         env = {k: v for k, v in os.environ.items() if k in {"PATH", "LANG", "TZ", "TMPDIR", "PYTHONHASHSEED"}}
-        env.update(remote_env(plane), HOME=str(tmp_path), HERMES_HOME=str(home), PYTHONPATH=str(REPO),
+        env.update(remote_env(plane), HOME=str(tmp_path), SYNAPSE_HOME=str(home), PYTHONPATH=str(REPO),
                    PYTHONDONTWRITEBYTECODE="1")
         assert _value(_run([sys.executable, "-c", CONCURRENT_AUTH_IMPORT], env)) == "ares"
 
@@ -185,7 +185,7 @@ def test_cold_auth_import_on_another_thread_never_waits_for_the_fetch(tmp_path):
 MULTIPLEX_TOKEN_READS_NO_CONFIG = """
 import sys, threading
 from pathlib import Path
-import hermes_cli.config_backend as cb
+import synapse_cli.config_backend as cb
 reads = []
 def refuse(*a, **k):
     reads.append(1)
@@ -211,9 +211,9 @@ def test_multiplexed_token_resolution_binds_its_scope_without_reading_config(tmp
     home.mkdir()
     with StubPlane() as plane:
         (home / "auth.json").write_text(json.dumps(_auth_json(plane, expired=True)))
-        (home / ".env").write_text(f"HERMES_PORTAL_BASE_URL={plane.url}\n")
+        (home / ".env").write_text(f"SYNAPSE_PORTAL_BASE_URL={plane.url}\n")
         env = {k: v for k, v in os.environ.items() if k in {"PATH", "LANG", "TZ", "TMPDIR", "PYTHONHASHSEED"}}
-        env.update(HOME=str(tmp_path), HERMES_HOME=str(home), PYTHONPATH=str(REPO), PYTHONDONTWRITEBYTECODE="1",
-                   HERMES_SHARED_AUTH_DIR=str(tmp_path / "shared"))
+        env.update(HOME=str(tmp_path), SYNAPSE_HOME=str(home), PYTHONPATH=str(REPO), PYTHONDONTWRITEBYTECODE="1",
+                   SYNAPSE_SHARED_AUTH_DIR=str(tmp_path / "shared"))
         assert _value(_run([sys.executable, "-c", MULTIPLEX_TOKEN_READS_NO_CONFIG, NOUS_TOKEN, str(home)], env)) == "ok"
         assert plane.nous_refreshes == 1

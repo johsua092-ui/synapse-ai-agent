@@ -13,7 +13,7 @@ import pytest
 
 from terminal_backends.file_sync import FileSyncManager, SyncEntry, _sha256_file
 
-REMOTE_SKILLS = "/root/.hermes/skills"
+REMOTE_SKILLS = "/root/.synapse/skills"
 
 
 def _download_fn(files: dict[str, bytes]):
@@ -57,12 +57,12 @@ def test_symlinked_subdir_is_not_written_through(skills_tree):
     skills, outside, mapping = skills_tree
     _symlink(skills / "linked", outside, is_dir=True)
     mgr = _manager(mapping, {
-        "root/.hermes/skills/linked/marker.txt": b"remote",
-        "root/.hermes/skills/linked/deeper/marker.txt": b"remote",
-        "root/.hermes/skills/nested/new.md": b"nested",
+        "root/.synapse/skills/linked/marker.txt": b"remote",
+        "root/.synapse/skills/linked/deeper/marker.txt": b"remote",
+        "root/.synapse/skills/nested/new.md": b"nested",
     })
 
-    mgr.sync_back(hermes_home=skills.parent)
+    mgr.sync_back(synapse_home=skills.parent)
 
     assert list(outside.iterdir()) == []
     assert (skills / "nested" / "new.md").read_bytes() == b"nested"
@@ -73,9 +73,9 @@ def test_symlinked_destination_file_is_not_written_through(skills_tree):
     outside_file = outside / "notes.txt"
     outside_file.write_bytes(b"host")
     _symlink(skills / "notes.txt", outside_file, is_dir=False)
-    mgr = _manager(mapping, {"root/.hermes/skills/notes.txt": b"remote"})
+    mgr = _manager(mapping, {"root/.synapse/skills/notes.txt": b"remote"})
 
-    mgr.sync_back(hermes_home=skills.parent)
+    mgr.sync_back(synapse_home=skills.parent)
 
     assert outside_file.read_bytes() == b"host"
 
@@ -88,11 +88,11 @@ def test_mapped_dir_reached_through_a_symlink_still_receives_writes(tmp_path):
     skills.parent.mkdir()
     _symlink(skills, real, is_dir=True)
     mgr = _manager([SyncEntry(str(skills / "a.md"), f"{REMOTE_SKILLS}/a.md")], {
-        "root/.hermes/skills/a.md": b"changed",
-        "root/.hermes/skills/sub/new.md": b"new",
+        "root/.synapse/skills/a.md": b"changed",
+        "root/.synapse/skills/sub/new.md": b"new",
     })
 
-    mgr.sync_back(hermes_home=skills.parent)
+    mgr.sync_back(synapse_home=skills.parent)
 
     assert (real / "a.md").read_bytes() == b"changed"
     assert (real / "sub" / "new.md").read_bytes() == b"new"
@@ -102,11 +102,11 @@ def test_existing_directory_at_destination_is_left_alone(skills_tree):
     skills, _outside, mapping = skills_tree
     (skills / "notes").mkdir()
     mgr = _manager(mapping, {
-        "root/.hermes/skills/notes": b"remote",
-        "root/.hermes/skills/nested/new.md": b"nested",
+        "root/.synapse/skills/notes": b"remote",
+        "root/.synapse/skills/nested/new.md": b"nested",
     })
 
-    mgr.sync_back(hermes_home=skills.parent)
+    mgr.sync_back(synapse_home=skills.parent)
 
     assert list((skills / "notes").iterdir()) == []
     assert (skills / "nested" / "new.md").read_bytes() == b"nested"

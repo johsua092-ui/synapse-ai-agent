@@ -40,7 +40,7 @@ result = agent.run_conversation(
 
 ## API Modes
 
-Hermes supports five API execution modes, resolved from provider selection, explicit args, and base URL heuristics:
+Synapse supports five API execution modes, resolved from provider selection, explicit args, and base URL heuristics:
 
 | API mode | Used for | Client type |
 |----------|----------|-------------|
@@ -229,7 +229,7 @@ The fallback system also covers auxiliary tasks independently — vision, compre
 After each turn:
 - Messages are saved to the session store (SQLite through the storage interface in `persistence/`)
 - Memory changes are flushed to `MEMORY.md` / `USER.md`
-- The session can be resumed later via `/resume` or `hermes chat --resume`
+- The session can be resumed later via `/resume` or `synapse chat --resume`
 
 ## Key Source Files
 

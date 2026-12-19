@@ -17,7 +17,7 @@
     [data-slot='context-menu-sub-content'],
     [data-slot='select-content'],
     [data-slot='popover-content']:not([data-variant='accent']),
-    .hermes-floating-surface
+    .synapse-floating-surface
   ) {
   --popover-surface: var(--portal-surface-elevated);
   border-color: var(--portal-stroke-floating);
@@ -75,7 +75,7 @@
   inset-inline-end: 0.625rem;
 }
 
-:root[data-shell='portal'] :is([data-slot='popover-content'], .hermes-floating-surface) {
+:root[data-shell='portal'] :is([data-slot='popover-content'], .synapse-floating-surface) {
   border-radius: var(--portal-radius-floating);
 }
 
@@ -259,7 +259,7 @@
 
 /* ── Command palette (HUD) ────────────────────────────────────────────────── */
 
-:root[data-shell='portal'] .hermes-floating-surface [data-slot='command-input-wrapper'] {
+:root[data-shell='portal'] .synapse-floating-surface [data-slot='command-input-wrapper'] {
   border-bottom-color: var(--portal-stroke-hairline);
 }
 
@@ -439,18 +439,18 @@
 /* Notification cards take the floating fill, stroke and shadow (no blur), r8 like popovers; the
    "+N more · Clear all" strip under the top stack sits on the same surface so it never floats bare
    over page content. */
-:root[data-shell='portal'] :is(.hermes-toast-surface, .hermes-toast-controls) {
+:root[data-shell='portal'] :is(.synapse-toast-surface, .synapse-toast-controls) {
   border-color: var(--portal-stroke-floating);
   background-color: var(--portal-surface-elevated);
   box-shadow: var(--portal-shadow-floating);
   backdrop-filter: none;
 }
 
-:root[data-shell='portal'] .hermes-toast-surface {
+:root[data-shell='portal'] .synapse-toast-surface {
   border-radius: var(--portal-radius-floating);
 }
 
-:root[data-shell='portal'] .hermes-toast-controls {
+:root[data-shell='portal'] .synapse-toast-controls {
   border: 1px solid var(--portal-stroke-floating);
   border-radius: var(--portal-radius-card);
 }
@@ -459,7 +459,7 @@
 
 /* A coarse pointer on the browser host: menu rows take the 44px target. */
 @media (hover: none), (pointer: coarse) {
-  html[data-hermes-desktop-host='browser'][data-shell='portal']
+  html[data-synapse-desktop-host='browser'][data-shell='portal']
     :is(
       [data-slot='dropdown-menu-item'],
       [data-slot='dropdown-menu-checkbox-item'],
@@ -619,7 +619,7 @@
   }
 
   /* Toasts span the window above the docked composer (or the floor), under the band. */
-  :root[data-shell='portal'] .hermes-toast-region {
+  :root[data-shell='portal'] .synapse-toast-region {
     right: calc(0.75rem + var(--portal-safe-end));
     left: calc(0.75rem + var(--portal-safe-start));
     width: auto;

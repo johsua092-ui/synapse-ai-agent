@@ -23,20 +23,20 @@ class RouteEntryClient(NamedTuple):
     model: str
     api_mode_explicit: bool
     api_mode: str
-    pool_choice: Any = None  # hermes_cli.runtime_provider.PoolChoice: the pool entry whose key the client carries
+    pool_choice: Any = None  # synapse_cli.runtime_provider.PoolChoice: the pool entry whose key the client carries
 
 
 def resolve_route_entry_client(entry: dict[str, Any], provider: str, model: str, *,
                                raw_codex: bool = True) -> RouteEntryClient:
-    """The client :func:`bind_route_entry` binds for ``entry``, shared with ``hermes fallback check
+    """The client :func:`bind_route_entry` binds for ``entry``, shared with ``synapse fallback check
     --live`` so a readiness probe talks to exactly what the swap would. ``raw_codex=False`` returns
     the chat-completions adapter for Codex/Responses providers. A registry API-key provider's key
     comes from its credential pool the way a direct pick takes it; the pool is not touched until the
     caller commits ``pool_choice``."""
     from agent.auxiliary_client import resolve_provider_client
     from agent.chat_completion_helpers import _fallback_api_mode_hint
-    from hermes_cli.fallback_config import resolve_entry_api_key
-    from hermes_cli.runtime_provider import PoolChoice
+    from synapse_cli.fallback_config import resolve_entry_api_key
+    from synapse_cli.runtime_provider import PoolChoice
     # Pass the entry's base_url/api_key so custom endpoints (Ollama Cloud) resolve instead
     # of falling through to OpenRouter defaults.
     base_url_hint = (entry.get("base_url") or "").strip() or None
@@ -53,7 +53,7 @@ def resolve_route_entry_client(entry: dict[str, Any], provider: str, model: str,
         api_mode=api_mode, pool_choice=choice)
     if client is not None and provider != "moa":
         try:
-            from hermes_cli.model_normalize import normalize_model_for_provider
+            from synapse_cli.model_normalize import normalize_model_for_provider
             model = normalize_model_for_provider(model, provider)
         except Exception as norm_err:  # health: allow BLE001 -- a bad catalog entry keeps the raw id
             logger.warning("Could not normalize fallback model %r for provider %r: %s", model, provider, norm_err)
@@ -83,7 +83,7 @@ def bind_route_entry(agent: Any, entry: dict[str, Any], provider: str, model: st
         base_url, api_mode = "moa://local", "chat_completions"
     else:
         base_url = str(client.base_url)
-        from hermes_cli.providers import is_actual_route
+        from synapse_cli.providers import is_actual_route
         if is_actual_route(provider, base_url):
             api_mode = "chat_completions"
         elif not api_mode_explicit and api_mode == "chat_completions":
@@ -94,7 +94,7 @@ def bind_route_entry(agent: Any, entry: dict[str, Any], provider: str, model: st
     old_model, old_provider, old_base_url = agent.model, agent.provider, agent.base_url
     pre_swap = None if getattr(agent, "_fallback_activated", False) else _capture_pre_swap_route(agent)
     # Remember an explicitly configured key so the pre-request Anthropic refresh does not replace it.
-    from hermes_cli.fallback_config import resolve_entry_api_key
+    from synapse_cli.fallback_config import resolve_entry_api_key
     agent._explicit_route_api_key = resolve_entry_api_key(entry) or None
     agent._explicit_route_entry = entry  # its key_env is re-read on refresh, so a rotated key follows
     # Clear the per-config context_length override so the new model's own context window is

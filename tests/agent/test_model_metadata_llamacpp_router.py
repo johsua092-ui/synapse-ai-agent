@@ -1,5 +1,5 @@
 """A llama.cpp router lists each model's trained window as ``context_length`` and answers the bare /props for
-itself (``role: router``, n_ctx 0). Hermes must plan with the window the child is launched with: a 256K-trained
+itself (``role: router``, n_ctx 0). Synapse must plan with the window the child is launched with: a 256K-trained
 model served at --ctx-size 65536 was planned at 262,144, so it never compressed before the server's limit."""
 
 from __future__ import annotations

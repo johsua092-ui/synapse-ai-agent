@@ -92,7 +92,7 @@ class DeviceEnvironment(BaseEnvironment):
                     return f"{NOT_RUN_PREFIX}: {exc.message}]", _NOT_RUN_EXIT
                 output = str(answer.get("output") or "")
                 if answer.get("truncated"):
-                    output = "[earlier output was cut by the Hermes Desktop app]\n" + output
+                    output = "[earlier output was cut by the Synapse Desktop app]\n" + output
                 return output, int(answer.get("exit_code", 1))
             return f"{NOT_RUN_PREFIX}]", _NOT_RUN_EXIT
 
@@ -123,7 +123,7 @@ class DeviceEnvironment(BaseEnvironment):
         quoted = shlex.quote(remote_path)
         data = bytearray(prefix)
         for offset in range(len(prefix), size, _FETCH_CHUNK_BYTES):
-            marker = f"__HERMES_FETCH_{uuid.uuid4().hex[:12]}__"
+            marker = f"__SYNAPSE_FETCH_{uuid.uuid4().hex[:12]}__"
             chunk = self.execute(f"echo {marker}; tail -c +{offset + 1} < {quoted} | head -c {_FETCH_CHUNK_BYTES} | base64; "
                                  f"echo {marker}", timeout=60, rewrite_compound_background=False)
             output = str(chunk.get("output") or "")

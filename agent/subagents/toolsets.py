@@ -37,14 +37,14 @@ def _is_mcp_toolset_name(name: str) -> bool:
     return bool(target and str(target).startswith("mcp-"))
 
 def _expand_parent_toolsets(parent_toolsets: set) -> set:
-    """Add every toolset whose tools are a subset of the parent's tools: a parent on a composite like ``hermes-cli``
+    """Add every toolset whose tools are a subset of the parent's tools: a parent on a composite like ``synapse-cli``
     must still let a child request ``web``/``terminal``; bare name intersection would reject them. Both sides use
     the RESOLVED static surface: a composite's ``includes`` (``debugging`` -> ``web``/``file``, ``safe``) are tools
     the parent genuinely holds, and the child never gains a tool the parent lacks."""
-    # A ``hermes-<platform>`` bundle of a platform that left core is in no listing but still resolves for a saved
+    # A ``synapse-<platform>`` bundle of a platform that left core is in no listing but still resolves for a saved
     # selection (``get_toolset``, read once so a plugin reload cannot drop it mid-way): the parent holds its tools
-    # and its ``includes``. An MCP alias named ``hermes-*`` is not one and never counts toward a built-in toolset.
-    left_core = [spec for name in parent_toolsets if name not in TOOLSETS and name.startswith("hermes-")
+    # and its ``includes``. An MCP alias named ``synapse-*`` is not one and never counts toward a built-in toolset.
+    left_core = [spec for name in parent_toolsets if name not in TOOLSETS and name.startswith("synapse-")
                  and not _is_mcp_toolset_name(name) and (spec := get_toolset(name)) is not None]
     parent_tool_names = {
         t for ts_name in parent_toolsets if ts_name in TOOLSETS for t in resolve_toolset(ts_name, include_registry=False)
@@ -53,7 +53,7 @@ def _expand_parent_toolsets(parent_toolsets: set) -> set:
     expanded = set(parent_toolsets) | {part for spec in left_core for part in spec["includes"]}
     if parent_tool_names:
         expanded.update(
-            # A retired ``hermes-<platform>`` bundle counts like a built-in one: on main it was in TOOLSETS.
+            # A retired ``synapse-<platform>`` bundle counts like a built-in one: on main it was in TOOLSETS.
             ts_name for ts_name in (*TOOLSETS, *RETIRED_CORE_BUNDLES)
             if ts_name not in expanded
             and (resolved := resolve_toolset(ts_name, include_registry=False))
@@ -88,7 +88,7 @@ def _resolve_child_toolsets(
     """``(enabled_toolsets, disabled_toolsets)`` for a child. Children never gain tools the parent lacks: explicit
     ``toolsets`` are intersected with the parent's (composite-expanded) set, else the parent's enabled set is
     inherited. Blocked tools are stripped twice — whole blocked toolsets here, and exact one-tool deny toolsets via
-    ``disabled_toolsets`` so blocked names inside mixed bundles (hermes-cli) are subtracted AFTER composite
+    ``disabled_toolsets`` so blocked names inside mixed bundles (synapse-cli) are subtracted AFTER composite
     expansion and survive registry refreshes. Orchestrators get ``delegation`` re-added unconditionally
     (role-granted, not inherited)."""
     # enabled_toolsets=None means "all tools", so derive from loaded tool names.

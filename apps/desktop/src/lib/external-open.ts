@@ -1,14 +1,14 @@
 /** Zero-dependency external-URL opener helpers so lightweight UI components can route
- *  `<a target="_blank">` clicks through Electron's audited `hermes:openExternal` IPC without
+ *  `<a target="_blank">` clicks through Electron's audited `synapse:openExternal` IPC without
  *  pulling in `@/lib/external-link`'s icon/keybind/platform graph. */
 
 export function hasExternalOpener(): boolean {
-  return typeof window !== 'undefined' && typeof window.hermesDesktop?.openExternal === 'function'
+  return typeof window !== 'undefined' && typeof window.synapseDesktop?.openExternal === 'function'
 }
 
 export function openExternalLink(href: string): void {
   if (href && hasExternalOpener()) {
-    void window.hermesDesktop?.openExternal(href)
+    void window.synapseDesktop?.openExternal(href)
   }
 }
 

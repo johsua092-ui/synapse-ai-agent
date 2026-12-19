@@ -142,7 +142,7 @@ def test_openai_streamer_forwards_consent_attestation(monkeypatch):
             self.audio.speech.with_streaming_response = _StreamingCreate()
 
     monkeypatch.setattr(ts, "resolve_openai_audio_api_key", lambda: "env-key")
-    monkeypatch.setattr("hermes_cli.config.get_env_value", lambda key, *args: None)
+    monkeypatch.setattr("synapse_cli.config.get_env_value", lambda key, *args: None)
     monkeypatch.setattr("openai.OpenAI", _OpenAI)
 
     section = {"api_key": "k", "consent_attestation": "I have consent"}
@@ -178,7 +178,7 @@ def test_openai_streamer_prefers_configured_api_key(monkeypatch):
             self.audio.speech.with_streaming_response = _StreamingCreate()
 
     monkeypatch.setattr(ts, "resolve_openai_audio_api_key", lambda: "env-key")
-    monkeypatch.setattr("hermes_cli.config.get_env_value", lambda key, *args: None)
+    monkeypatch.setattr("synapse_cli.config.get_env_value", lambda key, *args: None)
     monkeypatch.setattr("openai.OpenAI", _OpenAI)
 
     config = {
@@ -225,9 +225,9 @@ def test_xai_available_uses_oauth_credential_resolver(monkeypatch):
     import sys
     import types
 
-    fake = types.ModuleType("hermes_cli.auth_xai")
+    fake = types.ModuleType("synapse_cli.auth_xai")
     fake.resolve_xai_http_credentials = lambda **kw: {"api_key": "xai-key"}
-    monkeypatch.setitem(sys.modules, "hermes_cli.auth_xai", fake)
+    monkeypatch.setitem(sys.modules, "synapse_cli.auth_xai", fake)
     assert ts.XAIStreamer.available() is True
     fake.resolve_xai_http_credentials = lambda **kw: {"api_key": ""}
     assert ts.XAIStreamer.available() is False
@@ -241,9 +241,9 @@ def test_xai_streaming_prefers_explicit_api_key(monkeypatch):
 
     calls = []
 
-    fake = types.ModuleType("hermes_cli.auth_xai")
+    fake = types.ModuleType("synapse_cli.auth_xai")
     fake.resolve_xai_http_credentials = lambda **kw: calls.append(kw) or {"api_key": "k"}
-    monkeypatch.setitem(sys.modules, "hermes_cli.auth_xai", fake)
+    monkeypatch.setitem(sys.modules, "synapse_cli.auth_xai", fake)
 
     ts.XAIStreamer.available()
     assert calls and all(c.get("prefer_api_key") is True for c in calls)
@@ -346,7 +346,7 @@ def test_xai_stream_preserves_profile_and_delivers_before_completion(monkeypatch
     from urllib.parse import parse_qs, urlsplit
 
     from agent.secret_scope import build_profile_secret_scope, reset_secret_scope, set_secret_scope
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from synapse_constants import reset_synapse_home_override, set_synapse_home_override
 
     home = tmp_path / profile
     home.mkdir()
@@ -368,7 +368,7 @@ def test_xai_stream_preserves_profile_and_delivers_before_completion(monkeypatch
         ws.send(json.dumps({"type": "audio.done"}))
 
     url, server = _fake_xai_server(handler)
-    home_token = set_hermes_home_override(home)
+    home_token = set_synapse_home_override(home)
     secret_token = set_secret_scope(build_profile_secret_scope(home))
     try:
         section = {"streaming_url": url, "voice_id": "test-voice", "language": "test-language"}
@@ -389,7 +389,7 @@ def test_xai_stream_preserves_profile_and_delivers_before_completion(monkeypatch
     finally:
         first_delivered.set()
         reset_secret_scope(secret_token)
-        reset_hermes_home_override(home_token)
+        reset_synapse_home_override(home_token)
         server.shutdown()
 
 
@@ -398,9 +398,9 @@ def test_xai_stream_reports_errors_and_bounds_received_audio(monkeypatch, outcom
     import base64
     import json
     from websockets.exceptions import ConnectionClosed
-    import hermes_cli.auth_xai
+    import synapse_cli.auth_xai
 
-    monkeypatch.setattr(hermes_cli.auth_xai, "resolve_xai_http_credentials", lambda **kw: {"api_key": "test-key"})
+    monkeypatch.setattr(synapse_cli.auth_xai, "resolve_xai_http_credentials", lambda **kw: {"api_key": "test-key"})
     monkeypatch.setattr(ts, "_STREAM_SENTENCE_BYTE_CAP", 100)
     closed = threading.Event()
 

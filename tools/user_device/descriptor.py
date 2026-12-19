@@ -12,7 +12,7 @@ import hashlib
 import json
 from typing import Any, Iterator, Mapping, Optional
 
-from hermes_platform.host.summary import os_label
+from synapse_platform.host.summary import os_label
 from terminal_backends.config import _tenv
 
 # Tools whose schema gains ``device`` and whose ``device="user"`` call runs on the user's computer.

@@ -17,11 +17,11 @@ def relay(tmp_path, monkeypatch):
     from gateway.relay.adapter import RelayAdapter
     from gateway.relay.descriptor import CONTRACT_VERSION, CapabilityDescriptor
     from gateway.run import GatewayRunner
-    from hermes_cli.profiles import get_profile_dir
-    from hermes_constants import get_hermes_home
+    from synapse_cli.profiles import get_profile_dir
+    from synapse_constants import get_synapse_home
     from approval import gate as approval
 
-    (get_hermes_home() / "config.yaml").write_text("approvals:\n  approvers: []\n")
+    (get_synapse_home() / "config.yaml").write_text("approvals:\n  approvers: []\n")
     secondary = get_profile_dir("satellite")
     secondary.mkdir(parents=True, exist_ok=True)
     (secondary / "config.yaml").write_text("approvals:\n  approvers: []\n")

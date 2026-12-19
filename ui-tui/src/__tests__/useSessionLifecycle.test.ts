@@ -39,7 +39,7 @@ describe('writeActiveSessionFile', () => {
   })
 
   it('writes the actual resumed session id for the shell exit summary', () => {
-    dir = mkdtempSync(join(tmpdir(), 'hermes-tui-active-'))
+    dir = mkdtempSync(join(tmpdir(), 'synapse-tui-active-'))
     const path = join(dir, 'active.json')
 
     writeActiveSessionFile('actual_session', path)
@@ -48,7 +48,7 @@ describe('writeActiveSessionFile', () => {
   })
 
   it('keeps an unsaved reply on later writes of the same session, as a reconnect makes', () => {
-    dir = mkdtempSync(join(tmpdir(), 'hermes-tui-active-'))
+    dir = mkdtempSync(join(tmpdir(), 'synapse-tui-active-'))
     const path = join(dir, 'active.json')
 
     writeActiveSessionFile('lossy_session', path, 'disk_full')

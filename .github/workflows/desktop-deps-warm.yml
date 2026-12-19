@@ -45,7 +45,7 @@ concurrency:
 jobs:
   warm:
     name: warm ${{ matrix.producer }} win32-arm64
-    if: github.repository == 'NousResearch/hermes-agent' && github.ref == 'refs/heads/main'
+    if: github.repository == 'NousResearch/synapse-agent' && github.ref == 'refs/heads/main'
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     strategy:
@@ -59,7 +59,7 @@ jobs:
           - producer: payload-test
             runner: windows-latest-8-core-arm
     env:
-      HERMES_DESKTOP_VARIANT: bundled
+      SYNAPSE_DESKTOP_VARIANT: bundled
       ELECTRON_BUILDER_CACHE: ${{ github.workspace }}/.cache/electron-builder
     steps:
       # Each consumer's exact cache and work roots (desktop-bundled-release.yml,

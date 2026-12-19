@@ -21,9 +21,9 @@ from gateway.pool_claim.apply import apply_claim
 from gateway.run_api import GatewayRuntimeAPI
 from gateway.run import GatewayRunner
 from gateway.webapp_listener import register_control_verbs
-from hermes_cli.config import load_config, load_env
-from hermes_cli.pool_claim import POOL_CLAIM_SECRET_ENV, claim_marker, is_pool_unclaimed
-from hermes_constants import get_process_hermes_home
+from synapse_cli.config import load_config, load_env
+from synapse_cli.pool_claim import POOL_CLAIM_SECRET_ENV, claim_marker, is_pool_unclaimed
+from synapse_constants import get_process_synapse_home
 from tests.gateway.status_report.support import new_credential, stamped_url
 
 ROUTE = "/api/pool/claim"
@@ -35,8 +35,8 @@ APP_URL = "https://alice--app.agents.example.com"
 @pytest.fixture
 def slot(monkeypatch):
     monkeypatch.setenv(POOL_CLAIM_SECRET_ENV, SECRET)
-    home = get_process_hermes_home()
-    monkeypatch.setattr("gateway.run._hermes_home", home)  # read at import, by an earlier test's home
+    home = get_process_synapse_home()
+    monkeypatch.setattr("gateway.run._synapse_home", home)  # read at import, by an earlier test's home
     return home
 
 
@@ -44,7 +44,7 @@ def slot(monkeypatch):
 def unavailable_worker(monkeypatch):
     # The process-level test exercises real discovery. Keep these synthetic logins offline.
     worker = Mock(side_effect=RuntimeError("can't start new thread"))
-    monkeypatch.setattr("hermes_cli.cloud_agents.machines.spawn_context_thread", worker)
+    monkeypatch.setattr("synapse_cli.cloud_agents.machines.spawn_context_thread", worker)
     return worker
 
 
@@ -120,7 +120,7 @@ def test_a_claim_writes_the_owner_and_closes_the_route(client, slot, monkeypatch
     assert load_config()["max_concurrent_sessions"] == 4  # the cached config the claim must show through
     agent_pass = new_credential()
     monkeypatch.setenv("GATEWAY_STATUS_REPORT_URL", stamped_url(agent_pass))
-    monkeypatch.setenv("HERMES_SCALE_TO_ZERO", "1")
+    monkeypatch.setenv("SYNAPSE_SCALE_TO_ZERO", "1")
     monkeypatch.setenv("GATEWAY_RELAY_WAKE_URL", "https://alice.agents.example.com")
     runner = client.app.runner
     names = []
@@ -150,14 +150,14 @@ def test_a_claim_writes_the_owner_and_closes_the_route(client, slot, monkeypatch
 
 
 @pytest.mark.parametrize("lock, setting, locked", [
-    ("hermes_cli.config.get_managed_system", {"env": {"POOL_USER_KEY": "value"}}, "POOL_USER_KEY"),
-    ("hermes_cli.config.get_managed_system", {"config": {"webapp": {"public_url": APP_URL}}}, "config.yaml"),
-    ("hermes_cli.managed_scope.load_managed_env", {"env": {"POOL_USER_KEY": "value"}}, "POOL_USER_KEY"),
-    ("hermes_cli.managed_scope.load_managed_config", {"config": {"webapp": {"public_url": APP_URL}}},
+    ("synapse_cli.config.get_managed_system", {"env": {"POOL_USER_KEY": "value"}}, "POOL_USER_KEY"),
+    ("synapse_cli.config.get_managed_system", {"config": {"webapp": {"public_url": APP_URL}}}, "config.yaml"),
+    ("synapse_cli.managed_scope.load_managed_env", {"env": {"POOL_USER_KEY": "value"}}, "POOL_USER_KEY"),
+    ("synapse_cli.managed_scope.load_managed_config", {"config": {"webapp": {"public_url": APP_URL}}},
      "webapp.public_url"),
     # A pin also locks what sits above it and under it: both lose to the pinned value at load.
-    ("hermes_cli.managed_scope.load_managed_config", {"config": {"model": "vendor/model"}}, "model"),
-    ("hermes_cli.managed_scope.load_managed_config", {"config": {"webapp": {"public_url": {"host": "x"}}}},
+    ("synapse_cli.managed_scope.load_managed_config", {"config": {"model": "vendor/model"}}, "model"),
+    ("synapse_cli.managed_scope.load_managed_config", {"config": {"webapp": {"public_url": {"host": "x"}}}},
      "webapp.public_url.host")])
 def test_a_claim_naming_a_locked_setting_is_refused_before_anything_is_written(
         client, slot, monkeypatch, lock, setting, locked):
@@ -175,7 +175,7 @@ def test_a_claim_naming_a_locked_setting_is_refused_before_anything_is_written(
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("body", [
-    {"env": {"HERMES_CONFIG_BACKEND": "missing_backend"}, "config": {"model": "test"}},
+    {"env": {"SYNAPSE_CONFIG_BACKEND": "missing_backend"}, "config": {"model": "test"}},
     {"soul": "owner"},
 ])
 async def test_a_failed_claim_stops_and_cannot_restart_or_be_reused(
@@ -184,7 +184,7 @@ async def test_a_failed_claim_stops_and_cannot_restart_or_be_reused(
     from gateway.run_bootstrap import start_gateway
 
     client.app.runner._shutdown_event = asyncio.Event()
-    monkeypatch.setenv("HERMES_CONFIG_BACKEND", "file")
+    monkeypatch.setenv("SYNAPSE_CONFIG_BACKEND", "file")
     if "env" not in body:
         monkeypatch.setattr("gateway.pool_claim.apply._swap_cron_scheduler", AsyncMock(side_effect=TimeoutError))
     response = client.post(ROUTE, headers=AUTH, json=body)
@@ -199,7 +199,7 @@ async def test_a_failed_claim_stops_and_cannot_restart_or_be_reused(
 
 def test_an_unclaimed_slot_waits_to_connect_sleep_and_report(slot, monkeypatch):
     monkeypatch.setenv("GATEWAY_RELAY_URL", "wss://relay.example.com/relay")
-    monkeypatch.setenv("HERMES_SCALE_TO_ZERO", "1")
+    monkeypatch.setenv("SYNAPSE_SCALE_TO_ZERO", "1")
     monkeypatch.setenv("GATEWAY_RELAY_WAKE_URL", "https://alice.agents.example.com")
     monkeypatch.setenv("GATEWAY_STATUS_REPORT_URL", stamped_url(new_credential()))
     monkeypatch.setattr(relay, "_resolve_relay_identity_token", lambda: pytest.fail("asked for a login"))

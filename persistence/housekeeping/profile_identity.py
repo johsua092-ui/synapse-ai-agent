@@ -1,6 +1,6 @@
 """Profile identity lifecycle contract.
 
-A profile is an identity inside a store. The store carries that identity in two shapes: the ``agent:<profile>:`` KEY NAMESPACE on session keys (sessions, gateway routing entries, delivery obligations, topic bindings, the route and entry key of API binding and local creation receipts) and OWNER TAGS on rows (``sessions.profile_name``, ``gateway_heartbeats.profile``, ``delivery_obligations.adapter_profile``, the telegram topic tables' ``profile_name``), plus the ``profile`` field of stored origin payloads (session origins, routing payloads, receipt entries). A receipt's ``profile_id`` is the home that minted it and is never rewritten. Renaming a profile rewrites every shape at once; deleting one purges its bookkeeping. A caller working on several stores (the routing home and the profile home, hermes_cli/profile_identity.py:128, :228; gateway/run_profile_reconcile.py:675-720) opens one handle per store and calls the verb on each.
+A profile is an identity inside a store. The store carries that identity in two shapes: the ``agent:<profile>:`` KEY NAMESPACE on session keys (sessions, gateway routing entries, delivery obligations, topic bindings, the route and entry key of API binding and local creation receipts) and OWNER TAGS on rows (``sessions.profile_name``, ``gateway_heartbeats.profile``, ``delivery_obligations.adapter_profile``, the telegram topic tables' ``profile_name``), plus the ``profile`` field of stored origin payloads (session origins, routing payloads, receipt entries). A receipt's ``profile_id`` is the home that minted it and is never rewritten. Renaming a profile rewrites every shape at once; deleting one purges its bookkeeping. A caller working on several stores (the routing home and the profile home, synapse_cli/profile_identity.py:128, :228; gateway/run_profile_reconcile.py:675-720) opens one handle per store and calls the verb on each.
 
 Both verbs are one write transaction:
 
@@ -36,7 +36,7 @@ def rehome_text(text: str, pairs: list[tuple[str, str]]) -> str:
     longest match winning (a nested media directory, or a single file, is never split by its parent).
     An old text only matches where a path starts (``file://<old home>`` too), never inside a longer
     one (``/mnt/mirror<old home>/...`` stays). Nothing past a match is guessed at: a caller moving
-    paths between separators names each file (see ``hermes_cli.profile_transfer_receive``)."""
+    paths between separators names each file (see ``synapse_cli.profile_transfer_receive``)."""
     live = sorted(((old, new) for old, new in pairs if old in text), key=lambda pair: -len(pair[0]))
     if not live:
         return text

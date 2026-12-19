@@ -18,7 +18,7 @@ import {
   discoverCloudAgents,
   PORTAL_AGENTS_URL,
   transferAvailable
-} from '@/lib/hermes-cloud-agents'
+} from '@/lib/synapse-cloud-agents'
 import { hostHas } from '@/lib/host-capabilities'
 import { Archive, CloudUpload } from '@/lib/icons'
 import {
@@ -71,7 +71,7 @@ function UnavailableNote({ copy }: { copy: Copy }) {
   return <p className="mt-2 text-xs text-muted-foreground">{copy.unavailableHere}</p>
 }
 
-/** `hermes backup` of the whole Hermes home, saved to a file the user picks. Off, with the reason,
+/** `synapse backup` of the whole Synapse home, saved to a file the user picks. Off, with the reason,
  *  where the backend has no config.yaml to copy (`unavailable`). */
 function BackupCard({
   copy,
@@ -198,7 +198,7 @@ function useCloudAgents(
       const token: DiscoveryToken = { org: orgId, pending: true, view: 'list' }
       generation.current = token
       try {
-        // This Hermes's own Nous Portal login (Settings ▸ Providers) lists the machines and mints
+        // This Synapse's own Nous Portal login (Settings ▸ Providers) lists the machines and mints
         // each one's pass itself: no second sign-in. Without it, the desktop's own sign-in below.
         const install = orgId ? false : await viaInstallLogin(token)
         if (typeof install === 'string') {
@@ -592,7 +592,7 @@ export function BackupSettings() {
   const support = useHostSupport(profile)
   const unavailable = !support.configFile
 
-  // `?section=transfer` (the tray's Hermes Mobile offer): scroll to the transfer section and focus it
+  // `?section=transfer` (the tray's Synapse Mobile offer): scroll to the transfer section and focus it
   // once it renders. Its machine step is that section's first control.
   useDeepLinkHighlight({
     block: 'start',

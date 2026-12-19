@@ -16,10 +16,10 @@ const desktopRules = createRequire(import.meta.url)('../../oxlint-plugins/deskto
   default: { rules: Record<string, OxlintRule> }
 }
 
-const originalDesktop = window.hermesDesktop
+const originalDesktop = window.synapseDesktop
 
 afterEach(() => {
-  Object.defineProperty(window, 'hermesDesktop', {
+  Object.defineProperty(window, 'synapseDesktop', {
     configurable: true,
     value: originalDesktop,
     writable: true
@@ -27,9 +27,9 @@ afterEach(() => {
 })
 
 describe('DocsLink and external anchor click routing', () => {
-  it('routes Re-open verification page clicks and middle-clicks through hermesDesktop.openExternal', () => {
+  it('routes Re-open verification page clicks and middle-clicks through synapseDesktop.openExternal', () => {
     const openExternal = vi.fn().mockResolvedValue(undefined)
-    Object.defineProperty(window, 'hermesDesktop', {
+    Object.defineProperty(window, 'synapseDesktop', {
       configurable: true,
       value: { openExternal },
       writable: true
@@ -60,7 +60,7 @@ describe('DocsLink and external anchor click routing', () => {
   })
 
   it('leaves native anchor navigation alone when no desktop bridge is installed', () => {
-    Object.defineProperty(window, 'hermesDesktop', {
+    Object.defineProperty(window, 'synapseDesktop', {
       configurable: true,
       value: undefined,
       writable: true
@@ -79,7 +79,7 @@ describe('DocsLink and external anchor click routing', () => {
 
   it('skips when already defaultPrevented or href is empty', () => {
     const openExternal = vi.fn().mockResolvedValue(undefined)
-    Object.defineProperty(window, 'hermesDesktop', {
+    Object.defineProperty(window, 'synapseDesktop', {
       configurable: true,
       value: { openExternal },
       writable: true
@@ -96,7 +96,7 @@ describe('DocsLink and external anchor click routing', () => {
 
   it('fires on keyboard-synthesized click events via Testing Library fireEvent.click', () => {
     const openExternal = vi.fn().mockResolvedValue(undefined)
-    Object.defineProperty(window, 'hermesDesktop', {
+    Object.defineProperty(window, 'synapseDesktop', {
       configurable: true,
       value: { openExternal },
       writable: true
@@ -110,13 +110,13 @@ describe('DocsLink and external anchor click routing', () => {
   it('opens a StatusbarItemView dropdown href item once, runs onSelect, and closes the menu on click', () => {
     const openExternal = vi.fn().mockResolvedValue(undefined)
     const onSelect = vi.fn()
-    Object.defineProperty(window, 'hermesDesktop', {
+    Object.defineProperty(window, 'synapseDesktop', {
       configurable: true,
       value: { openExternal },
       writable: true
     })
 
-    const url = 'https://docs.nousresearch.com/hermes'
+    const url = 'https://docs.nousresearch.com/synapse'
     render(
       <MemoryRouter>
         <TooltipProvider>
@@ -124,7 +124,7 @@ describe('DocsLink and external anchor click routing', () => {
             item={{
               id: 'docs-menu',
               label: 'Help',
-              menuItems: [{ href: url, id: 'open-docs', label: 'Hermes Docs', onSelect }],
+              menuItems: [{ href: url, id: 'open-docs', label: 'Synapse Docs', onSelect }],
               variant: 'menu'
             }}
             navigate={vi.fn()}
@@ -134,13 +134,13 @@ describe('DocsLink and external anchor click routing', () => {
     )
 
     fireEvent.pointerDown(screen.getByRole('button', { name: 'Help' }), { button: 0, ctrlKey: false })
-    const link = screen.getByRole('link', { name: 'Hermes Docs' })
+    const link = screen.getByRole('link', { name: 'Synapse Docs' })
     fireEvent.click(link)
 
     expect(openExternal).toHaveBeenCalledTimes(1)
     expect(openExternal).toHaveBeenCalledWith(url)
     expect(onSelect).toHaveBeenCalledTimes(1)
-    expect(screen.queryByRole('link', { name: 'Hermes Docs' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Synapse Docs' })).toBeNull()
   })
 })
 

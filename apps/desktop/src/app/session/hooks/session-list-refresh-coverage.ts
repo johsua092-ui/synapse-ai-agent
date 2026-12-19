@@ -3,7 +3,7 @@
  *  `coveredSessionKeys` for primary `profile: 'all'` error remote overrides)
  *  plus owner-scoped error filtering and uncovered-connection carry-forward
  *  so `use-session-list-actions.ts` stays focused on list fetching and paging. */
-import type { SessionInfo } from '@/hermes'
+import type { SessionInfo } from '@/synapse'
 import { latestCoveredRows } from '@/store/covered-session-rows'
 import {
   deltaSessionExclusionKey,

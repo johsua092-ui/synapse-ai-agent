@@ -1,5 +1,5 @@
 /**
- * One long-lived remote command that exchanges newline-delimited JSON over SSH (`hermes gateway
+ * One long-lived remote command that exchanges newline-delimited JSON over SSH (`synapse gateway
  * tickets --serve --json`): the command answers a hello line, then one reply line per request line.
  *
  * `createChildLineStream` turns the ssh child `SshConnection.openLines` spawns into lines.

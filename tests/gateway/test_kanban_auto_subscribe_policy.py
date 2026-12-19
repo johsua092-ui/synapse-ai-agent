@@ -22,7 +22,7 @@ def _source():
 
 
 def _write_config(home: Path, enabled: bool | None) -> None:
-    from hermes_cli.config import atomic_config_write
+    from synapse_cli.config import atomic_config_write
 
     home.mkdir(parents=True, exist_ok=True)
     config = {} if enabled is None else {"kanban": {"auto_subscribe_on_create": enabled}}
@@ -34,11 +34,11 @@ async def test_slash_create_respects_profile_auto_subscribe_policy(tmp_path, mon
     from agent import secret_scope
     from gateway.platforms.event import MessageEvent
     from gateway.run import GatewayRunner, _profile_runtime_scope
-    from hermes_cli import kanban_db as kb, kanban_db_connect as kbc, kanban_db_notify as kbn
+    from synapse_cli import kanban_db as kb, kanban_db_connect as kbc, kanban_db_notify as kbn
 
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "disabled"))
-    monkeypatch.delenv("HERMES_KANBAN_DB", raising=False)
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / "disabled"))
+    monkeypatch.delenv("SYNAPSE_KANBAN_DB", raising=False)
     homes = {}
     for name, setting in (("disabled", False), ("enabled", True), ("default", None)):
         home = tmp_path / name
@@ -75,13 +75,13 @@ async def test_slash_create_respects_profile_auto_subscribe_policy(tmp_path, mon
 async def test_idempotent_create_preserves_explicit_delivery_mode(tmp_path, monkeypatch):
     from gateway.platforms.event import MessageEvent
     from gateway.run import GatewayRunner, _profile_runtime_scope
-    from hermes_cli import kanban_db as kb, kanban_db_connect as kbc, kanban_db_notify as kbn
+    from synapse_cli import kanban_db as kb, kanban_db_connect as kbc, kanban_db_notify as kbn
 
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     home = tmp_path / "home"
     _write_config(home, True)
-    monkeypatch.setenv("HERMES_HOME", str(home))
-    monkeypatch.delenv("HERMES_KANBAN_DB", raising=False)
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
+    monkeypatch.delenv("SYNAPSE_KANBAN_DB", raising=False)
 
     runner = GatewayRunner.__new__(GatewayRunner)
     source = _source()
@@ -114,13 +114,13 @@ async def test_idempotent_create_preserves_explicit_delivery_mode(tmp_path, monk
 async def test_unavailable_config_backend_does_not_stop_gateway(tmp_path, monkeypatch, phase):
     from gateway.platforms.event import MessageEvent
     from gateway.run import GatewayRunner, _profile_runtime_scope
-    from hermes_cli import kanban_db as kb, kanban_db_connect as kbc, kanban_db_notify as kbn
+    from synapse_cli import kanban_db as kb, kanban_db_connect as kbc, kanban_db_notify as kbn
 
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     home = tmp_path / "home"
     _write_config(home, True)
-    monkeypatch.setenv("HERMES_HOME", str(home))
-    monkeypatch.delenv("HERMES_KANBAN_DB", raising=False)
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
+    monkeypatch.delenv("SYNAPSE_KANBAN_DB", raising=False)
     runner = GatewayRunner.__new__(GatewayRunner)
     source = _source()
     auto_subscribe = runner._kanban_auto_subscribe
@@ -128,13 +128,13 @@ async def test_unavailable_config_backend_does_not_stop_gateway(tmp_path, monkey
     async def unavailable_during_subscription(event, task_id, board):
         # Change the real backend only after the real CLI has created the task.
         with monkeypatch.context() as backend:
-            backend.setenv("HERMES_CONFIG_BACKEND", "unavailable_for_test")
+            backend.setenv("SYNAPSE_CONFIG_BACKEND", "unavailable_for_test")
             return await auto_subscribe(event, task_id, board)
 
     with _profile_runtime_scope(home):
         with monkeypatch.context() as backend:
             if phase == "command":
-                backend.setenv("HERMES_CONFIG_BACKEND", "unavailable_for_test")
+                backend.setenv("SYNAPSE_CONFIG_BACKEND", "unavailable_for_test")
             else:
                 backend.setattr(runner, "_kanban_auto_subscribe", unavailable_during_subscription)
             reply = await runner._handle_kanban_command(

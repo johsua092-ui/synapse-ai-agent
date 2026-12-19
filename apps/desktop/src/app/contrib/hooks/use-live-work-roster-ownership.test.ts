@@ -2,7 +2,7 @@
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { HermesGateway, SessionInfo } from '@/hermes'
+import type { SynapseGateway, SessionInfo } from '@/synapse'
 import type * as GatewayStore from '@/store/gateway'
 import { $liveWorkRoster, $liveWorkRosterRoutes } from '@/store/live-work-roster'
 import { $portalProjectSessions, portalProjectCacheKey } from '@/store/portal-projects'
@@ -48,7 +48,7 @@ beforeEach(() => {
   h.request.mockReset()
   h.request.mockResolvedValue({ sessions: [] })
   _resetSessionOwnerHintsForTests({ storage: true })
-  $gateway.set({ request: vi.fn() } as unknown as HermesGateway)
+  $gateway.set({ request: vi.fn() } as unknown as SynapseGateway)
   $gatewayState.set('open')
   $liveWorkRoster.set({})
   $liveWorkRosterRoutes.set({})

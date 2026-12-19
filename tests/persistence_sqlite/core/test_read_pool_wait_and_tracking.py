@@ -55,7 +55,7 @@ def test_overflow_reader_waits_for_pooled_slot_instead_of_taking_writer_lock(db,
     rt = threading.Thread(target=overflow_reader)
     getattr(readpool_mod, "_pool_exhaustion_warned_at", {}).clear()
     try:
-        with caplog.at_level(logging.WARNING, logger="hermes_state"):
+        with caplog.at_level(logging.WARNING, logger="synapse_state"):
             wt.start()
             assert writer_locked.wait(timeout=2.0)
             rt.start()
@@ -120,7 +120,7 @@ def test_fallback_read_on_writer_lock_names_reader_in_writer_owner(db, monkeypat
         assert owner_thread == "test-fallback-reader"
         assert "slow_fallback_reader" in describe_site(owner_site)
 
-        with caplog.at_level(logging.WARNING, logger="hermes_state"):
+        with caplog.at_level(logging.WARNING, logger="synapse_state"):
             with pytest.raises(WriterMutexTimeout):
                 db._execute_write(lambda conn: None)
     finally:

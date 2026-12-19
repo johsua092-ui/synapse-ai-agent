@@ -112,7 +112,7 @@ async def probe(peer):
     if sys.argv[1] == 'multiplex':
         from agent.secret_scope import set_multiplex_active
         from gateway.profile_routing import ProfileRoute
-        state = Path(os.environ['HERMES_HOME'])
+        state = Path(os.environ['SYNAPSE_HOME'])
         transport = state / 'profiles' / 'transport'
         transport.mkdir(parents=True)
         (state / '.env').write_text('DISCORD_ALLOWED_ROLES=999\n')
@@ -183,7 +183,7 @@ async def probe(peer):
                                                             user_id='200', role_authorized=True))
         await send(dm('default-deny'))
         assert len(peer.requests) == 3 and guild.calls == calls
-        config = Path(os.environ['HERMES_HOME'], 'config.yaml')
+        config = Path(os.environ['SYNAPSE_HOME'], 'config.yaml')
         original = config.read_text()
         config.write_text(original + '\ndiscord:\n  dm_role_auth_guild: 100\n')
         await send(dm('opted-in'))
@@ -204,9 +204,9 @@ if __name__ == '__main__':
     base_url = f'http://127.0.0.1:{peer.server_port}/v1'
     os.environ.update(OPENAI_API_KEY='explicit-loopback-fixture', OPENAI_BASE_URL=base_url,
                       DISCORD_ALLOWED_ROLES='700')
-    Path(os.environ['HERMES_HOME'], 'config.yaml').write_text(
+    Path(os.environ['SYNAPSE_HOME'], 'config.yaml').write_text(
         f'model:\n  default: local-wire-stub\n  provider: custom\n  base_url: {base_url}\n'
-        f'auxiliary:\n  title_generation:\n    enabled: false\nterminal:\n  cwd: {os.environ["HERMES_HOME"]}\n')
+        f'auxiliary:\n  title_generation:\n    enabled: false\nterminal:\n  cwd: {os.environ["SYNAPSE_HOME"]}\n')
     status = 0
     try:
         asyncio.run(probe(peer))

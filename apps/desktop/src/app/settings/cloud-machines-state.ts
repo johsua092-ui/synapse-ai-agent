@@ -15,16 +15,16 @@ import type {
 
 import type { CloudMachinesCopy } from './cloud-machines-copy'
 
-let native: null | { api: Window['hermesDesktop']['api']; bridge: CloudMachinesBridge } = null
+let native: null | { api: Window['synapseDesktop']['api']; bridge: CloudMachinesBridge } = null
 
 /**
- * The one Hermes Cloud machines bridge: the renderer's REST client over the attached gateway.
+ * The one Synapse Cloud machines bridge: the renderer's REST client over the attached gateway.
  * The Webapp's browser bridge builds it over the serving gateway (`cloud.machines`); native
  * Desktop builds it here over its api transport, to the local gateway only (it holds the install's
  * Nous login; `toLocalGateway`).
  */
 export function cloudMachinesBridge(): CloudMachinesBridge | undefined {
-  const desktop = window.hermesDesktop
+  const desktop = window.synapseDesktop
 
   if (!hostHas('gatewayManagement')) {
     return desktop?.cloud?.machines
@@ -49,14 +49,14 @@ export type CloudMachinesLoad =
   | { snapshot: CloudMachinesSnapshot; state: 'ready' }
 
 /** A failed first read, by code: no gateway at all, or one too old to have `/api/cloud/machines`
- *  (Desktop and its Hermes update separately; a Retry cannot add the route). */
+ *  (Desktop and its Synapse update separately; a Retry cannot add the route). */
 const FAILED_STATES: Record<string, Exclude<CloudMachinesLoad['state'], 'loading' | 'ready'>> = {
   [NO_GATEWAY_CODE]: 'unreachable',
   [ROUTE_MISSING_CODE]: 'tooOld'
 }
 
 /**
- * The signed-in Hermes Cloud account and its machines. The first read is the main process's
+ * The signed-in Synapse Cloud account and its machines. The first read is the main process's
  * snapshot (never the network); after that `onChanged` replaces it in place, without a spinner.
  */
 export function useCloudMachines(bridge: CloudMachinesBridge | undefined) {
@@ -147,7 +147,7 @@ export function isSelfMachine(
   return machine.self || (snapshot.self.machineId !== null && machine.id === snapshot.self.machineId)
 }
 
-/** Which account and machine a saved connection came from, when Hermes saved it automatically. */
+/** Which account and machine a saved connection came from, when Synapse saved it automatically. */
 export interface CloudConnectionOrigin {
   account: CloudAccountSnapshot['account']
   machine: CloudMachine

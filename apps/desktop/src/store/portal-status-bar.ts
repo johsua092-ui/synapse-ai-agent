@@ -9,7 +9,7 @@ import { $portalShell } from './shell-variant'
 // the readouts that describe the chat being worked in, as chips in the canvas under the workspace
 // frame, with a toggle at their end. The rest of the classic bar stays in the rail's System popover.
 // Its own preference, so collapsing it never touches the classic bar's visibility.
-const $portalStatusBarPref = persistentAtom('hermes.desktop.portalStatusBar.v1', true, Codecs.bool)
+const $portalStatusBarPref = persistentAtom('synapse.desktop.portalStatusBar.v1', true, Codecs.bool)
 
 // Open by default with developer chrome only: Simple rests it collapsed, and its toggle there opens
 // it for the session (interface-mode.ts).

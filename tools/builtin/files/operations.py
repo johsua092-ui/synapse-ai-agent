@@ -147,16 +147,16 @@ IMAGE_EXTENSIONS = {'.png', '.jpg', '.jpeg', '.gif', '.webp', '.bmp', '.ico'}
 
 # Echoed by the size probe when the path exists but is not a regular file.
 # `wc -c` prints only digits, so this can never collide with a real size.
-NOT_REGULAR_SENTINEL = "__hermes_not_regular__"
+NOT_REGULAR_SENTINEL = "__synapse_not_regular__"
 
 # Echoed by the compound read/write probes when the path does not exist. A
 # compound command only reports its *last* exit status, so the missing-file
 # signal that ``_probe_regular_file`` carries in ``exit 1`` travels in-band.
-MISSING_SENTINEL = "__hermes_missing__"
+MISSING_SENTINEL = "__synapse_missing__"
 
-_READ_SENTINEL_PREFIX = "__HERMES_RF_"
-_WRITE_SENTINEL_PREFIX = "__HERMES_WF_"
-_BYTES_SENTINEL_PREFIX = "__HERMES_RB_"
+_READ_SENTINEL_PREFIX = "__SYNAPSE_RF_"
+_WRITE_SENTINEL_PREFIX = "__SYNAPSE_WF_"
+_BYTES_SENTINEL_PREFIX = "__SYNAPSE_RB_"
 
 # read_file_raw loads the whole file into memory (no paging). Cap it so a huge
 # target - reached via the write path's per-path lock, among others - can't
@@ -270,8 +270,8 @@ class Shell:
         """Whether ``read_file`` and ``search_files`` may bypass the shell: only POSIX + a backend whose
         files are the host's (``uses_host_filesystem``: the file is on this host, path already native;
         Windows keeps the shell path since the file tools hold Git-Bash-style paths there).
-        ``HERMES_NATIVE_FILE_READ=0`` turns the fast path off."""
-        flag = os.environ.get("HERMES_NATIVE_FILE_READ", "1").strip().lower()
+        ``SYNAPSE_NATIVE_FILE_READ=0`` turns the fast path off."""
+        flag = os.environ.get("SYNAPSE_NATIVE_FILE_READ", "1").strip().lower()
         if flag in ("0", "false", "no", "off"):
             return False
         return sys.platform != "win32" and self.host_fs
@@ -364,7 +364,7 @@ class Shell:
         if cached:
             return cached
 
-        # A host search is Hermes's own work, so it runs the pinned ripgrep, never the
+        # A host search is Synapse's own work, so it runs the pinned ripgrep, never the
         # first rg on the terminal PATH, where the user's tools come first.
         on_host = self.host_fs
         bundled = _bundled_rg() if on_host else None
@@ -425,7 +425,7 @@ class Shell:
     def quote_native(self, arg: str) -> str:
 
         """Quote a path for a NATIVE Windows binary (rg, node, git ...): those don't
-        understand the MSYS ``/c/...`` form and Hermes disables MSYS argument
+        understand the MSYS ``/c/...`` form and Synapse disables MSYS argument
         conversion, so nothing translates it back (→ ``os error 3``). ``C:/Users/x``
         is accepted by every layer. The device running the binary can differ from the gateway."""
         if getattr(self.env, "uses_windows_native_paths", _IS_WINDOWS) and arg:
@@ -792,7 +792,7 @@ class ShellFileOperations(FileOperations):
             return ExecuteResult(stdout=error or "", exit_code=1 if error else 0)
         q_path = self._escape_shell_arg(path)
         q_parent = self._escape_shell_arg(os.path.dirname(path) or ".")
-        tmpl = self._escape_shell_arg(".hermes-tmp.XXXXXX")
+        tmpl = self._escape_shell_arg(".synapse-tmp.XXXXXX")
         script = (
             "set -e; "
             # One shell script, fully quoted. Notes: - `mkdir -p "$d"` is folded in here so the parent
@@ -817,8 +817,8 @@ class ShellFileOperations(FileOperations):
             "fi; "
             'mkdir -p "$d"; '
             'tmp="$(mktemp -p "$d" ' + tmpl + ' 2>/dev/null '
-            '|| mktemp "$d/.hermes-tmp.$$.XXXXXX" 2>/dev/null '
-            '|| { tmp="$d/.hermes-tmp.$$"; : > "$tmp" && echo "$tmp"; })"; '
+            '|| mktemp "$d/.synapse-tmp.$$.XXXXXX" 2>/dev/null '
+            '|| { tmp="$d/.synapse-tmp.$$"; : > "$tmp" && echo "$tmp"; })"; '
             '[ -n "$tmp" ] || { echo "atomic write: could not create temp file" >&2; exit 1; }; '
             "trap 'rm -f \\\"$tmp\\\"' EXIT; "
             'if [ -e "$t" ]; then '
@@ -960,7 +960,7 @@ class ShellFileOperations(FileOperations):
             "try:\n"
             "    size = os.path.getsize(p)\n"
             "    if size > MAX:\n"
-            "        print('HERMES_UTF16:NO'); sys.exit(0)\n"
+            "        print('SYNAPSE_UTF16:NO'); sys.exit(0)\n"
             "    with open(p, 'rb') as f:\n"
             "        data = f.read()\n"
             "    sample = data[:SAMPLE]\n"
@@ -977,7 +977,7 @@ class ShellFileOperations(FileOperations):
             "        elif odd == 0 and even >= 2:\n"
             "            enc = 'utf-16-be'\n"
             "    if enc is None:\n"
-            "        print('HERMES_UTF16:NO'); sys.exit(0)\n"
+            "        print('SYNAPSE_UTF16:NO'); sys.exit(0)\n"
             "    text = data.decode(enc, 'replace')\n"
             "    if text[:1] == '\\ufeff':\n"
             "        text = text[1:]\n"
@@ -988,10 +988,10 @@ class ShellFileOperations(FileOperations):
             "    total = len(lines)\n"
             "    sel = lines[offset - 1: offset - 1 + limit]\n"
             "    out = {'total_lines': total, 'encoding': enc, 'lines': sel}\n"
-            "    print('HERMES_UTF16:OK')\n"
+            "    print('SYNAPSE_UTF16:OK')\n"
             "    print(json.dumps(out, ensure_ascii=True))\n"
             "except Exception:\n"
-            "    print('HERMES_UTF16:NO'); sys.exit(0)\n"
+            "    print('SYNAPSE_UTF16:NO'); sys.exit(0)\n"
         )
 
         result = self._exec_python_snippet(snippet)
@@ -999,10 +999,10 @@ class ShellFileOperations(FileOperations):
             result = self._exec_python_snippet(snippet, py="python")
 
         stdout = _strip_terminal_fence_leaks(result.stdout or "")
-        marker = stdout.find("HERMES_UTF16:OK")
+        marker = stdout.find("SYNAPSE_UTF16:OK")
         if result.exit_code != 0 or marker < 0:
             return None
-        payload = stdout[marker + len("HERMES_UTF16:OK"):].strip()
+        payload = stdout[marker + len("SYNAPSE_UTF16:OK"):].strip()
         try:
             data = json.loads(payload.split("\n", 1)[0] if "\n" in payload else payload)
             page_lines = [str(line) for line in data["lines"]]
@@ -1451,7 +1451,7 @@ class ShellFileOperations(FileOperations):
             err_out = failed.stdout if failed is not None else "unknown error"
             return ReadResult(error=f"Failed to read file: {err_out}",
                               _too_large=isinstance(failed, _TooLarge))
-        # V4A writes this back, so no display cleanup (nothing has emitted the __HERMES_FENCE_ wrapper it
+        # V4A writes this back, so no display cleanup (nothing has emitted the __SYNAPSE_FENCE_ wrapper it
         # targets since d684d7ee7e; it can only eat the file's own escape bytes), and surrogateescape
         # so write_file's encode restores any byte past the sample that UTF-8 cannot decode (#79178).
         # Strip a leading BOM (a phantom U+FEFF defeats an exact first-line match);

@@ -8,7 +8,7 @@ import { $sessions, $unreadFinishedSessionIds } from '@/store/session'
 import { clearAllSessionStates, publishSessionState } from '@/store/session-states'
 import { setPortalPreferred } from '@/store/shell-variant'
 import { makeCwdSession } from '@/test/session-info'
-import type { SessionInfo } from '@/types/hermes'
+import type { SessionInfo } from '@/types/synapse'
 
 import { SessionTileTabLead } from './session-tile'
 

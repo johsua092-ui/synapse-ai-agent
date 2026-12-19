@@ -8,7 +8,7 @@ handoff/kanban watchers, shared ingress) already reads ``profiles_to_serve()`` /
 live, so reconciling those three is enough for a profile created after boot to be served.
 
 ``reconcile_served_profiles`` runs on the loop under one lock, triggered by the ``rescan-profiles`` control
-verb (``hermes_cli/profiles.py`` create/delete fire it through the control socket) and by the supervised
+verb (``synapse_cli/profiles.py`` create/delete fire it through the control socket) and by the supervised
 ``_profile_reconcile_watcher`` every ``_PROFILE_RESCAN_INTERVAL_SECS`` as the safety net. A served profile whose ``config.yaml``/``.env``
 changed since its adapters were last built is re-scanned too: creators make the profile first and add the
 bot token afterwards, and without this an adapter-less profile would stay adapter-less forever.
@@ -28,7 +28,7 @@ from typing import Any, Dict, Optional
 
 from gateway.run_platform_reconcile import GatewayPlatformReconcileMixin
 from gateway.run_shutdown import _log_suppressed
-from hermes_cli.config_backend import ConfigBackendUnavailable
+from synapse_cli.config_backend import ConfigBackendUnavailable
 from utils import file_cache_version
 
 logger = logging.getLogger(__name__)
@@ -55,7 +55,7 @@ def profile_serve_signature(home: Path) -> tuple:
     digest going empty would read as a change and reconnect the profile's adapters. A remote layer
     changes with no local file change, so its signature is the backend's version. A config backend
     outage raises ``ConfigBackendUnavailable``; the reconcile cycle contains it and retries."""
-    from hermes_cli.config_backend import config_version_or_none, supports_file_tooling
+    from synapse_cli.config_backend import config_version_or_none, supports_file_tooling
     cfg = Path(home) / "config.yaml"
     sig = [_stat_signature(cfg) if supports_file_tooling() else config_version_or_none(cfg)]
     for name in _PROFILE_SIGNATURE_FILES:
@@ -83,7 +83,7 @@ async def _profiles_to_serve_off_loop(**flags) -> list[tuple[str, Path]]:
     """``profiles_to_serve(multiplex=True, **flags)`` in a worker thread: the listing stats every
     profile's ``config.yaml`` and parked marker, and under host memory starvation one such stat on
     the loop outlasted the liveness watchdog, which exited the gateway with code 75 (#165417)."""
-    from hermes_cli.profiles import profiles_to_serve
+    from synapse_cli.profiles import profiles_to_serve
     return await asyncio.to_thread(partial(profiles_to_serve, multiplex=True, **flags))
 
 
@@ -91,14 +91,14 @@ def _added_profile_candidate() -> Optional[Path]:
     """Blocking preflight of ``_multiplex_for_added_profile``: the launch home when this gateway is
     standalone only because the host had one profile and a second one (counting parked and
     run-elsewhere profiles, which can come back without a host restart) exists now, else None."""
-    from hermes_cli.gateway_multiplex_mode import (
+    from synapse_cli.gateway_multiplex_mode import (
         AUTO_MIGRATION_OPTED_OUT_REASON, SINGLE_PROFILE_REASON, recorded_standalone_reason)
-    from hermes_cli.profiles import profiles_to_serve
-    from hermes_constants import get_default_hermes_root, get_process_hermes_home
+    from synapse_cli.profiles import profiles_to_serve
+    from synapse_constants import get_default_synapse_root, get_process_synapse_home
     if recorded_standalone_reason() not in (SINGLE_PROFILE_REASON, AUTO_MIGRATION_OPTED_OUT_REASON):
         return None
-    launch = get_process_hermes_home().resolve()
-    if launch != get_default_hermes_root().resolve():
+    launch = get_process_synapse_home().resolve()
+    if launch != get_default_synapse_root().resolve():
         return None  # only the default home runs the multiplexer (``_launch_home_may_multiplex``)
     if len(profiles_to_serve(multiplex=True, include_parked=True, include_run_elsewhere=True)) < 2:
         return None
@@ -108,8 +108,8 @@ def _added_profile_candidate() -> Optional[Path]:
 def _added_profile_blocker(launch: Path) -> Optional[str]:
     """Why a single-profile boot must not start multiplexing now that a second profile exists: the
     ``gateway.auto_multiplex_migration: false`` opt-out on the default profile, else boot's preflight."""
-    from hermes_cli.gateway_migrate_guards import auto_migration_opted_out
-    from hermes_cli.gateway_multiplex_mode import AUTO_MIGRATION_OPTED_OUT_REASON, implicit_multiplex_blocker
+    from synapse_cli.gateway_migrate_guards import auto_migration_opted_out
+    from synapse_cli.gateway_multiplex_mode import AUTO_MIGRATION_OPTED_OUT_REASON, implicit_multiplex_blocker
     if auto_migration_opted_out(launch):
         return AUTO_MIGRATION_OPTED_OUT_REASON
     return implicit_multiplex_blocker()
@@ -188,8 +188,8 @@ class GatewayProfileReconcileMixin(GatewayPlatformReconcileMixin):
         changed since the last tick, under that home's scope: hooks consented since start register, revoked ones stop
         firing. A home seen for the first time syncs once (consent may have landed after startup
         registered). Hook registration only: adapters and sessions are never touched."""
-        from hermes_constants import get_process_hermes_home
-        homes = {Path(h) for h in (get_process_hermes_home(), *(self._served_profile_homes or {}).values())}
+        from synapse_constants import get_process_synapse_home
+        homes = {Path(h) for h in (get_process_synapse_home(), *(self._served_profile_homes or {}).values())}
         self._hook_consent_signatures = await asyncio.to_thread(
             self._resync_changed_hook_consent, homes, self._hook_consent_signatures or {})
 
@@ -429,7 +429,7 @@ class GatewayProfileReconcileMixin(GatewayPlatformReconcileMixin):
     async def _multiplex_for_added_profile(self) -> bool:
         """Start multiplexing in place when this gateway booted standalone ONLY because the host had
         one profile and a second now exists (#141623). Boot settles the mode once, so without this a
-        profile created afterwards (Desktop's New Agent, ``hermes profile create``) was never served:
+        profile created afterwards (Desktop's New Agent, ``synapse profile create``) was never served:
         every ticket, session and delete for it was refused until a manual restart.
 
         No restart and no drain: the launch env is frozen and unscoped secret reads fail closed
@@ -441,7 +441,7 @@ class GatewayProfileReconcileMixin(GatewayPlatformReconcileMixin):
         latched, so the next rescan or watcher tick retries once the blocker clears. The switch is an
         automatic migration, so ``gateway.auto_multiplex_migration: false`` holds it back the same way
         (re-read on every rescan: setting it back to true converges without a restart). True when armed."""
-        from hermes_cli.gateway_multiplex_mode import (
+        from synapse_cli.gateway_multiplex_mode import (
             AUTO_MIGRATION_OPTED_OUT_REASON, MultiplexDecision, log_multiplex_decision, record_multiplex_decision)
         # Serialized with reconcile: a second rescan (watcher + creator) resuming mid-activation
         # reset the reservation the first one's reconcile had already grown.
@@ -468,11 +468,11 @@ class GatewayProfileReconcileMixin(GatewayPlatformReconcileMixin):
             launch_signature = await asyncio.to_thread(profile_serve_signature, launch)
             if not self._running or getattr(self, "_draining", False):
                 return False  # shutdown began during the preflight awaits
-            from hermes_constants import hermes_home_key
+            from synapse_constants import synapse_home_key
             from tools.mcp.models import rekey_unscoped_connections
             from tui_gateway.launch_profile_policy import activate_multi_profile_hosting
             activate_multi_profile_hosting()
-            rekey_unscoped_connections(hermes_home_key(launch))
+            rekey_unscoped_connections(synapse_home_key(launch))
             self.config.multiplex_profiles = True
             self.config._runtime_profile_homes = (("default", launch),)
             registry = getattr(self, "session_authorities", None)
@@ -644,11 +644,11 @@ class GatewayProfileReconcileMixin(GatewayPlatformReconcileMixin):
                 # ``asyncio.to_thread`` copies the context, so the surrounding
                 # ``_profile_runtime_scope`` home/secret override stays visible in the worker.
                 with _log_suppressed(logging.DEBUG, "scoped MCP shutdown failed", exc_info=True):
-                    from hermes_constants import hermes_home_key
+                    from synapse_constants import synapse_home_key
                     from tools.mcp.runtime import shutdown_mcp_servers
-                    await asyncio.to_thread(shutdown_mcp_servers, scope=hermes_home_key(home))
+                    await asyncio.to_thread(shutdown_mcp_servers, scope=synapse_home_key(home))
                 with _log_suppressed(logging.DEBUG, "profile log handler release failed", exc_info=True):
-                    from hermes_logging import release_profile_log_handlers
+                    from synapse_logging import release_profile_log_handlers
                     await asyncio.to_thread(release_profile_log_handlers, home)
             finally:
                 release_profile_home(self, home)
@@ -660,7 +660,7 @@ def _profile_lifecycle_verb(runner, *, serve: bool):
     loop = asyncio.get_running_loop()
 
     async def apply(name):
-        from hermes_cli.profiles import profile_is_parked
+        from synapse_cli.profiles import profile_is_parked
         if not runner._multiplex_on() or not runner._running or runner._served_profile_homes is None:
             return {"error": "host multiplexer is not ready"}
         async with runner._reconcile_lock():
@@ -757,7 +757,7 @@ def _for_each_served_profile(runner, body) -> None:
     """Run ``body(profile_label)`` once per served profile, inside that profile's runtime scope.
 
     Housekeeping runs on a bare thread with no turn on the stack, so nothing binds a profile for it:
-    ``get_hermes_home()`` and ``get_secret()`` see the LAUNCH profile's values, and under
+    ``get_synapse_home()`` and ``get_secret()`` see the LAUNCH profile's values, and under
     ``gateway.multiplex_profiles`` a fail-closed credential read logs ``no profile secret scope on a
     multiplexed call`` on every tick (the skills-sync pulls resolved Nous credentials this way, four
     WARNINGs per hourly tick per chore). A single-profile gateway runs ``body`` once, unscoped:
@@ -845,7 +845,7 @@ def _refresh_live_local_policies(runner, profile_dir: Path, profile_store) -> No
 
 
 def migrate_profile_identity_verb(runner):
-    """Build the ``migrate-profile-identity`` control-verb handler for ``hermes profile rename``
+    """Build the ``migrate-profile-identity`` control-verb handler for ``synapse profile rename``
     (#111926). The live multiplexer owns the routing index in memory and writes it back
     periodically, so a CLI-side rewrite of ``agent:<old>:*`` would be clobbered on the next save;
     the CLI therefore asks this process to rekey both durable stores AND ``SessionStore._entries``.
@@ -887,7 +887,7 @@ def migrate_profile_identity_verb(runner):
 
 
 def purge_profile_identity_verb(runner):
-    """Build the ``purge-profile-identity`` control-verb handler for ``hermes profile delete``
+    """Build the ``purge-profile-identity`` control-verb handler for ``synapse profile delete``
     (#111926, delete side). The live multiplexer owns the routing index in memory and writes it back
     periodically, so a CLI-side DELETE of ``agent:<name>:*`` rows would be undone by its next save;
     the CLI therefore asks this process to drop the durable rows AND ``SessionStore._entries``.

@@ -64,14 +64,14 @@ async def test_profile_bound_dynamic_webhook_admits_from_listener_store(tmp_path
     from gateway.session_authorities import SessionAuthorities
     from persistence_assembly import close_stores_under
 
-    owner = (tmp_path / "hermes").resolve()
+    owner = (tmp_path / "synapse").resolve()
     worker = owner / "profiles" / "worker"
     worker.mkdir(parents=True)
     homes = [("default", owner), ("worker", worker)]
-    monkeypatch.setenv("HERMES_HOME", str(owner))
-    monkeypatch.setattr("hermes_cli.profiles._get_default_hermes_home", lambda: owner)
-    monkeypatch.setattr("hermes_cli.profiles._get_profiles_root", lambda: owner / "profiles")
-    monkeypatch.setattr("hermes_cli.profiles.profiles_to_serve", lambda *args, **kwargs: homes)
+    monkeypatch.setenv("SYNAPSE_HOME", str(owner))
+    monkeypatch.setattr("synapse_cli.profiles._get_default_synapse_home", lambda: owner)
+    monkeypatch.setattr("synapse_cli.profiles._get_profiles_root", lambda: owner / "profiles")
+    monkeypatch.setattr("synapse_cli.profiles.profiles_to_serve", lambda *args, **kwargs: homes)
     (owner / "webhook_subscriptions.json").write_text(json.dumps({
         "fixture": {"profile": "worker", "secret": "worker-secret", "prompt": "{text}", "deliver": "log"}
     }), encoding="utf-8")
@@ -117,13 +117,13 @@ async def test_profile_bound_dynamic_webhook_admits_from_listener_store(tmp_path
 
 
 def test_dynamic_webhook_routes_follow_pinned_launch_home_under_mirrored_env_and_scope(tmp_path, monkeypatch):
-    """Mirrored HERMES_HOME + pin_process_hermes_home() and routed-profile overrides keep the launch registry."""
+    """Mirrored SYNAPSE_HOME + pin_process_synapse_home() and routed-profile overrides keep the launch registry."""
     from gateway.platforms.webhook import _WebhookDeliveryIdentity
     from gateway.platforms.webhook_delivery import route_digest
-    from hermes_constants import (
-        pin_process_hermes_home,
-        reset_hermes_home_override,
-        set_hermes_home_override,
+    from synapse_constants import (
+        pin_process_synapse_home,
+        reset_synapse_home_override,
+        set_synapse_home_override,
     )
 
     launch = (tmp_path / "launch").resolve()
@@ -140,8 +140,8 @@ def test_dynamic_webhook_routes_follow_pinned_launch_home_under_mirrored_env_and
     ).hexdigest()
     chat_id = _WebhookDeliveryIdentity.from_parts("worker", "dyn-route", "d1").session_chat_id
 
-    monkeypatch.setenv("HERMES_HOME", str(routed))
-    pin_process_hermes_home(launch)
+    monkeypatch.setenv("SYNAPSE_HOME", str(routed))
+    pin_process_synapse_home(launch)
     try:
         adapter = WebhookAdapter(PlatformConfig(enabled=True, extra={"routes": {"static-route": static_route}}))
         adapter._reload_dynamic_routes()
@@ -149,16 +149,16 @@ def test_dynamic_webhook_routes_follow_pinned_launch_home_under_mirrored_env_and
         assert set(adapter._routes) == {"dyn-route", "static-route"}
         assert route_digest(adapter, chat_id) == expected_digest
 
-        token = set_hermes_home_override(routed)
+        token = set_synapse_home_override(routed)
         try:
             adapter._reload_dynamic_routes()
             assert "dyn-route" in adapter._dynamic_routes
             assert set(adapter._routes) == {"dyn-route", "static-route"}
             assert route_digest(adapter, chat_id) == expected_digest
         finally:
-            reset_hermes_home_override(token)
+            reset_synapse_home_override(token)
     finally:
-        pin_process_hermes_home(None)
+        pin_process_synapse_home(None)
 
 
 @pytest.mark.asyncio

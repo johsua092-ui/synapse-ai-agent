@@ -63,11 +63,11 @@ class TestRunConversation:
                 return_value="/profile",
             ),
             patch(
-                "hermes_cli.observability.relay_shared_metrics.start_task_run",
+                "synapse_cli.observability.relay_shared_metrics.start_task_run",
                 side_effect=start_error,
             ),
             patch(
-                "hermes_cli.observability.relay_shared_metrics.finish_task_run"
+                "synapse_cli.observability.relay_shared_metrics.finish_task_run"
             ) as finish_task_run,
             patch("agent.conversation_loop.run_conversation") as run_conversation,
         ):
@@ -263,10 +263,10 @@ class TestRunConversation:
         with (
             patch("tools.calls.handle_function_call", return_value="search result"),
             patch(
-                "hermes_cli.lifecycle.has_hook",
+                "synapse_cli.lifecycle.has_hook",
                 side_effect=lambda name: name in {"pre_api_request", "post_api_request"},
             ),
-            patch("hermes_cli.lifecycle.invoke_hook", side_effect=_record_hook),
+            patch("synapse_cli.lifecycle.invoke_hook", side_effect=_record_hook),
             patch.object(agent, "_persist_session"),
             patch.object(agent, "_save_trajectory"),
             patch.object(agent, "_cleanup_task_resources"),
@@ -310,10 +310,10 @@ class TestRunConversation:
                 return_value=failed_result,
             ),
             patch(
-                "hermes_cli.observability.relay_shared_metrics.start_task_run",
+                "synapse_cli.observability.relay_shared_metrics.start_task_run",
             ),
             patch(
-                "hermes_cli.observability.relay_shared_metrics.finish_task_run",
+                "synapse_cli.observability.relay_shared_metrics.finish_task_run",
                 side_effect=lambda **_kwargs: order.append("metrics"),
             ),
             patch.object(
@@ -350,12 +350,12 @@ class TestRunConversation:
             payload_counts["response"] += 1
             return {}
 
-        monkeypatch.setattr("hermes_cli.lifecycle.has_hook", _has_hook)
+        monkeypatch.setattr("synapse_cli.lifecycle.has_hook", _has_hook)
         monkeypatch.setattr(agent, "_api_request_payload_for_hook", _request_payload)
         monkeypatch.setattr(agent, "_api_response_payload_for_hook", _response_payload)
 
         with (
-            patch("hermes_cli.lifecycle.invoke_hook", return_value=[]),
+            patch("synapse_cli.lifecycle.invoke_hook", return_value=[]),
             patch.object(agent, "_persist_session"),
             patch.object(agent, "_save_trajectory"),
             patch.object(agent, "_cleanup_task_resources"),

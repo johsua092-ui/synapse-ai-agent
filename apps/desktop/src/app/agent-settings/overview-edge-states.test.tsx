@@ -12,7 +12,7 @@ import type * as Gateway from '@/store/gateway'
 import { registerGatewayReconnect } from '@/store/gateway-reconnect'
 import { previewInterfaceMode } from '@/store/interface-mode'
 import { $gatewayState } from '@/store/session'
-import type { SkillInfo, ToolsetInfo } from '@/types/hermes'
+import type { SkillInfo, ToolsetInfo } from '@/types/synapse'
 
 import type * as ToolsetsData from '../capabilities/toolsets/toolsets-data'
 
@@ -48,7 +48,7 @@ vi.mock('../capabilities/toolsets/toolsets-data', async importOriginal => ({
   ...(await importOriginal<typeof ToolsetsData>()),
   useToolsetsQuery: () => state.tools
 }))
-vi.mock('../hooks/use-config-record', () => ({ useHermesConfigRecord: () => state.config }))
+vi.mock('../hooks/use-config-record', () => ({ useSynapseConfigRecord: () => state.config }))
 vi.mock('./overview-actions', () => ({ AgentOverviewActions: () => null }))
 vi.mock('./default-agent', () => ({ useIsDefaultAgent: () => false }))
 vi.mock('./data', async importOriginal => ({
@@ -445,7 +445,7 @@ describe('agent Overview · Advanced Workspace row', () => {
             onClose={vi.fn()}
             onOpenChat={vi.fn()}
             owner={owner}
-            profile={{ name: 'research', path: '/home/u/.hermes/profiles/research' } as never}
+            profile={{ name: 'research', path: '/home/u/.synapse/profiles/research' } as never}
           />
         </MemoryRouter>
       </QueryClientProvider>

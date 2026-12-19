@@ -36,7 +36,7 @@ import { fileURLToPath } from 'node:url';
  * strings, so they are types, not conventions.
  *
  * @typedef {'latest'} InstallerVersion
- *   The artifact published on the website right now -- Hermes-Setup.exe has
+ *   The artifact published on the website right now -- Synapse-Setup.exe has
  *   no versioned archive yet. Widen this union when one exists.
  * @typedef {'installer-script' | 'installer-script+desktop' | 'desktop-installer' | 'packaged-app'} InstallMethod
  *   installer-script is the platform's one-liner (curl | bash on
@@ -47,7 +47,7 @@ import { fileURLToPath } from 'node:url';
  *   builds into the checkout without registering an OS entry point;
  *   packaged-app installs a signed bundle. Its native in-app update pair
  *   is declared separately, not crossed with source-checkout update methods.
- * @typedef {InstallMethod | 'hermes-update' | 'open-app-update' | 'hermes-desktop-app-update'} UpdateMethod
+ * @typedef {InstallMethod | 'synapse-update' | 'open-app-update' | 'synapse-desktop-app-update'} UpdateMethod
  *   Every install method doubles as an update method (re-run it over the
  *   existing install), plus the updater CLI and the two app-update
  *   variants. The variants differ by launch surface: open-app-update
@@ -55,8 +55,8 @@ import { fileURLToPath } from 'node:url';
  *   (Start Menu / Desktop shortcuts) -- today only the windows desktop
  *   installer's stage registers one (install.sh --include-desktop
  *   builds the app but registers nothing), so these legs pair with a
- *   desktop-installer install; hermes-desktop-app-update starts the app
- *   via `hermes desktop`, which every install method provides on every
+ *   desktop-installer install; synapse-desktop-app-update starts the app
+ *   via `synapse desktop`, which every install method provides on every
  *   OS that ships the desktop app. Both then update through the app's
  *   own Update button.
  * @typedef {'linux' | 'windows' | 'macos'} Os
@@ -142,13 +142,13 @@ function startLabel(from, to) {
 export const SPEC = {
   windows: {
     install: [
-      // irm https://hermes.nousresearch.com/install.ps1 | iex
+      // irm https://synapse.nousresearch.com/install.ps1 | iex
       { method: 'installer-script' },
-      // The same one-liner with -IncludeDesktop: builds Hermes.exe AND
+      // The same one-liner with -IncludeDesktop: builds Synapse.exe AND
       // registers Start Menu / Desktop shortcuts, so it is a second real
       // path to a hand-launchable app.
       { method: 'installer-script+desktop' },
-      // Website Hermes-Setup.exe, clicked through the GUI.
+      // Website Synapse-Setup.exe, clicked through the GUI.
       { method: 'desktop-installer', versions: ['latest'] },
     ],
     update: [
@@ -156,30 +156,30 @@ export const SPEC = {
       { method: 'installer-script+desktop' },
       // Run the bootstrap exe again over an existing install (--update flow).
       { method: 'desktop-installer', versions: ['latest'] },
-      { method: 'hermes-update' },
+      { method: 'synapse-update' },
       // Settings -> About -> "Update now", app launched from the installed
       // exe (the entry point the desktop installer created).
       { method: 'open-app-update' },
-      // Same button, app launched via `hermes desktop`.
-      { method: 'hermes-desktop-app-update' },
+      // Same button, app launched via `synapse desktop`.
+      { method: 'synapse-desktop-app-update' },
     ],
   },
   macos: {
     install: [
       { method: 'installer-script' },
       { method: 'installer-script+desktop' },
-      // The published Hermes-Setup.dmg from the website, mounted and run.
+      // The published Synapse-Setup.dmg from the website, mounted and run.
       { method: 'desktop-installer', versions: ['latest'] },
     ],
     update: [
       { method: 'installer-script' },
       { method: 'installer-script+desktop' },
-      { method: 'hermes-update' },
+      { method: 'synapse-update' },
       // install.sh --include-desktop builds the .app inside the checkout
       // but registers no OS entry point, so open-app-update legs pair
       // with a desktop-installer install (the published dmg).
       { method: 'open-app-update' },
-      { method: 'hermes-desktop-app-update' },
+      { method: 'synapse-desktop-app-update' },
     ],
   },
   linux: {
@@ -190,12 +190,12 @@ export const SPEC = {
     update: [
       { method: 'installer-script' },
       { method: 'installer-script+desktop' },
-      { method: 'hermes-update' },
+      { method: 'synapse-update' },
       // No desktop installer and no packaged desktop artifact exist for
-      // linux, so there is no open-app-update; `hermes desktop` is always
+      // linux, so there is no open-app-update; `synapse desktop` is always
       // the source-mode path (build apps/desktop from the checkout, launch
       // electron) and is the one app surface a linux install has.
-      { method: 'hermes-desktop-app-update' },
+      { method: 'synapse-desktop-app-update' },
     ],
   },
 };
@@ -241,28 +241,28 @@ export function generateEnvironments(spec) {
 export function matrixKeyFor(os, install, update, desktop) {
   if (os === 'linux') {
     const installOk = install === 'installer-script' || (install === 'installer-script+desktop' && desktop);
-    const updateOk = update === 'hermes-update' || update === 'installer-script'
-      || ((update === 'installer-script+desktop' || update === 'hermes-desktop-app-update') && desktop);
+    const updateOk = update === 'synapse-update' || update === 'installer-script'
+      || ((update === 'installer-script+desktop' || update === 'synapse-desktop-app-update') && desktop);
     return installOk && updateOk ? 'linux' : null;
   }
   if (os === 'windows') {
     const installOk = install === 'installer-script'
       || ((install === 'installer-script+desktop' || install === 'desktop-installer@latest') && desktop);
-    const updateOk = update === 'hermes-update' || update === 'installer-script'
-      || ((update === 'installer-script+desktop' || update === 'hermes-desktop-app-update'
+    const updateOk = update === 'synapse-update' || update === 'installer-script'
+      || ((update === 'installer-script+desktop' || update === 'synapse-desktop-app-update'
         || update === 'desktop-installer@latest') && desktop)
       || (update === 'open-app-update' && desktop
         && (install === 'desktop-installer@latest' || install === 'installer-script+desktop'));
     return installOk && updateOk ? 'windows' : null;
   }
   if (install === 'desktop-installer@latest') {
-    const guiUpdateOk = ['open-app-update', 'hermes-desktop-app-update', 'hermes-update',
+    const guiUpdateOk = ['open-app-update', 'synapse-desktop-app-update', 'synapse-update',
       'installer-script', 'installer-script+desktop'].includes(update);
     return desktop && guiUpdateOk ? 'macos_gui' : null;
   }
   const macInstallOk = install === 'installer-script' || (install === 'installer-script+desktop' && desktop);
-  const macUpdateOk = update === 'hermes-update' || update === 'installer-script'
-    || ((update === 'installer-script+desktop' || update === 'hermes-desktop-app-update') && desktop);
+  const macUpdateOk = update === 'synapse-update' || update === 'installer-script'
+    || ((update === 'installer-script+desktop' || update === 'synapse-desktop-app-update') && desktop);
   return macInstallOk && macUpdateOk ? 'macos' : null;
 }
 
@@ -317,7 +317,7 @@ const ROUTE_MATRICES = /** @type {Record<string, MatrixKey[]>} */ ({
 });
 
 /**
- * The pull_request subset: the script install updated by `hermes update`, on every OS,
+ * The pull_request subset: the script install updated by `synapse update`, on every OS,
  * from the two starts that catch a regression before it ships -- the newest release
  * updating to the PR (the jump every user makes next) and the PR updating to a synthetic
  * NEXT (the updater the PR itself ships). One leg per {os, start} worth its runner:
@@ -333,7 +333,7 @@ const PR_SUBSET = [
 
 /** @param {MatrixKey} key @param {MatrixEntry} entry */
 function inPrSubset(key, entry) {
-  return entry.install_method === 'installer-script' && entry.update_method === 'hermes-update' &&
+  return entry.install_method === 'installer-script' && entry.update_method === 'synapse-update' &&
     PR_SUBSET.some((leg) => leg.os === key && leg.to === entry.update_ref);
 }
 
@@ -380,7 +380,7 @@ export function selectRoute(matrices, route) {
  */
 export function methodNeedsDesktop(m) {
   return m.startsWith('desktop-installer') || m === 'installer-script+desktop' ||
-    m === 'open-app-update' || m === 'hermes-desktop-app-update';
+    m === 'open-app-update' || m === 'synapse-desktop-app-update';
 }
 
 /**

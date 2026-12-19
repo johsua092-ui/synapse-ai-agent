@@ -80,7 +80,7 @@ function Harness({ messages }: { messages: ThreadMessage[] }) {
   )
 }
 
-const DELIVERY = 'Message from 🤖 Hermes (@hermes): please check the build'
+const DELIVERY = 'Message from 🤖 Synapse (@synapse): please check the build'
 
 /** This bot's own `message_agent` dispatch to a teammate (a Bot Chat turn). */
 function dispatch(id: string, target: string, result?: unknown): ThreadMessage {
@@ -105,21 +105,21 @@ function dispatch(id: string, target: string, result?: unknown): ThreadMessage {
 
 describe('inter-agent collapse gate', () => {
   it('keeps the report after a relayed answer to this bot\u2019s own dispatch expanded', async () => {
-    // Bot Mode round trip seen from the DISPATCHING bot: it messaged @hermes,
+    // Bot Mode round trip seen from the DISPATCHING bot: it messaged @synapse,
     // the answer came back as an inbound "Message from" row, and the next
-    // assistant message is its report to the human — not a reply to hermes.
+    // assistant message is its report to the human — not a reply to synapse.
     render(
       <Harness
         messages={[
-          user('u1', 'ask hermes for the list'),
-          dispatch('a0', '@Hermes'),
+          user('u1', 'ask synapse for the list'),
+          dispatch('a0', '@Synapse'),
           user('u2', DELIVERY),
-          assistant('a1', 'here is the list hermes sent', false)
+          assistant('a1', 'here is the list synapse sent', false)
         ]}
       />
     )
 
-    await screen.findByText('here is the list hermes sent')
+    await screen.findByText('here is the list synapse sent')
     expect(screen.queryByText(/Replied to/)).toBeNull()
     expect(screen.queryByText('show reply')).toBeNull()
   })
@@ -140,13 +140,13 @@ describe('inter-agent collapse gate', () => {
     render(
       <Harness
         messages={[
-          user('u1', 'ask hermes for the list'),
-          dispatch('a0', '@Hermes'),
+          user('u1', 'ask synapse for the list'),
+          dispatch('a0', '@Synapse'),
           user('u2', DELIVERY),
-          assistant('a1', 'here is the list hermes sent', false),
+          assistant('a1', 'here is the list synapse sent', false),
           user('u3', 'ok thanks'),
           assistant('a2', 'anytime', false),
-          user('u4', 'Message from 🤖 Hermes (@hermes): unsolicited: build broke'),
+          user('u4', 'Message from 🤖 Synapse (@synapse): unsolicited: build broke'),
           assistant('a3', 'on it, checking the build', false)
         ]}
       />
@@ -158,18 +158,18 @@ describe('inter-agent collapse gate', () => {
   })
 
   it('collapses the reply to a teammate whose earlier message_agent from this bot was refused (HADESK-819)', async () => {
-    // The same-turn reply guard refused this bot's message_agent to @hermes: nothing was queued, so
-    // hermes' next message is unsolicited and the reply to it folds like any other.
+    // The same-turn reply guard refused this bot's message_agent to @synapse: nothing was queued, so
+    // synapse' next message is unsolicited and the reply to it folds like any other.
     render(
       <Harness
         messages={[
-          user('u1', 'Message from 🤖 Hermes (@hermes): what is the build status?'),
-          dispatch('a0', 'hermes', {
-            error: '@hermes messaged you this turn and your final response already goes back to them.',
+          user('u1', 'Message from 🤖 Synapse (@synapse): what is the build status?'),
+          dispatch('a0', 'synapse', {
+            error: '@synapse messaged you this turn and your final response already goes back to them.',
             reason: 'unknown'
           }),
           assistant('a1', 'the build is green', false),
-          user('u2', 'Message from 🤖 Hermes (@hermes): unrelated: deploy at five'),
+          user('u2', 'Message from 🤖 Synapse (@synapse): unrelated: deploy at five'),
           assistant('a2', 'noted, deploy at five', false)
         ]}
       />

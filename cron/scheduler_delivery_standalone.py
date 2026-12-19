@@ -16,7 +16,7 @@ import logging
 from typing import TYPE_CHECKING, Any, Optional
 
 from gateway.session_context import mask_session_context
-from hermes_cli import profiles
+from synapse_cli import profiles
 
 if TYPE_CHECKING:
     from cron.scheduler_delivery import _TargetDelivery

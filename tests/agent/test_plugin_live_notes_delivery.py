@@ -21,7 +21,7 @@ import pytest
 from agent.plugin_live_notes import attach_to_tool_message, pop_plugin_notices, queue_plugin_notice
 from agent.redact_secret_sources import publish_secret_source_values
 from agent.tool_dispatch_helpers import make_tool_result_message
-from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+from synapse_constants import reset_synapse_home_override, set_synapse_home_override
 from run_agent import AIAgent
 from tools.results import BudgetConfig
 
@@ -36,7 +36,7 @@ def _no_background_titles(monkeypatch):
 
 
 def _agent():
-    home = Path(tempfile.mkdtemp(prefix="hermes-test-home-"))
+    home = Path(tempfile.mkdtemp(prefix="synapse-test-home-"))
     (home / "logs").mkdir(parents=True, exist_ok=True)
     tool = {"type": "function", "function": {"name": "web_search", "description": "search",
                                              "parameters": {"type": "object", "properties": {}}}}
@@ -44,7 +44,7 @@ def _agent():
         patch("tools.schemas.get_tool_definitions", return_value=[tool]),
         patch("tools.schemas.check_toolset_requirements", return_value={}),
         patch("agent.process_bootstrap.OpenAI"),
-        patch("run_agent._hermes_home", home),
+        patch("run_agent._synapse_home", home),
         patch("agent.model_metadata.fetch_model_metadata", return_value={}),
     ):
         agent = AIAgent(api_key="test-key", base_url="https://openrouter.ai/api/v1", quiet_mode=True,
@@ -108,7 +108,7 @@ def test_a_plugin_installed_during_a_tool_is_told_in_its_result_and_not_again_ne
 
     in_turn = requests[1]  # the model call right after the tool result
     tool_row = next(m for m in in_turn if m.get("role") == "tool")
-    # After the tool's output and outside the untrusted-data wrapper a web result gets: Hermes' own note.
+    # After the tool's output and outside the untrusted-data wrapper a web result gets: Synapse' own note.
     assert TOOL_OUTPUT in tool_row["content"]
     assert tool_row["content"].endswith(f"</untrusted_tool_result>\n\n{NOTE}")
     assert OLD_NOTE not in json.dumps(in_turn)  # a reinstall replaces the plugin's older notice
@@ -148,7 +148,7 @@ def test_secret_source_value_in_deferred_note_is_redacted_on_model_egress(tmp_pa
     """An LSP/plugin note is attached AFTER make_tool_result_message redacts tool output;
     a remaining notice also rides the next user turn. Neither may reveal source credentials."""
     secret = "Zr4kWq8mNp2x"
-    token = set_hermes_home_override(str(tmp_path))
+    token = set_synapse_home_override(str(tmp_path))
     try:
         publish_secret_source_values(tmp_path, {"VENDOR_TOKEN": secret})
         agent = SimpleNamespace()
@@ -163,4 +163,4 @@ def test_secret_source_value_in_deferred_note_is_redacted_on_model_egress(tmp_pa
         assert "«redacted:secret-source»" in emitted
     finally:
         publish_secret_source_values(tmp_path, {})
-        reset_hermes_home_override(token)
+        reset_synapse_home_override(token)

@@ -1,4 +1,4 @@
-import type { ModelOptionProvider, ModelOptionsResult } from '@hermes/shared'
+import type { ModelOptionProvider, ModelOptionsResult } from '@synapse/shared'
 import { describe, expect, it } from 'vitest'
 
 import { nextAllowanceResetMs, routeAllowance } from './route-allowance'

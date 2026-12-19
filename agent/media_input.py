@@ -103,7 +103,7 @@ def _main_scoped_cfg(cfg: Any, provider: str, model: str, requested_provider: st
     model_cfg = cfg.get("model") if isinstance(cfg, dict) else None
     if not isinstance(model_cfg, dict) or not any(k in model_cfg for k in ("supports_audio", "audio")):
         return cfg
-    from hermes_cli.model_normalize import normalize_model_for_provider
+    from synapse_cli.model_normalize import normalize_model_for_provider
 
     main_model = str(model_cfg.get("default") or "").strip()
     main_provider = _canonical_provider(str(model_cfg.get("provider") or ""))
@@ -134,7 +134,7 @@ def lookup_supports_audio(provider: str, model: str, cfg: Optional[dict[str, Any
     if not canonical or not model:
         return None
     if canonical == "nous":
-        from hermes_cli.models_reasoning_caps import nous_model_accepts
+        from synapse_cli.models_reasoning_caps import nous_model_accepts
 
         return nous_model_accepts(model, "audio", allow_fetch=True)
     from agent.model_metadata import strip_codex_context_variant_suffix
@@ -177,7 +177,7 @@ def decide_media_input_mode(
 
 
 def _resolve_ffmpeg_tool(name: str) -> Optional[str]:
-    from hermes_platform.resolver import locate_command
+    from synapse_platform.resolver import locate_command
 
     cmd = locate_command(name).command
     return cmd[0] if cmd else None
@@ -338,7 +338,7 @@ def prepare_audio(path: str | Path) -> PreparedMedia:
         if fmt and p.stat().st_size <= _MAX_INLINE_AUDIO_BYTES:
             part = _audio_part(p.read_bytes(), fmt, duration)
         else:
-            with tempfile.TemporaryDirectory(prefix="hermes_audio_") as td:
+            with tempfile.TemporaryDirectory(prefix="synapse_audio_") as td:
                 part = _audio_part(*_encode_audio(_require_ffmpeg(), p, Path(td)), duration)
     return PreparedMedia("audio", str(path), [part], f"[Audio attached at: {path} | {_fmt_duration(duration)}]")
 
@@ -399,7 +399,7 @@ def prepare_video(path: str | Path, *, include_audio: bool) -> PreparedMedia:
 
 def _prepare_video(p: Path, path: str | Path, ffmpeg: str, include_audio: bool) -> PreparedMedia:
     probe = _probe(p)
-    with tempfile.TemporaryDirectory(prefix="hermes_video_") as td:
+    with tempfile.TemporaryDirectory(prefix="synapse_video_") as td:
         frames, fps = _extract_frames(ffmpeg, p, Path(td), probe.duration)
         sound = "no soundtrack"
         audio: list[dict[str, Any]] = []

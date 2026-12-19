@@ -19,7 +19,7 @@ async def _stored(tmp_path, monkeypatch, rows, cwd=None):
     from gateway.session_controls import AuthorityConnection
     from tests.fixtures.storage_seed import seed_messages, seed_session
 
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SYNAPSE_HOME', str(tmp_path))
     monkeypatch.setattr(run, '_load_gateway_config', lambda: {'platform_toolsets': {'cli': []}})
     store = SessionStore(tmp_path / 'sessions', GatewayConfig())
     db = store.persistence

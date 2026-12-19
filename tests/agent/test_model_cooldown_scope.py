@@ -16,14 +16,14 @@ FAKE_KEY_A = "fixture-a"
 
 @pytest.fixture
 def pool(tmp_path, monkeypatch):
-    root = tmp_path / "hermes-root"
+    root = tmp_path / "synapse-root"
     root.mkdir()
     (tmp_path / "fakehome").mkdir()
     monkeypatch.setenv("HOME", str(tmp_path / "fakehome"))
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SYNAPSE_HOME", str(root))
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
-    import hermes_constants
-    hermes_constants._default_hermes_root_memo = None  # type: ignore[attr-defined]
+    import synapse_constants
+    synapse_constants._default_synapse_root_memo = None  # type: ignore[attr-defined]
     (root / "auth.json").write_text(json.dumps({"credential_pool": {"openai-codex": [
         {"id": "cred-0", "label": "acct-0", "auth_type": "oauth", "priority": 0, "source": "manual",
          "access_token": FAKE_KEY_A, "refresh_token": "rt-0", "expires_at_ms": 4_000_000_000_000},
@@ -69,12 +69,12 @@ def _seed_benched_row(pool_fixture_root, now):
 
 
 def test_reset_elsewhere_leaves_no_orphan_kind_on_save(pool, tmp_path):
-    """A live pool adopting another writer's `hermes auth reset` drops the cleared cooldowns' kinds
+    """A live pool adopting another writer's `synapse auth reset` drops the cleared cooldowns' kinds
     with them, so its next save never writes an orphan entitlement kind back."""
     from agent.credential_pool import load_pool
-    from hermes_cli.auth import read_credential_pool
+    from synapse_cli.auth import read_credential_pool
 
-    _seed_benched_row(tmp_path / "hermes-root", time.time())
+    _seed_benched_row(tmp_path / "synapse-root", time.time())
     live = load_pool("openai-codex")
     assert live.reclaim("cred-0", model=CODEX_MODEL) is None
     load_pool("openai-codex").reset_statuses()  # another writer resets the login

@@ -92,7 +92,7 @@ def _make_runner_with_cached_agent(close_fn):
 async def test_new_session_reset_hook_has_distinct_transition_ids(monkeypatch):
     """#156607: removing resume resets must preserve the real /new boundary."""
     calls = []
-    monkeypatch.setattr("hermes_cli.lifecycle.invoke_hook",
+    monkeypatch.setattr("synapse_cli.lifecycle.invoke_hook",
                         lambda name, **kwargs: calls.append((name, kwargs)) or [])
     runner = _make_runner_with_cached_agent(lambda: None)
     try:

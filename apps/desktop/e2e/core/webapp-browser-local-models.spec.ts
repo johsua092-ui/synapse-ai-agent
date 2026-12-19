@@ -12,7 +12,7 @@ test('Webapp shows and selects configured Local models in Portal and Classic whi
   await withWebapp('browser-local-models', async (sandbox, _provider, browser) => {
     // Stage a synthetic GGUF under the sandbox's machine-scoped models dir so
     // the real gateway's `inject_local_runtime_row` advertises `llamacpp`.
-    const modelsDir = path.join(sandbox.hermesHome, 'models')
+    const modelsDir = path.join(sandbox.synapseHome, 'models')
 
     fs.mkdirSync(modelsDir, { recursive: true })
     fs.writeFileSync(path.join(modelsDir, `${STAGED_MODEL_ID}.gguf`), 'GGUF')

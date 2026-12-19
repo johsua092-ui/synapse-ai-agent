@@ -1,6 +1,6 @@
 name: heypocket
 title: Pocket
-repo: https://github.com/ben0551/hermes-pocket
+repo: https://github.com/ben0551/synapse-pocket
 sha: "d58322538b4f108f9d6b73e17f9513b676ea93b1"
 description: >-
   Search your Pocket recordings, read meeting notes and full transcripts, and
@@ -10,7 +10,7 @@ description: >-
   a skill covering the tool set, plan gating, write scope and export
   verification. Disclosure — Unofficial connector, not affiliated with,
   endorsed by or supported by Pocket / HeyPocket. The package holds no logic
-  and no credentials: Hermes interpolates the user's own Pocket API key
+  and no credentials: Synapse interpolates the user's own Pocket API key
   (POCKETAI_API_KEY, set through this plugin's settings) into the Authorization
   header at connect time, so every request goes to that one endpoint over HTTPS
   and nowhere else. No telemetry, no analytics, no third-party hops. Tools that
@@ -18,14 +18,14 @@ description: >-
   Pocket account and needs a Read & write key (a read-only key fails with
   insufficient scope). The server advertises seven tools; a free Pocket plan
   exposes six, so get_pocket_conversation and query_pocket_meetings are absent
-  there. The server sets no trust level, so Hermes runs that action-item edit
+  there. The server sets no trust level, so Synapse runs that action-item edit
   without asking first.
 maintainer: ben0551
 tier: community
 category: tools
 version: "0.1.0"
-requires_hermes: ">=0.21.5"
-docs_url: https://github.com/ben0551/hermes-pocket#readme
+requires_synapse: ">=0.21.5"
+docs_url: https://github.com/ben0551/synapse-pocket#readme
 readme: true
 platforms: []
 capabilities:

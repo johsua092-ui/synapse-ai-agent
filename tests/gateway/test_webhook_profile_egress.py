@@ -3,7 +3,7 @@
 A ``/p/<profile>/`` route's reply, deliver_only message, home-channel fallback and
 ``github_comment`` credential all belong to THAT profile; a default-bound route never
 borrows a secondary's adapter. Real ``GatewayAuthorizationMixin`` resolver, real
-``load_gateway_config`` against a temp HERMES_HOME — no patched predicates.
+``load_gateway_config`` against a temp SYNAPSE_HOME — no patched predicates.
 """
 import os
 from unittest.mock import AsyncMock, MagicMock
@@ -15,7 +15,7 @@ from gateway.config import GatewayConfig, HomeChannel, Platform, PlatformConfig
 from gateway.platforms.api_server import APIServerAdapter, _api_request_profile
 from gateway.platforms.base import SendResult
 from gateway.platforms.webhook import WebhookAdapter
-from hermes_cli.left_core_migration import LEFT_CORE
+from synapse_cli.left_core_migration import LEFT_CORE
 
 
 class _Runner(GatewayAuthorizationMixin):
@@ -41,12 +41,12 @@ def _webhook(runner) -> WebhookAdapter:
 @pytest.fixture
 def profile_homes(tmp_path, monkeypatch):
     """Default home with a DEFAULT-HOME Slack home channel; ``profiles/sec`` with SEC-HOME + its own GH_TOKEN."""
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".synapse"
     sec = home / "profiles" / "sec"
     sec.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(home))
-    monkeypatch.setattr("hermes_cli.profiles._get_default_hermes_home", lambda: home)
-    monkeypatch.setattr("hermes_cli.profiles._get_profiles_root", lambda: home / "profiles")
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
+    monkeypatch.setattr("synapse_cli.profiles._get_default_synapse_home", lambda: home)
+    monkeypatch.setattr("synapse_cli.profiles._get_profiles_root", lambda: home / "profiles")
     (sec / "config.yaml").write_text(
         "gateway:\n  multiplex_profiles: true\nplatforms:\n  slack:\n    enabled: true\n"
         "    home_channel:\n      platform: slack\n      chat_id: SEC-HOME\n")
@@ -76,14 +76,14 @@ async def test_only_direct_delivery_masks_the_asking_session(profile_homes, monk
     from agent.secret_scope import get_secret
     from gateway import session_context as sc
 
-    monkeypatch.setenv("HERMES_SESSION_ID", "stale")
+    monkeypatch.setenv("SYNAPSE_SESSION_ID", "stale")
     monkeypatch.setattr(sc, "_session_context_engaged", False)
     target = _target()
     adapter = _webhook(_Runner({}, {"sec": {Platform.SLACK: target}}, profile_homes))
     seen = []
 
     async def send(*args, **kwargs):
-        seen.append((sc.get_session_env("HERMES_SESSION_ID"), get_secret("GH_TOKEN")))
+        seen.append((sc.get_session_env("SYNAPSE_SESSION_ID"), get_secret("GH_TOKEN")))
         return SendResult(success=True)
 
     target.send.side_effect = send
@@ -116,13 +116,13 @@ async def test_delivery_fails_closed_instead_of_crossing_profiles(profile_homes)
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("plugins, says", [
-    ("disabled", "hermes -p sec plugins enable dingtalk"),
-    ("enabled", "hermes -p sec logs"),
+    ("disabled", "synapse -p sec plugins enable dingtalk"),
+    ("enabled", "synapse -p sec logs"),
 ])
 async def test_a_moved_platform_hint_names_the_routed_profiles_command(profile_homes, tmp_path, plugins, says):
     """A ``/p/sec/`` deliver_only route to DingTalk, which left core, where ``sec`` has the plugin installed but
     disabled (or enabled and not loaded): the error names sec's own command, never the launch profile's."""
-    sec = tmp_path / ".hermes" / "profiles" / "sec"
+    sec = tmp_path / ".synapse" / "profiles" / "sec"
     (sec / "plugins" / "dingtalk").mkdir(parents=True)
     (sec / "config.yaml").write_text(f"plugins:\n  {plugins}: [dingtalk]\n")
     adapter = _webhook(_Runner({}, {"sec": {}}, profile_homes))
@@ -148,7 +148,7 @@ async def test_a_moved_platform_hint_never_waits_on_the_routed_profiles_secrets(
     res = await adapter._deliver_cross_platform(
         "dingtalk", "hi", {"deliver": "dingtalk", "deliver_extra": {"chat_id": "cid"}, "profile": "sec"})
 
-    assert not res.success and "hermes -p sec plugins install dingtalk" in res.error, res.error
+    assert not res.success and "synapse -p sec plugins install dingtalk" in res.error, res.error
 
 
 @pytest.mark.asyncio
@@ -196,8 +196,8 @@ async def test_retained_destination_keeps_profile_and_freezes_its_home(profile_h
     delivery = snapshot_destination(adapter, {"deliver": "slack", "deliver_extra": {}, "profile": "sec"})
     assert delivery == {"deliver": "slack", "deliver_extra": {"chat_id": "SEC-HOME"}, "profile": "sec"}
     adapter._delivery_info["retained"] = delivery
-    from hermes_constants import get_hermes_home
-    (get_hermes_home() / "profiles" / "sec" / "config.yaml").write_text("platforms: {}\n")
+    from synapse_constants import get_synapse_home
+    (get_synapse_home() / "profiles" / "sec" / "config.yaml").write_text("platforms: {}\n")
     result = await adapter.send("retained", "answer")
     assert result.success
     assert secondary.send.await_args.args[0] == "SEC-HOME"
@@ -208,11 +208,11 @@ async def test_retained_destination_keeps_profile_and_freezes_its_home(profile_h
 
 
 def test_destination_missing_profile_home_does_not_borrow_default(profile_homes):
-    from hermes_constants import get_hermes_home
+    from synapse_constants import get_synapse_home
     from persistence.core.errors import AuthorityRefusal
     from gateway.platforms.webhook_delivery import snapshot_destination, validate_destination
 
-    (get_hermes_home() / "profiles" / "sec" / "config.yaml").write_text("platforms: {}\n")
+    (get_synapse_home() / "profiles" / "sec" / "config.yaml").write_text("platforms: {}\n")
     adapter = _webhook(_Runner({}, {}, profile_homes))
     with pytest.raises(AuthorityRefusal):
         snapshot_destination(adapter, {"deliver": "slack", "deliver_extra": {}, "profile": "sec"})
@@ -298,7 +298,7 @@ async def test_home_lookup_for_a_moved_platform_names_the_install_and_stays_retr
     adapter = _webhook(_Runner({}, {}, profile_homes))
     with pytest.raises(AuthorityRefusal) as refused:
         snapshot_destination(adapter, {"deliver": feature.platform, "deliver_extra": {}})
-    assert f"hermes plugins install {feature.plugin}" in (refused.value.detail or "")
+    assert f"synapse plugins install {feature.plugin}" in (refused.value.detail or "")
 
     async def admit(_adapter, event):
         snapshot_destination(adapter, adapter._delivery_info[event.source.chat_id])
@@ -306,7 +306,7 @@ async def test_home_lookup_for_a_moved_platform_names_the_install_and_stays_retr
     outcome = await adapter._admit_agent_run({}, "prompt", "d1", 0.0, route_config={"deliver": feature.platform},
                                              route_name="r1", profile=None, event_type="push")
     assert outcome is None  # -> "Admission unavailable; retry this delivery", 503
-    assert f"hermes plugins install {feature.plugin}" in caplog.text
+    assert f"synapse plugins install {feature.plugin}" in caplog.text
 
 
 @pytest.mark.parametrize("feature", _MOVED_PLATFORMS, ids=[f.platform for f in _MOVED_PLATFORMS])
@@ -317,10 +317,10 @@ def test_moved_platform_refusal_keeps_the_whole_install_command_for_a_longest_pr
     from gateway.platforms.webhook_delivery import snapshot_destination
 
     name = "p" * 64  # PROFILE_ID_RE's longest id
-    long_home = tmp_path / ".hermes" / "profiles" / name
+    long_home = tmp_path / ".synapse" / "profiles" / name
     long_home.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(long_home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(long_home))
     adapter = _webhook(_Runner({}, {}, profile_homes))
     with pytest.raises(AuthorityRefusal) as refused:
         snapshot_destination(adapter, {"deliver": feature.platform, "deliver_extra": {}})
-    assert f"hermes -p {name} plugins install {feature.plugin}" in (refused.value.detail or "")
+    assert f"synapse -p {name} plugins install {feature.plugin}" in (refused.value.detail or "")

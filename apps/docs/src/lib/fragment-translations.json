@@ -7,7 +7,7 @@
     "config-settings-configyaml": "config-配置项configyaml"
   },
   "/developer-guide/gateway-internals": {
-    "hermes-gateway-attach": null,
+    "synapse-gateway-attach": null,
     "multiplexed-profiles": null
   },
   "/developer-guide/plugins": {
@@ -44,7 +44,7 @@
   "/guides/operate-teams-meeting-pipeline": {
     "automating-subscription-renewal-required-for-production": "自动化订阅续期生产环境必须配置"
   },
-  "/guides/run-hermes-with-nous-portal": {
+  "/guides/run-synapse-with-nous-portal": {
     "troubleshooting": "故障排查"
   },
   "/guides/tips": {
@@ -56,7 +56,7 @@
     "security-notes": "安全说明"
   },
   "/integrations/nous-portal": {
-    "a-note-on-hermes-4": "关于-hermes-4-的说明",
+    "a-note-on-synapse-4": "关于-synapse-4-的说明",
     "mixing-the-gateway-with-your-own-backends": "将-gateway-与自有后端混用",
     "token-handling": "令牌处理"
   },
@@ -69,13 +69,13 @@
   },
   "/reference/cli-commands": {
     "--keep-host-replace-an-agent-but-keep-its-hosts-setup": null,
-    "hermes-connectors": null,
-    "hermes-webapp-password": null
+    "synapse-connectors": null,
+    "synapse-webapp-password": null
   },
   "/reference/environment-variables": {
     "microsoft-graph-teams-meetings": "microsoft-graphteams-会议",
     "nemo-relay": null,
-    "web-dashboard--hermes-desktop": null
+    "web-dashboard--synapse-desktop": null
   },
   "/reference/faq": {
     "is-my-data-sent-anywhere": "我的数据会被发送到哪里",
@@ -207,7 +207,7 @@
   "/user-guide/features/web-dashboard": {
     "authentication-gated-mode": null,
     "chat": "chat聊天",
-    "connecting-hermes-desktop-to-a-remote-backend": null
+    "connecting-synapse-desktop-to-a-remote-backend": null
   },
   "/user-guide/features/web-search": {
     "option-a--self-host-with-docker-recommended": "方案-a--使用-docker-自托管推荐"

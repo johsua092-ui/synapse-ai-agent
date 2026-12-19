@@ -64,9 +64,9 @@ test('compact sticky prompt preserves visibility while keeping >=640px desktop D
   const holdLiveTurn = gate()
 
   await withWebapp('webapp-compact-sticky-prompt', async (sandbox, provider, browser) => {
-    seedUiPreferences(sandbox.hermesHome, {
-      'hermes.desktop.guidance.v1': JSON.stringify(GUIDANCE_SEEN),
-      'hermes.desktop.interfaceMode.v1': 'advanced'
+    seedUiPreferences(sandbox.synapseHome, {
+      'synapse.desktop.guidance.v1': JSON.stringify(GUIDANCE_SEEN),
+      'synapse.desktop.interfaceMode.v1': 'advanced'
     })
 
     const context = await browser.newContext({
@@ -77,7 +77,7 @@ test('compact sticky prompt preserves visibility while keeping >=640px desktop D
     })
 
     await context.addInitScript(() => {
-      localStorage.setItem('hermes:update-toast-snooze-until', String(Date.now() + 86_400_000))
+      localStorage.setItem('synapse:update-toast-snooze-until', String(Date.now() + 86_400_000))
     })
 
     const page = await context.newPage()
@@ -391,8 +391,8 @@ test('compact sticky prompt preserves visibility while keeping >=640px desktop D
       // 5) Compact under 125% Webapp UI scale: sticky clip and edge stay aligned.
       await page.setViewportSize({ height: 800, width: 520 })
       await page.evaluate(async () => {
-        const desktop = (window as Window & { hermesDesktop?: { zoom?: { setPercent: (percent: number) => void } } })
-          .hermesDesktop
+        const desktop = (window as Window & { synapseDesktop?: { zoom?: { setPercent: (percent: number) => void } } })
+          .synapseDesktop
 
         desktop!.zoom!.setPercent(125)
         await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
@@ -455,7 +455,7 @@ test('compact sticky prompt preserves visibility while keeping >=640px desktop D
             .hasAttribute('data-sticky-prompt-edge'),
           position: style.position,
           promptBelowTop: prompt.getBoundingClientRect().bottom - scroller.getBoundingClientRect().top,
-          stored: localStorage.getItem('hermes.desktop.promptPinned')
+          stored: localStorage.getItem('synapse.desktop.promptPinned')
         }
       })
 
@@ -483,15 +483,15 @@ test('a mouse at the compact width reaches the prompt pin in the bubble', async 
   test.setTimeout(180_000)
 
   await withWebapp('webapp-compact-sticky-prompt-mouse', async (sandbox, provider, browser) => {
-    seedUiPreferences(sandbox.hermesHome, {
-      'hermes.desktop.guidance.v1': JSON.stringify(GUIDANCE_SEEN),
-      'hermes.desktop.interfaceMode.v1': 'advanced'
+    seedUiPreferences(sandbox.synapseHome, {
+      'synapse.desktop.guidance.v1': JSON.stringify(GUIDANCE_SEEN),
+      'synapse.desktop.interfaceMode.v1': 'advanced'
     })
 
     const context = await browser.newContext({ colorScheme: 'dark', viewport: { height: 657, width: 416 } })
 
     await context.addInitScript(() => {
-      localStorage.setItem('hermes:update-toast-snooze-until', String(Date.now() + 86_400_000))
+      localStorage.setItem('synapse:update-toast-snooze-until', String(Date.now() + 86_400_000))
     })
 
     const page = await context.newPage()
@@ -564,15 +564,15 @@ test('a compact RTL prompt in an LTR UI fades at the end of its own line', async
   test.setTimeout(180_000)
 
   await withWebapp('webapp-compact-sticky-prompt-rtl', async (sandbox, provider, browser) => {
-    seedUiPreferences(sandbox.hermesHome, {
-      'hermes.desktop.guidance.v1': JSON.stringify(GUIDANCE_SEEN),
-      'hermes.desktop.interfaceMode.v1': 'advanced'
+    seedUiPreferences(sandbox.synapseHome, {
+      'synapse.desktop.guidance.v1': JSON.stringify(GUIDANCE_SEEN),
+      'synapse.desktop.interfaceMode.v1': 'advanced'
     })
 
     const context = await browser.newContext({ colorScheme: 'dark', viewport: { height: 657, width: 416 } })
 
     await context.addInitScript(() => {
-      localStorage.setItem('hermes:update-toast-snooze-until', String(Date.now() + 86_400_000))
+      localStorage.setItem('synapse:update-toast-snooze-until', String(Date.now() + 86_400_000))
     })
 
     const page = await context.newPage()
@@ -638,15 +638,15 @@ test('a compact prompt that opens with a fence shows its first code line whole',
   test.setTimeout(180_000)
 
   await withWebapp('webapp-compact-sticky-prompt-fence', async (sandbox, provider, browser) => {
-    seedUiPreferences(sandbox.hermesHome, {
-      'hermes.desktop.guidance.v1': JSON.stringify(GUIDANCE_SEEN),
-      'hermes.desktop.interfaceMode.v1': 'advanced'
+    seedUiPreferences(sandbox.synapseHome, {
+      'synapse.desktop.guidance.v1': JSON.stringify(GUIDANCE_SEEN),
+      'synapse.desktop.interfaceMode.v1': 'advanced'
     })
 
     const context = await browser.newContext({ colorScheme: 'dark', viewport: { height: 657, width: 416 } })
 
     await context.addInitScript(() => {
-      localStorage.setItem('hermes:update-toast-snooze-until', String(Date.now() + 86_400_000))
+      localStorage.setItem('synapse:update-toast-snooze-until', String(Date.now() + 86_400_000))
     })
 
     const page = await context.newPage()

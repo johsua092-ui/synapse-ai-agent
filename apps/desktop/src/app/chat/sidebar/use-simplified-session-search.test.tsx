@@ -32,7 +32,7 @@ it('searches the ambient local backend once, even when the roster spells the sam
       }
     ]
   })
-  const search = vi.spyOn(api, 'hermesApi').mockResolvedValue({
+  const search = vi.spyOn(api, 'synapseApi').mockResolvedValue({
     results: [{ ...hit, session_id: 'local-hit', profile: 'default' }]
   })
   const { result } = renderHook(() => useSimplifiedSessionSearch('found'))
@@ -51,7 +51,7 @@ it('falls back to the requested scope profile when an older gateway omits hit.pr
     { name: 'default', is_default: true },
     { name: 'research', is_default: false }
   ] as typeof $profiles.value)
-  vi.spyOn(api, 'hermesApi').mockImplementation(async request => ({
+  vi.spyOn(api, 'synapseApi').mockImplementation(async request => ({
     results: [
       {
         ...hit,
@@ -86,7 +86,7 @@ it('searches every exact owner and keeps unloaded hits attached to their gateway
       }
     ]
   })
-  const search = vi.spyOn(api, 'hermesApi').mockResolvedValue({ results: [hit] })
+  const search = vi.spyOn(api, 'synapseApi').mockResolvedValue({ results: [hit] })
   const { result } = renderHook(() => useSimplifiedSessionSearch('found'))
   await waitFor(() => expect(result.current.rows).toHaveLength(2))
   expect(search).toHaveBeenCalledWith(expect.objectContaining({ connectionId: 'alpha', profile: 'research' }))
@@ -102,7 +102,7 @@ it('searches every exact owner and keeps unloaded hits attached to their gateway
 
 it('reports a failed search instead of presenting it as an empty successful result', async () => {
   $profiles.set([{ name: 'research', is_default: false }] as typeof $profiles.value)
-  vi.spyOn(api, 'hermesApi').mockRejectedValue(new Error('offline'))
+  vi.spyOn(api, 'synapseApi').mockRejectedValue(new Error('offline'))
   const { result } = renderHook(() => useSimplifiedSessionSearch('found'))
   await waitFor(() => expect(result.current.failed).toBe(true))
   expect(result.current.pending).toBe(false)
@@ -110,7 +110,7 @@ it('reports a failed search instead of presenting it as an empty successful resu
 
 it('keeps ordinary search matches but routes the reserved canonical chat through its dedicated row', async () => {
   $profiles.set([{ name: 'research', is_default: false }] as typeof $profiles.value)
-  vi.spyOn(api, 'hermesApi').mockResolvedValue({
+  vi.spyOn(api, 'synapseApi').mockResolvedValue({
     results: [
       { ...hit, session_id: 'canonical-tip', title: 'Bot Chat' },
       { ...hit, session_id: 'ordinary', title: 'Bot Chat notes' },
@@ -159,7 +159,7 @@ it('skips unreachable roster agents and queries targetProfile instead of failing
       }
     ]
   })
-  const search = vi.spyOn(api, 'hermesApi').mockResolvedValue({
+  const search = vi.spyOn(api, 'synapseApi').mockResolvedValue({
     results: [{ ...hit, session_id: 'remote-hit', profile: 'actual-backend' }]
   })
   const { result } = renderHook(() => useSimplifiedSessionSearch('found'))
@@ -178,7 +178,7 @@ it('keeps search successful when one scope rejects while another returns hits', 
     { name: 'default', is_default: true },
     { name: 'uninitialized', is_default: false }
   ] as typeof $profiles.value)
-  vi.spyOn(api, 'hermesApi').mockImplementation(async request => {
+  vi.spyOn(api, 'synapseApi').mockImplementation(async request => {
     if (String(request.path).includes('profile=uninitialized')) {
       throw new Error('503 Session store is not initialized')
     }
@@ -242,7 +242,7 @@ it('skips connect-on-demand, needsSignIn, and unserved local profiles even when 
       }
     ]
   })
-  const search = vi.spyOn(api, 'hermesApi').mockResolvedValue({
+  const search = vi.spyOn(api, 'synapseApi').mockResolvedValue({
     results: [{ ...hit, session_id: 'local-only', profile: 'default' }]
   })
   const { result } = renderHook(() => useSimplifiedSessionSearch('found'))
@@ -274,7 +274,7 @@ it('skips cached $profiles when the active owner connection is deferred or unrea
       }
     ]
   })
-  const search = vi.spyOn(api, 'hermesApi').mockResolvedValue({ results: [] })
+  const search = vi.spyOn(api, 'synapseApi').mockResolvedValue({ results: [] })
   const { result } = renderHook(() => useSimplifiedSessionSearch('found'))
   await waitFor(() => expect(result.current.pending).toBe(false))
 

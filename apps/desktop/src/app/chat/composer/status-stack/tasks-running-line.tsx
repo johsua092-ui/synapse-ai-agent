@@ -50,7 +50,7 @@ function sameChat(a: ChatIdentity, b: ChatIdentity) {
   return a.sessionId !== null && a.sessionId === b.sessionId
 }
 
-/** Simple keeps how Hermes executes off the shelf; while any of it runs, one line says so, and
+/** Simple keeps how Synapse executes off the shelf; while any of it runs, one line says so, and
  *  pressing it opens those groups in this stack (it never switches the window to Advanced). */
 export function useSimpleTasks(input: SimpleTasksInput): SimpleTasks {
   const { actionSessionId, allGroups, durableId, groupShown, seededSubagents, sessionId, subagentSummary } = input

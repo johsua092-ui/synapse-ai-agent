@@ -1,7 +1,7 @@
 'use client'
 
 import type { ToolCallMessagePartProps } from '@assistant-ui/react'
-import type { SetupBeat } from '@hermes/shared'
+import type { SetupBeat } from '@synapse/shared'
 import { useStore } from '@nanostores/react'
 import { type ComponentType, type ReactNode, useState } from 'react'
 

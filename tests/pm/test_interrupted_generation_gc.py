@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli.runtime_state import collect_generations, lease_directory
+from synapse_cli.runtime_state import collect_generations, lease_directory
 from pm import packages
 
 REPO = Path(__file__).resolve().parents[2]
@@ -28,7 +28,7 @@ def _finished(generation: Path) -> None:
 
 def test_collects_interrupted_build_without_retiring_recent_generations(tmp_path, monkeypatch):
     from pm import environments
-    from hermes_cli import runtime_state
+    from synapse_cli import runtime_state
 
     state = tmp_path / "install"
     generations = state / "environments"
@@ -65,7 +65,7 @@ def test_collects_interrupted_build_without_retiring_recent_generations(tmp_path
 
 def test_write_after_final_scan_keeps_generation_marked_for_next_collection(tmp_path, monkeypatch):
     """A late child write between the emptiness scan and the marker unlink must not orphan the tree."""
-    from hermes_cli import runtime_state
+    from synapse_cli import runtime_state
 
     state = tmp_path / "install"
     interrupted = state / "environments" / "interrupted"
@@ -89,7 +89,7 @@ def test_write_after_final_scan_keeps_generation_marked_for_next_collection(tmp_
 @pytest.mark.parametrize("killed", [True, False])
 def test_venv_apply_marks_its_generation_incomplete_until_it_finishes(tmp_path, monkeypatch, killed):
     """Drive the real build entry point: the marker is there mid-build and gone once it finishes."""
-    from hermes_cli import runtime_state
+    from synapse_cli import runtime_state
     from pm import environments
 
     project = tmp_path / "project"

@@ -3,7 +3,7 @@
 //! Direct port of `runBootstrap` from `apps/desktop/electron/bootstrap-runner.ts`.
 //! Drives install.ps1 / install.sh stage-by-stage, emits progress events
 //! over the Tauri `bootstrap` channel, writes a forensic log to
-//! HERMES_HOME/logs/bootstrap-<timestamp>.log.
+//! SYNAPSE_HOME/logs/bootstrap-<timestamp>.log.
 //!
 //! Lifecycle:
 //!   1. `start_bootstrap` (Tauri command) → spawns the worker task.
@@ -47,10 +47,10 @@ pub struct StartBootstrapArgs {
     /// bootstrap-runner passes false to avoid building-while-running.
     #[serde(default = "default_true")]
     pub include_desktop: bool,
-    /// Optional override for HERMES_HOME. Tests use this; production
+    /// Optional override for SYNAPSE_HOME. Tests use this; production
     /// almost always falls back to the OS default.
-    pub hermes_home: Option<String>,
-    /// The welcome screen's "Run Hermes in the background at login" box
+    pub synapse_home: Option<String>,
+    /// The welcome screen's "Run Synapse in the background at login" box
     /// (checked by default). Decides the gateway stage's service flag.
     #[serde(default = "default_true")]
     pub install_gateway_service: bool,
@@ -178,7 +178,7 @@ pub async fn get_bootstrap_status(
     })
 }
 
-/// Spawn the locally-built Hermes desktop binary, then close the installer
+/// Spawn the locally-built Synapse desktop binary, then close the installer
 /// window. Caller resolves the binary path from `install_root`.
 ///
 /// Returns Err with a human-readable message if the binary doesn't exist
@@ -190,9 +190,9 @@ pub async fn get_bootstrap_status(
 /// a second invoke while the first is still in flight — e.g. the frontend's
 /// recovery timeout re-enabling Launch while the first command is stalled in
 /// its AV-held probe — reports an error instead of spawning a second
-/// Hermes.exe moments before the first one appears.
+/// Synapse.exe moments before the first one appears.
 #[tauri::command]
-pub async fn launch_hermes_desktop(
+pub async fn launch_synapse_desktop(
     app: AppHandle,
     install_root: String,
 ) -> Result<(), String> {
@@ -209,7 +209,7 @@ pub async fn launch_hermes_desktop(
     // simply stopped -- indistinguishable from the command never running.
     tracing::info!(?install_root, "launch requested: locating the desktop exe");
 
-    // resolve_hermes_desktop_exe() does blocking std::fs metadata probes, and
+    // resolve_synapse_desktop_exe() does blocking std::fs metadata probes, and
     // it was being awaited inline in this async command. Two problems, both
     // observed in CI: it blocks the executor, and the Launch button is an
     // unbounded spinner, so if a probe stalls the installer sits on
@@ -223,8 +223,8 @@ pub async fn launch_hermes_desktop(
         Ok(Some(path)) => path,
         Ok(None) => {
             return Err(format!(
-                "Couldn't find a built Hermes desktop at {}. The desktop build step \
-                 may have been skipped or failed. Run `hermes desktop` from a \
+                "Couldn't find a built Synapse desktop at {}. The desktop build step \
+                 may have been skipped or failed. Run `synapse desktop` from a \
                  terminal to build and launch it.",
                 install_root.join("apps").join("desktop").join("release").display()
             ));
@@ -232,10 +232,10 @@ pub async fn launch_hermes_desktop(
         Err(message) => return Err(message),
     };
 
-    tracing::info!(?exe_path, "launching Hermes desktop");
+    tracing::info!(?exe_path, "launching Synapse desktop");
 
     // Detach from us — the installer is about to exit. On macOS launch the
-    // bundle through LaunchServices instead of exec'ing Contents/MacOS/Hermes
+    // bundle through LaunchServices instead of exec'ing Contents/MacOS/Synapse
     // directly; this matches user double-click/open behavior and avoids cwd /
     // quarantine oddities after a self-update rebuild.
     let mut cmd = desktop_launch_command(&exe_path, &install_root);
@@ -249,7 +249,7 @@ pub async fn launch_hermes_desktop(
     // Spawned: the slot stays claimed for the rest of the process. `app.exit(0)`
     // can return without exiting (update.rs::exit_after_success), and returning
     // Ok would otherwise drop the guard and let a second click spawn another
-    // Hermes.exe once the frontend backstop re-enables Launch.
+    // Synapse.exe once the frontend backstop re-enables Launch.
     std::mem::forget(slot);
 
     // Give Windows ~150ms to actually start the new process before we exit.
@@ -264,22 +264,22 @@ pub async fn launch_hermes_desktop(
 /// Walks the well-known electron-builder unpacked-app paths under
 /// `install_root`. Mirrors the resolver in `cmd_gui` (apps/desktop/release/
 /// <os>-unpacked/<exe>).
-pub(crate) fn resolve_hermes_desktop_exe(install_root: &std::path::Path) -> Option<PathBuf> {
+pub(crate) fn resolve_synapse_desktop_exe(install_root: &std::path::Path) -> Option<PathBuf> {
     let release_dir = install_root.join("apps").join("desktop").join("release");
     let candidates: &[(&str, &str)] = if cfg!(target_os = "windows") {
         &[
-            ("win-unpacked", "Hermes.exe"),
-            ("win-arm64-unpacked", "Hermes.exe"),
+            ("win-unpacked", "Synapse.exe"),
+            ("win-arm64-unpacked", "Synapse.exe"),
         ]
     } else if cfg!(target_os = "macos") {
         &[
-            ("mac/Hermes.app/Contents/MacOS", "Hermes"),
-            ("mac-arm64/Hermes.app/Contents/MacOS", "Hermes"),
+            ("mac/Synapse.app/Contents/MacOS", "Synapse"),
+            ("mac-arm64/Synapse.app/Contents/MacOS", "Synapse"),
         ]
     } else {
         // electron-builder names the x64 dir `linux-unpacked` and every other
         // arch `linux-<arch>-unpacked` (#94703).
-        &[("linux-unpacked", "hermes"), ("linux-arm64-unpacked", "hermes")]
+        &[("linux-unpacked", "synapse"), ("linux-arm64-unpacked", "synapse")]
     };
     for (subdir, exe) in candidates {
         let p = release_dir.join(subdir).join(exe);
@@ -291,18 +291,18 @@ pub(crate) fn resolve_hermes_desktop_exe(install_root: &std::path::Path) -> Opti
 }
 
 /// One launch may ever run per process: a success exits the installer, and a
-/// second `Hermes.exe` moments after the first would double-launch the app.
+/// second `Synapse.exe` moments after the first would double-launch the app.
 /// The frontend's recovery timeout can re-enable Launch while the first
 /// invoke is still stalled on its (AV-held) exe probe, so the guard lives on
 /// the backend where both invokes land. Compare-and-swap lets exactly one
 /// caller flip false→true; every concurrent or later caller is refused.
 static LAUNCH_CLAIMED: AtomicBool = AtomicBool::new(false);
 
-/// Error for a second `launch_hermes_desktop` while one is already in flight.
+/// Error for a second `launch_synapse_desktop` while one is already in flight.
 /// Extracted so the guard's contract is unit-testable.
 pub(crate) fn launch_already_running_error() -> String {
     "A desktop launch is already in progress — it should appear in a moment. \
-     If it doesn't, close the installer and run `hermes desktop` from a \
+     If it doesn't, close the installer and run `synapse desktop` from a \
      terminal."
         .to_string()
 }
@@ -325,7 +325,7 @@ pub(crate) fn claim_launch_slot() -> Result<(), String> {
 /// so a probe still blocked past its deadline keeps the slot claimed until it
 /// returns. A successful spawn `mem::forget`s it, so the flag stays claimed
 /// for the life of the process: a second launch attempt racing the exit (or a
-/// wedged `app.exit`) must not spawn another Hermes.exe.
+/// wedged `app.exit`) must not spawn another Synapse.exe.
 struct LaunchSlotReleaseOnExit;
 
 impl Drop for LaunchSlotReleaseOnExit {
@@ -334,7 +334,7 @@ impl Drop for LaunchSlotReleaseOnExit {
     }
 }
 
-/// Bound for the blocking exe probe in `launch_hermes_desktop`. Long enough
+/// Bound for the blocking exe probe in `launch_synapse_desktop`. Long enough
 /// for a healthy filesystem probe (~µs); short enough that an on-access AV
 /// scan holding the freshly-written 214 MB binary can't pin the Launch
 /// button forever. The frontend's backstop timeout sits ABOVE this so the
@@ -350,9 +350,9 @@ pub(crate) fn probe_deadline_error(install_root: &std::path::Path) -> String {
         "timed out locating the desktop exe after 30s"
     );
     format!(
-        "Timed out looking for the Hermes desktop under {}. Antivirus \
+        "Timed out looking for the Synapse desktop under {}. Antivirus \
          software can hold a freshly built binary; retry, or start it \
-         with `hermes desktop` from a terminal.",
+         with `synapse desktop` from a terminal.",
         install_root
             .join("apps")
             .join("desktop")
@@ -361,7 +361,7 @@ pub(crate) fn probe_deadline_error(install_root: &std::path::Path) -> String {
     )
 }
 
-/// The bounded exe probe `launch_hermes_desktop` runs: off the async executor
+/// The bounded exe probe `launch_synapse_desktop` runs: off the async executor
 /// (`spawn_blocking`) so a stalled metadata query can't block unrelated
 /// tasks, and under `EXE_PROBE_TIMEOUT` so the invoke ALWAYS settles —
 /// Ok(Some(exe)), Ok(None) (nothing built), or Err (deadline / join failure).
@@ -370,7 +370,7 @@ pub(crate) async fn resolve_desktop_exe_bounded<H: Send + 'static>(
     install_root: &std::path::Path,
     held_by_probe: H,
 ) -> Result<Option<PathBuf>, String> {
-    bounded_exe_probe(install_root, EXE_PROBE_TIMEOUT, resolve_hermes_desktop_exe, held_by_probe).await
+    bounded_exe_probe(install_root, EXE_PROBE_TIMEOUT, resolve_synapse_desktop_exe, held_by_probe).await
 }
 
 /// [`resolve_desktop_exe_bounded`] with the probe and deadline as parameters,
@@ -403,8 +403,8 @@ where
             Err(join_err) => {
                 tracing::error!(%join_err, "desktop exe lookup task failed");
                 Err(format!(
-                    "Couldn't start the search for the Hermes desktop under {}. \
-                     Run `hermes desktop` from a terminal to launch it.",
+                    "Couldn't start the search for the Synapse desktop under {}. \
+                     Run `synapse desktop` from a terminal to launch it.",
                     install_root
                         .join("apps")
                         .join("desktop")
@@ -417,11 +417,11 @@ where
     }
 }
 
-pub(crate) fn resolve_hermes_desktop_app(install_root: &std::path::Path) -> Option<PathBuf> {
-    let exe = resolve_hermes_desktop_exe(install_root)?;
+pub(crate) fn resolve_synapse_desktop_app(install_root: &std::path::Path) -> Option<PathBuf> {
+    let exe = resolve_synapse_desktop_exe(install_root)?;
     #[cfg(target_os = "macos")]
     {
-        // .../Hermes.app/Contents/MacOS/Hermes -> .../Hermes.app
+        // .../Synapse.app/Contents/MacOS/Synapse -> .../Synapse.app
         let app = exe.parent()?.parent()?.parent()?.to_path_buf();
         if app.extension().and_then(|e| e.to_str()) == Some("app") && app.is_dir() {
             return Some(app);
@@ -437,10 +437,10 @@ pub(crate) fn resolve_hermes_desktop_app(install_root: &std::path::Path) -> Opti
 
 /// True when a prior install completed (bootstrap-complete marker present) AND a
 /// launchable desktop app exists on disk. Used by the installer's launcher fast
-/// path so a bare re-open just opens Hermes instead of re-running setup.
-pub(crate) fn hermes_is_installed(install_root: &std::path::Path) -> bool {
-    install_root.join(".hermes-bootstrap-complete").exists()
-        && resolve_hermes_desktop_exe(install_root).is_some()
+/// path so a bare re-open just opens Synapse instead of re-running setup.
+pub(crate) fn synapse_is_installed(install_root: &std::path::Path) -> bool {
+    install_root.join(".synapse-bootstrap-complete").exists()
+        && resolve_synapse_desktop_exe(install_root).is_some()
 }
 
 fn is_full_sha(value: &str) -> bool {
@@ -494,7 +494,7 @@ fn resolve_marker_commit(install_root: &Path, pin: &Pin, marker_path: &Path) -> 
 }
 
 /// UTC ISO-8601 with milliseconds, the `completedAt` format install.ps1,
-/// Electron (`toISOString`) and hermes_cli/source_stamp.py all write.
+/// Electron (`toISOString`) and synapse_cli/source_stamp.py all write.
 fn iso8601_utc(since_epoch: std::time::Duration) -> String {
     let secs = since_epoch.as_secs();
     let (days, rem) = ((secs / 86_400) as i64, secs % 86_400);
@@ -543,9 +543,9 @@ fn write_bootstrap_complete_marker(install_root: &Path, pin: &Pin) -> Result<ser
     body.push(b'\n');
 
     // Atomic publish (temp sibling + flush + rename), matching Electron's
-    // writeFileAtomic(). hermes_is_installed() only checks existence, so a
+    // writeFileAtomic(). synapse_is_installed() only checks existence, so a
     // partial direct write would incorrectly enable the launcher fast path.
-    let tmp_path = install_root.join(".hermes-bootstrap-complete.tmp");
+    let tmp_path = install_root.join(".synapse-bootstrap-complete.tmp");
     {
         let mut file = std::fs::File::create(&tmp_path).with_context(|| {
             format!(
@@ -640,8 +640,8 @@ fn spawn_detached_desktop(cmd: &mut std::process::Command) -> std::io::Result<st
 /// exists or the spawn fails, so the caller can fall back to showing the
 /// installer UI.
 pub(crate) fn spawn_installed_desktop(install_root: &std::path::Path) -> std::io::Result<()> {
-    let exe = resolve_hermes_desktop_exe(install_root).ok_or_else(|| {
-        std::io::Error::new(std::io::ErrorKind::NotFound, "no built Hermes desktop app")
+    let exe = resolve_synapse_desktop_exe(install_root).ok_or_else(|| {
+        std::io::Error::new(std::io::ErrorKind::NotFound, "no built Synapse desktop app")
     })?;
     let mut cmd = desktop_launch_command_std(&exe, install_root);
     spawn_detached_desktop(&mut cmd).map(|_child| ())
@@ -653,7 +653,7 @@ pub(crate) fn spawn_installed_desktop(install_root: &std::path::Path) -> std::io
 pub(crate) fn open_macos_app_detached(app_bundle: &std::path::Path) -> std::io::Result<()> {
     let mut cmd = std::process::Command::new("/usr/bin/open");
     cmd.arg(app_bundle);
-    cmd.current_dir(crate::paths::hermes_home());
+    cmd.current_dir(crate::paths::synapse_home());
     cmd.stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null());
@@ -679,7 +679,7 @@ fn desktop_launch_command(
         if let Some(app_bundle) = app_bundle_for_exe(exe_path) {
             let mut cmd = tokio::process::Command::new("/usr/bin/open");
             cmd.arg(app_bundle);
-            cmd.current_dir(crate::paths::hermes_home());
+            cmd.current_dir(crate::paths::synapse_home());
             cmd.stdin(Stdio::null())
                 .stdout(Stdio::null())
                 .stderr(Stdio::null());
@@ -704,7 +704,7 @@ fn desktop_launch_command_std(
         if let Some(app_bundle) = app_bundle_for_exe(exe_path) {
             let mut cmd = std::process::Command::new("/usr/bin/open");
             cmd.arg(app_bundle);
-            cmd.current_dir(crate::paths::hermes_home());
+            cmd.current_dir(crate::paths::synapse_home());
             cmd.stdin(Stdio::null())
                 .stdout(Stdio::null())
                 .stderr(Stdio::null());
@@ -805,7 +805,7 @@ async fn run_bootstrap(
         &app,
         &script.path,
         &manifest_args_full,
-        args.hermes_home.as_deref(),
+        args.synapse_home.as_deref(),
         &mut manifest_cancel_rx,
         Some("__manifest__".to_string()),
     )
@@ -920,7 +920,7 @@ async fn run_bootstrap(
                 &app,
                 &script.path,
                 &stage_args,
-                args.hermes_home.as_deref(),
+                args.synapse_home.as_deref(),
                 &mut local_cancel_rx,
                 Some(stage.name.clone()),
             )
@@ -1060,13 +1060,13 @@ async fn run_bootstrap(
     }
 
     // 4. Resolve install_root. install.ps1 doesn't (yet) report this back
-    // explicitly; we infer it from $HermesHome which Stage-Repository clones
-    // the repo INTO at $HermesHome\hermes-agent. Mirrors hermes_constants.
-    let hermes_home = args
-        .hermes_home
+    // explicitly; we infer it from $SynapseHome which Stage-Repository clones
+    // the repo INTO at $SynapseHome\synapse-agent. Mirrors synapse_constants.
+    let synapse_home = args
+        .synapse_home
         .clone()
-        .unwrap_or_else(|| crate::paths::hermes_home().to_string_lossy().into_owned());
-    let install_root = PathBuf::from(&hermes_home).join("hermes-agent");
+        .unwrap_or_else(|| crate::paths::synapse_home().to_string_lossy().into_owned());
+    let install_root = PathBuf::from(&synapse_home).join("synapse-agent");
 
     // Marker publish is terminal for this run: a write failure must emit Failed
     // so the UI leaves the progress state (it does not poll get_bootstrap_status).
@@ -1085,13 +1085,13 @@ async fn run_bootstrap(
         }
     };
 
-    // Copy ourselves to HERMES_HOME/hermes-setup.exe so the desktop app can
+    // Copy ourselves to SYNAPSE_HOME/synapse-setup.exe so the desktop app can
     // re-invoke us with `--update` and shortcuts have a stable target. This is
     // a one-shot install concern; an `--update` re-invocation no-ops because
     // we're already running from that path. Best-effort — a failure here must
     // not fail an otherwise-successful install.
-    if let Err(err) = crate::paths::copy_self_to_hermes_home() {
-        tracing::warn!(?err, "failed to copy installer into HERMES_HOME (non-fatal)");
+    if let Err(err) = crate::paths::copy_self_to_synapse_home() {
+        tracing::warn!(?err, "failed to copy installer into SYNAPSE_HOME (non-fatal)");
         emit_log(&format!(
             "[bootstrap] warning: could not stage updater binary: {err}"
         ));
@@ -1146,7 +1146,7 @@ async fn run_install_script(
     app: &AppHandle,
     script_path: &std::path::Path,
     args: &[String],
-    hermes_home_override: Option<&str>,
+    synapse_home_override: Option<&str>,
     cancel_rx: &mut Option<mpsc::Receiver<()>>,
     stage_name: Option<String>,
 ) -> Result<powershell::ScriptResult> {
@@ -1198,7 +1198,7 @@ async fn run_install_script(
         }),
     };
 
-    powershell::run_script(script_path, args, sink, hermes_home_override, cancel_rx)
+    powershell::run_script(script_path, args, sink, synapse_home_override, cancel_rx)
         .await
         .map_err(|e| {
             tracing::error!(?e, "install script invocation failed");
@@ -1299,10 +1299,10 @@ mod tests {
     #[test]
     fn start_bootstrap_args_default_to_installing_the_gateway_service() {
         let args: super::StartBootstrapArgs =
-            serde_json::from_str(r#"{"commit":null,"branch":null,"hermes_home":null}"#).unwrap();
+            serde_json::from_str(r#"{"commit":null,"branch":null,"synapse_home":null}"#).unwrap();
         assert!(args.install_gateway_service);
         let args: super::StartBootstrapArgs = serde_json::from_str(
-            r#"{"commit":null,"branch":null,"hermes_home":null,"install_gateway_service":false}"#,
+            r#"{"commit":null,"branch":null,"synapse_home":null,"install_gateway_service":false}"#,
         )
         .unwrap();
         assert!(!args.install_gateway_service);
@@ -1314,9 +1314,9 @@ mod tests {
     use std::path::{Path, PathBuf};
 
     #[cfg(windows)]
-    const STDIO_HELPER_ENV: &str = "HERMES_BOOTSTRAP_STDIO_HELPER";
+    const STDIO_HELPER_ENV: &str = "SYNAPSE_BOOTSTRAP_STDIO_HELPER";
     #[cfg(windows)]
-    const STDIO_SLEEPER_ENV: &str = "HERMES_BOOTSTRAP_STDIO_SLEEPER";
+    const STDIO_SLEEPER_ENV: &str = "SYNAPSE_BOOTSTRAP_STDIO_SLEEPER";
     #[cfg(windows)]
     const STDIO_HELPER_TEST: &str = "bootstrap::tests::stdio_helper_launch";
     #[cfg(windows)]
@@ -1326,7 +1326,7 @@ mod tests {
 
     fn unique_tmp_dir(tag: &str) -> PathBuf {
         let base = std::env::temp_dir().join(format!(
-            "hermes-bootstrap-test-{tag}-{}-{}",
+            "synapse-bootstrap-test-{tag}-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
@@ -1344,22 +1344,22 @@ mod tests {
         if cfg!(target_os = "macos") {
             let macos_dir = release
                 .join("mac-arm64")
-                .join("Hermes.app")
+                .join("Synapse.app")
                 .join("Contents")
                 .join("MacOS");
             std::fs::create_dir_all(&macos_dir).unwrap();
-            std::fs::write(macos_dir.join("Hermes"), b"#!/bin/sh\n").unwrap();
-            macos_dir.parent().unwrap().parent().unwrap().to_path_buf() // .../Hermes.app
+            std::fs::write(macos_dir.join("Synapse"), b"#!/bin/sh\n").unwrap();
+            macos_dir.parent().unwrap().parent().unwrap().to_path_buf() // .../Synapse.app
         } else if cfg!(target_os = "windows") {
             let dir = release.join("win-unpacked");
             std::fs::create_dir_all(&dir).unwrap();
-            let exe = dir.join("Hermes.exe");
+            let exe = dir.join("Synapse.exe");
             std::fs::write(&exe, b"stub").unwrap();
             exe
         } else {
             let dir = release.join("linux-unpacked");
             std::fs::create_dir_all(&dir).unwrap();
-            let exe = dir.join("hermes");
+            let exe = dir.join("synapse");
             std::fs::write(&exe, b"stub").unwrap();
             exe
         }
@@ -1367,14 +1367,14 @@ mod tests {
 
     // The relaunch / install target is derived from the rebuilt desktop app.
     // On macOS this MUST resolve to the .app bundle (what `open` relaunches and
-    // what the updater ditto's over /Applications/Hermes.app). A regression in
+    // what the updater ditto's over /Applications/Synapse.app). A regression in
     // this derivation breaks the post-update auto-relaunch, so guard it.
     #[test]
-    fn resolve_hermes_desktop_app_finds_built_bundle() {
+    fn resolve_synapse_desktop_app_finds_built_bundle() {
         let root = unique_tmp_dir("app-ok");
         let expected = make_release_tree(&root);
 
-        let resolved = resolve_hermes_desktop_app(&root)
+        let resolved = resolve_synapse_desktop_app(&root)
             .expect("should resolve the freshly-built desktop app");
 
         #[cfg(target_os = "macos")]
@@ -1397,23 +1397,23 @@ mod tests {
     // x64 uses the bare `linux-unpacked` name (#94703).
     #[cfg(target_os = "linux")]
     #[test]
-    fn resolve_hermes_desktop_exe_finds_arm64_linux_build() {
+    fn resolve_synapse_desktop_exe_finds_arm64_linux_build() {
         let root = unique_tmp_dir("app-linux-arm64");
         let dir = root.join("apps/desktop/release/linux-arm64-unpacked");
         std::fs::create_dir_all(&dir).unwrap();
-        let exe = dir.join("hermes");
+        let exe = dir.join("synapse");
         std::fs::write(&exe, b"stub").unwrap();
 
-        assert_eq!(resolve_hermes_desktop_exe(&root), Some(exe));
+        assert_eq!(resolve_synapse_desktop_exe(&root), Some(exe));
         let _ = std::fs::remove_dir_all(&root);
     }
 
     #[test]
-    fn resolve_hermes_desktop_app_is_none_without_a_build() {
+    fn resolve_synapse_desktop_app_is_none_without_a_build() {
         let root = unique_tmp_dir("app-none");
         // No release tree created.
         assert!(
-            resolve_hermes_desktop_app(&root).is_none(),
+            resolve_synapse_desktop_app(&root).is_none(),
             "no resolved app when nothing has been built"
         );
         let _ = std::fs::remove_dir_all(&root);
@@ -1429,7 +1429,7 @@ mod tests {
 
         let marker =
             write_bootstrap_complete_marker(&root, &pin).expect("marker write should succeed");
-        let marker_path = root.join(".hermes-bootstrap-complete");
+        let marker_path = root.join(".synapse-bootstrap-complete");
         let from_disk: serde_json::Value =
             serde_json::from_slice(&std::fs::read(&marker_path).unwrap()).unwrap();
 
@@ -1480,7 +1480,7 @@ mod tests {
         let receipt = format!(
             "\u{feff}{{\"schemaVersion\":1,\"pinnedCommit\":\"{head}\",\"pinnedBranch\":\"main\",\"completedAt\":\"2026-01-01T00:00:00.000Z\"}}"
         );
-        std::fs::write(root.join(".hermes-bootstrap-complete"), receipt).unwrap();
+        std::fs::write(root.join(".synapse-bootstrap-complete"), receipt).unwrap();
         let marker = write_bootstrap_complete_marker(&root, &pin).unwrap();
         assert_eq!(marker["pinnedCommit"], head);
         let _ = std::fs::remove_dir_all(&root);
@@ -1497,8 +1497,8 @@ mod tests {
 
         write_bootstrap_complete_marker(&root, &pin).expect("marker write should succeed");
 
-        let marker_path = root.join(".hermes-bootstrap-complete");
-        let tmp_path = root.join(".hermes-bootstrap-complete.tmp");
+        let marker_path = root.join(".synapse-bootstrap-complete");
+        let tmp_path = root.join(".synapse-bootstrap-complete.tmp");
         assert!(
             marker_path.is_file(),
             "final marker must exist after atomic publish"
@@ -1508,23 +1508,23 @@ mod tests {
             "temp sibling must not remain after atomic publish"
         );
         assert!(
-            hermes_is_installed(&root),
+            synapse_is_installed(&root),
             "atomically published marker must enable the installer fast path"
         );
         let _ = std::fs::remove_dir_all(&root);
     }
 
     #[test]
-    fn hermes_is_installed_treats_marker_existence_as_sufficient() {
+    fn synapse_is_installed_treats_marker_existence_as_sufficient() {
         // Documents why write_bootstrap_complete_marker must publish atomically:
         // the launcher predicate only checks existence, so a partial/corrupt
         // final marker would still enable the fast path.
         let root = unique_tmp_dir("marker-existence-only");
         make_release_tree(&root);
-        std::fs::write(root.join(".hermes-bootstrap-complete"), b"").unwrap();
+        std::fs::write(root.join(".synapse-bootstrap-complete"), b"").unwrap();
 
         assert!(
-            hermes_is_installed(&root),
+            synapse_is_installed(&root),
             "empty/partial marker content still counts as installed"
         );
         let _ = std::fs::remove_dir_all(&root);
@@ -1550,11 +1550,11 @@ mod tests {
             "error should mention the marker path: {msg}"
         );
         assert!(
-            !not_a_dir.join(".hermes-bootstrap-complete").exists(),
+            !not_a_dir.join(".synapse-bootstrap-complete").exists(),
             "failed write must not leave a final marker that enables the fast path"
         );
         assert!(
-            !not_a_dir.join(".hermes-bootstrap-complete.tmp").exists(),
+            !not_a_dir.join(".synapse-bootstrap-complete.tmp").exists(),
             "failed write must not leave a temp marker sibling either"
         );
         let _ = std::fs::remove_dir_all(&base);
@@ -1574,7 +1574,7 @@ mod tests {
     // The frontend's recovery timeout can re-enable Launch while the first
     // invoke is still stalled on its exe probe. The slot guarantees a retry
     // is idempotent: the second invoke is refused instead of spawning a
-    // second Hermes.exe moments before the first one appears.
+    // second Synapse.exe moments before the first one appears.
 
     #[tokio::test]
     async fn a_stalled_probe_settles_with_the_deadline_error() {
@@ -1603,7 +1603,7 @@ mod tests {
             "deadline error must say what happened: {message}"
         );
         assert!(
-            message.contains("hermes desktop"),
+            message.contains("synapse desktop"),
             "deadline error must tell the user the terminal fallback: {message}"
         );
         let _ = std::fs::remove_dir_all(&root);

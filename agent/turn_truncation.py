@@ -24,7 +24,7 @@ from agent.turn_failure_copy import content_policy_copy, provider_label_for, sit
 from agent.route_verdicts import count_failed_route_attempt
 from agent.turn_retry_state import RouteAttemptTally, TurnRetryState
 from agent.usage_pricing import normalize_usage
-from hermes_constants import PARTIAL_STREAM_STUB_ID
+from synapse_constants import PARTIAL_STREAM_STUB_ID
 
 logger = logging.getLogger("agent.conversation_loop")
 
@@ -372,7 +372,7 @@ def _continue_text(st: _Trunc, _retry: TurnRetryState, assistant_message: Any) -
 
 
 def _model_output_limit(agent: Any) -> Optional[int]:
-    """The model's real max output tokens when Hermes knows it, else None: Claude on the Messages wire
+    """The model's real max output tokens when Synapse knows it, else None: Claude on the Messages wire
     and on Bedrock Converse (the Converse builder sends that same ceiling when no cap is configured)."""
     model = getattr(agent, "model", None) or ""
     api_mode = getattr(agent, "api_mode", None)

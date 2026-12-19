@@ -93,7 +93,7 @@ def test_cross_origin_redirect_is_refused_before_anything_reaches_the_new_origin
     monkeypatch.setenv("ANTHROPIC_CUSTOM_HEADERS", "X-Sentinel-Custom: sentinel-custom-value")
     config = {"custom_providers": [{"name": "relay", "base_url": first.url + "/v1", "api_mode": "anthropic_messages",
                                     "extra_headers": {"X-Relay-Token": "sentinel-relay-token"}}]}
-    with patch("hermes_cli.config.load_config", return_value=config):
+    with patch("synapse_cli.config.load_config", return_value=config):
         client = anthropic_adapter.build_anthropic_client("sentinel-api-key", first.url + "/v1")
     with client, pytest.raises(RedirectRefusedError, match="different origin") as refused:
         _ask(client)

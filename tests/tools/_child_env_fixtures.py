@@ -21,8 +21,8 @@ def child_env(monkeypatch, tmp_path):
     )
     seed = {k: v for k, v in os.environ.items() if k.upper() in names}
     seed.update(HOME=str(tmp_path), USERPROFILE=str(tmp_path), USER="env-test",
-                HERMES_HOME=str(tmp_path / "hermes"),
-                HERMES_RUNTIME_DIR=str(tmp_path / "runtime"),
+                SYNAPSE_HOME=str(tmp_path / "synapse"),
+                SYNAPSE_RUNTIME_DIR=str(tmp_path / "runtime"),
                 TERMINAL_ENV="local", TERMINAL_CWD=str(tmp_path), LANG="C.UTF-8")
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     from terminal_backends import env_passthrough

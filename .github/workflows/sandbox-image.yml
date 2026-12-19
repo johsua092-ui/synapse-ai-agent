@@ -1,9 +1,9 @@
 name: Sandbox desktop image
 
-# nousresearch/hermes-sandbox:desktop is the terminal-backend sandbox base
+# nousresearch/synapse-sandbox:desktop is the terminal-backend sandbox base
 # (nikolaik/python-nodejs) plus a display stack; Bot Screen, computer_use and
 # the bot's browser run inside it when terminal.backend is docker/ssh/etc.
-# It contains NO Hermes code, so it does not need to track main.
+# It contains NO Synapse code, so it does not need to track main.
 #
 # Triggers: a PR that edits the Dockerfile/smoke (build + smoke, no push),
 # a successful Stable Release (publish :<tag>-desktop and roll :desktop), a
@@ -45,13 +45,13 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  IMAGE_NAME: nousresearch/hermes-sandbox
+  IMAGE_NAME: nousresearch/synapse-sandbox
 
 jobs:
   # PR code: secret-free build + smoke per arch.
   build:
     if: >-
-      github.repository == 'NousResearch/hermes-agent' &&
+      github.repository == 'NousResearch/synapse-agent' &&
       (github.event_name != 'workflow_run' ||
        (github.event.workflow_run.conclusion == 'success' &&
         github.event.workflow_run.head_repository.full_name == github.repository &&
@@ -75,7 +75,7 @@ jobs:
         uses: useblacksmith/setup-docker-builder@19215110ab936351210feebdfa5b440b4493e184  # v2
         with:
           # One disk per arch for every event; only trusted jobs commit it (see docker.yml build).
-          cache-key: hermes-sandbox/image-v1-desktop-${{ matrix.arch }}
+          cache-key: synapse-sandbox/image-v1-desktop-${{ matrix.arch }}
 
       - name: Build (${{ matrix.arch }})
         uses: useblacksmith/build-push-action@9b0579bbec7a6cad2f171596c57e7ac1e7658850  # v2
@@ -101,7 +101,7 @@ jobs:
   # Trusted source only; the sole Docker Hub credential boundary.
   publish:
     # Every non-PR event publishes, except a dispatch without publish=true.
-    if: github.repository == 'NousResearch/hermes-agent' && github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || inputs.publish)
+    if: github.repository == 'NousResearch/synapse-agent' && github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || inputs.publish)
     needs: [build]
     environment: container-publish
     strategy:
@@ -187,7 +187,7 @@ jobs:
         env:
           # Stable Release's run-name is "Stable release rc.<N>-v<version>" (claim_run_title in
           # scripts/releases/stable.py; the tag grammar is _ATTEMPT_REF_RE in
-          # scripts/releases/versioning.py + STABLE_TAG_RE in hermes_cli/update_channel.py);
+          # scripts/releases/versioning.py + STABLE_TAG_RE in synapse_cli/update_channel.py);
           # the release is v<version>.
           RUN_TITLE: ${{ github.event.workflow_run.display_title }}
         run: |

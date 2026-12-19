@@ -32,7 +32,7 @@ def test_main_skips_configured_mcp_discovery_when_requested(monkeypatch):
 
     monkeypatch.setattr(entry, "_setup_logging", lambda: None)
     monkeypatch.setattr(entry, "_load_env", lambda: None)
-    monkeypatch.setenv("HERMES_ACP_SKIP_CONFIGURED_MCP", "1")
+    monkeypatch.setenv("SYNAPSE_ACP_SKIP_CONFIGURED_MCP", "1")
     monkeypatch.setattr(
         "tools.mcp.manager.discover_mcp_tools",
         lambda: discovery_calls.append(True),
@@ -55,7 +55,7 @@ def test_main_skips_configured_mcp_discovery_when_requested(monkeypatch):
 def test_main_setup_offers_browser_install_when_tty(monkeypatch):
     """When stdin is a TTY and the user answers yes, model setup is followed
     by a browser-tools bootstrap call."""
-    monkeypatch.setattr("hermes_cli.main.main", lambda: None)
+    monkeypatch.setattr("synapse_cli.main.main", lambda: None)
     monkeypatch.setattr("sys.stdin.isatty", lambda: True)
     monkeypatch.setattr("builtins.input", lambda *_args, **_kwargs: "y")
 
@@ -108,13 +108,13 @@ def test_setup_browser_is_one_explicit_package_request(monkeypatch):
 @pytest.mark.parametrize("flags, profile", [([], "work"), (["-p", "other"], "other"), (["-p", "default"], None)],
                          ids=["sticky", "flag", "flag-default"])
 def test_console_script_runs_in_the_selected_profile(tmp_path, flags, profile):
-    """`hermes-acp` starts in entry.main() without hermes_cli.main, and must still serve the profile
-    `hermes acp` would pick: the sticky `hermes profile use` choice, or `-p`."""
+    """`synapse-acp` starts in entry.main() without synapse_cli.main, and must still serve the profile
+    `synapse acp` would pick: the sticky `synapse profile use` choice, or `-p`."""
     import os
     import subprocess
 
     local_appdata = tmp_path / "AppData" / "Local"
-    root = local_appdata / "hermes" if sys.platform == "win32" else tmp_path / ".hermes"
+    root = local_appdata / "synapse" if sys.platform == "win32" else tmp_path / ".synapse"
     for name in ("work", "other"):
         (root / "profiles" / name).mkdir(parents=True)
         (root / "profiles" / name / "config.yaml").write_text("{}\n", encoding="utf-8")
@@ -122,16 +122,16 @@ def test_console_script_runs_in_the_selected_profile(tmp_path, flags, profile):
     driver = (
         "import sys, acp\n"
         "async def fake_run_agent(agent, **kw):\n"
-        "    from hermes_constants import get_hermes_home\n"
-        "    print('SERVED', get_hermes_home())\n"
+        "    from synapse_constants import get_synapse_home\n"
+        "    print('SERVED', get_synapse_home())\n"
         "acp.run_agent = fake_run_agent\n"
-        f"sys.argv = ['hermes-acp', *{flags!r}]\n"
+        f"sys.argv = ['synapse-acp', *{flags!r}]\n"
         "from acp_adapter.entry import main\n"
         "main()\n"
     )
-    env = {k: v for k, v in os.environ.items() if k not in ("HERMES_HOME", "HERMES_DATA_DIR_SUFFIX")}
+    env = {k: v for k, v in os.environ.items() if k not in ("SYNAPSE_HOME", "SYNAPSE_DATA_DIR_SUFFIX")}
     env.update(HOME=str(tmp_path), USERPROFILE=str(tmp_path), LOCALAPPDATA=str(local_appdata),
-               PYTHONPATH=str(Path(__file__).resolve().parents[2]), HERMES_ACP_SKIP_CONFIGURED_MCP="1")
+               PYTHONPATH=str(Path(__file__).resolve().parents[2]), SYNAPSE_ACP_SKIP_CONFIGURED_MCP="1")
     out = subprocess.run([sys.executable, "-c", driver], env=env, cwd=tmp_path, capture_output=True,
                          text=True, timeout=120, check=False)
 

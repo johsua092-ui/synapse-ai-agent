@@ -7,18 +7,18 @@ from pathlib import Path
 
 import pytest
 
-import hermes_yaml as yaml
+import synapse_yaml as yaml
 from tools import website_policy
-from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+from synapse_constants import reset_synapse_home_override, set_synapse_home_override
 
 
 @contextmanager
 def _profile(home: Path):
-    token = set_hermes_home_override(home)
+    token = set_synapse_home_override(home)
     try:
         yield
     finally:
-        reset_hermes_home_override(token)
+        reset_synapse_home_override(token)
 
 
 def _write_policy(home: Path, *, enabled: bool, domains: list[str] | None = None, **extra) -> None:
@@ -55,7 +55,7 @@ def _reset_website_policy_cache():
 def test_managed_blocklist_applies_with_or_without_profile_config(tmp_path, monkeypatch, profile_config):
     managed = tmp_path / "managed"
     _write_policy(managed, enabled=True, domains=["managed.test"])
-    monkeypatch.setenv("HERMES_MANAGED_DIR", str(managed))
+    monkeypatch.setenv("SYNAPSE_MANAGED_DIR", str(managed))
     home = tmp_path / "profile"
     home.mkdir()
     if profile_config:

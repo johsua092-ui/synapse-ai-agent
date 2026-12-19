@@ -6,7 +6,7 @@ export const enBilling: BillingTranslations = {
     title: "You've reached the free limit",
     body: time =>
       (time ? `Your free usage resets at ${time}. ` : '') +
-      'Plans start at $20/month with included usage on any model and Hermes in the cloud that keeps working when your computer is off.',
+      'Plans start at $20/month with included usage on any model and Synapse in the cloud that keeps working when your computer is off.',
     status: time => (time ? `Free limit reached · Resets at ${time}` : 'Free limit reached'),
     viewPlans: 'View plans',
     sendWhenResets: 'Send when it resets',

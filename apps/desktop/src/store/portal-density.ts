@@ -12,7 +12,7 @@ export const PORTAL_DENSITIES = ['comfortable', 'compact'] as const
 
 export type PortalDensity = (typeof PORTAL_DENSITIES)[number]
 
-export const $portalDensity = persistentAtom<PortalDensity>('hermes.desktop.portalDensity.v1', 'comfortable', {
+export const $portalDensity = persistentAtom<PortalDensity>('synapse.desktop.portalDensity.v1', 'comfortable', {
   decode: raw => (raw === 'compact' ? raw : 'comfortable'),
   encode: value => (value === 'comfortable' ? null : value)
 })

@@ -2,7 +2,7 @@
 
 A v0.23.6 managed worker caches ``approval.detection.git_options`` at boot before
 ``GIT_GLOBAL_OPTIONS_WITH_VALUE`` existed, and first imports ``approval.detection.self_repo_guard``
-on its first ``terminal`` tool call after ``hermes update`` moves the checkout.
+on its first ``terminal`` tool call after ``synapse update`` moves the checkout.
 """
 
 from __future__ import annotations

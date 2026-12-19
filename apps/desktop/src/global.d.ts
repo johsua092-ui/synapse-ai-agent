@@ -1,6 +1,6 @@
-import type { GatewayWsUrlResult } from '@hermes/shared'
-import type { HermesSkin } from '@hermes/shared/skin'
-import type { TranslucencyState } from '@hermes/shared/translucency'
+import type { GatewayWsUrlResult } from '@synapse/shared'
+import type { SynapseSkin } from '@synapse/shared/skin'
+import type { TranslucencyState } from '@synapse/shared/translucency'
 
 import type { ChallengeOutcome } from '../electron/challenge-window'
 import type { CloudMachinesBridge } from '../electron/cloud-machines-types'
@@ -8,7 +8,7 @@ import type { ScreenshotApi } from '../electron/command-screenshot-types'
 import type { GatewayServiceBridge } from '../electron/gateway-service-types'
 import type { HudModifierApi } from '../electron/hud-modifier-types'
 import type { MachineProfile } from '../electron/machine-profile'
-import type { HermesNotification } from '../electron/notification-types'
+import type { SynapseNotification } from '../electron/notification-types'
 import type { KeepAwakeMode } from '../electron/power-save'
 import type { PresenceSnapshot } from '../electron/presence'
 import type { QuickEntryWindowCaptureResult, QuickEntryWindowList } from '../electron/quick-entry-window-picker'
@@ -39,29 +39,29 @@ export type DesktopMachineProfile = MachineProfile
 
 declare global {
   interface Window {
-    hermesDesktop: {
+    synapseDesktop: {
       // Resolve a backend connection. Omit `profile` (or pass the primary) for
       // the window's backend; pass a named profile to dial/reuse that profile's
       // cached gateway descriptor.
       /** `wake`: the user's own reconnect, which may re-ask a refused Cloud sign-in. */
-      getConnection: (profile?: string | null, opts?: { wake?: boolean }) => Promise<HermesConnection>
+      getConnection: (profile?: string | null, opts?: { wake?: boolean }) => Promise<SynapseConnection>
       // Registry-scoped backend resolution: dial (connectionId, profile). An
       // empty/local connectionId delegates to the legacy getConnection path.
       getConnectionFor?: (payload: {
         connectionId?: null | string
         profile?: null | string
         /** True only for the user's own open (the store's foreground dial): the one dial that may
-         *  wake a sleeping Hermes Cloud machine. Every other caller (reconnects, probes, boot,
+         *  wake a sleeping Synapse Cloud machine. Every other caller (reconnects, probes, boot,
          *  plugins, voice) leaves it unset and never wakes one. */
         wake?: boolean
-      }) => Promise<HermesConnection>
+      }) => Promise<SynapseConnection>
       // Registry-scoped fresh WS URL (same result contract as getGatewayWsUrl).
       getGatewayWsUrlFor?: (
         payload: {
           connectionId?: null | string
           profile?: null | string
           /** The store's dial says whether it is the user's own open (true) or automatic (false):
-           *  an automatic one never wakes a sleeping Hermes Cloud machine, and only the user's own
+           *  an automatic one never wakes a sleeping Synapse Cloud machine, and only the user's own
            *  reconnect may re-ask a refused Cloud sign-in. */
           wake?: boolean
         },
@@ -118,7 +118,7 @@ declare global {
         sessionId: string,
         opts?: { connectionId?: null | string; profile?: null | string; watch?: boolean }
       ) => Promise<{ ok: boolean; error?: string }>
-      // Resume this session in the user's own terminal emulator (`hermes --tui
+      // Resume this session in the user's own terminal emulator (`synapse --tui
       // --resume <id>`) — the external terminal, not the in-app pane.
       openSessionInTerminal?: (
         sessionId: string,
@@ -133,7 +133,7 @@ declare global {
       // `onBrowserPopoutClosed` so the caller can dock the tab again.
       openBrowserWindow?: (tabId: string) => Promise<{ ok: boolean; error?: string }>
       // Cross-window renderer relay (pop-out Browser ↔ chat windows). Electron
-      // main relays opaque payloads to the other Hermes renderer windows;
+      // main relays opaque payloads to the other Synapse renderer windows;
       // renderer code keeps the destination exact and rejects anything not
       // addressed to its window.
       windowRelay?: {
@@ -147,7 +147,7 @@ declare global {
       claimAmbientCue: (key: string) => Promise<boolean>
       // Renderer-drawn min/max/close (Windows, Linux and WSLg; `custom` is true there and
       // false on macOS, which keeps its native traffic lights), sent over
-      // hermes:window-control.
+      // synapse:window-control.
       windowControls: {
         custom: boolean
         minimize: () => void
@@ -285,7 +285,7 @@ declare global {
         // Drain/update/restore one Desktop-managed SSH install. External URL
         // and cloud sources are refused without touching their processes.
         updateManaged?: (id: string) => Promise<DesktopManagedConnectionUpdateResult>
-        // Fan out `hermes update` to every eligible registered connection;
+        // Fan out `synapse update` to every eligible registered connection;
         // cloud entries are skipped (platform-managed), each row independent.
         // excludeIds skips connections the caller updates through another
         // path (the everything-update flow's active backend + local client);
@@ -312,7 +312,7 @@ declare global {
         options?: DesktopOauthLoginOptions
       ) => Promise<DesktopOauthLoginResult>
       oauthLogoutConnectionConfig: (remoteUrl: string) => Promise<DesktopOauthLogoutResult>
-      // Hermes Cloud: one system-browser sign-in powers discovery + silent
+      // Synapse Cloud: one system-browser sign-in powers discovery + silent
       // per-agent sign-in (portal token exchange). `agentId` is an optional
       // hint; main honours it only when it matches portal discovery.
       cloud: {
@@ -348,7 +348,7 @@ declare global {
         importConnections?: (record: Record<string, string>) => Promise<void>
         rememberConnection?: (connectionId: string, profile: string) => Promise<void>
         // Persists the desktop's profile choice and relaunches the local
-        // backend under the new HERMES_HOME (reloads the window). Pass null to
+        // backend under the new SYNAPSE_HOME (reloads the window). Pass null to
         // clear the preference.
         set: (name: string | null) => Promise<DesktopActiveProfile>
         // Browser host only: stream a profile archive from the gateway and trigger a browser download.
@@ -357,9 +357,9 @@ declare global {
           options?: { connectionId?: null | string; extraFiles?: Record<string, string> }
         ) => Promise<{ filename: string }>
       }
-      api: <T>(request: HermesApiRequest) => Promise<T>
-      notify: (payload: HermesNotification) => Promise<boolean>
-      /** Whether main can show an OS notification at all (`hermes:notify` answers false when not). Missing
+      api: <T>(request: SynapseApiRequest) => Promise<T>
+      notify: (payload: SynapseNotification) => Promise<boolean>
+      /** Whether main can show an OS notification at all (`synapse:notify` answers false when not). Missing
        *  on an older preload and in a browser. */
       notifySupported?: () => Promise<boolean>
       /** Launch -> ready ms for the first caller per app launch, null afterwards. Absent on older shells. */
@@ -377,9 +377,9 @@ declare global {
           title: string
         } | null
       } | null>
-      readFileDataUrl: (filePath: string) => Promise<string | HermesReadFileErrorResult>
+      readFileDataUrl: (filePath: string) => Promise<string | SynapseReadFileErrorResult>
       /** Remote non-image attach: higher dedicated cap than preview/Settings default. */
-      readFileDataUrlForAttach?: (filePath: string) => Promise<string | HermesReadFileErrorResult>
+      readFileDataUrlForAttach?: (filePath: string) => Promise<string | SynapseReadFileErrorResult>
       /** Settings → Chat: max size for local files loaded as data URLs (attach/preview). */
       dataUrlReadMax?: {
         get: () => Promise<{ defaultMaxMb: number; maxBytes: number; maxMb: number }>
@@ -388,12 +388,12 @@ declare global {
       readFileText: (
         filePath: string,
         options?: { full?: boolean }
-      ) => Promise<HermesReadFileTextResult | HermesReadFileErrorResult>
+      ) => Promise<SynapseReadFileTextResult | SynapseReadFileErrorResult>
       /** Full-source read for runtime desktop plugins (readFileText truncates
        *  at the default preview cap unless `{ full: true }`). Absent on older
        *  shells — callers fall back to readFileText and must reject `truncated`. */
-      readPluginSource?: (filePath: string) => Promise<HermesReadFileTextResult>
-      selectPaths: (options?: HermesSelectPathsOptions) => Promise<string[]>
+      readPluginSource?: (filePath: string) => Promise<SynapseReadFileTextResult>
+      selectPaths: (options?: SynapseSelectPathsOptions) => Promise<string[]>
       /** Native save dialog; returns the chosen path or null on cancel. */
       selectSavePath?: (options?: {
         defaultPath?: string
@@ -465,29 +465,29 @@ declare global {
        *  profile-scoped host storage. Native shells already expose real paths. */
       stageFileForAttach?: (file: File) => Promise<string>
       /** Source ownership returned when this browser stages a file on its host. */
-      getStagedFileForAttach?: (path: string) => HermesStagedUpload | undefined
+      getStagedFileForAttach?: (path: string) => SynapseStagedUpload | undefined
       /** Browser-picked display name; never replaces the host path or source identity. */
       getStagedFileDisplayName?: (path: string) => string | undefined
       /** Webapp: MIME of an audio/video clip already staged on the server (/api/chat/media-upload). */
       getStagedMediaMime?: (path: string) => string | undefined
-      normalizePreviewTarget: (target: string, baseDir?: string) => Promise<HermesPreviewTarget | null>
-      /** Resolves to `HermesReadFileErrorResult` when the watched file was
+      normalizePreviewTarget: (target: string, baseDir?: string) => Promise<SynapsePreviewTarget | null>
+      /** Resolves to `SynapseReadFileErrorResult` when the watched file was
        *  already gone at call time (a restored tab probing a deleted path) —
        *  structured data instead of a rejection, matching the read handlers. */
       watchPreviewFile: (
         url: string,
-        options?: HermesPreviewWatchOptions
-      ) => Promise<HermesPreviewWatch | HermesReadFileErrorResult>
+        options?: SynapsePreviewWatchOptions
+      ) => Promise<SynapsePreviewWatch | SynapseReadFileErrorResult>
       /** Watch a directory for entry churn (disk-plugin door); same watcher
        *  registry + onPreviewFileChanged channel as watchPreviewFile. Optional:
        *  older Electron shells predate it and fall back to the readdir poll. */
-      watchDirectory?: (dir: string) => Promise<HermesPreviewWatch>
+      watchDirectory?: (dir: string) => Promise<SynapsePreviewWatch>
       stopPreviewFileWatch: (id: string) => Promise<boolean>
-      setActiveWork?: (payload: HermesActiveWork) => void
+      setActiveWork?: (payload: SynapseActiveWork) => void
       /** Bounded functional stream deadlines; does not enable hidden-window painting. */
       scheduleStreamWorkWake?: (token: string, delayMs: number | null) => void
       onStreamWorkWake?: (callback: (token: string) => void) => () => void
-      setTitleBarTheme?: (payload: HermesTitleBarTheme) => void
+      setTitleBarTheme?: (payload: SynapseTitleBarTheme) => void
       setNativeTheme?: (mode: 'dark' | 'light' | 'system') => void
       /** Main-process fact: this OS can back glass with a native material. */
       glassSupported?: boolean
@@ -500,7 +500,7 @@ declare global {
       /** Main-process fact: this app launch's id, the same in every window until the app quits. */
       launchId?: string
       /** Sanitized local `display.skin`, available before any gateway connects. */
-      localSkin?: { profile: string; skin: HermesSkin } | null
+      localSkin?: { profile: string; skin: SynapseSkin } | null
       /** This machine's shared UI preferences store (#145213): preload IPC natively,
        *  `/api/ui-preferences` on the Webapp. */
       uiPreferences?: UiPreferencesBridge
@@ -592,7 +592,7 @@ declare global {
         onChanged: (callback: (payload: { level: number; percent: number }) => void) => () => void
       }
       revealLogs: () => Promise<{ ok: boolean; path: string; error?: string }>
-      /** One-shot: what Hermes recovered from since the renderer last asked (renderer reload, unclean last quit). */
+      /** One-shot: what Synapse recovered from since the renderer last asked (renderer reload, unclean last quit). */
       takeCrashRecoveryNotices?: () => Promise<
         Array<
           | { kind: 'renderer-recovered'; reason: string; at: number }
@@ -609,13 +609,13 @@ declare global {
       }) => void
       /** Append one raw line to desktop.log (fire-and-forget, notifyError path). */
       logLine?: (line: string) => void
-      readDir: (path: string) => Promise<HermesReadDirResult>
+      readDir: (path: string) => Promise<SynapseReadDirResult>
       gitRoot?: (path: string) => Promise<string | null>
       // Reveal a path in the OS file manager (Finder / Explorer).
       revealPath?: (path: string) => Promise<boolean>
       // Open a DIRECTORY (created if missing) in the OS file manager.
       openDir?: (path: string) => Promise<{ ok: boolean; error?: string }>
-      // Local Desktop runtime-plugin root (<HERMES_HOME>/desktop-plugins),
+      // Local Desktop runtime-plugin root (<SYNAPSE_HOME>/desktop-plugins),
       // resolved by Electron independently of the connected backend (#66899).
       // Created on demand; returns the normalized absolute path.
       desktopPluginsRoot?: () => Promise<string>
@@ -631,10 +631,10 @@ declare global {
         published: string[]
         refused: { name: string; profile?: string; reason: string }[]
       }>
-      /** LOCAL `<HERMES_HOME>/logs` of `profile` (default: the active Desktop
+      /** LOCAL `<SYNAPSE_HOME>/logs` of `profile` (default: the active Desktop
        *  profile) — error card "Open Logs". */
       logsRoot?: (profile?: string) => Promise<string>
-      // Local AGENT-plugin root (<HERMES_HOME>/plugins), same Electron-local
+      // Local AGENT-plugin root (<SYNAPSE_HOME>/plugins), same Electron-local
       // resolution. The disk door also scans it for `<name>/desktop/plugin.js`
       // so one agent-plugin package can ship a desktop UI half. Optional:
       // older Electron shells predate it — the scanner then skips this root.
@@ -651,19 +651,19 @@ declare global {
         request: (
           pluginId: string,
           labels: { buttonLabel: string; title: string }
-        ) => Promise<HermesPluginFilesResult<{ folder: HermesPluginFolderGrant | null }>>
-        grants: (pluginId: string) => Promise<HermesPluginFolderGrant[]>
+        ) => Promise<SynapsePluginFilesResult<{ folder: SynapsePluginFolderGrant | null }>>
+        grants: (pluginId: string) => Promise<SynapsePluginFolderGrant[]>
         revoke: (pluginId: string, folderId?: string) => Promise<{ ok: true; removed: number }>
-        op: (pluginId: string, request: Record<string, unknown>) => Promise<HermesPluginFilesResult>
+        op: (pluginId: string, request: Record<string, unknown>) => Promise<SynapsePluginFilesResult>
         /** A grant was added or revoked in any window; returns an unsubscribe. */
         onChanged?: (callback: (change: { pluginId: string }) => void) => () => void
       }
       // Git-driven worktree management for the "Start work" flow.
       git?: {
-        worktreeList: (repoPath: string) => Promise<HermesGitWorktree[]>
+        worktreeList: (repoPath: string) => Promise<SynapseGitWorktree[]>
         worktreeAdd: (
           repoPath: string,
-          options?: HermesWorktreeAddOptions
+          options?: SynapseWorktreeAddOptions
         ) => Promise<{ path: string; branch: string; repoRoot: string }>
         worktreeRemove: (
           repoPath: string,
@@ -673,25 +673,25 @@ declare global {
         branchSwitch: (repoPath: string, branch: string) => Promise<{ branch: string }>
         // The local branches, plus the remote-tracking refs that have no local
         // branch, for the "convert a branch into a worktree" picker.
-        branchList: (repoPath: string) => Promise<HermesGitBranch[]>
+        branchList: (repoPath: string) => Promise<SynapseGitBranch[]>
         // Local + remote-tracking branches for the "base branch" picker in the
         // new-worktree dialog. The remote default (origin/HEAD) is flagged so
         // the UI can preselect it.
-        baseBranchList: (repoPath: string) => Promise<HermesGitBaseBranch[]>
+        baseBranchList: (repoPath: string) => Promise<SynapseGitBaseBranch[]>
         // Compact working-tree status for the composer coding rail. Null on a
         // non-repo / remote backend (where the Electron probe can't run).
-        repoStatus: (repoPath: string) => Promise<HermesRepoStatus | null>
+        repoStatus: (repoPath: string) => Promise<SynapseRepoStatus | null>
         // Working-tree-vs-HEAD unified diff for one file (the preview's diff
         // view). Empty string when the file is unchanged or not in a repo.
         fileDiff: (repoPath: string, filePath: string) => Promise<string>
         // Codex-style review pane: changed files per scope, per-file diff, and
         // stage / unstage / revert.
         review: {
-          list: (repoPath: string, scope: HermesReviewScope, baseRef?: null | string) => Promise<HermesReviewList>
+          list: (repoPath: string, scope: SynapseReviewScope, baseRef?: null | string) => Promise<SynapseReviewList>
           diff: (
             repoPath: string,
             filePath: string,
-            scope: HermesReviewScope,
+            scope: SynapseReviewScope,
             baseRef?: null | string,
             staged?: boolean
           ) => Promise<string>
@@ -704,11 +704,11 @@ declare global {
           // commit message. Reads only; empty strings off-repo.
           commitContext: (repoPath: string) => Promise<{ diff: string; recent: string }>
           push: (repoPath: string) => Promise<{ ok: boolean }>
-          shipInfo: (repoPath: string) => Promise<HermesReviewShipInfo>
+          shipInfo: (repoPath: string) => Promise<SynapseReviewShipInfo>
           // The PR on each of the given branches — plus any known only by
           // number — for badging a list of sessions in one request instead of
           // one `pr view` per checkout.
-          prList: (repoPath: string, branches: string[], numbers?: number[]) => Promise<HermesRepoPullRequests>
+          prList: (repoPath: string, branches: string[], numbers?: number[]) => Promise<SynapseRepoPullRequests>
           createPr: (repoPath: string) => Promise<{ url: string }>
         }
         // Repo-first discovery: scan bounded roots for git repos (depth-capped).
@@ -729,9 +729,9 @@ declare global {
         /** Browser cleanup releases the viewer without terminating its shell. */
         detach?: (id: string) => Promise<boolean>
         closeSaved?: (restoreKey: string) => Promise<boolean>
-        onState?: (id: string, callback: (state: HermesTerminalState) => void) => () => void
+        onState?: (id: string, callback: (state: SynapseTerminalState) => void) => () => void
         onData: (id: string, callback: (payload: string, options?: { replay: boolean }) => void) => () => void
-        onExit: (id: string, callback: (payload: HermesTerminalExit) => void) => () => void
+        onExit: (id: string, callback: (payload: SynapseTerminalExit) => void) => () => void
         resize: (id: string, size: { cols: number; rows: number }) => Promise<boolean>
         start: (options?: {
           cols?: number
@@ -741,7 +741,7 @@ declare global {
           rows?: number
           restoreKey?: string
           resumeOnly?: boolean
-        }) => Promise<HermesTerminalSession>
+        }) => Promise<SynapseTerminalSession>
         write: (id: string, data: string) => Promise<boolean>
       }
       reachPreviewUrl?: (url: string) => Promise<string>
@@ -828,7 +828,7 @@ declare global {
       /** Delete a STANDALONE desktop plugin folder (`<desktop-plugins root>/<name>`);
        *  Electron re-checks containment and refuses unified-package halves. */
       removeDesktopPlugin?: (payload: { name: string }) => Promise<{ ok: boolean; path?: string; error?: string }>
-      onWindowStateChanged?: (callback: (payload: HermesWindowState) => void) => () => void
+      onWindowStateChanged?: (callback: (payload: SynapseWindowState) => void) => () => void
       onFocusSession?: (
         callback: (sessionId: string, owner?: { connectionId?: null | string; profile?: null | string }) => void
       ) => () => void
@@ -837,7 +837,7 @@ declare global {
       onNotificationActivate?: (
         callback: (payload: { actionId?: string; activate?: string; notifyId?: string; tag?: string }) => void
       ) => () => void
-      onPreviewFileChanged: (callback: (payload: HermesPreviewFileChanged) => void) => () => void
+      onPreviewFileChanged: (callback: (payload: SynapsePreviewFileChanged) => void) => () => void
       onBackendExit: (callback: (payload: BackendExit) => void) => () => void
       // Soft gateway-mode apply: primary backend was torn down without a window
       // reload. Wipe session lists (skeletons) and re-dial.
@@ -928,14 +928,14 @@ declare global {
   }
 }
 
-export interface HermesPluginFolderGrant {
+export interface SynapsePluginFolderGrant {
   id: string
   name: string
   path: string
   grantedAt: string
 }
 
-export type HermesPluginFilesResult<T extends object = Record<string, unknown>> =
+export type SynapsePluginFilesResult<T extends object = Record<string, unknown>> =
   | ({ ok: true } & T)
   | { ok: false; error: string; message: string }
 
@@ -961,23 +961,23 @@ export interface DesktopMarketplaceThemeResult {
   themes: DesktopMarketplaceThemeFile[]
 }
 
-export type HermesTerminalState = 'open' | 'reconnecting' | 'disconnected'
+export type SynapseTerminalState = 'open' | 'reconnecting' | 'disconnected'
 
-export interface HermesTerminalSession {
+export interface SynapseTerminalSession {
   /** Gateway the shell runs on (`local` = This device); Electron only. */
   connectionId?: null | string
   cwd: string
   id: string
   shell: string
   /** No shell was started: the tab's gateway was removed (`missing`), has no
-   *  shell transport (`no-shell`), or runs a Hermes that predates remote host
+   *  shell transport (`no-shell`), or runs a Synapse that predates remote host
    *  terminals (`too-old`). */
   unavailable?: 'missing' | 'no-shell' | 'too-old' | 'unresolved'
   /** Server-owned process and replay; do not restore renderer scrollback. */
   persistent?: boolean
 }
 
-export interface HermesTerminalExit {
+export interface SynapseTerminalExit {
   code: number | null
   signal: string | null
 }
@@ -987,14 +987,14 @@ export interface DesktopVersionInfo {
   appVersion: string
   /** The active connection's backend runtime version ('' when unreachable). */
   backendVersion?: string
-  /** This machine's install: the stamp for packages, `hermes --version` for source installs. */
+  /** This machine's install: the stamp for packages, `synapse --version` for source installs. */
   clientVersion?: string
   /** Fixed release identity. Commit builds have no update channel. */
   channel?: string | null
   electronVersion: string
   nodeVersion: string
   platform: string
-  hermesRoot: string
+  synapseRoot: string
   /** True when the running renderer bundle predates desktop changes in the
    *  installed source tree (runtime updated, app binary not rebuilt/swapped). */
   bundleOutOfSync?: boolean
@@ -1018,38 +1018,38 @@ export interface DesktopVersionInfo {
    *  a managed checkout; the Distribution label keys on it. */
   payload?: 'bootstrap' | 'bundled' | 'light'
   /** True when the runtime checkout carries the bootstrap installers'
-   *  `.hermes-bootstrap-complete` receipt — install.sh / install.ps1 (or the
+   *  `.synapse-bootstrap-complete` receipt — install.sh / install.ps1 (or the
    *  desktop first-launch bootstrap) created it, a manual clone did not. */
   installedByScript?: boolean
   /** sha16 of the canonical install-root path — the per-install channel key and
-   *  the shape `hermes update --install-id` prints. */
+   *  the shape `synapse update --install-id` prints. */
   installId?: string
   /** What this build carries (embedded / light / external) and where an
    *  external backend resolved from. Bundled artifacts run their payload; light
    *  artifacts have no runtime and only reach remote backends. */
-  hermesRuntime?: { type: 'embedded' } | { type: 'light' } | { type: 'external'; source?: RuntimeSource }
+  synapseRuntime?: { type: 'embedded' } | { type: 'light' } | { type: 'external'; source?: RuntimeSource }
   /** True when the bundle on disk is newer than the running process — a plain
    *  app restart (no rebuild, no installer) is enough to load it. */
   bundleSwapPending?: boolean
 }
 
 /** Where an external build's backend came from. Mirrors the resolution ladder
- *  in `resolveHermesBackend()`: `git` / `source` / sealed stewards are the
+ *  in `resolveSynapseBackend()`: `git` / `source` / sealed stewards are the
  *  Python install methods from `installation.tree.install_method()`; the
- *  Electron-only rungs (`hermes-root`, `path`, `system-python`, `bootstrap`)
+ *  Electron-only rungs (`synapse-root`, `path`, `system-python`, `bootstrap`)
  *  are resolution facts the backend cannot see. Each variant carries the
  *  location it resolved from, when there is one. */
 export type RuntimeSource =
-  | { type: 'hermes-root'; root: string } // HERMES_DESKTOP_HERMES_ROOT — explicit developer override
-  | { type: 'git'; root: string } // checkout at a managed install root, $HERMES_HOME/hermes-agent
+  | { type: 'synapse-root'; root: string } // SYNAPSE_DESKTOP_SYNAPSE_ROOT — explicit developer override
+  | { type: 'git'; root: string } // checkout at a managed install root, $SYNAPSE_HOME/synapse-agent
   | { type: 'source'; root: string } // a git checkout anywhere else
   | { type: 'docker'; root: string | null } // sealed tree stewarded by Docker
   | { type: 'nix'; root: string | null } // sealed tree stewarded by Nix
   | { type: 'desktop-app'; root: string | null } // sealed tree stewarded by the desktop bundle
   | { type: 'desktop-bootstrap'; root: string } // canonical install created by the desktop first-launch bootstrap
   | { type: 'unknown' } // no stamp, no .git — provenance cannot be told
-  | { type: 'path'; command: string } // an existing `hermes` CLI found on PATH
-  | { type: 'system-python'; command: string } // pip-installed hermes_cli on system Python
+  | { type: 'path'; command: string } // an existing `synapse` CLI found on PATH
+  | { type: 'system-python'; command: string } // pip-installed synapse_cli on system Python
   | { type: 'bootstrap' } // nothing usable yet; the first-launch installer runs
 
 export type DesktopUninstallMode = 'full' | 'gui' | 'lite'
@@ -1059,7 +1059,7 @@ export interface DesktopUninstallSummary {
   code_removal_allowed: boolean
   /** Native removal steps when the OS or a package manager owns removal. */
   native_removal_instructions: null | string
-  hermes_home: string
+  synapse_home: string
   agent_installed: boolean
   gui_installed: boolean
   source_built_artifacts: string[]
@@ -1151,7 +1151,7 @@ export interface DesktopUpdateStatus {
   aheadOfRelease?: boolean | null
   /** Source stable: the checkout already contains the release, so installing it moves back. */
   rollback?: boolean
-  /** Source stable: `hermes update` would refuse the release (it predates the gateway runtime these
+  /** Source stable: `synapse update` would refuse the release (it predates the gateway runtime these
    *  session stores use), so it is held instead of offered. */
   held?: 'downgrade'
   targetSha?: string
@@ -1175,10 +1175,10 @@ export interface DesktopUpdateApplyResult {
   message?: string
 
   /** True when no staged updater exists (CLI install) and the user should run
-   *  `hermes update` themselves. `command` is the exact line to run. */
+   *  `synapse update` themselves. `command` is the exact line to run. */
   manual?: boolean
   command?: string
-  hermesRoot?: string
+  synapseRoot?: string
   /** True when the backend was updated but the GUI couldn't be relaunched in
    *  place (AppImage / dev run): the new version loads on next launch. */
   backendUpdated?: boolean
@@ -1247,7 +1247,7 @@ export interface PreviewSigninsResult {
   error?: string
 }
 
-export interface HermesConnection {
+export interface SynapseConnection {
   baseUrl: string
   customWindowControls?: boolean
   darwinMajor?: number
@@ -1262,7 +1262,7 @@ export interface HermesConnection {
   remoteHost?: string
   remoteIdentity?: string
   remoteKind?: 'cloud' | 'ssh' | 'url'
-  remoteHermesVersion?: string
+  remoteSynapseVersion?: string
   // An SSH connection's configured destination; `port` is absent for 22.
   ssh?: { port?: null | number }
   nativeChrome?: { start: number; top: number; end: number }
@@ -1295,20 +1295,20 @@ export interface HermesConnection {
   windowButtonPosition: { x: number; y: number } | null
 }
 
-export interface HermesTitleBarTheme {
+export interface SynapseTitleBarTheme {
   background: string
   foreground: string
 }
 
 /** Turns in flight, so the main process can confirm before a quit kills them. */
-export interface HermesActiveWork {
+export interface SynapseActiveWork {
   count: number
   titles: string[]
   /** Speech output still consumes the frame-published transcript while streaming. */
   voiceActive?: boolean
 }
 
-export interface HermesWindowState {
+export interface SynapseWindowState {
   customWindowControls?: boolean
   darwinMajor?: number
   isFullscreen: boolean
@@ -1336,7 +1336,7 @@ export interface DesktopActiveProfile {
 
 export interface DesktopConnectionConfig {
   envOverride: boolean
-  // The saved connection mode. 'cloud' is a Hermes Cloud connection: it carries
+  // The saved connection mode. 'cloud' is a Synapse Cloud connection: it carries
   // a remote-shaped block (remoteUrl = the selected agent's dashboardUrl,
   // remoteAuthMode 'oauth') but is remembered as cloud so settings reopens into
   // the cloud picker. Resolution treats cloud exactly as remote
@@ -1359,7 +1359,7 @@ export interface DesktopConnectionConfig {
   // encryption is opted out — plain text is the chosen mode there.
   remoteTokenPlainText: boolean
   remoteUrl: string
-  // For a 'cloud' connection: the persisted Hermes Cloud org (slug or id) the
+  // For a 'cloud' connection: the persisted Synapse Cloud org (slug or id) the
   // connected instance was discovered under, so Settings → Gateway can reopen
   // into that org. Empty string for remote/local.
   cloudOrg: string
@@ -1367,7 +1367,7 @@ export interface DesktopConnectionConfig {
   sshUser: string
   sshPort: number | null
   sshKeyPath: string
-  sshRemoteHermesPath: string
+  sshRemoteSynapsePath: string
   sshRemoteProfile: string
   // Per-profile scope only: the plugin that runs this profile's backend, or null.
   launcher?: null | { plugin: string }
@@ -1406,7 +1406,7 @@ export interface DesktopConnectionConfigInput {
   // user opt-in from the renderer.
   allowPlainTextToken?: boolean
   remoteUrl?: string
-  // For a 'cloud' connection: the selected Hermes Cloud org (slug or id) to
+  // For a 'cloud' connection: the selected Synapse Cloud org (slug or id) to
   // persist so Settings can reopen into it. Ignored for remote/local modes.
   cloudOrg?: string
   cloudName?: string
@@ -1414,7 +1414,7 @@ export interface DesktopConnectionConfigInput {
   sshUser?: string
   sshPort?: number | null
   sshKeyPath?: string
-  sshRemoteHermesPath?: string
+  sshRemoteSynapsePath?: string
   sshRemoteProfile?: string
   // For a URL-remote/cloud per-profile override: the profile name on the remote
   // host when it differs from this Desktop routing label.
@@ -1428,7 +1428,7 @@ export interface DesktopConnectionTestResult {
   reachable?: boolean
   sshError?:
     | 'auth-failed'
-    | 'hermes-not-found'
+    | 'synapse-not-found'
     | 'host-key-changed'
     | 'interactive-auth'
     | 'timeout'
@@ -1439,8 +1439,8 @@ export interface DesktopConnectionTestResult {
     | null
   error?: string | null
   host?: string
-  remoteHermesPath?: string
-  remoteHermesVersion?: string
+  remoteSynapsePath?: string
+  remoteSynapseVersion?: string
   remotePlatform?: string
 }
 
@@ -1462,7 +1462,7 @@ export interface DesktopRegistryConnection {
   user?: string
   port?: number
   keyPath?: string
-  remoteHermesPath?: string
+  remoteSynapsePath?: string
   remoteProfile?: string
   agentExec?: boolean
   tokenSet: boolean
@@ -1476,7 +1476,7 @@ export interface DesktopRegistryConnection {
   // connections sharing it are one physical backend registered under two
   // addresses (display-only "Same backend as …" hint in Settings).
   installId?: string
-  // Hermes Cloud machine sync: the account (`${userId}:${orgId}`, CloudAccount.id) and the
+  // Synapse Cloud machine sync: the account (`${userId}:${orgId}`, CloudAccount.id) and the
   // portal machine this row stands for, and whether the sync saved it (vs adopted a row the
   // user saved by hand). See electron/cloud-machines-types.ts.
   cloudAccountId?: string
@@ -1520,7 +1520,7 @@ export interface DesktopRegistryConnectionInput {
   user?: string
   port?: null | number
   keyPath?: string
-  remoteHermesPath?: string
+  remoteSynapsePath?: string
   remoteProfile?: string
   agentExec?: boolean
 }
@@ -1691,7 +1691,7 @@ export interface DesktopOauthLogoutResult {
   connected: boolean
 }
 
-// --- Hermes Cloud ---
+// --- Synapse Cloud ---
 
 export interface DesktopCloudStatus {
   // The portal base URL the desktop talks to (default or env-overridden).
@@ -1701,7 +1701,7 @@ export interface DesktopCloudStatus {
   signedIn: boolean
 }
 
-// A discovered Hermes Cloud agent — the trimmed DTO from NAS GET /api/agents.
+// A discovered Synapse Cloud agent — the trimmed DTO from NAS GET /api/agents.
 export interface DesktopCloudAgent {
   id: string
   name: string
@@ -1849,7 +1849,7 @@ export type DesktopBootstrapEvent =
       docsUrl: string
     }
 
-export interface HermesApiRequest {
+export interface SynapseApiRequest {
   /** Transfer-only pin checked against the resolved registry backend on each send. */
   expectedTransferUrl?: string
   /** Transfer-only pin for an SSH source, checked against its saved row on each send. */
@@ -1883,7 +1883,7 @@ export interface HermesApiRequest {
   priority?: 'foreground'
 }
 
-export interface HermesPreviewTarget {
+export interface SynapsePreviewTarget {
   binary?: boolean
   byteSize?: number
   kind: 'file' | 'url'
@@ -1898,7 +1898,7 @@ export interface HermesPreviewTarget {
   url: string
 }
 
-export interface HermesReadFileTextResult {
+export interface SynapseReadFileTextResult {
   binary?: boolean
   byteSize?: number
   language?: string
@@ -1914,26 +1914,26 @@ export interface HermesReadFileTextResult {
  *  file, or a path under a cleared /tmp, is an expected outcome that the
  *  renderer already displays as "preview unavailable". Other errors still
  *  reject as before. */
-export interface HermesReadFileErrorResult {
+export interface SynapseReadFileErrorResult {
   ok: false
   error: string
   message: string
   path?: string
 }
 
-export interface HermesPreviewWatchOptions {
+export interface SynapsePreviewWatchOptions {
   connectionId?: string
   profile?: string
   sessionId?: string
 }
 
-export interface HermesPreviewWatch {
+export interface SynapsePreviewWatch {
   id: string
   path: string
 }
 
 // What the "Start work" flow asks `git worktree add` for.
-export interface HermesWorktreeAddOptions {
+export interface SynapseWorktreeAddOptions {
   name?: string
   branch?: string
   base?: string
@@ -1944,7 +1944,7 @@ export interface HermesWorktreeAddOptions {
 
 // A real git worktree as reported by `git worktree list` (source of truth for
 // the "Start work" flow), as opposed to the session-cwd-derived grouping above.
-export interface HermesGitWorktree {
+export interface SynapseGitWorktree {
   path: string
   branch: null | string
   isMain: boolean
@@ -1958,7 +1958,7 @@ export interface HermesGitWorktree {
 // that a selection switches the main checkout, and does not make
 // `.worktrees/main`. `isRemote` means that a selection first makes a local
 // branch that tracks the remote one.
-export interface HermesGitBranch {
+export interface SynapseGitBranch {
   name: string
   checkedOut: boolean
   isDefault: boolean
@@ -1970,7 +1970,7 @@ export interface HermesGitBranch {
 // refs. `isRemote` distinguishes `origin/main` from a local `main` (the UI
 // may show a remote glyph); `isDefault` flags origin/HEAD so the dialog can
 // preselect it.
-export interface HermesGitBaseBranch {
+export interface SynapseGitBaseBranch {
   name: string
   isRemote: boolean
   isDefault: boolean
@@ -1978,7 +1978,7 @@ export interface HermesGitBaseBranch {
 
 // A single changed path from `git status --porcelain=v2`, classified by state
 // so the coding rail / switcher can group + open the right diff.
-export interface HermesRepoStatusFile {
+export interface SynapseRepoStatusFile {
   path: string
   staged: boolean
   unstaged: boolean
@@ -1988,7 +1988,7 @@ export interface HermesRepoStatusFile {
 
 // Compact working-tree status for the composer coding rail (parsed from
 // `git status --porcelain=v2 --branch`).
-export interface HermesRepoStatus {
+export interface SynapseRepoStatus {
   branch: null | string
   // The repo's trunk ("main" / "master" / …), so the UI can offer "branch off
   // the default" from anywhere. Null when no trunk is detected.
@@ -2007,16 +2007,16 @@ export interface HermesRepoStatus {
   added: number
   removed: number
   // Capped changed-file list (REPO_STATUS_FILE_CAP) for the diff/open actions.
-  files: HermesRepoStatusFile[]
+  files: SynapseRepoStatusFile[]
 }
 
 // Diff scope for the review pane, mirroring Codex: uncommitted working-tree
 // changes, all changes vs the branch base, or everything since the current
 // turn began.
-export type HermesReviewScope = 'branch' | 'lastTurn' | 'uncommitted'
+export type SynapseReviewScope = 'branch' | 'lastTurn' | 'uncommitted'
 
 // One changed file in the review pane (status letter, +/- lines, staged flag).
-export interface HermesReviewFile {
+export interface SynapseReviewFile {
   path: string
   added: number
   removed: number
@@ -2025,15 +2025,15 @@ export interface HermesReviewFile {
   staged: boolean
 }
 
-export interface HermesReviewList {
-  files: HermesReviewFile[]
+export interface SynapseReviewList {
+  files: SynapseReviewFile[]
   // The resolved base ref the scope diffed against (branch merge-base / turn
   // baseline), or null for the uncommitted scope.
   base: null | string
 }
 
 // The branch's PR (if any) as reported by `gh pr view`.
-export interface HermesReviewPr {
+export interface SynapseReviewPr {
   url: string
   state: string
   number: number
@@ -2041,7 +2041,7 @@ export interface HermesReviewPr {
 
 // One repo's PRs as reported by `gh pr list`, each tied to the branch it was
 // opened from — how a session row finds its own PR.
-export interface HermesBranchPullRequest {
+export interface SynapseBranchPullRequest {
   branch: string
   draft: boolean
   number: number
@@ -2051,43 +2051,43 @@ export interface HermesBranchPullRequest {
   url: string
 }
 
-export interface HermesRepoPullRequests {
+export interface SynapseRepoPullRequests {
   ghReady: boolean
-  prs: HermesBranchPullRequest[]
+  prs: SynapseBranchPullRequest[]
 }
 
 // gh availability/auth + the current branch's PR — drives the review pane's PR
 // button (disabled when gh isn't ready, "Open PR" vs "Create PR" otherwise).
-export interface HermesReviewShipInfo {
+export interface SynapseReviewShipInfo {
   ghReady: boolean
-  pr: HermesReviewPr | null
+  pr: SynapseReviewPr | null
 }
 
-export interface HermesReadDirEntry {
+export interface SynapseReadDirEntry {
   name: string
   path: string
   isDirectory: boolean
 }
 
-export interface HermesReadDirResult {
-  entries: HermesReadDirEntry[]
+export interface SynapseReadDirResult {
+  entries: SynapseReadDirEntry[]
   error?: string
 }
 
-export interface HermesPreviewFileChanged {
+export interface SynapsePreviewFileChanged {
   id: string
   path: string
   url: string
 }
 
 /** Backend-provided source identity, not an authorization token. */
-export interface HermesStagedUpload {
+export interface SynapseStagedUpload {
   install_id: string
   path: string
   profile_home: string
 }
 
-export interface HermesSelectPathsOptions {
+export interface SynapseSelectPathsOptions {
   title?: string
   defaultPath?: string
   directories?: boolean

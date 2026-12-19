@@ -44,7 +44,7 @@ async def test_skills_end_to_end_without_mock(tmp_path, monkeypatch):
         "---\nname: demo-skill\ndescription: Demo skill for GET /v1/skills contract test\n---\n\n# Demo Skill\n",
         encoding="utf-8",
     )
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
 
     async with TestClient(TestServer(_skills_app())) as cli:
         resp = await cli.get("/v1/skills")

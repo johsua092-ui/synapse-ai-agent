@@ -1,7 +1,7 @@
 """Regression tests for #100339: cloned / borrowed single-use Anthropic OAuth
 grants must never fork across profiles.
 
-Real imports, real temp HERMES_HOME root + named profile, real auth.json I/O.
+Real imports, real temp SYNAPSE_HOME root + named profile, real auth.json I/O.
 The Anthropic token endpoint is replaced at the ``urllib.request.urlopen``
 boundary with genuine single-use semantics (a refresh token redeems once;
 a second POST returns ``invalid_grant``).
@@ -19,13 +19,13 @@ import urllib.request
 
 import pytest
 
-from hermes_cli.auth_oauth_grants import SINGLE_USE_REFRESH_POOL_PROVIDERS
+from synapse_cli.auth_oauth_grants import SINGLE_USE_REFRESH_POOL_PROVIDERS
 
 
 @pytest.fixture
 def fleet(tmp_path, monkeypatch):
-    """Root HERMES_HOME with an expired-but-refreshable Anthropic pool row."""
-    root = tmp_path / "hermes-root"
+    """Root SYNAPSE_HOME with an expired-but-refreshable Anthropic pool row."""
+    root = tmp_path / "synapse-root"
     root.mkdir()
     (tmp_path / "fakehome").mkdir()
     # Keep host ~/.claude and host auth.json out of the picture.
@@ -33,11 +33,11 @@ def fleet(tmp_path, monkeypatch):
     monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "fakehome"))
     for var in ("ANTHROPIC_TOKEN", "ANTHROPIC_API_KEY", "CLAUDE_CODE_OAUTH_TOKEN"):
         monkeypatch.delenv(var, raising=False)
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SYNAPSE_HOME", str(root))
     # The pytest seat-belt in the root write-through compares the global path
-    # against $HOME/.hermes/auth.json; our root is elsewhere, so writes go.
-    import hermes_constants
-    hermes_constants._default_hermes_root_memo = None  # type: ignore[attr-defined]
+    # against $HOME/.synapse/auth.json; our root is elsewhere, so writes go.
+    import synapse_constants
+    synapse_constants._default_synapse_root_memo = None  # type: ignore[attr-defined]
 
     expired = int((time.time() - 3600) * 1000)
     store = {
@@ -46,7 +46,7 @@ def fleet(tmp_path, monkeypatch):
         "credential_pool": {
             "anthropic": [{
                 "id": "abc123", "label": "team-grant", "auth_type": "oauth",
-                "priority": 0, "source": "manual:hermes_pkce",
+                "priority": 0, "source": "manual:synapse_pkce",
                 "access_token": "sk-ant-oat01-AT0", "refresh_token": "sk-ant-ort-RT0",
                 "expires_at_ms": expired, "base_url": "https://api.anthropic.com",
             }],
@@ -96,14 +96,14 @@ def fleet(tmp_path, monkeypatch):
 
     def use(home):
         """Switch the process to *home* (root or a profile dir)."""
-        monkeypatch.setenv("HERMES_HOME", str(home))
-        hermes_constants._default_hermes_root_memo = None  # type: ignore[attr-defined]
-        import hermes_cli.auth as auth_mod
+        monkeypatch.setenv("SYNAPSE_HOME", str(home))
+        synapse_constants._default_synapse_root_memo = None  # type: ignore[attr-defined]
+        import synapse_cli.auth as auth_mod
         auth_mod._global_auth_store_cache = None
         auth_mod._oauth_heal_clean_marks.clear()
 
     # Process-wide notice buffer: start each test clean.
-    import hermes_cli.auth as _auth_mod
+    import synapse_cli.auth as _auth_mod
     _auth_mod._oauth_heal_notices.clear()
     _auth_mod._oauth_heal_clean_marks.clear()
 
@@ -117,7 +117,7 @@ def fleet(tmp_path, monkeypatch):
 
 
 def _profile(fleet, name, **kw):
-    from hermes_cli.profiles import create_profile
+    from synapse_cli.profiles import create_profile
     fleet["use"](fleet["root"])
     return create_profile(name, **kw)
 
@@ -136,7 +136,7 @@ def test_clone_all_strips_oauth_grant_but_keeps_api_keys(fleet):
 
 
 def test_strip_helper_drops_device_code_blocks_and_reports(tmp_path):
-    from hermes_cli.auth import strip_cloned_single_use_oauth_grants
+    from synapse_cli.auth import strip_cloned_single_use_oauth_grants
     pdir = tmp_path / "p"
     pdir.mkdir()
     (pdir / "auth.json").write_text(json.dumps({
@@ -165,7 +165,7 @@ def test_strip_helper_drops_cloned_nous_refresh_grant(tmp_path, fleet):
     agent_key-only nous rows carry no single-use grant and must survive both strip and heal.
     """
     from agent.credential_pool import load_pool
-    from hermes_cli.auth import heal_forked_single_use_oauth_grants, strip_cloned_single_use_oauth_grants
+    from synapse_cli.auth import heal_forked_single_use_oauth_grants, strip_cloned_single_use_oauth_grants
     grant = {"access_token": "AT1", "refresh_token": "RT1", "agent_key": "AK"}
     root_store = json.loads((fleet["root"] / "auth.json").read_text())
     root_store["providers"]["nous"] = dict(grant)
@@ -213,7 +213,7 @@ def test_strip_helper_drops_cloned_nous_refresh_grant(tmp_path, fleet):
 
 
 def test_strip_helper_is_a_noop_without_credentials(tmp_path):
-    from hermes_cli.auth import strip_cloned_single_use_oauth_grants
+    from synapse_cli.auth import strip_cloned_single_use_oauth_grants
     assert strip_cloned_single_use_oauth_grants(tmp_path) == {"pool": [], "providers": [], "files": []}
 
 
@@ -227,7 +227,7 @@ def test_strip_helper_is_a_noop_without_credentials(tmp_path):
 )
 def test_strip_helper_leaves_shared_root_auth_store_unchanged(fleet, link):
     """A shared auth store is one grant, not a cloned credential copy."""
-    from hermes_cli.auth import strip_cloned_single_use_oauth_grants
+    from synapse_cli.auth import strip_cloned_single_use_oauth_grants
 
     root = fleet["root"]
     _seed_codex_grant(root)
@@ -242,8 +242,8 @@ def test_strip_helper_leaves_shared_root_auth_store_unchanged(fleet, link):
 
 def test_strip_helper_fails_closed_when_root_store_cannot_be_resolved(fleet, monkeypatch):
     """Credential hygiene must not mutate auth when store identity is unknown."""
-    from hermes_cli.auth import strip_cloned_single_use_oauth_grants
-    import hermes_constants
+    from synapse_cli.auth import strip_cloned_single_use_oauth_grants
+    import synapse_constants
 
     root = fleet["root"]
     _seed_codex_grant(root)
@@ -251,7 +251,7 @@ def test_strip_helper_fails_closed_when_root_store_cannot_be_resolved(fleet, mon
     shared = _shared_profile(
         fleet, "shared", link=lambda target, alias: alias.symlink_to(target))
     monkeypatch.setattr(
-        hermes_constants, "get_default_hermes_root",
+        synapse_constants, "get_default_synapse_root",
         lambda: (_ for _ in ()).throw(OSError("root unavailable")))
 
     assert strip_cloned_single_use_oauth_grants(shared) == {
@@ -262,7 +262,7 @@ def test_strip_helper_fails_closed_when_root_store_cannot_be_resolved(fleet, mon
 
 def test_strip_helper_fails_closed_when_store_identity_check_errors(fleet, monkeypatch):
     """A transient stat failure must not be interpreted as two stores."""
-    from hermes_cli.auth import strip_cloned_single_use_oauth_grants
+    from synapse_cli.auth import strip_cloned_single_use_oauth_grants
 
     root = fleet["root"]
     _seed_codex_grant(root)
@@ -324,7 +324,7 @@ def test_borrowing_profile_load_pool_does_not_materialize_local_copy(fleet):
 
 
 def test_borrower_prune_never_deletes_root_singleton_grant(fleet, tmp_path):
-    """Root's hermes_pkce row is seeded from ROOT's .anthropic_oauth.json; a
+    """Root's synapse_pkce row is seeded from ROOT's .anthropic_oauth.json; a
     profile without that file must not prune (and write-through-delete) it."""
     from agent.credential_pool import load_pool
 
@@ -339,13 +339,13 @@ def test_borrower_prune_never_deletes_root_singleton_grant(fleet, tmp_path):
     (root / "auth.json").write_text(json.dumps(store))
     fleet["use"](root)
     root_rows = [e for e in load_pool("anthropic").entries()]
-    assert [e.source for e in root_rows] == ["hermes_pkce"]
+    assert [e.source for e in root_rows] == ["synapse_pkce"]
 
     kid = _profile(fleet, "kid")
     fleet["use"](kid)
     pool = load_pool("anthropic")
-    assert [e.source for e in pool.entries()] == ["hermes_pkce"], "borrowed root grant was pruned"
-    assert fleet["rows"](root) and fleet["rows"](root)[0]["source"] == "hermes_pkce"
+    assert [e.source for e in pool.entries()] == ["synapse_pkce"], "borrowed root grant was pruned"
+    assert fleet["rows"](root) and fleet["rows"](root)[0]["source"] == "synapse_pkce"
     assert fleet["rows"](kid) is None
 
     # Rotating from the profile commits BOTH the pool row and the singleton at ROOT.
@@ -364,7 +364,7 @@ def test_profile_auth_add_owns_only_its_own_rows(fleet):
     pool = load_pool("anthropic")
     pool.add_entry(PooledCredential(
         provider="anthropic", id="own001", label="mine", auth_type=AUTH_TYPE_OAUTH,
-        priority=0, source="manual:hermes_pkce", access_token="sk-ant-oat01-MINE",
+        priority=0, source="manual:synapse_pkce", access_token="sk-ant-oat01-MINE",
         refresh_token="rt-mine",
     ))
     assert [e["id"] for e in fleet["rows"](kid)] == ["own001"], "borrowed root row was copied into the profile"
@@ -400,7 +400,7 @@ def test_profile_fresh_add_with_no_login_anywhere_lands_in_the_profile(fleet, pr
     "id": "rootkey", "label": "root-key", "auth_type": "api_key", "priority": 0,
     "source": "manual", "access_token": "root-api-key"}]], ids=["root_pool_empty", "root_api_key_row"])
 def test_anthropic_auth_add_survives_the_next_load_beside_a_root_singleton(fleet: dict, root_rows: list) -> None:
-    """``auth add anthropic`` saves a ``manual:hermes_pkce`` row, which the pool owns. When root's
+    """``auth add anthropic`` saves a ``manual:synapse_pkce`` row, which the pool owns. When root's
     login lives only in its ``.anthropic_oauth.json``, the next load must not take that row for a
     copy of root's file: it stays in the profile, and root's file is left as it was."""
     from agent.credential_pool import AUTH_TYPE_OAUTH, PooledCredential, load_pool
@@ -419,7 +419,7 @@ def test_anthropic_auth_add_survives_the_next_load_beside_a_root_singleton(fleet
     fleet["use"](kid)
     load_pool("anthropic").add_entry(PooledCredential(
         provider="anthropic", id="kid001", label="mine", auth_type=AUTH_TYPE_OAUTH, priority=0,
-        source="manual:hermes_pkce", access_token="at-kid", refresh_token="rt-kid",
+        source="manual:synapse_pkce", access_token="at-kid", refresh_token="rt-kid",
         expires_at_ms=int((time.time() + 8 * 3600) * 1000),
     ))
     assert [r["id"] for r in fleet["rows"](kid)] == ["kid001"]
@@ -465,7 +465,7 @@ def test_auth_add_never_reports_added_for_a_row_the_store_did_not_keep(fleet, mo
     from argparse import Namespace
 
     from agent.credential_pool import pool
-    from hermes_cli.auth_commands import auth_add_command
+    from synapse_cli.auth_commands import auth_add_command
 
     monkeypatch.setattr(pool, "write_credential_pool", lambda *a, **kw: [])
     with pytest.raises(SystemExit, match="not saved"):
@@ -489,7 +489,7 @@ def test_classic_mode_persist_is_unchanged(fleet):
     ("forge", errno.EACCES, "singleton"), (None, errno.EACCES, "singleton"), (None, errno.ENOSPC, "fsync")])
 def test_refresh_never_spends_a_token_the_owning_store_cannot_save(fleet, monkeypatch, tmp_path, profile, err, refused):
     """#162931 / #151973: no refresh POST when a file the rotation saves cannot be staged: root's store (for a
-    borrowed row), the singleton a hermes_pkce rotation also writes, or a disk that takes the file only."""
+    borrowed row), the singleton a synapse_pkce rotation also writes, or a disk that takes the file only."""
     from agent.credential_pool import load_pool
 
     home, refused_dir = (_profile(fleet, profile) if profile else fleet["root"]), fleet["root"]
@@ -498,11 +498,11 @@ def test_refresh_never_spends_a_token_the_owning_store_cannot_save(fleet, monkey
         refused_dir.mkdir()
         store = json.loads((fleet["root"] / "auth.json").read_text())
         row = store["credential_pool"]["anthropic"][0]
-        row["source"] = "hermes_pkce"
+        row["source"] = "synapse_pkce"
         (fleet["root"] / "auth.json").write_text(json.dumps(store))
         (refused_dir / ".anthropic_oauth.json").write_text(json.dumps(
             {"accessToken": row["access_token"], "refreshToken": row["refresh_token"], "expiresAt": row["expires_at_ms"]}))
-        for name in ("_root_hermes_oauth_file", "_get_hermes_oauth_file"):  # borrowed / own row's singleton
+        for name in ("_root_synapse_oauth_file", "_get_synapse_oauth_file"):  # borrowed / own row's singleton
             monkeypatch.setattr(f"agent.anthropic_credentials.{name}", lambda: refused_dir / ".anthropic_oauth.json")
     before, mkstemp, fsync = fleet["rows"](fleet["root"]), tempfile.mkstemp, os.fsync
 
@@ -566,7 +566,7 @@ def test_heal_consolidates_existing_forks_to_the_live_copy(fleet, caplog):
     assert fleet["rows"](forge)[0]["refresh_token"] == "sk-ant-ort-RT1"
     assert fleet["rows"](atlas)[0]["refresh_token"] == "sk-ant-ort-RT0"
 
-    with caplog.at_level(logging.INFO, logger="hermes_cli.auth"):
+    with caplog.at_level(logging.INFO, logger="synapse_cli.auth"):
         fleet["use"](forge)
         sel = load_pool("anthropic").select()
     assert sel is not None and sel.access_token == "sk-ant-oat01-AT2"
@@ -593,11 +593,11 @@ def test_heal_consolidates_existing_forks_to_the_live_copy(fleet, caplog):
 def test_heal_is_idempotent_and_logs_once(fleet, caplog):
     import logging
     from agent.credential_pool import load_pool
-    from hermes_cli.auth import consume_oauth_heal_notices, heal_forked_single_use_oauth_grants
+    from synapse_cli.auth import consume_oauth_heal_notices, heal_forked_single_use_oauth_grants
 
     kid = _fork(fleet, "kid")
     fleet["use"](kid)
-    with caplog.at_level(logging.INFO, logger="hermes_cli.auth"):
+    with caplog.at_level(logging.INFO, logger="synapse_cli.auth"):
         load_pool("anthropic")
         assert fleet["rows"](kid) is None
         notices = consume_oauth_heal_notices()
@@ -612,7 +612,7 @@ def test_heal_is_idempotent_and_logs_once(fleet, caplog):
 
 
 def test_heal_never_deletes_the_only_surviving_copy(fleet):
-    """Root lost its grant (user ran `hermes auth remove` at root); the profile's
+    """Root lost its grant (user ran `synapse auth remove` at root); the profile's
     copy is the only one left — and an independent second account stays put."""
     from agent.credential_pool import load_pool
 
@@ -633,7 +633,7 @@ def test_heal_never_deletes_the_only_surviving_copy(fleet):
 def test_heal_preserves_independent_grants_for_same_account(fleet, shape, claims):
     """An account can have independent device logins; identity is not lineage."""
     import base64
-    from hermes_cli.auth import heal_forked_single_use_oauth_grants
+    from synapse_cli.auth import heal_forked_single_use_oauth_grants
 
     def pair(tag):
         payload = base64.urlsafe_b64encode(json.dumps({
@@ -676,7 +676,7 @@ def test_heal_rotated_fork_moves_provider_block_with_the_pool_row(fleet):
     must carry the fresher pair too or the next root load resurrects the spent one.
     """
     from agent.credential_pool import load_pool
-    from hermes_cli.auth import heal_forked_single_use_oauth_grants
+    from synapse_cli.auth import heal_forked_single_use_oauth_grants
 
     def store(tag, exp_off):
         tokens = {"access_token": "at-" + tag, "refresh_token": "rt-" + tag}
@@ -705,7 +705,7 @@ def test_heal_rotated_fork_moves_provider_block_with_the_pool_row(fleet):
 
 def test_heal_keeps_the_later_issued_fork_even_when_it_expires_sooner(fleet):
     """A later rotation can carry a shorter access TTL; issue time, not expiry, names the live pair."""
-    from hermes_cli.auth import heal_forked_single_use_oauth_grants
+    from synapse_cli.auth import heal_forked_single_use_oauth_grants
 
     def store(tag, issued_off, ttl):
         tokens = {"access_token": "at-" + tag, "refresh_token": "rt-" + tag}
@@ -763,8 +763,8 @@ def test_heal_leaves_a_different_account_alone(fleet):
 
 
 def test_heal_pkce_singleton_shape_commits_live_pair_to_root_singleton(fleet):
-    """`hermes auth` PKCE shape: root + profile each have .anthropic_oauth.json +
-    a hermes_pkce-seeded row; the profile's copy is the rotated (live) one."""
+    """`synapse auth` PKCE shape: root + profile each have .anthropic_oauth.json +
+    a synapse_pkce-seeded row; the profile's copy is the rotated (live) one."""
     from agent.credential_pool import load_pool
 
     root = fleet["root"]
@@ -777,7 +777,7 @@ def test_heal_pkce_singleton_shape_commits_live_pair_to_root_singleton(fleet):
         "expiresAt": int((time.time() - 3600) * 1000),
     }))
     fleet["use"](root)
-    load_pool("anthropic")  # seeds root's hermes_pkce row from the singleton
+    load_pool("anthropic")  # seeds root's synapse_pkce row from the singleton
 
     kid = _profile(fleet, "kid")
     kid.mkdir(parents=True, exist_ok=True)
@@ -809,7 +809,7 @@ def test_heal_pkce_singleton_shape_commits_live_pair_to_root_singleton(fleet):
 
 
 def test_heal_is_a_noop_in_classic_mode(fleet):
-    from hermes_cli.auth import heal_forked_single_use_oauth_grants
+    from synapse_cli.auth import heal_forked_single_use_oauth_grants
     fleet["use"](fleet["root"])
     before = (fleet["root"] / "auth.json").read_text()
     assert heal_forked_single_use_oauth_grants("anthropic") is None
@@ -860,10 +860,10 @@ def _shared_profile(fleet, name, *, link=_link_same_file):
 
 
 def test_heal_skips_profile_auth_json_symlinked_to_the_root_store(fleet):
-    """#101356: `ln -s ~/.hermes/auth.json <profile>/auth.json` shares ONE store.
+    """#101356: `ln -s ~/.synapse/auth.json <profile>/auth.json` shares ONE store.
     Both sides of the consolidation read the same file, so every row looks like
     a fork of itself — healing would strip the shared grant through the link."""
-    from hermes_cli.auth import consume_oauth_heal_notices, heal_forked_single_use_oauth_grants
+    from synapse_cli.auth import consume_oauth_heal_notices, heal_forked_single_use_oauth_grants
 
     root = fleet["root"]
     _seed_codex_grant(root)
@@ -884,7 +884,7 @@ def test_heal_skips_profile_auth_json_symlinked_to_the_root_store(fleet):
 def test_heal_skips_profile_auth_json_hardlinked_to_the_root_store(fleet):
     """Same class as the symlink: a hardlink resolves to a different name but
     is the same inode, so it is still one store, not a forked copy."""
-    from hermes_cli.auth import heal_forked_single_use_oauth_grants
+    from synapse_cli.auth import heal_forked_single_use_oauth_grants
 
     root = fleet["root"]
     _seed_codex_grant(root)
@@ -902,7 +902,7 @@ def test_heal_leaves_an_aliased_anthropic_singleton_alone(fleet):
     """Separate auth.jsons but a profile `.anthropic_oauth.json` symlinked to
     root's: one shared grant, not a fork. The heal must not self-compare it
     or unlink the alias (#101356 sibling site)."""
-    from hermes_cli.auth import heal_forked_single_use_oauth_grants
+    from synapse_cli.auth import heal_forked_single_use_oauth_grants
 
     root = fleet["root"]
     (root / ".anthropic_oauth.json").write_text(json.dumps({
@@ -926,14 +926,14 @@ def test_heal_leaves_an_aliased_anthropic_singleton_alone(fleet):
 # ── E. the clean mark outlives the process ──────────────────────────────
 #
 # The in-memory mark only silences the heal for one process, so every fresh
-# `hermes` invocation re-paid its two nested EXCLUSIVE auth-store locks to
+# `synapse` invocation re-paid its two nested EXCLUSIVE auth-store locks to
 # rediscover a store it had already cleared. Persisting the mark removes that,
 # but a mark that outlives the process must also invalidate on anything the
 # heal reads -- including the ROOT store, which the in-memory fingerprint
 # could safely ignore precisely because it died with the process.
 
 def _new_process(auth_mod):
-    """Simulate a fresh `hermes` invocation: in-memory state gone, disk kept."""
+    """Simulate a fresh `synapse` invocation: in-memory state gone, disk kept."""
     auth_mod._oauth_heal_clean_marks.clear()
     auth_mod._global_auth_store_cache = None
 
@@ -961,8 +961,8 @@ def test_persisted_mark_still_re_heals_when_the_root_store_gains_a_grant(fleet):
     """The mark may not outlive the facts. Root acquiring a counterpart turns
     a row the heal deliberately KEPT into a fork it must strip -- with the
     profile's own files untouched, so only root's stamp can catch it."""
-    import hermes_cli.auth as auth_mod
-    from hermes_cli import auth_oauth_grants as grants
+    import synapse_cli.auth as auth_mod
+    from synapse_cli import auth_oauth_grants as grants
 
     root = fleet["root"]
     store = json.loads((root / "auth.json").read_text())
@@ -972,7 +972,7 @@ def test_persisted_mark_still_re_heals_when_the_root_store_gains_a_grant(fleet):
     kid = _kid_with_api_key_only(fleet, "kid2")
     fork = {
         "id": "abc123", "label": "team-grant", "auth_type": "oauth",
-        "priority": 0, "source": "manual:hermes_pkce",
+        "priority": 0, "source": "manual:synapse_pkce",
         "access_token": "sk-ant-oat01-AT0", "refresh_token": "sk-ant-ort-RT0",
         "expires_at_ms": int((time.time() + 3600) * 1000),
         "base_url": "https://api.anthropic.com",

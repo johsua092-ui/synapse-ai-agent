@@ -484,7 +484,7 @@ def _drive_authority_fallback(monkeypatch, *, capabilities, profile_id, method):
     sent, inbound = [], [json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": {}})]
 
     class FakeWS:
-        scope = {"hermes.session_authority": object()}
+        scope = {"synapse.session_authority": object()}
 
         async def accept(self, **_kw):
             pass
@@ -505,7 +505,7 @@ def _drive_authority_fallback(monkeypatch, *, capabilities, profile_id, method):
 
 
 def test_ready_frame_advertises_a_session_authority_only_when_one_is_bound(monkeypatch):
-    """An explicit TUI attach (HERMES_TUI_GATEWAY_URL) negotiates the canonical wire from this flag."""
+    """An explicit TUI attach (SYNAPSE_TUI_GATEWAY_URL) negotiates the canonical wire from this flag."""
     from gateway import session_controls
 
     class FakeConnection:
@@ -538,7 +538,7 @@ def test_ready_frame_advertises_a_session_authority_only_when_one_is_bound(monke
         asyncio.run(ws_mod.handle_ws(FakeWS(), auth_identity={"user_id": "u"}))
         return sent[0]["params"]["payload"]
 
-    assert ready({"hermes.session_authority": object()})["session_authority"] is True
+    assert ready({"synapse.session_authority": object()})["session_authority"] is True
     assert "session_authority" not in ready({})
 
 
@@ -559,12 +559,12 @@ def test_legacy_fallback_requires_the_interactive_grant(monkeypatch):
 def test_legacy_fallback_keeps_the_ticket_profile_for_sessionless_scoped_handlers(monkeypatch, tmp_path):
     """A secondary-profile ticket's sessionless ``@_profile_scoped`` legacy call runs in THAT profile's
     home, not the launch profile's."""
-    from hermes_constants import get_hermes_home
+    from synapse_constants import get_synapse_home
 
     secondary = tmp_path / "profiles" / "l106742sec"
     secondary.mkdir(parents=True)
     monkeypatch.setitem(server._methods, "probe.scoped", server._profile_scoped(
-        lambda rid, params: {"jsonrpc": "2.0", "id": rid, "result": {"home": str(get_hermes_home())}}))
+        lambda rid, params: {"jsonrpc": "2.0", "id": rid, "result": {"home": str(get_synapse_home())}}))
     reply = _drive_authority_fallback(monkeypatch, capabilities=_INTERACTIVE, profile_id=str(secondary),
                                       method="probe.scoped")
     assert reply["result"]["home"] == str(secondary)
@@ -595,7 +595,7 @@ def test_legacy_fallback_never_writes_an_authority_owned_session(monkeypatch, tm
         sent, inbound = [], [json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params})]
 
         class FakeWS:
-            scope = {"hermes.session_authority": authority}
+            scope = {"synapse.session_authority": authority}
 
             async def accept(self, **_kw):
                 pass

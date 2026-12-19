@@ -281,7 +281,7 @@ it('starts in the current agent with multiple agents without opening the picker'
 it('opens a chat with the picked agent at once and leaves the button on its own agent', () => {
   render(<SimplifiedNewSession onFallback={vi.fn()} sessions={[]} />)
   openPicker()
-  fireEvent.click(screen.getByRole('option', { name: /^Hermes ·/ }))
+  fireEvent.click(screen.getByRole('option', { name: /^Synapse ·/ }))
   expect(profile.newSessionInAgent).toHaveBeenCalledExactlyOnceWith({ connectionId: 'alpha', profile: 'default' })
   expect(screen.queryByRole('listbox')).toBeNull()
   // The pick did not re-target the button or the shortcut: both still use the viewed chat's agent.
@@ -307,7 +307,7 @@ it('starts in the viewed session’s agent without moving the ambient profile', 
       sessions={[makeSessionInfo({ id: 'viewed-default', connection_id: 'alpha', profile: 'default' })]}
     />
   )
-  expect(screen.getByRole('combobox').getAttribute('aria-label')).toContain('Hermes')
+  expect(screen.getByRole('combobox').getAttribute('aria-label')).toContain('Synapse')
   fireEvent.click(screen.getByRole('button', { name: 'New session' }))
   expect(profile.newSessionInAgent).toHaveBeenCalledWith({ connectionId: 'alpha', profile: 'default' })
   expect(profile.$activeGatewayProfile.get()).toBe('research')
@@ -344,7 +344,7 @@ it('uses a hidden chat’s exact tile owner and preserves its remote profile map
     targetProfile: 'default'
   })
   openPicker()
-  fireEvent.click(screen.getByRole('option', { name: /^Hermes ·/ }))
+  fireEvent.click(screen.getByRole('option', { name: /^Synapse ·/ }))
   expect(profile.newSessionInAgent).toHaveBeenLastCalledWith({ connectionId: 'alpha', profile: 'default' })
 })
 
@@ -363,7 +363,7 @@ it('targets the agent pinned for the draft on screen, not the ambient profile', 
   profile.$newChatRoute.set({ connectionId: 'alpha', profile: 'default' })
   render(<SimplifiedNewSession onFallback={vi.fn()} sessions={[]} />)
 
-  expect(screen.getByRole('combobox').getAttribute('aria-label')).toContain('Hermes')
+  expect(screen.getByRole('combobox').getAttribute('aria-label')).toContain('Synapse')
   fireEvent.click(screen.getByRole('button', { name: 'New session' }))
   expect(profile.newSessionInAgent).toHaveBeenCalledWith({ connectionId: 'alpha', profile: 'default' })
   profile.$newChatRoute.set(null)
@@ -456,7 +456,7 @@ describe('New chat while main holds a chat (#166424)', () => {
     const onSplit = vi.fn()
     render(<SimplifiedNewSession onFallback={vi.fn()} onSplit={onSplit} sessions={[]} />)
     openPicker()
-    fireEvent.click(screen.getByRole('option', { name: /^Hermes ·/ }))
+    fireEvent.click(screen.getByRole('option', { name: /^Synapse ·/ }))
     expect(onSplit).toHaveBeenCalledExactlyOnceWith('center', {
       profile: 'default',
       route: { connectionId: 'alpha', profile: 'default' }
@@ -487,16 +487,16 @@ describe('New chat while main holds a chat (#166424)', () => {
   })
 
   it('takes the main chat on a plain click or pick in a Webapp tab, whose URL names main; ⌘-click still stacks', () => {
-    window.document.documentElement.dataset.hermesDesktopHost = 'browser'
+    window.document.documentElement.dataset.synapseDesktopHost = 'browser'
     onTestFinished(() => {
-      delete window.document.documentElement.dataset.hermesDesktopHost
+      delete window.document.documentElement.dataset.synapseDesktopHost
     })
     $selectedStoredSessionId.set('open-chat')
     const onSplit = vi.fn()
     render(<SimplifiedNewSession onFallback={vi.fn()} onSplit={onSplit} sessions={[]} />)
     fireEvent.click(screen.getByRole('button', { name: 'New session' }))
     openPicker()
-    fireEvent.click(screen.getByRole('option', { name: /^Hermes ·/ }))
+    fireEvent.click(screen.getByRole('option', { name: /^Synapse ·/ }))
     expect(onSplit).not.toHaveBeenCalled()
     expect(profile.newSessionInAgent).toHaveBeenNthCalledWith(1, { connectionId: 'alpha', profile: 'research' })
     expect(profile.newSessionInAgent).toHaveBeenNthCalledWith(2, { connectionId: 'alpha', profile: 'default' })

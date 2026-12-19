@@ -104,7 +104,7 @@ it('keeps a queued prompt out of a deleted or renamed profile home', () => {
 
 it('/save refuses the deleted home but still writes a file the user named outside it', () => {
   const home = join(root, 'profiles', 'coder')
-  vi.stubEnv('HERMES_HOME', home)
+  vi.stubEnv('SYNAPSE_HOME', home)
 
   expect(() => writeSessionExport({ content: 'x', format: 'md' })).toThrow(/deleted or renamed/)
   expect(existsSync(home)).toBe(false)

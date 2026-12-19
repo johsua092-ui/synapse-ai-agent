@@ -15,11 +15,11 @@ from terminal_backends.hosted_scope import hosted_scope
 from terminal_backends.workspace_paths import (
     _expand_tilde, _resolve_base_dir, _resolve_path_for_task, _terminal_env_type_for_task)
 from gateway.platforms.base import _path_under_denied_prefix
-from hermes_constants import get_hermes_home
+from synapse_constants import get_synapse_home
 from agent import file_safety
 from tools.connectors.gateway.errors import ToolGatewayError
 
-_CHOOSE_TARGET = "Choose a new empty folder in the project you are working on, outside the Hermes home."
+_CHOOSE_TARGET = "Choose a new empty folder in the project you are working on, outside the Synapse home."
 _RESERVED = re.compile(r"(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\..*)?", re.IGNORECASE)
 
 
@@ -52,7 +52,7 @@ class Location:
 
 
 def _docker_location(path: Path, task: str, writing: bool) -> Location:
-    mounts = docker_media_mounts(path, get_session_env("HERMES_SESSION_KEY", ""), "", "", task)
+    mounts = docker_media_mounts(path, get_session_env("SYNAPSE_SESSION_KEY", ""), "", "", task)
     matches = [(host, guest) for host, guest in mounts if path.is_relative_to(guest)]
     if not matches:
         raise ToolGatewayError("Choose a mounted Docker path.", code="FILE_NOT_ALLOWED")
@@ -101,7 +101,7 @@ def _target_refusal(path: Path, workspace: Path | None, home: Path) -> str | Non
     if not path.is_absolute() or file_safety.is_broad_root(str(path)):
         return "is a filesystem root or a home folder"
     if path.is_relative_to(home) and not sandbox:
-        return f"is inside the Hermes home ({home}), which holds Hermes state and its temporary files"
+        return f"is inside the Synapse home ({home}), which holds Synapse state and its temporary files"
     if path.resolve() != path:
         return "passes through a symbolic link"
     if (_path_under_denied_prefix(path) or file_safety.is_write_denied(str(path))
@@ -112,7 +112,7 @@ def _target_refusal(path: Path, workspace: Path | None, home: Path) -> str | Non
 
 def require_target(folder: Location, *, directory: bool) -> None:
     path = folder.host
-    if reason := _target_refusal(path, folder.workspace, get_hermes_home().resolve()):
+    if reason := _target_refusal(path, folder.workspace, get_synapse_home().resolve()):
         raise ToolGatewayError(f"{folder.visible} {reason}. {_CHOOSE_TARGET}", code="PULL_TARGET_NOT_ALLOWED")
     if path.exists() and (not path.is_dir() or (directory and any(path.iterdir()))):
         raise ToolGatewayError("Choose an empty or missing directory.", code="PULL_TARGET_NOT_EMPTY")

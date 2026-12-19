@@ -3,7 +3,7 @@
  *
  * Decides whether a failed primary-backend boot should *latch* into
  * `backendStartFailure`. A latched failure makes every subsequent
- * startHermes() re-throw the cached error without re-attempting the connect —
+ * startSynapse() re-throw the cached error without re-attempting the connect —
  * the right behavior for a LOCAL backend so the renderer's retry loop can't
  * restart a broken install over and over.
  *
@@ -31,7 +31,7 @@ export interface BackendStartFailureContext {
   /**
    * True when the local canonical gateway had already booted in this process
    * and is re-attaching after its cached descriptor went stale (e.g. a clean
-   * systemd/launchd restart of `hermes-gateway`). Transient failures while the
+   * systemd/launchd restart of `synapse-gateway`). Transient failures while the
    * external service restarts must stay retryable instead of latching
    * `backendStartFailure` until app relaunch (#162473).
    */
@@ -44,7 +44,7 @@ export interface BackendStartFailureContext {
 }
 
 /**
- * Whether a startHermes() failure should latch into `backendStartFailure`.
+ * Whether a startSynapse() failure should latch into `backendStartFailure`.
  * Latch local failures (prevent install-restart loops); never latch remote
  * failures (they are transient and must stay retryable so recovery paths work
  * without an app restart).
@@ -77,7 +77,7 @@ export interface RemoteReauthFailureContext {
  * signs in again.
  *
  * Without a latch, the non-latching remote path actively prevents recovery.
- * Every subsequent `getConnection`/`api` call re-runs `startHermes`, re-emits
+ * Every subsequent `getConnection`/`api` call re-runs `startSynapse`, re-emits
  * `running: true`, and the boot-failure overlay (`visible = Boolean(boot.error)
  * && !boot.running`) hides itself — so the "Sign in" button flickers out from
  * under the user before they can click it. Latching holds the overlay still
@@ -200,7 +200,7 @@ export function shouldLatchSshClientFailure(context: RemoteBootRetryContext): bo
 /**
  * Whether a failed remote boot should latch (into `backendStartFailure`)
  * because SSH rejected the credentials (#72698). Unlatched, every
- * `getConnection`/api call re-runs startHermes, re-emits `running: true` and
+ * `getConnection`/api call re-runs startSynapse, re-emits `running: true` and
  * hides the boot-failure overlay, so its Gateway settings button — the only
  * way to fix the key — ignores clicks. Released by reset/repair/apply-config
  * like the host-key latch.

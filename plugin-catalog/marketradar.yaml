@@ -17,7 +17,7 @@ description: >-
 maintainer: vincentdevs
 tier: community
 category: automation
-requires_hermes: ">=0.23.4"
+requires_synapse: ">=0.23.4"
 docs_url: https://github.com/vincentdevs/marketradar#readme
 readme: true
 platforms: [linux, macos]

@@ -41,9 +41,9 @@ const tone: Record<NotificationKind, { icon: IconComponent; iconClass: string; v
   success: { icon: CheckCircle2, iconClass: 'text-primary', variant: 'success' }
 }
 
-// `hermes-toast-surface` is a hook for the redesign's floating language (portal-floating.css).
+// `synapse-toast-surface` is a hook for the redesign's floating language (portal-floating.css).
 const STACK_SURFACE =
-  'hermes-toast-surface pointer-events-auto border border-(--stroke-nous) bg-popover/95 shadow-nous backdrop-blur-md'
+  'synapse-toast-surface pointer-events-auto border border-(--stroke-nous) bg-popover/95 shadow-nous backdrop-blur-md'
 
 function partitionNotifications(notifications: AppNotification[]) {
   const defaultStack: AppNotification[] = []
@@ -75,7 +75,7 @@ export function NotificationStack() {
     }
   }, [defaultStack.length])
 
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
+  // eslint-disable-next-line synapse-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
   useEffect(() => {
     const latest = notifications[0]
 
@@ -147,7 +147,7 @@ function TopCenterStack({
     >
       <NotificationDeck expanded={expanded} notifications={notifications} />
       {older.length > 0 && (
-        <div className="hermes-toast-controls pointer-events-auto flex min-h-8 items-center justify-between px-3 text-xs">
+        <div className="synapse-toast-controls pointer-events-auto flex min-h-8 items-center justify-between px-3 text-xs">
           <Button className="-ml-2" onClick={onToggleExpanded} size="xs" type="button" variant="text">
             {expanded ? copy.hide : copy.show} {copy.more(older.length)}
           </Button>
@@ -179,7 +179,7 @@ function BottomRightStack({
   copy,
   notifications
 }: {
-  /** Placed by the redesign's stylesheet (`hermes-toast-region`) instead of the corner utilities. */
+  /** Placed by the redesign's stylesheet (`synapse-toast-region`) instead of the corner utilities. */
   anchored?: boolean
   copy: ReturnType<typeof useI18n>['t']['notifications']
   notifications: AppNotification[]
@@ -198,14 +198,14 @@ function BottomRightStack({
       aria-label={copy.region}
       className={cn(
         REGION_BASE,
-        anchored ? 'hermes-toast-region' : 'right-4 bottom-4',
+        anchored ? 'synapse-toast-region' : 'right-4 bottom-4',
         'w-[min(24rem,calc(100%-2rem))] flex-col-reverse p-1',
         expanded && 'max-h-[70vh] overflow-y-auto overscroll-contain'
       )}
       role="region"
     >
       {older.length > 0 && (
-        <div className="hermes-toast-controls pointer-events-auto flex items-center justify-between px-2 text-xs">
+        <div className="synapse-toast-controls pointer-events-auto flex items-center justify-between px-2 text-xs">
           <Button onClick={() => setExpanded(value => !value)} size="xs" variant="text">
             {expanded ? copy.hide : copy.show} {copy.more(older.length)}
           </Button>

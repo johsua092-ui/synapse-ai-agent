@@ -12,7 +12,7 @@
  * - Identical version from another AppImage file → inform the user without clobbering.
  *
  * Strictly scoped to Stable bundled Linux AppImages (`isStableBundledDesktop`).
- * Never touches user data (`~/.hermes/`, Electron `userData`).
+ * Never touches user data (`~/.synapse/`, Electron `userData`).
  */
 import fs from 'node:fs'
 import path from 'node:path'
@@ -136,9 +136,9 @@ function sameResolvedFile(a: string | null | undefined, b: string | null | undef
 
 /**
  * Upstream AppImage naming rule (matching updater/appimage-client.ts):
- * - A filename WITHOUT a SemVer triple (`Hermes.AppImage`) is the user's chosen stable
+ * - A filename WITHOUT a SemVer triple (`Synapse.AppImage`) is the user's chosen stable
  *   path, so direct-download upgrade atomically replaces it with the new AppImage.
- * - A filename WITH a SemVer triple (`HermesBundled-0.24.0-linux-x86_64.AppImage`) is
+ * - A filename WITH a SemVer triple (`SynapseBundled-0.24.0-linux-x86_64.AppImage`) is
  *   removed once the new AppImage's payload is verified, leaving the new versioned file.
  */
 export function isVersionedAppImageFilename(filePath: string): boolean {
@@ -156,7 +156,7 @@ function moveOrCopyFileAtomically(source: string, destination: string): void {
     }
   }
 
-  const staging = fs.mkdtempSync(path.join(path.dirname(destination), '.hermes-upgrade-'))
+  const staging = fs.mkdtempSync(path.join(path.dirname(destination), '.synapse-upgrade-'))
 
   try {
     const staged = path.join(staging, path.basename(destination))
@@ -224,8 +224,8 @@ function buildMatchesStableChannel(build: CompletedAppImageBuild): boolean {
 
 /**
  * Discover the currently installed active Stable Linux AppImage bundle from:
- * 1. `~/.local/bin/hermes` symlink into `<XDG data>/hermes/bundles/<key>/agent-payload/bin/hermes`, or
- * 2. The most recently used Stable build in `<XDG data>/hermes/bundles/`.
+ * 1. `~/.local/bin/synapse` symlink into `<XDG data>/synapse/bundles/<key>/agent-payload/bin/synapse`, or
+ * 2. The most recently used Stable build in `<XDG data>/synapse/bundles/`.
  */
 export async function detectInstalledLinuxStableBundle(opts: {
   homeDir: string
@@ -239,8 +239,8 @@ export async function detectInstalledLinuxStableBundle(opts: {
   const builds = (await listCompletedAppImageBuilds(root)).filter(build => buildMatchesStableChannel(build) && !build.staged)
   const byKey = new Map(builds.map(build => [build.key, build]))
 
-  // 1. Prefer the build currently linked from ~/.local/bin/hermes.
-  const cliLink = path.join(opts.homeDir, '.local', 'bin', 'hermes')
+  // 1. Prefer the build currently linked from ~/.local/bin/synapse.
+  const cliLink = path.join(opts.homeDir, '.local', 'bin', 'synapse')
   const linked = readSymlinkTargetOrNull(cliLink)
 
   if (linked) {

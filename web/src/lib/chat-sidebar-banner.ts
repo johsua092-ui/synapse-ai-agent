@@ -5,7 +5,7 @@
  * Pure helpers so the wording is testable without React.
  */
 
-import { gatewayFailureKind, WS_CLOSE_GATEWAY_LOST, WS_CLOSE_GATEWAY_UNAVAILABLE, isRelayGatewayCloseCode } from '@hermes/shared'
+import { gatewayFailureKind, WS_CLOSE_GATEWAY_LOST, WS_CLOSE_GATEWAY_UNAVAILABLE, isRelayGatewayCloseCode } from '@synapse/shared'
 
 /** The page has no dashboard session token, so the sidecar can never open its socket (gatewayClient.ts). */
 export const SESSION_TOKEN_UNAVAILABLE = 'Session token not available'
@@ -38,7 +38,7 @@ export function isSidecarRelayMessage(message: string | null): boolean {
 
 /** The side panel's requests got no answer in time; the socket is still up. */
 export const SIDECAR_NO_REPLY_MESSAGE =
-  "The chat side panel isn't getting answers from Hermes right now; it may be busy. Chat still works. Click Reconnect side panel to try again."
+  "The chat side panel isn't getting answers from Synapse right now; it may be busy. Chat still works. Click Reconnect side panel to try again."
 
 /**
  * Map a sidecar connect/RPC error to the banner sentence. Relay close codes

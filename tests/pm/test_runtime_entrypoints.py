@@ -28,16 +28,16 @@ def test_cli_runtime_executes_without_redispatch(monkeypatch):
 
 @pytest.mark.parametrize("stray", ['{"name": "unrelated-app", "version": "1.0.0"}', '{"repo": "elsewhere"}'])
 def test_unrelated_manifest_beside_a_checkout_does_not_demand_a_packaged_runtime(tmp_path, monkeypatch, stray):
-    """#129301: `python -m pm.cli install` (setup-hermes.sh) in a checkout whose parent holds some
+    """#129301: `python -m pm.cli install` (setup-synapse.sh) in a checkout whose parent holds some
     other tool's manifest.json bootstraps PM's runtime instead of failing "packaged PM runtime is
     missing or invalid"."""
     from pm import cli, paths, runtime
 
-    project = tmp_path / "hermes-agent"
+    project = tmp_path / "synapse-agent"
     project.mkdir()
     (tmp_path / "manifest.json").write_text(stray, encoding="utf-8")
     monkeypatch.setattr(paths, "repo_root", lambda: project)
-    monkeypatch.delenv("HERMES_INSTALL_ROOT", raising=False)
+    monkeypatch.delenv("SYNAPSE_INSTALL_ROOT", raising=False)
     calls = []
     monkeypatch.setattr(runtime, "run_cli", lambda argv: calls.append(argv) or 0)
     assert cli.main(["install", "venv"]) == 0
@@ -51,9 +51,9 @@ def test_stamped_bundle_with_a_damaged_manifest_keeps_its_packaged_runtime(tmp_p
     from pm import paths, runtime
 
     payload = tmp_path / "payload"
-    project = payload / "hermes-agent"
+    project = payload / "synapse-agent"
     project.mkdir(parents=True)
-    (payload / "manifest.json").write_text('{"repo": "hermes-ag', encoding="utf-8")
+    (payload / "manifest.json").write_text('{"repo": "synapse-ag', encoding="utf-8")
     (project / "install-stamp.json").write_text(json.dumps({"payload": "bundled", "distribution": "desktop-app"}))
     shipped = payload / "pm-runtime"
     (shipped / "site").mkdir(parents=True)
@@ -61,7 +61,7 @@ def test_stamped_bundle_with_a_damaged_manifest_keeps_its_packaged_runtime(tmp_p
     (shipped / "bin" / "python").write_text("")
     (shipped / "pm-runtime.json").write_text(json.dumps({"python": "bin/python", "sitePackages": "site"}))
     monkeypatch.setattr(paths, "repo_root", lambda: project)
-    monkeypatch.delenv("HERMES_INSTALL_ROOT", raising=False)
+    monkeypatch.delenv("SYNAPSE_INSTALL_ROOT", raising=False)
     assert runtime._resident_runtime() == ((shipped / "bin" / "python").resolve(), (shipped / "site").resolve())
 
 
@@ -104,8 +104,8 @@ def test_store_root_reads_executing_trees_canonical_install_stamp(tmp_path, monk
     runtime = tmp_path / "packaged-tools"
     (package / "install-stamp.json").write_text(json.dumps({"runtimeDir": str(runtime)}))
     monkeypatch.setattr(paths, "repo_root", lambda: project)
-    monkeypatch.setenv("HERMES_INSTALL_ROOT", str(package))
-    monkeypatch.delenv("HERMES_RUNTIME_DIR", raising=False)
+    monkeypatch.setenv("SYNAPSE_INSTALL_ROOT", str(package))
+    monkeypatch.delenv("SYNAPSE_RUNTIME_DIR", raising=False)
 
     assert environments.store_root(project) == runtime
 
@@ -120,7 +120,7 @@ def test_packaged_runtime_uses_explicit_stamp_without_tool_downloads(tmp_path, m
     monkeypatch.setattr(paths, "repo_root", lambda: project)
     install_root = tmp_path / "package"
     install_root.mkdir()
-    monkeypatch.setenv("HERMES_INSTALL_ROOT", str(install_root))
+    monkeypatch.setenv("SYNAPSE_INSTALL_ROOT", str(install_root))
     pm = install_root / "pm-runtime"
     site = pm / "site-packages"
     site.mkdir(parents=True)

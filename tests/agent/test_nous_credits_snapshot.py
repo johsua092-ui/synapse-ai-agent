@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from agent.account_usage_nous import build_nous_credits_snapshot
-from hermes_cli.nous_account import (
+from synapse_cli.nous_account import (
     NousPaidServiceAccessInfo,
     NousPortalAccountInfo,
     NousPortalSubscriptionInfo,

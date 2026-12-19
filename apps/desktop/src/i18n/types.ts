@@ -461,7 +461,7 @@ export interface Translations extends NoticeTranslations, BillingTranslations {
     desktopOutOfDateMessage: string
     updateDesktopApp: string
     installMethodUnsupportedTitle: string
-    updateHermes: string
+    updateSynapse: string
     updateReadyTitle: string
     updateReadyMessage: (count: number) => string
     updateReadyMessageUnknown: string
@@ -502,10 +502,10 @@ export interface Translations extends NoticeTranslations, BillingTranslations {
       gatewayNotConnected: string
       gatewayUnreachable: string
       gatewayRestarting: string
-      restartHermesFailed: string
+      restartSynapseFailed: string
     }
     actions: {
-      restartHermes: string
+      restartSynapse: string
       openKeys: string
       openGateways: string
       openMaintenance: string
@@ -1365,9 +1365,9 @@ export interface Translations extends NoticeTranslations, BillingTranslations {
       sshPortDesc: string
       sshKeyTitle: string
       sshKeyDesc: string
-      sshHermesPathTitle: string
-      sshHermesPathDesc: string
-      sshHermesPathPlaceholder: string
+      sshSynapsePathTitle: string
+      sshSynapsePathDesc: string
+      sshSynapsePathPlaceholder: string
       sshTestConnection: string
       sshConnect: string
       sshButtonsHint: string
@@ -1972,7 +1972,7 @@ export interface Translations extends NoticeTranslations, BillingTranslations {
         disabledTitle: string
         disabledMessage: string
         failedSave: string
-        /** Shown, with the switch off, when the machine running Hermes has no default Chromium. */
+        /** Shown, with the switch off, when the machine running Synapse has no default Chromium. */
         unavailable: string
         /** Shown instead when that machine's default Chromium has never been launched (no profile yet). */
         unavailableNoProfile: string
@@ -2103,7 +2103,7 @@ export interface Translations extends NoticeTranslations, BillingTranslations {
         serverStates: {
           connected: string
           app_not_running: string
-          hermes_not_connected: string
+          synapse_not_connected: string
           endpoint_unavailable: string
           no_interactive_session: string
           version_too_old: string
@@ -2363,7 +2363,7 @@ export interface Translations extends NoticeTranslations, BillingTranslations {
     noSessions: string
     gatewayRunning: string
     gatewayStopped: string
-    hermesActiveSessions: (version: string, count: number) => string
+    synapseActiveSessions: (version: string, count: number) => string
     restartGateway: string
     openBrowser: string
     toggleBrowser: string
@@ -2372,7 +2372,7 @@ export interface Translations extends NoticeTranslations, BillingTranslations {
     sharedGatewayRestartDescription: (bots: string) => string
     sharedGatewayRestartConfirm: string
     sharedGatewayRestarted: (count: number) => string
-    updateHermes: string
+    updateSynapse: string
     reloadWindow: string
     actionRunning: string
     actionDone: string
@@ -3778,8 +3778,8 @@ export interface Translations extends NoticeTranslations, BillingTranslations {
       notNow: string
     }
     // First-launch set-up failure notice: the free tier could not be created at boot.
-    // One sentence per backend code (`hermes_cli/anon_auth.py::ANON_*`); the copy never says
-    // the free MODEL is off — what is unavailable is using Hermes without signing in.
+    // One sentence per backend code (`synapse_cli/anon_auth.py::ANON_*`); the copy never says
+    // the free MODEL is off — what is unavailable is using Synapse without signing in.
     setupFailed: {
       gateClosed: string
       paused: string
@@ -3911,7 +3911,7 @@ export interface Translations extends NoticeTranslations, BillingTranslations {
       messagingPlatforms: string
       machineStatus: (machine: string, status: string) => string
       address: string
-      /** The machine name's tooltip on a Hermes Cloud machine. */
+      /** The machine name's tooltip on a Synapse Cloud machine. */
       cloudMachine: string
       deviceActions: (device: string) => string
       expandAgentsFor: (device: string) => string
@@ -4450,8 +4450,8 @@ export interface Translations extends NoticeTranslations, BillingTranslations {
       /** Error card body when a Nous account is out of credits (its button opens Settings → Billing). */
       errorCompressConversation: string
       errorCompressFailed: string
-      errorOpenHermesFolder: string
-      errorOpenHermesFolderFailed: string
+      errorOpenSynapseFolder: string
+      errorOpenSynapseFolderFailed: string
       errorUpdateApiKey: string
       /** One-click recovery for an expired/revoked OAuth grant: re-runs that
        *  provider's sign-in flow (auth layer, authKind 'oauth'). */

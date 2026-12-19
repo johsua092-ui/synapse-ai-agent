@@ -17,7 +17,7 @@ from gateway.session_controls import AuthorityConnection
 from gateway.session_presence import ClientPresence, active_clients, report, viewers
 from gateway.session_surface import surface_turn_client, surface_turn_scope
 from gateway.session_state import TurnState
-from hermes_cli.plugin_session import turn_client, turn_origin
+from synapse_cli.plugin_session import turn_client, turn_origin
 from persistence_assembly import open_persistence, profile_scope
 from tests.fixtures.storage_seed import seed_session
 from tests.gateway.test_local_desktop_identity import _connect
@@ -28,8 +28,8 @@ from tui_gateway import server
 from tui_gateway import ws as ws_mod
 from tui_gateway.contracts.liveness import ClientActivityParams
 
-DESKTOP = {'name': 'hermes-desktop', 'version': '2.1.0', 'kind': 'desktop'}
-MOBILE = {'name': 'hermes-mobile', 'version': '1.0.0', 'kind': 'mobile'}
+DESKTOP = {'name': 'synapse-desktop', 'version': '2.1.0', 'kind': 'desktop'}
+MOBILE = {'name': 'synapse-mobile', 'version': '1.0.0', 'kind': 'mobile'}
 
 
 def _make_event(text: str = 'hi') -> MessageEvent:
@@ -163,7 +163,7 @@ def test_out_of_order_stale_reported_at_ignored_for_report_and_away():
 def test_active_clients_and_viewers_skip_closed_transports_and_retired_authorities():
     live_transport = SimpleNamespace(client_identity=DESKTOP, client_presence=ClientPresence(), _closed=False)
     closed_transport = SimpleNamespace(client_identity=MOBILE, client_presence=ClientPresence(), _closed=True)
-    retired_transport = SimpleNamespace(client_identity={'name': 'hermes-tui', 'kind': 'tui'},
+    retired_transport = SimpleNamespace(client_identity={'name': 'synapse-tui', 'kind': 'tui'},
                                         client_presence=ClientPresence(), _closed=False)
     session_live = SimpleNamespace(subscribers={
         'a': SimpleNamespace(transport_id='t-live'),
@@ -179,14 +179,14 @@ def test_active_clients_and_viewers_skip_closed_transports_and_retired_authoriti
     runner.session_authorities[:] = [live_auth, retired_auth]
 
     got_active = active_clients(live_auth)
-    assert [c['name'] for c in got_active] == ['hermes-desktop']
+    assert [c['name'] for c in got_active] == ['synapse-desktop']
     expected_cid = live_transport.client_presence.connection_id
     assert isinstance(expected_cid, str) and expected_cid
     assert expected_cid != str(id(live_transport))
     assert got_active[0]['connection_id'] == expected_cid
 
     got_viewers = viewers(live_auth, 's')
-    assert [v['name'] for v in got_viewers] == ['hermes-desktop']
+    assert [v['name'] for v in got_viewers] == ['synapse-desktop']
     assert got_viewers[0]['connection_id'] == expected_cid
     assert viewers(retired_auth, 's') == []
 
@@ -826,7 +826,7 @@ async def test_overtaking_client_capabilities_not_overwritten_by_older_client_he
         sock.inbound.put_nowait({
             'jsonrpc': '2.0', 'id': 2, 'method': 'client.hello',
             'params': {'capabilities': {
-                'client': {'name': 'hermes-desktop', 'version': '1.0', 'kind': 'desktop'},
+                'client': {'name': 'synapse-desktop', 'version': '1.0', 'kind': 'desktop'},
                 'server_requests': False,
             }},
         })
@@ -838,7 +838,7 @@ async def test_overtaking_client_capabilities_not_overwritten_by_older_client_he
         sock.inbound.put_nowait({
             'jsonrpc': '2.0', 'id': 4, 'method': 'client.capabilities',
             'params': {
-                'client': {'name': 'hermes-desktop', 'version': '2.0', 'kind': 'desktop'},
+                'client': {'name': 'synapse-desktop', 'version': '2.0', 'kind': 'desktop'},
                 'server_requests': True,
             },
         })
@@ -848,7 +848,7 @@ async def test_overtaking_client_capabilities_not_overwritten_by_older_client_he
         await asyncio.wait_for(hello_done.wait(), timeout=2.0)
 
         t = seen_transport['t']
-        assert t.client_identity == {'name': 'hermes-desktop', 'version': '2.0', 'kind': 'desktop'}
+        assert t.client_identity == {'name': 'synapse-desktop', 'version': '2.0', 'kind': 'desktop'}
         assert server_requests.is_advertised(t) if hasattr(server_requests, 'is_advertised') else t in server_requests._answering_clients
 
         # Partial control-lane update (server_requests only) must not discard an older hello's client key.
@@ -861,9 +861,9 @@ async def test_overtaking_client_capabilities_not_overwritten_by_older_client_he
             with session_presence.receipt_time(10.0, 2):
                 apply_client_capabilities(pt, {'server_requests': True})
             with session_presence.receipt_time(10.0, 1):
-                apply_client_capabilities(pt, {'client': {'name': 'hermes-desktop', 'version': '1.0', 'kind': 'desktop'},
+                apply_client_capabilities(pt, {'client': {'name': 'synapse-desktop', 'version': '1.0', 'kind': 'desktop'},
                                                'server_requests': False})
-            assert pt.client_identity == {'name': 'hermes-desktop', 'version': '1.0', 'kind': 'desktop'}
+            assert pt.client_identity == {'name': 'synapse-desktop', 'version': '1.0', 'kind': 'desktop'}
             assert pt in server_requests._answering_clients
         finally:
             server_requests.forget(pt)
@@ -956,8 +956,8 @@ def test_connection_id_is_opaque_and_works_on_bare_object_transport():
     ac = active_clients(auth_a)
     for entry in (*va, *vb, *ac):
         assert entry['connection_id'] not in (str(id(shared)), str(id(bare)))
-    assert next(e for e in va if e['name'] == 'hermes-desktop')['connection_id'] == shared.client_presence.connection_id
-    assert next(e for e in vb if e['name'] == 'hermes-desktop')['connection_id'] == shared.client_presence.connection_id
+    assert next(e for e in va if e['name'] == 'synapse-desktop')['connection_id'] == shared.client_presence.connection_id
+    assert next(e for e in vb if e['name'] == 'synapse-desktop')['connection_id'] == shared.client_presence.connection_id
     assert next(e for e in va if e['name'] is None)['connection_id'] == 'tid-bare'
     assert next(e for e in ac if e['name'] is None)['connection_id'] == 'tid-bare'
 
@@ -1008,7 +1008,7 @@ async def test_capabilities_and_hello_offload_desktop_boot_after_sync_state(monk
     from gateway import session_hello
     from gateway.runtime_bootstrap import _PURPOSE_CAPABILITIES
     from gateway.session_contract import SessionActor
-    from hermes_cli import process_identity
+    from synapse_cli import process_identity
 
     loop_tid = threading.get_ident()
     boot_tids: list[int] = []

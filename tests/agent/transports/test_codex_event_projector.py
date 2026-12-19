@@ -1,4 +1,4 @@
-"""Tests for CodexEventProjector — codex item/* events → Hermes messages list.
+"""Tests for CodexEventProjector — codex item/* events → Synapse messages list.
 
 Drives projection against fixture notifications captured from codex 0.130.0
 plus synthetic ones for item types we couldn't auth-test live."""
@@ -224,7 +224,7 @@ class TestMcpToolCallProjection:
             "server": "obsidian",
             "tool": "search_notes",
             "status": "completed",
-            "arguments": {"query": "hermes"},
+            "arguments": {"query": "synapse"},
             "result": {"content": [{"text": "found"}]},
             "error": None,
         }
@@ -253,7 +253,7 @@ class TestWebSearchProjection:
         # refreshed transcript drops the card and shows a raw JSON note instead.
         from agent.codex_runtime import _codex_item_to_args, _codex_item_to_tool_name, _stable_call_id
 
-        item = {"type": "webSearch", "id": "ws-1", "query": "Hermes Agent docs"}
+        item = {"type": "webSearch", "id": "ws-1", "query": "Synapse Agent docs"}
         result = CodexEventProjector().project({"method": "item/completed", "params": {"item": item}})
 
         assert result.is_tool_iteration is True
@@ -314,7 +314,7 @@ class TestHelpers:
 
 class TestRoleAlternationInvariant:
     """The project must never emit two assistant messages back-to-back from
-    one item — that breaks Hermes' message alternation invariant."""
+    one item — that breaks Synapse' message alternation invariant."""
 
     @pytest.mark.parametrize(
         "item",

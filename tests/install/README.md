@@ -21,7 +21,7 @@ To declare a new method, edit the generator. To implement a method, flip the gat
 
 ## The isolation trick
 
-Source drivers redirect canonical Hermes Git URLs to a local bare clone at
+Source drivers redirect canonical Synapse Git URLs to a local bare clone at
 `serve.git`, using a driver-owned `GIT_CONFIG_GLOBAL` rewrite. This controls
 the source install/update boundary, not all network access: tool/dependency
 downloads and published bootstrap artifacts can still use the network.
@@ -30,13 +30,13 @@ Packaged-update legs instead use verified signed downloads and a temporary feed.
 The driver parks the `main` branch of `serve.git` at the old release. The installer runs and lands on the old release. Then the driver moves `main` to HEAD. An update becomes available in the same way that it does for a real user.
 
 For script-install legs, the installer comes from the old Git ref. A
-script-reinstall update uses the target revision's script. A `hermes-update`
+script-reinstall update uses the target revision's script. A `synapse-update`
 leg starts the old release's updater, and app-update legs start its app flow.
 These paths are intentionally different.
 
 ### The HEAD -> NEXT column
 
-Every combination also runs from HEAD itself. The driver installs HEAD, then mints NEXT: a synthetic child of HEAD that adds one marker file (`.hermes-e2e-next`). NEXT exists only in the object store, with no ref, and the bare clone carries it into `serve.git`. The driver then moves `main` to NEXT and applies the update method.
+Every combination also runs from HEAD itself. The driver installs HEAD, then mints NEXT: a synthetic child of HEAD that adds one marker file (`.synapse-e2e-next`). NEXT exists only in the object store, with no ref, and the bare clone carries it into `serve.git`. The driver then moves `main` to NEXT and applies the update method.
 
 This column tests two things that no tag leg tests:
 
@@ -50,16 +50,16 @@ On Windows, the HEAD leg also takes every `git.exe` directory off PATH and insta
 Each leg with the script drivers has these phases:
 
 1. Stage: make the bare clone, park `main` at the old release.
-2. Install: run the old release's own installer script. Make sure that the checkout is at the old commit and that `hermes --version` works.
+2. Install: run the old release's own installer script. Make sure that the checkout is at the old commit and that `synapse --version` works.
 3. Update: move `main` to HEAD. Apply one update method. An app update must produce a new successful receipt or handoff result; a changed checkout alone is not completion.
-4. Verify the installed command and products before running `hermes --version`. Select the command under the installation's `.hermes/bin`; use the old venv only for a source tree without PM. Check PM currency and compiler receipts where supported. Preserve the no-desktop scenario for a plain install. Do not rebuild, remove dependencies, or force-stop an updater during verification. Historical installs without these receipts get artifact-presence checks, not a freshness claim.
+4. Verify the installed command and products before running `synapse --version`. Select the command under the installation's `.synapse/bin`; use the old venv only for a source tree without PM. Check PM currency and compiler receipts where supported. Preserve the no-desktop scenario for a plain install. Do not rebuild, remove dependencies, or force-stop an updater during verification. Historical installs without these receipts get artifact-presence checks, not a freshness claim.
 
-Every source leg (linux, macOS script and dmg, Windows) runs its phases through `e2e-assets/leg_retry.py`, one workflow step per leg. The helper retries a leg only when a network or service fault failed it: the failing phase's last 600 lines of console output must match a pattern in `scripts/build/transient-failures.json` (an expired release-CDN redirect, a 5xx, a reset connection), the same definition the desktop build's download retries use. Any other failure fails the leg at once, and the log says it was not retried. When a phase fails on such a fault, the helper stops every process the failed pass's phases started (each phase runs in its own process group on Linux/macOS and its own Job Object on Windows; a daemon that leaves that tree on purpose, like an app opened through `open`, survives), stops the gateway the desktop detached (by the identity its `HERMES_HOME/gateway.pid` records; one whose start time does not match is never killed, and the leg is then not retried), moves the first pass's workroot to `<workroot>-attempt-1` and its evidence to `attempt-1/` (the screen recording and its `.state`/`.ctl` stay where the recorder left them), deletes the Windows shortcuts and restores the user `Path` the first pass changed, and then runs every phase again from stage. The leg passes only when a whole pass does, and a pass on the retry is printed as a `FLAKY` warning in the job log and the step summary. A network fault that persists fails both passes. A known failure (`KNOWN_FAILURES.md`) exits 0, so it is never retried. Both passes' evidence ships in the leg's artifact. The packaged-bundle arms do not retry.
+Every source leg (linux, macOS script and dmg, Windows) runs its phases through `e2e-assets/leg_retry.py`, one workflow step per leg. The helper retries a leg only when a network or service fault failed it: the failing phase's last 600 lines of console output must match a pattern in `scripts/build/transient-failures.json` (an expired release-CDN redirect, a 5xx, a reset connection), the same definition the desktop build's download retries use. Any other failure fails the leg at once, and the log says it was not retried. When a phase fails on such a fault, the helper stops every process the failed pass's phases started (each phase runs in its own process group on Linux/macOS and its own Job Object on Windows; a daemon that leaves that tree on purpose, like an app opened through `open`, survives), stops the gateway the desktop detached (by the identity its `SYNAPSE_HOME/gateway.pid` records; one whose start time does not match is never killed, and the leg is then not retried), moves the first pass's workroot to `<workroot>-attempt-1` and its evidence to `attempt-1/` (the screen recording and its `.state`/`.ctl` stay where the recorder left them), deletes the Windows shortcuts and restores the user `Path` the first pass changed, and then runs every phase again from stage. The leg passes only when a whole pass does, and a pass on the retry is printed as a `FLAKY` warning in the job log and the step summary. A network fault that persists fails both passes. A known failure (`KNOWN_FAILURES.md`) exits 0, so it is never retried. Both passes' evidence ships in the leg's artifact. The packaged-bundle arms do not retry.
 
 The cheap fixture checks are `tests/scripts/test_source_driver.py` and `tests-js/source-update-observer.test.mjs`. They do not run installers or prove native GUI relaunch. The native packaged-update drivers own automatic-relaunch acceptance. A later driver-owned launch checks chat only after the original update/relaunch assertions pass; it cannot repair a failed handoff. The observer does not change source files, products, dependency selections, or facts.
 
 The Windows `desktop-installer@latest` install downloads the published
-`Hermes-Setup.exe` and drives its GUI with AutoHotkey. The selected update
+`Synapse-Setup.exe` and drives its GUI with AutoHotkey. The selected update
 method is a separate axis. App-update methods click the running app's Update
 control; script and CLI methods use their corresponding entry points.
 
@@ -149,14 +149,14 @@ A leg can install a release from months back. The driver must not assume that th
   acceptance](BUNDLED_UPDATES.md) for the manifest and proof contracts.
 - `installer-script`: the platform's one-liner (`curl | bash` on linux and macos, `irm | iex` on windows).
 - `installer-script+desktop`: the same one-liner with its desktop stage opted in (`--include-desktop` / `-IncludeDesktop`). The stage builds the desktop app during the install. On windows it also registers Start Menu and Desktop shortcuts. On linux and macos it builds the app inside the checkout and registers no OS entry point.
-- `desktop-installer@latest`: the published GUI installer (`Hermes-Setup.exe` on windows, `Hermes-Setup.dmg` on macos), driven through the real user flow.
+- `desktop-installer@latest`: the published GUI installer (`Synapse-Setup.exe` on windows, `Synapse-Setup.dmg` on macos), driven through the real user flow.
 
 ## The two app-update variants
 
 The desktop app has two launch paths, so the matrix has two app-update methods. Both click "Update now" in the running app. They differ in how the app starts:
 
 - `open-app-update`: the app starts from the installed app entry point. On Windows, both the desktop installer and `installer-script+desktop` create shortcuts, so both support this route. On Linux and macOS, the script's opt-in desktop stage builds inside the checkout without registering an OS entry point. The macOS route therefore requires a desktop-installer install; Linux has no open-app-update leg.
-- `hermes-desktop-app-update`: the app starts with the `hermes desktop` command. Every install method provides this command, on each OS that ships the desktop app. On linux source-install legs this is the only app surface tested in `install-e2e.yml` (Linux AppImages run diagnostic native install/chat smoke via `desktop-bundle-smoke.yml`, and have no `packaged-app -> open-app-update` arm in `install-e2e.yml` yet). The driver captures the product's own launch call (argv, cwd, environment) with `e2e-assets/launch-capture/sitecustomize.py` and re-executes it under Playwright, which owns the app and clicks the update flow. Pre-PM console scripts load the capture hook via `PYTHONPATH`; PM launchers use `-I`, so `launch-capture/pm-launch.py` obtains the installed launcher's own isolated runtime command and loads the driver hook before its bootstrap.
+- `synapse-desktop-app-update`: the app starts with the `synapse desktop` command. Every install method provides this command, on each OS that ships the desktop app. On linux source-install legs this is the only app surface tested in `install-e2e.yml` (Linux AppImages run diagnostic native install/chat smoke via `desktop-bundle-smoke.yml`, and have no `packaged-app -> open-app-update` arm in `install-e2e.yml` yet). The driver captures the product's own launch call (argv, cwd, environment) with `e2e-assets/launch-capture/sitecustomize.py` and re-executes it under Playwright, which owns the app and clicks the update flow. Pre-PM console scripts load the capture hook via `PYTHONPATH`; PM launchers use `-I`, so `launch-capture/pm-launch.py` obtains the installed launcher's own isolated runtime command and loads the driver hook before its bootstrap.
 
 ## Skips
 
@@ -194,7 +194,7 @@ Per-leg timeouts and GitHub's matrix limits remain workflow constraints, not
 proof that every declared combination ran. Native package acceptance is separate
 from the deferred desktop Playwright application suite.
 
-Running the drivers locally: don't, except in a disposable VM. The windows driver kills every process named Hermes during teardown and the macos driver operates on `/Applications/Hermes.app`; on a machine with a real Hermes install they will interfere with it.
+Running the drivers locally: don't, except in a disposable VM. The windows driver kills every process named Synapse during teardown and the macos driver operates on `/Applications/Synapse.app`; on a machine with a real Synapse install they will interfere with it.
 
 ## Plugin upgrade preservation
 
@@ -232,8 +232,8 @@ contract and not exercised.
 ## Manual update rehearsals
 
 There is no `manual/` directory in this repo. The rehearsal scripts — `pre`
-(back up the whole `HERMES_HOME`, the desktop app's Electron userData, the
-`hermes` shims on PATH and the global git config, then point the install's
+(back up the whole `SYNAPSE_HOME`, the desktop app's Electron userData, the
+`synapse` shims on PATH and the global git config, then point the install's
 update source at a custom repo + ref) and `post` (undo all of it and report how
 exact the restore was) — are a hand-off kit for someone with a *real* install,
 kept outside this checkout on purpose: they are not part of the repo and not
@@ -260,8 +260,8 @@ re-syncs it), but it may not delete or modify the user's own durable state —
   purpose: the state it defends must be produced by the product through the
   ordinary user path, never hand-written by the harness.
 - `e2e-assets/user-state-actions.sh` produces that state with real commands —
-  `hermes chat -q` (a real turn → `sessions/` + `state.db` rows),
-  `hermes auth add` (→ `auth.json`), `hermes profile create`
+  `synapse chat -q` (a real turn → `sessions/` + `state.db` rows),
+  `synapse auth add` (→ `auth.json`), `synapse profile create`
   (→ `profiles/<name>/`) — after probing `--help` for each flag, per the
   harness's "probe, do not assume" rule. Each action asserts it actually landed,
   so a leg can never "pass" while testing nothing.

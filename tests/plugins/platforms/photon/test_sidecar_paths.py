@@ -1,8 +1,8 @@
 """Tests for the Photon sidecar directory resolver (NS-606).
 
 Hosted/managed images keep the plugin tree under an immutable
-``/opt/hermes``; ``resolve_sidecar_dir`` must run in place when the deps are
-baked and current, and mirror the sidecar to the writable ``HERMES_HOME``
+``/opt/synapse``; ``resolve_sidecar_dir`` must run in place when the deps are
+baked and current, and mirror the sidecar to the writable ``SYNAPSE_HOME``
 volume when a runtime install is unavoidable.
 """
 
@@ -68,7 +68,7 @@ def test_mirror_refresh_updates_changed_files_and_keeps_node_modules(
     """Image update changes index.mjs → re-copied; installed deps survive."""
     monkeypatch.delenv("PHOTON_SIDECAR_DIR", raising=False)
     home = tmp_path / "home"
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     source = tmp_path / "src"
     _seed_source(source)
     _freeze_writability(monkeypatch, writable=False)
@@ -106,8 +106,8 @@ def test_adapter_import_does_not_resolve_sidecar_dir(monkeypatch) -> None:
     """Importing the adapter must not probe the filesystem or mirror files.
 
     resolve_sidecar_dir() touch/unlink-probes the source tree and may copy
-    files to HERMES_HOME; the adapter and CLI resolve lazily on first use so
-    a bare import (plugin discovery, `hermes --help`, test collection) has
+    files to SYNAPSE_HOME; the adapter and CLI resolve lazily on first use so
+    a bare import (plugin discovery, `synapse --help`, test collection) has
     no filesystem side effects.
     """
     import importlib
@@ -145,7 +145,7 @@ def test_mirror_carries_npmrc_release_age_gate(tmp_path, monkeypatch) -> None:
     """The read-only-tree mirror is where `npm ci`/`npm install` actually runs, so the
     sidecar's .npmrc (min-release-age, #134019) must be mirrored next to the lockfile."""
     monkeypatch.delenv("PHOTON_SIDECAR_DIR", raising=False)
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / "home"))
     source = tmp_path / "src"
     _seed_source(source)
     (source / ".npmrc").write_text("min-release-age=14\n", encoding="utf-8")
@@ -160,7 +160,7 @@ def test_mirror_carries_npmrc_release_age_gate(tmp_path, monkeypatch) -> None:
 @pytest.mark.parametrize("move", ("delete", "rename"))
 def test_mirror_falls_back_to_the_source_for_a_deleted_or_renamed_profile_home(tmp_path, monkeypatch, move):
     """The sidecar mirror is refused like any unwritable mirror: run from the source (#155595 U3)."""
-    import hermes_constants
+    import synapse_constants
     from tests.fixtures.dead_profile_home import dead_named_home
 
     home = dead_named_home(tmp_path, move)
@@ -168,18 +168,18 @@ def test_mirror_falls_back_to_the_source_for_a_deleted_or_renamed_profile_home(t
     _seed_source(source)
     _freeze_writability(monkeypatch, writable=False)
     monkeypatch.delenv("PHOTON_SIDECAR_DIR", raising=False)
-    monkeypatch.setattr(hermes_constants, "get_hermes_home", lambda: home)
+    monkeypatch.setattr(synapse_constants, "get_synapse_home", lambda: home)
     assert sidecar_paths.resolve_sidecar_dir(source) == source
     assert not home.exists()
 
 
 def test_sealed_bundle_sidecar_mirrors_without_probing_source(tmp_path, monkeypatch) -> None:
-    """A user-writable sealed desktop bundle (macOS .app) must mirror to HERMES_HOME
-    without touching .hermes-write-probe inside the bundle."""
+    """A user-writable sealed desktop bundle (macOS .app) must mirror to SYNAPSE_HOME
+    without touching .synapse-write-probe inside the bundle."""
     import json
 
     monkeypatch.delenv("PHOTON_SIDECAR_DIR", raising=False)
-    bundle = tmp_path / "Hermes.app" / "Contents" / "Resources" / "agent-payload" / "hermes-agent"
+    bundle = tmp_path / "Synapse.app" / "Contents" / "Resources" / "agent-payload" / "synapse-agent"
     source = bundle / "plugins" / "platforms" / "photon" / "sidecar"
     _seed_source(source)
     (bundle / "install-stamp.json").write_text(
@@ -187,7 +187,7 @@ def test_sealed_bundle_sidecar_mirrors_without_probing_source(tmp_path, monkeypa
     )
     home = tmp_path / "home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
 
     touches: list[Path] = []
     real_touch = Path.touch
@@ -210,12 +210,12 @@ def test_sealed_bundle_sidecar_mirrors_without_probing_source(tmp_path, monkeypa
 
 def test_sealed_bundle_with_baked_deps_runs_in_place_without_creating_lock(tmp_path, monkeypatch) -> None:
     """When a sealed bundle carries fresh baked deps, Photon runs in place without
-    writing .hermes-write-probe or .photon-install.lock into the bundle."""
+    writing .synapse-write-probe or .photon-install.lock into the bundle."""
     import json
     from plugins.platforms.photon import adapter as photon_adapter
 
     monkeypatch.delenv("PHOTON_SIDECAR_DIR", raising=False)
-    bundle = tmp_path / "Hermes.app" / "Contents" / "Resources" / "agent-payload" / "hermes-agent"
+    bundle = tmp_path / "Synapse.app" / "Contents" / "Resources" / "agent-payload" / "synapse-agent"
     source = bundle / "plugins" / "platforms" / "photon" / "sidecar"
     _seed_source(source, with_node_modules=True)
     (source / "node_modules" / "spectrum-ts").mkdir()
@@ -232,7 +232,7 @@ def test_sealed_bundle_with_baked_deps_runs_in_place_without_creating_lock(tmp_p
     photon_adapter._ensure_sidecar_deps_blocking()
 
     assert not (source / ".photon-install.lock").exists()
-    assert not (source / ".hermes-write-probe").exists()
+    assert not (source / ".synapse-write-probe").exists()
 
 
 def test_mirror_of_the_shipped_sidecar_carries_every_module(tmp_path, monkeypatch) -> None:
@@ -241,7 +241,7 @@ def test_mirror_of_the_shipped_sidecar_carries_every_module(tmp_path, monkeypatc
     import shutil
 
     monkeypatch.delenv("PHOTON_SIDECAR_DIR", raising=False)
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / "home"))
     source = tmp_path / "src"
     shutil.copytree(sidecar_paths.SOURCE_SIDECAR_DIR, source, ignore=shutil.ignore_patterns("node_modules"))
     _freeze_writability(monkeypatch, writable=False)
@@ -257,7 +257,7 @@ def test_mirror_of_the_shipped_sidecar_carries_every_module(tmp_path, monkeypatc
 def _sealed_bundle_sidecar(tmp_path, *, baked: bool) -> tuple[Path, Path]:
     import json
 
-    bundle = tmp_path / "Hermes.app" / "Contents" / "Resources" / "agent-payload" / "hermes-agent"
+    bundle = tmp_path / "Synapse.app" / "Contents" / "Resources" / "agent-payload" / "synapse-agent"
     source = bundle / "plugins" / "platforms" / "photon" / "sidecar"
     _seed_source(source, with_node_modules=baked)
     if baked:
@@ -270,7 +270,7 @@ def _sealed_bundle_sidecar(tmp_path, *, baked: bool) -> tuple[Path, Path]:
 
 @pytest.mark.parametrize("baked", [True, False], ids=["baked-deps", "mirror-failed"])
 def test_install_sidecar_never_runs_npm_inside_a_sealed_bundle(tmp_path, monkeypatch, capsys, baked) -> None:
-    """`hermes photon setup` / `install-sidecar` install into the dir the resolver left. Inside a bundle that is
+    """`synapse photon setup` / `install-sidecar` install into the dir the resolver left. Inside a bundle that is
     baked deps (nothing to do) or a failed mirror (say so): never npm or its error log inside the .app."""
     import types
     from plugins.platforms.photon import cli as photon_cli
@@ -294,7 +294,7 @@ def test_install_sidecar_never_runs_npm_inside_a_sealed_bundle(tmp_path, monkeyp
     assert sorted(p.relative_to(bundle) for p in bundle.rglob("*")) == before
     assert rc == (0 if baked else 1)
     if not baked:
-        assert "HERMES_HOME" in capsys.readouterr().err
+        assert "SYNAPSE_HOME" in capsys.readouterr().err
 
 
 def test_sealed_bundle_without_deps_reports_the_failed_mirror_not_an_in_bundle_install(tmp_path, monkeypatch) -> None:
@@ -308,4 +308,4 @@ def test_sealed_bundle_without_deps_reports_the_failed_mirror_not_an_in_bundle_i
         photon_adapter._ensure_sidecar_deps_blocking()
 
     assert "npm ci" not in str(excinfo.value)
-    assert "HERMES_HOME" in str(excinfo.value)
+    assert "SYNAPSE_HOME" in str(excinfo.value)

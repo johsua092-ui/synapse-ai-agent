@@ -13,11 +13,11 @@ export const deRedesign: RedesignOverlay = {
     collectedMilestones:
       'Einrichtung: welche Schritte abgeschlossen sind, Anbieterverbindungen, wie viele Skills, Plugins und Routinen',
     sending:
-      'Wenn Sie teilen, sendet Hermes Statistiken einmal täglich mit einer zufälligen ID für diesen Agenten an Nous. Abgesehen von einem einmaligen Hinweis, dass Hermes installiert wurde, werden Statistiken von vor Ihrer Zustimmung nie gesendet. Sie können das jederzeit in den Einstellungen ändern.',
+      'Wenn Sie teilen, sendet Synapse Statistiken einmal täglich mit einer zufälligen ID für diesen Agenten an Nous. Abgesehen von einem einmaligen Hinweis, dass Synapse installiert wurde, werden Statistiken von vor Ihrer Zustimmung nie gesendet. Sie können das jederzeit in den Einstellungen ändern.',
     sendDesc:
       'Nur Zählwerte, einmal täglich mit einer zufälligen ID für diesen Agenten gesendet. Niemals Ihre Nachrichten, Dateien, Pfade oder Fehlertexte.',
     consentBody:
-      'Hermes kann zählen, wie Sie es nutzen: Chatdauer, welche Modelle und Tools laufen und wann etwas fehlschlägt. Ihre Nachrichten, Dateien, Pfade oder Fehlertexte werden nie aufgezeichnet.',
+      'Synapse kann zählen, wie Sie es nutzen: Chatdauer, welche Modelle und Tools laufen und wann etwas fehlschlägt. Ihre Nachrichten, Dateien, Pfade oder Fehlertexte werden nie aufgezeichnet.',
     collectedActivity: 'Chats: Dauer, Ergebnis, Fehlertyp, aktive Zeit pro Tag'
   },
   connectorsPage: {
@@ -58,7 +58,7 @@ export const deRedesign: RedesignOverlay = {
     },
     failure: {
       description:
-        'Der Hintergrunddienst von Hermes ist nicht gestartet. Probieren Sie einen der Wiederherstellungsschritte unten. Keiner davon löscht Ihre Chats oder Einstellungen.',
+        'Der Hintergrunddienst von Synapse ist nicht gestartet. Probieren Sie einen der Wiederherstellungsschritte unten. Keiner davon löscht Ihre Chats oder Einstellungen.',
       remoteTitle: 'Anmeldung am Remote-Rechner erforderlich',
       remoteDescription:
         'Ihre Session auf dem Remote-Rechner ist abgelaufen. Melden Sie sich erneut an, um die Verbindung wiederherzustellen. Keiner dieser Schritte löscht Ihre Chats oder Einstellungen.',
@@ -77,7 +77,7 @@ export const deRedesign: RedesignOverlay = {
   notifications: {
     errors: {
       gatewayAuthFailed:
-        'Dieses Hermes akzeptiert Ihre gespeicherte Anmeldung nicht mehr. Öffnen Sie Rechner und melden Sie sich erneut an (oder fügen Sie ein neues Zugriffstoken ein), und versuchen Sie es dann erneut.'
+        'Dieses Synapse akzeptiert Ihre gespeicherte Anmeldung nicht mehr. Öffnen Sie Rechner und melden Sie sich erneut an (oder fügen Sie ein neues Zugriffstoken ein), und versuchen Sie es dann erneut.'
     },
     actions: {
       openGateways: 'Rechner öffnen'
@@ -97,15 +97,15 @@ export const deRedesign: RedesignOverlay = {
   promptNotices: {
     desktopCommands: {
       configFooter:
-        'Ändere Einstellungen unter Einstellungen oder bearbeite config.yaml mit `hermes config edit` auf dem verbundenen Rechner.',
+        'Ändere Einstellungen unter Einstellungen oder bearbeite config.yaml mit `synapse config edit` auf dem verbundenen Rechner.',
       saveLegacyRefused:
-        'Nicht gespeichert: Hermes auf diesem Rechner kann keine geschwärzte, benannte oder Nicht-JSON-Kopie exportieren. Aktualisiere Hermes oder führe /save ohne Optionen aus, um rohes JSON auf dem verbundenen Rechner zu schreiben.',
+        'Nicht gespeichert: Synapse auf diesem Rechner kann keine geschwärzte, benannte oder Nicht-JSON-Kopie exportieren. Aktualisiere Synapse oder führe /save ohne Optionen aus, um rohes JSON auf dem verbundenen Rechner zu schreiben.',
       savedOnHost: (path: string) => `Auf dem verbundenen Rechner gespeichert: ${path}`,
       exportRemote:
-        '/export packt einen Agenten auf dem verbundenen Rechner, und das ist nicht dieser Rechner. Führe `hermes profile export` auf dem verbundenen Rechner aus.',
+        '/export packt einen Agenten auf dem verbundenen Rechner, und das ist nicht dieser Rechner. Führe `synapse profile export` auf dem verbundenen Rechner aus.',
       importRemote:
-        '/import installiert einen Agenten auf dem verbundenen Rechner, und das ist nicht dieser Rechner. Führe `hermes profile import <archive>` auf dem verbundenen Rechner aus.',
-      historyHermes: 'Agent',
+        '/import installiert einen Agenten auf dem verbundenen Rechner, und das ist nicht dieser Rechner. Führe `synapse profile import <archive>` auf dem verbundenen Rechner aus.',
+      historySynapse: 'Agent',
       checkpointsDisabled:
         'Checkpoints sind für diesen Chat nicht aktiviert (checkpoints.enabled in config.yaml setzen).',
       backupUsage: 'Verwendung: /backup export [agent] | /backup import — /backup snapshot läuft im Terminal'
@@ -121,7 +121,7 @@ export const deRedesign: RedesignOverlay = {
   },
   sendDiagnostics: {
     privacyNotice:
-      'Damit laden Sie ein Debug-Paket in den internen Nous-Speicher hoch (kein öffentliches Paste). Es enthält Systeminfos (Betriebssystem, Versionen, Provider, welche API-Keys konfiguriert sind – niemals die Keys selbst) sowie vollständige Logs des Agenten, des Hermes-Dienstes und der Desktop-App (bis zu 512 KB je Datei), die sehr wahrscheinlich Gesprächsinhalte, Tool-Ausgaben und Dateipfade enthalten. Geheimnisse werden vor dem Upload geschwärzt. Das Paket ist nur für Nous-Mitarbeitende und freigeschaltete Discord-Moderatoren einsehbar und wird nach 14 Tagen automatisch gelöscht.'
+      'Damit laden Sie ein Debug-Paket in den internen Nous-Speicher hoch (kein öffentliches Paste). Es enthält Systeminfos (Betriebssystem, Versionen, Provider, welche API-Keys konfiguriert sind – niemals die Keys selbst) sowie vollständige Logs des Agenten, des Synapse-Dienstes und der Desktop-App (bis zu 512 KB je Datei), die sehr wahrscheinlich Gesprächsinhalte, Tool-Ausgaben und Dateipfade enthalten. Geheimnisse werden vor dem Upload geschwärzt. Das Paket ist nur für Nous-Mitarbeitende und freigeschaltete Discord-Moderatoren einsehbar und wird nach 14 Tagen automatisch gelöscht.'
   },
   keybinds: {
     categories: {
@@ -222,13 +222,13 @@ export const deRedesign: RedesignOverlay = {
       channel: {
         backendTitle: 'Rechner-Update-Kanal',
         heldBody: (v: string) =>
-          `Dieser Build ist neuer als Release ${v}, und deine Chats nutzen bereits seine Hermes-Laufzeit, die ${v} nicht öffnen kann. Hermes bleibt bei diesem Build, bis ein neueres Release erscheint.`
+          `Dieser Build ist neuer als Release ${v}, und deine Chats nutzen bereits seine Synapse-Laufzeit, die ${v} nicht öffnen kann. Synapse bleibt bei diesem Build, bis ein neueres Release erscheint.`
       }
     },
     connections: {
       title: 'Registrierte Rechner',
       intro:
-        'Verwalten Sie dieses Gerät und jeden Rechner mit Hermes, den es über Remote-, SSH- oder Cloud-Verbindungen erreichen kann.',
+        'Verwalten Sie dieses Gerät und jeden Rechner mit Synapse, den es über Remote-, SSH- oder Cloud-Verbindungen erreichen kann.',
       stagedNote:
         'Jeder Rechner bleibt verbunden. Agenten, Chats, Nachrichten und Routinen bleiben auf ihrem Rechner, und Chats kann alle gleichzeitig anzeigen.',
       launchModeTitle: 'Beim Start zu Chats auf dem zuletzt verwendeten Rechner zurückkehren',
@@ -236,11 +236,11 @@ export const deRedesign: RedesignOverlay = {
       searchPlaceholder: 'Rechner durchsuchen…',
       noSearchResults: 'Keine Rechner entsprechen Ihrer Suche.',
       kindRemote: 'Remote-Rechner',
-      kindRemoteDesc: 'Ein Rechner mit Hermes, der über HTTP(S) erreichbar ist – LAN, Tailscale oder das Internet.',
+      kindRemoteDesc: 'Ein Rechner mit Synapse, der über HTTP(S) erreichbar ist – LAN, Tailscale oder das Internet.',
       urlTitle: 'Rechner-URL',
       headersTitle: 'Zusätzliche Verbindungsheader',
       headersDesc:
-        'Wird mit jeder HTTP- und WebSocket-Anfrage an diesen Rechner gesendet – für Zugriffs-Proxys wie Cloudflare Access (CF-Access-Client-Id / CF-Access-Client-Secret). Werte werden verschlüsselt gespeichert. Header, die Hermes verwaltet (Authorization, Cookie, Host…), werden ignoriert.',
+        'Wird mit jeder HTTP- und WebSocket-Anfrage an diesen Rechner gesendet – für Zugriffs-Proxys wie Cloudflare Access (CF-Access-Client-Id / CF-Access-Client-Secret). Werte werden verschlüsselt gespeichert. Header, die Synapse verwaltet (Authorization, Cookie, Host…), werden ignoriert.',
       duplicateUrl: (label: string) => `Eine Verbindung zu dieser Rechner-URL existiert bereits („${label}“).`
     },
     managedUpdates: {
@@ -256,34 +256,34 @@ export const deRedesign: RedesignOverlay = {
       unavailableTitle: 'Rechnereinstellungen nicht verfügbar',
       unavailableDesc: 'Die Desktop-IPC-Brücke stellt keine Rechnereinstellungen bereit.',
       webappHostDesc:
-        'Die Webapp läuft immer auf dem Rechner, der sie bereitstellt. Die gespeicherten Verbindungen unten sind die Liste dieses Rechners, geteilt mit der Hermes-Desktop-App; andere Rechner werden über diesen Rechner erreicht.',
+        'Die Webapp läuft immer auf dem Rechner, der sie bereitstellt. Die gespeicherten Verbindungen unten sind die Liste dieses Rechners, geteilt mit der Synapse-Desktop-App; andere Rechner werden über diesen Rechner erreicht.',
       webappOauthPaste: {
         description:
-          'Wenn der Anmelde-Tab auf einer Adresse endete, die nicht lädt (dieser Browser läuft nicht auf dem Rechner mit Hermes), füge diese Adresse hier ein.'
+          'Wenn der Anmelde-Tab auf einer Adresse endete, die nicht lädt (dieser Browser läuft nicht auf dem Rechner mit Synapse), füge diese Adresse hier ein.'
       },
       webAccess: {
-        pendingOn: 'Gespeichert. Hermes stellt die Web-App nach seinem Neustart bereit.',
-        pendingOff: 'Ausgeschaltet, aber Hermes stellt die Web-App bis zu seinem Neustart weiter bereit.',
-        unavailableDetail: reason => `Hermes konnte die Web-App nicht bereitstellen: ${reason}`,
+        pendingOn: 'Gespeichert. Synapse stellt die Web-App nach seinem Neustart bereit.',
+        pendingOff: 'Ausgeschaltet, aber Synapse stellt die Web-App bis zu seinem Neustart weiter bereit.',
+        unavailableDetail: reason => `Synapse konnte die Web-App nicht bereitstellen: ${reason}`,
         restartBusy:
-          'Gespeichert. Ein Chat läuft, deshalb wurde Hermes nicht neu gestartet. Wähle „Hermes neu starten“, sobald er beendet ist.',
+          'Gespeichert. Ein Chat läuft, deshalb wurde Synapse nicht neu gestartet. Wähle „Synapse neu starten“, sobald er beendet ist.',
         restartFailed:
-          'Gespeichert, aber Hermes konnte nicht neu starten. Wähle „Hermes neu starten“, um es erneut zu versuchen.',
-        restartFailedBecause: reason => `Hermes konnte nicht neu starten: ${reason}`,
-        startTimedOut: 'Hermes hat die Web-App nicht innerhalb von 90 Sekunden bereitgestellt.',
-        stopTimedOut: 'Hermes hat die Bereitstellung der Web-App nicht innerhalb von 90 Sekunden beendet.',
+          'Gespeichert, aber Synapse konnte nicht neu starten. Wähle „Synapse neu starten“, um es erneut zu versuchen.',
+        restartFailedBecause: reason => `Synapse konnte nicht neu starten: ${reason}`,
+        startTimedOut: 'Synapse hat die Web-App nicht innerhalb von 90 Sekunden bereitgestellt.',
+        stopTimedOut: 'Synapse hat die Bereitstellung der Web-App nicht innerhalb von 90 Sekunden beendet.',
         startStages: {
-          restarting: 'Hermes wird neu gestartet, um die Web-App bereitzustellen.'
+          restarting: 'Synapse wird neu gestartet, um die Web-App bereitzustellen.'
         },
-        restartGateway: 'Hermes neu starten'
+        restartGateway: 'Synapse neu starten'
       },
       title: 'Rechnerverbindung',
       intro:
-        'Standardmäßig lokal. Verwenden Sie Remote, wenn diese App Hermes an einem anderen Ort ausführen soll. Verbinden Sie einen Rechner, um seine Agenten zu entdecken.',
+        'Standardmäßig lokal. Verwenden Sie Remote, wenn diese App Synapse an einem anderen Ort ausführen soll. Verbinden Sie einen Rechner, um seine Agenten zu entdecken.',
       localTitle: 'Lokaler Rechner',
-      localDesc: 'Hermes läuft auf diesem Computer.',
+      localDesc: 'Synapse läuft auf diesem Computer.',
       cloudDesc: 'Für Sie gehostet. Nichts zu installieren.',
-      remoteDesc: 'Hermes auf einem Server, den Sie betreiben.',
+      remoteDesc: 'Synapse auf einem Server, den Sie betreiben.',
       sshDesc: 'Mit einem Rechner über SSH verbinden.',
       remoteTitle: 'Remote-Rechner',
       remoteAuthHint:
@@ -302,7 +302,7 @@ export const deRedesign: RedesignOverlay = {
       plainTextConfirmTitle: 'Verbindungstoken im Klartext speichern?',
       keychainEncryptionDesc:
         'Standardmäßig aus. Wenn aktiv, werden Verbindungstokens und Anmeldedaten mit dem Schlüsselbund Ihres Systems verschlüsselt (Schlüsselbundverwaltung, GNOME Keyring oder Windows DPAPI) – Ihr System fragt möglicherweise nach einer Erlaubnis oder einem Passwort. Wenn aus, werden sie als Klartextdateien gespeichert, die nur Ihr Benutzerkonto lesen kann.',
-      diagnosticsDesc: 'Zeigt desktop.log in Ihrem Dateimanager an – nützlich, wenn Hermes nicht startet.',
+      diagnosticsDesc: 'Zeigt desktop.log in Ihrem Dateimanager an – nützlich, wenn Synapse nicht startet.',
       incompleteTitle: 'Remote-Rechner unvollständig eingerichtet',
       restartingTitle: 'Rechnerverbindung wird wiederhergestellt',
       savedTitle: 'Rechnereinstellungen gespeichert',
@@ -312,8 +312,8 @@ export const deRedesign: RedesignOverlay = {
       testFailed: 'Verbindungstest zum Remote-Rechner fehlgeschlagen',
       applyFailed: 'Rechnereinstellungen konnten nicht angewendet werden',
       saveFailed: 'Rechnereinstellungen konnten nicht gespeichert werden',
-      webappHostTitle: 'Hermes-Rechner',
-      envOverrideTitle: 'Diese Verbindung wurde durch den Start von Hermes festgelegt.'
+      webappHostTitle: 'Synapse-Rechner',
+      envOverrideTitle: 'Diese Verbindung wurde durch den Start von Synapse festgelegt.'
     },
     profileScope: {
       editsProfile: profile => `Änderungen auf dieser Seite gelten für den Agenten „${profile}“.`
@@ -364,7 +364,7 @@ export const deRedesign: RedesignOverlay = {
           message: 'Ihre Session wurde abgemeldet. Melden Sie sich unter Einstellungen → Rechner erneut an.'
         },
         transport: {
-          message: 'Die Abrechnungsanfrage ist fehlgeschlagen, bevor sie Hermes erreicht hat.'
+          message: 'Die Abrechnungsanfrage ist fehlgeschlagen, bevor sie Synapse erreicht hat.'
         }
       }
     },
@@ -426,7 +426,7 @@ export const deRedesign: RedesignOverlay = {
   },
   skills: {
     plugins: {
-      agentBlurb: 'Erweitert den gewählten Agenten — Tools, Hooks, Anbieter. Wirkt nach einem Neustart von Hermes.',
+      agentBlurb: 'Erweitert den gewählten Agenten — Tools, Hooks, Anbieter. Wirkt nach einem Neustart von Synapse.',
       halfDesktopHint: 'diese App, gleich für jeden Agenten',
       halfAgentIn: profile => `Agent ${profile}`,
       installAgentHereTip: profile =>
@@ -436,12 +436,12 @@ export const deRedesign: RedesignOverlay = {
       empty: 'Für diesen Agenten sind keine Plugins installiert.',
       alreadyInstalled: name => `${name} ist für diesen Agenten bereits installiert.`,
       updated: name =>
-        `${name} wurde auf den aktuellen Katalog-Pin aktualisiert. Starten Sie Hermes neu, damit es wirksam wird.`,
+        `${name} wurde auf den aktuellen Katalog-Pin aktualisiert. Starten Sie Synapse neu, damit es wirksam wird.`,
       autoUpdateTip: (hours: number) =>
-        `Plugin-Updates automatisch anwenden, wenn Hermes prüft (alle ${hours} h). Neuer Code wird in neuen Chats geladen.`,
+        `Plugin-Updates automatisch anwenden, wenn Synapse prüft (alle ${hours} h). Neuer Code wird in neuen Chats geladen.`,
       uninstallConfirmBody: (name: string, profile: string) =>
         `Dadurch werden die Dateien des Plugins aus dem Verzeichnis des Agenten ${profile} gelöscht. Eine mitgelieferte Desktop-Hälfte wird ebenfalls entfernt. Sie können es jederzeit aus dem Katalog oder aus Git neu installieren.`,
-      uninstalled: (name: string) => `${name} deinstalliert. Starten Sie Hermes neu, um es zu entladen.`,
+      uninstalled: (name: string) => `${name} deinstalliert. Starten Sie Synapse neu, um es zu entladen.`,
       settingsForm: {
         secretStoredAs: (env: string) =>
           `Wird in der .env des Agenten als ${env} gespeichert, nie in config.yaml; leer lassen, um den aktuellen Wert zu behalten.`
@@ -471,11 +471,11 @@ export const deRedesign: RedesignOverlay = {
     },
     gatewayRunning: 'Messaging läuft',
     gatewayStopped: 'Messaging gestoppt',
-    restartGateway: 'Hermes neu starten',
-    gatewayRestartFailed: 'Hermes-Neustart fehlgeschlagen.',
-    sharedGatewayRestartTitle: 'Hermes für alle Agenten neu starten?',
+    restartGateway: 'Synapse neu starten',
+    gatewayRestartFailed: 'Synapse-Neustart fehlgeschlagen.',
+    sharedGatewayRestartTitle: 'Synapse für alle Agenten neu starten?',
     sharedGatewayRestartDescription: bots => `Alle Agenten auf diesem Gerät verbinden sich neu: ${bots}`,
-    sharedGatewayRestarted: count => `Hermes neu gestartet (${count} ${count === 1 ? 'Agent' : 'Agenten'})`,
+    sharedGatewayRestarted: count => `Synapse neu gestartet (${count} ${count === 1 ? 'Agent' : 'Agenten'})`,
     searchPlaceholder: 'Chats, Ansichten und Aktionen durchsuchen',
     goToSession: 'Zum Chat gehen',
     newSessionInProject: project => `Neuer Chat in ${project}`,
@@ -493,7 +493,7 @@ export const deRedesign: RedesignOverlay = {
     exportSession: 'Chat exportieren',
     deleteSession: 'Chat löschen',
     noSessions: 'Noch keine Chats.',
-    hermesActiveSessions: (version, count) => `Hermes ${version} · Aktive Chats ${count}`,
+    synapseActiveSessions: (version, count) => `Synapse ${version} · Aktive Chats ${count}`,
     maintenance: {
       backupDesc: 'Konfiguration, Memories, Skills und Chats als ZIP packen',
       resetUser: 'Benutzerprofil zurücksetzen'
@@ -503,24 +503,24 @@ export const deRedesign: RedesignOverlay = {
     states: {
       gateway_stopped: 'Messaging gestoppt'
     },
-    hintPendingRestart: 'Starten Sie Hermes über die Statusleiste neu, um diese Änderung zu übernehmen.',
+    hintPendingRestart: 'Starten Sie Synapse über die Statusleiste neu, um diese Änderung zu übernehmen.',
     sharedListenerUrl: 'Erreichbar unter',
-    hintGatewayStopped: 'Starten Sie Hermes über die Statusleiste, um die Verbindung herzustellen.',
+    hintGatewayStopped: 'Starten Sie Synapse über die Statusleiste, um die Verbindung herzustellen.',
     gatewayStopped: 'Messaging gestoppt',
-    restartToApply: 'Diese Änderung wird nach einem Hermes-Neustart wirksam.',
-    restartToReconnect: 'Neue Zugangsdaten werden nach einem Hermes-Neustart wirksam.',
-    appliedLive: 'Ohne Neustart von Hermes angewendet.',
-    connectingLive: 'Hermes verbindet sich mit den neuen Zugangsdaten.',
-    restartNeeded: 'Gespeichert. Starten Sie Hermes neu, damit die neuen Einstellungen wirksam werden.',
+    restartToApply: 'Diese Änderung wird nach einem Synapse-Neustart wirksam.',
+    restartToReconnect: 'Neue Zugangsdaten werden nach einem Synapse-Neustart wirksam.',
+    appliedLive: 'Ohne Neustart von Synapse angewendet.',
+    connectingLive: 'Synapse verbindet sich mit den neuen Zugangsdaten.',
+    restartNeeded: 'Gespeichert. Starten Sie Synapse neu, damit die neuen Einstellungen wirksam werden.',
     restartFailedManual:
-      'Hermes-Neustart fehlgeschlagen – starten Sie Hermes manuell neu und prüfen Sie die Hermes-Logs.',
+      'Synapse-Neustart fehlgeschlagen – starten Sie Synapse manuell neu und prüfen Sie die Synapse-Logs.',
     relayLink: {
       managedNote: (platform: string) =>
-        `Team Gateway übernimmt auf dieser Instanz das Messaging, daher schaltet Hermes die direkte ${platform}-Verbindung bei jedem Start ab. Um sie parallel zum Relay zu betreiben, setze GATEWAY_RELAY_ALLOW_DIRECT_PLATFORMS=true in der Umgebung von Hermes (eine direkte Verbindung verhindert das Herunterskalieren auf null und kann Nachrichten doppelt zustellen).`
+        `Team Gateway übernimmt auf dieser Instanz das Messaging, daher schaltet Synapse die direkte ${platform}-Verbindung bei jedem Start ab. Um sie parallel zum Relay zu betreiben, setze GATEWAY_RELAY_ALLOW_DIRECT_PLATFORMS=true in der Umgebung von Synapse (eine direkte Verbindung verhindert das Herunterskalieren auf null und kann Nachrichten doppelt zustellen).`
     },
     telegramQr: {
-      savedRestarting: 'Telegram gespeichert; Hermes wird neu gestartet…',
-      savedRestartFailed: detail => `Telegram gespeichert; Hermes-Neustart fehlgeschlagen${detail}`
+      savedRestarting: 'Telegram gespeichert; Synapse wird neu gestartet…',
+      savedRestartFailed: detail => `Telegram gespeichert; Synapse-Neustart fehlgeschlagen${detail}`
     },
     fieldCopy: {
       DISCORD_HOME_CHANNEL: {
@@ -534,12 +534,12 @@ export const deRedesign: RedesignOverlay = {
   webhooks: {
     disabledBody:
       'Webhooks funktionieren unabhängig von Chat-Kanälen. Aktivieren Sie sie hier, um eingehende HTTP-Events anzunehmen; Chat-Kanäle werden nur benötigt, wenn ein Abonnement an Telegram, Discord, Slack oder einen anderen Kanal zustellt.',
-    restarting: 'Hermes wird neu gestartet …',
+    restarting: 'Synapse wird neu gestartet …',
     restartNeeded:
-      'Webhooks sind aktiviert, aber Hermes braucht vor dem Onlinegehen des Empfängers noch einen Neustart.',
-    restartGateway: 'Hermes neu starten',
-    restartFailed: (detail: string) => `Hermes-Neustart fehlgeschlagen${detail}`,
-    enabledRestarting: 'Webhooks aktiviert; Hermes wird neu gestartet …'
+      'Webhooks sind aktiviert, aber Synapse braucht vor dem Onlinegehen des Empfängers noch einen Neustart.',
+    restartGateway: 'Synapse neu starten',
+    restartFailed: (detail: string) => `Synapse-Neustart fehlgeschlagen${detail}`,
+    enabledRestarting: 'Webhooks aktiviert; Synapse wird neu gestartet …'
   },
   profiles: {
     close: 'Agenten schließen',
@@ -555,7 +555,7 @@ export const deRedesign: RedesignOverlay = {
     failedImport: 'Agent konnte nicht importiert werden',
     failedExport: 'Agent konnte nicht exportiert werden',
     exportNeedsHost: name =>
-      `Der Browser kann kein Agentenarchiv speichern. Führe auf dem Rechner mit Hermes aus: hermes profile export ${name}`,
+      `Der Browser kann kein Agentenarchiv speichern. Führe auf dem Rechner mit Synapse aus: synapse profile export ${name}`,
     allProfiles: 'Alle Agenten',
     showAllProfiles: 'Alle Agenten anzeigen',
     manageProfiles: 'Agenten verwalten…',
@@ -564,13 +564,13 @@ export const deRedesign: RedesignOverlay = {
       allOnGateway: 'Alle Agenten auf diesem Rechner',
       gateway: gateway => `Agenten auf ${gateway}`,
       localDevice:
-        'Dieses Gerät (lokales Backend — installiert Hermes, falls es fehlt, sonst öffnet es einen neuen Chat)',
+        'Dieses Gerät (lokales Backend — installiert Synapse, falls es fehlt, sonst öffnet es einen neuen Chat)',
       installDeviceDesc:
-        'Hermes wird lokal installiert und danach ein neuer Chat auf diesem Computer geöffnet. Ohne Bestätigung startet keine Installation.'
+        'Synapse wird lokal installiert und danach ein neuer Chat auf diesem Computer geöffnet. Ohne Bestätigung startet keine Installation.'
     },
     remoteOverride: {
       description:
-        'Chats mit diesem Agenten laufen auf dem von Ihnen festgelegten Remote-Hermes statt auf diesem Computer.',
+        'Chats mit diesem Agenten laufen auf dem von Ihnen festgelegten Remote-Synapse statt auf diesem Computer.',
       collisionWarning: (label: string) =>
         `Ein Rechner mit dem Namen “${label}” existiert bereits in den Einstellungen. Diese Agenten-Verbindung ist davon getrennt und ändert ihn nicht.`,
       confirmTitle: 'Diesen Agenten mit einem Remote-Rechner verbinden?',
@@ -583,7 +583,7 @@ export const deRedesign: RedesignOverlay = {
     },
     defaultProfile: 'Standardagent',
     defaultDescription:
-      'Wird beim Öffnen von Hermes und für neue Chats verwendet. Bestehende Chats bleiben bei ihren Agenten.',
+      'Wird beim Öffnen von Synapse und für neue Chats verwendet. Bestehende Chats bleiben bei ihren Agenten.',
     failedSetDefault: 'Der Standardagent konnte nicht festgelegt werden',
     noProfiles: 'Noch keine Agenten.',
     selectPrompt: 'Wählen Sie einen Agenten aus, um seine Details zu sehen.',
@@ -680,10 +680,10 @@ export const deRedesign: RedesignOverlay = {
     cronJobs: 'Routinen',
     storageCorrupt: {
       action:
-        'Beenden Sie Hermes für diesen Agenten und prüfen Sie die Datei dann, ohne sie zu ändern, oder stellen Sie einen Snapshot wieder her:',
+        'Beenden Sie Synapse für diesen Agenten und prüfen Sie die Datei dann, ohne sie zu ändern, oder stellen Sie einen Snapshot wieder her:',
       title: 'Die Chat-Datenbank ist beschädigt',
       body: (profiles: string) =>
-        `Hermes kann nicht den gesamten Chat-Verlauf für ${profiles} lesen. Chats, die in dieser Liste fehlen, wurden nicht gelöscht; die Datei, in der sie gespeichert sind, ist beschädigt.`
+        `Synapse kann nicht den gesamten Chat-Verlauf für ${profiles} lesen. Chats, die in dieser Liste fehlen, wurden nicht gelöscht; die Datei, in der sie gespeichert sind, ist beschädigt.`
     },
     projects: {
       createdInPreviousContext:
@@ -737,7 +737,7 @@ export const deRedesign: RedesignOverlay = {
       '/model': 'Modell für diesen Chat wechseln'
     },
     queueLostDiscardTip:
-      'Hermes wurde mitten im Turn neu gestartet und kann ihn nicht abschließen. Verwirf ihn, damit die eingereihten Turns dahinter laufen.',
+      'Synapse wurde mitten im Turn neu gestartet und kann ihn nicht abschließen. Verwirf ihn, damit die eingereihten Turns dahinter laufen.',
     newSessionPlaceholders: [
       'Was bauen wir?',
       'Geben Sie dem Agenten eine Aufgabe',
@@ -760,26 +760,26 @@ export const deRedesign: RedesignOverlay = {
   },
   updates: {
     bundleOutOfSyncDesc:
-      'Die Hermes-Laufzeit wurde aktualisiert, die Desktop-App selbst ist aber noch ein älterer Build – neue Oberflächenfunktionen (wie der Agenten-Modus) fehlen, bis sie aktualisiert wird. Führen Sie das Update unten aus, um die App neu zu bauen. Falls das die Warnung nicht behebt, installieren Sie den neuesten Desktop-Installer neu.',
+      'Die Synapse-Laufzeit wurde aktualisiert, die Desktop-App selbst ist aber noch ein älterer Build – neue Oberflächenfunktionen (wie der Agenten-Modus) fehlen, bis sie aktualisiert wird. Führen Sie das Update unten aus, um die App neu zu bauen. Falls das die Warnung nicht behebt, installieren Sie den neuesten Desktop-Installer neu.',
     applyStatus: {
       noReturn:
-        'Das Backend kam nicht wieder online. Das Update wurde möglicherweise nicht abgeschlossen — prüfen Sie den Rechner, auf dem Hermes läuft.'
+        'Das Backend kam nicht wieder online. Das Update wurde möglicherweise nicht abgeschlossen — prüfen Sie den Rechner, auf dem Synapse läuft.'
     }
   },
   install: {
     setupChoiceDesc:
-      'Verbinden Sie diese App mit einem Rechner, auf dem Hermes bereits läuft, oder installieren Sie Hermes lokal auf diesem Computer.',
+      'Verbinden Sie diese App mit einem Rechner, auf dem Synapse bereits läuft, oder installieren Sie Synapse lokal auf diesem Computer.',
     remoteSetupDesc:
-      'Geben Sie die URL Ihres Rechners ein. Hermes Desktop erkennt, ob ein Token oder eine Browser-Anmeldung nötig ist.',
+      'Geben Sie die URL Ihres Rechners ein. Synapse Desktop erkennt, ob ein Token oder eine Browser-Anmeldung nötig ist.',
     remoteUrlTitle: 'Rechner-URL',
     remoteUrlDesc:
-      'Verwenden Sie die Basis-URL von Hermes auf dem Rechner, bei Remote-Rechnern einschließlich https://.',
+      'Verwenden Sie die Basis-URL von Synapse auf dem Rechner, bei Remote-Rechnern einschließlich https://.',
     probing: 'Authentifizierung des Rechners wird erkannt...',
-    probeError: 'Dieser Rechner mit Hermes konnte nicht erreicht werden.',
+    probeError: 'Dieser Rechner mit Synapse konnte nicht erreicht werden.',
     authNeedsOauth: provider =>
       `Melden Sie sich mit ${provider} an, bevor Sie die Verbindung zu diesem Rechner testen.`,
     enterUrlFirst: 'Geben Sie zuerst eine Rechner-URL ein.',
-    tokenDesc: 'Fügen Sie das Session-Token aus der .env-Datei von Hermes auf dem Remote-Rechner ein.',
+    tokenDesc: 'Fügen Sie das Session-Token aus der .env-Datei von Synapse auf dem Remote-Rechner ein.',
     incompleteSignInTest: 'Melden Sie sich an, bevor Sie die OAuth-geschützte Verbindung zu diesem Rechner testen.',
     incompleteTokenTest: 'Geben Sie ein Session-Token ein, bevor Sie die Verbindung zu diesem Rechner testen.',
     connectExistingDesc:
@@ -790,10 +790,10 @@ export const deRedesign: RedesignOverlay = {
       gateway: 'Rechner',
       reconnectGateway: 'Rechner neu verbinden',
       machineSettings: 'Rechner',
-      restartTitle: 'Hermes auf diesem Rechner neu starten?',
+      restartTitle: 'Synapse auf diesem Rechner neu starten?',
       switchToMachine: 'Zu diesem Rechner wechseln',
       restartBody:
-        'Laufende Antworten auf diesem Rechner werden abgebrochen. Hermes ist in wenigen Sekunden zurück und verbindet sich selbst neu.'
+        'Laufende Antworten auf diesem Rechner werden abgebrochen. Synapse ist in wenigen Sekunden zurück und verbindet sich selbst neu.'
     },
     approvalMode: {
       perProfile: 'Pro Agent',
@@ -801,7 +801,7 @@ export const deRedesign: RedesignOverlay = {
     },
     statusbar: {
       gateway: 'Rechner',
-      gatewayRestarting: 'Hermes wird neu gestartet…',
+      gatewayRestarting: 'Synapse wird neu gestartet…',
       gatewayTitle: 'Rechner',
       cron: 'Routinen',
       openCron: 'Routinen öffnen',
@@ -816,7 +816,7 @@ export const deRedesign: RedesignOverlay = {
       'Der Rechner, auf dem dieses Terminal lief, wurde entfernt; es kann nicht wieder geöffnet werden. Schließe diesen Tab.',
     terminalGatewayNoShellBody:
       'Dieser Rechner bietet keinen Shell-Zugang; dieses Terminal kann nicht wieder geöffnet werden. Schließe diesen Tab.',
-    terminalGatewayTooOldBody: 'Das Hermes auf diesem Rechner ist zu alt für Remote-Terminals. Aktualisiere Hermes dort und öffne dann ein neues Terminal.',
+    terminalGatewayTooOldBody: 'Das Synapse auf diesem Rechner ist zu alt für Remote-Terminals. Aktualisiere Synapse dort und öffne dann ein neues Terminal.',
     terminalGatewayUnresolvedBody: 'Desktop konnte seine gespeicherten Rechner nicht laden, daher kann dieses Terminal noch nicht öffnen. Es öffnet sich, sobald sie geladen sind.'
   },
   preview: {
@@ -868,27 +868,27 @@ export const deRedesign: RedesignOverlay = {
     approval: {
       access: {
         alwaysDescription:
-          'Der Ordner wird der Sandbox dieses Agenten hinzugefügt. Hermes fragt in keinem Chat mehr danach.'
+          'Der Ordner wird der Sandbox dieses Agenten hinzugefügt. Synapse fragt in keinem Chat mehr danach.'
       },
       network: {
         alwaysDescription:
-          'Die Website wird den erlaubten Websites dieses Agenten hinzugefügt. Hermes fragt in keinem Chat mehr danach.'
+          'Die Website wird den erlaubten Websites dieses Agenten hinzugefügt. Synapse fragt in keinem Chat mehr danach.'
       },
-      gatewayDisconnected: 'Hermes ist nicht verbunden',
+      gatewayDisconnected: 'Synapse ist nicht verbunden',
       timedOutSystemLine:
         'Die Freigabe ist abgelaufen — der Befehl wurde nicht ausgeführt. Bitten Sie den Agenten, es erneut zu versuchen, oder erhöhen Sie das Limit unter Einstellungen → Sicherheit → Freigabe-Timeout.',
       allowSession: 'Für diesen Chat erlauben',
       alwaysDescription: pattern =>
-        `Dies fügt das Muster „${pattern}“ Ihrer dauerhaften Zulassungsliste hinzu (~/.hermes/config.yaml). Der Agent fragt bei solchen Befehlen nicht mehr nach – weder in diesem noch in zukünftigen Chats.`
+        `Dies fügt das Muster „${pattern}“ Ihrer dauerhaften Zulassungsliste hinzu (~/.synapse/config.yaml). Der Agent fragt bei solchen Befehlen nicht mehr nach – weder in diesem noch in zukünftigen Chats.`
     },
     clarify: {
-      gatewayDisconnected: 'Hermes ist nicht verbunden'
+      gatewayDisconnected: 'Synapse ist nicht verbunden'
     },
     catalogInstall: {
       targetProfile: (profile: string) => `Wird für Ihren Agenten ${profile} installiert`
     },
     mcpSetup: {
-      gatewayDisconnected: 'Hermes ist nicht verbunden',
+      gatewayDisconnected: 'Synapse ist nicht verbunden',
       reloadFailed: 'Server gespeichert, aber das Neuladen der MCP-Tools schlug fehl — sie laden im nächsten Chat'
     },
     tool: {
@@ -909,7 +909,7 @@ export const deRedesign: RedesignOverlay = {
     }
   },
   prompts: {
-    gatewayDisconnected: 'Hermes ist nicht verbunden',
+    gatewayDisconnected: 'Synapse ist nicht verbunden',
     sudoInstallDesc:
       'Der Agent benötigt Ihr sudo-Passwort, um die Pakete für den Agenten-Bildschirm (TigerVNC + Xfce) auf dem verbundenen Rechner zu installieren. Es wird nur an diesen Rechner gesendet.',
     sudoDesc:
@@ -930,12 +930,12 @@ export const deRedesign: RedesignOverlay = {
     newChatsProfile: name => `Neue Chats verwenden Agent ${name}.`,
     setProfileFailed: 'Agent konnte nicht gesetzt werden',
     resumeStrandedBody:
-      'Die Verbindung zu diesem Chat ist fehlgeschlagen, und automatische Wiederholungen wurden eingestellt. Prüfen Sie, ob Hermes auf dem Rechner läuft, und versuchen Sie es erneut.',
+      'Die Verbindung zu diesem Chat ist fehlgeschlagen, und automatische Wiederholungen wurden eingestellt. Prüfen Sie, ob Synapse auf dem Rechner läuft, und versuchen Sie es erneut.',
     poolSlotTimeoutBody:
       'Alle Backend-Plätze für lokale Agenten sind belegt. Erhöhen Sie „Warme Agenten-Backends“ unter Einstellungen → Erweitert, oder versuchen Sie es erneut, nachdem ein inaktives Backend entfernt wurde.',
     handoff: {
       timedOut:
-        'Hermes konnte Ihre Messaging-Verbindung nicht erreichen. Starten Sie sie unter Einstellungen → Messaging und versuchen Sie die Übergabe dann erneut.'
+        'Synapse konnte Ihre Messaging-Verbindung nicht erreichen. Starten Sie sie unter Einstellungen → Messaging und versuchen Sie die Übergabe dann erneut.'
     },
     sessionUnavailable: 'Chat nicht verfügbar',
     createSessionFailed: 'Neuer Chat konnte nicht erstellt werden',
@@ -987,7 +987,7 @@ export const deRedesign: RedesignOverlay = {
   firstRun: {
     guide: {
       upgradeRequired:
-        'Hermes auf diesem Rechner benötigt ein Update für die Einrichtung ohne Chat. Führen Sie auf dem Rechner hermes update aus, starten Sie Hermes neu und versuchen Sie es erneut. Ihre Chats bleiben unverändert.'
+        'Synapse auf diesem Rechner benötigt ein Update für die Einrichtung ohne Chat. Führen Sie auf dem Rechner synapse update aus, starten Sie Synapse neu und versuchen Sie es erneut. Ihre Chats bleiben unverändert.'
     },
     intro: {
       greeting: 'Hallo, ich bin Ihr Agent.'
@@ -1005,7 +1005,7 @@ export const deRedesign: RedesignOverlay = {
     emptyHelp: 'Claude Code- und Codex-Chats auf diesem Rechner werden hier angezeigt.',
     searchHelp: 'Versuchen Sie es mit einem anderen Titel oder Ordner, oder laden Sie weitere Chats.',
     more: 'Weitere Chats laden',
-    chooseHelp: 'Wählen Sie einen Chat, um seinen Verlauf zu lesen, bevor Sie ihn in Hermes übernehmen.'
+    chooseHelp: 'Wählen Sie einen Chat, um seinen Verlauf zu lesen, bevor Sie ihn in Synapse übernehmen.'
   },
   titlebar: {
     searchTitle: 'Chats, Ansichten und Aktionen durchsuchen',
@@ -1044,9 +1044,9 @@ export const deRedesign: RedesignOverlay = {
   },
   freeTier: {
     busyBody: wait =>
-      `Hermes konnte Ihre Anmeldung nicht abschließen, weil der Nous-Dienst ausgelastet ist. Versuchen Sie es in ${wait} erneut. Ihr Chat bleibt so lange erhalten.`,
+      `Synapse konnte Ihre Anmeldung nicht abschließen, weil der Nous-Dienst ausgelastet ist. Versuchen Sie es in ${wait} erneut. Ihr Chat bleibt so lange erhalten.`,
     unreachableBody:
-      'Hermes konnte den Nous-Dienst nicht erreichen, um Ihre Anmeldung abzuschließen. Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut. Ihr Chat bleibt erhalten.',
+      'Synapse konnte den Nous-Dienst nicht erreichen, um Ihre Anmeldung abzuschließen. Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut. Ihr Chat bleibt erhalten.',
     setupFailed: {
       locked:
         'Dieser Chat kann ohne Anmeldung nicht fortgesetzt werden. Melden Sie sich an oder legen Sie ein kostenloses Nous-Konto an, um weiterzumachen.'

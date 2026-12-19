@@ -15,7 +15,7 @@ import os
 import subprocess
 from typing import Dict, Optional
 
-from hermes_cli._subprocess_compat import harden_git_argv, workspace_git
+from synapse_cli._subprocess_compat import harden_git_argv, workspace_git
 
 TAIL_LINES = 20
 TAIL_CHARS = 2_000

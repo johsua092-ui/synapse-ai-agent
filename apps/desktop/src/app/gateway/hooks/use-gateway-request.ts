@@ -1,8 +1,8 @@
-import { isGatewayReauthRequired } from '@hermes/shared'
+import { isGatewayReauthRequired } from '@synapse/shared'
 import { useStore } from '@nanostores/react'
 import { useCallback, useEffect, useRef } from 'react'
 
-import type { HermesGateway } from '@/hermes'
+import type { SynapseGateway } from '@/synapse'
 import { resolveDesktopGatewayWsUrl } from '@/lib/gateway-ws-url'
 import { RECONNECT_ATTEMPT_TIMEOUT_MS, withTimeout } from '@/lib/with-timeout'
 import {
@@ -23,12 +23,12 @@ import { type PrimaryGatewayRecoveryResult, recoverRegisteredPrimaryGateway } fr
 import { probeLauncherTransition } from '@/store/launcher-transition'
 import { $gatewayState, setConnection } from '@/store/session'
 
-type DesktopConnection = Awaited<ReturnType<NonNullable<typeof window.hermesDesktop>['getConnection']>>
+type DesktopConnection = Awaited<ReturnType<NonNullable<typeof window.synapseDesktop>['getConnection']>>
 
-const fallbackRecoveries = new WeakMap<HermesGateway, Promise<PrimaryGatewayRecoveryResult>>()
+const fallbackRecoveries = new WeakMap<SynapseGateway, Promise<PrimaryGatewayRecoveryResult>>()
 
-async function recoverUnregisteredPrimaryGateway(existing: HermesGateway): Promise<PrimaryGatewayRecoveryResult> {
-  const desktop = window.hermesDesktop
+async function recoverUnregisteredPrimaryGateway(existing: SynapseGateway): Promise<PrimaryGatewayRecoveryResult> {
+  const desktop = window.synapseDesktop
 
   if (!desktop) {
     return { gateway: null, reauthError: null }
@@ -53,7 +53,7 @@ async function recoverUnregisteredPrimaryGateway(existing: HermesGateway): Promi
     const conn = await withTimeout(
       desktop.getConnection(),
       RECONNECT_ATTEMPT_TIMEOUT_MS,
-      'Timed out reconnecting to Hermes backend'
+      'Timed out reconnecting to Synapse backend'
     )
 
     if (!ownsForeground()) {
@@ -95,12 +95,12 @@ export function useGatewayRequest() {
   // null on mount, and if the connection state doesn't happen to flip
   // afterwards it never re-renders to pick the instance up. Anything that needs
   // the gateway as a render-time VALUE (props, memo deps) must use this.
-  const gateway = useStore($gateway) as HermesGateway | null
-  const gatewayRef = useRef<HermesGateway | null>(null)
+  const gateway = useStore($gateway) as SynapseGateway | null
+  const gatewayRef = useRef<SynapseGateway | null>(null)
   const connectionRef = useRef<DesktopConnection | null>(null)
   const gatewayStateRef = useRef(gatewayState)
 
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
+  // eslint-disable-next-line synapse-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
   useEffect(() => {
     gatewayStateRef.current = gatewayState
   }, [gatewayState])
@@ -110,7 +110,7 @@ export function useGatewayRequest() {
   useEffect(
     () =>
       $gateway.subscribe(gateway => {
-        gatewayRef.current = gateway as HermesGateway | null
+        gatewayRef.current = gateway as SynapseGateway | null
       }),
     []
   )
@@ -127,7 +127,7 @@ export function useGatewayRequest() {
     // gatewayStateRef mirrors $gatewayState through a render + effect, so it
     // still reads 'open' for a beat after a socket drop rejected the caller's
     // in-flight request. Trusting it alone skipped the reconnect and re-sent
-    // on the dead socket ("Hermes gateway is not connected", #121680). Ask the
+    // on the dead socket ("Synapse gateway is not connected", #121680). Ask the
     // socket itself.
     if (gatewayStateRef.current === 'open' && existing.connectionState === 'open') {
       return { gateway: existing, reauthError: null }
@@ -158,7 +158,7 @@ export function useGatewayRequest() {
       const gateway = gatewayRef.current ?? activeGateway()
 
       if (!gateway) {
-        throw new Error('Hermes gateway unavailable')
+        throw new Error('Synapse gateway unavailable')
       }
 
       // Bind retries to the dispatch owner, not whichever source is focused

@@ -303,14 +303,14 @@ test('Agent Settings artwork actions stay aligned without right-aligned wrapping
   }
 
   await withWebapp('agent-artwork-row', async (sandbox, _provider, browser) => {
-    seedUiPreferences(sandbox.hermesHome, DISCOVERY_SPLASHES_SEEN)
+    seedUiPreferences(sandbox.synapseHome, DISCOVERY_SPLASHES_SEEN)
 
     const context = await browser.newContext({ viewport: { height: 900, width: 1280 } })
 
     try {
       const page = await context.newPage()
       await page.goto(webappLaunchLink(sandbox))
-      await expect(page.getByRole('navigation', { name: 'Hermes', exact: true })).toBeVisible({ timeout: 120_000 })
+      await expect(page.getByRole('navigation', { name: 'Synapse', exact: true })).toBeVisible({ timeout: 120_000 })
 
       for (const mode of ['dark', 'light'] as const) {
         await openGeneralSettingsInMode(page, mode)

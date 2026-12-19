@@ -68,7 +68,7 @@ def test_a_call_reusing_the_daemon_during_teardown_keeps_it(isolated_sessions, m
     monkeypatch.setattr(bs, "get_session_info", lambda key: {
         "cdp_url": "ws://127.0.0.1:47000/devtools/browser/x", "features": {"local": True}})
     monkeypatch.setattr(browser_supervisor, "SUPERVISOR_REGISTRY", _NoSupervisor())
-    monkeypatch.setattr("hermes_cli.config_effective.load_user_config_effective", lambda: {"browser": {}})
+    monkeypatch.setattr("synapse_cli.config_effective.load_user_config_effective", lambda: {"browser": {}})
     monkeypatch.setattr("browser.session_cdp.resolve_cdp_override", lambda url: url)
     cli = tmp_path / "harness_stand_in.py"
     cli.write_text("import sys\nsys.stdin.read()\nprint('ok')\n", encoding="utf-8")
@@ -91,7 +91,7 @@ def test_a_call_reusing_the_daemon_during_teardown_keeps_it(isolated_sessions, m
         stop(ds)
 
     monkeypatch.setattr(bu_cli, "stop_released_daemons", new_call_in_the_gap)
-    info = {"session_name": "c", "features": {}, "home_key": bu_cli.hermes_home_key()}
+    info = {"session_name": "c", "features": {}, "home_key": bu_cli.synapse_home_key()}
 
     lifecycle.release_session_backend(bu_cli._backend_cache_key("t-gap", "topic"), info)
 
@@ -111,7 +111,7 @@ def test_janitor_stops_idle_named_daemons_on_routes_without_a_session_record(iso
     from tests.waiting import wait_until
 
     monkeypatch.setenv("BU_CDP_URL", "http://127.0.0.1:47001")
-    monkeypatch.setattr("hermes_cli.config_effective.load_user_config_effective", lambda: {"browser": {}})
+    monkeypatch.setattr("synapse_cli.config_effective.load_user_config_effective", lambda: {"browser": {}})
     cli = tmp_path / "harness_stand_in.py"
     gate = tmp_path / "gate"
     cli.write_text("import os, sys, time\nsys.stdin.read()\n"
@@ -120,16 +120,16 @@ def test_janitor_stops_idle_named_daemons_on_routes_without_a_session_record(iso
     monkeypatch.setattr(bu_cli, "_find_cli", lambda: [sys.executable, str(cli)])
     for name in ("_driven_daemons", "_daemon_calls_in_flight", "_daemon_last_use"):
         monkeypatch.setattr(bu_cli, name, {}, raising=False)
-    from hermes_constants import get_hermes_home
-    reloaded: list = []  # (daemon name, the Hermes home the stop ran under)
+    from synapse_constants import get_synapse_home
+    reloaded: list = []  # (daemon name, the Synapse home the stop ran under)
     monkeypatch.setattr(bu_cli, "_reload_daemons",
-                        lambda ds: reloaded.extend((d[-1], str(get_hermes_home())) for d in ds))
+                        lambda ds: reloaded.extend((d[-1], str(get_synapse_home())) for d in ds))
     # Each owner's own browser.inactivity_timeout decides, never the process-wide value (0 here).
     monkeypatch.setattr(bs, "BROWSER_SESSION_INACTIVITY_TIMEOUT", 0)
     other_home = str(tmp_path / "profile-b")
     here_timeout = [3600]
     monkeypatch.setattr(bs, "_get_session_inactivity_timeout",
-                        lambda: 0 if str(get_hermes_home()) == other_home else here_timeout[0])
+                        lambda: 0 if str(get_synapse_home()) == other_home else here_timeout[0])
 
     def call(session: str) -> None:
         assert json.loads(bu_cli.browser_exec("print(1)", session=session, task_id="t-idle"))["success"] is True
@@ -143,7 +143,7 @@ def test_janitor_stops_idle_named_daemons_on_routes_without_a_session_record(iso
             return any(d[-1] == "busy" for d in bu_cli._driven_daemons)
 
     assert wait_until(busy_registered, timeout=30)
-    here = bu_cli.hermes_home_key()
+    here = bu_cli.synapse_home_key()
     (tmp_path / "profile-b").mkdir()
     with bu_cli._driven_daemons_lock:  # "research" belongs to another profile; the janitor runs in this one
         [research] = [d for d in bu_cli._driven_daemons if d[-1] == "research"]
@@ -151,7 +151,7 @@ def test_janitor_stops_idle_named_daemons_on_routes_without_a_session_record(iso
     isolated_sessions[bu_cli._backend_cache_key("t-idle", "kept")] = {"features": {}, "home_key": here}
     # A live "research" record in THIS profile does not keep the other profile's idle daemon.
     isolated_sessions[bu_cli._backend_cache_key("t-idle", "research")] = {"features": {}, "home_key": here}
-    from hermes_cli.config_backend import ConfigBackendUnavailable
+    from synapse_cli.config_backend import ConfigBackendUnavailable
     scope = lifecycle._session_owner_scope
 
     def other_profile_down(key, *, home=None):
@@ -300,7 +300,7 @@ def _assert_every_lease_io_error_fails_closed(tmp_path, side):
 
 
 def test_idle_expiry_keeps_a_daemon_another_process_is_using(isolated_sessions, monkeypatch, tmp_path):
-    """#121095: a named daemon is shared by every Hermes process on the profile. While a call in ANOTHER
+    """#121095: a named daemon is shared by every Synapse process on the profile. While a call in ANOTHER
     process holds the daemon's lease it is never stopped, and after that call it waits out the timeout from
     the shared activity stamp, not from this process's own last use."""
     import json
@@ -308,7 +308,7 @@ def test_idle_expiry_keeps_a_daemon_another_process_is_using(isolated_sessions, 
     import sys
 
     monkeypatch.setenv("BU_CDP_URL", "http://127.0.0.1:47001")
-    monkeypatch.setattr("hermes_cli.config_effective.load_user_config_effective", lambda: {"browser": {}})
+    monkeypatch.setattr("synapse_cli.config_effective.load_user_config_effective", lambda: {"browser": {}})
     cli = tmp_path / "harness_stand_in.py"
     cli.write_text("import sys\nsys.stdin.read()\nprint('ok')\n", encoding="utf-8")
     monkeypatch.setattr(bu_cli, "_find_cli", lambda: [sys.executable, str(cli)])
@@ -322,7 +322,7 @@ def test_idle_expiry_keeps_a_daemon_another_process_is_using(isolated_sessions, 
     assert json.loads(bu_cli.browser_exec("print(1)", session="shared", task_id="t-x"))["success"] is True
     [daemon] = list(bu_cli._driven_daemons)
     pid_file = bu_cli.harness_pid_file(bu_cli.daemon_env(bu_cli._base_subprocess_env(), daemon))
-    other = subprocess.Popen(  # a second Hermes process mid-call on the same daemon
+    other = subprocess.Popen(  # a second Synapse process mid-call on the same daemon
         [sys.executable, "-c", "import sys; from pathlib import Path; from tools import browser_harness_lease as l\n"
          f"lease = l.acquire(Path({str(pid_file)!r})); print('held', flush=True); sys.stdin.read(); l.release(lease)"],
         stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, cwd=str(Path(bu_cli.__file__).parents[1]))
@@ -345,7 +345,7 @@ def test_idle_expiry_keeps_a_daemon_another_process_is_using(isolated_sessions, 
 
 
 def test_a_call_never_starts_beside_an_expiry_stop_in_another_process(isolated_sessions, monkeypatch, tmp_path):
-    """#121095: another Hermes process is stopping the daemon (it holds the expiry gate through its --reload).
+    """#121095: another Synapse process is stopping the daemon (it holds the expiry gate through its --reload).
     A call that cannot get the gate in time returns a retryable error and never runs; once the stop is
     over the same call runs."""
     import json
@@ -355,7 +355,7 @@ def test_a_call_never_starts_beside_an_expiry_stop_in_another_process(isolated_s
     from tools import browser_harness_lease
 
     monkeypatch.setenv("BU_CDP_URL", "http://127.0.0.1:47001")
-    monkeypatch.setattr("hermes_cli.config_effective.load_user_config_effective", lambda: {"browser": {}})
+    monkeypatch.setattr("synapse_cli.config_effective.load_user_config_effective", lambda: {"browser": {}})
     ran = tmp_path / "ran"
     cli = tmp_path / "harness_stand_in.py"
     cli.write_text(f"import sys\nsys.stdin.read()\nopen({str(ran)!r}, 'a').write('x')\nprint('ok')\n",
@@ -368,7 +368,7 @@ def test_a_call_never_starts_beside_an_expiry_stop_in_another_process(isolated_s
     [daemon] = list(bu_cli._driven_daemons)
     ran.unlink()
     pid_file = bu_cli.harness_pid_file(bu_cli.daemon_env(bu_cli._base_subprocess_env(), daemon))
-    stopper = subprocess.Popen(  # a second Hermes process inside its expiry window, mid-stop
+    stopper = subprocess.Popen(  # a second Synapse process inside its expiry window, mid-stop
         [sys.executable, "-c", "import sys; from pathlib import Path; from tools import browser_harness_lease as l\n"
          f"with l.expiry_window(Path({str(pid_file)!r}), 0) as idle:\n    print(idle, flush=True); sys.stdin.read()"],
         stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, cwd=str(Path(bu_cli.__file__).parents[1]))

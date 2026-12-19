@@ -1,18 +1,18 @@
 ---
 title: Classic gateway client
-description: How hermes chat / --cli attach to the gateway authority
+description: How synapse chat / --cli attach to the gateway authority
 ---
 
 # Classic gateway client (initial migration)
 
-Normal `hermes --cli`, `hermes chat`, `hermes chat -q '…' -Q`, and top-level
-`hermes -z '…'` use the gateway authority. Direct `cli.main` chat launches also
+Normal `synapse --cli`, `synapse chat`, `synapse chat -q '…' -Q`, and top-level
+`synapse -z '…'` use the gateway authority. Direct `cli.main` chat launches also
 hand off before constructing a local agent. Local bootstrap uses the canonical
 ensure lifecycle and a single-use private control ticket, not service installation.
-An explicit `HERMES_TUI_GATEWAY_URL` remains remote-only: failed connection or
+An explicit `SYNAPSE_TUI_GATEWAY_URL` remains remote-only: failed connection or
 authentication never launches a local replacement.
 
-`hermes profile create` uses the same dial (`hermes_cli/profile_provision_gateway.py`): a ready
+`synapse profile create` uses the same dial (`synapse_cli/profile_provision_gateway.py`): a ready
 owner for the terminal's agent (discovery only, never started for this) or the URL's gateway
 runs `profiles.create` in the connection's agent and returns the receipt the CLI prints
 (`report`). With no owner, or a local one that predates those fields (`-32601` / `4000`), the CLI
@@ -23,7 +23,7 @@ never by the gateway, and only when the agent the gateway made is the directory 
 on this machine (a loopback URL alone is not enough: a tunnel or container can serve another home).
 
 The client prints the persisted `Session:` ID to stderr. Resume with
-`hermes --cli chat --resume ID`. Input is admitted with a fresh `input_id`; events
+`synapse --cli chat --resume ID`. Input is admitted with a fresh `input_id`; events
 and final replies come from the authority. `/quit`, `/exit`, `/detach`, EOF and
 closing the terminal detach only. `/stop` sends an execution-generation-fenced
 interrupt. Pending approvals display `/approve ID once|deny|…`; clarification
@@ -31,13 +31,13 @@ uses `/answer ID TEXT`. The client uses the displayed prompt ID and its captured
 generation, not a locally reconstructed waiter. `/discard ID` acknowledges an
 admission lost across an owner restart (`prompt.resolve_unknown`). `/branch [title]`,
 `/model <model> [--provider name]` and `/compress [here [N] | <focus>] [--preview]`
-are revision-fenced `session.mutate` operations (`hermes_cli/gateway_mutations.py`);
+are revision-fenced `session.mutate` operations (`synapse_cli/gateway_mutations.py`);
 `/yolo [on|off]` toggles this session's approval bypass on the owner (`config.set`
 key `yolo`). `/title [name]` (`session.mutate rename`), `/undo [N]` and `/retry`
 (`session.mutate rewind`; `/undo` puts the removed message back in the composer),
 `/new [title]` / `/reset` (`session.create` with this session's frozen launch
 request), `/usage` (the owner's report plus the last committed turn) and `/tools`
-(launch toolsets) run in the view (`hermes_cli/gateway_chat_commands.py`). Every
+(launch toolsets) run in the view (`synapse_cli/gateway_chat_commands.py`). Every
 other command goes to the owner as `slash.exec`: the reviewed reads run there and the
 rest print `/x is not available on the shared gateway yet` with a link to the
 [command parity table](gateway-command-parity.md), which lists what every local
@@ -49,7 +49,7 @@ the `Resume this session with:` block (see Launch options); `-Q` prints the repl
 alone. Exit status is 0 for a completed
 admission, 1 for failed execution/connection, 2 for unsupported frontend options,
 3 for a pending control that requires interactive reattachment or a turn lost in a
-gateway crash (clear it with `hermes sessions discard <id> --yes`), and 130 for a
+gateway crash (clear it with `synapse sessions discard <id> --yes`), and 130 for a
 keyboard detach. A pending control does not imply cancellation. `-z` no longer
 implicitly bypasses approval policy.
 
@@ -66,10 +66,10 @@ rejects. A resume may repeat the exact creation flags the session was frozen wit
 rejects.
 
 **Accepted and frozen into the session at creation** (`_POLICY` in
-`hermes_cli/gateway_chat.py`): `--model`, `--provider`, `--base-url`, `--api-key`
+`synapse_cli/gateway_chat.py`): `--model`, `--provider`, `--base-url`, `--api-key`
 (memory-only, never persisted), `--reasoning`, `--toolsets`, `--max-turns`,
 `--skills` (rendered once into the frozen prompt), `--checkpoints`, `--yolo`,
-`--accept-hooks` (also `HERMES_ACCEPT_HOOKS=1`), `--pass-session-id`,
+`--accept-hooks` (also `SYNAPSE_ACCEPT_HOOKS=1`), `--pass-session-id`,
 `--ignore-rules`, `--ignore-user-config` and `--safe-mode` (both need an explicit
 `--model`; safe mode runs the turn in an isolated worker that never reads the
 agent). Also accepted: `--source <label>`, `--resume <id-or-title>`, `-c <title>`,
@@ -78,21 +78,21 @@ stream-json`, `-z ... --usage-file`, bare `-c` (this terminal's breadcrumb sessi
 else the most recent CLI session), `--resume latest` (most recent CLI session, this
 workspace first; both resolved by the owner, `session.resume latest='cli'`) and
 `--list-tools` / `--list-toolsets` (print the catalog and exit; no session). `chat -q`
-without `-Q` ends with main's `Resume this session with: hermes --resume <id>` block.
+without `-Q` ends with main's `Resume this session with: synapse --resume <id>` block.
 
 **Refused with exit 2** (`_UNSUPPORTED` plus the selection checks in
 `validate_options`); the error names where each capability lives now:
 
 | Option | Why | Use instead |
 |---|---|---|
-| `-w` / `--worktree` | Worktree creation is a launcher-side step the authority does not expose | `hermes --tui -w` |
-| `--image` | No client-side attachment staging on this path | attach in `hermes --tui` or Desktop |
+| `-w` / `--worktree` | Worktree creation is a launcher-side step the authority does not expose | `synapse --tui -w` |
+| `--image` | No client-side attachment staging on this path | attach in `synapse --tui` or Desktop |
 | `--run-budget` | No per-launch run budget in the creation contract | `agent.run_budget_seconds` in config.yaml |
-| `-v` / `--verbose` | Display-only; the client has no verbose renderer | `hermes logs --follow` (the refusal also names `hermes chat --tui -v`, whose canonical Ink path does not yet carry the flag) |
+| `-v` / `--verbose` | Display-only; the client has no verbose renderer | `synapse logs --follow` (the refusal also names `synapse chat --tui -v`, whose canonical Ink path does not yet carry the flag) |
 | `--no-restore-cwd` | The gateway keeps the session's frozen cwd | `--in <dir>` |
 | `--create-if-missing` without `-c <name>` | Nothing to create by name | `-c <name> --create-if-missing` |
 
-`--compact` is not a `hermes chat` option (argparse rejects it); a direct `cli.main`
+`--compact` is not a `synapse chat` option (argparse rejects it); a direct `cli.main`
 hand-off refuses it and names `display.compact`.
 
 ## Current parity limits — not full classic CLI parity
@@ -103,9 +103,9 @@ bootstrap, cold-owner resume and native Windows/macOS QA remain outstanding.
 The client preserves an explicit remote URL's existing authentication mechanism;
 it does not acquire or mint remote credentials.
 
-`tests/hermes_cli/test_gateway_chat_native.py` exercises native tmux/PTY classic
+`tests/synapse_cli/test_gateway_chat_native.py` exercises native tmux/PTY classic
 fresh input, detach, persisted-ID resume and one-shot through the ordinary daemon
-with a loopback model, isolated HOME/HERMES_HOME and caller cwd. Constructor
+with a loopback model, isolated HOME/SYNAPSE_HOME and caller cwd. Constructor
 instrumentation records no client AIAgent, writable session store or GatewayRunner. The test
 also denies an invalid approval choice, then reconnects and consents before a real
 terminal effect on an owned fixture. Stale-control/active-Stop native coverage and
@@ -116,8 +116,8 @@ plugin and specify the disposable gateway peer's checkout (the normal runner's
 hermetic environment deliberately removes arbitrary environment overrides):
 
 ```sh
-scripts/run_tests.sh -j 1 --file-retries 0 tests/hermes_cli/test_gateway_chat_native.py \
-  -p tests.hermes_cli.gateway_client_options --client-test-runtime-root=/path/to/runtime-checkout
+scripts/run_tests.sh -j 1 --file-retries 0 tests/synapse_cli/test_gateway_chat_native.py \
+  -p tests.synapse_cli.gateway_client_options --client-test-runtime-root=/path/to/runtime-checkout
 ```
 
 The receipt explicitly reports `caller_cwd_effect_verified`. On a cwd-capable

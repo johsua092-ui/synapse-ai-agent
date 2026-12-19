@@ -1,4 +1,4 @@
-import type { TranslationOverride } from '@hermes/shared/i18n'
+import type { TranslationOverride } from '@synapse/shared/i18n'
 
 import { RU_NOUN } from './ru_plural'
 import type { Translations } from './types'
@@ -13,11 +13,11 @@ export const ruPreviewWeb: TranslationOverride<Translations['preview']['web']> =
     'Этот адрес указывает на машину, на которой работает ваш агент, а не на эту. Панель браузера загружает страницы локально, поэтому для удалённого dev-сервера нужен порт-форвардинг или доступный hostname.',
   failedToLoad: 'Не удалось загрузить предпросмотр',
   tryAgain: 'Попробовать снова',
-  restarting: 'Hermes перезапускается...',
-  askRestart: 'Попросить Hermes перезапустить сервер',
-  lookingRestart: taskId => `Hermes ищет сервер предпросмотра для перезапуска (${taskId})`,
+  restarting: 'Synapse перезапускается...',
+  askRestart: 'Попросить Synapse перезапустить сервер',
+  lookingRestart: taskId => `Synapse ищет сервер предпросмотра для перезапуска (${taskId})`,
   restartingTitle: 'Перезапуск сервера предпросмотра',
-  restartingMessage: 'Hermes работает в фоне. Следите за прогрессом в консоли предпросмотра.',
+  restartingMessage: 'Synapse работает в фоне. Следите за прогрессом в консоли предпросмотра.',
   startRestartFailed: message => `Не удалось запустить перезапуск сервера: ${message}`,
   restartFailed: 'Перезапуск сервера не удался',
   hideConsole: 'Скрыть консоль предпросмотра',
@@ -29,16 +29,16 @@ export const ruPreviewWeb: TranslationOverride<Translations['preview']['web']> =
   reload: 'Перезагрузить страницу',
   address: 'Адрес',
   addressPlaceholder: 'Введите адрес',
-  blankPageBody: 'Введите адрес выше, чтобы просматривать, или попросите Hermes открыть страницу.',
-  finishedRestarting: message => `Hermes завершил перезапуск сервера предпросмотра${message ? `: ${message}` : ''}`,
+  blankPageBody: 'Введите адрес выше, чтобы просматривать, или попросите Synapse открыть страницу.',
+  finishedRestarting: message => `Synapse завершил перезапуск сервера предпросмотра${message ? `: ${message}` : ''}`,
   failedRestarting: message => `Перезапуск сервера не удался: ${message}`,
   unknownError: 'неизвестная ошибка',
   restartedTitle: 'Сервер предпросмотра перезапущен',
   reloadingNow: 'Перезагружаем предпросмотр.',
   restartFailedTitle: 'Перезапуск предпросмотра не удался',
-  restartFailedMessage: 'Hermes не смог перезапустить сервер.',
+  restartFailedMessage: 'Synapse не смог перезапустить сервер.',
   stillWorking:
-    'Hermes всё ещё работает, но результата перезапуска пока нет. Команда сервера может выполняться в foreground.',
+    'Synapse всё ещё работает, но результата перезапуска пока нет. Команда сервера может выполняться в foreground.',
   workspaceReloading: 'Рабочее пространство изменилось, перезагружаем предпросмотр',
   fileChanged: url => `Файл изменился, перезагружаем предпросмотр: ${url}`,
   filesChanged: (count, url) =>

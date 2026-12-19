@@ -35,8 +35,8 @@ _SEEDANCE_KEYS = {"image": "image_urls", "video": "video_urls", "audio": "audio_
 # Managed-route features gated on a Nous tool gateway deploy. A switch is True only once that gateway change is live in
 # production; the developer guide lists the same switches.
 MANAGED_ROLLOUT: dict[str, bool] = {
-    # Live: hermes-portal#2746 (owned PCM WAV reference audio, explicit duration) and #2733 (Kling 4.5 Preview
-    # end_image_url beside start_image_url), both in the production tool gateway deploy of hermes-portal 68f46a52b.
+    # Live: synapse-portal#2746 (owned PCM WAV reference audio, explicit duration) and #2733 (Kling 4.5 Preview
+    # end_image_url beside start_image_url), both in the production tool gateway deploy of synapse-portal 68f46a52b.
     "happy_wan_reference_audio": True,
     "kling_45_end_frame": True,
     # Off: the gateway rule for xai/grok-imagine-video/v1.5/reference-to-video exists, but no Portal price row yet.
@@ -54,7 +54,7 @@ def rollout_enabled(key: Optional[str]) -> bool:
 
 
 def rollout_reason(key: str) -> str:
-    return f"{_ROLLOUT_REASONS[key]}. Leave it out, or set FAL_KEY and select FAL in `hermes tools` to run it on direct FAL"
+    return f"{_ROLLOUT_REASONS[key]}. Leave it out, or set FAL_KEY and select FAL in `synapse tools` to run it on direct FAL"
 
 
 @dataclass(frozen=True)
@@ -80,7 +80,7 @@ def _seedance_20(endpoint: str) -> RefSpec:  # no gateway rule yet, so direct FA
 
 
 def _happy_wan(endpoint: str) -> RefSpec:
-    # Managed audio: owned PCM WAV uploads with an explicit duration (hermes-portal#2746). Reference video stays
+    # Managed audio: owned PCM WAV uploads with an explicit duration (synapse-portal#2746). Reference video stays
     # direct-only on every family: the gateway cannot bound the input seconds fal bills for it.
     return RefSpec(endpoint, _WAN_KEYS, {"image": 50, "video": 10, "audio": 10}, {"image": 50, "audio": 10},
                    managed_rollout={"audio": "happy_wan_reference_audio"})
@@ -172,7 +172,7 @@ def refusal(family_id: str, refs: dict[str, list[str]], *, managed: bool, image_
                 return f"FAL family {family_id}: {TOOL_KEYS[kind]} — {reason}.", "reference_pending_rollout"
             takes = ", ".join(families_taking(kind, managed=managed, catalog=catalog)) or "none"
             return (f"FAL family {family_id} does not take {TOOL_KEYS[kind]} on {route}. Leave it out, or pick a family that "
-                    f"does in `hermes tools` → Video Generation: {takes}.", "reference_unsupported")
+                    f"does in `synapse tools` → Video Generation: {takes}.", "reference_unsupported")
         if len(items) > allowed:
             return (f"{TOOL_KEYS[kind]} takes at most {allowed} items for {family_id} on {route}; got {len(items)}. "
                     f"Pass {allowed} or fewer.", "too_many_references")
@@ -202,7 +202,7 @@ def refusal(family_id: str, refs: dict[str, list[str]], *, managed: bool, image_
     return None
 
 
-# The managed gateway's reference-audio contract (hermes-portal#2746): plain PCM s16le WAV, mono or stereo, one of these
+# The managed gateway's reference-audio contract (synapse-portal#2746): plain PCM s16le WAV, mono or stereo, one of these
 # rates, a consistent fmt chunk (block align and byte rate), 2-45 s per clip, at most 45 s in all, at most 15 MB per file.
 _WAV_RATES = frozenset((16000, 22050, 24000, 32000, 44100, 48000))
 _WAV_MAX_BYTES = 15 * 1024 * 1024

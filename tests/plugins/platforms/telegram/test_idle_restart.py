@@ -264,7 +264,7 @@ async def _polling_telegram():
 async def test_a_wedged_admitted_turn_does_not_hold_the_restart(monkeypatch):
     """The adapter session of a turn the runner already admitted is the runner's to judge: a turn
     wedged past agent.gateway_timeout must not hold an ordinary restart through the barrier."""
-    monkeypatch.delenv("HERMES_AGENT_TIMEOUT", raising=False)
+    monkeypatch.delenv("SYNAPSE_AGENT_TIMEOUT", raising=False)
     async with _polling_telegram() as (adapter, app, _bot_api, _handler):
         runner, _ = make_restart_runner(adapter)
         runner.stop = AsyncMock()

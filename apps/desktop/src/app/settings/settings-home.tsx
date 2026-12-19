@@ -7,7 +7,7 @@ import { Codicon } from '@/components/ui/codicon'
 import { useI18n } from '@/i18n'
 import { DOCS_URL } from '@/lib/docs'
 import { openExternalLink } from '@/lib/external-link'
-import { servedByHermesCloud } from '@/lib/hermes-cloud-host'
+import { servedBySynapseCloud } from '@/lib/synapse-cloud-host'
 import {
   Activity,
   Archive,
@@ -47,7 +47,7 @@ import { type SettingsHomeRowId, useSettingsHomeCopy } from './settings-home-cop
 
 /** The one-time "these settings apply to every agent" note stays dismissed across launches. */
 export const $settingsHomeBannerDismissed = persistentAtom(
-  'hermes.desktop.settingsHomeBannerDismissed',
+  'synapse.desktop.settingsHomeBannerDismissed',
   false,
   Codecs.bool
 )
@@ -138,8 +138,8 @@ export function SettingsHome() {
   const activeProfile = useStore($activeGatewayProfile)
   const pluginEntries = usePluginSettingsEntries()
   const navigate = useNavigate()
-  // A Webapp Hermes Cloud serves is backup only: that tab IS a cloud agent (settings/index.tsx).
-  const cloudServed = servedByHermesCloud()
+  // A Webapp Synapse Cloud serves is backup only: that tab IS a cloud agent (settings/index.tsx).
+  const cloudServed = servedBySynapseCloud()
   const backupLabel = cloudServed ? t.settings.nav.backupOnly : t.settings.nav.backup
 
   const openTab = (tab: string) => void navigate(`${SETTINGS_ROUTE}?tab=${tab}`)

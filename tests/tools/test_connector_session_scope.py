@@ -8,9 +8,9 @@ import pytest
 @pytest.mark.parametrize("enabled,disabled,allowed", [
     ([], [], False),
     (["safe"], [], False),
-    (["hermes-webhook"], [], False),
+    (["synapse-webhook"], [], False),
     (["connections"], [], True),
-    (["hermes-cli"], ["connections"], False),
+    (["synapse-cli"], ["connections"], False),
     (["safe"], ["connections"], False),
     (None, ["connections"], False),
     (None, [], True),

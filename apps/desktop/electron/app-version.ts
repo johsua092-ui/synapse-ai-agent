@@ -19,7 +19,7 @@ export interface AppVersionInfo {
    *  artifact is the old-style installer shell over a managed checkout. */
   payload?: InstallStamp['payload']
   /** True when the runtime checkout carries the bootstrap installers'
-   *  `.hermes-bootstrap-complete` receipt — install.sh / install.ps1 (or the
+   *  `.synapse-bootstrap-complete` receipt — install.sh / install.ps1 (or the
    *  desktop bootstrap) created it, as opposed to a manual git clone. */
   installedByScript?: boolean
   dirty?: boolean
@@ -110,7 +110,7 @@ export function appVersionInfo(
   }
 }
 
-/** The `hermes:version` reply: the app labels itself with its own install in every
+/** The `synapse:version` reply: the app labels itself with its own install in every
  *  topology, and the active connection's runtime rides beside it as `backendVersion`. */
 export function desktopVersionInfo(
   stamp: Readonly<InstallStamp> | null,

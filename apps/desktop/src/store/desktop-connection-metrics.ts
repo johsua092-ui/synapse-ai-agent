@@ -6,7 +6,7 @@
  * everything it contributed.
  *
  * Unlike the per-profile records in desktop-metrics.ts, this is ONE record per app
- * (localStorage `hermes.desktop.connection-metrics.v1`): the saved connections are a fact about this
+ * (localStorage `synapse.desktop.connection-metrics.v1`): the saved connections are a fact about this
  * Desktop, and reporting them through every connected backend would count one person once per
  * machine. Each finished UTC day is pinned to the first opted-in scope it is sent through and is
  * retried only there, even after that scope turns off (that backend's day latch makes a retry after a
@@ -15,7 +15,7 @@
  * connection types are sent, never a label, host, URL, user or key path.
  */
 
-import type { SharedMetricsDesktopConnectionInventory, SharedMetricsDesktopConnectionsParams } from '@hermes/shared'
+import type { SharedMetricsDesktopConnectionInventory, SharedMetricsDesktopConnectionsParams } from '@synapse/shared'
 
 import type { DesktopConnectionKind, DesktopConnectionsRegistry } from '@/global'
 import { readJson, writeJson } from '@/lib/storage'
@@ -42,7 +42,7 @@ interface StoredRecord {
   v: 1
 }
 
-export const CONNECTION_METRICS_KEY = 'hermes.desktop.connection-metrics.v1'
+export const CONNECTION_METRICS_KEY = 'synapse.desktop.connection-metrics.v1'
 const PENDING_DAYS_MAX = 7
 const HELD_MAX = 50
 const KINDS: readonly DesktopConnectionKind[] = ['cloud', 'local', 'remote', 'ssh']

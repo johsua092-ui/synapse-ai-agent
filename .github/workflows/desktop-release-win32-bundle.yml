@@ -114,14 +114,14 @@ jobs:
       receipt-url: ${{ steps.receipt.outputs.receipt-url }}
       receipt-sha256: ${{ steps.receipt.outputs.receipt-sha256 }}
     env:
-      HERMES_PAYLOAD_TAG: ${{ inputs.tag }}
+      SYNAPSE_PAYLOAD_TAG: ${{ inputs.tag }}
       # Archive ref for the universal-bundle handoff: attempt ref for stable.
-      HERMES_ARCHIVE_TAG: ${{ needs.validate.outputs.archive-tag }}
+      SYNAPSE_ARCHIVE_TAG: ${{ needs.validate.outputs.archive-tag }}
       # The commit identity for a commit claim in the candidate phase
       # (commit.<stamp>-vX.Y.Z keeps the Commit<sha7> identity; its tag still versions the packages).
-      HERMES_BUILD_COMMIT: ${{ startsWith(inputs.tag, 'commit.') && needs.validate.outputs.sha || '' }}
-      HERMES_PAYLOAD_VERSION: ${{ needs.validate.outputs.payload-version }}
-      HERMES_CORE_VERSION: ${{ needs.validate.outputs.core-version }}
+      SYNAPSE_BUILD_COMMIT: ${{ startsWith(inputs.tag, 'commit.') && needs.validate.outputs.sha || '' }}
+      SYNAPSE_PAYLOAD_VERSION: ${{ needs.validate.outputs.payload-version }}
+      SYNAPSE_CORE_VERSION: ${{ needs.validate.outputs.core-version }}
       LEGACY_COMMIT_BUILD: ${{ needs.validate.outputs.legacy-commit-build }}
       # The paths build-win32-x64 saves its bundle-assembly caches from.
       ELECTRON_BUILDER_CACHE: ${{ github.workspace }}/.cache/desktop-inputs/packager/builder
@@ -187,7 +187,7 @@ jobs:
         env:
           RELEASE_COMMIT: ${{ needs.validate.outputs.sha }}
         run: |
-          python -m scripts.releases.handoff fetch --tag "${HERMES_ARCHIVE_TAG:-$HERMES_PAYLOAD_TAG}" --commit "$RELEASE_COMMIT" \
+          python -m scripts.releases.handoff fetch --tag "${SYNAPSE_ARCHIVE_TAG:-$SYNAPSE_PAYLOAD_TAG}" --commit "$RELEASE_COMMIT" \
             --name win32-x64 --name win32-arm64 --root apps/desktop/release --include '*.msix'
 
       - name: Azure login (OIDC)
@@ -225,15 +225,15 @@ jobs:
           # All modes stop at signed bytes. The separate handoff stages them
           # for smoke; publication must not assemble or sign a second time.
           if [ "${LEGACY_COMMIT_BUILD:-false}" = true ]; then
-            unset HERMES_PAYLOAD_TAG
-            node scripts/stage-msixbundle.mjs --commit "$HERMES_BUILD_COMMIT" --version "$HERMES_CORE_VERSION" --variant bundled --no-upload
+            unset SYNAPSE_PAYLOAD_TAG
+            node scripts/stage-msixbundle.mjs --commit "$SYNAPSE_BUILD_COMMIT" --version "$SYNAPSE_CORE_VERSION" --variant bundled --no-upload
             exit 0
           fi
           if [ "$SKIP_SIGNED" != true ]; then
-            node scripts/stage-msixbundle.mjs --tag "$HERMES_PAYLOAD_TAG" --variant bundled --candidate
+            node scripts/stage-msixbundle.mjs --tag "$SYNAPSE_PAYLOAD_TAG" --variant bundled --candidate
           fi
-          if [ "$SKIP_STORE" != true ] && [[ "$HERMES_PAYLOAD_TAG" != commit.* ]]; then
-            node scripts/bundle-store-msixbundle.mjs --tag "$HERMES_PAYLOAD_TAG"
+          if [ "$SKIP_STORE" != true ] && [[ "$SYNAPSE_PAYLOAD_TAG" != commit.* ]]; then
+            node scripts/bundle-store-msixbundle.mjs --tag "$SYNAPSE_PAYLOAD_TAG"
           fi
 
       - name: Stage universal bundles to R2
@@ -245,12 +245,12 @@ jobs:
           # per-arch bundles' uap13:AutoUpdate facts ride the handoff, bound to their digests.
           # A commit claim feeds no channel, and a claimed payload older than the recorder has
           # none to run (this checkout is the payload): both stage no verdict.
-          if [ -z "$HERMES_BUILD_COMMIT" ] && [ -f scripts/bundles/msix_autoupdate.py ]; then
+          if [ -z "$SYNAPSE_BUILD_COMMIT" ] && [ -f scripts/bundles/msix_autoupdate.py ]; then
             python -m scripts.bundles.msix_autoupdate record --release-dir apps/desktop/release
           fi
           includes=(--include '*.msixbundle')
           if [ -f apps/desktop/release/windows-autoupdate.json ]; then includes+=(--include windows-autoupdate.json); fi
-          python -m scripts.releases.handoff stage --tag "${HERMES_ARCHIVE_TAG:-$HERMES_PAYLOAD_TAG}" --commit "$RELEASE_COMMIT" \
+          python -m scripts.releases.handoff stage --tag "${SYNAPSE_ARCHIVE_TAG:-$SYNAPSE_PAYLOAD_TAG}" --commit "$RELEASE_COMMIT" \
             --name windows-universal --root apps/desktop/release "${includes[@]}"
 
       # The arm64 acceptance leg downloads this bundle next over a ~6-19 MB/s link; a cold CDN
@@ -271,7 +271,7 @@ jobs:
           for file in apps/desktop/release/*.msixbundle; do
             case "$(basename "$file")" in Store-*) ;; *) bundles+=("$file") ;; esac
           done
-          [ "${#bundles[@]}" -eq 0 ] || python -m scripts.releases.cdn77 prefetch --tag "${HERMES_ARCHIVE_TAG:-$HERMES_PAYLOAD_TAG}" "${bundles[@]}"
+          [ "${#bundles[@]}" -eq 0 ] || python -m scripts.releases.cdn77 prefetch --tag "${SYNAPSE_ARCHIVE_TAG:-$SYNAPSE_PAYLOAD_TAG}" "${bundles[@]}"
 
       - name: Stage the stable win32-bundle receipt
         # Same receipt-before-smoke contract as the darwin arches (decision 11):

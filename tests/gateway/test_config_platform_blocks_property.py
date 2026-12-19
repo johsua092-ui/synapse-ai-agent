@@ -77,7 +77,7 @@ def _gateway_view(name: str):
 
 def _saved_view(home_dir, name: str):
     from gateway.config import PlatformConfig
-    from hermes_cli.left_core_migration.homes import _merged_platform_block
+    from synapse_cli.left_core_migration.homes import _merged_platform_block
     block = _merged_platform_block(home_dir, name)
     if block is None:
         return None
@@ -88,7 +88,7 @@ def _saved_view(home_dir, name: str):
 @pytest.mark.parametrize("name", _PLATFORMS)
 def test_the_saved_block_view_reads_what_the_gateway_loads(tmp_path, monkeypatch, name):
     import os
-    import hermes_yaml as yaml
+    import synapse_yaml as yaml
     for env in [k for k in os.environ if k.startswith(name.upper())]:
         monkeypatch.delenv(env)
     rng = random.Random(f"platform-blocks-{name}")
@@ -109,7 +109,7 @@ def test_the_saved_block_view_reads_what_the_gateway_loads(tmp_path, monkeypatch
         home.mkdir()
         config = known[i] if i < len(known) else _config(rng, name, i)
         (home / "config.yaml").write_text(yaml.safe_dump(config), encoding="utf-8")
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        monkeypatch.setenv("SYNAPSE_HOME", str(home))
         gateway, saved = _gateway_view(name), _saved_view(home, name)
         # No block and an empty block read alike; anything saved must agree.
         if gateway != saved and {gateway, saved} - {None, (None, None)}:

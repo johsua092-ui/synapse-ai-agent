@@ -12,7 +12,7 @@ from gateway.run_turn import GatewayTurnMixin
 from gateway.session import Platform, SessionSource
 from gateway.turn_context import TurnContext
 from agent.primary_auth_fallback import set_pending_fallback, take_pending_fallback
-from hermes_cli.auth import AuthError
+from synapse_cli.auth import AuthError
 
 
 class _RecordingAgent:
@@ -78,8 +78,8 @@ def test_credential_resolution_fallback_reaches_agent_notice_not_agent_kwargs():
             raise AuthError("expired")
         return dict(fb)  # the fallback entry, walked by resolve_runtime_with_fallback
 
-    with patch("hermes_cli.runtime_provider.resolve_runtime_provider", side_effect=primary_auth_fails), \
-         patch("hermes_cli.runtime_provider._get_model_config",
+    with patch("synapse_cli.runtime_provider.resolve_runtime_provider", side_effect=primary_auth_fails), \
+         patch("synapse_cli.runtime_provider._get_model_config",
                return_value={"provider": "openai-codex", "default": "gpt-5.6-sol"}), \
          patch("gateway.run._load_gateway_config",
                return_value={"fallback_providers": [{"provider": "anthropic", "model": "claude-sonnet-5"}]}), \
@@ -100,7 +100,7 @@ def test_model_override_fast_path_clears_stale_notice():
     """The /model-override fast path returns before the pop; a notice stashed by an earlier resolution
     (hygiene, inbound, another session) must not survive to attach to this session's turn."""
     runner = _runner_with_real_runtime_resolution()
-    set_pending_fallback("⚠️ Provider fallback: stale", {"provider": "nous", "model": "hermes-5"})
+    set_pending_fallback("⚠️ Provider fallback: stale", {"provider": "nous", "model": "synapse-5"})
     override = {"model": "claude-sonnet-5", "provider": "anthropic", "api_key": "k", "base_url": "u"}
     runner._peek_session_state.return_value = SimpleNamespace(conversation=SimpleNamespace(model_override=override))
     with patch("gateway.run._resolve_gateway_model", return_value="gpt-5.6-sol"), \

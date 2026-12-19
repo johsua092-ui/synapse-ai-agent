@@ -67,7 +67,7 @@ async def test_handoff_thread_is_created_public(
         adapter = discord_platform.DiscordAdapter(PlatformConfig(enabled=True, token="fake"))
         adapter._client = SimpleNamespace(get_channel=lambda _id: channel, fetch_channel=AsyncMock())
 
-        assert await adapter.create_handoff_thread("555", "Hermes — nightly brief") == thread_id
+        assert await adapter.create_handoff_thread("555", "Synapse — nightly brief") == thread_id
         # A forum parent takes no ``type`` (its create_thread has none): reaching the
         # forum endpoint proves the call did not die on a TypeError first.
         assert http.thread_types == wire_types

@@ -25,12 +25,12 @@ beforeEach(() => {
   vi.useFakeTimers()
   vi.setSystemTime(new Date('2026-12-02T00:00:00Z'))
   logLine.mockReset()
-  ;(window as unknown as { hermesDesktop: { logLine: typeof logLine } }).hermesDesktop = { logLine }
+  ;(window as unknown as { synapseDesktop: { logLine: typeof logLine } }).synapseDesktop = { logLine }
 })
 
 afterEach(() => {
   vi.useRealTimers()
-  delete (window as unknown as { hermesDesktop?: unknown }).hermesDesktop
+  delete (window as unknown as { synapseDesktop?: unknown }).synapseDesktop
 })
 
 describe('boot stage timings in desktop.log', () => {
@@ -109,7 +109,7 @@ describe('boot stage timings in desktop.log', () => {
   })
 
   it('does nothing without the desktop log bridge', async () => {
-    delete (window as unknown as { hermesDesktop?: unknown }).hermesDesktop
+    delete (window as unknown as { synapseDesktop?: unknown }).synapseDesktop
     const boot = await loadBoot()
 
     expect(() => {

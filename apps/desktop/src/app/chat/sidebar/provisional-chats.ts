@@ -5,7 +5,7 @@ import { useMemo } from 'react'
 import { $workspaceIsPage } from '@/app/routes'
 import { findGroupOfPane } from '@/components/pane-shell/tree/model'
 import { $layoutTree, noteActiveTreeGroup, revealTreePane } from '@/components/pane-shell/tree/store'
-import type { SessionInfo } from '@/hermes'
+import type { SessionInfo } from '@/synapse'
 import { useI18n } from '@/i18n'
 import { runtimeTranslations } from '@/i18n/runtime'
 import { sessionTitle } from '@/lib/chat-runtime'
@@ -44,7 +44,7 @@ import { sessionRowKey } from './simplified-session-identity'
 /** A synthetic identity for the sessionless fresh draft the main tab shows. Real
  *  ids never start with this prefix, and nothing sends it to a backend: the row
  *  only focuses the main pane and vanishes when its first send mints a session. */
-export const NEW_SESSION_DRAFT_ID = '__hermes-new-session-draft__'
+export const NEW_SESSION_DRAFT_ID = '__synapse-new-session-draft__'
 
 /** The fresh-draft lifecycle (`$freshDraftKey`) whose sidebar row the user
  *  deleted. The main tab's sessionless draft has nothing stored to delete, so

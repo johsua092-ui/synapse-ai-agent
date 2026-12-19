@@ -33,7 +33,7 @@ class Peer:
 
 
 def _runner(tmp_path, monkeypatch, executed):
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SYNAPSE_HOME', str(tmp_path))
     store = SessionStore(tmp_path / 'sessions', GatewayConfig())
 
     async def answer(event):
@@ -119,7 +119,7 @@ async def test_unknown_automation_settles_interrupted_and_fifo_moves_on(tmp_path
         # The follower ran exactly once; the automation input was never replayed.
         assert executed == ['FOLLOWER']
         assert _statuses(authority.persistence)[follower_id] == ('terminal', 'completed')
-        # A Hermes notice in the transcript says the automated delivery was interrupted.
+        # A Synapse notice in the transcript says the automated delivery was interrupted.
         messages = transcript_rows(authority.persistence, 's')
         notices = [m for m in messages if m.get('display_kind') == 'failed_turn']
         assert notices and 'automat' in notices[0]['content'].lower(), messages

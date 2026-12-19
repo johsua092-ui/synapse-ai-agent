@@ -61,7 +61,7 @@ export function DesktopHalfMismatchNotice({ agent, agentLabel, desktop, profile 
   const windowProfile = useStore($activeGatewayProfile)
   const [busy, setBusy] = useState(false)
   const mismatch = desktopHalfMismatch(agent, desktop)
-  const adopt = window.hermesDesktop?.adoptDesktopHalf
+  const adopt = window.synapseDesktop?.adoptDesktopHalf
   const adoptProfile = normalizeProfileKey(profile ?? windowProfile)
   // Asked only while there is a mismatch to act on.
   const refusal = useDesktopHalfRefusal(agent, mismatch ? desktop : null)
@@ -155,7 +155,7 @@ function useDesktopHalfRefusal(
   const sides = [agent?.version, agent?.installed_sha, desktop?.packageVersion, desktop?.packageOrigin?.sha].join('\n')
 
   useEffect(() => {
-    const report = window.hermesDesktop?.reconcileDesktopPluginsReport
+    const report = window.synapseDesktop?.reconcileDesktopPluginsReport
 
     setRefusal(null)
 

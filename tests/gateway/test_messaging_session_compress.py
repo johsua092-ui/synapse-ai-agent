@@ -20,7 +20,7 @@ from tests.fixtures.storage_seed import seed_messages
 
 @pytest.fixture(autouse=True)
 def _home(tmp_path, monkeypatch):
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SYNAPSE_HOME', str(tmp_path))
 
 
 def _replace_messages(db, sid, msgs):

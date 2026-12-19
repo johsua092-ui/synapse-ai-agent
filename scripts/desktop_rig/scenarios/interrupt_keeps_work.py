@@ -30,7 +30,7 @@ def _db_steps(leg, token: str) -> int:
     """Finished tool steps of this run's chat, read from the backend's own state.db (local or machine)."""
     root = leg.out_dir.parent / "legs" / leg.name
     total = 0
-    for db in glob.glob(str(root / "**" / ".hermes" / "state.db"), recursive=True):
+    for db in glob.glob(str(root / "**" / ".synapse" / "state.db"), recursive=True):
         with sqlite3.connect(f"file:{db}?mode=ro", uri=True) as conn:
             total += conn.execute(
                 """SELECT COUNT(*) FROM messages t WHERE t.role = 'tool' AND t.content LIKE '%step %'

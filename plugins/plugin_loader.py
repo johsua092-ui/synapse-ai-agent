@@ -100,10 +100,10 @@ def _same_file(mod: Any, init_file: Path) -> bool:
 
 
 def user_plugins_dir() -> Optional[Path]:
-    """Return ``$HERMES_HOME/plugins/`` or None if unavailable."""
+    """Return ``$SYNAPSE_HOME/plugins/`` or None if unavailable."""
     try:
-        from hermes_constants import get_hermes_home
-        d = get_hermes_home() / "plugins"
+        from synapse_constants import get_synapse_home
+        d = get_synapse_home() / "plugins"
         return d if d.is_dir() else None
     except Exception:
         return None
@@ -190,7 +190,7 @@ def read_plugin_choice(*selection_key: str, builtin: frozenset = frozenset()) ->
     when one was kept, else as the defaults; only a read that raises means nothing is selected,
     enabled or disabled."""
     try:
-        from hermes_cli.config import cfg_get, load_config_readonly
+        from synapse_cli.config import cfg_get, load_config_readonly
 
         config = load_config_readonly()
         selected = cfg_get(config, *selection_key) if selection_key else ""
@@ -216,14 +216,14 @@ def describe_without_import(name: str, plugin_dir: Path) -> tuple[str, str, bool
 
 
 def enable_command(name: str) -> str:
-    """``plugins enable`` for the active home from any shell, so HERMES_HOME names that home. A
-    profile-shaped HERMES_HOME already beats the sticky profile; any other home needs ``-p default``,
-    which resolves to HERMES_HOME itself (:func:`hermes_cli.profiles.profile_root_for_env_home`)."""
-    from hermes_cli.profiles import profile_root_for_env_home
-    from hermes_constants import get_hermes_home
-    home = get_hermes_home()
+    """``plugins enable`` for the active home from any shell, so SYNAPSE_HOME names that home. A
+    profile-shaped SYNAPSE_HOME already beats the sticky profile; any other home needs ``-p default``,
+    which resolves to SYNAPSE_HOME itself (:func:`synapse_cli.profiles.profile_root_for_env_home`)."""
+    from synapse_cli.profiles import profile_root_for_env_home
+    from synapse_constants import get_synapse_home
+    home = get_synapse_home()
     selector = "" if profile_root_for_env_home(str(home), home) != home else "-p default "
-    return f"`hermes {selector}plugins enable {name}` with HERMES_HOME set to {home}"
+    return f"`synapse {selector}plugins enable {name}` with SYNAPSE_HOME set to {home}"
 
 
 def refused_as_disabled(name: str, plugin_dir: Path, *, bundled: bool, kind: str,
@@ -282,12 +282,12 @@ def load_plugin_module(module_name: str, plugin_dir: Path, *, parents: tuple[str
     if not init_file.exists():
         return None
     if synthetic_namespace:  # user code: never imported in-process under plugins.isolation: host
-        from hermes_cli.plugin_isolation import in_process_import_refusal
+        from synapse_cli.plugin_isolation import in_process_import_refusal
         refusal = in_process_import_refusal(f"plugin {plugin_dir.name!r} (loaded as {module_name})")
         if refusal:
             logger.warning("%s", refusal)
             return None
-        from hermes_cli.plugins_loader import adopt_published_for
+        from synapse_cli.plugins_loader import adopt_published_for
         adopt_published_for(plugin_dir)
     # _new_module publishes a package shell before executing it so sibling relative
     # imports work. Serialize the complete load so another thread cannot observe

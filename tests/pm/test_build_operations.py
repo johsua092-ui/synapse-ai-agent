@@ -169,8 +169,8 @@ def build_tools(tmp_path, monkeypatch, build_worker):
            if not key.startswith(("UV_", "PYTHON")) and key != "VIRTUAL_ENV"}
     home = tmp_path / "home"
     home.mkdir()
-    env.update(HOME=str(home), USERPROFILE=str(home), HERMES_HOME=str(home / ".hermes"))
-    monkeypatch.setenv("HERMES_HOME", env["HERMES_HOME"])
+    env.update(HOME=str(home), USERPROFILE=str(home), SYNAPSE_HOME=str(home / ".synapse"))
+    monkeypatch.setenv("SYNAPSE_HOME", env["SYNAPSE_HOME"])
     monkeypatch.setattr(Path, "home", lambda: home)
     return env
 
@@ -333,7 +333,7 @@ def test_requirements_build_installs_offline_markers_and_seals_only_build_pth(tm
     assert bool(list(out.rglob("__editable__.app_dep-1.0.pth"))) is not sealed
     assert list(out.rglob("app_dep.pth")), "load-bearing .pth must survive sealing"
     assert not poison.exists()
-    assert not Path(build_tools["HERMES_HOME"]).exists()
+    assert not Path(build_tools["SYNAPSE_HOME"]).exists()
     assert dict(os.environ) == before
 
 

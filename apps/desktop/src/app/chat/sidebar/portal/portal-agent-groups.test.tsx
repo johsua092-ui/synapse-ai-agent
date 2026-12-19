@@ -1,4 +1,4 @@
-import type * as PluginSdk from '@hermes/plugin-sdk'
+import type * as PluginSdk from '@synapse/plugin-sdk'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { useState } from 'react'
 import { MemoryRouter } from 'react-router'
@@ -8,14 +8,14 @@ import { $apiRequestScope } from '@/api/client'
 import { newAgentTarget } from '@/app/agent-settings/new-agent-button'
 import { StableNavigateProvider } from '@/app/stable-navigate'
 import { RootTooltipProvider } from '@/components/ui/tooltip'
-import type { SessionInfo } from '@/hermes'
+import type { SessionInfo } from '@/synapse'
 import { en } from '@/i18n/en'
 import { TOUCH_POINTER_QUERY } from '@/lib/touch-interaction'
-import { $botMeta, $lastRoster } from '@/plugins/hermes-bots/data'
-import { botsText } from '@/plugins/hermes-bots/i18n'
-import { rosterSectionRenderers } from '@/plugins/hermes-bots/roster-pane-sections'
-import { botWorkspaceOwnerKey } from '@/plugins/hermes-bots/routing'
-import { $botSections } from '@/plugins/hermes-bots/user-sections'
+import { $botMeta, $lastRoster } from '@/plugins/synapse-bots/data'
+import { botsText } from '@/plugins/synapse-bots/i18n'
+import { rosterSectionRenderers } from '@/plugins/synapse-bots/roster-pane-sections'
+import { botWorkspaceOwnerKey } from '@/plugins/synapse-bots/routing'
+import { $botSections } from '@/plugins/synapse-bots/user-sections'
 import { $hiddenSidebarAgents, $hiddenSidebarAgentsExpanded } from '@/store/agent-sidebar-preferences'
 import { $connectionsRegistry } from '@/store/connection-registry-state'
 import { $fleetRoster } from '@/store/fleet-roster'
@@ -44,10 +44,10 @@ import { PortalBotAgentDialogs } from './portal-bot-agent-items'
 
 // Bot Mode loaded; its Screen row stands in as a marker, so mounting it (which reads a status) shows.
 const botMode = vi.hoisted(() => ({ loaded: true }))
-vi.mock('@/plugins/hermes-bots/i18n', async original =>
+vi.mock('@/plugins/synapse-bots/i18n', async original =>
   (await import('@/test/bots-screen-mocks')).botsI18nMock(original)
 )
-vi.mock('@hermes/plugin-sdk', async importOriginal => {
+vi.mock('@synapse/plugin-sdk', async importOriginal => {
   const sdk = await importOriginal<typeof PluginSdk>()
 
   return { ...sdk, host: { ...sdk.host, requestProfile: async () => ({ profiles: [] }) } }
@@ -308,7 +308,7 @@ it('HADESK-625: a dragstarted press that never travels still folds the machine',
   const dataTransfer = {
     effectAllowed: 'none',
     setData: vi.fn(),
-    types: ['application/x-hermes-portal-machine']
+    types: ['application/x-synapse-portal-machine']
   }
 
   fireEvent.pointerDown(row, { button: 0, clientX: 20, clientY: 20 })
@@ -332,7 +332,7 @@ it('HADESK-625: a real pointer drag still reorders machines', () => {
   const dataTransfer = {
     effectAllowed: 'none',
     setData: vi.fn(),
-    types: ['application/x-hermes-portal-machine']
+    types: ['application/x-synapse-portal-machine']
   }
 
   fireEvent.pointerDown(studioRow, { button: 0, clientX: 10, clientY: 10 })
@@ -1264,7 +1264,7 @@ it('keeps Move up, Move down, and drag-drop inside the pinned or unpinned run', 
   const makeDrag = () => ({
     effectAllowed: 'none',
     setData: vi.fn(),
-    types: ['application/x-hermes-portal-agent']
+    types: ['application/x-synapse-portal-agent']
   })
   const crossDrag = makeDrag()
   fireEvent.dragStart(headingOf('alpha'), { dataTransfer: crossDrag })
@@ -1369,8 +1369,8 @@ it('HADESK-439: merges null and local into one device heading and keeps DOM node
     label,
     profile
   })
-  const nullDefault = localRow(null, 'default', 'Hermes')
-  const localDefault = localRow('local', 'default', 'Hermes')
+  const nullDefault = localRow(null, 'default', 'Synapse')
+  const localDefault = localRow('local', 'default', 'Synapse')
   const localOps = localRow('local', 'ops', 'Ops')
 
   const onToggle = vi.fn()

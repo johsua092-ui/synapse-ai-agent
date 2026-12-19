@@ -1,15 +1,15 @@
 /**
  * Who holds the floor in a live voice call: the user (engine VAD, or input transcript deltas on
  * GPT-Live, which has no VAD event), the voice model, or nobody. The conversation hook asks it
- * when Hermes' streamed reply may start (never over the user, never over the voice's own answer)
+ * when Synapse' streamed reply may start (never over the user, never over the voice's own answer)
  * and when a long, silent delegation is due a spoken progress line.
  */
 
 /** Input transcript deltas arrive while the user talks: one this recent means they still are. */
 export const USER_FRAGMENT_ACTIVE_MS = 800
-/** Quiet after the voice's own speech before Hermes' reply may start. */
+/** Quiet after the voice's own speech before Synapse' reply may start. */
 export const RESULT_QUIET_AFTER_MOUTH_MS = 600
-/** Quiet after the user's speech before Hermes' reply may start: longer, so the voice's own answer
+/** Quiet after the user's speech before Synapse' reply may start: longer, so the voice's own answer
  *  to what they just said (which starts ~1 s later) is not talked over. */
 export const RESULT_QUIET_AFTER_USER_MS = 1_500
 /** A delegation this long with nobody speaking gets one spoken progress line... */
@@ -20,7 +20,7 @@ export const PROACTIVE_PROGRESS_EVERY_MS = 20_000
 export const PROACTIVE_PROGRESS_MAX_DOUBLINGS = 2
 
 /** When a silent delegation's next spoken progress line is due. On an unchanged status the voice can
- *  only rephrase the same line ("I'm searching…", "still searching…"), which users hear as Hermes
+ *  only rephrase the same line ("I'm searching…", "still searching…"), which users hear as Synapse
  *  repeating itself, so each further line on that status waits twice as long; a new status resets it. */
 export class ProgressCadence {
   private lastAt = 0

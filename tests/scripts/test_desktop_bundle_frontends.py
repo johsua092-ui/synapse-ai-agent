@@ -1,5 +1,5 @@
 """Every desktop bundle that carries an agent payload plants the prebuilt Webapp beside the TUI and
-the dashboard: the payload has no sources to build one from, so `hermes webapp` in the app serves it."""
+the dashboard: the payload has no sources to build one from, so `synapse webapp` in the app serves it."""
 from __future__ import annotations
 
 import contextlib
@@ -33,7 +33,7 @@ def test_every_payload_bundle_plants_the_prebuilt_webapp(tmp_path, monkeypatch, 
     from scripts.build.agent import plant_surfaces
     from scripts.bundles import desktop_inputs, desktop_prepare, native
 
-    payload = tmp_path / "payload" / "hermes-agent"
+    payload = tmp_path / "payload" / "synapse-agent"
     request = SimpleNamespace(source=tmp_path / "checkout", work=tmp_path / "work", target="host", channel_request=None,
                               release_epoch=None, version="1.2.3", commit="c" * 40, tag=None, workspaces=list,
                               identity_digest=lambda: "req-digest-webapp")
@@ -58,8 +58,8 @@ def test_every_payload_bundle_plants_the_prebuilt_webapp(tmp_path, monkeypatch, 
     desktop._build_prepared(prepared, [], variant)
 
     assert (payload / "apps/desktop/dist-webapp/index.html").read_text(encoding="utf-8") == "webapp.mjs"
-    assert (payload / "hermes_cli/web_dist/index.html").read_text(encoding="utf-8") == "web.mjs"
-    assert (payload / "hermes_cli/tui_dist/entry.js").read_text(encoding="utf-8") == "tui.mjs"
+    assert (payload / "synapse_cli/web_dist/index.html").read_text(encoding="utf-8") == "web.mjs"
+    assert (payload / "synapse_cli/tui_dist/entry.js").read_text(encoding="utf-8") == "tui.mjs"
 
 
 def test_source_bundle_staging_plants_the_prebuilt_webapp(tmp_path, monkeypatch):
@@ -67,7 +67,7 @@ def test_source_bundle_staging_plants_the_prebuilt_webapp(tmp_path, monkeypatch)
     from scripts.build.agent import plant_surfaces
     from scripts.bundles import native, stage
 
-    payload = tmp_path / "out" / "hermes-agent"
+    payload = tmp_path / "out" / "synapse-agent"
 
     def staged(args):
         plant_surfaces(payload, args.frontends)
@@ -89,7 +89,7 @@ def test_source_bundle_staging_plants_the_prebuilt_webapp(tmp_path, monkeypatch)
     assert stage.main(["--out", str(tmp_path / "out")]) == 0
 
     assert (payload / "apps/desktop/dist-webapp/index.html").read_text(encoding="utf-8") == "webapp.mjs"
-    assert (payload / "hermes_cli/web_dist/index.html").read_text(encoding="utf-8") == "web.mjs"
+    assert (payload / "synapse_cli/web_dist/index.html").read_text(encoding="utf-8") == "web.mjs"
 
 
 def test_reuse_built_assets_skips_shared_frontends_for_store_and_fails_closed_on_mismatch(tmp_path, monkeypatch):

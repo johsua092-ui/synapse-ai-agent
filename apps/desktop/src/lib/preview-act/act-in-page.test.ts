@@ -183,7 +183,7 @@ describe('secret-shaped fields', () => {
     page('<input id="pw" type="password" /><button>Go</button>')
     ;(document.getElementById('pw') as HTMLInputElement).value = 'Made-Up-Secret-123'
     const store = window as unknown as Record<symbol, unknown>
-    const key = Symbol.for('hermes.preview.password-boxes')
+    const key = Symbol.for('synapse.preview.password-boxes')
 
     try {
       store[key] = {}

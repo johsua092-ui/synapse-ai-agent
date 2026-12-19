@@ -1,14 +1,14 @@
 ---
 sidebar_position: 5
 title: "内置技能目录"
-description: "随 Hermes Agent 附带的内置技能目录"
+description: "随 Synapse Agent 附带的内置技能目录"
 ---
 
 # 内置技能目录
 
-Hermes 附带一个大型内置技能库，安装时会复制到 `~/.hermes/skills/`。下方每个技能均链接至专属页面，包含完整定义、配置和用法说明。
+Synapse 附带一个大型内置技能库，安装时会复制到 `~/.synapse/skills/`。下方每个技能均链接至专属页面，包含完整定义、配置和用法说明。
 
-Hermes 在执行 `hermes update` 时也会同步内置技能，但同步清单会尊重本地删除和用户编辑。如果此处列出的某个技能在你的 `~/.hermes/skills/` 目录树中缺失，它仍随 Hermes 一同发布；可通过 `hermes skills reset <name> --restore` 恢复。
+Synapse 在执行 `synapse update` 时也会同步内置技能，但同步清单会尊重本地删除和用户编辑。如果此处列出的某个技能在你的 `~/.synapse/skills/` 目录树中缺失，它仍随 Synapse 一同发布；可通过 `synapse skills reset <name> --restore` 恢复。
 
 如果某个技能未出现在此列表中但存在于仓库中，目录由 `apps/docs/scripts/generate-skill-docs.py` 重新生成。
 
@@ -27,7 +27,7 @@ Hermes 在执行 `hermes update` 时也会同步内置技能，但同步清单�
 |-------|-------------|------|
 | [`claude-code`](/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-claude-code) | 将编码任务委托给 Claude Code CLI（功能开发、PR）。 | `autonomous-ai-agents/claude-code` |
 | [`codex`](/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-codex) | 将编码任务委托给 OpenAI Codex CLI（功能开发、PR）。 | `autonomous-ai-agents/codex` |
-| [`hermes-agent`](/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent) | 配置、扩展或贡献 Hermes Agent。 | `autonomous-ai-agents/hermes-agent` |
+| [`synapse-agent`](/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-synapse-agent) | 配置、扩展或贡献 Synapse Agent。 | `autonomous-ai-agents/synapse-agent` |
 
 ## creative
 
@@ -83,7 +83,7 @@ Hermes 在执行 `hermes update` 时也会同步内置技能，但同步清单�
 |-------|-------------|------|
 | [`maps`](/user-guide/skills/bundled/productivity/productivity-maps) | 通过 OpenStreetMap/OSRM 进行地理编码、POI 查询、路线规划、时区查询。 | `productivity/maps` |
 | [`microsoft-office`](/user-guide/skills/bundled/productivity/productivity-microsoft-office) | 创建、读取、编辑 Word、PowerPoint 和 Excel 文件。包含 .pptx 演示文稿、幻灯片、备注和模板。 | `productivity/microsoft-office` |
-| [`teams-meeting-pipeline`](/user-guide/skills/bundled/productivity/productivity-teams-meeting-pipeline) | 通过 Hermes CLI 操作 Teams 会议摘要流水线——汇总会议、检查流水线状态、重放任务、管理 Microsoft Graph 订阅。 | `productivity/teams-meeting-pipeline` |
+| [`teams-meeting-pipeline`](/user-guide/skills/bundled/productivity/productivity-teams-meeting-pipeline) | 通过 Synapse CLI 操作 Teams 会议摘要流水线——汇总会议、检查流水线状态、重放任务、管理 Microsoft Graph 订阅。 | `productivity/teams-meeting-pipeline` |
 
 ## research
 

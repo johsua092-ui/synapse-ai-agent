@@ -29,15 +29,15 @@ interface SshSourceRow {
   host?: string
   kind?: string
   port?: null | number
-  remoteHermesPath?: string
+  remoteSynapsePath?: string
   remoteProfile?: string
   user?: string
 }
 
-// An SSH source has no URL: the saved fields choose the machine and the Hermes it reads.
+// An SSH source has no URL: the saved fields choose the machine and the Synapse it reads.
 export function sshTransferSource(row?: SshSourceRow) {
   return row?.kind === 'ssh'
-    ? JSON.stringify([row.host, row.port, row.user, row.remoteHermesPath, row.remoteProfile])
+    ? JSON.stringify([row.host, row.port, row.user, row.remoteSynapsePath, row.remoteProfile])
     : undefined
 }
 

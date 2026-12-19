@@ -11,7 +11,7 @@ description: >-
 maintainer: Kinprove
 tier: community
 category: general
-requires_hermes: ">=0.21.5"
+requires_synapse: ">=0.21.5"
 docs_url: https://github.com/Kinprove/genealogy-research-recipes#readme
 version: "3.3.0"
 readme: true

@@ -18,7 +18,7 @@ const { request, connectors, config, pluginServers, messaging } = vi.hoisted(() 
   messaging: vi.fn()
 }))
 
-vi.mock(import('@/hermes'), async importOriginal => ({
+vi.mock(import('@/synapse'), async importOriginal => ({
   ...(await importOriginal()),
   getMessagingPlatforms: (...args: unknown[]) => messaging(...args)
 }))
@@ -30,7 +30,7 @@ vi.mock('./connectors/data/queries', () => ({
   useConnectorsListQuery: () => connectors.current,
   usePluginServers: () => pluginServers.current
 }))
-vi.mock('../hooks/use-config-record', () => ({ useHermesConfigRecord: () => config.current }))
+vi.mock('../hooks/use-config-record', () => ({ useSynapseConfigRecord: () => config.current }))
 
 beforeEach(() => {
   $gatewayState.set('open')

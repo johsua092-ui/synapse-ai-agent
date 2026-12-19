@@ -4,7 +4,7 @@
 // finish() means "use the recorded clip": no wire, a socket error, a timeout,
 // or an empty result for a take the meter says held speech.
 
-import type { ResolvedOwner } from '@/hermes'
+import type { ResolvedOwner } from '@/synapse'
 import { type DictationStreamSession, openDictationStream } from '@/lib/voice-stream'
 
 /** How long end-of-turn waits for the final transcript before the batch path takes over. */

@@ -6,43 +6,43 @@ sidebar_position: 1
 
 # AI 提供商
 
-本页介绍如何为 Hermes Agent 配置推理提供商——从 OpenRouter、Anthropic 等云端 API，到 Ollama、vLLM 等自托管端点，再到高级路由与故障转移配置。使用 Hermes 至少需要配置一个提供商。
+本页介绍如何为 Synapse Agent 配置推理提供商——从 OpenRouter、Anthropic 等云端 API，到 Ollama、vLLM 等自托管端点，再到高级路由与故障转移配置。使用 Synapse 至少需要配置一个提供商。
 
 ## 推理提供商
 
-你需要至少一种方式连接到 LLM。使用 `hermes model` 交互式切换提供商和模型，或直接配置：
+你需要至少一种方式连接到 LLM。使用 `synapse model` 交互式切换提供商和模型，或直接配置：
 
 | 提供商 | 配置方式 |
 |----------|-------|
-| **Nous Portal** | `hermes model`（OAuth，订阅制） |
-| **OpenAI Codex** | `hermes model` → **ChatGPT or Codex Subscription**（ChatGPT OAuth，使用 Codex 模型） |
-| **Anthropic** | `hermes model`（Claude Max + 额外用量积分，通过 OAuth；也支持 Anthropic API key 或手动 setup-token——见下方说明） |
-| **OpenRouter** | `~/.hermes/.env` 中的 `OPENROUTER_API_KEY` |
-| **NovitaAI** | `~/.hermes/.env` 中的 `NOVITA_API_KEY`（provider: `novita`，200+ 模型，Model API、Agent Sandbox、GPU Cloud） |
-| **AI Gateway** | `~/.hermes/.env` 中的 `AI_GATEWAY_API_KEY`（provider: `ai-gateway`） |
-| **z.ai / GLM** | `~/.hermes/.env` 中的 `GLM_API_KEY`（provider: `zai`） |
-| **Kimi / Moonshot** | `~/.hermes/.env` 中的 `KIMI_API_KEY`（provider: `kimi-coding`） |
-| **Kimi / Moonshot（中国）** | `~/.hermes/.env` 中的 `KIMI_CN_API_KEY`（provider: `kimi-coding-cn`；别名：`kimi-cn`、`moonshot-cn`） |
-| **Arcee AI** | `~/.hermes/.env` 中的 `ARCEEAI_API_KEY`（provider: `arcee`；别名：`arcee-ai`、`arceeai`） |
-| **GMI Cloud** | `~/.hermes/.env` 中的 `GMI_API_KEY`（provider: `gmi`；别名：`gmi-cloud`、`gmicloud`） |
-| **MiniMax** | `~/.hermes/.env` 中的 `MINIMAX_API_KEY`（provider: `minimax`） |
-| **MiniMax 中国** | `~/.hermes/.env` 中的 `MINIMAX_CN_API_KEY`（provider: `minimax-cn`） |
-| **xAI（Grok）— Responses API** | `~/.hermes/.env` 中的 `XAI_API_KEY`（provider: `xai`） |
-| **xAI Grok OAuth（SuperGrok）** | `hermes model` → "xAI Grok OAuth (SuperGrok / Premium+)"——浏览器登录，无需 API key。参见[指南](../guides/xai-grok-oauth.md) |
-| **Qwen Cloud（阿里 DashScope）** | `~/.hermes/.env` 中的 `DASHSCOPE_API_KEY`（provider: `alibaba`） |
+| **Nous Portal** | `synapse model`（OAuth，订阅制） |
+| **OpenAI Codex** | `synapse model` → **ChatGPT or Codex Subscription**（ChatGPT OAuth，使用 Codex 模型） |
+| **Anthropic** | `synapse model`（Claude Max + 额外用量积分，通过 OAuth；也支持 Anthropic API key 或手动 setup-token——见下方说明） |
+| **OpenRouter** | `~/.synapse/.env` 中的 `OPENROUTER_API_KEY` |
+| **NovitaAI** | `~/.synapse/.env` 中的 `NOVITA_API_KEY`（provider: `novita`，200+ 模型，Model API、Agent Sandbox、GPU Cloud） |
+| **AI Gateway** | `~/.synapse/.env` 中的 `AI_GATEWAY_API_KEY`（provider: `ai-gateway`） |
+| **z.ai / GLM** | `~/.synapse/.env` 中的 `GLM_API_KEY`（provider: `zai`） |
+| **Kimi / Moonshot** | `~/.synapse/.env` 中的 `KIMI_API_KEY`（provider: `kimi-coding`） |
+| **Kimi / Moonshot（中国）** | `~/.synapse/.env` 中的 `KIMI_CN_API_KEY`（provider: `kimi-coding-cn`；别名：`kimi-cn`、`moonshot-cn`） |
+| **Arcee AI** | `~/.synapse/.env` 中的 `ARCEEAI_API_KEY`（provider: `arcee`；别名：`arcee-ai`、`arceeai`） |
+| **GMI Cloud** | `~/.synapse/.env` 中的 `GMI_API_KEY`（provider: `gmi`；别名：`gmi-cloud`、`gmicloud`） |
+| **MiniMax** | `~/.synapse/.env` 中的 `MINIMAX_API_KEY`（provider: `minimax`） |
+| **MiniMax 中国** | `~/.synapse/.env` 中的 `MINIMAX_CN_API_KEY`（provider: `minimax-cn`） |
+| **xAI（Grok）— Responses API** | `~/.synapse/.env` 中的 `XAI_API_KEY`（provider: `xai`） |
+| **xAI Grok OAuth（SuperGrok）** | `synapse model` → "xAI Grok OAuth (SuperGrok / Premium+)"——浏览器登录，无需 API key。参见[指南](../guides/xai-grok-oauth.md) |
+| **Qwen Cloud（阿里 DashScope）** | `~/.synapse/.env` 中的 `DASHSCOPE_API_KEY`（provider: `alibaba`） |
 | **阿里云（Coding Plan）** | `DASHSCOPE_API_KEY`（provider: `alibaba-coding-plan`，别名：`alibaba_coding`）——独立计费 SKU，不同端点 |
-| **Kilo Code** | `~/.hermes/.env` 中的 `KILOCODE_API_KEY`（provider: `kilocode`） |
-| **小米 MiMo** | `~/.hermes/.env` 中的 `XIAOMI_API_KEY`（provider: `xiaomi`，别名：`mimo`、`xiaomi-mimo`） |
-| **腾讯 TokenHub** | `~/.hermes/.env` 中的 `TOKENHUB_API_KEY`（provider: `tencent-tokenhub`，别名：`tencent`、`tokenhub`、`tencentmaas`） |
-| **OpenCode Zen** | `~/.hermes/.env` 中的 `OPENCODE_ZEN_API_KEY`（provider: `opencode-zen`） |
-| **OpenCode Go** | `~/.hermes/.env` 中的 `OPENCODE_GO_API_KEY`（provider: `opencode-go`） |
-| **DeepSeek** | `~/.hermes/.env` 中的 `DEEPSEEK_API_KEY`（provider: `deepseek`） |
-| **Hugging Face** | `~/.hermes/.env` 中的 `HF_TOKEN`（provider: `huggingface`，别名：`hf`） |
-| **Google / Gemini** | `~/.hermes/.env` 中的 `GOOGLE_API_KEY`（或 `GEMINI_API_KEY`）（provider: `gemini`） |
-| **LM Studio** | `hermes model` → "LM Studio"（provider: `lmstudio`，可选 `LM_API_KEY`） |
-| **自定义端点** | `hermes model` → 选择"Custom endpoint"（保存在 `config.yaml`） |
+| **Kilo Code** | `~/.synapse/.env` 中的 `KILOCODE_API_KEY`（provider: `kilocode`） |
+| **小米 MiMo** | `~/.synapse/.env` 中的 `XIAOMI_API_KEY`（provider: `xiaomi`，别名：`mimo`、`xiaomi-mimo`） |
+| **腾讯 TokenHub** | `~/.synapse/.env` 中的 `TOKENHUB_API_KEY`（provider: `tencent-tokenhub`，别名：`tencent`、`tokenhub`、`tencentmaas`） |
+| **OpenCode Zen** | `~/.synapse/.env` 中的 `OPENCODE_ZEN_API_KEY`（provider: `opencode-zen`） |
+| **OpenCode Go** | `~/.synapse/.env` 中的 `OPENCODE_GO_API_KEY`（provider: `opencode-go`） |
+| **DeepSeek** | `~/.synapse/.env` 中的 `DEEPSEEK_API_KEY`（provider: `deepseek`） |
+| **Hugging Face** | `~/.synapse/.env` 中的 `HF_TOKEN`（provider: `huggingface`，别名：`hf`） |
+| **Google / Gemini** | `~/.synapse/.env` 中的 `GOOGLE_API_KEY`（或 `GEMINI_API_KEY`）（provider: `gemini`） |
+| **LM Studio** | `synapse model` → "LM Studio"（provider: `lmstudio`，可选 `LM_API_KEY`） |
+| **自定义端点** | `synapse model` → 选择"Custom endpoint"（保存在 `config.yaml`） |
 
-Google Gemini 支持（`gemini`、`google-ai-ultra`）由官方 `google` 插件提供。新安装默认包含该插件，现有 Gemini 用户会自动迁移；如果缺失，请运行 `hermes plugins install google`。官方 API key 路径请参见专属的 [Google Gemini 指南](../guides/google-gemini.md)。
+Google Gemini 支持（`gemini`、`google-ai-ultra`）由官方 `google` 插件提供。新安装默认包含该插件，现有 Gemini 用户会自动迁移；如果缺失，请运行 `synapse plugins install google`。官方 API key 路径请参见专属的 [Google Gemini 指南](../guides/google-gemini.md)。
 
 :::tip[模型 key 别名]
 在 `model:` 配置节中，可以使用 `default:` 或 `model:` 作为模型 ID 的键名。`model: { default: my-model }` 和 `model: { model: my-model }` 效果完全相同。
@@ -51,25 +51,25 @@ Google Gemini 支持（`gemini`、`google-ai-ultra`）由官方 `google` 插件�
 
 ### Nous Portal
 
-[Nous Portal](https://portal.nousresearch.com) 是 Nous Research 的统一订阅网关，也是**运行 Hermes Agent 的推荐方式**。一次 OAuth 登录即可访问 300+ 前沿智能体模型（Claude、GPT、Gemini、DeepSeek、Qwen、Kimi、GLM、MiniMax、Grok 等）以及 [Tool Gateway](../user-guide/features/tool-gateway.md)（网页搜索、图像生成、TTS、浏览器自动化）——费用从你的 Nous 订阅中扣除，无需单独管理各提供商账户。
+[Nous Portal](https://portal.nousresearch.com) 是 Nous Research 的统一订阅网关，也是**运行 Synapse Agent 的推荐方式**。一次 OAuth 登录即可访问 300+ 前沿智能体模型（Claude、GPT、Gemini、DeepSeek、Qwen、Kimi、GLM、MiniMax、Grok 等）以及 [Tool Gateway](../user-guide/features/tool-gateway.md)（网页搜索、图像生成、TTS、浏览器自动化）——费用从你的 Nous 订阅中扣除，无需单独管理各提供商账户。
 
 ```bash
-hermes setup --portal     # 全新安装——一条命令完成 OAuth + 提供商 + 网关配置
-hermes model              # 已有安装——从列表中选择"Nous Portal"
-hermes portal info        # 随时查看登录状态和路由信息
+synapse setup --portal     # 全新安装——一条命令完成 OAuth + 提供商 + 网关配置
+synapse model              # 已有安装——从列表中选择"Nous Portal"
+synapse portal info        # 随时查看登录状态和路由信息
 ```
 
 还没有订阅？前往 [portal.nousresearch.com/manage-subscription](https://portal.nousresearch.com/manage-subscription) 购买。
 
-**完整详情：** 参见专属的 [Nous Portal 集成页面](./nous-portal.md)（订阅内容、模型目录、故障排查）以及分步指南[使用 Nous Portal 运行 Hermes Agent](../guides/run-hermes-with-nous-portal.md)。
+**完整详情：** 参见专属的 [Nous Portal 集成页面](./nous-portal.md)（订阅内容、模型目录、故障排查）以及分步指南[使用 Nous Portal 运行 Synapse Agent](../guides/run-synapse-with-nous-portal.md)。
 
 
 :::info[Codex 说明]
-OpenAI Codex 提供商通过设备码（device code）认证——打开一个 URL 并输入验证码。Hermes 将生成的凭据存储在 `~/.hermes/auth.json` 的自有认证存储中，并在存在 `~/.codex/auth.json` 时可导入现有的 Codex CLI 凭据。无需安装 Codex CLI。
+OpenAI Codex 提供商通过设备码（device code）认证——打开一个 URL 并输入验证码。Synapse 将生成的凭据存储在 `~/.synapse/auth.json` 的自有认证存储中，并在存在 `~/.codex/auth.json` 时可导入现有的 Codex CLI 凭据。无需安装 Codex CLI。
 
-如果 token 刷新因终端错误（HTTP 4xx、`invalid_grant`、授权被撤销等）失败，Hermes 会将该刷新 token 标记为失效并停止重试，避免出现大量重复的认证失败。下一次请求会显示类型化的重新认证提示。运行 `hermes auth add openai-codex`（或 `hermes model` → **ChatGPT or Codex Subscription**）开始新的设备码登录；成功交换后隔离状态自动解除。
+如果 token 刷新因终端错误（HTTP 4xx、`invalid_grant`、授权被撤销等）失败，Synapse 会将该刷新 token 标记为失效并停止重试，避免出现大量重复的认证失败。下一次请求会显示类型化的重新认证提示。运行 `synapse auth add openai-codex`（或 `synapse model` → **ChatGPT or Codex Subscription**）开始新的设备码登录；成功交换后隔离状态自动解除。
 
-在 Python/OpenSSL 3.5+ 上，如果网络中间设备拒绝 X25519MLKEM768 等后量子密钥交换组，设备码登录可能报 `[SSL: UNEXPECTED_EOF_WHILE_READING]` 或 TLS 握手超时（此时 curl 仍可能正常）。Hermes 不会修改默认 TLS 策略。请在运行 `hermes model` 前将 `OPENSSL_CONF` 指向一个把 `Groups` 限制为经典曲线的配置文件，或用 TLS 1.2 进行诊断：
+在 Python/OpenSSL 3.5+ 上，如果网络中间设备拒绝 X25519MLKEM768 等后量子密钥交换组，设备码登录可能报 `[SSL: UNEXPECTED_EOF_WHILE_READING]` 或 TLS 握手超时（此时 curl 仍可能正常）。Synapse 不会修改默认 TLS 策略。请在运行 `synapse model` 前将 `OPENSSL_CONF` 指向一个把 `Groups` 限制为经典曲线的配置文件，或用 TLS 1.2 进行诊断：
 
 ```ini
 openssl_conf = openssl_init
@@ -86,23 +86,23 @@ Groups = x25519:secp256r1:secp384r1:x448
 :::
 
 :::warning
-即使使用 Nous Portal、Codex 或自定义端点，某些功能（视觉、压缩、MoA）仍会使用单独的"辅助"模型。默认情况下（`auxiliary.*.provider: "auto"`），Hermes 将这些任务路由到你的**主聊天模型**——即你在 `hermes model` 中选择的同一模型。你可以单独覆盖每个任务，将其路由到更便宜/更快的模型（例如 OpenRouter 上的 Gemini Flash）——参见[辅助模型](../user-guide/configuration.mdx#auxiliary-models)。
+即使使用 Nous Portal、Codex 或自定义端点，某些功能（视觉、压缩、MoA）仍会使用单独的"辅助"模型。默认情况下（`auxiliary.*.provider: "auto"`），Synapse 将这些任务路由到你的**主聊天模型**——即你在 `synapse model` 中选择的同一模型。你可以单独覆盖每个任务，将其路由到更便宜/更快的模型（例如 OpenRouter 上的 Gemini Flash）——参见[辅助模型](../user-guide/configuration.mdx#auxiliary-models)。
 :::
 
 :::tip[Nous Tool Gateway]
-付费 Nous Portal 订阅者还可访问 **[Tool Gateway](../user-guide/features/tool-gateway.md)**——网页搜索、图像生成、TTS 和浏览器自动化，均通过你的订阅路由。无需额外 API key。全新安装时，`hermes setup --portal` 一条命令即可完成登录、设置 Nous 为提供商并开启网关。现有用户可通过 `hermes model` 或 `hermes tools` 按工具启用。随时使用 `hermes portal info` 查看路由状态。
+付费 Nous Portal 订阅者还可访问 **[Tool Gateway](../user-guide/features/tool-gateway.md)**——网页搜索、图像生成、TTS 和浏览器自动化，均通过你的订阅路由。无需额外 API key。全新安装时，`synapse setup --portal` 一条命令即可完成登录、设置 Nous 为提供商并开启网关。现有用户可通过 `synapse model` 或 `synapse tools` 按工具启用。随时使用 `synapse portal info` 查看路由状态。
 :::
 
 ### 模型管理的两个命令
 
-Hermes 有**两个**模型命令，用途不同：
+Synapse 有**两个**模型命令，用途不同：
 
 | 命令 | 运行位置 | 功能 |
 |---------|-------------|--------------|
-| **`hermes model`** | 终端（任何会话之外） | 完整配置向导——添加提供商、运行 OAuth、输入 API key、配置端点 |
-| **`/model`** | Hermes 聊天会话内部 | 在**已配置的**提供商和模型之间快速切换 |
+| **`synapse model`** | 终端（任何会话之外） | 完整配置向导——添加提供商、运行 OAuth、输入 API key、配置端点 |
+| **`/model`** | Synapse 聊天会话内部 | 在**已配置的**提供商和模型之间快速切换 |
 
-如果你想切换到尚未配置的提供商（例如你只配置了 OpenRouter，想使用 Anthropic），需要使用 `hermes model`，而不是 `/model`。先退出会话（`Ctrl+C` 或 `/quit`），运行 `hermes model`，完成提供商配置，然后开启新会话。
+如果你想切换到尚未配置的提供商（例如你只配置了 OpenRouter，想使用 Anthropic），需要使用 `synapse model`，而不是 `/model`。先退出会话（`Ctrl+C` 或 `/quit`），运行 `synapse model`，完成提供商配置，然后开启新会话。
 
 
 ### Anthropic（原生）
@@ -110,7 +110,7 @@ Hermes 有**两个**模型命令，用途不同：
 通过 Anthropic API 直接使用 Claude 模型——无需 OpenRouter 代理。支持三种认证方式：
 
 :::caution[需要 Claude Max"额外用量"积分]
-通过 `hermes model` → Anthropic OAuth（或 `hermes auth add anthropic --type oauth`）认证时，Hermes 以 Claude Code 身份路由到你的 Anthropic 账户。**仅当你订阅了 Claude Max 计划且购买了额外用量积分时才有效。** Claude Max 基础计划的配额（Claude Code 默认包含的用量）不会被 Hermes 消耗——只有你额外购买的超额积分才会被使用。Claude Pro 订阅者无法使用此路径。
+通过 `synapse model` → Anthropic OAuth（或 `synapse auth add anthropic --type oauth`）认证时，Synapse 以 Claude Code 身份路由到你的 Anthropic 账户。**仅当你订阅了 Claude Max 计划且购买了额外用量积分时才有效。** Claude Max 基础计划的配额（Claude Code 默认包含的用量）不会被 Synapse 消耗——只有你额外购买的超额积分才会被使用。Claude Pro 订阅者无法使用此路径。
 
 如果你没有 Max + 额外积分，请改用 `ANTHROPIC_API_KEY`——请求将按 token 计费，从该 key 所属组织扣费（标准 API 定价，与任何 Claude 订阅无关）。
 :::
@@ -118,21 +118,21 @@ Hermes 有**两个**模型命令，用途不同：
 ```bash
 # 使用 API key（按 token 计费）
 export ANTHROPIC_API_KEY=***
-hermes chat --provider anthropic --model claude-sonnet-4-6
+synapse chat --provider anthropic --model claude-sonnet-4-6
 
-# 推荐：通过 `hermes model` 认证
-# 如果已使用 Claude Code，Hermes 会直接使用其凭据存储
-hermes model
+# 推荐：通过 `synapse model` 认证
+# 如果已使用 Claude Code，Synapse 会直接使用其凭据存储
+synapse model
 
 # 使用 setup-token 手动覆盖（备用/旧版）
 export ANTHROPIC_TOKEN=***  # setup-token 或手动 OAuth token
-hermes chat --provider anthropic
+synapse chat --provider anthropic
 
 # 自动检测 Claude Code 凭据（如果你已使用 Claude Code）
-hermes chat --provider anthropic  # 自动读取 Claude Code 凭据文件
+synapse chat --provider anthropic  # 自动读取 Claude Code 凭据文件
 ```
 
-通过 `hermes model` 选择 Anthropic OAuth 时，Hermes 优先使用 Claude Code 自身的凭据存储，而不是将 token 复制到 `~/.hermes/.env`。这样可以保持 Claude 凭据的可刷新性。
+通过 `synapse model` 选择 Anthropic OAuth 时，Synapse 优先使用 Claude Code 自身的凭据存储，而不是将 token 复制到 `~/.synapse/.env`。这样可以保持 Claude 凭据的可刷新性。
 
 或永久设置：
 ```yaml
@@ -147,17 +147,17 @@ model:
 
 ### GitHub Copilot（labs 插件）
 
-GitHub Copilot 提供商（`copilot` 对应 Copilot API，`copilot-acp` 对应通过 ACP 驱动的 Copilot CLI）已不再内置于 Hermes，而是以 `github-copilot` **labs 插件**的形式发布——由 Nous Research 构建，但不提供支持：
+GitHub Copilot 提供商（`copilot` 对应 Copilot API，`copilot-acp` 对应通过 ACP 驱动的 Copilot CLI）已不再内置于 Synapse，而是以 `github-copilot` **labs 插件**的形式发布——由 Nous Research 构建，但不提供支持：
 
 ```bash
-hermes plugins install github-copilot
+synapse plugins install github-copilot
 ```
 
-已在使用 `copilot` 或 `copilot-acp` 的智能体（主模型、回退、辅助任务、委托、MoA 或 cron）会在 `hermes update` 或下一次启动 agent 或网关时自动安装该插件。
+已在使用 `copilot` 或 `copilot-acp` 的智能体（主模型、回退、辅助任务、委托、MoA 或 cron）会在 `synapse update` 或下一次启动 agent 或网关时自动安装该插件。
 
-使用 `hermes auth add copilot`（设备码登录）登录，或设置 `COPILOT_GITHUB_TOKEN`、`GH_TOKEN` 或 `GITHUB_TOKEN`。插件不再读取 `gh` CLI 或 Copilot CLI 的登录信息：如果你此前依赖它们，请运行 `hermes auth add copilot`。
+使用 `synapse auth add copilot`（设备码登录）登录，或设置 `COPILOT_GITHUB_TOKEN`、`GH_TOKEN` 或 `GITHUB_TOKEN`。插件不再读取 `gh` CLI 或 Copilot CLI 的登录信息：如果你此前依赖它们，请运行 `synapse auth add copilot`。
 
-安装、模型和环境变量说明：[github-copilot 插件文档](https://github.com/NousResearch/hermes-labs-plugins/tree/main/github-copilot)。
+安装、模型和环境变量说明：[github-copilot 插件文档](https://github.com/NousResearch/synapse-labs-plugins/tree/main/github-copilot)。
 
 ### 一等 API Key 提供商
 
@@ -165,49 +165,49 @@ hermes plugins install github-copilot
 
 ```bash
 # NovitaAI Model API
-hermes chat --provider novita --model moonshotai/kimi-k2.5
-# 需要：~/.hermes/.env 中的 NOVITA_API_KEY
+synapse chat --provider novita --model moonshotai/kimi-k2.5
+# 需要：~/.synapse/.env 中的 NOVITA_API_KEY
 
 # z.ai / ZhipuAI GLM
-hermes chat --provider zai --model glm-5
-# 需要：~/.hermes/.env 中的 GLM_API_KEY
+synapse chat --provider zai --model glm-5
+# 需要：~/.synapse/.env 中的 GLM_API_KEY
 
 # Kimi / Moonshot AI（国际版：api.moonshot.ai）
-hermes chat --provider kimi-coding --model kimi-for-coding
-# 需要：~/.hermes/.env 中的 KIMI_API_KEY
+synapse chat --provider kimi-coding --model kimi-for-coding
+# 需要：~/.synapse/.env 中的 KIMI_API_KEY
 
 # Kimi / Moonshot AI（中国版：api.moonshot.cn）
-hermes chat --provider kimi-coding-cn --model kimi-k2.5
-# 需要：~/.hermes/.env 中的 KIMI_CN_API_KEY
+synapse chat --provider kimi-coding-cn --model kimi-k2.5
+# 需要：~/.synapse/.env 中的 KIMI_CN_API_KEY
 
 # MiniMax（全球端点）
-hermes chat --provider minimax --model MiniMax-M2.7
-# 需要：~/.hermes/.env 中的 MINIMAX_API_KEY
+synapse chat --provider minimax --model MiniMax-M2.7
+# 需要：~/.synapse/.env 中的 MINIMAX_API_KEY
 
 # MiniMax（中国端点）
-hermes chat --provider minimax-cn --model MiniMax-M2.7
-# 需要：~/.hermes/.env 中的 MINIMAX_CN_API_KEY
+synapse chat --provider minimax-cn --model MiniMax-M2.7
+# 需要：~/.synapse/.env 中的 MINIMAX_CN_API_KEY
 
 # Qwen Cloud / DashScope（Qwen 模型）
-hermes chat --provider alibaba --model qwen3.5-plus
-# 需要：~/.hermes/.env 中的 DASHSCOPE_API_KEY
+synapse chat --provider alibaba --model qwen3.5-plus
+# 需要：~/.synapse/.env 中的 DASHSCOPE_API_KEY
 
 # 小米 MiMo
-hermes chat --provider xiaomi --model mimo-v2-pro
-# 需要：~/.hermes/.env 中的 XIAOMI_API_KEY
+synapse chat --provider xiaomi --model mimo-v2-pro
+# 需要：~/.synapse/.env 中的 XIAOMI_API_KEY
 
 # 腾讯 TokenHub（Hy3 Preview）
-hermes chat --provider tencent-tokenhub --model hy3-preview
-# 需要：~/.hermes/.env 中的 TOKENHUB_API_KEY
+synapse chat --provider tencent-tokenhub --model hy3-preview
+# 需要：~/.synapse/.env 中的 TOKENHUB_API_KEY
 
 # Arcee AI（Trinity 模型）
-hermes chat --provider arcee --model trinity-large-thinking
-# 需要：~/.hermes/.env 中的 ARCEEAI_API_KEY
+synapse chat --provider arcee --model trinity-large-thinking
+# 需要：~/.synapse/.env 中的 ARCEEAI_API_KEY
 
 # GMI Cloud
 # 使用 GMI /v1/models 端点返回的精确模型 ID。
-hermes chat --provider gmi --model zai-org/GLM-5.1-FP8
-# 需要：~/.hermes/.env 中的 GMI_API_KEY
+synapse chat --provider gmi --model zai-org/GLM-5.1-FP8
+# 需要：~/.synapse/.env 中的 GMI_API_KEY
 ```
 
 或在 `config.yaml` 中永久设置提供商：
@@ -220,20 +220,20 @@ model:
 基础 URL 可通过 `NOVITA_BASE_URL`、`GLM_BASE_URL`、`KIMI_BASE_URL`、`MINIMAX_BASE_URL`、`MINIMAX_CN_BASE_URL`、`DASHSCOPE_BASE_URL`、`XIAOMI_BASE_URL`、`GMI_BASE_URL` 或 `TOKENHUB_BASE_URL` 环境变量覆盖。
 
 :::note[Z.AI 端点自动检测]
-使用 Z.AI / GLM 提供商时，Hermes 会自动探测多个端点（全球版、中国版、编程版）以找到接受你 API key 的端点。无需手动设置 `GLM_BASE_URL`——可用端点会被自动检测并缓存。
+使用 Z.AI / GLM 提供商时，Synapse 会自动探测多个端点（全球版、中国版、编程版）以找到接受你 API key 的端点。无需手动设置 `GLM_BASE_URL`——可用端点会被自动检测并缓存。
 :::
 
 ### xAI（Grok）— Responses API + Prompt 缓存
 
-xAI 通过 Responses API（`codex_responses` 传输）接入，自动支持 Grok 4 模型的推理——无需 `reasoning_effort` 参数，服务端默认进行推理。在 `~/.hermes/.env` 中设置 `XAI_API_KEY` 并在 `hermes model` 中选择 xAI，或直接用 `grok` 作为快捷方式输入 `/model grok-4.6`。
+xAI 通过 Responses API（`codex_responses` 传输）接入，自动支持 Grok 4 模型的推理——无需 `reasoning_effort` 参数，服务端默认进行推理。在 `~/.synapse/.env` 中设置 `XAI_API_KEY` 并在 `synapse model` 中选择 xAI，或直接用 `grok` 作为快捷方式输入 `/model grok-4.6`。
 
-SuperGrok 和 X Premium+ 订阅者可以用浏览器 OAuth 登录，无需 API key——在 `hermes model` 中选择 **xAI Grok OAuth (SuperGrok / Premium+)**，或运行 `hermes auth add xai-oauth`。同一 OAuth bearer token 会被 xAI 直连工具（TTS、图像生成、视频生成、转录）自动复用。完整流程参见 [xAI Grok OAuth 指南](../guides/xai-grok-oauth.md)——如果 Hermes 运行在远程主机上，还需参见 [SSH / 远程主机上的 OAuth](../guides/oauth-over-ssh.md) 了解所需的 `ssh -L` 隧道配置。
+SuperGrok 和 X Premium+ 订阅者可以用浏览器 OAuth 登录，无需 API key——在 `synapse model` 中选择 **xAI Grok OAuth (SuperGrok / Premium+)**，或运行 `synapse auth add xai-oauth`。同一 OAuth bearer token 会被 xAI 直连工具（TTS、图像生成、视频生成、转录）自动复用。完整流程参见 [xAI Grok OAuth 指南](../guides/xai-grok-oauth.md)——如果 Synapse 运行在远程主机上，还需参见 [SSH / 远程主机上的 OAuth](../guides/oauth-over-ssh.md) 了解所需的 `ssh -L` 隧道配置。
 
-使用 xAI 作为提供商时（任何包含 `x.ai` 的基础 URL），Hermes 会在每次 API 请求中自动发送 `x-grok-conv-id` 请求头以启用 prompt（提示词）缓存。这会将同一会话的请求路由到同一服务器，使 xAI 基础设施能够复用已缓存的系统 prompt 和对话历史。
+使用 xAI 作为提供商时（任何包含 `x.ai` 的基础 URL），Synapse 会在每次 API 请求中自动发送 `x-grok-conv-id` 请求头以启用 prompt（提示词）缓存。这会将同一会话的请求路由到同一服务器，使 xAI 基础设施能够复用已缓存的系统 prompt 和对话历史。
 
 无需任何配置——检测到 xAI 端点且存在会话 ID 时，缓存自动激活。这可降低多轮对话的延迟和成本。
 
-xAI 还提供专属 TTS 端点（`/v1/tts`）。在 `hermes tools` → 语音与 TTS 中选择 **xAI TTS**，或参见[语音与 TTS](../user-guide/features/tts.md#text-to-speech) 页面了解配置。
+xAI 还提供专属 TTS 端点（`/v1/tts`）。在 `synapse tools` → 语音与 TTS 中选择 **xAI TTS**，或参见[语音与 TTS](../user-guide/features/tts.md#text-to-speech) 页面了解配置。
 
 ### NovitaAI
 
@@ -241,11 +241,11 @@ xAI 还提供专属 TTS 端点（`/v1/tts`）。在 `hermes tools` → 语音与
 
 ```bash
 # 使用任意可用模型
-hermes chat --provider novita --model moonshotai/kimi-k2.5
-# 需要：~/.hermes/.env 中的 NOVITA_API_KEY
+synapse chat --provider novita --model moonshotai/kimi-k2.5
+# 需要：~/.synapse/.env 中的 NOVITA_API_KEY
 
 # 短别名
-hermes chat --provider novita-ai --model deepseek/deepseek-v3-0324
+synapse chat --provider novita-ai --model deepseek/deepseek-v3-0324
 ```
 
 或在 `config.yaml` 中永久设置：
@@ -260,10 +260,10 @@ model:
 
 ### Ollama Cloud — 托管 Ollama 模型，API Key
 
-[Ollama Cloud](https://ollama.com/cloud) 托管与本地 Ollama 相同的开源模型目录，无需 GPU。在 `hermes model` 中选择 **Ollama Cloud**，粘贴来自 [ollama.com/settings/keys](https://ollama.com/settings/keys) 的 API key，Hermes 会自动发现可用模型。
+[Ollama Cloud](https://ollama.com/cloud) 托管与本地 Ollama 相同的开源模型目录，无需 GPU。在 `synapse model` 中选择 **Ollama Cloud**，粘贴来自 [ollama.com/settings/keys](https://ollama.com/settings/keys) 的 API key，Synapse 会自动发现可用模型。
 
 ```bash
-hermes model
+synapse model
 # → 选择"Ollama Cloud"
 # → 粘贴你的 OLLAMA_API_KEY
 # → 从已发现的模型中选择（gpt-oss:120b、glm-4.6:cloud、qwen3-coder:480b-cloud 等）
@@ -288,10 +288,10 @@ model:
 
 ```bash
 # 最简方式——~/.aws/credentials 中的命名 profile
-hermes chat --provider bedrock --model us.anthropic.claude-sonnet-4-6
+synapse chat --provider bedrock --model us.anthropic.claude-sonnet-4-6
 
 # 或使用显式环境变量
-AWS_PROFILE=myprofile AWS_REGION=us-east-1 hermes chat --provider bedrock --model us.anthropic.claude-sonnet-4-6
+AWS_PROFILE=myprofile AWS_REGION=us-east-1 synapse chat --provider bedrock --model us.anthropic.claude-sonnet-4-6
 ```
 
 或在 `config.yaml` 中永久设置：
@@ -317,10 +317,10 @@ Bedrock 底层使用 **Converse API**——请求被转换为 Bedrock 的模型�
 ### Qwen Portal（OAuth）
 
 :::warning[已停用]
-Qwen 已于 2026-04-15 停止 Qwen OAuth 免费层，当前 Qwen CLI 不再提供该登录，也不再写入 `~/.qwen/oauth_creds.json`，新的登录无法完成。如需继续使用 Qwen 模型，请在 `hermes model` 中选择 API key 提供商：**Alibaba Cloud (Token Plan)**（`alibaba-token-plan`）、**Alibaba Cloud (Coding Plan)**（`alibaba-coding-plan`）或 **Qwen Cloud**（`alibaba`，`DASHSCOPE_API_KEY`）。Qwen Plus 订阅登录（`~/.qwen/subscription_credentials.json`）暂不支持（[#156945](https://github.com/NousResearch/hermes-agent/issues/156945)）。
+Qwen 已于 2026-04-15 停止 Qwen OAuth 免费层，当前 Qwen CLI 不再提供该登录，也不再写入 `~/.qwen/oauth_creds.json`，新的登录无法完成。如需继续使用 Qwen 模型，请在 `synapse model` 中选择 API key 提供商：**Alibaba Cloud (Token Plan)**（`alibaba-token-plan`）、**Alibaba Cloud (Coding Plan)**（`alibaba-coding-plan`）或 **Qwen Cloud**（`alibaba`，`DASHSCOPE_API_KEY`）。Qwen Plus 订阅登录（`~/.qwen/subscription_credentials.json`）暂不支持（[#156945](https://github.com/NousResearch/synapse-agent/issues/156945)）。
 :::
 
-`qwen-oauth` 读取旧版 Qwen CLI 免费层登录写入的 token 文件（`~/.qwen/oauth_creds.json`），仅在该登录的已有 token 仍被接受时可用。Hermes 会原地刷新该 token，但无法创建新的登录。
+`qwen-oauth` 读取旧版 Qwen CLI 免费层登录写入的 token 文件（`~/.qwen/oauth_creds.json`），仅在该登录的已有 token 仍被接受时可用。Synapse 会原地刷新该 token，但无法创建新的登录。
 
 使用已有 token 时，配置 `config.yaml`：
 ```yaml
@@ -329,7 +329,7 @@ model:
   default: "qwen3-coder-plus"
 ```
 
-仅在 portal 端点迁移时才需设置 `HERMES_QWEN_BASE_URL`（默认：`https://portal.qwen.ai/v1`）。
+仅在 portal 端点迁移时才需设置 `SYNAPSE_QWEN_BASE_URL`（默认：`https://portal.qwen.ai/v1`）。
 
 :::tip[Qwen OAuth 与 Qwen Cloud（阿里 DashScope）]
 `qwen-oauth` 通过旧版 Qwen CLI 登录使用面向消费者的 Qwen Portal，该登录已停用。`alibaba` 提供商使用 Qwen Cloud（阿里 DashScope），需要 `DASHSCOPE_API_KEY`——适合程序化/生产工作负载。两者都路由到 Qwen 系列模型，但端点不同。
@@ -337,7 +337,7 @@ model:
 
 ### 阿里云（Coding Plan）
 
-如果你订阅了阿里巴巴的 **Coding Plan**（独立于标准 DashScope API 访问的计费 SKU），Hermes 将其作为独立的一等提供商暴露：`alibaba-coding-plan`。端点：`https://coding-intl.dashscope.aliyuncs.com/v1`。与常规 `alibaba` 提供商一样兼容 OpenAI，但基础 URL 和计费面不同。
+如果你订阅了阿里巴巴的 **Coding Plan**（独立于标准 DashScope API 访问的计费 SKU），Synapse 将其作为独立的一等提供商暴露：`alibaba-coding-plan`。端点：`https://coding-intl.dashscope.aliyuncs.com/v1`。与常规 `alibaba` 提供商一样兼容 OpenAI，但基础 URL 和计费面不同。
 
 ```yaml
 model:
@@ -348,22 +348,22 @@ model:
 或通过 CLI：
 
 ```bash
-hermes chat --provider alibaba_coding --model qwen3-coder-plus
+synapse chat --provider alibaba_coding --model qwen3-coder-plus
 ```
 
 `alibaba_coding` 使用与 `alibaba` 条目相同的 `DASHSCOPE_API_KEY`——无需单独的 key，只是路由目标不同。在此提供商注册之前，在 `config.yaml` 中设置 `provider: alibaba_coding` 的用户会静默回退到 OpenRouter 路由。
 
 ### MiniMax（OAuth）
 
-通过浏览器 OAuth 登录使用 MiniMax-M2.7——无需 API key。在 `hermes model` 中选择 **MiniMax (OAuth)**，通过浏览器登录，Hermes 会持久化访问 token 和刷新 token。底层使用 Anthropic Messages 兼容端点（`/anthropic`）。
+通过浏览器 OAuth 登录使用 MiniMax-M2.7——无需 API key。在 `synapse model` 中选择 **MiniMax (OAuth)**，通过浏览器登录，Synapse 会持久化访问 token 和刷新 token。底层使用 Anthropic Messages 兼容端点（`/anthropic`）。
 
 ```bash
-hermes model
+synapse model
 # → 选择"MiniMax (OAuth)"
 # → 浏览器打开；使用 MiniMax 账户登录（全球或中国区）
-# → 确认——凭据保存到 ~/.hermes/auth.json
+# → 确认——凭据保存到 ~/.synapse/auth.json
 
-hermes chat   # 使用 api.minimax.io/anthropic 端点
+synapse chat   # 使用 api.minimax.io/anthropic 端点
 ```
 
 或配置 `config.yaml`：
@@ -385,11 +385,11 @@ model:
 
 ```bash
 # 云端（build.nvidia.com）
-hermes chat --provider nvidia --model nvidia/nemotron-3-super-120b-a12b
-# 需要：~/.hermes/.env 中的 NVIDIA_API_KEY
+synapse chat --provider nvidia --model nvidia/nemotron-3-super-120b-a12b
+# 需要：~/.synapse/.env 中的 NVIDIA_API_KEY
 
 # 本地 NIM 端点——覆盖基础 URL
-NVIDIA_BASE_URL=http://localhost:8000/v1 hermes chat --provider nvidia --model nvidia/nemotron-3-super-120b-a12b
+NVIDIA_BASE_URL=http://localhost:8000/v1 synapse chat --provider nvidia --model nvidia/nemotron-3-super-120b-a12b
 ```
 
 或在 `config.yaml` 中永久设置：
@@ -403,7 +403,7 @@ model:
 对于本地部署（DGX Spark、本地 GPU），设置 `NVIDIA_BASE_URL=http://localhost:8000/v1`。NIM 暴露与 build.nvidia.com 相同的 OpenAI 兼容 chat completions API，因此在云端和本地之间切换只需修改一行环境变量。
 :::
 
-Hermes 会在每次向 `build.nvidia.com` 发送请求时自动附加 NIM 计费来源请求头——无需任何配置。这会在 NVIDIA 计费仪表板中将消耗路由到正确的来源。
+Synapse 会在每次向 `build.nvidia.com` 发送请求时自动附加 NIM 计费来源请求头——无需任何配置。这会在 NVIDIA 计费仪表板中将消耗路由到正确的来源。
 
 ### GMI Cloud
 
@@ -411,8 +411,8 @@ Hermes 会在每次向 `build.nvidia.com` 发送请求时自动附加 NIM 计费
 
 ```bash
 # GMI Cloud
-hermes chat --provider gmi --model deepseek-ai/DeepSeek-R1
-# 需要：~/.hermes/.env 中的 GMI_API_KEY
+synapse chat --provider gmi --model deepseek-ai/DeepSeek-R1
+# 需要：~/.synapse/.env 中的 GMI_API_KEY
 ```
 
 或在 `config.yaml` 中永久设置：
@@ -430,8 +430,8 @@ model:
 
 ```bash
 # StepFun
-hermes chat --provider stepfun --model step-3.5-flash
-# 需要：~/.hermes/.env 中的 STEPFUN_API_KEY
+synapse chat --provider stepfun --model step-3.5-flash
+# 需要：~/.synapse/.env 中的 STEPFUN_API_KEY
 ```
 
 或在 `config.yaml` 中永久设置：
@@ -441,7 +441,7 @@ model:
   default: "step-3.5-flash"
 ```
 
-Hermes 默认使用 StepFun Step Plan API（`https://api.stepfun.ai/step_plan/v1`）。仅在需要其他 StepFun 端点时才用 `STEPFUN_BASE_URL` 覆盖基础 URL。
+Synapse 默认使用 StepFun Step Plan API（`https://api.stepfun.ai/step_plan/v1`）。仅在需要其他 StepFun 端点时才用 `STEPFUN_BASE_URL` 覆盖基础 URL。
 
 ### Hugging Face 推理提供商
 
@@ -449,11 +449,11 @@ Hermes 默认使用 StepFun Step Plan API（`https://api.stepfun.ai/step_plan/v1
 
 ```bash
 # 使用任意可用模型
-hermes chat --provider huggingface --model Qwen/Qwen3-235B-A22B-Thinking-2507
-# 需要：~/.hermes/.env 中的 HF_TOKEN
+synapse chat --provider huggingface --model Qwen/Qwen3-235B-A22B-Thinking-2507
+# 需要：~/.synapse/.env 中的 HF_TOKEN
 
 # 短别名
-hermes chat --provider hf --model deepseek-ai/DeepSeek-V3.2
+synapse chat --provider hf --model deepseek-ai/DeepSeek-V3.2
 ```
 
 或在 `config.yaml` 中永久设置：
@@ -471,7 +471,7 @@ model:
 
 ## 自定义与自托管 LLM 提供商
 
-Hermes Agent 可与**任何 OpenAI 兼容 API 端点**配合使用。只要服务器实现了 `/v1/chat/completions`，就可以将 Hermes 指向它。这意味着你可以使用本地模型、GPU 推理服务器、多提供商路由器或任何第三方 API。
+Synapse Agent 可与**任何 OpenAI 兼容 API 端点**配合使用。只要服务器实现了 `/v1/chat/completions`，就可以将 Synapse 指向它。这意味着你可以使用本地模型、GPU 推理服务器、多提供商路由器或任何第三方 API。
 
 ### 通用配置
 
@@ -479,14 +479,14 @@ Hermes Agent 可与**任何 OpenAI 兼容 API 端点**配合使用。只要服�
 
 **交互式配置（推荐）：**
 ```bash
-hermes model
+synapse model
 # 选择"Custom endpoint (self-hosted / VLLM / etc.)"
 # 输入：API 基础 URL、API key、模型名称
 ```
 
 **手动配置（`config.yaml`）：**
 ```yaml
-# 在 ~/.hermes/config.yaml 中
+# 在 ~/.synapse/config.yaml 中
 model:
   default: your-model-name
   provider: custom
@@ -495,19 +495,19 @@ model:
 ```
 
 :::warning[旧版环境变量]
-`.env` 中的 `OPENAI_BASE_URL` 和 `LLM_MODEL` 已**移除**。Hermes 的任何部分都不再读取这两个变量——`config.yaml` 是模型和端点配置的唯一来源。如果你的 `.env` 中有过时条目，下次运行 `hermes setup` 或配置迁移时会自动清除。请使用 `hermes model` 或直接编辑 `config.yaml`。
+`.env` 中的 `OPENAI_BASE_URL` 和 `LLM_MODEL` 已**移除**。Synapse 的任何部分都不再读取这两个变量——`config.yaml` 是模型和端点配置的唯一来源。如果你的 `.env` 中有过时条目，下次运行 `synapse setup` 或配置迁移时会自动清除。请使用 `synapse model` 或直接编辑 `config.yaml`。
 :::
 
 两种方式都会持久化到 `config.yaml`，该文件是模型、提供商和基础 URL 的唯一来源。
 
 ### 使用 `/model` 切换模型
 
-:::warning[hermes model 与 /model]
-**`hermes model`**（在终端中运行，任何聊天会话之外）是**完整的提供商配置向导**。用于添加新提供商、运行 OAuth 流程、输入 API key 和配置自定义端点。
+:::warning[synapse model 与 /model]
+**`synapse model`**（在终端中运行，任何聊天会话之外）是**完整的提供商配置向导**。用于添加新提供商、运行 OAuth 流程、输入 API key 和配置自定义端点。
 
-**`/model`**（在活跃的 Hermes 聊天会话中输入）只能在**已配置的**提供商和模型之间**切换**。它无法添加新提供商、运行 OAuth 或提示输入 API key。如果你只配置了一个提供商（如 OpenRouter），`/model` 只会显示该提供商的模型。
+**`/model`**（在活跃的 Synapse 聊天会话中输入）只能在**已配置的**提供商和模型之间**切换**。它无法添加新提供商、运行 OAuth 或提示输入 API key。如果你只配置了一个提供商（如 OpenRouter），`/model` 只会显示该提供商的模型。
 
-**添加新提供商：** 退出会话（`Ctrl+C` 或 `/quit`），运行 `hermes model`，配置新提供商，然后开启新会话。
+**添加新提供商：** 退出会话（`Ctrl+C` 或 `/quit`），运行 `synapse model`，配置新提供商，然后开启新会话。
 :::
 
 配置好至少一个自定义端点后，可以在会话中途切换模型：
@@ -525,7 +525,7 @@ model:
 /model custom:work:llama3       # 使用"work"自定义提供商和 llama3
 ```
 
-切换提供商时，Hermes 会将基础 URL 和提供商持久化到配置中，使更改在重启后保留。从自定义端点切换到内置提供商时，过时的基础 URL 会自动清除。
+切换提供商时，Synapse 会将基础 URL 和提供商持久化到配置中，使更改在重启后保留。从自定义端点切换到内置提供商时，过时的基础 URL 会自动清除。
 
 :::tip
 `/model custom`（不带模型名称）会查询端点的 `/models` API，如果只加载了一个模型则自动选择。适用于运行单个模型的本地服务器。
@@ -545,10 +545,10 @@ ollama pull qwen2.5-coder:32b
 ollama serve   # 在端口 11434 启动
 ```
 
-然后配置 Hermes：
+然后配置 Synapse：
 
 ```bash
-hermes model
+synapse model
 # 选择"Custom endpoint (self-hosted / VLLM / etc.)"
 # 输入 URL：http://localhost:11434/v1
 # 跳过 API key（Ollama 不需要）
@@ -592,7 +592,7 @@ echo -e "FROM qwen2.5-coder:32b\nPARAMETER num_ctx 32768" > Modelfile
 ollama create qwen2.5-coder-32k -f Modelfile
 ```
 
-**无法通过 OpenAI 兼容 API**（`/v1/chat/completions`）设置上下文长度。必须在服务端或通过 Modelfile 配置。这是将 Ollama 与 Hermes 等工具集成时最常见的困惑来源。
+**无法通过 OpenAI 兼容 API**（`/v1/chat/completions`）设置上下文长度。必须在服务端或通过 Modelfile 配置。这是将 Ollama 与 Synapse 等工具集成时最常见的困惑来源。
 :::
 
 **验证上下文设置是否正确：**
@@ -619,13 +619,13 @@ vllm serve meta-llama/Llama-3.1-70B-Instruct \
   --max-model-len 65536 \
   --tensor-parallel-size 2 \
   --enable-auto-tool-choice \
-  --tool-call-parser hermes
+  --tool-call-parser synapse
 ```
 
-然后配置 Hermes：
+然后配置 Synapse：
 
 ```bash
-hermes model
+synapse model
 # 选择"Custom endpoint (self-hosted / VLLM / etc.)"
 # 输入 URL：http://localhost:8000/v1
 # 跳过 API key（或输入你配置 vLLM 时设置的 --api-key）
@@ -638,10 +638,10 @@ hermes model
 
 | 标志 | 用途 |
 |------|---------|
-| `--enable-auto-tool-choice` | `tool_choice: "auto"` 所必需（Hermes 的默认值） |
+| `--enable-auto-tool-choice` | `tool_choice: "auto"` 所必需（Synapse 的默认值） |
 | `--tool-call-parser <name>` | 模型工具调用格式的解析器 |
 
-支持的解析器：`hermes`（Qwen 2.5、Hermes 2/3）、`llama3_json`（Llama 3.x）、`mistral`、`deepseek_v3`、`deepseek_v31`、`xlam`、`pythonic`。没有这些标志，工具调用将无法工作——模型会将工具调用以文本形式输出。
+支持的解析器：`synapse`（Qwen 2.5、Synapse 2/3）、`llama3_json`（Llama 3.x）、`mistral`、`deepseek_v3`、`deepseek_v31`、`xlam`、`pythonic`。没有这些标志，工具调用将无法工作——模型会将工具调用以文本形式输出。
 
 :::tip
 vLLM 支持人类可读的大小：`--max-model-len 64k`（小写 k = 1000，大写 K = 1024）。
@@ -663,10 +663,10 @@ python -m sglang.launch_server \
   --tool-call-parser qwen
 ```
 
-然后配置 Hermes：
+然后配置 Synapse：
 
 ```bash
-hermes model
+synapse model
 # 选择"Custom endpoint (self-hosted / VLLM / etc.)"
 # 输入 URL：http://localhost:30000/v1
 # 输入模型名称：meta-llama/Llama-3.1-70B-Instruct
@@ -699,10 +699,10 @@ cmake -B build && cmake --build build --config Release
 
 **上下文长度（`-c`）：** 近期版本默认为 `0`，从 GGUF 元数据读取模型的训练上下文。对于训练上下文超过 128k 的模型，这可能因尝试分配完整 KV 缓存而导致 OOM。请显式设置 `-c` 为你需要的值（32k–64k 是智能体使用的合理范围）。如果使用并行槽（`-np`），总上下文在槽之间分配——`-c 32768 -np 4` 时每个槽只有 8k。
 
-然后配置 Hermes 指向它：
+然后配置 Synapse 指向它：
 
 ```bash
-hermes model
+synapse model
 # 选择"Custom endpoint (self-hosted / VLLM / etc.)"
 # 输入 URL：http://localhost:8080/v1
 # 跳过 API key（本地服务器不需要）
@@ -712,9 +712,9 @@ hermes model
 这会将端点保存到 `config.yaml`，在会话间持久保留。
 
 :::caution[`--jinja` 是工具调用的必要条件]
-没有 `--jinja`，llama-server 会完全忽略 `tools` 参数。模型会尝试在响应文本中写入 JSON 来调用工具，但 Hermes 不会将其识别为工具调用——你会看到原始 JSON（如 `{"name": "web_search", ...}`）作为消息打印出来，而不是实际执行搜索。
+没有 `--jinja`，llama-server 会完全忽略 `tools` 参数。模型会尝试在响应文本中写入 JSON 来调用工具，但 Synapse 不会将其识别为工具调用——你会看到原始 JSON（如 `{"name": "web_search", ...}`）作为消息打印出来，而不是实际执行搜索。
 
-原生工具调用支持（最佳性能）：Llama 3.x、Qwen 2.5（包括 Coder）、Hermes 2/3、Mistral、DeepSeek、Functionary。其他所有模型使用通用处理器，可以工作但效率可能较低。完整列表参见 [llama.cpp 函数调用文档](https://github.com/ggml-org/llama.cpp/blob/master/docs/function-calling.md)。
+原生工具调用支持（最佳性能）：Llama 3.x、Qwen 2.5（包括 Coder）、Synapse 2/3、Mistral、DeepSeek、Functionary。其他所有模型使用通用处理器，可以工作但效率可能较低。完整列表参见 [llama.cpp 函数调用文档](https://github.com/ggml-org/llama.cpp/blob/master/docs/function-calling.md)。
 
 可通过检查 `http://localhost:8080/props` 验证工具支持是否已激活——`chat_template` 字段应存在。
 :::
@@ -736,17 +736,17 @@ lms server start                        # 在端口 1234 启动
 lms load qwen2.5-coder --context-length 32768
 ```
 
-然后配置 Hermes：
+然后配置 Synapse：
 
 ```bash
-hermes model
+synapse model
 # 选择"LM Studio"
 # 按 Enter 使用 http://localhost:1234/v1
 # 从已发现的模型中选择
 # 如果启用了 LM Studio 服务器认证，在提示时输入 LM_API_KEY
 ```
 
-Hermes 会自动以 64K 上下文长度加载 LM Studio 模型。
+Synapse 会自动以 64K 上下文长度加载 LM Studio 模型。
 
 在 LM Studio 中更改上下文长度：
 
@@ -762,13 +762,13 @@ Hermes 会自动以 64K 上下文长度加载 LM Studio 模型。
 设置每个模型的持久默认值：我的模型标签页 → 模型上的齿轮图标 → 设置上下文大小。
 :::
 
-**工具调用：** 自 LM Studio 0.3.6 起支持。具有原生工具调用训练的模型（Qwen 2.5、Llama 3.x、Mistral、Hermes）会被自动检测并显示工具徽章。其他模型使用通用回退，可靠性可能较低。
+**工具调用：** 自 LM Studio 0.3.6 起支持。具有原生工具调用训练的模型（Qwen 2.5、Llama 3.x、Mistral、Synapse）会被自动检测并显示工具徽章。其他模型使用通用回退，可靠性可能较低。
 
 ---
 
 ### WSL2 网络（Windows 用户） [#wsl2-networking-windows-users]
 
-由于 Hermes Agent 需要 Unix 环境，Windows 用户在 WSL2 内运行它。如果你的模型服务器（Ollama、LM Studio 等）运行在 **Windows 主机**上，需要桥接网络——WSL2 使用具有独立子网的虚拟网络适配器，因此 WSL2 内的 `localhost` 指向 Linux 虚拟机，**而非** Windows 主机。
+由于 Synapse Agent 需要 Unix 环境，Windows 用户在 WSL2 内运行它。如果你的模型服务器（Ollama、LM Studio 等）运行在 **Windows 主机**上，需要桥接网络——WSL2 使用具有独立子网的虚拟网络适配器，因此 WSL2 内的 `localhost` 指向 Linux 虚拟机，**而非** Windows 主机。
 
 :::tip[都在 WSL2 内？没问题。]
 如果你的模型服务器也在 WSL2 内运行（vLLM、SGLang 和 llama-server 的常见情况），`localhost` 可以正常工作——它们共享同一网络命名空间。跳过本节。
@@ -811,7 +811,7 @@ ip route show | grep -i default | awk '{ print $3 }'
 # 示例输出：172.29.192.1
 ```
 
-在 Hermes 配置中使用该 IP：
+在 Synapse 配置中使用该 IP：
 
 ```yaml
 model:
@@ -873,17 +873,17 @@ curl http://localhost:11434/v1/models          # 镜像模式
 curl http://172.29.192.1:11434/v1/models       # NAT 模式（使用你的实际主机 IP）
 ```
 
-如果收到列出模型的 JSON 响应，说明配置正确。在 Hermes 配置中使用相同的 URL 作为 `base_url`。
+如果收到列出模型的 JSON 响应，说明配置正确。在 Synapse 配置中使用相同的 URL 作为 `base_url`。
 
 ---
 
 ### 本地模型故障排查
 
-以下问题影响与 Hermes 配合使用的**所有**本地推理服务器。
+以下问题影响与 Synapse 配合使用的**所有**本地推理服务器。
 
 #### 从 WSL2 连接 Windows 托管模型服务器时"连接被拒绝"
 
-如果你在 WSL2 内运行 Hermes 而模型服务器在 Windows 主机上，在 WSL2 默认 NAT 网络模式下 `http://localhost:<port>` 无法工作。参见上方的 [WSL2 网络](#wsl2-networking-windows-users) 了解解决方案。
+如果你在 WSL2 内运行 Synapse 而模型服务器在 Windows 主机上，在 WSL2 默认 NAT 网络模式下 `http://localhost:<port>` 无法工作。参见上方的 [WSL2 网络](#wsl2-networking-windows-users) 了解解决方案。
 
 #### 工具调用以文本形式出现而非执行
 
@@ -894,19 +894,19 @@ curl http://172.29.192.1:11434/v1/models       # NAT 模式（使用你的实际
 | 服务器 | 修复方式 |
 |--------|-----|
 | **llama.cpp** | 在启动命令中添加 `--jinja` |
-| **vLLM** | 添加 `--enable-auto-tool-choice --tool-call-parser hermes` |
+| **vLLM** | 添加 `--enable-auto-tool-choice --tool-call-parser synapse` |
 | **SGLang** | 添加 `--tool-call-parser qwen`（或适当的解析器） |
 | **Ollama** | 工具调用默认启用——确保你的模型支持（使用 `ollama show model-name` 检查） |
 | **LM Studio** | 更新到 0.3.6+ 并使用具有原生工具支持的模型 |
 
 #### 模型似乎忘记上下文或给出不连贯的响应
 
-**原因：** 上下文窗口太小。当对话超过上下文限制时，大多数服务器会静默丢弃较早的消息。Hermes 的系统 prompt 加工具 schema 单独就可能占用 4k–8k tokens。
+**原因：** 上下文窗口太小。当对话超过上下文限制时，大多数服务器会静默丢弃较早的消息。Synapse 的系统 prompt 加工具 schema 单独就可能占用 4k–8k tokens。
 
 **诊断：**
 
 ```bash
-# 检查 Hermes 认为的上下文大小
+# 检查 Synapse 认为的上下文大小
 # 查看启动行："Context limit: X tokens"
 
 # 检查服务器的实际上下文
@@ -919,7 +919,7 @@ curl http://172.29.192.1:11434/v1/models       # NAT 模式（使用你的实际
 
 #### 启动时显示"Context limit: 2048 tokens"
 
-Hermes 从服务器的 `/v1/models` 端点自动检测上下文长度。如果服务器报告的值较低（或根本不报告），Hermes 使用模型声明的限制，该值可能不正确。
+Synapse 从服务器的 `/v1/models` 端点自动检测上下文长度。如果服务器报告的值较低（或根本不报告），Synapse 使用模型声明的限制，该值可能不正确。
 
 **修复：** 在 `config.yaml` 中显式设置：
 
@@ -934,8 +934,8 @@ model:
 #### 响应在句子中间被截断
 
 **可能原因：**
-1. **服务器上的输出上限（`max_tokens`）过低** — SGLang 默认每次响应 128 tokens。在服务器上设置 `--default-max-tokens`；Hermes 不再提供用户输出上限设置。注意：`max_tokens` 只控制响应长度——与对话历史可以有多长无关（那是 `context_length`）。
-2. **上下文耗尽** — 模型填满了上下文窗口。增加 `model.context_length` 或在 Hermes 中启用[上下文压缩](../user-guide/configuration.mdx#context-compression)。
+1. **服务器上的输出上限（`max_tokens`）过低** — SGLang 默认每次响应 128 tokens。在服务器上设置 `--default-max-tokens`；Synapse 不再提供用户输出上限设置。注意：`max_tokens` 只控制响应长度——与对话历史可以有多长无关（那是 `context_length`）。
+2. **上下文耗尽** — 模型填满了上下文窗口。增加 `model.context_length` 或在 Synapse 中启用[上下文压缩](../user-guide/configuration.mdx#context-compression)。
 
 ---
 
@@ -952,7 +952,7 @@ litellm --model anthropic/claude-sonnet-4 --port 4000
 litellm --config litellm_config.yaml --port 4000
 ```
 
-然后通过 `hermes model` → 自定义端点 → `http://localhost:4000/v1` 配置 Hermes。
+然后通过 `synapse model` → 自定义端点 → `http://localhost:4000/v1` 配置 Synapse。
 
 带故障转移的 `litellm_config.yaml` 示例：
 ```yaml
@@ -980,7 +980,7 @@ router_settings:
 npx @blockrun/clawrouter    # 在端口 8402 启动
 ```
 
-然后通过 `hermes model` → 自定义端点 → `http://localhost:8402/v1` → 模型名称 `blockrun/auto` 配置 Hermes。
+然后通过 `synapse model` → 自定义端点 → `http://localhost:8402/v1` → 模型名称 `blockrun/auto` 配置 Synapse。
 
 路由配置文件：
 | 配置文件 | 策略 | 节省 |
@@ -1015,7 +1015,7 @@ ClawRouter 需要在 Base 或 Solana 上有 USDC 充值的钱包用于支付。�
 | [LocalAI](https://localai.io) | `http://localhost:8080/v1` | 自托管，多模型 |
 | [Jan](https://jan.ai) | `http://localhost:1337/v1` | 带本地模型的桌面应用 |
 
-通过 `hermes model` → 自定义端点，或在 `config.yaml` 中配置任意上述服务：
+通过 `synapse model` → 自定义端点，或在 `config.yaml` 中配置任意上述服务：
 
 ```yaml
 model:
@@ -1030,15 +1030,15 @@ model:
 ### 上下文长度检测
 
 :::note[两个设置，容易混淆]
-**`context_length`** 是**总上下文窗口**——输入和输出 token 的合计预算（例如 Claude Opus 4.6 为 200,000）。Hermes 用它来决定何时压缩历史记录以及验证 API 请求。
+**`context_length`** 是**总上下文窗口**——输入和输出 token 的合计预算（例如 Claude Opus 4.6 为 200,000）。Synapse 用它来决定何时压缩历史记录以及验证 API 请求。
 
-**输出上限**限制单次响应，而非对话历史。Hermes 不再读取 `model.max_tokens`、`HERMES_MAX_TOKENS` 或提供商及模型的输出上限设置。兼容端点使用服务器默认值；该值不一定是模型最大值。回复在流式输出中陷入重复循环时仍会被停止：循环（可见内容或推理内容）开始后约 130,000 个字符以内，Hermes 会关闭该流并以“Repetition Detected”提示结束本轮，因此没有输出上限的端点也不会让循环中的模型一直运行下去。原生 Anthropic Messages 仍要求 `max_tokens`，Hermes 会提供内部值。Bedrock Converse 的可选输出限制默认省略。
+**输出上限**限制单次响应，而非对话历史。Synapse 不再读取 `model.max_tokens`、`SYNAPSE_MAX_TOKENS` 或提供商及模型的输出上限设置。兼容端点使用服务器默认值；该值不一定是模型最大值。回复在流式输出中陷入重复循环时仍会被停止：循环（可见内容或推理内容）开始后约 130,000 个字符以内，Synapse 会关闭该流并以“Repetition Detected”提示结束本轮，因此没有输出上限的端点也不会让循环中的模型一直运行下去。原生 Anthropic Messages 仍要求 `max_tokens`，Synapse 会提供内部值。Bedrock Converse 的可选输出限制默认省略。
 
 当自动检测获取的窗口大小不正确时，设置 `context_length`。
 请删除旧的用户输出上限配置；内部任务预算与 MCP 采样安全预算保持不变。
 :::
 
-Hermes 使用多源解析链来检测模型和提供商的正确上下文窗口：
+Synapse 使用多源解析链来检测模型和提供商的正确上下文窗口：
 
 1. **配置覆盖** — config.yaml 中的 `model.context_length`（最高优先级）
 2. **自定义提供商按模型** — `custom_providers[].models.<id>.context_length`
@@ -1074,7 +1074,7 @@ custom_providers:
         context_length: 65536
 ```
 
-`hermes model` 在配置自定义端点时会提示输入上下文长度。留空则自动检测。
+`synapse model` 在配置自定义端点时会提示输入上下文长度。留空则自动检测。
 
 :::tip[何时手动设置]
 - 你使用的 Ollama 自定义 `num_ctx` 低于模型最大值
@@ -1092,18 +1092,18 @@ custom_providers:
 custom_providers:
   - name: local
     base_url: http://localhost:8080/v1
-    # api_key 省略——Hermes 对无 key 的本地服务器使用"no-key-required"
+    # api_key 省略——Synapse 对无 key 的本地服务器使用"no-key-required"
   - name: work
     base_url: https://gpu-server.internal.corp/v1
     key_env: CORP_API_KEY
-    api_mode: chat_completions   # 由 `hermes model` → 自定义端点向导显式设置；自动检测仍作为回退
+    api_mode: chat_completions   # 由 `synapse model` → 自定义端点向导显式设置；自动检测仍作为回退
   - name: anthropic-proxy
     base_url: https://proxy.example.com/anthropic
     key_env: ANTHROPIC_PROXY_KEY
     api_mode: anthropic_messages  # 用于 Anthropic 兼容代理
 ```
 
-某些 OpenAI 兼容端点需要特定于提供商的请求体字段。在对应的自定义提供商中添加 `extra_body` 映射，Hermes 会将其合并到该端点的每个 chat-completions 请求中：
+某些 OpenAI 兼容端点需要特定于提供商的请求体字段。在对应的自定义提供商中添加 `extra_body` 映射，Synapse 会将其合并到该端点的每个 chat-completions 请求中：
 
 ```yaml
 custom_providers:
@@ -1123,7 +1123,7 @@ extra_body:
     enable_thinking: true
 ```
 
-`hermes model` → 自定义端点向导现在会显式提示 `api_mode` 并将你的答案持久化到 `config.yaml`。当字段留空时，基于 URL 的自动检测（例如 `/anthropic` 路径 → `anthropic_messages`）仍作为回退。
+`synapse model` → 自定义端点向导现在会显式提示 `api_mode` 并将你的答案持久化到 `config.yaml`。当字段留空时，基于 URL 的自动检测（例如 `/anthropic` 路径 → `anthropic_messages`）仍作为回退。
 
 使用三段式语法在会话中途切换：
 
@@ -1133,20 +1133,20 @@ extra_body:
 /model custom:anthropic-proxy:claude-sonnet-4  # 使用代理
 ```
 
-也可以从交互式 `hermes model` 菜单中选择命名自定义提供商。
+也可以从交互式 `synapse model` 菜单中选择命名自定义提供商。
 
 ---
 
 ### 实战配置：Together AI、Groq、Perplexity
 
-[其他兼容提供商](#other-compatible-providers) 中列出的云提供商都使用 OpenAI 的 REST 方言，因此在 `custom_providers:` 下的接入方式相同。以下是三个可直接使用的配置示例。每个示例放入 `~/.hermes/config.yaml`，对应的 API key 放入 `~/.hermes/.env`。
+[其他兼容提供商](#other-compatible-providers) 中列出的云提供商都使用 OpenAI 的 REST 方言，因此在 `custom_providers:` 下的接入方式相同。以下是三个可直接使用的配置示例。每个示例放入 `~/.synapse/config.yaml`，对应的 API key 放入 `~/.synapse/.env`。
 
 #### Together AI
 
 托管开源模型（Llama、MiniMax、Gemma、DeepSeek、Qwen），价格显著低于一方 API。适合多模型场景的默认选择。
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.synapse/config.yaml
 custom_providers:
   - name: together
     base_url: https://api.together.xyz/v1
@@ -1159,7 +1159,7 @@ model:
 ```
 
 ```bash
-# ~/.hermes/.env
+# ~/.synapse/.env
 TOGETHER_API_KEY=your-together-key
 ```
 
@@ -1171,14 +1171,14 @@ TOGETHER_API_KEY=your-together-key
 /model custom:together:deepseek-ai/DeepSeek-V3
 ```
 
-Together 的 `/v1/models` 端点可用，因此 `hermes model` 可以自动发现可用模型。
+Together 的 `/v1/models` 端点可用，因此 `synapse model` 可以自动发现可用模型。
 
 #### Groq
 
 超快推理（Llama-3.3-70B 约 500 tok/s）。模型目录较小，但对延迟敏感的交互式使用效果出色。
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.synapse/config.yaml
 custom_providers:
   - name: groq
     base_url: https://api.groq.com/openai/v1
@@ -1190,7 +1190,7 @@ model:
 ```
 
 ```bash
-# ~/.hermes/.env
+# ~/.synapse/.env
 GROQ_API_KEY=your-groq-key
 ```
 
@@ -1199,7 +1199,7 @@ GROQ_API_KEY=your-groq-key
 当你需要自动进行实时网页搜索和引用的模型时很有用。对可用模型有严格限制——查看 [perplexity.ai/settings/api](https://www.perplexity.ai/settings/api) 获取当前列表。
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.synapse/config.yaml
 custom_providers:
   - name: perplexity
     base_url: https://api.perplexity.ai
@@ -1211,7 +1211,7 @@ model:
 ```
 
 ```bash
-# ~/.hermes/.env
+# ~/.synapse/.env
 PERPLEXITY_API_KEY=your-perplexity-key
 ```
 
@@ -1237,8 +1237,8 @@ model:
 ```
 
 :::tip[故障排查]
-- `hermes doctor` 对于上述任何名称都不应打印 `Unknown provider` 警告（在 #15083 的 CLI 验证器修复之后）。
-- 如果某个提供商的 `/v1/models` 端点不可达（Perplexity 是常见情况），`hermes model` 会在警告后持久化模型而不是硬性拒绝——参见 #15136。
+- `synapse doctor` 对于上述任何名称都不应打印 `Unknown provider` 警告（在 #15083 的 CLI 验证器修复之后）。
+- 如果某个提供商的 `/v1/models` 端点不可达（Perplexity 是常见情况），`synapse model` 会在警告后持久化模型而不是硬性拒绝——参见 #15136。
 - 要完全跳过 `custom_providers:` 并使用带 `CUSTOM_BASE_URL` 环境变量的裸 `provider: custom`，参见 #15103。
 :::
 
@@ -1259,7 +1259,7 @@ model:
 | **中国 AI 模型** | z.ai（GLM）、Kimi/Moonshot（`kimi-coding` 或 `kimi-coding-cn`）、MiniMax、小米 MiMo 或腾讯 TokenHub（一等提供商） |
 
 :::tip
-可以随时使用 `hermes model` 切换提供商——无需重启。无论使用哪个提供商，你的对话历史、记忆和技能都会保留。
+可以随时使用 `synapse model` 切换提供商——无需重启。无论使用哪个提供商，你的对话历史、记忆和技能都会保留。
 :::
 
 ## 可选 API Key
@@ -1277,7 +1277,7 @@ model:
 
 ### 自托管 Firecrawl
 
-默认情况下，Hermes 使用 [Firecrawl 云 API](https://firecrawl.dev/) 进行网页搜索和抓取。如果你希望在本地运行 Firecrawl，可以将 Hermes 指向自托管实例。完整配置说明参见 Firecrawl 的 [SELF_HOST.md](https://github.com/firecrawl/firecrawl/blob/main/SELF_HOST.md)。
+默认情况下，Synapse 使用 [Firecrawl 云 API](https://firecrawl.dev/) 进行网页搜索和抓取。如果你希望在本地运行 Firecrawl，可以将 Synapse 指向自托管实例。完整配置说明参见 Firecrawl 的 [SELF_HOST.md](https://github.com/firecrawl/firecrawl/blob/main/SELF_HOST.md)。
 
 **优势：** 无需 API key，无速率限制，无按页计费，完全数据主权。
 
@@ -1293,16 +1293,16 @@ model:
    docker compose up -d
    ```
 
-2. 将 Hermes 指向你的实例（无需 API key）：
+2. 将 Synapse 指向你的实例（无需 API key）：
    ```bash
-   hermes config set FIRECRAWL_API_URL http://localhost:3002
+   synapse config set FIRECRAWL_API_URL http://localhost:3002
    ```
 
 如果你的自托管实例启用了认证，也可以同时设置 `FIRECRAWL_API_KEY` 和 `FIRECRAWL_API_URL`。
 
 ## OpenRouter 提供商路由
 
-使用 OpenRouter 时，可以控制请求如何在提供商之间路由。在 `~/.hermes/config.yaml` 中添加 `provider_routing` 节：
+使用 OpenRouter 时，可以控制请求如何在提供商之间路由。在 `~/.synapse/config.yaml` 中添加 `provider_routing` 节：
 
 ```yaml
 provider_routing:
@@ -1318,7 +1318,7 @@ provider_routing:
 
 ## OpenRouter Pareto Code 路由器
 
-OpenRouter 提供一个实验性编程模型路由器 `openrouter/pareto-code`，自动将请求路由到满足编程质量标准的最便宜模型（按 [Artificial Analysis](https://artificialanalysis.ai/) 排名）。选择此模型并在 `~/.hermes/config.yaml` 中调整 `min_coding_score` 参数：
+OpenRouter 提供一个实验性编程模型路由器 `openrouter/pareto-code`，自动将请求路由到满足编程质量标准的最便宜模型（按 [Artificial Analysis](https://artificialanalysis.ai/) 排名）。选择此模型并在 `~/.synapse/config.yaml` 中调整 `min_coding_score` 参数：
 
 ```yaml
 model:
@@ -1339,7 +1339,7 @@ openrouter:
 
 ## 故障转移提供商
 
-配置一个备用提供商链，当主模型失败时（速率限制、服务器错误、认证失败）Hermes 按顺序尝试。规范格式是顶级 `fallback_providers:` 列表：
+配置一个备用提供商链，当主模型失败时（速率限制、服务器错误、认证失败）Synapse 按顺序尝试。规范格式是顶级 `fallback_providers:` 列表：
 
 ```yaml
 fallback_providers:
@@ -1364,7 +1364,7 @@ fallback_model:
 支持的提供商：`openrouter`、`nous`、`openai-codex`、`anthropic`、`gemini`、`qwen-oauth`、`huggingface`、`zai`、`kimi-coding`、`kimi-coding-cn`、`minimax`、`minimax-cn`、`minimax-oauth`、`deepseek`、`nvidia`、`xai`、`xai-oauth`、`ollama-cloud`、`bedrock`、`azure-foundry`、`opencode-zen`、`opencode-go`、`kilocode`、`xiaomi`、`arcee`、`gmi`、`stepfun`、`lmstudio`、`alibaba`、`alibaba-coding-plan`、`tencent-tokenhub`、`custom`。
 
 :::tip
-故障转移仅通过 `config.yaml` 配置——或通过 `hermes fallback` 交互式配置。有关触发时机、链推进方式以及与辅助任务和委托的交互，参见[故障转移提供商](../user-guide/features/fallback-providers.md)。
+故障转移仅通过 `config.yaml` 配置——或通过 `synapse fallback` 交互式配置。有关触发时机、链推进方式以及与辅助任务和委托的交互，参见[故障转移提供商](../user-guide/features/fallback-providers.md)。
 :::
 
 ---

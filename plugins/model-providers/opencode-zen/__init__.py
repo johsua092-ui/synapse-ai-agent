@@ -7,7 +7,7 @@ chat_completions reasoning translations (GLM-5.2, Kimi K2, DeepSeek, Ox Alpha).
 from typing import Any, Callable
 
 from agent import reasoning_effort as re_
-from hermes_cli.version_info import hermes_user_agent
+from synapse_cli.version_info import synapse_user_agent
 from providers import register_provider
 from providers.base import LazyHeaders, ProviderProfile
 from datetime import UTC
@@ -15,9 +15,9 @@ from datetime import UTC
 # Attribution headers (same values as OpenRouter / Vercel / Fireworks); via
 # default_headers so they survive model switches and credential rotation.
 _ATTRIBUTION_HEADERS = {
-    "HTTP-Referer": "https://hermes-agent.nousresearch.com",
-    "X-Title": "Hermes Agent",
-    "User-Agent": lambda: hermes_user_agent("HermesAgent"),
+    "HTTP-Referer": "https://synapse-agent.nousresearch.com",
+    "X-Title": "Synapse Agent",
+    "User-Agent": lambda: synapse_user_agent("SynapseAgent"),
 }
 
 
@@ -77,7 +77,7 @@ class OpenCodeGoProfile(ProviderProfile):
         import httpx
 
         from agent.account_usage import AccountUsageSnapshot, AccountUsageWindow
-        from hermes_cli.runtime_provider import resolve_runtime_provider
+        from synapse_cli.runtime_provider import resolve_runtime_provider
 
         if api_key is not None and not isinstance(api_key, str):
             return None

@@ -6,7 +6,7 @@
 //   check()  ask the OS whether an update is available (via the bundled
 //            payload python's winrt), surfacing UNKNOWN honestly;
 //   apply()  stage the descriptor, tear down, open it, and quit with
-//            a pending-relaunch marker so Hermes comes back by itself.
+//            a pending-relaunch marker so Synapse comes back by itself.
 //
 // Pure-injectable: the impure pieces (python runner, shell, quit, relaunch
 // marker) are injected, so vitest covers the arm without a payload.
@@ -49,7 +49,7 @@ export interface AppInstallerStrategyDeps {
   readDescriptorVersion?: (descriptorFile: string) => Promise<string | null>
   /**
    * Optional pre-stop MSIX stager (`StagePackageByUriAsync`; the relaunch waiter registers the expected full name).
-   * Runs while Hermes and its bundled backend stay live; returning `null` falls back to App Installer UI.
+   * Runs while Synapse and its bundled backend stay live; returning `null` falls back to App Installer UI.
    */
   stagePackage?: (
     descriptorFile: string,
@@ -337,7 +337,7 @@ export class AppInstallerStrategy {
             this.deps.emitUpdateProgress({
               stage: 'restart',
               percent: 100,
-              message: 'Automatic relaunch could not be registered. Reopen Hermes after App Installer finishes.'
+              message: 'Automatic relaunch could not be registered. Reopen Synapse after App Installer finishes.'
             })
           }
         }
@@ -368,7 +368,7 @@ export class AppInstallerStrategy {
           if (this.deps.stagePackage && !this.deps.feed) {
             this.deps.emitUpdateProgress({
               stage: 'fetch',
-              message: 'Downloading and staging the Hermes update.',
+              message: 'Downloading and staging the Synapse update.',
               percent: null
             })
 
@@ -389,8 +389,8 @@ export class AppInstallerStrategy {
         this.deps.emitUpdateProgress({
           stage: 'restart',
           message: stagedHandoff
-            ? 'Restarting Hermes to finish installing the update.'
-            : 'Applying the Hermes update — the window will close and the App Installer will finish.',
+            ? 'Restarting Synapse to finish installing the update.'
+            : 'Applying the Synapse update — the window will close and the App Installer will finish.',
           percent: 100
         })
         await stop()

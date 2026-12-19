@@ -251,11 +251,11 @@ describe('Theme search', () => {
   const search = () => screen.queryByPlaceholderText(/VS Code Marketplace/)
 
   afterEach(() => {
-    delete document.documentElement.dataset.hermesDesktopHost
+    delete document.documentElement.dataset.synapseDesktopHost
   })
 
   it('is left out of the redesigned Webapp, which cannot reach the Marketplace', () => {
-    document.documentElement.dataset.hermesDesktopHost = 'browser'
+    document.documentElement.dataset.synapseDesktopHost = 'browser'
     renderPage('theme')
 
     expect(screen.getAllByText('Theme').length).toBeGreaterThan(0)
@@ -268,7 +268,7 @@ describe('Theme search', () => {
     native.unmount()
 
     $shellChoice.set(false)
-    document.documentElement.dataset.hermesDesktopHost = 'browser'
+    document.documentElement.dataset.synapseDesktopHost = 'browser'
     renderPage('theme')
     expect(search()).toBeTruthy()
   })

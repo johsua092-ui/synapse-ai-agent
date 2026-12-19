@@ -17,7 +17,7 @@ it.each([
   ['v0.28.0', 'stable'],
   ['canary.20260906T000000Z-v0.29.0', 'canary']
 ])('the AppImage of %s bakes the %s feed the client reads', (tag, channel) => {
-  const baked = linuxPublish({ HERMES_DESKTOP_VARIANT: 'bundled', HERMES_PAYLOAD_TAG: tag })
+  const baked = linuxPublish({ SYNAPSE_DESKTOP_VARIANT: 'bundled', SYNAPSE_PAYLOAD_TAG: tag })
   // R2 answers a multipart Range request with 400, which turns every delta into a full download.
   const singleRange = { useMultipleRangeRequest: false }
   expect(baked).toEqual([{ provider: 'generic', url: `https://updates.example/releases/linux/${channel}/`, channel, ...singleRange }])
@@ -26,8 +26,8 @@ it.each([
 })
 
 it('bakes no feed where nothing publishes one', () => {
-  expect(linuxPublish({ HERMES_DESKTOP_VARIANT: 'light', HERMES_PAYLOAD_TAG: 'v0.28.0' })).toBeNull()
-  expect(linuxPublish({ HERMES_DESKTOP_VARIANT: 'bundled', HERMES_PAYLOAD_TAG: 'v0.28.0', CLOUDFLARE_R2_PUBLIC_URL: '' }))
+  expect(linuxPublish({ SYNAPSE_DESKTOP_VARIANT: 'light', SYNAPSE_PAYLOAD_TAG: 'v0.28.0' })).toBeNull()
+  expect(linuxPublish({ SYNAPSE_DESKTOP_VARIANT: 'bundled', SYNAPSE_PAYLOAD_TAG: 'v0.28.0', CLOUDFLARE_R2_PUBLIC_URL: '' }))
     .toBeNull()
-  expect(linuxPublish({ HERMES_DESKTOP_VARIANT: 'bundled', HERMES_BUILD_COMMIT: 'a'.repeat(40) })).toBeNull()
+  expect(linuxPublish({ SYNAPSE_DESKTOP_VARIANT: 'bundled', SYNAPSE_BUILD_COMMIT: 'a'.repeat(40) })).toBeNull()
 })

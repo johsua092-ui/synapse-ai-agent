@@ -8,7 +8,7 @@ const POLL_INTERVAL_MS = 250
 const POLL_ATTEMPTS = 40
 
 /**
- * The pending Hermes Cloud sign-in's authorize URL (for "browser didn't
+ * The pending Synapse Cloud sign-in's authorize URL (for "browser didn't
  * open? copy the link"), or null until main has one. Shared by Settings →
  * Gateway and the boot-failure recovery card.
  */
@@ -24,7 +24,7 @@ export function useCloudSignInLink(pending: boolean): null | string {
 
     void (async () => {
       for (let attempt = 0; attempt < POLL_ATTEMPTS && !cancelled; attempt++) {
-        const result = await window.hermesDesktop?.cloud?.loginUrl?.().catch(() => null)
+        const result = await window.synapseDesktop?.cloud?.loginUrl?.().catch(() => null)
 
         if (cancelled) {
           return
@@ -62,5 +62,5 @@ export async function copyCloudSignInLink(
 
 /** Abort a pending browser sign-in (closing the tab alone leaves it waiting). */
 export function cancelCloudSignIn(): void {
-  void window.hermesDesktop?.cloud?.cancelLogin?.().catch(() => undefined)
+  void window.synapseDesktop?.cloud?.cancelLogin?.().catch(() => undefined)
 }

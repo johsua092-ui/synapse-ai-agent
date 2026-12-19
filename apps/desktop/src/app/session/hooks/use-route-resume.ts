@@ -431,7 +431,7 @@ export function useRouteResume({
   const lastReconcileRef = useRef(preservedDraftReconcile)
   const routeOwner = routeOwnerForSession(routedSessionId, locationSearch)
 
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- one-shot browser history traversal target, not an atom mirror
+  // eslint-disable-next-line synapse-desktop/no-atom-mirrored-ref -- one-shot browser history traversal target, not an atom mirror
   useEffect(() => {
     if (typeof window === 'undefined') {
       return
@@ -457,7 +457,7 @@ export function useRouteResume({
     return () => window.removeEventListener('popstate', onPopstate)
   }, [])
 
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
+  // eslint-disable-next-line synapse-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
   useEffect(() => {
     const traversedHistory = readMatchingPopstateTraversal(popstateTargetRef)
     const currentRouteOwner = routeOwnerForSession(routedSessionId, locationSearch)
@@ -642,7 +642,7 @@ export function useRouteResume({
   // again. resumeSession clears resumeFailedSessionId on its next attempt; a
   // success keeps it clear (the effect's guard then no-ops), a repeat failure
   // re-arms it and we back off further, capped at MAX_RESUME_RETRIES.
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
+  // eslint-disable-next-line synapse-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
   useEffect(() => {
     // Detect the exhausted-latch armed->cleared edge for the current route. Only
     // resumeSession clears $resumeExhaustedSessionId (manual Retry / reconnect /

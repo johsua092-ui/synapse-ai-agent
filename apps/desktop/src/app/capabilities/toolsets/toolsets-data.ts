@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
 
-import { getToolsets, type ProfileScope, profileScopeKey } from '@/hermes'
+import { getToolsets, type ProfileScope, profileScopeKey } from '@/synapse'
 import { isDesktopToolsetVisible } from '@/lib/desktop-toolsets'
 import { normalize } from '@/lib/text'
-import type { EnvVarInfo, ToolsetInfo } from '@/types/hermes'
+import type { EnvVarInfo, ToolsetInfo } from '@/types/synapse'
 
 import { includesQuery, toolNames, toolsetDisplayLabel } from '../../settings/helpers'
 import type { KeyGroup } from '../../settings/keys-settings'

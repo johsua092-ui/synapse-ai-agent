@@ -74,7 +74,7 @@ def nous_bearer(monkeypatch, tmp_path):
     """Cloud credential path with a known bearer; no IdP configured."""
     for k in ("GATEWAY_RELAY_IDP_TOKEN_URL", "GATEWAY_RELAY_IDP_CLIENT_ID", "GATEWAY_RELAY_IDP_CLIENT_SECRET"):
         monkeypatch.delenv(k, raising=False)
-    monkeypatch.setenv("HERMES_CONFIG_INSTANCE_ID", INSTANCE)
+    monkeypatch.setenv("SYNAPSE_CONFIG_INSTANCE_ID", INSTANCE)
     resolved: list[Path] = []
 
     def token(home):
@@ -163,13 +163,13 @@ def test_plane_redirect_is_not_followed_with_the_bearer(monkeypatch, tmp_path, n
 def test_boot_fails_closed_on_forbidden_plane_url_without_retry(monkeypatch, tmp_path):
     """Through the real backend: a forbidden destination is a configuration error, so boot fails
     closed at once (no retry sleeps) and nothing is sent."""
-    from hermes_cli.config_backend import ConfigBackendUnavailable
+    from synapse_cli.config_backend import ConfigBackendUnavailable
     from plugins.config_backends import remote as remote_pkg
     from plugins.config_backends.remote import backend as backend_mod
 
     home = tmp_path / "home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     with StubPlane() as plane:
         for k, v in remote_env(plane).items():
             monkeypatch.setenv(k, v)
@@ -251,13 +251,13 @@ def test_display_url_drops_user_info(url, shown):
 
 def test_refused_url_never_echoes_user_info(monkeypatch, tmp_path):
     """The boot error, describe() and the destination errors show the URL without its user info."""
-    from hermes_cli.config_backend import ConfigBackendUnavailable
+    from synapse_cli.config_backend import ConfigBackendUnavailable
     from plugins.config_backends import remote as remote_pkg
     from plugins.config_backends.remote import backend as backend_mod
 
     home = tmp_path / "home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     monkeypatch.setenv(client.URL_ENV, USERINFO_URL)
     monkeypatch.setenv(client.INSTANCE_ENV, INSTANCE)
     monkeypatch.setattr(backend_mod.time, "sleep", lambda s: None)
@@ -284,7 +284,7 @@ def test_provenance_never_echoes_user_info(monkeypatch, tmp_path):
 
     home = tmp_path / "home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     with StubPlane() as plane:
         for k, v in remote_env(plane).items():
             monkeypatch.setenv(k, v)

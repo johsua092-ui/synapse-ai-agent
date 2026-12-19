@@ -1,10 +1,10 @@
-# GMI NEXUS — catalog entry for the Hermes plugin catalog.
+# GMI NEXUS — catalog entry for the Synapse plugin catalog.
 #
 # This is the file the pull request adds. It is added to
-# NousResearch/hermes-agent under plugin-catalog/gmi-nexus.yaml.
+# NousResearch/synapse-agent under plugin-catalog/gmi-nexus.yaml.
 #
 # It pins commit 7b2d8c5eb7578d73f4f58907f9ddfe5e2da58fe9 of
-# https://github.com/Joystonm/hermes-gmi-nexus
+# https://github.com/Joystonm/synapse-gmi-nexus
 # and installs the plugin from the plugins/gmi-nexus subdirectory of that
 # commit. That commit carries the tested plugin payload and the images.
 # The pin is deliberately not the branch head: it freezes one tested version,
@@ -27,28 +27,28 @@
 # `subdir` must match the directory the plugin lives in.
 
 name: gmi-nexus
-repo: https://github.com/Joystonm/hermes-gmi-nexus
+repo: https://github.com/Joystonm/synapse-gmi-nexus
 sha: 7b2d8c5eb7578d73f4f58907f9ddfe5e2da58fe9
 subdir: plugins/gmi-nexus
 title: GMI NEXUS
-description: "Adaptive intelligence layer for Hermes Agent over the live GMI Cloud model catalogue. A goal is understood, planned into steps, and each step is routed to the model that suits it from the catalogue read live at runtime, so a retired model stops being routable and a new one becomes routable without a code change. Results are evaluated against each step's own criteria, a failure is recovered on a different model with bounded retries, the verified outcome feeds the routing statistics, and the report says what ran, what it cost and what failed. Ships a vision module for screenshots and before/after comparison, a benchmarking arena whose results feed the router, a Dev Agent that writes and tests code through Hermes' own tools, and a creative engine for image, video and audio generation and editing. Also ships a web dashboard tab. No third-party dependencies; the key is read through Hermes' secret scope; a per-run ceiling, a rolling daily ceiling and an approval threshold are enforced before any request is submitted. Disclosure — Sends goals, prompts, files and images you or the model name, plus screenshots captured through Hermes' computer_use tool, to GMI Cloud (api.gmi-serving.com, console.gmicloud.ai) for paid inference and generation billed to your GMI account. Spend at or above approval_threshold_usd, or with no published price, asks for approval in Hermes' own prompt, under per-run and daily caps. Vision downloads model-supplied public image URLs on your machine before sending them. The Dev Agent writes files and runs test commands through Hermes' write_file and terminal tools."
+description: "Adaptive intelligence layer for Synapse Agent over the live GMI Cloud model catalogue. A goal is understood, planned into steps, and each step is routed to the model that suits it from the catalogue read live at runtime, so a retired model stops being routable and a new one becomes routable without a code change. Results are evaluated against each step's own criteria, a failure is recovered on a different model with bounded retries, the verified outcome feeds the routing statistics, and the report says what ran, what it cost and what failed. Ships a vision module for screenshots and before/after comparison, a benchmarking arena whose results feed the router, a Dev Agent that writes and tests code through Synapse' own tools, and a creative engine for image, video and audio generation and editing. Also ships a web dashboard tab. No third-party dependencies; the key is read through Synapse' secret scope; a per-run ceiling, a rolling daily ceiling and an approval threshold are enforced before any request is submitted. Disclosure — Sends goals, prompts, files and images you or the model name, plus screenshots captured through Synapse' computer_use tool, to GMI Cloud (api.gmi-serving.com, console.gmicloud.ai) for paid inference and generation billed to your GMI account. Spend at or above approval_threshold_usd, or with no published price, asks for approval in Synapse' own prompt, under per-run and daily caps. Vision downloads model-supplied public image URLs on your machine before sending them. The Dev Agent writes files and runs test commands through Synapse' write_file and terminal tools."
 maintainer: Joystonm
 tier: community
 category: models
-requires_hermes: ">=0.21.6"
-docs_url: https://github.com/Joystonm/hermes-gmi-nexus/blob/7b2d8c5eb7578d73f4f58907f9ddfe5e2da58fe9/plugins/gmi-nexus/README.md
+requires_synapse: ">=0.21.6"
+docs_url: https://github.com/Joystonm/synapse-gmi-nexus/blob/7b2d8c5eb7578d73f4f58907f9ddfe5e2da58fe9/plugins/gmi-nexus/README.md
 version: "1.0.0"
-image: https://raw.githubusercontent.com/Joystonm/hermes-gmi-nexus/7b2d8c5eb7578d73f4f58907f9ddfe5e2da58fe9/docs/banner.png
+image: https://raw.githubusercontent.com/Joystonm/synapse-gmi-nexus/7b2d8c5eb7578d73f4f58907f9ddfe5e2da58fe9/docs/banner.png
 screenshots:
-  - https://raw.githubusercontent.com/Joystonm/hermes-gmi-nexus/7b2d8c5eb7578d73f4f58907f9ddfe5e2da58fe9/docs/screenshots/nexus-01-overview.png
-  - https://raw.githubusercontent.com/Joystonm/hermes-gmi-nexus/7b2d8c5eb7578d73f4f58907f9ddfe5e2da58fe9/docs/screenshots/nexus-02-model-intelligence.png
-  - https://raw.githubusercontent.com/Joystonm/hermes-gmi-nexus/7b2d8c5eb7578d73f4f58907f9ddfe5e2da58fe9/docs/screenshots/nexus-03-arena.png
-  - https://raw.githubusercontent.com/Joystonm/hermes-gmi-nexus/7b2d8c5eb7578d73f4f58907f9ddfe5e2da58fe9/docs/screenshots/nexus-04-execution.png
-  - https://raw.githubusercontent.com/Joystonm/hermes-gmi-nexus/7b2d8c5eb7578d73f4f58907f9ddfe5e2da58fe9/docs/screenshots/nexus-05-multimodal.png
-  - https://raw.githubusercontent.com/Joystonm/hermes-gmi-nexus/7b2d8c5eb7578d73f4f58907f9ddfe5e2da58fe9/docs/screenshots/nexus-06-settings.png
+  - https://raw.githubusercontent.com/Joystonm/synapse-gmi-nexus/7b2d8c5eb7578d73f4f58907f9ddfe5e2da58fe9/docs/screenshots/nexus-01-overview.png
+  - https://raw.githubusercontent.com/Joystonm/synapse-gmi-nexus/7b2d8c5eb7578d73f4f58907f9ddfe5e2da58fe9/docs/screenshots/nexus-02-model-intelligence.png
+  - https://raw.githubusercontent.com/Joystonm/synapse-gmi-nexus/7b2d8c5eb7578d73f4f58907f9ddfe5e2da58fe9/docs/screenshots/nexus-03-arena.png
+  - https://raw.githubusercontent.com/Joystonm/synapse-gmi-nexus/7b2d8c5eb7578d73f4f58907f9ddfe5e2da58fe9/docs/screenshots/nexus-04-execution.png
+  - https://raw.githubusercontent.com/Joystonm/synapse-gmi-nexus/7b2d8c5eb7578d73f4f58907f9ddfe5e2da58fe9/docs/screenshots/nexus-05-multimodal.png
+  - https://raw.githubusercontent.com/Joystonm/synapse-gmi-nexus/7b2d8c5eb7578d73f4f58907f9ddfe5e2da58fe9/docs/screenshots/nexus-06-settings.png
 readme: true
 known_issues:
-  - The dashboard tab needs Hermes' web extra: pip install "hermes-agent[web]".
+  - The dashboard tab needs Synapse' web extra: pip install "synapse-agent[web]".
   - Needs a GMI Cloud account and API key. Catalogue reads are free, but inference and generation are billed by GMI Cloud at the model's published rate.
 capabilities:
   provides_tools:

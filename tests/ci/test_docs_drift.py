@@ -14,8 +14,8 @@ from pathlib import Path
 import pytest
 
 from cron.jobs import parse_schedule
-from hermes_cli.config_defaults import DEFAULT_CONFIG
-from hermes_cli.main import _build_cli_parser
+from synapse_cli.config_defaults import DEFAULT_CONFIG
+from synapse_cli.main import _build_cli_parser
 
 ROOT = Path(__file__).resolve().parents[2]
 CONTENT = ROOT / "apps" / "docs" / "content"
@@ -56,7 +56,7 @@ def test_detects_each_documentation_form(drift, monkeypatch):
     monkeypatch.setattr(drift, "config_leaves", lambda: [
         "agent.max_turns", "auxiliary.vision.timeout", "display.pet.size",
         "compression.threshold", "agent.secret_knob", "auxiliary.vision.api_key",
-        "providers.nous.models.hermes.timeout_seconds"])
+        "providers.nous.models.synapse.timeout_seconds"])
     monkeypatch.setattr(drift, "slash_commands", list)
     assert drift.find_gaps()["config"] == ["agent.secret_knob", "auxiliary.vision.api_key"]
 
@@ -103,7 +103,7 @@ def test_automation_cli_examples_parse_without_dispatch():
         for guide in ("user-guide/features/cron.md", "guides/pipe-script-output.md"):
             page = CONTENT / lang / guide
             text = page.read_text(encoding="utf-8").replace("\\\n", " ")
-            examples = re.findall(r"^hermes ((?:cron|send) .+)$", text, re.MULTILINE)
+            examples = re.findall(r"^synapse ((?:cron|send) .+)$", text, re.MULTILINE)
             assert examples, page
             for line in examples:
                 if "[..." in line:
@@ -122,4 +122,4 @@ def test_automation_cli_examples_parse_without_dispatch():
                     if args[:2] == ["cron", "create"]:
                         parse_schedule(parsed.schedule)
                 except (SystemExit, ValueError) as exc:
-                    pytest.fail(f"{page}: invalid CLI example: hermes {line} ({exc})")
+                    pytest.fail(f"{page}: invalid CLI example: synapse {line} ({exc})")

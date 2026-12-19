@@ -1,7 +1,7 @@
 """Keep the cached plan snapshot in step with what the gateway says on each reply.
 
-The pickers read a cached account snapshot (``hermes_cli.nous_account``) and a cached Nous catalog
-(``hermes_cli.models_pricing``), so a plan change made in the browser (upgrade, downgrade, cancel) or a
+The pickers read a cached account snapshot (``synapse_cli.nous_account``) and a cached Nous catalog
+(``synapse_cli.models_pricing``), so a plan change made in the browser (upgrade, downgrade, cancel) or a
 limit filling / resetting would only show after the next session opened. Every Nous reply already
 carries the usage-window headers, so this compares them with the snapshot and, only when they
 disagree, refreshes both caches once in the background. No extra call on an ordinary turn, and
@@ -17,7 +17,7 @@ from typing import Any, Optional
 logger = logging.getLogger(__name__)
 
 _lock = threading.Lock()
-# Both keyed by Hermes home: one process can serve several profiles, each with its own account.
+# Both keyed by Synapse home: one process can serve several profiles, each with its own account.
 _inflight: set[str] = set()
 # What the headers said the last time a refresh ran, and when. The portal can trail the gateway by a few
 # minutes (usage is ingested in batches), so the same mismatch is refreshed once per retry interval, not on
@@ -27,8 +27,8 @@ _RETRY_AFTER_S = 120.0
 
 
 def _profile_key() -> str:
-    from hermes_constants import hermes_home_key
-    return hermes_home_key()
+    from synapse_constants import synapse_home_key
+    return synapse_home_key()
 
 
 def _snapshot_full_ids(snapshot: Any) -> Optional[frozenset[str]]:
@@ -58,12 +58,12 @@ def plan_snapshot_is_stale(state: Any, snapshot: Any) -> bool:
 
 def _refresh(plan_changed: bool, key: str) -> None:
     try:
-        from hermes_cli.nous_account import get_nous_portal_account_info
+        from synapse_cli.nous_account import get_nous_portal_account_info
         if getattr(get_nous_portal_account_info(force_fresh=True), "source", None) == "error":
             _last_attempt.pop(key, None)  # a failed fetch (reported, not raised) is no attempt either
         if plan_changed:
             # The per-model chips (multiplier / Free) come with the catalog; refetch so they move with the plan.
-            from hermes_cli.models_pricing import get_pricing_for_provider
+            from synapse_cli.models_pricing import get_pricing_for_provider
             get_pricing_for_provider("nous", force_refresh=True)
     except Exception:
         logger.debug("plan sync ▸ refresh failed (fail-open)", exc_info=True)
@@ -82,12 +82,12 @@ def sync_plan_snapshot(state: Any) -> bool:
         if not getattr(state, "is_usage_window", False):
             # Non-window reply: only a cached window snapshot (a downgrade / cancel) can be stale. Peek the
             # raw cache first so every other account pays no auth-state read per reply.
-            from hermes_cli import nous_account
+            from synapse_cli import nous_account
             cached = nous_account._account_info_cache
             if cached is None or _snapshot_full_ids(cached[2]) is None:
                 _last_attempt.pop(key, None)
                 return False
-        from hermes_cli.nous_account import cached_nous_portal_account_info
+        from synapse_cli.nous_account import cached_nous_portal_account_info
         snapshot = cached_nous_portal_account_info(any_age=True)
         if not plan_snapshot_is_stale(state, snapshot):
             _last_attempt.pop(key, None)  # in step again: the next mismatch gets its own refresh
@@ -102,7 +102,7 @@ def sync_plan_snapshot(state: Any) -> bool:
                 return False
             _inflight.add(key)
             _last_attempt[key] = (seen, now)
-        # Under this profile's contextvars (its Hermes home and auth store), as the credits seed thread does.
+        # Under this profile's contextvars (its Synapse home and auth store), as the credits seed thread does.
         from agent.memory_provider import spawn_context_thread
         spawn_context_thread(_refresh, args=(plan_changed, key), name="nous-plan-sync").start()
         return True

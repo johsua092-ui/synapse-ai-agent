@@ -177,7 +177,7 @@ class MatrixCatchUp:
         self._skips = _NO_GRACE_SKIPS
 
     def prepare_store(self, client, store_dir, user_id, *, inbound: bool) -> None:
-        """A send-only adapter (cron delivery, ``hermes send``: no message handler) never reads, advances or
+        """A send-only adapter (cron delivery, ``synapse send``: no message handler) never reads, advances or
         removes the checkpoint, so a stopped gateway's offline backlog stays queued for the gateway."""
         self.active = bool(self.window and inbound)
         if self.active:

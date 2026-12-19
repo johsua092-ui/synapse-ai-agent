@@ -1,9 +1,9 @@
-"""Hermes execution environment backends: one BaseEnvironment ABC for running shell commands
+"""Synapse execution environment backends: one BaseEnvironment ABC for running shell commands
 in a specific context (local, Docker, SSH, Modal direct/Nous-managed, Daytona, Vercel Sandbox;
 plugin backends register through ``agent.terminal_env_registry``). ``terminal_tool._create_environment``
 selects the backend from TERMINAL_ENV."""
 
-from hermes_agent.compat.loaded_modules import rebind_loaded_modules
+from synapse_agent.compat.loaded_modules import rebind_loaded_modules
 
 rebind_loaded_modules(__name__)
 

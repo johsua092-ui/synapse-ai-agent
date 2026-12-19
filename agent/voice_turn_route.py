@@ -115,14 +115,14 @@ VOICE_LIVE_ASIDE_NOTE = (
 @dataclass(frozen=True)
 class VoiceAsideMode:
     """How words said aloud reach the turn. ``note`` frames them for the model; ``spoken_reply``: the
-    turn they become is a spoken (chained) voice turn, whose reply Hermes says itself."""
+    turn they become is a spoken (chained) voice turn, whose reply Synapse says itself."""
     note: str
     spoken_reply: bool
 
 
-# ``chained``: standard Voice Chat (STT -> Hermes -> TTS). Nobody has answered the user yet, and Hermes
+# ``chained``: standard Voice Chat (STT -> Synapse -> TTS). Nobody has answered the user yet, and Synapse
 # may still owe them an answer they never heard. ``live``: GPT-Live / Grok / Gemini Live. The live voice
-# already replied aloud; Hermes only applies the change to the task.
+# already replied aloud; Synapse only applies the change to the task.
 VOICE_ASIDE_MODES: dict[str, VoiceAsideMode] = {
     "chained": VoiceAsideMode(note=VOICE_ASIDE_NOTE, spoken_reply=True),
     "live": VoiceAsideMode(note=VOICE_LIVE_ASIDE_NOTE, spoken_reply=False),
@@ -219,7 +219,7 @@ def voice_turn_note(agent: Any) -> str:
 
 def _spoken_reply_note() -> str:
     try:
-        from hermes_cli.config import load_config_readonly
+        from synapse_cli.config import load_config_readonly
         voice = load_config_readonly().get("voice")
     except ImportError:
         return VOICE_TURN_NOTE
@@ -252,7 +252,7 @@ def _route_target(agent: Any, cfg: dict[str, Any]) -> Optional[dict[str, Any]]:
     if not base_url and provider == str(agent.provider or "").lower() and model == agent.model:
         return None
     # ``provider: openai`` means the user's OpenAI endpoint, as on every other auxiliary task.
-    from hermes_cli.runtime_provider_custom import expand_direct_api_alias
+    from synapse_cli.runtime_provider_custom import expand_direct_api_alias
     provider, base_url = expand_direct_api_alias(provider, base_url or None)
     return {**cfg, "provider": provider, "model": model, "base_url": base_url or ""}
 
@@ -337,7 +337,7 @@ def begin_voice_turn_route(agent: Any, messages: list[dict[str, Any]], system_pr
     if not (voice_turn or reasoning_only):
         return system_prompt
     from agent.auxiliary_task_config import _get_auxiliary_task_config
-    from hermes_constants import parse_reasoning_effort
+    from synapse_constants import parse_reasoning_effort
     cfg = _get_auxiliary_task_config(TASK)
     effort = parse_reasoning_effort(cfg.get("reasoning_effort"))
     target = None if reasoning_only else _route_target(agent, cfg)

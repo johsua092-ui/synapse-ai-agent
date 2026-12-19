@@ -1,7 +1,7 @@
 /** In-place single-row delta patchers for `$portalProjectSessions` (HADESK-357),
  *  kept out of `portal-projects.ts` so steady-state S5 deltas stay separate from
  *  project CRUD and paging state. */
-import type { SessionInfo } from '@/hermes'
+import type { SessionInfo } from '@/synapse'
 import { agentSidebarKey, type AgentSidebarOwner } from '@/store/agent-sidebar-preferences'
 import {
   $portalAgentProjects,

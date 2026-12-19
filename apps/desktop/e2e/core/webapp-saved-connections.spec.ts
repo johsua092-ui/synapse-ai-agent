@@ -16,8 +16,8 @@
  *  - removing the connection closes the relayed socket.
  *
  * Linux (the /proc ancestry walk, 127.0.0.0/8 aliases); needs the Webapp renderer
- * (`npm run build:webapp`) and a Chromium Playwright can launch (or HERMES_E2E_CHROMIUM).
- * HERMES_E2E_RELAY_VIDEO=<dir> records the tab.
+ * (`npm run build:webapp`) and a Chromium Playwright can launch (or SYNAPSE_E2E_CHROMIUM).
+ * SYNAPSE_E2E_RELAY_VIDEO=<dir> records the tab.
  */
 import { spawnSync } from 'node:child_process'
 import * as fs from 'node:fs'
@@ -52,8 +52,8 @@ const U = (n: number) => `U${n}-relay${nonce}`
 const A = (n: number) => `A${n}-relay${nonce}`
 const AI = (n: number) => `A${n}i-relay${nonce}`
 
-const PYTHON = process.env.HERMES_E2E_PYTHON || 'python3'
-const VIDEO_DIR = process.env.HERMES_E2E_RELAY_VIDEO || ''
+const PYTHON = process.env.SYNAPSE_E2E_PYTHON || 'python3'
+const VIDEO_DIR = process.env.SYNAPSE_E2E_RELAY_VIDEO || ''
 
 function freePort(host: string): Promise<number> {
   return new Promise((resolve, reject) => {
@@ -119,7 +119,7 @@ function forward(host: string, port: number): Promise<Server> {
 async function startGateway(label: string, host: string, password: null | string): Promise<Gateway> {
   const model = await startScriptedProvider()
   const sandbox = createCoreSandbox(label)
-  writeProviderHome(sandbox.hermesHome, model.url)
+  writeProviderHome(sandbox.synapseHome, model.url)
   const port = await freePort('127.0.0.1')
   const origin = `http://${host}:${port}`
   let config = `\nwebapp:\n  enabled: true\n  port: ${port}\n`
@@ -137,8 +137,8 @@ async function startGateway(label: string, host: string, password: null | string
       `dashboard:\n  basic_auth:\n    username: owner\n    password_hash: '${hash}'\n    secret: '${secret}'\n`
   }
 
-  fs.appendFileSync(path.join(sandbox.hermesHome, 'config.yaml'), config)
-  const started = run(sandbox, ['-m', 'hermes_cli.main', 'webapp', '--no-open', '--skip-build'])
+  fs.appendFileSync(path.join(sandbox.synapseHome, 'config.yaml'), config)
+  const started = run(sandbox, ['-m', 'synapse_cli.main', 'webapp', '--no-open', '--skip-build'])
   expect(started.code, started.output).toBe(0)
 
   // A plain gateway is reached at the address it binds; only the gated hub declares an alias.
@@ -147,7 +147,7 @@ async function startGateway(label: string, host: string, password: null | string
 
 /** The connections the hub's machine saved, as the store file holds them. */
 function savedConnections(gateway: Gateway): { id: string; label: string; url?: string }[] {
-  const file = path.join(gateway.sandbox.hermesHome, 'gateway-connections.json')
+  const file = path.join(gateway.sandbox.synapseHome, 'gateway-connections.json')
 
   return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')).connections : []
 }
@@ -180,11 +180,11 @@ test("a Webapp reaches a saved gateway through its own, with that gateway's save
     const hub = await startGateway('relay-hub', '127.0.0.2', password)
     gateways.push(hub)
     const mini = await startGateway('relay-mini', '127.0.0.1', null)
-    const miniToken = fs.readFileSync(path.join(mini.sandbox.hermesHome, 'webapp', 'session-token'), 'utf8').trim()
+    const miniToken = fs.readFileSync(path.join(mini.sandbox.synapseHome, 'webapp', 'session-token'), 'utf8').trim()
     gateways.push(mini)
     const ancestry = path.join(mini.sandbox.root, 'tool-ancestry.txt')
 
-    browser = await chromium.launch({ executablePath: process.env.HERMES_E2E_CHROMIUM || undefined })
+    browser = await chromium.launch({ executablePath: process.env.SYNAPSE_E2E_CHROMIUM || undefined })
 
     const context = await browser.newContext({
       viewport: { width: 1280, height: 820 },
@@ -289,11 +289,11 @@ test("a Webapp reaches a saved gateway through its own, with that gateway's save
 
     // Mini's host terminal and files, through the relay.
     const terminal = await page.evaluate(async () => {
-      const api = (window as any).hermesDesktop.terminal
+      const api = (window as any).synapseDesktop.terminal
       const session = await api.start({ cols: 100, restoreKey: 'relay-e2e', rows: 24 })
       let output = ''
       const off = api.onData(session.id, (chunk: string) => void (output += chunk))
-      await api.write(session.id, 'echo "home=$HERMES_HOME"\r')
+      await api.write(session.id, 'echo "home=$SYNAPSE_HOME"\r')
       const deadline = Date.now() + 20_000
 
       while (!/home=\//.test(output) && Date.now() < deadline) {
@@ -306,12 +306,12 @@ test("a Webapp reaches a saved gateway through its own, with that gateway's save
       return output
     })
 
-    expect(terminal).toContain(`home=${mini.sandbox.hermesHome}`)
+    expect(terminal).toContain(`home=${mini.sandbox.synapseHome}`)
     expect(
       socketUrls.some(url => url.startsWith(`ws://${hub.host}:`) && url.includes(`/api/relay/${id}/api/host-terminal`))
     ).toBe(true)
-    const listing = await page.evaluate(home => (window as any).hermesDesktop.readDir(home), mini.sandbox.hermesHome)
-    expect(JSON.stringify(listing)).toContain(`${mini.sandbox.hermesHome}/SOUL.md`)
+    const listing = await page.evaluate(home => (window as any).synapseDesktop.readDir(home), mini.sandbox.synapseHome)
+    expect(JSON.stringify(listing)).toContain(`${mini.sandbox.synapseHome}/SOUL.md`)
 
     // Nothing in the tab went to Mini's origin.
     expect(requests.filter(url => url.startsWith(mini.origin))).toEqual([])

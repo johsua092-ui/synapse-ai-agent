@@ -5,7 +5,7 @@ Env: SIMPLEX_WS_URL (required; default ws://127.0.0.1:5225) · SIMPLEX_ALLOWED_U
 contactIds — stable across renames, see ``/contacts``) · SIMPLEX_ALLOW_ALL_USERS ·
 SIMPLEX_AUTO_ACCEPT ('false' disables contact-request auto-accept; default true) ·
 SIMPLEX_GROUP_ALLOWED (group IDs or '*'; omit to ignore groups) · SIMPLEX_HOME_CHANNEL[_NAME] ·
-HERMES_SIMPLEX_TEXT_BATCH_DELAY (quiet seconds, default 0.8, merging rapid-fire inbound text).
+SYNAPSE_SIMPLEX_TEXT_BATCH_DELAY (quiet seconds, default 0.8, merging rapid-fire inbound text).
 Config (``platforms.simplex.extra``): files_folder — absolute path of the daemon's ``--files-folder``;
 the daemon reports received-attachment paths relative to it, so they are joined against this base.
 ``websockets`` is imported lazily so the plugin stays discoverable when the package is missing.
@@ -34,7 +34,7 @@ from gateway.platforms._shared import (
     platform_gate_env as _platform_gate_env, seed_extra_from_env as _seed_extra_from_env, send_error
 )
 from gateway.config import Platform, PlatformConfig
-from hermes_constants import hermes_home_key
+from synapse_constants import synapse_home_key
 from gateway.platforms.base import BasePlatformAdapter, SendResult, cache_image_from_url, describe_proxy_error, env_proxy_for_redaction
 from gateway.platforms.helpers import cancel_task
 from gateway.platforms.event import MessageEvent, MessageType, shared_sender_suffix
@@ -46,7 +46,7 @@ WS_RETRY_DELAY_INITIAL = 2.0
 WS_RETRY_DELAY_MAX = 60.0
 HEALTH_CHECK_INTERVAL = 30.0
 HEALTH_CHECK_STALE_THRESHOLD = 300.0
-_CORR_PREFIX = "hermes-"  # marks requests we sent so our own echoes can be ignored
+_CORR_PREFIX = "synapse-"  # marks requests we sent so our own echoes can be ignored
 _IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".gif", ".webp"}
 _AUDIO_EXTS = {".mp3", ".wav", ".ogg", ".m4a", ".aac", ".opus"}
 _VOICE_TAG_EXTS = {".ogg", ".mp3", ".wav", ".m4a", ".opus"}  # MEDIA: tags sent as voice notes
@@ -62,7 +62,7 @@ def _parse_comma_list(value: str) -> list[str]:
     return [v.strip() for v in value.split(",") if v.strip()]
 
 
-# (hermes home key, names) already warned about. Module-level: every reconnect builds a FRESH adapter
+# (synapse home key, names) already warned about. Module-level: every reconnect builds a FRESH adapter
 # (gateway/run_adapters.py), so an instance flag would re-warn on every retry while the daemon is down.
 _NAME_ALLOWLIST_WARNED: set = set()
 
@@ -77,7 +77,7 @@ def _warn_name_allowlist_entries() -> None:
     names = [u for u in entries if u and u != "*" and not u.isdigit()]
     if not names:
         return
-    key = (hermes_home_key(), frozenset(names))
+    key = (synapse_home_key(), frozenset(names))
     if key in _NAME_ALLOWLIST_WARNED:
         return
     _NAME_ALLOWLIST_WARNED.add(key)
@@ -224,7 +224,7 @@ class SimplexAdapter(BasePlatformAdapter):
         self._pending_responses: dict[str, asyncio.Future] = {}  # awaited command replies
         self._corr_counter = 0
         # SimpleX has no client-side split, so the split delay equals the plain one.
-        self._text_batch_delay_seconds = float(os.getenv("HERMES_SIMPLEX_TEXT_BATCH_DELAY", "0.8"))
+        self._text_batch_delay_seconds = float(os.getenv("SYNAPSE_SIMPLEX_TEXT_BATCH_DELAY", "0.8"))
         self._text_batch_split_delay_seconds = self._text_batch_delay_seconds
         logger.info(
             "SimpleX adapter initialized: url=%s auto_accept=%s groups=%s",
@@ -444,7 +444,7 @@ class SimplexAdapter(BasePlatformAdapter):
         self._timed_out_file_ids[key] = None
         while len(self._timed_out_file_ids) > self._max_timed_out_files:
             self._timed_out_file_ids.popitem(last=False)
-        pending["_hermes_deliver_without_file"] = True
+        pending["_synapse_deliver_without_file"] = True
         await self._safe_handle_chat_item(pending, "SimpleX: error delivering deferred file message")
 
     def _pop_pending_transfer(self, event_item: dict, file_id: int) -> tuple[Optional[str], Optional[dict]]:
@@ -495,10 +495,10 @@ class SimplexAdapter(BasePlatformAdapter):
         item_data = item.get("chatItem", {}) or {}
         item_data.setdefault("file", {})["fileSource"] = {"filePath": file_path}
         item["chatItem"] = item_data
-        item["_hermes_file_complete"] = True
+        item["_synapse_file_complete"] = True
         if key in self._timed_out_file_ids:
             del self._timed_out_file_ids[key]
-            item["_hermes_attachment_only"] = True  # caption already delivered by the wait timeout
+            item["_synapse_attachment_only"] = True  # caption already delivered by the wait timeout
         logger.info("SimpleX: file %s received, delivering", file_id)
         await self._safe_handle_chat_item(item, "SimpleX: error processing deferred file message")
 
@@ -549,8 +549,8 @@ class SimplexAdapter(BasePlatformAdapter):
         file_key = _file_key(chat_item, file_id) if file_id is not None else None
         if file_key is not None and file_key in self._delivered_file_ids:
             return None  # rcvFileComplete already delivered this file
-        if not chat_item.get("_hermes_deliver_without_file"):
-            if _file_needs_deferral(file_info, file_path, from_completion=bool(chat_item.get("_hermes_file_complete"))):
+        if not chat_item.get("_synapse_deliver_without_file"):
+            if _file_needs_deferral(file_info, file_path, from_completion=bool(chat_item.get("_synapse_file_complete"))):
                 if file_id is not None and file_key is not None and self._may_receive_file(chat_item):
                     await self._defer_file_item(file_key, chat_item, file_id)
                     return None
@@ -577,7 +577,7 @@ class SimplexAdapter(BasePlatformAdapter):
             return
         msg_type_str = msg_content.get("type", "") if isinstance(msg_content, dict) else ""
         text = msg_content.get("text", "") if msg_type_str in _TEXT_BEARING_TYPES else ""
-        attachment_only = bool(chat_item.get("_hermes_attachment_only"))
+        attachment_only = bool(chat_item.get("_synapse_attachment_only"))
         if attachment_only:
             text = ""  # caption already delivered by the wait timeout; still deliver the file
         if not text and not attachment_only and msg_type_str not in ("image", "file", "voice"):
@@ -887,7 +887,7 @@ async def _standalone_send(
     thread_id: Optional[str] = None, media_files: Optional[list[str]] = None, force_document: bool = False,
 ) -> dict[str, Any]:
     """Ephemeral WebSocket send for ``gateway/outbound/send`` when the gateway runner is not in
-    this process (``hermes cron``). ``thread_id``/``force_document`` are signature parity only;
+    this process (``synapse cron``). ``thread_id``/``force_document`` are signature parity only;
     ``media_files`` is accepted but only the text body is delivered — SimpleX file transfers need
     the daemon's filesystem-backed flow, which an ephemeral connection cannot drive safely."""
     try:
@@ -919,10 +919,10 @@ _SETUP_PROMPTS = (
 
 
 def interactive_setup() -> None:
-    """``hermes setup gateway`` → SimpleX wizard (writes ``~/.hermes/.env``); CLI helpers are lazy-imported."""
-    from hermes_cli.config import get_env_value, save_env_value
-    from hermes_cli.cli_output import print_header, print_info, prompt
-    from hermes_cli.setup_platforms import declines_reconfigure
+    """``synapse setup gateway`` → SimpleX wizard (writes ``~/.synapse/.env``); CLI helpers are lazy-imported."""
+    from synapse_cli.config import get_env_value, save_env_value
+    from synapse_cli.cli_output import print_header, print_info, prompt
+    from synapse_cli.setup_platforms import declines_reconfigure
     print_header("SimpleX Chat")
     if declines_reconfigure("SimpleX", "Reconfigure SimpleX?", "SIMPLEX_WS_URL"):
         return
@@ -940,8 +940,8 @@ def interactive_setup() -> None:
 def register(ctx) -> None:
     ctx.register_platform(
         name="simplex", label="SimpleX Chat", adapter_factory=lambda cfg: SimplexAdapter(cfg),
-        dashboard_description="Talk to Hermes over SimpleX Chat via a local simplex-chat daemon.",
-        docs_url="https://hermes-agent.nousresearch.com/docs/user-guide/messaging/simplex",
+        dashboard_description="Talk to Synapse over SimpleX Chat via a local simplex-chat daemon.",
+        docs_url="https://synapse-agent.nousresearch.com/docs/user-guide/messaging/simplex",
         check_fn=check_requirements, validate_config=validate_config, is_connected=is_connected,
         required_env=["SIMPLEX_WS_URL"],
         install_hint=("pip install websockets   # SimpleX adapter requires the websockets package"),

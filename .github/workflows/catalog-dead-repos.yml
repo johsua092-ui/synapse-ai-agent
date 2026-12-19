@@ -1,7 +1,7 @@
 name: Catalog dead repos
 
 # Weekly: delist plugin-catalog entries whose repository was deleted or whose pinned commit is
-# gone (force-pushed away), since `hermes plugins install` can no longer install them. Delisting
+# gone (force-pushed away), since `synapse plugins install` can no longer install them. Delisting
 # deletes the entry file (plugin-catalog/README.md "Delisting"); it never touches removed.yaml.
 #
 # The script refuses to delist anything when a lookup does not answer cleanly or when too many
@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   delist:
-    if: github.repository == 'NousResearch/hermes-agent'
+    if: github.repository == 'NousResearch/synapse-agent'
     runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 20
     environment: trusted-automation

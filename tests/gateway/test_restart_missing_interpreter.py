@@ -22,14 +22,14 @@ import gateway.run as gateway_run
 from gateway import restart_launch
 from gateway.platforms.event import MessageEvent, MessageType
 from gateway.run_shutdown import GatewayShutdownMixin
-from hermes_cli._launchers import live_restart_runtime
+from synapse_cli._launchers import live_restart_runtime
 from tests.gateway.restart_test_helpers import (
     RestartTestAdapter,
     make_restart_runner,
     make_restart_source,
 )
 
-PACKAGE = "NousResearchInc.HermesAgent"
+PACKAGE = "NousResearchInc.SynapseAgent"
 PUBLISHER = "sznbd6dv1j3v4"
 OLD = f"{PACKAGE}_2026.100.0.0_x64__{PUBLISHER}"
 NEW = f"{PACKAGE}_2026.200.0.0_x64__{PUBLISHER}"
@@ -39,8 +39,8 @@ APPS = r"C:\Program Files\WindowsApps"
 PAYLOAD = r"app\resources\agent-payload"
 PYTHON_MEMBER = PAYLOAD + r"\tools\python-3.14\python.exe"
 CHECKOUT_FILES = (
-    PAYLOAD + r"\hermes_cli\__init__.py",
-    PAYLOAD + r"\hermes_bootstrap.py",
+    PAYLOAD + r"\synapse_cli\__init__.py",
+    PAYLOAD + r"\synapse_bootstrap.py",
 )
 ENVIRON = {"ProgramW6432": r"C:\Program Files"}
 
@@ -120,7 +120,7 @@ def test_live_restart_runtime_refuses_other_publishers_and_packages():
 @pytest.mark.asyncio
 async def test_restart_command_aborts_before_markers_when_no_launcher_can_be_planned(tmp_path, monkeypatch):
     """/restart must keep the gateway running (and say why) when no relaunch command exists."""
-    monkeypatch.setattr(gateway_run, "_hermes_home", tmp_path)
+    monkeypatch.setattr(gateway_run, "_synapse_home", tmp_path)
     monkeypatch.setattr("gateway.restart.is_container_restart_context", lambda: False)
     monkeypatch.setattr("gateway.restart.is_gateway_supervisor_process", lambda: False)
     monkeypatch.setattr(restart_launch, "plan_detached_restart", lambda *_args, **_kwargs: None)
@@ -147,7 +147,7 @@ async def test_restart_command_aborts_before_markers_when_no_launcher_can_be_pla
 
 def _plan_for(tmp_path: Path):
     return restart_launch.DetachedRestart(
-        command=("hermes.exe",),
+        command=("synapse.exe",),
         watcher_python=str(tmp_path / "python.exe"),
         project_root=str(tmp_path),
     )
@@ -172,7 +172,7 @@ def test_spawn_windows_restart_watcher_returns_false_after_both_spawns_fail(monk
 
     _patched_spawn(monkeypatch, tmp_path, failing_popen)
 
-    assert GatewayShutdownMixin._spawn_windows_restart_watcher(["hermes.exe"], 7, 1.0) is False
+    assert GatewayShutdownMixin._spawn_windows_restart_watcher(["synapse.exe"], 7, 1.0) is False
     assert len(calls) == 2  # the run-job spawn and the no-breakaway retry
 
 
@@ -187,7 +187,7 @@ def test_spawn_windows_restart_watcher_returns_true_when_the_retry_succeeds(monk
 
     _patched_spawn(monkeypatch, tmp_path, flaky_popen)
 
-    assert GatewayShutdownMixin._spawn_windows_restart_watcher(["hermes.exe"], 7, 1.0) is True
+    assert GatewayShutdownMixin._spawn_windows_restart_watcher(["synapse.exe"], 7, 1.0) is True
     assert len(calls) == 2
 
 
@@ -208,7 +208,7 @@ def test_spawn_windows_restart_watcher_is_false_without_a_live_interpreter(monke
 async def test_launch_detached_restart_command_returns_false_without_plan(monkeypatch):
 
     runner, _adapter = make_restart_runner()
-    monkeypatch.setattr(gateway_run, "_resolve_hermes_bin", lambda: [sys.executable])
+    monkeypatch.setattr(gateway_run, "_resolve_synapse_bin", lambda: [sys.executable])
     monkeypatch.setattr(restart_launch, "plan_detached_restart", lambda *_args, **_kwargs: None)
 
     assert await runner._launch_detached_restart_command() is False

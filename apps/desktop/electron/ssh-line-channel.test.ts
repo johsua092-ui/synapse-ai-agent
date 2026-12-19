@@ -67,11 +67,11 @@ describe('createChildLineStream', () => {
     const stream = createChildLineStream(child)
     const closes: any[] = []
     stream.onClose(info => closes.push(info))
-    child.stderr.write('hermes: error: argument\n')
+    child.stderr.write('synapse: error: argument\n')
     await tick()
     child.exit(2)
     child.exit(2)
-    expect(closes).toEqual([{ code: 2, stderr: 'hermes: error: argument' }])
+    expect(closes).toEqual([{ code: 2, stderr: 'synapse: error: argument' }])
     expect(() => stream.write('x')).toThrow('closed')
     // A listener added after close still hears it.
     const late: any[] = []
@@ -242,7 +242,7 @@ describe('createSshLineChannel', () => {
       open: () => {
         const child = fakeChild()
         child.stdin.on('finish', () => child.exit(0))
-        setTimeout(() => child.stdout.write('usage: hermes\n'), 1)
+        setTimeout(() => child.stdout.write('usage: synapse\n'), 1)
 
         return createChildLineStream(child)
       }
@@ -287,13 +287,13 @@ describe('SshConnection.openLines', () => {
 
     const conn: any = new SshConnection({ host: 'box', user: 'me' }, { spawnFn, mux: true, controlDir: '/tmp/d', sshBinary: '/usr/bin/ssh' })
     conn._posixRemote = true
-    const stream: RemoteLineStream = conn.openLines("hermes gateway tickets --serve --json")
+    const stream: RemoteLineStream = conn.openLines("synapse gateway tickets --serve --json")
 
     expect(calls).toHaveLength(1)
     expect(calls[0].command).toBe('/usr/bin/ssh')
     expect(calls[0].options.stdio).toEqual(['pipe', 'pipe', 'pipe'])
     expect(calls[0].args).toContain(`ControlPath=${conn.controlPath}`)
-    expect(calls[0].args.at(-1)).toMatch(/^sh -c '.*hermes gateway tickets --serve --json.*'$/)
+    expect(calls[0].args.at(-1)).toMatch(/^sh -c '.*synapse gateway tickets --serve --json.*'$/)
     expect(conn._lineStreams.size).toBe(1)
 
     const closes: any[] = []
@@ -307,7 +307,7 @@ describe('SshConnection.openLines', () => {
     const spawnFn = vi.fn(() => fakeChild())
     const conn: any = new SshConnection({ host: 'box', user: 'me' }, { spawnFn, mux: false })
     await conn.close()
-    expect(() => conn.openLines('hermes gateway tickets --serve --json')).toThrow('closed')
+    expect(() => conn.openLines('synapse gateway tickets --serve --json')).toThrow('closed')
     expect(spawnFn).not.toHaveBeenCalled()
   })
 
@@ -316,7 +316,7 @@ describe('SshConnection.openLines', () => {
     const spawnFn = vi.fn(() => child)
     const conn: any = new SshConnection({ host: 'box', user: 'me' }, { spawnFn, mux: false })
     conn._posixRemote = false
-    conn.openLines('hermes gateway tickets --serve --json')
-    expect((spawnFn.mock.calls[0] as any)[1].at(-1)).toBe('hermes gateway tickets --serve --json')
+    conn.openLines('synapse gateway tickets --serve --json')
+    expect((spawnFn.mock.calls[0] as any)[1].at(-1)).toBe('synapse gateway tickets --serve --json')
   })
 })

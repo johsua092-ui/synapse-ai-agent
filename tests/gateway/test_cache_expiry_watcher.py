@@ -333,8 +333,8 @@ def test_an_off_turn_compaction_moves_the_viewers_context_meter():
     from agent.conversation_compression_manual import estimate_request_tokens
     from agent.usage_anchor import anchored_context_tokens
     from gateway.session_usage import publish_compacted_context
-    from hermes_cli.gateway_agent import GatewayAgent
-    from hermes_cli.gateway_connection import GatewayConnection
+    from synapse_cli.gateway_agent import GatewayAgent
+    from synapse_cli.gateway_connection import GatewayConnection
     from tui_gateway.contracts.events import SessionUsagePayload
 
     published = []

@@ -30,12 +30,12 @@ afterEach(() => {
   $terminals.set([])
   $activeTerminalId.set(null)
   $terminalInjection.set(null)
-  delete (window as { hermesDesktop?: unknown }).hermesDesktop
-  delete document.documentElement.dataset.hermesDesktopHost
+  delete (window as { synapseDesktop?: unknown }).synapseDesktop
+  delete document.documentElement.dataset.synapseDesktopHost
 })
 
 it('a provider disconnect for This device runs in a This device shell, never in the remote tab in front', () => {
-  ;(window as { hermesDesktop?: unknown }).hermesDesktop = { terminal: {} }
+  ;(window as { synapseDesktop?: unknown }).synapseDesktop = { terminal: {} }
   $connectionsRegistry.set(registry)
   $terminals.set([{ auto: true, connectionId: 'homelab', cwd: '', id: 'remote-tab', kind: 'user', title: 'bash' }])
   $activeTerminalId.set('remote-tab')
@@ -52,7 +52,7 @@ it('a provider disconnect for This device runs in a This device shell, never in 
 })
 
 it('a disconnect is queued for the one tab it picked, not whichever same-machine tab is in front', () => {
-  ;(window as { hermesDesktop?: unknown }).hermesDesktop = { terminal: {} }
+  ;(window as { synapseDesktop?: unknown }).synapseDesktop = { terminal: {} }
   $connectionsRegistry.set(registry)
   $terminals.set([
     { auto: true, connectionId: 'homelab', cwd: '', id: 'idle', kind: 'user', title: 'bash' },
@@ -65,8 +65,8 @@ it('a disconnect is queued for the one tab it picked, not whichever same-machine
 })
 
 it('the Webapp runs a disconnect on the settings machine through its relay, never in the tab in front on another', () => {
-  document.documentElement.dataset.hermesDesktopHost = 'browser'
-  ;(window as { hermesDesktop?: unknown }).hermesDesktop = { terminal: {} }
+  document.documentElement.dataset.synapseDesktopHost = 'browser'
+  ;(window as { synapseDesktop?: unknown }).synapseDesktop = { terminal: {} }
   $terminals.set([{ auto: true, connectionId: 'mini', cwd: '', id: 'mini-tab', kind: 'user', title: 'bash' }])
   $activeTerminalId.set('mini-tab')
 

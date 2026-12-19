@@ -30,7 +30,7 @@ def _j(raw: str) -> dict:
 def _bind_local(monkeypatch, tmp_path):
     monkeypatch.setenv("TERMINAL_ENV", "local")
     monkeypatch.setenv("TERMINAL_CWD", str(tmp_path))
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / ".synapse"))
 
 
 class _StubSearchEnv:
@@ -156,8 +156,8 @@ def test_auto_multiline_zero_match_hints_and_multipath_search(tmp_path, monkeypa
     r_multi = ops.search("TOKEN_ALPHA", path=f"{proj}, {other}, {tmp_path / 'nope'}", target="content")
     assert r_multi.error is None and r_multi.total_count == 2
 
-    # Blank path normalizes to '.'; secret token in HERMES_HOME config redacted in search results.
-    home = tmp_path / ".hermes"
+    # Blank path normalizes to '.'; secret token in SYNAPSE_HOME config redacted in search results.
+    home = tmp_path / ".synapse"
     home.mkdir(exist_ok=True)
     synth = "3JcQ1UqZ8mNp4Rt6vWx2Yb9Ad0Ef7Gh5Ij2kS"
     (home / "config.yaml").write_text(f"ADS_API_TOKEN: {synth}\n", encoding="utf-8")
@@ -197,7 +197,7 @@ def test_auto_multiline_zero_match_hints_and_multipath_search(tmp_path, monkeypa
 
 
 def _completeness_proj(tmp_path, monkeypatch) -> Path:
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / ".synapse"))
     proj = tmp_path / "proj"
     proj.mkdir()
     for name, hits in (("one.py", 1), ("two.py", 3), ("three.py", 2)):
@@ -403,7 +403,7 @@ def test_long_line_preview_shows_the_match_not_the_line_start(tmp_path):
 
 
 def test_hidden_probe_names_local_ignored_files_and_prunes_dependency_trees(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / ".synapse"))
     if shutil.which("rg") is None:
         pytest.skip("rg not installed")
     d = tmp_path / "proj"

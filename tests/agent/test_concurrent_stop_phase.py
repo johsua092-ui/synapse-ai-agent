@@ -49,8 +49,8 @@ def test_stop_mid_batch_separates_never_started_from_in_flight(agent, monkeypatc
 
     # Whichever worker takes the admission lock first, the other is not parked behind the held admission.
     monkeypatch.setattr("agent.tool_executor._authorization_gate_lock_timeout", lambda: 0.2)
-    monkeypatch.setattr("hermes_cli.lifecycle.invoke_hook", lambda name, **kw: hooks.append((name, kw)) or [])
-    monkeypatch.setattr("hermes_cli.lifecycle.has_hook", lambda name: True)
+    monkeypatch.setattr("synapse_cli.lifecycle.invoke_hook", lambda name, **kw: hooks.append((name, kw)) or [])
+    monkeypatch.setattr("synapse_cli.lifecycle.has_hook", lambda name: True)
     calls = [_mock_tool_call(name="web_search", arguments='{"q":"x"}', call_id=c) for c in ("c1", "c2")]
     messages = []
     try:
@@ -84,8 +84,8 @@ def test_stop_mid_batch_separates_never_started_from_in_flight(agent, monkeypatc
 
 def _capture_hooks(monkeypatch) -> list:
     hooks: list = []
-    monkeypatch.setattr("hermes_cli.lifecycle.invoke_hook", lambda name, **kw: hooks.append((name, kw)) or [])
-    monkeypatch.setattr("hermes_cli.lifecycle.has_hook", lambda name: True)
+    monkeypatch.setattr("synapse_cli.lifecycle.invoke_hook", lambda name, **kw: hooks.append((name, kw)) or [])
+    monkeypatch.setattr("synapse_cli.lifecycle.has_hook", lambda name: True)
     return hooks
 
 

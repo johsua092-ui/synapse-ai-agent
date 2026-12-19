@@ -15,7 +15,7 @@ export const esPersonalities: PersonalitiesTranslations = {
   descriptionPlaceholder: 'Una nota breve para las listas de personalidades',
   optional: 'opcional',
   systemPrompt: 'Prompt del sistema',
-  systemPromptPlaceholder: 'Describe cómo debe hablar y comportarse Hermes.',
+  systemPromptPlaceholder: 'Describe cómo debe hablar y comportarse Synapse.',
   errors: {
     nameRequired: 'Escribe un nombre.',
     nameInvalid: 'Usa una sola palabra: letras, números, - o _.',
@@ -28,5 +28,5 @@ export const esPersonalities: PersonalitiesTranslations = {
   deleteTitle: name => `¿Eliminar la personalidad ${name}?`,
   deleteDescription: 'Si está seleccionada, los chats nuevos vuelven a no tener personalidad.',
   deleteUnsupported:
-    'Este agente no puede eliminar personalidades desde aquí: su Hermes es más antiguo o un gestor de paquetes administra su configuración. Quita la entrada donde se guarda su configuración.'
+    'Este agente no puede eliminar personalidades desde aquí: su Synapse es más antiguo o un gestor de paquetes administra su configuración. Quita la entrada donde se guarda su configuración.'
 }

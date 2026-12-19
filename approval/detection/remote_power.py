@@ -1,6 +1,6 @@
 """Shutdown or reboot sent to another machine over ``ssh`` (approval prompt, not the hardline floor).
 
-The hardline floor protects the machine Hermes runs on, so the text ssh hands to a remote shell is
+The hardline floor protects the machine Synapse runs on, so the text ssh hands to a remote shell is
 not floored. Powering off another machine is still a step the user should see first: the remote
 command is read the way ssh builds it (arguments after the host, joined with spaces) and checked
 against the local power rules, so their wrappers, paths and the ``sudo -l`` listing excuse apply.

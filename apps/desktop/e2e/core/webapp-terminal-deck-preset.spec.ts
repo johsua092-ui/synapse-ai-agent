@@ -70,8 +70,8 @@ async function readDeckGeometry(page: Page): Promise<DeckGeometry> {
 
 async function readPortalLayoutSnapshot(page: Page): Promise<{ activePreset: null | string; sessionsPanes: string[] }> {
   return page.evaluate(() => {
-    const activePreset = window.localStorage.getItem('hermes.desktop.layoutPreset.active.portal')
-    const rawTree = window.localStorage.getItem('hermes.desktop.layoutTree.v2.portal')
+    const activePreset = window.localStorage.getItem('synapse.desktop.layoutPreset.active.portal')
+    const rawTree = window.localStorage.getItem('synapse.desktop.layoutTree.v2.portal')
     const sessionsPanes: string[] = []
 
     const walk = (node: unknown) => {
@@ -211,12 +211,12 @@ async function verifyClassicTerminalDeck(page: Page): Promise<void> {
 
 test('Terminal deck opens and preserves the bottom terminal in Redesigned UI and Classic (HADESK-461)', async () => {
   await withWebapp('terminal-deck-preset', async (sandbox, _provider, browser) => {
-    seedUiPreferences(sandbox.hermesHome, {
+    seedUiPreferences(sandbox.synapseHome, {
       ...DISCOVERY_SPLASHES_SEEN,
-      'hermes-desktop-mode-v1': 'dark',
-      'hermes-desktop-tips-enabled-v1': 'false',
-      'hermes.desktop.agentShell.v1': 'true',
-      'hermes.desktop.interfaceMode.v1': 'advanced'
+      'synapse-desktop-mode-v1': 'dark',
+      'synapse-desktop-tips-enabled-v1': 'false',
+      'synapse.desktop.agentShell.v1': 'true',
+      'synapse.desktop.interfaceMode.v1': 'advanced'
     })
 
     const context = await browser.newContext({

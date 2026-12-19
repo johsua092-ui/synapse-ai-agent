@@ -66,7 +66,7 @@ export async function bootRenderer<T>(loadApp: () => Promise<T>): Promise<T> {
   if (typeof window !== 'undefined') {
     captureOwnPreferences()
     setBrowserUiPreferencesBootSnapshot(null)
-    const nativeSnapshot = window.hermesDesktop?.uiPreferences?.snapshot
+    const nativeSnapshot = window.synapseDesktop?.uiPreferences?.snapshot
     const snapshot = nativeSnapshot ?? (await browserSnapshot())
 
     if (!nativeSnapshot && snapshot) {

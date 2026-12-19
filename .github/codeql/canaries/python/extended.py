@@ -32,7 +32,7 @@ def tarslip(archive: str):
 
 
 def world_writable(path: str):
-    """EXPECT ALERT (hermes/py/overly-permissive-file)."""
+    """EXPECT ALERT (synapse/py/overly-permissive-file)."""
     os.chmod(path, 0o777)
 
 
@@ -57,7 +57,7 @@ def group_writable(log_path: str) -> int:
 
 
 def group_writable_world_readable(log_path: str):
-    """EXPECT ALERT (hermes/py/overly-permissive-file): the group can write it, though others only read."""
+    """EXPECT ALERT (synapse/py/overly-permissive-file): the group can write it, though others only read."""
     os.chmod(log_path, 0o664)
 
 

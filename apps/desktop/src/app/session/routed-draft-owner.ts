@@ -1,4 +1,4 @@
-import { LOCAL_CONNECTION_ID } from '@hermes/shared'
+import { LOCAL_CONNECTION_ID } from '@synapse/shared'
 
 import type { ParsedSessionRouteOwner } from '@/app/routes'
 import { beginProfilePick } from '@/store/default-profile'

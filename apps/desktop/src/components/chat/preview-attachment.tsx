@@ -17,7 +17,7 @@ import { $previewTabSources, closePreviewForSource, openPreview } from '@/store/
 type LocalTargetState = { path: string; type: 'directory' | 'file' } | { type: 'missing' } | null
 
 async function classifyLocalTarget(rawTarget: string, cwd?: string | null): Promise<LocalTargetState> {
-  const bridge = window.hermesDesktop
+  const bridge = window.synapseDesktop
 
   // Only the Electron host's filesystem is knowable here; a remote backend's
   // paths are not on this machine, so they keep the gateway-backed actions.
@@ -70,7 +70,7 @@ export function PreviewAttachment({ target }: { target: string }) {
   cwdRef.current = cwd
   targetRef.current = target
 
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
+  // eslint-disable-next-line synapse-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
   useEffect(() => {
     mountedRef.current = true
 
@@ -80,7 +80,7 @@ export function PreviewAttachment({ target }: { target: string }) {
     }
   }, [])
 
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
+  // eslint-disable-next-line synapse-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
   useEffect(() => {
     requestTokenRef.current += 1
     setOpening(false)
@@ -112,13 +112,13 @@ export function PreviewAttachment({ target }: { target: string }) {
 
     try {
       if (directory) {
-        const result = await window.hermesDesktop?.openDir?.(path)
+        const result = await window.synapseDesktop?.openDir?.(path)
 
         if (!result?.ok) {
           throw new Error(result?.error || `Could not open directory: ${path}`)
         }
       } else {
-        const revealed = await window.hermesDesktop?.revealPath?.(path)
+        const revealed = await window.synapseDesktop?.revealPath?.(path)
 
         if (revealed === false) {
           throw new Error(`${path} — ${t.fileMenu.revealMissing}`)

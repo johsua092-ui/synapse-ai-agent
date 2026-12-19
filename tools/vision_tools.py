@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Any, Awaitable, Callable, Dict, NamedTuple, Optional
 from urllib.parse import urlparse
 import httpx
-from hermes_dir_acl import make_user_dir
+from synapse_dir_acl import make_user_dir
 
 # ``agent.auxiliary_client`` costs ~50 ms cold; only the handlers need it. Both names stay
 # module attributes so tests can patch ``tools.vision_tools.async_call_llm`` (truthy-skip: mocks win).
@@ -34,7 +34,7 @@ def _load_auxiliary_client() -> None:
         extract_content_or_reasoning = extract_content_or_reasoning or _aux.extract_content_or_reasoning
 
 
-from hermes_constants import get_hermes_dir
+from synapse_constants import get_synapse_dir
 from terminal_backends.credential_files import to_agent_visible_cache_path
 from tools.debug_helpers import DebugSession
 from tools.website_policy import check_website_access
@@ -67,7 +67,7 @@ _debug = DebugSession("vision_tools", env_var="VISION_TOOLS_DEBUG")
 def _cfg_auxiliary(*keys: str, default=None):
     """``auxiliary.<keys...>`` from config.yaml; ``default`` when config is unavailable."""
     try:
-        from hermes_cli.config import cfg_get, load_config
+        from synapse_cli.config import cfg_get, load_config
         return cfg_get(load_config(), "auxiliary", *keys, default=default)
     except Exception:
         return default
@@ -87,7 +87,7 @@ def _read_vision_setting(env_var: str, key: str, cast, minimum=None):
 
 
 # HTTP download timeout (separate from ``auxiliary.vision.timeout``, which governs the LLM call).
-_VISION_DOWNLOAD_TIMEOUT = _read_vision_setting("HERMES_VISION_DOWNLOAD_TIMEOUT", "download_timeout", float)
+_VISION_DOWNLOAD_TIMEOUT = _read_vision_setting("SYNAPSE_VISION_DOWNLOAD_TIMEOUT", "download_timeout", float)
 if _VISION_DOWNLOAD_TIMEOUT is None:
     _VISION_DOWNLOAD_TIMEOUT = 30.0
 
@@ -110,8 +110,8 @@ def _detect_host_cpus() -> int:
 
 
 def _resolve_vision_cpu_workers() -> int:
-    """HERMES_VISION_MAX_CONCURRENCY → ``auxiliary.vision.max_concurrency`` → host cores (< 1 ignored)."""
-    val = _read_vision_setting("HERMES_VISION_MAX_CONCURRENCY", "max_concurrency", int, minimum=1)
+    """SYNAPSE_VISION_MAX_CONCURRENCY → ``auxiliary.vision.max_concurrency`` → host cores (< 1 ignored)."""
+    val = _read_vision_setting("SYNAPSE_VISION_MAX_CONCURRENCY", "max_concurrency", int, minimum=1)
     return val or _detect_host_cpus()
 
 
@@ -159,13 +159,13 @@ _DOWNLOAD_USER_AGENT = (
 def _managed_install() -> bool:
     """True when a package manager (NixOS) owns this install's modes.
 
-    Mirrors the check ``hermes_cli.config._secure_dir`` makes internally, read
+    Mirrors the check ``synapse_cli.config._secure_dir`` makes internally, read
     here so the *creation* mode honours the same carve-out as reconciliation.
     Import is local and failure means "not managed": an unimportable config
     module is the single-user source-install case, where 0700 is correct.
     """
     try:
-        from hermes_cli.config import is_managed
+        from synapse_cli.config import is_managed
 
         return bool(is_managed())
     except Exception:  # pragma: no cover - defensive
@@ -173,23 +173,23 @@ def _managed_install() -> bool:
 
 
 def _secure_cache_dir(new_subpath: str, old_name: str) -> Path:
-    """Resolve a Hermes media-cache dir, creating it owner-only (0700).
+    """Resolve a Synapse media-cache dir, creating it owner-only (0700).
 
     A downloaded image or video is as sensitive as whatever the user pointed
     the agent at — a private attachment, an internal screenshot, a document
     scan. Created with a bare ``mkdir(parents=True, exist_ok=True)`` these
     inherited the umask and landed 0755, readable by every other local
-    account. ``HERMES_HOME`` is 0700 by default so default-config exposure is
-    narrow; the concrete scenario is the documented ``HERMES_HOME_MODE=0701``
+    account. ``SYNAPSE_HOME`` is 0700 by default so default-config exposure is
+    narrow; the concrete scenario is the documented ``SYNAPSE_HOME_MODE=0701``
     hatch (letting nginx/caddy traverse to a served subdirectory), where a
     0755 child really is world-readable.
 
     The mode is passed to ``mkdir`` so it is set *at creation*, leaving no
     window where the directory sits world-readable before a follow-up chmod.
-    Policy is then reconciled through ``hermes_cli.config._secure_dir`` — the
+    Policy is then reconciled through ``synapse_cli.config._secure_dir`` — the
     house helper — rather than a hand-rolled chmod, which is what keeps this
     correct off a single-user desktop: managed/NixOS installs are skipped,
-    ``HERMES_HOME_MODE`` stays honoured, and ``HERMES_UID``/``HERMES_GID``
+    ``SYNAPSE_HOME_MODE`` stays honoured, and ``SYNAPSE_UID``/``SYNAPSE_GID``
     ownership is applied so a root-created dir does not lock out uid-mapped
     Docker workers (#34107).
 
@@ -198,23 +198,23 @@ def _secure_cache_dir(new_subpath: str, old_name: str) -> Path:
     directories the NixOS module's ``systemd.tmpfiles`` rules pre-create, so
     they are made lazily at runtime; a hardcoded 0700 here would be the only
     thing setting their mode and would silently override a design that pins
-    ``stateDir/.hermes`` to ``2770`` and runs the gateway with ``UMask =
-    "0007"`` so "interactive users in the hermes group can read/write"
+    ``stateDir/.synapse`` to ``2770`` and runs the gateway with ``UMask =
+    "0007"`` so "interactive users in the synapse group can read/write"
     gateway-created state. On such a host the gateway and a hostUsers CLI
-    share one ``$HERMES_HOME``, so a 0700 cache created by whichever ran
+    share one ``$SYNAPSE_HOME``, so a 0700 cache created by whichever ran
     first makes vision fail with EACCES for the other. Skipping the explicit
     mode there lets the inherited setgid + umask land 2770, matching
-    ``ensure_hermes_home``'s managed branch and its ``logs/curator``
+    ``ensure_synapse_home``'s managed branch and its ``logs/curator``
     lazy-mkdir precedent.
 
-    Running it unconditionally also heals a directory an older Hermes left at
+    Running it unconditionally also heals a directory an older Synapse left at
     0755. That retroactive tighten is safe *here* because this is
-    Hermes-private scratch that the same user re-reads in the same call —
+    Synapse-private scratch that the same user re-reads in the same call —
     there is no user-shared content to strand. Note ``parents=True`` applies
     the mode to the leaf only, so an intermediate ``cache/`` keeps its default
     mode; it is shared with other subsystems and holds only directory names.
     """
-    cache_dir = get_hermes_dir(new_subpath, old_name)
+    cache_dir = get_synapse_dir(new_subpath, old_name)
     if _managed_install():
         # Managed mode: the NixOS-configured umask/setgid owns the mode, and
         # _secure_dir would no-op here anyway.
@@ -224,7 +224,7 @@ def _secure_cache_dir(new_subpath: str, old_name: str) -> Path:
     # for the bits we care about; _secure_dir reconciles anything unusual.
     make_user_dir(cache_dir, parents=True, exist_ok=True, mode=0o700)
     try:
-        from hermes_cli.config import _secure_dir
+        from synapse_cli.config import _secure_dir
 
         _secure_dir(cache_dir)
     except Exception as exc:  # pragma: no cover - defensive
@@ -236,7 +236,7 @@ def _write_private_bytes(path: Path, data: bytes) -> None:
     """Write ``data`` to ``path`` with owner-only (0600) permissions.
 
     ``Path.write_bytes`` lands 0644 under a default umask. The enclosing cache
-    dir is 0700, so this matters only under ``HERMES_HOME_MODE=0701`` — but
+    dir is 0700, so this matters only under ``SYNAPSE_HOME_MODE=0701`` — but
     ``tools.computer_use.tool`` already writes private captures into this
     very directory, and one directory with two file-mode conventions is the
     kind of inconsistency that rots. POSIX mode bits are advisory on Windows
@@ -590,7 +590,7 @@ def _should_use_native_vision_fast_path() -> bool:
     """:func:`_native_tool_result_images` for the active main model; any failure → False."""
     try:
         from agent.auxiliary_client import _read_main_provider, _read_main_model
-        from hermes_cli.config import load_config
+        from synapse_cli.config import load_config
         return _native_tool_result_images(_read_main_provider(), _read_main_model(), load_config())
     except Exception as exc:
         logger.debug("Native vision fast-path check failed: %s", exc)
@@ -695,7 +695,7 @@ async def _prepare_image(
 def _too_large_message(image_data_url: str) -> str:
     return (
         f"Image too large for vision API: base64 payload is {len(image_data_url) / (1024 * 1024):.1f} MB "
-        f"(limit {_MAX_BASE64_BYTES / (1024 * 1024):.0f} MB) even after resizing. Run `hermes pm repair` "
+        f"(limit {_MAX_BASE64_BYTES / (1024 * 1024):.0f} MB) even after resizing. Run `synapse pm repair` "
         f"to restore Pillow for auto-resize, or compress the image manually.")
 
 
@@ -908,7 +908,7 @@ async def vision_analyze_tool(
     image_url: str, user_prompt: str, model: str | None = None,
     task_id: Optional[str] = None, region: Optional[list] = None) -> str:
     """Describe an image (URL, local path, data: URL) with the auxiliary vision LLM. ``user_prompt``
-    is pre-formatted by the caller. Temp images live under $HERMES_HOME/cache/vision/."""
+    is pre-formatted by the caller. Temp images live under $SYNAPSE_HOME/cache/vision/."""
     async def stage(prompt: str, debug_call_data: dict, temp_paths: list) -> tuple:
         prepared = await _prepare_image(image_url, task_id, region, validate_decode=False)
         temp_paths.append(prepared.path)
@@ -1134,7 +1134,7 @@ async def _materialize_video(video_url: str, task_id: Optional[str], temp_paths:
         # a caller-supplied destination (tools/image_source.py hands its
         # sibling a /tmp NamedTemporaryFile it owns the mode of), and
         # chmod-ing an arbitrary caller's parent to 0700 would be a
-        # destructive side effect on a path Hermes does not own.
+        # destructive side effect on a path Synapse does not own.
         temp_dir = _secure_cache_dir("cache/video", "temp_video_files")
         path = temp_dir / f"temp_video_{uuid.uuid4()}.mp4"
         temp_paths.append(path)

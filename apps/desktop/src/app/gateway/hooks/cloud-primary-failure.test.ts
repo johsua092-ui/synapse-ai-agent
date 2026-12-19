@@ -35,24 +35,24 @@ it("parks only a Cloud primary's cold start; a real failure keeps its reason and
   cloudPrimary()
 
   for (const real of [
-    'Hermes Cloud agent access lost',
-    'This Hermes Cloud machine is stopped. Start it in Hermes Cloud, then try again.',
-    'This Hermes needs an update',
-    'The local Hermes gateway failed to start'
+    'Synapse Cloud agent access lost',
+    'This Synapse Cloud machine is stopped. Start it in Synapse Cloud, then try again.',
+    'This Synapse needs an update',
+    'The local Synapse gateway failed to start'
   ]) {
     expect(parkCloudPrimaryBoot(new Error(real), () => null)).toBe(false)
   }
 
   for (const coldStart of [
-    'Timed out connecting to Hermes backend after 8000ms',
-    'Could not reach the remote Hermes gateway while refreshing its WebSocket ticket. Try reconnecting.'
+    'Timed out connecting to Synapse backend after 8000ms',
+    'Could not reach the remote Synapse gateway while refreshing its WebSocket ticket. Try reconnecting.'
   ]) {
     expect(parkCloudPrimaryBoot(new Error(coldStart), () => null)).toBe(true)
   }
 
   // The user's own dial met a real failure: the machine reads as failed, not Connected.
   notePrimaryDialOutcome(
-    new Error('This Hermes Cloud machine is stopped. Start it in Hermes Cloud, then try again.'),
+    new Error('This Synapse Cloud machine is stopped. Start it in Synapse Cloud, then try again.'),
     'night-owl'
   )
   const failed = Boolean($cloudDialFailures.get()['night-owl'])
@@ -60,7 +60,7 @@ it("parks only a Cloud primary's cold start; a real failure keeps its reason and
   expect(machineState('night-owl', true, 'closed', null, { cloud: true, failed })).toBe('closed')
   expect(machineState('night-owl', false, 'idle', null, { cloud: true, failed })).toBe('error')
   // Its cold start (or a good dial) clears it: asleep is Connected again.
-  notePrimaryDialOutcome(new Error('Timed out connecting to Hermes backend after 8000ms'), 'night-owl')
+  notePrimaryDialOutcome(new Error('Timed out connecting to Synapse backend after 8000ms'), 'night-owl')
   expect($cloudDialFailures.get()['night-owl']).toBeUndefined()
   expect(machineState('night-owl', true, 'closed', null, { cloud: true, failed: false })).toBe('open')
 })
@@ -70,7 +70,7 @@ it("parks only a Cloud primary's cold start; a real failure keeps its reason and
 it("a stale route's failure is never recorded against the current machine", () => {
   cloudPrimary()
   notePrimaryDialOutcome(
-    new Error('This Hermes Cloud machine is stopped. Start it in Hermes Cloud, then try again.'),
+    new Error('This Synapse Cloud machine is stopped. Start it in Synapse Cloud, then try again.'),
     null
   )
   expect($cloudDialFailures.get()['night-owl']).toBeUndefined()
@@ -88,7 +88,7 @@ it("a primary attempt's failure lands on the row it dialed, not the foreground s
   } as never)
   $connection.set({ connectionId: 'lark' } as never)
   notePrimaryDialOutcome(
-    new Error('This Hermes Cloud machine is stopped. Start it in Hermes Cloud, then try again.'),
+    new Error('This Synapse Cloud machine is stopped. Start it in Synapse Cloud, then try again.'),
     'night-owl'
   )
 

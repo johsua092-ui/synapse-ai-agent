@@ -472,7 +472,7 @@ class ConnectorClient:
         headers.update(connector_headers(self._call))
         headers["Content-Type"] = "application/json"
         if urlsplit(url).path.endswith("/" + wire.CONNECTOR_EXECUTE_PATH):
-            headers["x-hermes-file-delivery"] = "1"
+            headers["x-synapse-file-delivery"] = "1"
         if idempotency_key:
             headers["x-idempotency-key"] = idempotency_key
         return headers
@@ -483,11 +483,11 @@ def return_to_args(*, op: Optional[str] = None) -> dict[str, Any]:
     can send the browser back to the app that asked for the connection.
 
     Only the desktop registers a URL scheme for that return, so every other surface sends neither
-    field and keeps the vendor's own done page. The dev build registers ``hermes-dev://`` instead, and
-    announces itself to its backend with ``HERMES_DESKTOP_DEV_SERVER``."""
+    field and keeps the vendor's own done page. The dev build registers ``synapse-dev://`` instead, and
+    announces itself to its backend with ``SYNAPSE_DESKTOP_DEV_SERVER``."""
     if session_platform() != "desktop":
         return {}
-    target = "hermes-desktop-dev" if os.environ.get("HERMES_DESKTOP_DEV_SERVER") else "hermes-desktop"
+    target = "synapse-desktop-dev" if os.environ.get("SYNAPSE_DESKTOP_DEV_SERVER") else "synapse-desktop"
     return {"return_to": target, "op": op} if op else {"return_to": target}
 
 

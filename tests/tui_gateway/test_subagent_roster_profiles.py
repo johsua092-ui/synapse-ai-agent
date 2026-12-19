@@ -26,11 +26,11 @@ def two_profiles(tmp_path, monkeypatch):
     launch = tmp_path / "launch-home"
     bot2 = launch / "profiles" / "bot2"
     bot2.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("SYNAPSE_HOME", str(launch))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     monkeypatch.setattr(secret_scope, "_MULTIPLEX_ACTIVE", False)
     monkeypatch.setattr(launch_profile_policy, "_snapshot", None)
-    monkeypatch.setattr(server, "_hermes_home", launch)
+    monkeypatch.setattr(server, "_synapse_home", launch)
     monkeypatch.setattr(server, "_served_profile_homes", set())
 
     launch_db = open_persistence(profile_scope(home=launch))
@@ -91,7 +91,7 @@ def test_child_task_labels_never_cross_profiles_even_with_colliding_session_ids(
     from agent.subagents.child_run import _register_child
     from gateway.runtime_bootstrap import _PURPOSE_CAPABILITIES
     from gateway.session_controls import AuthorityConnection
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from synapse_constants import reset_synapse_home_override, set_synapse_home_override
     from persistence_assembly import open_persistence, profile_scope, store_home_key
     from tests.fixtures.storage_seed import seed_session
     from tui_gateway import server
@@ -99,7 +99,7 @@ def test_child_task_labels_never_cross_profiles_even_with_colliding_session_ids(
     from tui_gateway.ws_legacy_fallback import dispatch_legacy, legacy_fallback_allowed
 
     _spawn, _roster = two_profiles
-    launch = server._hermes_home
+    launch = server._synapse_home
     bot2 = launch / "profiles" / "bot2"
 
     # Seed an identical colliding session id in BOTH profiles' state.db files.
@@ -132,7 +132,7 @@ def test_child_task_labels_never_cross_profiles_even_with_colliding_session_ids(
     reg._active_subagents["c-bot2"]["started_at"] = 20.0
 
     # 3. Secondary child with no store, bound only via explicit context-local override.
-    token = set_hermes_home_override(str(bot2))
+    token = set_synapse_home_override(str(bot2))
     try:
         c_bot2_override = SimpleNamespace(
             _subagent_id="c-bot2-ov", _delegate_depth=1, _parent_session_id="bot2-conv", _session_db=None,
@@ -141,7 +141,7 @@ def test_child_task_labels_never_cross_profiles_even_with_colliding_session_ids(
                         owner_session_record=None)
         reg._active_subagents["c-bot2-ov"]["started_at"] = 30.0
     finally:
-        reset_hermes_home_override(token)
+        reset_synapse_home_override(token)
 
     # 4. Unbound child on the colliding id with no store and no override: omitted by BOTH profiles.
     c_unbound = SimpleNamespace(

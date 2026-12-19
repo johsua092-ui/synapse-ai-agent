@@ -14,7 +14,7 @@ def test_same_session_agent_build_does_not_emit_reset(monkeypatch, build_path):
     """Both resume build paths keep plugin-owned resources on the stored id."""
     sid, key = "resume-runtime", "stored-conversation"
     hook = Mock(return_value=[])
-    monkeypatch.setattr("hermes_cli.lifecycle.invoke_hook", hook)
+    monkeypatch.setattr("synapse_cli.lifecycle.invoke_hook", hook)
     monkeypatch.setattr(server, "_start_notification_poller", lambda *a: threading.Event())
     monkeypatch.setattr(server, "_wire_session_agent", lambda *a: False)
     monkeypatch.setattr(server, "_register_session_cwd", lambda *a: None)

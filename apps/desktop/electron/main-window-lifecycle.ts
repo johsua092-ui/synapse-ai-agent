@@ -57,12 +57,12 @@ export function handleSecondInstance<T extends MainWindowLike>(
   argv: readonly string[],
   deps: SecondInstanceDeps<T>
 ): void {
-  // --close-preview: the same escape hatch as hermes://close-preview, for
+  // --close-preview: the same escape hatch as synapse://close-preview, for
   // environments where spawning a URL is harder than a flag (kiosk launchers,
-  // SSH-started sessions). Checked before deep links so a carried `hermes://`
+  // SSH-started sessions). Checked before deep links so a carried `synapse://`
   // URL still routes normally when no flag is present.
   if (hasClosePreviewFlag(argv)) {
-    deps.handleDeepLink('hermes://close-preview')
+    deps.handleDeepLink('synapse://close-preview')
   }
 
   const url = extractDeepLink(argv, deps.deepLinkSchemes)
@@ -71,7 +71,7 @@ export function handleSecondInstance<T extends MainWindowLike>(
     deps.handleDeepLink(url)
   }
 
-  // #130810: a second Start-menu / shortcut / Hermes.exe launch must never
+  // #130810: a second Start-menu / shortcut / Synapse.exe launch must never
   // silently exit. Log it so a future silent exit stays diagnosable, then
   // restore a live primary with activation (restore + show + focus), or
   // re-create it when it was destroyed.
@@ -119,7 +119,7 @@ export function shouldQuitOnLastChatClosed({
  *
  * Unlike the ambient `focusWindow` in main.ts (showInactive, never steal
  * foreground per #83998), a second-instance / dock-activate / tray-click is
- * the user asking for Hermes back, so the window must come back activatable:
+ * the user asking for Synapse back, so the window must come back activatable:
  * restore a minimized window, show a tray-hidden one with `show()` (not
  * `showInactive()` — the latter leaves a Windows hidden-minimized window
  * painted-but-dead, #119252), then take keyboard focus when unfocused.

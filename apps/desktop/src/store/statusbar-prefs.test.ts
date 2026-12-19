@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const LEGACY_VISIBLE_KEY = 'hermes.desktop.statusbarVisible'
+const LEGACY_VISIBLE_KEY = 'synapse.desktop.statusbarVisible'
 
 const loadStore = () => import('./statusbar-prefs')
 
-const SHELL_KEY = 'hermes.desktop.agentShell.v1'
+const SHELL_KEY = 'synapse.desktop.agentShell.v1'
 
 describe('statusbar whole-bar visibility', () => {
   beforeEach(() => {
@@ -69,7 +69,7 @@ describe('statusbar hidden items', () => {
 
   it('surfaces the approval pill for installs that hid it under the v1 defaults, keeping their other choices', async () => {
     window.localStorage.setItem(
-      'hermes.desktop.statusbarHidden',
+      'synapse.desktop.statusbarHidden',
       JSON.stringify(['approval-mode', 'cron', 'gateway-health'])
     )
 
@@ -91,7 +91,7 @@ describe('statusbar hidden items', () => {
 })
 
 describe('statusbar item order', () => {
-  const ORDER_KEY = 'hermes.desktop.statusbarOrder.v1'
+  const ORDER_KEY = 'synapse.desktop.statusbarOrder.v1'
 
   beforeEach(() => {
     window.localStorage.clear()
@@ -176,7 +176,7 @@ describe('statusbar item order', () => {
     const { isSharedPreferenceKey } = await import('@/lib/ui-preferences/keys')
     const { $statusbarOrder } = await loadStore()
 
-    expect(isSharedPreferenceKey('hermes.desktop.statusbarHidden.v2')).toBe(true)
+    expect(isSharedPreferenceKey('synapse.desktop.statusbarHidden.v2')).toBe(true)
     expect(isSharedPreferenceKey(ORDER_KEY)).toBe(true)
 
     const moved = JSON.stringify(['approval-mode', 'workspace-cwd'])

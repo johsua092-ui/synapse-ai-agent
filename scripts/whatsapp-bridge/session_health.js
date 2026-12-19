@@ -27,7 +27,7 @@ const SESSION_ERROR = /Bad MAC|No session record|No matching sessions|No open se
 export const DECRYPT_FAILURE_THRESHOLD = 5;
 
 // Same wording as the adapter's not-paired preflight error.
-export const REPAIR_HINT = 'Re-pair from the dashboard or run `hermes whatsapp`.';
+export const REPAIR_HINT = 'Re-pair from the dashboard or run `synapse whatsapp`.';
 
 /** `onChange('failing' | 'recovered')` fires on each state change. */
 export function createDecryptHealth({ threshold = DECRYPT_FAILURE_THRESHOLD, now = Date.now, onChange = () => {} } = {}) {

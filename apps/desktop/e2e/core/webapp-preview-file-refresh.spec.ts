@@ -16,13 +16,13 @@ const SESSION_ID = 'e2e-preview-refresh-sess'
 const SESSION_TITLE = 'Browser preview refresh E2E'
 
 function seedPreviewSession(
-  hermesHome: string,
+  synapseHome: string,
   env: Record<string, string>,
   cwd: string,
   htmlPath: string,
   mdPath: string
 ): void {
-  const python = process.env.HERMES_E2E_PYTHON || 'python3'
+  const python = process.env.SYNAPSE_E2E_PYTHON || 'python3'
   const script = `
 import sys
 from pathlib import Path
@@ -41,7 +41,7 @@ with open_persistence(profile_scope(home=Path(home))) as db:
     ]])
 `
 
-  execFileSync(python, ['-c', script, hermesHome, SESSION_ID, SESSION_TITLE, cwd, htmlPath, mdPath], {
+  execFileSync(python, ['-c', script, synapseHome, SESSION_ID, SESSION_TITLE, cwd, htmlPath, mdPath], {
     cwd: REPO_ROOT,
     encoding: 'utf8',
     env,
@@ -84,7 +84,7 @@ test('HADESK-152: browser-hosted HTML and Markdown file previews auto-refresh on
     )
     fs.writeFileSync(mdPath, '# Preview Note v1\n\nOriginal markdown content.\n', 'utf8')
 
-    seedPreviewSession(sandbox.hermesHome, coreAppEnv(sandbox), workspace, htmlPath, mdPath)
+    seedPreviewSession(sandbox.synapseHome, coreAppEnv(sandbox), workspace, htmlPath, mdPath)
 
     const context = await browser.newContext({
       reducedMotion: 'reduce',

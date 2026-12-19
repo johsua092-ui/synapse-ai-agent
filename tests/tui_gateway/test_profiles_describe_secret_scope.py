@@ -1,6 +1,6 @@
 """profiles.describe / profiles.configure resolve credentials from the described profile's scope.
 
-``_hermes_home_scope`` used to bind only the HERMES_HOME override. Under multi-profile hosting the
+``_synapse_home_scope`` used to bind only the SYNAPSE_HOME override. Under multi-profile hosting the
 toolset snapshot's ``XAI_API_KEY`` read then raised ``UnscopedSecretError``, which the best-effort
 ``_try`` turned into an empty enabled set: every unpinned profile described as "all toolsets off"
 (#120726), and a Desktop editor save from that snapshot pinned whatever subset the user re-checked.
@@ -15,24 +15,24 @@ import pytest
 
 from tui_gateway import server
 from agent.secret_scope import build_profile_secret_scope, reset_secret_scope, set_secret_scope
-from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+from synapse_constants import reset_synapse_home_override, set_synapse_home_override
 
 
 @pytest.fixture
 def hosted(tmp_path, monkeypatch):
     """Launch home with no xAI key + named profile ``bot`` whose own ``.env`` carries one; multi-profile
-    hosting active the way ``hermes serve`` activates it at boot."""
+    hosting active the way ``synapse serve`` activates it at boot."""
     import tui_gateway.launch_profile_policy as policy
     from agent.secret_scope import set_multiplex_active
 
-    launch = tmp_path / ".hermes"
+    launch = tmp_path / ".synapse"
     bot = launch / "profiles" / "bot"
     bot.mkdir(parents=True)
     (bot / ".env").write_text("XAI_API_KEY=xai-bot-only\n", encoding="utf-8")
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("SYNAPSE_HOME", str(launch))
     monkeypatch.delenv("XAI_API_KEY", raising=False)
-    monkeypatch.setattr(server, "_hermes_home", launch)
+    monkeypatch.setattr(server, "_synapse_home", launch)
     monkeypatch.setattr(policy, "_snapshot", None)
     policy.activate_multi_profile_hosting()
     try:
@@ -42,17 +42,17 @@ def hosted(tmp_path, monkeypatch):
 
 
 def _enabled_under_own_scope(home: Path) -> set:
-    """What `hermes -p <profile> tools list` resolves: that profile's config under its own secrets."""
-    from hermes_cli.config import load_config
+    """What `synapse -p <profile> tools list` resolves: that profile's config under its own secrets."""
+    from synapse_cli.config import load_config
     from tools.toolsets import _get_platform_tools
 
-    home_token = set_hermes_home_override(str(home))
+    home_token = set_synapse_home_override(str(home))
     secret_token = set_secret_scope(build_profile_secret_scope(home), profile_home=str(home))
     try:
         return set(_get_platform_tools(load_config() or {}, "cli", include_default_mcp_servers=False))
     finally:
         reset_secret_scope(secret_token)
-        reset_hermes_home_override(home_token)
+        reset_synapse_home_override(home_token)
 
 
 def _described(name: str) -> dict:

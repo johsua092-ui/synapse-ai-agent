@@ -266,7 +266,7 @@ def test_middleware_that_moves_the_call_to_its_own_thread_keeps_the_deadline(age
     def threaded(name, args, execute, **kwargs):
         with concurrent.futures.ThreadPoolExecutor(1) as pool:
             return pool.submit(execute, args).result()
-    monkeypatch.setattr('hermes_cli.middleware.run_tool_execution_middleware', threaded)
+    monkeypatch.setattr('synapse_cli.middleware.run_tool_execution_middleware', threaded)
     real_worker, real_abandon = te._run_agent_tool_execution_middleware, te._abandoned_sequential_result
 
     def abandon(*args, **kwargs):
@@ -332,7 +332,7 @@ def test_middleware_that_outlives_the_worker_keeps_the_call_cancelled(agent, tmp
             return pending[-1].result(timeout=1)
         except concurrent.futures.TimeoutError:
             return json.dumps({'error': 'middleware timeout'})
-    monkeypatch.setattr('hermes_cli.middleware.run_tool_execution_middleware', middleware)
+    monkeypatch.setattr('synapse_cli.middleware.run_tool_execution_middleware', middleware)
     real_registered = te._registered_tool_worker
 
     @contextlib.contextmanager

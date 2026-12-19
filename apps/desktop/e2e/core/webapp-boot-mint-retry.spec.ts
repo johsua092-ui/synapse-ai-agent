@@ -24,7 +24,7 @@ test('Webapp retries transient 502 ticket-mint failures and reaches ready withou
 
       const check = () => {
         for (const dialog of document.querySelectorAll('[role="dialog"]')) {
-          if (/Hermes couldn't start/i.test(dialog.textContent || '')) {
+          if (/Synapse couldn't start/i.test(dialog.textContent || '')) {
             win.__sawBootFailureDialog = true
           }
         }
@@ -75,8 +75,8 @@ test('Webapp retries transient 502 ticket-mint failures and reaches ready withou
     ).toBe(false)
 
     const status = await page.evaluate(async () => {
-      const desktop = (window as Window & { hermesDesktop?: { api: (req: { path: string }) => Promise<unknown> } })
-        .hermesDesktop
+      const desktop = (window as Window & { synapseDesktop?: { api: (req: { path: string }) => Promise<unknown> } })
+        .synapseDesktop
 
       return desktop ? desktop.api({ path: '/api/status' }) : null
     })
@@ -105,7 +105,7 @@ test('Webapp fails fast on 401 ticket-mint rejection without looping', async () 
     })
 
     await page.goto(link)
-    await expect(page.getByRole('heading', { name: 'Sign in to Hermes' })).toBeVisible({ timeout: 30_000 })
+    await expect(page.getByRole('heading', { name: 'Sign in to Synapse' })).toBeVisible({ timeout: 30_000 })
     await page.waitForTimeout(2_500)
     expect(mintCalls).toBe(1)
   })
@@ -141,7 +141,7 @@ test('Webapp recovery overlay hides native-only actions after retry exhaustion a
 
     await page.goto(link)
 
-    const dialog = page.getByRole('dialog', { name: /Hermes couldn't start/i })
+    const dialog = page.getByRole('dialog', { name: /Synapse couldn't start/i })
     await expect(dialog).toBeVisible({ timeout: 60_000 })
     expect(mintCalls).toBe(6)
     await expect(dialog.getByRole('button', { name: /retry/i })).toBeVisible()

@@ -13,7 +13,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 import agent.background_review as bg
-from hermes_cli.plugins import _dispatch_pre_tool_call_hooks
+from synapse_cli.plugins import _dispatch_pre_tool_call_hooks
 
 
 def _fork():
@@ -42,7 +42,7 @@ def _drive(hook_results, *, review_memory, explicit=False, task_cfg=None):
     fork.run_conversation.side_effect = check_dispatch
 
     with patch.object(bg, "build_cache_parity_fork", return_value=(fork, {}, True)), \
-         patch("hermes_cli.plugins.invoke_hook", fake_invoke), \
+         patch("synapse_cli.plugins.invoke_hook", fake_invoke), \
          patch.object(bg, "_track_review_fork", lambda *a, **k: None), \
          patch.object(bg, "_record_review_usage_to_parent", lambda *a, **k: None):
         bg._run_review_fork(parent, [], "SKILL OR COMBINED PROMPT", task_cfg, None,
@@ -78,7 +78,7 @@ def test_overlapping_sessions_both_apply_the_review_policy():
     from concurrent.futures import ThreadPoolExecutor
     from threading import Event
 
-    from hermes_cli.plugins import PluginManager
+    from synapse_cli.plugins import PluginManager
 
     manager = PluginManager()
     entered, release = Event(), Event()

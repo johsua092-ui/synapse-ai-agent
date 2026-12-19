@@ -1,4 +1,4 @@
-"""Gemini Live voice chat mode: full-duplex voice frontend that delegates to Hermes.
+"""Gemini Live voice chat mode: full-duplex voice frontend that delegates to Synapse.
 
 ``voice.voice_chat_mode: gemini-live`` uses Google's Gemini Live API over a constrained
 WebSocket (``BidiGenerateContentConstrained``) authenticated by a single-use ephemeral token
@@ -11,8 +11,8 @@ Division of labour:
   transcription, context compression, session resumption, and VAD sensitivity) server-side
   inside ``bidiGenerateContentSetup``, and returns only the short-lived token + WebSocket URL;
 * the desktop renderer streams mic/speaker audio directly to Gemini Live and handles the
-  client delegation tool calls (``ask_hermes``, ``steer_hermes``, ``cancel_hermes``) against
-  the active Hermes session on surface ``voice-live``.
+  client delegation tool calls (``ask_synapse``, ``steer_synapse``, ``cancel_synapse``) against
+  the active Synapse session on surface ``voice-live``.
 """
 
 from __future__ import annotations
@@ -30,7 +30,7 @@ import urllib.request
 from typing import Any, Optional
 
 from agent.voice_turn_route import voice_instructions
-from hermes_cli.urllib_security import open_credentialed_url
+from synapse_cli.urllib_security import open_credentialed_url
 from speech.voice.live_auth import KeyRejected, rejects_key
 from speech.voice.live_policy import (
     LIVE_PERSONA, MissingLiveCredential, gemini_function_declarations, history_brief, tool_guidance,
@@ -61,7 +61,7 @@ WS_URL = (
     "google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained"
 )
 
-# The Gemini keys the Desktop Keys page and ``hermes setup`` manage (OPTIONAL_ENV_VARS).
+# The Gemini keys the Desktop Keys page and ``synapse setup`` manage (OPTIONAL_ENV_VARS).
 KEY_ENV_NAMES = ("GEMINI_API_KEY", "GOOGLE_API_KEY")
 # Read last and never advertised: it was never settable from the Desktop, and a voice-only copy of
 # the Gemini key only diverges from the one Gemini chat/TTS use. Kept so a hand-written .env works.

@@ -40,9 +40,9 @@ async def _post(path, body, *, native):
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("path,body", [
-    ("/v1/chat/completions", {"model": "hermes-agent", "messages": [{"role": "user", "content": [
+    ("/v1/chat/completions", {"model": "synapse-agent", "messages": [{"role": "user", "content": [
         {"type": "text", "text": "beeps?"}, {"type": "input_audio", "input_audio": {"data": WAV, "format": "wav"}}]}]}),
-    ("/v1/responses", {"model": "hermes-agent", "input": [{"role": "user", "content": [
+    ("/v1/responses", {"model": "synapse-agent", "input": [{"role": "user", "content": [
         {"type": "input_text", "text": "beeps?"}, {"type": "input_audio", "audio_url": f"data:audio/wav;base64,{WAV}"}]}]}),
 ])
 async def test_native_audio_model_gets_core_input_audio_part_and_others_keep_the_refusal(path, body):
@@ -64,8 +64,8 @@ def test_audio_admission_judges_the_runtime_the_request_runs_with_not_the_defaul
            "model": {"provider": "anthropic", "default": "claude-sonnet-5", "api_mode": "anthropic_messages"}}
     openai = {"provider": "openai-api", "api_mode": "codex_responses", "base_url": "https://api.openai.com/v1", "api_key": "k"}
     adapter = APIServerAdapter(PlatformConfig(enabled=True))
-    with patch("hermes_cli.config.load_config", return_value=cfg), \
-            patch("hermes_cli.runtime_provider._get_model_config", return_value=cfg["model"]), \
+    with patch("synapse_cli.config.load_config", return_value=cfg), \
+            patch("synapse_cli.runtime_provider._get_model_config", return_value=cfg["model"]), \
             patch("gateway.run._resolve_gateway_model", return_value="claude-sonnet-5"), \
             patch("gateway.platforms.api_server._resolve_request_runtime_agent_kwargs", return_value=openai), \
             patch.object(adapter, "_session_model_override_for", return_value=None):
@@ -106,7 +106,7 @@ async def test_stored_responses_snapshot_keeps_no_inline_audio_and_chains_the_ma
             "input_tokens": 0, "output_tokens": 0, "total_tokens": 0}
 
     audio = {"type": "input_audio", "audio_url": f"data:audio/wav;base64,{WAV}"}
-    first = {"model": "hermes-agent", "stream": stream, "input": [
+    first = {"model": "synapse-agent", "stream": stream, "input": [
         {"role": "user", "content": [{"type": "input_text", "text": "beeps?"}, audio]}]}
     async with TestClient(TestServer(_app(adapter))) as cli:
         with patch.object(adapter, "_run_agent", new=MagicMock(side_effect=_stub)), patch(
@@ -120,7 +120,7 @@ async def test_stored_responses_snapshot_keeps_no_inline_audio_and_chains_the_ma
             response_id = next(rid for rid, _ in rows if not rid.startswith("idem:"))
             assert response_id in body
             resp = await cli.post("/v1/responses", json={
-                "model": "hermes-agent", "input": "how many?", "previous_response_id": response_id})
+                "model": "synapse-agent", "input": "how many?", "previous_response_id": response_id})
             assert resp.status == 200
     replayed = calls[-1]["conversation_history"]
     assert {"role": "user", "content": [{"type": "text", "text": "beeps?"}, AUDIO_OMITTED]} in [

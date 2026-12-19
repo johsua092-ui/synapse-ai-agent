@@ -8,7 +8,7 @@ import {
 } from '@/lib/chat-messages'
 import { withoutCoveredAssistantPrefix } from '@/lib/chat-messages/coverage'
 import { parseErrorSurface } from '@/lib/error-surface'
-import type { SessionMessage, SessionResumeResult } from '@/types/hermes'
+import type { SessionMessage, SessionResumeResult } from '@/types/synapse'
 
 import { mergeLiveAssistantRun } from './live-turn-remainder'
 import { reconcileDurableHistory } from './utils'

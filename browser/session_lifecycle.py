@@ -23,8 +23,8 @@ from typing import Any, Optional
 from agent.proxy_bypass import loopback_connect_kwargs
 from browser import session_cdp as _session_cdp
 from browser.supervisor import SUPERVISOR_REGISTRY
-from hermes_cli.config_backend import ConfigBackendUnavailable
-from hermes_constants import get_hermes_home, reset_hermes_home_override, set_hermes_home_override
+from synapse_cli.config_backend import ConfigBackendUnavailable
+from synapse_constants import get_synapse_home, reset_synapse_home_override, set_synapse_home_override
 from tools import browser_harness_dirs
 
 logger = logging.getLogger(__name__)
@@ -35,9 +35,9 @@ SHARED_TAB_IDLE_TIMEOUT_S = 1800.0
 _TAB_CDP_TIMEOUT_S = 3.0
 
 _tab_state_lock = threading.Lock()
-_shared_tab_activity: dict[str, dict[str, float]] = {}  # launcher_key -> {hermes_target_id: last_active_monotonic}
+_shared_tab_activity: dict[str, dict[str, float]] = {}  # launcher_key -> {synapse_target_id: last_active_monotonic}
 _session_targets: dict[str, set[str]] = {}  # cache_key -> page target_ids attributed to this session
-_hermes_created_tabs: dict[str, set[str]] = {}  # launcher_key -> page target_ids positively created by Hermes
+_synapse_created_tabs: dict[str, set[str]] = {}  # launcher_key -> page target_ids positively created by Synapse
 _browser_prune_locks: dict[str, threading.Lock] = {}  # cdp_url/launcher_key -> per-browser CDP prune lock
 
 
@@ -49,7 +49,7 @@ def _browser_prune_lock(key: str) -> threading.Lock:
 def record_session_created_targets(cache_key: str, target_ids: Iterable[str], *,
                                    launcher_key: Optional[str] = None,
                                    cdp_url: str = "") -> None:
-    """Attribute Hermes-created page target IDs to ``cache_key`` and its shared browser."""
+    """Attribute Synapse-created page target IDs to ``cache_key`` and its shared browser."""
     tids = {tid for tid in target_ids if isinstance(tid, str) and tid}
     if not tids:
         return
@@ -70,7 +70,7 @@ def record_session_created_targets(cache_key: str, target_ids: Iterable[str], *,
     now = time.monotonic()
     with _tab_state_lock:
         _session_targets.setdefault(cache_key, set()).update(tids)
-        _hermes_created_tabs.setdefault(lk, set()).update(tids)
+        _synapse_created_tabs.setdefault(lk, set()).update(tids)
         activity = _shared_tab_activity.setdefault(lk, {})
         for tid in tids:
             activity[tid] = now
@@ -116,16 +116,16 @@ def _best_effort(label: str, fn) -> None:
 
 
 def update_session_activity(cache_key: str) -> None:
-    """Touch the activity timestamp and record the owning Hermes home on first sight (#86402)."""
+    """Touch the activity timestamp and record the owning Synapse home on first sight (#86402)."""
     bs = _bs()
     with bs._cleanup_lock:
         bs._session_last_activity[cache_key] = time.time()
-        bs._session_owner_homes.setdefault(cache_key, str(get_hermes_home()))
+        bs._session_owner_homes.setdefault(cache_key, str(get_synapse_home()))
 
 
 @contextlib.contextmanager
 def _session_owner_scope(cache_key: Optional[str], *, home: Optional[str] = None):
-    """Run under the Hermes home + secret scope owning ``cache_key``'s session (no-op when unrecorded), or
+    """Run under the Synapse home + secret scope owning ``cache_key``'s session (no-op when unrecorded), or
     ``home``'s when ``cache_key`` is None (a daemon's own profile); the janitor is process-global, so each
     teardown re-enters ITS profile, never ``os.environ``."""
     owner_home = home if cache_key is None else _bs()._session_owner_homes.get(cache_key)
@@ -133,8 +133,8 @@ def _session_owner_scope(cache_key: Optional[str], *, home: Optional[str] = None
         yield
         return
     from agent.secret_scope import build_profile_secret_scope, reset_secret_scope, set_secret_scope
-    from hermes_cli.env_loader import hydrate_profile_secret_sources
-    home_token = set_hermes_home_override(owner_home)
+    from synapse_cli.env_loader import hydrate_profile_secret_sources
+    home_token = set_synapse_home_override(owner_home)
     try:
         hydrate_profile_secret_sources(Path(owner_home))
         secret_token = set_secret_scope(build_profile_secret_scope(Path(owner_home)), profile_home=owner_home)
@@ -143,7 +143,7 @@ def _session_owner_scope(cache_key: Optional[str], *, home: Optional[str] = None
         finally:
             reset_secret_scope(secret_token)
     finally:
-        reset_hermes_home_override(home_token)
+        reset_synapse_home_override(home_token)
 
 
 def _forget_session_tracking(cache_key: str, *, activity: bool = True, session: bool = False) -> None:
@@ -267,7 +267,7 @@ def _remember_supervisor_target(cache_key: str, session_info: dict[str, Any]) ->
     tid = _supervisor_driven_target(cache_key, session_info, allow_owner_lookup=not owner_shared)
     if tid:
         with _tab_state_lock:  # a driven pre-existing (human) page is never ours to close
-            if tid in _hermes_created_tabs.get(session_info["launcher_key"], ()):
+            if tid in _synapse_created_tabs.get(session_info["launcher_key"], ()):
                 _session_targets.setdefault(cache_key, set()).add(tid)
 
 
@@ -308,7 +308,7 @@ def _active_launcher_sessions(launcher_key: str) -> tuple[list[str], set[str]]:
 
 def _sync_shared_tab_activity(launcher_key: str, pages: list[str], protected: set[str], now: float, *,
                               active_keys: Iterable[str] = ()) -> tuple[dict[str, float], set[str], set[str]]:
-    """Prune vanished tabs and track idle timestamps ONLY for positively identified Hermes-created tabs;
+    """Prune vanished tabs and track idle timestamps ONLY for positively identified Synapse-created tabs;
     live sessions' ``_session_targets`` merge into the protected set under the same lock, so a tab a sibling
     created after the caller's snapshot is never evicted."""
     page_set = set(pages)
@@ -316,19 +316,19 @@ def _sync_shared_tab_activity(launcher_key: str, pages: list[str], protected: se
         live_protected = set(protected)
         for key in active_keys:
             live_protected.update(_session_targets.get(key, ()))
-        created = _hermes_created_tabs.get(launcher_key)
+        created = _synapse_created_tabs.get(launcher_key)
         if created is not None:
             created.intersection_update(page_set)
             if not created:
-                _hermes_created_tabs.pop(launcher_key, None)
+                _synapse_created_tabs.pop(launcher_key, None)
                 created = None
-        hermes_pages = set(created) if created else set()
+        synapse_pages = set(created) if created else set()
         activity = _shared_tab_activity.setdefault(launcher_key, {})
         for tid in list(activity):
-            if tid not in page_set or tid not in hermes_pages:
+            if tid not in page_set or tid not in synapse_pages:
                 activity.pop(tid, None)
         for tid in pages:
-            if tid not in hermes_pages:
+            if tid not in synapse_pages:
                 continue
             if tid in live_protected:
                 activity[tid] = now
@@ -336,7 +336,7 @@ def _sync_shared_tab_activity(launcher_key: str, pages: list[str], protected: se
                 activity.setdefault(tid, now)
         if not activity:
             _shared_tab_activity.pop(launcher_key, None)
-        return dict(activity), hermes_pages, live_protected
+        return dict(activity), synapse_pages, live_protected
 
 
 def _select_tabs_to_close(pages: list[str], ages: dict[str, float], now: float, *,
@@ -344,7 +344,7 @@ def _select_tabs_to_close(pages: list[str], ages: dict[str, float], now: float, 
                           evictable_ids: set[str],
                           max_tabs: int, idle_timeout_s: float) -> list[str]:
     """Pick page targets to close on a shared browser: ended session's tabs, plus idle or excess
-    tabs strictly from positively identified Hermes-created ``evictable_ids``, always preserving
+    tabs strictly from positively identified Synapse-created ``evictable_ids``, always preserving
     ``protected_ids`` and at least one page."""
     if len(pages) <= 1:
         return []
@@ -389,7 +389,7 @@ def _close_targets(ws, launcher_key: str, target_ids: list[str], *, deadline: fl
             closed += 1
             with _tab_state_lock:
                 (_shared_tab_activity.get(launcher_key) or {}).pop(tid, None)
-                (_hermes_created_tabs.get(launcher_key) or set()).discard(tid)
+                (_synapse_created_tabs.get(launcher_key) or set()).discard(tid)
         except (TimeoutError, OSError, WebSocketException) as exc:
             logger.debug("Aborting shared browser tab close after %s on %s: %s", type(exc).__name__, tid, exc)
             break
@@ -402,13 +402,13 @@ def _prune_shared_browser_tabs(launcher_key: str, cdp_url: str, *,
                                close_ids: Optional[set[str]] = None,
                                protected_ids: Optional[set[str]] = None) -> int:
     """List page targets on a shared browser over one CDP socket and close owned/idle/excess
-    Hermes-created tabs, serialized per browser endpoint within one bounded wall-clock deadline."""
+    Synapse-created tabs, serialized per browser endpoint within one bounded wall-clock deadline."""
     if not cdp_url or not cdp_url.startswith(("ws://", "wss://")):
         return 0
     close_set = set(close_ids) if close_ids else set()
     with _tab_state_lock:
-        has_hermes_tabs = bool(_hermes_created_tabs.get(launcher_key))
-    if not close_set and not has_hermes_tabs:
+        has_synapse_tabs = bool(_synapse_created_tabs.get(launcher_key))
+    if not close_set and not has_synapse_tabs:
         return 0
     from websockets.exceptions import WebSocketException  # health: allow PLC0415 -- ~22ms startup cost; only used on shared-browser tab cleanup
     from websockets.sync.client import connect  # health: allow PLC0415 -- ~22ms startup cost; only used on shared-browser tab cleanup
@@ -441,7 +441,7 @@ def _forget_shared_browser_tabs(cache_key: str, launcher_key: str) -> None:
     with _tab_state_lock:
         _session_targets.pop(cache_key, None)
         _shared_tab_activity.pop(launcher_key, None)
-        _hermes_created_tabs.pop(launcher_key, None)
+        _synapse_created_tabs.pop(launcher_key, None)
 
 
 def _session_explicit_targets(session_info: dict[str, Any]) -> set[str]:
@@ -450,7 +450,7 @@ def _session_explicit_targets(session_info: dict[str, Any]) -> set[str]:
 
 def _release_shared_session_tabs(cache_key: str, session_info: dict[str, Any]) -> None:
     """Close tabs attributed to ``cache_key`` (and enforce shared-browser tab limits on unowned
-    Hermes-created tabs) when the shared browser stays alive after this session tears down."""
+    Synapse-created tabs) when the shared browser stays alive after this session tears down."""
     bs = _bs()
     launcher_key = str(session_info.get("launcher_key") or "")
     with bs._cleanup_lock:
@@ -473,13 +473,13 @@ def _release_shared_session_tabs(cache_key: str, session_info: dict[str, Any]) -
     current = _daemon_current_targets(daemons)
     if _stop_session_daemons(cache_key, session_info, daemons):
         driven.update(current)
-    with _tab_state_lock:  # a driven tab closes only if Hermes created it, never a pre-existing (human) page
-        close_ids.update(driven & _hermes_created_tabs.get(launcher_key, set()))
+    with _tab_state_lock:  # a driven tab closes only if Synapse created it, never a pre-existing (human) page
+        close_ids.update(driven & _synapse_created_tabs.get(launcher_key, set()))
     other_owned.update(tid for k, info in siblings for tid in _live_session_targets(k, info))
     to_close = close_ids - other_owned
     if to_close and launcher_key:
         with _tab_state_lock:
-            _hermes_created_tabs.setdefault(launcher_key, set()).update(to_close)
+            _synapse_created_tabs.setdefault(launcher_key, set()).update(to_close)
     closed = _prune_shared_browser_tabs(
         launcher_key, str(session_info.get("cdp_url") or ""),
         close_ids=to_close, protected_ids=other_owned,
@@ -494,7 +494,7 @@ def _human_holds_in_scope(cache_key: str, session_info: dict[str, Any]) -> bool:
 
 
 def _sweep_shared_browser_tabs() -> None:
-    """Prune idle/excess unowned Hermes-created tabs on active shared browsers, protecting all
+    """Prune idle/excess unowned Synapse-created tabs on active shared browsers, protecting all
     tabs owned or driven by any live session and leaving external/human tabs untouched."""
     bs = _bs()
     with bs._cleanup_lock:
@@ -636,7 +636,7 @@ def cleanup_all_browsers() -> None:
 
 
 def emergency_cleanup_all_sessions() -> None:
-    """atexit: close this process's browsers, then reap orphans left by crashed Hermes processes (every
+    """atexit: close this process's browsers, then reap orphans left by crashed Synapse processes (every
     clean exit sweeps accumulated orphans). Idempotent."""
     bs = _bs()
     if bs._cleanup_done:
@@ -653,13 +653,13 @@ def emergency_cleanup_all_sessions() -> None:
     with _tab_state_lock:
         _shared_tab_activity.clear()
         _session_targets.clear()
-        _hermes_created_tabs.clear()
+        _synapse_created_tabs.clear()
         _browser_prune_locks.clear()
     _best_effort("Orphan reap on exit", reap_orphaned_browser_sessions)
 
 
 def reap_orphaned_browser_sessions() -> int:
-    """Stop Chromium / ``lightpanda serve`` processes whose owning Hermes process is gone (Chromium: in every
+    """Stop Chromium / ``lightpanda serve`` processes whose owning Synapse process is gone (Chromium: in every
     profile this process serves, incl. each live session's owning home)."""
     from browser.launcher import reap_orphaned_browsers
     from browser.lightpanda import reap_orphaned_lightpanda

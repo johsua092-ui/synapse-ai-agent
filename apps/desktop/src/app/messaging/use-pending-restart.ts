@@ -1,7 +1,7 @@
 import { useStore } from '@nanostores/react'
 import { useCallback, useState } from 'react'
 
-import type { MessagingPlatformUpdateResponse, ProfileScope } from '@/hermes'
+import type { MessagingPlatformUpdateResponse, ProfileScope } from '@/synapse'
 import { $activeConnectionId } from '@/store/connections'
 import { normalizeProfileKey } from '@/store/profile'
 import { runGatewayRestart } from '@/store/system-actions'

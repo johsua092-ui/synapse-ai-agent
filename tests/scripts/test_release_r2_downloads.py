@@ -41,7 +41,7 @@ def test_ranged_download_retries_cloudflare_transient_statuses(request, tmp_path
     capsys.readouterr()
     target = tmp_path / f"cf-{status}.msix"
     r2.download_public_object(
-        f"http://127.0.0.1:{server.server_port}/hermes-releases",
+        f"http://127.0.0.1:{server.server_port}/synapse-releases",
         key,
         target,
         expected_size=len(payload),
@@ -84,7 +84,7 @@ def test_ranged_download_allows_four_attempts_per_part_and_fails_fast_on_404(req
     monkeypatch.setattr(_R2StubHandler, "do_GET", fail_three_times)
     target = tmp_path / "four.msix"
     r2.download_public_object(
-        f"http://127.0.0.1:{server.server_port}/hermes-releases",
+        f"http://127.0.0.1:{server.server_port}/synapse-releases",
         key,
         target,
         expected_size=len(payload),
@@ -109,7 +109,7 @@ def test_ranged_download_allows_four_attempts_per_part_and_fails_fast_on_404(req
     monkeypatch.setattr(_R2StubHandler, "do_GET", permanent_404)
     with pytest.raises(r2.R2RequestError) as raised:
         r2.download_public_object(
-            f"http://127.0.0.1:{server.server_port}/hermes-releases",
+            f"http://127.0.0.1:{server.server_port}/synapse-releases",
             key,
             tmp_path / "missing.msix",
             expected_size=len(payload),
@@ -149,7 +149,7 @@ def test_ranged_download_saturates_twelve_slots_with_30s_idle_timeout(request, t
     monkeypatch.setattr(_R2StubHandler, "do_GET", barrier_remaining)
     target = tmp_path / "twelve.msix"
     r2.download_public_object(
-        f"http://127.0.0.1:{server.server_port}/hermes-releases",
+        f"http://127.0.0.1:{server.server_port}/synapse-releases",
         key,
         target,
         expected_size=len(payload),
@@ -178,7 +178,7 @@ def test_download_single_bounds_idle_read_timeout_and_recovers_from_stall(reques
     monkeypatch.setattr(r2, "_connection", record_connection)
     target = tmp_path / "single.msix"
     r2.download_public_object(
-        f"http://127.0.0.1:{server.server_port}/hermes-releases",
+        f"http://127.0.0.1:{server.server_port}/synapse-releases",
         key,
         target,
         expected_size=len(payload),
@@ -213,7 +213,7 @@ def test_download_single_bounds_idle_read_timeout_and_recovers_from_stall(reques
     try:
         recovered = tmp_path / "recovered" / "single.msix"
         r2.download_public_object(
-            f"http://127.0.0.1:{port}/hermes-releases",
+            f"http://127.0.0.1:{port}/synapse-releases",
             key,
             recovered,
             expected_size=len(payload),
@@ -332,7 +332,7 @@ def test_non_idempotent_signed_post_does_not_retry_cloudflare_524(request, monke
         with pytest.raises(r2.R2RequestError) as raised:
             r2.signed_request(
                 "POST",
-                f"http://127.0.0.1:{server.server_port}/hermes-releases/key?uploads=",
+                f"http://127.0.0.1:{server.server_port}/synapse-releases/key?uploads=",
                 creds={"access_key_id": "AKIAIOSFODNN7EXAMPLE", "secret_key": "secret"},
                 now="20150830T123600Z",
             )
@@ -425,7 +425,7 @@ def test_ranged_download_falls_back_to_single_stream_on_cdn_cache_fill_headers(
     target = tmp_path / "cold-cdn.dmg"
     with r2.time_budget(600.0):
         r2.download_public_object(
-            f"http://127.0.0.1:{server.server_port}/hermes-releases",
+            f"http://127.0.0.1:{server.server_port}/synapse-releases",
             key,
             target,
             expected_size=len(payload),
@@ -481,7 +481,7 @@ def test_ranged_download_stays_parallel_on_dynamic_and_warm_cdn_hit(
     monkeypatch.setattr(_R2StubHandler, "do_GET", parallel_cdn_get)
     target = tmp_path / "warm.msix"
     r2.download_public_object(
-        f"http://127.0.0.1:{server.server_port}/hermes-releases",
+        f"http://127.0.0.1:{server.server_port}/synapse-releases",
         key,
         target,
         expected_size=len(payload),
@@ -577,7 +577,7 @@ def test_ranged_download_falls_back_to_single_stream_after_part_read_timeout(tmp
         target.parent.mkdir()
         target.write_bytes(b"prior verified bytes")
         r2.download_public_object(
-            f"http://127.0.0.1:{port}/hermes-releases",
+            f"http://127.0.0.1:{port}/synapse-releases",
             key,
             target,
             expected_size=len(payload),
@@ -605,7 +605,7 @@ def test_ranged_download_falls_back_to_single_stream_after_part_read_timeout(tmp
         r2.download_object(
             {"access_key_id": AKID, "secret_key": SECRET},
             f"http://127.0.0.1:{port}",
-            "hermes-releases",
+            "synapse-releases",
             key,
             signed_target,
             NOW,
@@ -678,7 +678,7 @@ def test_ranged_timeout_fallback_respects_outer_budget_cancellation_and_integrit
         capsys.readouterr()
         with pytest.raises(TimeoutError), r2.time_budget(0.25):
             r2.download_public_object(
-                f"http://127.0.0.1:{port}/hermes-releases",
+                f"http://127.0.0.1:{port}/synapse-releases",
                 key,
                 tmp_path / "budget" / "out.dmg",
                 expected_size=len(payload),
@@ -701,7 +701,7 @@ def test_ranged_timeout_fallback_respects_outer_budget_cancellation_and_integrit
             try:
                 with pytest.raises(r2._DownloadCancelled):
                     r2.download_public_object(
-                        f"http://127.0.0.1:{port}/hermes-releases",
+                        f"http://127.0.0.1:{port}/synapse-releases",
                         key,
                         tmp_path / "cancelled" / "out.dmg",
                         expected_size=len(payload),
@@ -726,7 +726,7 @@ def test_ranged_timeout_fallback_respects_outer_budget_cancellation_and_integrit
         guarded.write_bytes(b"keep verified")
         with pytest.raises(ValueError, match="checksum mismatch"):
             r2.download_public_object(
-                f"http://127.0.0.1:{port}/hermes-releases",
+                f"http://127.0.0.1:{port}/synapse-releases",
                 key,
                 guarded,
                 expected_size=len(payload),

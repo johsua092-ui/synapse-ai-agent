@@ -71,7 +71,7 @@ def _rank_slash_completions(items: list[dict], usage, origin_of, *, browsing: bo
         *(() if score_of is None else (score_of(item),)), -usage(name_of(item)), name_of(item)))
     if browsing:
         if registry_command_names is None:
-            from hermes_cli.commands import GATEWAY_KNOWN_COMMANDS
+            from synapse_cli.commands import GATEWAY_KNOWN_COMMANDS
             registry_command_names = GATEWAY_KNOWN_COMMANDS
         fixed = [c for c in commands if name_of(c) in registry_command_names]
         other = [c for c in commands if name_of(c) not in registry_command_names]
@@ -156,7 +156,7 @@ class _Catalog:
 
 
 def _catalog_registry(cat: _Catalog, module_loader) -> None:
-    commands = module_loader("hermes_cli.commands")
+    commands = module_loader("synapse_cli.commands")
     verdict = module_loader("gateway.session_commands").command_verdict
     for cmd in commands.COMMAND_REGISTRY:
         # ``slash_exec``: the shared gateway's slash.exec runs the bare command for a local session. A
@@ -189,7 +189,7 @@ def _catalog_quick_commands(cat: _Catalog, load_cfg) -> None:
 
 
 def _catalog_plugin_commands(cat: _Catalog, module_loader) -> None:
-    plugin_cmds = module_loader("hermes_cli.plugins").get_plugin_commands() or {}
+    plugin_cmds = module_loader("synapse_cli.plugins").get_plugin_commands() or {}
     if plugin_cmds:
         cat.cat_map.setdefault("Plugin commands", [])
     for pname, info in sorted(plugin_cmds.items()):
@@ -313,7 +313,7 @@ def _catalog_scope_state(load_cfg, module_loader) -> _CatalogScopeState:
     skill_key = (platform, home, project)
     plugins_mod = None
     with contextlib.suppress(Exception):
-        plugins_mod = module_loader("hermes_cli.plugins")
+        plugins_mod = module_loader("synapse_cli.plugins")
     sc_mod = None
     with contextlib.suppress(Exception):
         sc_mod = module_loader("agent.skill_commands")
@@ -426,14 +426,14 @@ def _build_command_catalog(load_cfg, module_loader) -> tuple[dict, bool]:
         logger.debug("skill discovery failed", exc_info=True)
         warning = f"skill discovery unavailable: {e}"
     payload = {
-        "pairs": cat.pairs, "sub": {k: v[:] for k, v in module_loader("hermes_cli.commands").SUBCOMMANDS.items()},
+        "pairs": cat.pairs, "sub": {k: v[:] for k, v in module_loader("synapse_cli.commands").SUBCOMMANDS.items()},
         "canon": cat.canon,
         "commands": cat.commands,
         "categories": [{"name": c, "pairs": rows} for c, rows in cat.cat_map.items()],
         "skills": skills, "skill_count": len(skills), "warning": warning, "plugin_discovery_error": plugin_error,
         "plugin_commands": cat.plugin_commands, "plugin_busy_commands": cat.plugin_busy_commands,
         # ``/old`` -> rendered rename notice: clients answer these before alias or fuzzy matching.
-        "retired": module_loader("hermes_cli.commands").retired_command_notices()}
+        "retired": module_loader("synapse_cli.commands").retired_command_notices()}
     return payload, loader_failed
 
 
@@ -530,7 +530,7 @@ def command_catalog(load_cfg=None, module_loader=import_module, scope=None, on_r
     stale palette. Explicit reloads (``reload_skills`` / ``reload-plugins``) bypass stale entries
     immediately."""
     if load_cfg is None:
-        from hermes_cli.config import load_config_readonly
+        from synapse_cli.config import load_config_readonly
         load_cfg = load_config_readonly
     with scope if scope is not None else contextlib.nullcontext():
         state = _catalog_scope_state(load_cfg, module_loader)
@@ -564,7 +564,7 @@ def slash_completions(text: str = "", scope=None) -> dict:
     for that session (#114359)."""
     if not text.startswith("/"):
         return {"items": []}
-    from hermes_cli.commands_completion import SlashCommandCompleter
+    from synapse_cli.commands_completion import SlashCommandCompleter
     from prompt_toolkit.document import Document
     from prompt_toolkit.formatted_text import to_plain_text
     from agent.skill_commands import get_interactive_skill_commands

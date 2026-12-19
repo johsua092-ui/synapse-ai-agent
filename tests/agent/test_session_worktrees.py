@@ -1,6 +1,6 @@
 """The checkouts a conversation's lanes work in are listed under the conversation, children included.
 
-Real AIAgents (a parent and a ``_build_child_agent`` child) on a real store in a temp HERMES_HOME, real
+Real AIAgents (a parent and a ``_build_child_agent`` child) on a real store in a temp SYNAPSE_HOME, real
 terminal commands through tool dispatch in a real git repo with a linked worktree, each result committed
 through the executor's own ``_commit_tool_result``, then read back over ``session.worktrees``'s projection.
 """
@@ -55,7 +55,7 @@ def test_a_childs_worktree_is_listed_under_its_parent_conversation(tmp_path, mon
     repo, lane = tmp_path / "repo", tmp_path / "repo" / ".worktrees" / "lane-1"
     _repo_with_lane(repo, lane, "feat/lane-1")
 
-    db = open_persistence(profile_scope(home=tmp_path / "hermes"))
+    db = open_persistence(profile_scope(home=tmp_path / "synapse"))
     parent = AIAgent(session_id="parent", persistence=db, **_agent_kwargs(["terminal"]))
     child = None
     try:
@@ -126,7 +126,7 @@ def test_a_lane_is_labelled_with_the_checkout_its_command_ended_in(tmp_path, mon
     monkeypatch.setattr("agent.subagents.config._load_config", lambda: {"max_spawn_depth": 2})
     repo, lane = tmp_path / "z-main", tmp_path / "a-lane"  # the lane sorts BEFORE the checkout it left
     _repo_with_lane(repo, lane, "feat/a")
-    db = open_persistence(profile_scope(home=tmp_path / "hermes"))
+    db = open_persistence(profile_scope(home=tmp_path / "synapse"))
     parent = AIAgent(session_id="parent", persistence=db, **_agent_kwargs(["terminal"]))
     child = None
     try:
@@ -155,11 +155,11 @@ def test_a_file_written_from_execute_code_records_its_checkout(tmp_path):
     from gateway.session_worktrees import _read
     repo, lane = tmp_path / "repo", tmp_path / "repo" / ".worktrees" / "lane-1"
     _repo_with_lane(repo, lane, "feat/lane-1")
-    db = open_persistence(profile_scope(home=tmp_path / "hermes"))
+    db = open_persistence(profile_scope(home=tmp_path / "synapse"))
     agent = AIAgent(session_id="parent", persistence=db, **_agent_kwargs(["code_execution", "file"]))
     try:
         agent._ensure_db_session()
-        code = f"from hermes_tools import write_file\nprint(write_file({str(lane / 'x.txt')!r}, 'hello'))"
+        code = f"from synapse_tools import write_file\nprint(write_file({str(lane / 'x.txt')!r}, 'hello'))"
         call = SimpleNamespace(id="call-exec", type="function",
                                function=SimpleNamespace(name="execute_code", arguments=json.dumps({"code": code})))
         messages: list = []

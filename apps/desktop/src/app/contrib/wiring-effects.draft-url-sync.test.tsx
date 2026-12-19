@@ -127,7 +127,7 @@ beforeEach(() => {
     activeConnection.current = 'local'
     activeProfile.current = profile
   })
-  window.document.documentElement.dataset.hermesDesktopHost = 'browser'
+  window.document.documentElement.dataset.synapseDesktopHost = 'browser'
   setSelectedStoredSessionId(null)
   setActiveSessionId(null)
 })
@@ -140,7 +140,7 @@ afterEach(async () => {
   _resetDraftUrlSyncForTests()
   clearProfilePick()
   $gateway.set(null)
-  delete window.document.documentElement.dataset.hermesDesktopHost
+  delete window.document.documentElement.dataset.synapseDesktopHost
   window.history.replaceState(null, '', '/#/')
 })
 
@@ -151,10 +151,10 @@ describe('useBrowserDraftUrlSync', () => {
     act(() => handle.selectSession('session-1'))
 
     act(() => {
-      newSessionInAgent({ connectionId: 'local', profile: 'hermes-contributor' })
+      newSessionInAgent({ connectionId: 'local', profile: 'synapse-contributor' })
     })
 
-    await waitFor(() => expect(window.location.search).toBe('?profile=hermes-contributor'))
+    await waitFor(() => expect(window.location.search).toBe('?profile=synapse-contributor'))
     expect(window.location.hash).toBe('#/')
 
     act(() => {
@@ -243,7 +243,7 @@ describe('useBrowserDraftUrlSync', () => {
     })
     await waitFor(() => expect(ensureGatewayForAgent).toHaveBeenCalledTimes(2))
     act(() => {
-      newSessionInAgent({ connectionId: 'local', profile: 'hermes-contributor' })
+      newSessionInAgent({ connectionId: 'local', profile: 'synapse-contributor' })
     })
     await waitFor(() => expect(ensureGatewayForAgent).toHaveBeenCalledTimes(3))
 
@@ -260,7 +260,7 @@ describe('useBrowserDraftUrlSync', () => {
       await Promise.resolve()
     })
 
-    await waitFor(() => expect(window.location.search).toBe('?profile=hermes-contributor'))
+    await waitFor(() => expect(window.location.search).toBe('?profile=synapse-contributor'))
     expect(window.location.hash).toBe('#/')
   })
 
@@ -288,7 +288,7 @@ describe('useBrowserDraftUrlSync', () => {
   })
 
   it('leaves the URL untouched on native Electron', async () => {
-    delete window.document.documentElement.dataset.hermesDesktopHost
+    delete window.document.documentElement.dataset.synapseDesktopHost
     mount('/?profile=home#/')
 
     act(() => {

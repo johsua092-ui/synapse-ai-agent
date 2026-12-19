@@ -15,7 +15,7 @@ export const ruPersonalities: PersonalitiesTranslations = {
   descriptionPlaceholder: 'Короткая заметка для списков личностей',
   optional: 'необязательно',
   systemPrompt: 'Системный промпт',
-  systemPromptPlaceholder: 'Опишите, как Hermes должен говорить и вести себя.',
+  systemPromptPlaceholder: 'Опишите, как Synapse должен говорить и вести себя.',
   errors: {
     nameRequired: 'Введите имя.',
     nameInvalid: 'Используйте одно слово: буквы, цифры, - или _.',
@@ -28,5 +28,5 @@ export const ruPersonalities: PersonalitiesTranslations = {
   deleteTitle: name => `Удалить личность ${name}?`,
   deleteDescription: 'Если она выбрана, новые чаты снова начнутся без личности.',
   deleteUnsupported:
-    'Этот агент не может удалять личности отсюда: его Hermes устарел или его конфигурацией управляет пакетный менеджер. Удалите запись там, где хранится его конфигурация.'
+    'Этот агент не может удалять личности отсюда: его Synapse устарел или его конфигурацией управляет пакетный менеджер. Удалите запись там, где хранится его конфигурация.'
 }

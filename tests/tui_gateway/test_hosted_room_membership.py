@@ -27,7 +27,7 @@ def test_membership_edit_keeps_old_replies_and_allows_same_thread_after_restart(
 
     service = service_for(("default", "helper", "reviewer"))
     created = service.create_room(room_id="team", name="Release", members=[
-        {"member_id": "default", "profile": "default", "handle": "hermes"},
+        {"member_id": "default", "profile": "default", "handle": "synapse"},
         {"member_id": "helper", "profile": "helper", "handle": "helper"},
     ])
     change = {"room_id": "team", "event_id": "roster", "expected_revision": created["revision"],

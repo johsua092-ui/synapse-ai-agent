@@ -287,7 +287,7 @@ def launch_target(url: Any, command: Any, args: Any, env: Any = None, cwd: Any =
 
 def launch_for(action: str, name: str) -> Optional[dict[str, Any]]:
     """The line for one configured MCP row; None when the name resolves to nothing readable."""
-    from hermes_cli.mcp_config import _get_mcp_servers  # health: allow PLC0415 -- keeps mcp_launch import light when no card is built
+    from synapse_cli.mcp_config import _get_mcp_servers  # health: allow PLC0415 -- keeps mcp_launch import light when no card is built
 
     del action
     cfg = _get_mcp_servers().get(name)

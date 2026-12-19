@@ -4,16 +4,16 @@ import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 
 import { $apiRequestScope } from '@/api/client'
-import { getProfiles } from '@/hermes'
+import { getProfiles } from '@/synapse'
 import { useI18n } from '@/i18n'
 import { queryClient } from '@/lib/query-client'
-import { $lastRoster } from '@/plugins/hermes-bots/data'
-import type { RosterRow } from '@/plugins/hermes-bots/types'
+import { $lastRoster } from '@/plugins/synapse-bots/data'
+import type { RosterRow } from '@/plugins/synapse-bots/types'
 import { $activeConnectionId } from '@/store/connections'
 import { refreshFleetRoster } from '@/store/fleet-roster'
 import { notifyError } from '@/store/notifications'
 import { profileLabel, refreshProfiles } from '@/store/profile'
-import type { ProfileInfo } from '@/types/hermes'
+import type { ProfileInfo } from '@/types/synapse'
 
 import { useBotModeLoaded } from '../chat/sidebar/simplified-bot-chat-row'
 import { CreateProfileDialog } from '../profiles/create-profile-dialog'
@@ -26,10 +26,10 @@ import { agentMachine, forgetViewedAgent } from './landing'
 import { useOverviewActionsCopy } from './overview-actions-copy'
 import { useAgentOverviewCopy } from './overview-copy'
 const LazyCreateBotDialog = lazy(async () => ({
-  default: (await import('@/plugins/hermes-bots/create-dialog')).CreateAgentDialog
+  default: (await import('@/plugins/synapse-bots/create-dialog')).CreateAgentDialog
 }))
 const LazyEditBotDialog = lazy(async () => ({
-  default: (await import('@/plugins/hermes-bots/edit-profile-dialog')).EditProfileDialog
+  default: (await import('@/plugins/synapse-bots/edit-profile-dialog')).EditProfileDialog
 }))
 /** A create names only the machine (and, duplicating, the agent copied); a rename or delete names
  *  the agent it acts on. */

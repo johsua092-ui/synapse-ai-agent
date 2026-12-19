@@ -3,7 +3,7 @@ import './agent-config-fields.css'
 import type { ReactNode } from 'react'
 
 import { useI18n } from '@/i18n'
-import type { ConfigFieldSchema } from '@/types/hermes'
+import type { ConfigFieldSchema } from '@/types/synapse'
 
 import { useAgentSettingsEditorCopy } from '../agent-settings/settings-copy'
 import { type AgentSettingsLayoutCopy, useAgentSettingsLayoutCopy } from '../agent-settings/settings-layout-copy'

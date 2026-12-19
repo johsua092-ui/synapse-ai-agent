@@ -12,11 +12,11 @@ export const arRedesign: RedesignOverlay = {
       'سلامة التطبيق: الأعطال، وسرعة البدء والرد، والتحديثات، واتصالات المراسلة، وعدد الأجهزة التي تتصل بها من كل نوع، وطريقة تسجيل دخولها وبدء تشغيلها، وما إذا كان الاتصال ينجح',
     collectedMilestones: 'الإعداد: الخطوات المكتملة، واتصالات المزوّدين، وعدد المهارات والإضافات والمهام الروتينية',
     sending:
-      'إذا اخترت المشاركة، يرسل Hermes الإحصاءات إلى Nous مرة يوميًا مع معرّف عشوائي لهذا الوكيل. باستثناء ملاحظة لمرة واحدة بأن Hermes قد ثُبّت، لا تُرسل أبدًا الإحصاءات السابقة لموافقتك. يمكنك تغيير ذلك في أي وقت من الإعدادات.',
+      'إذا اخترت المشاركة، يرسل Synapse الإحصاءات إلى Nous مرة يوميًا مع معرّف عشوائي لهذا الوكيل. باستثناء ملاحظة لمرة واحدة بأن Synapse قد ثُبّت، لا تُرسل أبدًا الإحصاءات السابقة لموافقتك. يمكنك تغيير ذلك في أي وقت من الإعدادات.',
     sendDesc:
       'إحصاءات فقط، تُرسل مرة يوميًا مع معرّف عشوائي لهذا الوكيل. لا تشمل أبدًا رسائلك أو ملفاتك أو مساراتك أو نصوص الأخطاء.',
     consentBody:
-      'يمكن لـ Hermes إحصاء طريقة استخدامك له: طول المحادثات، والنماذج والأدوات التي تعمل، ومتى يفشل شيء ما. لا يسجّل أبدًا رسائلك أو ملفاتك أو مساراتك أو نصوص الأخطاء.',
+      'يمكن لـ Synapse إحصاء طريقة استخدامك له: طول المحادثات، والنماذج والأدوات التي تعمل، ومتى يفشل شيء ما. لا يسجّل أبدًا رسائلك أو ملفاتك أو مساراتك أو نصوص الأخطاء.',
     collectedActivity: 'المحادثات: الطول، والنتيجة، ونوع الخطأ، ووقت النشاط في اليوم'
   },
   common: {
@@ -34,7 +34,7 @@ export const arRedesign: RedesignOverlay = {
       gatewaySignInRequired: 'تسجيل الدخول إلى الجهاز مطلوب'
     },
     failure: {
-      description: 'لم يبدأ Hermes في الخلفية. جرب إحدى خطوات الاسترداد أدناه. لن يحذف ذلك محادثاتك أو إعداداتك.',
+      description: 'لم يبدأ Synapse في الخلفية. جرب إحدى خطوات الاسترداد أدناه. لن يحذف ذلك محادثاتك أو إعداداتك.',
       remoteTitle: 'تسجيل الدخول إلى الجهاز البعيد مطلوب',
       remoteDescription:
         'انتهت جلسة الاتصال بالجهاز البعيد. سجّل الدخول مرة أخرى لإعادة الاتصال. لن يؤدي أي شيء هنا إلى حذف محادثاتك أو إعداداتك.',
@@ -59,15 +59,15 @@ export const arRedesign: RedesignOverlay = {
   promptNotices: {
     desktopCommands: {
       configFooter:
-        'غيّر الإعدادات من الإعدادات، أو حرّر config.yaml باستخدام `hermes config edit` على الجهاز الذي يشغّل Hermes.',
+        'غيّر الإعدادات من الإعدادات، أو حرّر config.yaml باستخدام `synapse config edit` على الجهاز الذي يشغّل Synapse.',
       saveLegacyRefused:
-        'لم يتم الحفظ: لا يستطيع Hermes على هذا الجهاز تصدير نسخة منقّحة أو باسم محدد أو بغير JSON. حدّث Hermes، أو شغّل /save دون خيارات لكتابة JSON خام على ذلك الجهاز.',
-      savedOnHost: (path: string) => `تم الحفظ على الجهاز الذي يشغّل Hermes: ${path}`,
+        'لم يتم الحفظ: لا يستطيع Synapse على هذا الجهاز تصدير نسخة منقّحة أو باسم محدد أو بغير JSON. حدّث Synapse، أو شغّل /save دون خيارات لكتابة JSON خام على ذلك الجهاز.',
+      savedOnHost: (path: string) => `تم الحفظ على الجهاز الذي يشغّل Synapse: ${path}`,
       exportRemote:
-        'يحزم /export وكيلاً من الجهاز الذي يشغّل Hermes، وهو ليس هذا الجهاز. شغّل `hermes profile export` على ذلك الجهاز.',
+        'يحزم /export وكيلاً من الجهاز الذي يشغّل Synapse، وهو ليس هذا الجهاز. شغّل `synapse profile export` على ذلك الجهاز.',
       importRemote:
-        'يثبّت /import وكيلاً على الجهاز الذي يشغّل Hermes، وهو ليس هذا الجهاز. شغّل `hermes profile import <archive>` على ذلك الجهاز.',
-      historyHermes: 'الوكيل',
+        'يثبّت /import وكيلاً على الجهاز الذي يشغّل Synapse، وهو ليس هذا الجهاز. شغّل `synapse profile import <archive>` على ذلك الجهاز.',
+      historySynapse: 'الوكيل',
       checkpointsDisabled: 'نقاط الاستعادة غير مفعّلة لهذه المحادثة (اضبط checkpoints.enabled في config.yaml).',
       backupUsage: 'الاستخدام: /backup export [agent] | /backup import — يعمل /backup snapshot في الطرفية'
     },
@@ -82,7 +82,7 @@ export const arRedesign: RedesignOverlay = {
   },
   sendDiagnostics: {
     privacyNotice:
-      'سيؤدي هذا إلى رفع حزمة تصحيح إلى التخزين الداخلي لدى Nous (ليست لصيقة عامة). تتضمن معلومات النظام (نظام التشغيل، الإصدارات، المزوّد، وأنواع مفاتيح API المُهيأة — وليس المفاتيح نفسها أبداً) والسجلات الكاملة للوكيل وخدمة Hermes وسطح المكتب (حتى 512 كيلوبايت لكل منها، ومن المرجح أن تحتوي على محتوى المحادثات ومخرجات الأدوات ومسارات الملفات). تُحجب الأسرار قبل الرفع. لا يمكن الاطلاع عليها إلا لموظفي Nous ومشرفي Discord المعتمدين، وتُحذف تلقائياً بعد 14 يوماً.'
+      'سيؤدي هذا إلى رفع حزمة تصحيح إلى التخزين الداخلي لدى Nous (ليست لصيقة عامة). تتضمن معلومات النظام (نظام التشغيل، الإصدارات، المزوّد، وأنواع مفاتيح API المُهيأة — وليس المفاتيح نفسها أبداً) والسجلات الكاملة للوكيل وخدمة Synapse وسطح المكتب (حتى 512 كيلوبايت لكل منها، ومن المرجح أن تحتوي على محتوى المحادثات ومخرجات الأدوات ومسارات الملفات). تُحجب الأسرار قبل الرفع. لا يمكن الاطلاع عليها إلا لموظفي Nous ومشرفي Discord المعتمدين، وتُحذف تلقائياً بعد 14 يوماً.'
   },
   keybinds: {
     categories: {
@@ -169,7 +169,7 @@ export const arRedesign: RedesignOverlay = {
       channel: {
         backendTitle: 'قناة تحديث الجهاز',
         heldBody: (v: string) =>
-          `هذا الإصدار أحدث من الإصدار ${v}، ومحادثاتك تستخدم بالفعل بيئة تشغيل Hermes الخاصة به التي لا يستطيع ${v} فتحها. سيبقى Hermes على هذا الإصدار حتى يصدر إصدار أحدث.`
+          `هذا الإصدار أحدث من الإصدار ${v}، ومحادثاتك تستخدم بالفعل بيئة تشغيل Synapse الخاصة به التي لا يستطيع ${v} فتحها. سيبقى Synapse على هذا الإصدار حتى يصدر إصدار أحدث.`
       }
     },
     gateway: {
@@ -177,33 +177,33 @@ export const arRedesign: RedesignOverlay = {
       unavailableTitle: 'إعدادات الأجهزة غير متاحة',
       unavailableDesc: 'جسر IPC في سطح المكتب لا يوفّر إعدادات الأجهزة.',
       webappHostDesc:
-        'يعمل Webapp دائمًا على الجهاز الذي يقدّمه. الاتصالات المحفوظة أدناه هي قائمة هذا الجهاز، مشتركة مع تطبيق Hermes Desktop؛ ويتم الوصول إلى الأجهزة الأخرى عبر هذا الجهاز.',
+        'يعمل Webapp دائمًا على الجهاز الذي يقدّمه. الاتصالات المحفوظة أدناه هي قائمة هذا الجهاز، مشتركة مع تطبيق Synapse Desktop؛ ويتم الوصول إلى الأجهزة الأخرى عبر هذا الجهاز.',
       webappOauthPaste: {
         description:
-          'إذا انتهت علامة تبويب تسجيل الدخول على عنوان لا يُحمَّل (هذا المتصفح ليس على الجهاز الذي يشغّل Hermes)، فالصق ذلك العنوان هنا.'
+          'إذا انتهت علامة تبويب تسجيل الدخول على عنوان لا يُحمَّل (هذا المتصفح ليس على الجهاز الذي يشغّل Synapse)، فالصق ذلك العنوان هنا.'
       },
       webAccess: {
-        pendingOn: 'تم الحفظ. سيقدّم Hermes تطبيق الويب بعد إعادة تشغيله.',
-        pendingOff: 'تم الإيقاف، لكن Hermes يواصل تقديم تطبيق الويب حتى إعادة تشغيله.',
-        unavailableDetail: reason => `تعذّر على Hermes تقديم تطبيق الويب: ${reason}`,
+        pendingOn: 'تم الحفظ. سيقدّم Synapse تطبيق الويب بعد إعادة تشغيله.',
+        pendingOff: 'تم الإيقاف، لكن Synapse يواصل تقديم تطبيق الويب حتى إعادة تشغيله.',
+        unavailableDetail: reason => `تعذّر على Synapse تقديم تطبيق الويب: ${reason}`,
         restartBusy:
-          'تم الحفظ. توجد محادثة قيد التشغيل، لذا لم تتم إعادة تشغيل Hermes. اختر «إعادة تشغيل Hermes» عند انتهائها.',
-        restartFailed: 'تم الحفظ، لكن تعذّرت إعادة تشغيل Hermes. اختر «إعادة تشغيل Hermes» للمحاولة مجددًا.',
-        restartFailedBecause: reason => `تعذّرت إعادة تشغيل Hermes: ${reason}`,
-        startTimedOut: 'لم يقدّم Hermes تطبيق الويب خلال 90 ثانية.',
-        stopTimedOut: 'لم يتوقف Hermes عن تقديم تطبيق الويب خلال 90 ثانية.',
+          'تم الحفظ. توجد محادثة قيد التشغيل، لذا لم تتم إعادة تشغيل Synapse. اختر «إعادة تشغيل Synapse» عند انتهائها.',
+        restartFailed: 'تم الحفظ، لكن تعذّرت إعادة تشغيل Synapse. اختر «إعادة تشغيل Synapse» للمحاولة مجددًا.',
+        restartFailedBecause: reason => `تعذّرت إعادة تشغيل Synapse: ${reason}`,
+        startTimedOut: 'لم يقدّم Synapse تطبيق الويب خلال 90 ثانية.',
+        stopTimedOut: 'لم يتوقف Synapse عن تقديم تطبيق الويب خلال 90 ثانية.',
         startStages: {
-          restarting: 'جارٍ إعادة تشغيل Hermes لتقديم تطبيق الويب.'
+          restarting: 'جارٍ إعادة تشغيل Synapse لتقديم تطبيق الويب.'
         },
-        restartGateway: 'إعادة تشغيل Hermes'
+        restartGateway: 'إعادة تشغيل Synapse'
       },
       title: 'اتصال الجهاز',
       intro:
-        'محلي افتراضيًا. استخدم الجهاز البعيد عندما ينبغي لهذا التطبيق تشغيل Hermes في مكان آخر. صِل جهازًا لاكتشاف وكلائه.',
+        'محلي افتراضيًا. استخدم الجهاز البعيد عندما ينبغي لهذا التطبيق تشغيل Synapse في مكان آخر. صِل جهازًا لاكتشاف وكلائه.',
       localTitle: 'جهاز محلي',
-      localDesc: 'Hermes يعمل على هذا الكمبيوتر.',
+      localDesc: 'Synapse يعمل على هذا الكمبيوتر.',
       cloudDesc: 'مستضاف لك. لا شيء لتثبيته.',
-      remoteDesc: 'Hermes على خادم تديره أنت.',
+      remoteDesc: 'Synapse على خادم تديره أنت.',
       sshDesc: 'اتصل بجهاز عبر SSH.',
       remoteTitle: 'جهاز بعيد',
       remoteUrlTitle: 'رابط الجهاز البعيد',
@@ -215,7 +215,7 @@ export const arRedesign: RedesignOverlay = {
       authNeedsOauth: provider => `يستخدم هذا الجهاز OAuth. سجل الدخول عبر ${provider} لتفويض تطبيق سطح المكتب.`,
       keychainEncryptionDesc:
         'معطّل افتراضياً. عند التفعيل، تُشفَّر رموز الجهاز وبيانات تسجيل الدخول باستخدام سلسلة مفاتيح النظام (Keychain Access أو GNOME Keyring أو Windows DPAPI) — وقد يطلب النظام إذناً أو كلمة مرور. عند التعطيل، تُخزَّن كملفات عادية لا يقرؤها سوى حساب المستخدم الحالي.',
-      diagnosticsDesc: 'اعرض desktop.log في مدير الملفات، وهذا مفيد عند فشل تشغيل Hermes.',
+      diagnosticsDesc: 'اعرض desktop.log في مدير الملفات، وهذا مفيد عند فشل تشغيل Synapse.',
       incompleteTitle: 'إعداد الجهاز البعيد غير مكتمل',
       incompleteSignIn: 'أدخل رابط الجهاز البعيد وسجل الدخول قبل التبديل إلى البعيد.',
       incompleteToken: 'أدخل رابط الجهاز البعيد ورمز الجلسة قبل التبديل إلى البعيد.',
@@ -230,8 +230,8 @@ export const arRedesign: RedesignOverlay = {
       testFailed: 'فشل اختبار الجهاز البعيد',
       applyFailed: 'تعذر تطبيق إعدادات الجهاز',
       saveFailed: 'تعذر حفظ إعدادات الجهاز',
-      webappHostTitle: 'جهاز Hermes',
-      envOverrideTitle: 'تم تثبيت هذا الاتصال بحسب طريقة تشغيل Hermes.'
+      webappHostTitle: 'جهاز Synapse',
+      envOverrideTitle: 'تم تثبيت هذا الاتصال بحسب طريقة تشغيل Synapse.'
     },
     profileScope: {
       editsProfile: profile => `تنطبق التغييرات في هذه الصفحة على الوكيل «${profile}».`
@@ -306,7 +306,7 @@ export const arRedesign: RedesignOverlay = {
     plugins: {
       halfAgentIn: (profile: string) => `الوكيل: ${profile}`,
       autoUpdateTip: (hours: number) =>
-        `تطبيق تحديثات الإضافات تلقائيًا عندما يفحصها Hermes (كل ${hours} ساعة). تُحمَّل الشيفرة المحدّثة في المحادثات الجديدة.`
+        `تطبيق تحديثات الإضافات تلقائيًا عندما يفحصها Synapse (كل ${hours} ساعة). تُحمَّل الشيفرة المحدّثة في المحادثات الجديدة.`
     },
     remotePluginHint: 'افتح هذا الوكيل على جهازه لإدارة إضافاته. يستخدم تثبيت الإضافات الجهاز المتصل.',
     openAgentSettings: 'إعدادات الوكيل',
@@ -328,11 +328,11 @@ export const arRedesign: RedesignOverlay = {
     },
     gatewayRunning: 'المراسلة تعمل',
     gatewayStopped: 'المراسلة متوقفة',
-    restartGateway: 'إعادة تشغيل Hermes',
-    gatewayRestartFailed: 'فشل إعادة تشغيل Hermes.',
-    sharedGatewayRestartTitle: 'إعادة تشغيل Hermes لجميع الوكلاء؟',
+    restartGateway: 'إعادة تشغيل Synapse',
+    gatewayRestartFailed: 'فشل إعادة تشغيل Synapse.',
+    sharedGatewayRestartTitle: 'إعادة تشغيل Synapse لجميع الوكلاء؟',
     sharedGatewayRestartDescription: bots => `تتم إعادة اتصال جميع الوكلاء على هذا الجهاز: ${bots}`,
-    sharedGatewayRestarted: count => `تمت إعادة تشغيل Hermes (عدد الوكلاء: ${count})`,
+    sharedGatewayRestarted: count => `تمت إعادة تشغيل Synapse (عدد الوكلاء: ${count})`,
     searchPlaceholder: 'ابحث في المحادثات والعروض والإجراءات',
     goToSession: 'الانتقال إلى المحادثة',
     sections: {
@@ -353,30 +353,30 @@ export const arRedesign: RedesignOverlay = {
     exportSession: 'تصدير المحادثة',
     deleteSession: 'حذف المحادثة',
     noSessions: 'لا توجد محادثات بعد.',
-    hermesActiveSessions: (version, count) => `Hermes ${version} · المحادثات النشطة ${count}`,
+    synapseActiveSessions: (version, count) => `Synapse ${version} · المحادثات النشطة ${count}`,
     statSessions: 'المحادثات'
   },
   messaging: {
     states: {
       gateway_stopped: 'المراسلة متوقفة'
     },
-    hintPendingRestart: 'أعد تشغيل Hermes لتطبيق التغييرات.',
-    sharedListenerUrl: 'يُخدم عبر مستمع Hermes المشترك على',
+    hintPendingRestart: 'أعد تشغيل Synapse لتطبيق التغييرات.',
+    sharedListenerUrl: 'يُخدم عبر مستمع Synapse المشترك على',
     hintGatewayStopped: 'المراسلة متوقفة.',
     gatewayStopped: 'المراسلة متوقفة',
-    restartToApply: 'أعد تشغيل Hermes لتطبيق التغييرات.',
-    restartToReconnect: 'أعد تشغيل Hermes لإعادة الاتصال.',
-    appliedLive: 'تم التطبيق على Hermes قيد التشغيل.',
-    connectingLive: 'يتصل Hermes قيد التشغيل باستخدام بيانات الاعتماد الجديدة.',
-    restartNeeded: 'تم الحفظ. أعد تشغيل Hermes لتطبيق الإعدادات الجديدة.',
-    restartFailedManual: 'فشلت إعادة تشغيل Hermes — أعد تشغيله يدويًا وتحقق من سجلات Hermes.',
+    restartToApply: 'أعد تشغيل Synapse لتطبيق التغييرات.',
+    restartToReconnect: 'أعد تشغيل Synapse لإعادة الاتصال.',
+    appliedLive: 'تم التطبيق على Synapse قيد التشغيل.',
+    connectingLive: 'يتصل Synapse قيد التشغيل باستخدام بيانات الاعتماد الجديدة.',
+    restartNeeded: 'تم الحفظ. أعد تشغيل Synapse لتطبيق الإعدادات الجديدة.',
+    restartFailedManual: 'فشلت إعادة تشغيل Synapse — أعد تشغيله يدويًا وتحقق من سجلات Synapse.',
     relayLink: {
       managedNote: (platform: string) =>
-        `يتولى Team Gateway المراسلة في هذا المثيل، لذا يوقف Hermes الاتصال المباشر بـ ${platform} عند كل تشغيل. لتشغيله بجانب المرحّل، اضبط GATEWAY_RELAY_ALLOW_DIRECT_PLATFORMS=true في بيئة Hermes (الاتصال المباشر يمنع المثيل من التقلص إلى الصفر وقد يسلّم الرسائل مرتين).`
+        `يتولى Team Gateway المراسلة في هذا المثيل، لذا يوقف Synapse الاتصال المباشر بـ ${platform} عند كل تشغيل. لتشغيله بجانب المرحّل، اضبط GATEWAY_RELAY_ALLOW_DIRECT_PLATFORMS=true في بيئة Synapse (الاتصال المباشر يمنع المثيل من التقلص إلى الصفر وقد يسلّم الرسائل مرتين).`
     },
     telegramQr: {
-      savedRestarting: 'تم حفظ Telegram؛ تجري إعادة تشغيل Hermes…',
-      savedRestartFailed: detail => `تم حفظ Telegram؛ فشلت إعادة تشغيل Hermes${detail}`
+      savedRestarting: 'تم حفظ Telegram؛ تجري إعادة تشغيل Synapse…',
+      savedRestartFailed: detail => `تم حفظ Telegram؛ فشلت إعادة تشغيل Synapse${detail}`
     },
     fieldCopy: {
       DISCORD_HOME_CHANNEL: {
@@ -400,18 +400,18 @@ export const arRedesign: RedesignOverlay = {
     failedImport: 'فشل استيراد الوكيل',
     failedExport: 'فشل تصدير الوكيل',
     exportNeedsHost: name =>
-      `لا يمكن للمتصفح حفظ أرشيف الوكيل. على الجهاز الذي يشغّل Hermes، شغّل: hermes profile export ${name}`,
+      `لا يمكن للمتصفح حفظ أرشيف الوكيل. على الجهاز الذي يشغّل Synapse، شغّل: synapse profile export ${name}`,
     allProfiles: 'كل الوكلاء',
     showAllProfiles: 'إظهار كل الوكلاء',
     manageProfiles: 'إدارة الوكلاء',
     fleet: {
       allOnGateway: 'كل الوكلاء على هذا الجهاز',
       gateway: gateway => `الوكلاء على ${gateway}`,
-      localDevice: 'هذا الجهاز (خلفية محلية — تثبّت Hermes إن كان مفقودًا، وإلا تفتح محادثة جديدة)',
-      installDeviceDesc: 'سيُثبَّت Hermes محليًا ثم تُفتح محادثة جديدة على هذا الحاسوب. لا يبدأ التثبيت قبل التأكيد.'
+      localDevice: 'هذا الجهاز (خلفية محلية — تثبّت Synapse إن كان مفقودًا، وإلا تفتح محادثة جديدة)',
+      installDeviceDesc: 'سيُثبَّت Synapse محليًا ثم تُفتح محادثة جديدة على هذا الحاسوب. لا يبدأ التثبيت قبل التأكيد.'
     },
     remoteOverride: {
-      description: 'ستعمل محادثات هذا الوكيل على Hermes البعيد الذي تحدده، بدلاً من هذا الجهاز.',
+      description: 'ستعمل محادثات هذا الوكيل على Synapse البعيد الذي تحدده، بدلاً من هذا الجهاز.',
       collisionWarning: (label: string) =>
         `يوجد جهاز باسم «${label}» في الإعدادات بالفعل. اتصال هذا الوكيل منفصل ولن يغيّره.`,
       confirmTitle: 'ربط هذا الوكيل بجهاز بعيد؟',
@@ -424,7 +424,7 @@ export const arRedesign: RedesignOverlay = {
     },
     defaultProfile: 'الوكيل الافتراضي',
     defaultSet: name => `أصبح ${name} الوكيل الافتراضي`,
-    defaultDescription: 'يُستخدم عند فتح Hermes وللمحادثات الجديدة. تبقى المحادثات الحالية مع وكلائها.',
+    defaultDescription: 'يُستخدم عند فتح Synapse وللمحادثات الجديدة. تبقى المحادثات الحالية مع وكلائها.',
     failedSetDefault: 'تعذّر تعيين الوكيل الافتراضي',
     noProfiles: 'لا يوجد وكلاء',
     selectPrompt: 'اختر وكيلاً',
@@ -539,8 +539,8 @@ export const arRedesign: RedesignOverlay = {
       '/status': 'عرض حالة المحادثة الحالية',
       '/model': 'تبديل نموذج هذه المحادثة'
     },
-    queueLostDiscardTip: 'أُعيد تشغيل Hermes أثناء هذا الدور ولا يمكن إكماله. تجاهله لتستمر الأدوار المنتظرة خلفه.',
-    newSessionPlaceholders: ['اسأل Hermes عن شيء...', 'كلّف الوكيل بمهمة...', 'ابدأ محادثة جديدة...'],
+    queueLostDiscardTip: 'أُعيد تشغيل Synapse أثناء هذا الدور ولا يمكن إكماله. تجاهله لتستمر الأدوار المنتظرة خلفه.',
+    newSessionPlaceholders: ['اسأل Synapse عن شيء...', 'كلّف الوكيل بمهمة...', 'ابدأ محادثة جديدة...'],
     queueDroppedBody:
       'أُسقط هذا العنصر في الخلفية لأن محادثته تعذّر استئنافها بعد محاولات متكررة. بقية قائمة الانتظار لم تتأثر.',
     dropSession: 'أفلت لربط هذه المحادثة',
@@ -549,9 +549,9 @@ export const arRedesign: RedesignOverlay = {
   },
   updates: {
     bundleOutOfSyncDesc:
-      'تم تحديث وقت تشغيل Hermes، لكن تطبيق سطح المكتب نفسه لا يزال إصدارًا قديمًا — لن تظهر ميزات الواجهة الجديدة (مثل وضع الوكيل) حتى يتم تحديث التطبيق. شغّل التحديث أدناه لإعادة بناء التطبيق. إذا لم يختفِ هذا التحذير، فأعد التثبيت من أحدث مثبّت لسطح المكتب.',
+      'تم تحديث وقت تشغيل Synapse، لكن تطبيق سطح المكتب نفسه لا يزال إصدارًا قديمًا — لن تظهر ميزات الواجهة الجديدة (مثل وضع الوكيل) حتى يتم تحديث التطبيق. شغّل التحديث أدناه لإعادة بناء التطبيق. إذا لم يختفِ هذا التحذير، فأعد التثبيت من أحدث مثبّت لسطح المكتب.',
     applyStatus: {
-      noReturn: 'لم تعد الواجهة الخلفية إلى الاتصال. قد لا يكون التحديث قد اكتمل — تحقق من الجهاز الذي يشغّل Hermes.'
+      noReturn: 'لم تعد الواجهة الخلفية إلى الاتصال. قد لا يكون التحديث قد اكتمل — تحقق من الجهاز الذي يشغّل Synapse.'
     }
   },
   shell: {
@@ -559,7 +559,7 @@ export const arRedesign: RedesignOverlay = {
       gateway: 'الجهاز',
       reconnectGateway: 'إعادة الاتصال بالجهاز',
       machineSettings: 'الأجهزة',
-      restartTitle: 'إعادة تشغيل Hermes على هذا الجهاز؟',
+      restartTitle: 'إعادة تشغيل Synapse على هذا الجهاز؟',
       switchToMachine: 'التبديل إلى هذا الجهاز',
       restartBody: 'ستتوقف الردود الجارية على هذا الجهاز. سيعود خلال ثوانٍ ويعيد الاتصال تلقائيًا.'
     },
@@ -584,7 +584,7 @@ export const arRedesign: RedesignOverlay = {
       'حُذف الجهاز الذي كانت تعمل عليه هذه الطرفية، لذا لا يمكن إعادة فتحها. أغلق علامة التبويب هذه.',
     terminalGatewayNoShellBody:
       'لا يوفر هذا الجهاز وصولاً إلى الصدفة، لذا لا يمكن إعادة فتح هذه الطرفية. أغلق علامة التبويب هذه.',
-    terminalGatewayTooOldBody: 'إصدار Hermes على هذا الجهاز قديم جدًا ولا يدعم الطرفيات البعيدة. حدّث Hermes هناك، ثم افتح طرفية جديدة.',
+    terminalGatewayTooOldBody: 'إصدار Synapse على هذا الجهاز قديم جدًا ولا يدعم الطرفيات البعيدة. حدّث Synapse هناك، ثم افتح طرفية جديدة.',
     terminalGatewayUnresolvedBody: 'تعذّر على Desktop تحميل الأجهزة المحفوظة، لذا لا يمكن فتح هذه الطرفية بعد. ستُفتح بمجرد تحميلها.'
   },
   preview: {
@@ -627,16 +627,16 @@ export const arRedesign: RedesignOverlay = {
     },
     approval: {
       access: {
-        alwaysDescription: 'تتم إضافة المجلد إلى بيئة العزل لهذا الوكيل. لن يسأل Hermes عنه مرة أخرى في أي محادثة.'
+        alwaysDescription: 'تتم إضافة المجلد إلى بيئة العزل لهذا الوكيل. لن يسأل Synapse عنه مرة أخرى في أي محادثة.'
       },
       network: {
         alwaysDescription:
-          'تتم إضافة الموقع إلى المواقع المسموح بها لهذا الوكيل. لن يسأل Hermes عنه مرة أخرى في أي محادثة.'
+          'تتم إضافة الموقع إلى المواقع المسموح بها لهذا الوكيل. لن يسأل Synapse عنه مرة أخرى في أي محادثة.'
       },
       gatewayDisconnected: 'الجهاز غير متصل',
       allowSession: 'السماح لهذه المحادثة',
       alwaysDescription: pattern =>
-        `يضيف هذا النمط «${pattern}» إلى قائمة السماح الدائمة (~/.hermes/config.yaml). لن يسأل الوكيل مجددًا عن أوامر كهذه — في هذه المحادثة أو في أي محادثة مستقبلية.`
+        `يضيف هذا النمط «${pattern}» إلى قائمة السماح الدائمة (~/.synapse/config.yaml). لن يسأل الوكيل مجددًا عن أوامر كهذه — في هذه المحادثة أو في أي محادثة مستقبلية.`
     },
     clarify: {
       gatewayDisconnected: 'الجهاز غير متصل'
@@ -683,11 +683,11 @@ export const arRedesign: RedesignOverlay = {
     newChatsProfile: name => `ستستخدم المحادثات الجديدة الوكيل ${name}.`,
     setProfileFailed: 'فشل تعيين الوكيل',
     resumeStrandedBody:
-      'فشل الاتصال بهذه المحادثة وتوقفت إعادة المحاولة التلقائية. تأكد من تشغيل Hermes على الجهاز، ثم حاول مجددا.',
+      'فشل الاتصال بهذه المحادثة وتوقفت إعادة المحاولة التلقائية. تأكد من تشغيل Synapse على الجهاز، ثم حاول مجددا.',
     poolSlotTimeoutBody:
       'يعمل عدد كبير جدًا من الوكلاء في وقت واحد بالنسبة إلى حد هذا الحاسوب. ارفع الحد من الإعدادات ← متقدم، أو انتظر حتى ينتهي أحدهم ثم أعد المحاولة.',
     handoff: {
-      timedOut: 'انتهت المهلة في انتظار Hermes. هل `hermes gateway` قيد التشغيل؟'
+      timedOut: 'انتهت المهلة في انتظار Synapse. هل `synapse gateway` قيد التشغيل؟'
     },
     sessionUnavailable: 'المحادثة غير متاحة',
     createSessionFailed: 'فشل إنشاء محادثة جديدة',
@@ -727,7 +727,7 @@ export const arRedesign: RedesignOverlay = {
   firstRun: {
     guide: {
       upgradeRequired:
-        'يحتاج Hermes على هذا الجهاز إلى تحديث للإعداد دون محادثة. شغّل hermes update على ذلك الجهاز، وأعد تشغيل Hermes، ثم أعد المحاولة. محادثاتك لم تتغير.'
+        'يحتاج Synapse على هذا الجهاز إلى تحديث للإعداد دون محادثة. شغّل synapse update على ذلك الجهاز، وأعد تشغيل Synapse، ثم أعد المحاولة. محادثاتك لم تتغير.'
     },
     intro: {
       greeting: 'مرحبًا، أنا وكيلك.'
@@ -744,7 +744,7 @@ export const arRedesign: RedesignOverlay = {
     emptyHelp: 'ستظهر هنا محادثات Claude Code وCodex الموجودة على هذا الجهاز.',
     searchHelp: 'جرّب عنوانًا أو مجلدًا آخر، أو حمّل المزيد من المحادثات.',
     more: 'تحميل المزيد من المحادثات',
-    chooseHelp: 'اختر محادثة لقراءة سجلها قبل نقلها إلى Hermes.'
+    chooseHelp: 'اختر محادثة لقراءة سجلها قبل نقلها إلى Synapse.'
   },
   titlebar: {
     searchTitle: 'البحث في المحادثات والعروض والإجراءات',

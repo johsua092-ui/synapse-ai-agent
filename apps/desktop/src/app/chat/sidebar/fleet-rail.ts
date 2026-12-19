@@ -26,7 +26,7 @@ export interface FleetGroup {
   reachable: boolean
   error?: string
   needsSignIn?: boolean
-  /** The gateway's default profile — every Hermes home has one, so a group
+  /** The gateway's default profile — every Synapse home has one, so a group
    *  always carries it even before the roster has been enumerated. */
   defaultAgent: FleetAgent
   /** Named (non-default) profiles in the user's rail order, like the active strip. */
@@ -36,7 +36,7 @@ export interface FleetGroup {
 export const DEFAULT_PROFILE = 'default'
 
 /** The agent's name on its machine: an untitled default reads as a real machine name ("Spark"),
- *  else "Hermes", and named profiles keep their profile id. */
+ *  else "Synapse", and named profiles keep their profile id. */
 export function fleetAgentName(agent: FleetAgent): string {
   return agentDisplayName(agent.profile, agent.connectionLabel)
 }

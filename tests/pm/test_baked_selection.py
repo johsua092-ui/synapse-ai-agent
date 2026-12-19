@@ -22,7 +22,7 @@ def install(tmp_path, monkeypatch):
     from pm import paths
     from pm.packages import Venv
 
-    root = tmp_path / "hermes"
+    root = tmp_path / "synapse"
     root.mkdir()
     (root / "pyproject.toml").write_text(PYPROJECT, encoding="utf-8")
     store = tmp_path / "tools"
@@ -55,7 +55,7 @@ def _all_extras_image(root: Path) -> None:
     import pm
     from pm import build_env
 
-    (root / "pyproject.toml").write_text(PYPROJECT + 'kittentts=[]\n[tool.hermes]\nopt-in-extras=["kittentts"]\n',
+    (root / "pyproject.toml").write_text(PYPROJECT + 'kittentts=[]\n[tool.synapse]\nopt-in-extras=["kittentts"]\n',
                                          encoding="utf-8")
     pm.build_environment = lambda **kwargs: root / "venv/bin/python"
     assert build_env.main(["--source", str(root), "--out", str(root / "venv"), "--record-selection",

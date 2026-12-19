@@ -19,13 +19,13 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli.backup import verify_sqlite_integrity
-from hermes_cli.backup_sqlite import _safe_copy_db, preflight_state_db
+from synapse_cli.backup import verify_sqlite_integrity
+from synapse_cli.backup_sqlite import _safe_copy_db, preflight_state_db
 from persistence import PermanentStoreError, ProfileScope
 from persistence.sqlite import SQLiteBackend
 from persistence.sqlite.admin import SQLiteStoreAdmin
 from tests.fixtures.storage_seed import seed_messages, seed_session
-from tests.hermes_cli.test_session_recovery import _corrupt_middle_table_leaf, _make_page_spanning_source
+from tests.synapse_cli.test_session_recovery import _corrupt_middle_table_leaf, _make_page_spanning_source
 from tests.waiting import wait_until
 from tests.persistence_sqlite.admin._main_reference import (
     _count_session_rows, _has_ledger_rows, _pre_runtime_snapshot, _safe_restore_db,
@@ -38,7 +38,7 @@ def _store_seed(path: Path, *, sessions: int = 2, epochs: int = 0) -> Path:
     """Sessions with three messages each and ``epochs`` runtime epochs, written through the backend's store."""
     path.parent.mkdir(parents=True, exist_ok=True)
     scope = ProfileScope(profile_dir=path.parent, name="default")
-    backend = SQLiteBackend({scope.hermes_home_key: path})
+    backend = SQLiteBackend({scope.synapse_home_key: path})
     try:
         store = backend.open(scope)
         for number in range(sessions):
@@ -197,7 +197,7 @@ def _statements(monkeypatch) -> list[str]:
 
 
 def _cap_preflight_check(monkeypatch, max_bytes: int) -> None:
-    from hermes_cli import backup_sqlite
+    from synapse_cli import backup_sqlite
     from persistence.sqlite.admin import _backup
 
     monkeypatch.setattr(backup_sqlite, "_QUICK_CHECK_MAX_BYTES", max_bytes)
@@ -230,7 +230,7 @@ def test_preflight_quick_checks_only_a_copy_within_max_bytes(tmp_path, monkeypat
 
 @pytest.mark.parametrize("side", ["legacy", "admin"])
 def test_preflight_over_max_bytes_still_refuses_a_copy_with_a_bad_header(tmp_path, monkeypatch, side):
-    from hermes_cli import backup_sqlite
+    from synapse_cli import backup_sqlite
     from persistence.sqlite.admin import _backup
 
     home = tmp_path / "home"
@@ -537,7 +537,7 @@ def test_restore_from_refuses_an_unreadable_destination_epoch(tmp_path, caplog):
     assert results == {"legacy": False, "admin": False}
     assert logs["admin"] == logs["legacy"]
     assert logs["admin"] == [
-        "Cannot read the canonical runtime epoch at <dst>; refusing in-place restore. Use `hermes sessions recover "
+        "Cannot read the canonical runtime epoch at <dst>; refusing in-place restore. Use `synapse sessions recover "
         "--source <snapshot> --output <separate-path>` to salvage transcripts into a separate output."
     ]
 
@@ -648,7 +648,7 @@ def test_has_runtime_ledger_rows_matches(tmp_path, build, expected):
 
 
 def _snapshot(home: Path, name: str, build) -> Path:
-    from hermes_cli.backup import _quick_snapshot_root
+    from synapse_cli.backup import _quick_snapshot_root
 
     path = _quick_snapshot_root(home) / name / "state.db"
     path.parent.mkdir(parents=True)

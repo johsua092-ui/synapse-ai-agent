@@ -75,7 +75,7 @@ def test_an_invalid_toolset_name_reports_that_name(tmp_path):
 
 @pytest.mark.parametrize('name', ['deadserver', 'mcp-deadserver'])
 def test_an_explicit_pick_of_a_configured_mcp_server_builds_before_it_connects(tmp_path, name):
-    """`hermes chat -t terminal,<server>` names a configured MCP server whose toolset registers only
+    """`synapse chat -t terminal,<server>` names a configured MCP server whose toolset registers only
     after its first connect; an offline server is inactive, not a typo (#138748, #139154). The gateway
     accepts what the CLI's own validator accepts, and either spelling selects that server alone."""
     servers = {'deadserver': {'command': str(tmp_path / 'absent')}, 'other': {'command': str(tmp_path / 'absent')}}
@@ -183,8 +183,8 @@ async def test_a_bare_refusal_does_not_warn(tmp_path, caplog):
 
 def test_the_cli_copy_names_the_field_a_user_reads():
     """The panel line said ``invalid_params`` alone; it now carries the check (#138748)."""
-    from hermes_cli.cli_chat_error_copy import agent_init_failure_message
-    from hermes_cli.gateway_client import GatewayRPCError
+    from synapse_cli.cli_chat_error_copy import agent_init_failure_message
+    from synapse_cli.gateway_client import GatewayRPCError
 
     exc = GatewayRPCError('invalid_params', 4001, {
         'reason': 'invalid_params', 'field': 'toolsets',
@@ -196,8 +196,8 @@ def test_the_cli_copy_names_the_field_a_user_reads():
 def test_a_contract_refusal_names_every_rejected_field_a_user_reads():
     """The canonical dispatcher refuses with ``fields`` (a list), not ``field`` (#143653, #145286): the
     received frame's names reach the panel instead of a bare ``invalid_params``."""
-    from hermes_cli.cli_chat_error_copy import agent_init_failure_message
-    from hermes_cli.gateway_client import rpc_error
+    from synapse_cli.cli_chat_error_copy import agent_init_failure_message
+    from synapse_cli.gateway_client import rpc_error
 
     exc = rpc_error({'code': 4001, 'message': 'invalid_params',
                      'data': {'reason': 'invalid_params', 'fields': ['source', 'cols']}})
@@ -206,8 +206,8 @@ def test_a_contract_refusal_names_every_rejected_field_a_user_reads():
 
 def test_a_refusal_without_a_named_field_reads_exactly_as_before():
     """Refusals raised elsewhere keep their copy: no empty parentheses on the panel."""
-    from hermes_cli.cli_chat_error_copy import agent_init_failure_message
-    from hermes_cli.gateway_client import GatewayRPCError
+    from synapse_cli.cli_chat_error_copy import agent_init_failure_message
+    from synapse_cli.gateway_client import GatewayRPCError
 
     message = agent_init_failure_message(GatewayRPCError('storage_unavailable', 5001,
                                                          {'reason': 'storage_unavailable'}))
@@ -256,7 +256,7 @@ def test_an_unusable_server_spec_never_echoes_its_values(tmp_path):
 def test_a_bypass_launch_never_reads_profile_plugin_state(tmp_path, monkeypatch):
     def _profile_read(_config):
         raise AssertionError('a bypass launch read the profile toolset resolver')
-    monkeypatch.setattr('hermes_cli.toolset_validation.saved_toolset_resolver', _profile_read)
+    monkeypatch.setattr('synapse_cli.toolset_validation.saved_toolset_resolver', _profile_read)
     policy = build_policy({'source': 'cli', 'cwd': str(tmp_path), 'ignore_user_config': True, 'model': 'fixture',
                            'toolsets': ['terminal']}, dict(_CFG))
     assert 'terminal' in policy.toolsets

@@ -23,7 +23,7 @@ from gateway.session import SessionEntry, SessionSource, build_session_key
 
 @pytest.fixture(autouse=True)
 def _isolated_store(tmp_path, monkeypatch):
-    monkeypatch.setattr(chat_mute, "get_process_hermes_home", lambda: tmp_path)
+    monkeypatch.setattr(chat_mute, "get_process_synapse_home", lambda: tmp_path)
     yield tmp_path
 
 

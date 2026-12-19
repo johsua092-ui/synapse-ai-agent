@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { setApiRequestConnection, setApiRequestProfile } from '@/hermes'
+import { setApiRequestConnection, setApiRequestProfile } from '@/synapse'
 
 import { clearVoiceClientConfigCache, type DirectSttConfig, transcribeAudioClientDirect } from './voice-client-direct'
 
 const wires: DirectSttConfig['wire'][] = ['openai-multipart', 'xai-stt', 'elevenlabs-stt']
 
 function configure(wire: DirectSttConfig['wire']) {
-  Object.defineProperty(window, 'hermesDesktop', {
+  Object.defineProperty(window, 'synapseDesktop', {
     configurable: true,
     value: {
       api: vi.fn(async () => ({
@@ -38,7 +38,7 @@ describe('direct STT response boundary', () => {
   afterEach(() => {
     setApiRequestConnection(null)
     setApiRequestProfile(null)
-    Reflect.deleteProperty(window, 'hermesDesktop')
+    Reflect.deleteProperty(window, 'synapseDesktop')
     vi.useRealTimers()
     vi.restoreAllMocks()
     vi.unstubAllGlobals()

@@ -1,5 +1,5 @@
 """Unattended-platform runs resolve flagged commands from ``approvals.unattended_mode`` unless a
-client can actually answer the card. The gateway exports ``HERMES_EXEC_ASK=1`` to every session
+client can actually answer the card. The gateway exports ``SYNAPSE_EXEC_ASK=1`` to every session
 it runs, so without this a webhook run posted its card to the route's delivery chat (where
 ``/approve`` resolves a different session) and a non-streaming api_server chat parked on a
 ``pending_approval`` its client never sees; both hung for the full approval timeout (#100532)."""
@@ -21,14 +21,14 @@ _REAL_HUMAN_DECISION = approval_mod._human_decision
 def unattended_session(monkeypatch):
     monkeypatch.setattr(approval_mod, "_YOLO_MODE_FROZEN", False)
     monkeypatch.setattr(approval_context, "_get_approval_mode", lambda: "manual")
-    for var in ("HERMES_CRON_SESSION", "HERMES_GATEWAY_SESSION", "HERMES_INTERACTIVE"):
+    for var in ("SYNAPSE_CRON_SESSION", "SYNAPSE_GATEWAY_SESSION", "SYNAPSE_INTERACTIVE"):
         monkeypatch.delenv(var, raising=False)
-    monkeypatch.setenv("HERMES_EXEC_ASK", "1")
-    monkeypatch.setenv("HERMES_SESSION_KEY", SESSION)
+    monkeypatch.setenv("SYNAPSE_EXEC_ASK", "1")
+    monkeypatch.setenv("SYNAPSE_SESSION_KEY", SESSION)
     monkeypatch.setattr(approval_mod, "_human_decision",
                         lambda *a, **k: pytest.fail("unanswerable run reached the human approval gate"))
     approval_mod._session_approved.pop(SESSION, None)
-    yield lambda platform: monkeypatch.setenv("HERMES_SESSION_PLATFORM", platform)
+    yield lambda platform: monkeypatch.setenv("SYNAPSE_SESSION_PLATFORM", platform)
     approval_mod.unregister_gateway_notify(SESSION)
 
 

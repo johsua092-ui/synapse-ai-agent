@@ -18,9 +18,9 @@ import { BROWSER_NATIVE_DIAL } from './websocket-url.js'
 export type { GatewayEvent, GatewayEventName } from './gateway-events.js'
 export type ConnectionState = 'idle' | 'connecting' | 'open' | 'closed' | 'error'
 
-/** Standalone `hermes serve` relay could not reach the gateway for this home/profile. */
+/** Standalone `synapse serve` relay could not reach the gateway for this home/profile. */
 export const WS_CLOSE_GATEWAY_UNAVAILABLE = 4513
-/** Standalone `hermes serve` relay lost its loopback socket to the gateway without a close frame. */
+/** Standalone `synapse serve` relay lost its loopback socket to the gateway without a close frame. */
 export const WS_CLOSE_GATEWAY_LOST = 4514
 
 export interface SocketCloseInfo {
@@ -85,7 +85,7 @@ const isGatewayReady = (event: GatewayEvent): event is GatewayEvent<'gateway.rea
 // guard open; generous enough for a 512-frame ring to drain.
 const REPLAY_REQUEST_TIMEOUT_MS = 10_000
 // A reconnect after sleep/wake must not hang forever in 'connecting' (which
-// keeps the composer disabled and stuck on "Starting Hermes..."). If the open
+// keeps the composer disabled and stuck on "Starting Synapse..."). If the open
 // handshake doesn't land in this window, fail to 'error' so callers can retry.
 const DEFAULT_CONNECT_TIMEOUT_MS = 15_000
 

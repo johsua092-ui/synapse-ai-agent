@@ -26,7 +26,7 @@ def test_two_handles_racing_for_the_last_slot_land_exactly_one(backend, scope_a,
     first = backend.open(scope_a).coordination
     for i in range(CAP - 1):
         _dispatch(first, f"held-{i}")
-    second_backend = SQLiteBackend({scope_a.hermes_home_key: store_for(scope_a)})
+    second_backend = SQLiteBackend({scope_a.synapse_home_key: store_for(scope_a)})
     try:
         second = second_backend.open(scope_a).coordination
         gate, outcomes = threading.Barrier(2), {}

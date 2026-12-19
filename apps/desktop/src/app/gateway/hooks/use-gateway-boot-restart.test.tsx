@@ -84,7 +84,7 @@ function Harness() {
     handleServerRequest: () => false,
     onConnectionReady: () => undefined,
     onGatewayReady: () => undefined,
-    refreshHermesConfig: async () => undefined,
+    refreshSynapseConfig: async () => undefined,
     refreshSessions: async () => undefined
   })
 
@@ -156,7 +156,7 @@ describe('local canonical gateway restart reconnect (#162473)', () => {
     }
 
     closeSecondaryGateways()
-    delete (window as { hermesDesktop?: unknown }).hermesDesktop
+    delete (window as { synapseDesktop?: unknown }).synapseDesktop
     globalThis.WebSocket = realWs
     vi.useRealTimers()
   })
@@ -180,7 +180,7 @@ describe('local canonical gateway restart reconnect (#162473)', () => {
     let currentConn = port1Conn
     let mintAttempt = 0
 
-    ;(window as { hermesDesktop?: unknown }).hermesDesktop = {
+    ;(window as { synapseDesktop?: unknown }).synapseDesktop = {
       getBootProgress: vi.fn(async () => ({
         error: null,
         fakeMode: false,

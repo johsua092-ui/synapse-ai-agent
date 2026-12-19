@@ -11,14 +11,14 @@ import pytest
 
 
 @pytest.fixture
-def hermes_env(tmp_path, monkeypatch):
-    """Isolate HERMES_HOME for each test so jobs don't leak between tests."""
-    home = tmp_path / ".hermes"
+def synapse_env(tmp_path, monkeypatch):
+    """Isolate SYNAPSE_HOME for each test so jobs don't leak between tests."""
+    home = tmp_path / ".synapse"
     home.mkdir()
     (home / "scripts").mkdir()
     (home / "cron").mkdir()
 
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
 
     import importlib
 
@@ -29,7 +29,7 @@ def hermes_env(tmp_path, monkeypatch):
     return home
 
 
-def test_create_persists_explicit_empty_allowlist_and_survives_reload(hermes_env):
+def test_create_persists_explicit_empty_allowlist_and_survives_reload(synapse_env):
     import importlib
 
     from cron.jobs import create_job
@@ -45,7 +45,7 @@ def test_create_persists_explicit_empty_allowlist_and_survives_reload(hermes_env
     assert reloaded is not None and reloaded["enabled_toolsets"] == []
 
 
-def test_update_path_preserves_explicit_empty_allowlist(hermes_env):
+def test_update_path_preserves_explicit_empty_allowlist(synapse_env):
     from cron.jobs import create_job, update_job
 
     job = create_job(prompt="daily digest", schedule="every 1h")
@@ -55,7 +55,7 @@ def test_update_path_preserves_explicit_empty_allowlist(hermes_env):
     assert updated is not None and updated["enabled_toolsets"] == []
 
 
-def test_scheduler_resolves_explicit_empty_as_zero_toolsets(hermes_env):
+def test_scheduler_resolves_explicit_empty_as_zero_toolsets(synapse_env):
     from cron.scheduler import _resolve_cron_enabled_toolsets
 
     # [] = zero toolsets, fail closed — not a fall-through to the platform default.
@@ -64,7 +64,7 @@ def test_scheduler_resolves_explicit_empty_as_zero_toolsets(hermes_env):
     assert _resolve_cron_enabled_toolsets({}, {})
 
 
-def test_cronjob_tool_roundtrip_preserves_explicit_empty(hermes_env):
+def test_cronjob_tool_roundtrip_preserves_explicit_empty(synapse_env):
     """The reporter's exact path: cronjob create with enabled_toolsets=[] from a session."""
     import json
 

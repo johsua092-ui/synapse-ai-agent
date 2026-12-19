@@ -488,7 +488,7 @@
 
 /* A sheet's rows take the touch target on a coarse pointer. */
 @media (hover: none), (pointer: coarse) {
-  html[data-hermes-desktop-host='browser'][data-shell='portal'] .page-sidebar-row {
+  html[data-synapse-desktop-host='browser'][data-shell='portal'] .page-sidebar-row {
     min-height: var(--portal-touch-target);
   }
 }

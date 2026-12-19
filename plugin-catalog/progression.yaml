@@ -1,9 +1,9 @@
 name: progression
-repo: https://github.com/supa-thibaud/hermes-progression
+repo: https://github.com/supa-thibaud/synapse-progression
 sha: eb57d3c441236ae9a55decd634b9bd5f9bdf8435
 title: Progression
 description: >-
-  Right-side Hermes Desktop panel showing, live, what the focused chat's agent
+  Right-side Synapse Desktop panel showing, live, what the focused chat's agent
   and its subagents are doing: the task in progress (with the tool running now),
   subagents (queued, running, done, failed), the tasks up next and the done ones,
   color-coded, with a completion % and an ETA (finish clock time) recomputed every
@@ -20,11 +20,11 @@ description: >-
 maintainer: thibaud.art
 tier: community
 category: desktop
-requires_hermes: ">=0.23.0"
+requires_synapse: ">=0.23.0"
 version: "1.2.0"
-docs_url: https://github.com/supa-thibaud/hermes-progression#readme
+docs_url: https://github.com/supa-thibaud/synapse-progression#readme
 screenshots:
-  - https://raw.githubusercontent.com/supa-thibaud/hermes-progression/eb57d3c441236ae9a55decd634b9bd5f9bdf8435/assets/screenshot.png
+  - https://raw.githubusercontent.com/supa-thibaud/synapse-progression/eb57d3c441236ae9a55decd634b9bd5f9bdf8435/assets/screenshot.png
 platforms: []
 capabilities:
   provides_tools: []

@@ -15,7 +15,7 @@ import time
 BUTTONS = """(() => [...document.querySelectorAll('[data-sheet-footer] button')]
   .filter(e => e.getBoundingClientRect().width > 0).map(e => e.innerText.trim()).filter(Boolean))()"""
 
-JOB = """(async () => { const api = await import('/src/hermes.ts');
+JOB = """(async () => { const api = await import('/src/synapse.ts');
   const jobs = await api.getCronJobs('all');
   const job = jobs.find(j => (j.name || '').includes(%s));
   return job ? { state: job.state, enabled: job.enabled, next_run_at: job.next_run_at ?? null, profile: job.profile } : null })()"""

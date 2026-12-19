@@ -213,7 +213,7 @@ class TestCoverageGaps:
         """get_clarify_timeout returns the 90s default when load_config raises."""
         from approval import clarify_gateway as cm
 
-        monkeypatch.setattr("hermes_cli.config.load_config",
+        monkeypatch.setattr("synapse_cli.config.load_config",
                             lambda: (_ for _ in ()).throw(RuntimeError("boom")))
         assert cm.get_clarify_timeout() == 90
 
@@ -231,7 +231,7 @@ class TestClarifyTimeoutResolution:
         import cli
         from approval import clarify_gateway as cm
 
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
         defaults = cli.load_cli_config()
         assert (defaults.get("clarify") or {}).get("timeout") is None
         assert cm.resolve_clarify_timeout(defaults) == 90

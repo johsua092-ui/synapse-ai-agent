@@ -7,9 +7,9 @@ import re
 from dataclasses import dataclass, field
 from urllib.parse import urlsplit
 
-from hermes_constants import OPENROUTER_BASE_URL
-from hermes_cli.auth_constants import DEFAULT_CODEX_BASE_URL, DEFAULT_NOUS_INFERENCE_URL
-from hermes_cli.runtime_provider_backends import current_env_binding as _current_env_binding
+from synapse_constants import OPENROUTER_BASE_URL
+from synapse_cli.auth_constants import DEFAULT_CODEX_BASE_URL, DEFAULT_NOUS_INFERENCE_URL
+from synapse_cli.runtime_provider_backends import current_env_binding as _current_env_binding
 
 
 def endpoint_id(provider: str, base_url: str | None) -> str:
@@ -32,16 +32,16 @@ def ambient_endpoint(provider: str) -> str | None:
     if provider not in ("openrouter", "openai-codex"):
         return None
     from agent.credential_pool import PooledCredential
-    from hermes_cli.auth import read_credential_pool
-    from hermes_cli.config_store import without_config_backups
+    from synapse_cli.auth import read_credential_pool
+    from synapse_cli.config_store import without_config_backups
 
     with without_config_backups():
         entries = read_credential_pool().get(provider, [])
         entry = PooledCredential.from_dict(provider, entries[0]) if len(entries) == 1 else None
         if provider == "openai-codex":
-            from hermes_cli.auth_codex import _codex_pool_route_base_url
+            from synapse_cli.auth_codex import _codex_pool_route_base_url
             return _codex_pool_route_base_url(entry.runtime_base_url if entry else None)
-        from hermes_cli.runtime_provider_backends import openrouter_usage_route
+        from synapse_cli.runtime_provider_backends import openrouter_usage_route
         key, base = openrouter_usage_route(entry)
         if key is None:
             raise ValueError("Unconfirmed OpenRouter grant")
@@ -58,11 +58,11 @@ def native_ambient_route(provider: str) -> bool:
 
 def _native_grant(provider: str, token: str) -> bool:
     if provider == "openrouter":
-        from hermes_cli.runtime_provider_backends import openrouter_usage_route
+        from synapse_cli.runtime_provider_backends import openrouter_usage_route
         key, base = openrouter_usage_route()
         return key == token and not endpoint_id(provider, base)
     if provider == "openai-codex":
-        from hermes_cli.auth import get_provider_auth_state
+        from synapse_cli.auth import get_provider_auth_state
         state = get_provider_auth_state(provider) or {}
         return ((state.get("tokens") or {}).get("access_token") == token
                 and not endpoint_id(provider, state.get("base_url")))
@@ -70,8 +70,8 @@ def _native_grant(provider: str, token: str) -> bool:
 
 
 def _declared_mirror(provider: str, url: str) -> str | None:
-    from hermes_cli.config_store import ConfigStore
-    from hermes_cli.runtime_provider_custom import declared_endpoint_key
+    from synapse_cli.config_store import ConfigStore
+    from synapse_cli.runtime_provider_custom import declared_endpoint_key
 
     config = ConfigStore.active().read(on_error="raise", readonly=True, backup=False)
     return declared_endpoint_key(provider, url, config)
@@ -96,8 +96,8 @@ def _pool_grant(provider: str, endpoint: str, token: str, row: dict) -> bool:
         return False
     if not re.fullmatch(r"env:OPENROUTER_API_KEY(?:_(?:[2-9]|[1-9][0-9]+))?", source):
         return False
-    from hermes_cli.runtime_provider import has_usable_secret
-    from hermes_cli.runtime_provider_backends import openrouter_usage_route
+    from synapse_cli.runtime_provider import has_usable_secret
+    from synapse_cli.runtime_provider_backends import openrouter_usage_route
 
     # The seeder always records the native URL, even under a mirror override.
     return (has_usable_secret(token) and _current_env_binding(source.removeprefix("env:"), token)
@@ -106,7 +106,7 @@ def _pool_grant(provider: str, endpoint: str, token: str, row: dict) -> bool:
 
 def destination_bound(provider: str, base_url: str | None, token: str) -> bool:
     """A resumed route can override either endpoint. Prove the pair in both directions."""
-    from hermes_cli.auth import read_credential_pool
+    from synapse_cli.auth import read_credential_pool
 
     try:
         url = str(base_url or "").strip().rstrip("/")
@@ -162,7 +162,7 @@ class SessionUsageRoute:
 
     def matches_portal(self) -> bool:
         """Portal usage is never fetched with an arbitrary agent key. Require the same stored grant."""
-        from hermes_cli.auth import get_provider_auth_state
+        from synapse_cli.auth import get_provider_auth_state
 
         try:
             state = get_provider_auth_state("nous") or {}

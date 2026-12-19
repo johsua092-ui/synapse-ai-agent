@@ -21,9 +21,9 @@ from bots import relay as bot_relay
 
 @pytest.fixture
 def home(tmp_path, monkeypatch):
-    h = tmp_path / ".hermes"
+    h = tmp_path / ".synapse"
     h.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(h))
+    monkeypatch.setenv("SYNAPSE_HOME", str(h))
     return h
 
 
@@ -76,7 +76,7 @@ def _envelope(home):
         target=target,
         message="ping",
         sender_profile="default",
-        sender_handle="hermes",
+        sender_handle="synapse",
     )
 
 

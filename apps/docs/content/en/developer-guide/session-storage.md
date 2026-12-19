@@ -1,10 +1,10 @@
 # Session Storage
 
-Hermes Agent uses a SQLite database (`~/.hermes/state.db`) to persist session
+Synapse Agent uses a SQLite database (`~/.synapse/state.db`) to persist session
 metadata, full message history, and model configuration across CLI and gateway
 sessions. This replaces the earlier per-session JSONL file approach.
 
-The agent's gateway is the **only writer of canonical sessions**: `hermes chat`,
+The agent's gateway is the **only writer of canonical sessions**: `synapse chat`,
 the TUI, Desktop (local), the API server, ACP, cron, Bot Chat and Kanban workers are
 clients that admit input to its session authority over `/api/ws` (see
 [Gateway local sessions](./gateway-local-sessions.md)). Out-of-process managed
@@ -13,57 +13,57 @@ workers write through that owner (`RuntimeSessionStore` RPC), never by opening
 
 Source files: the storage contracts in `persistence/`, the entry point `persistence_assembly.py` (`open_persistence`, `open_persistence_reader`), and the SQLite backend in `persistence/sqlite/` (schema, FTS, search, compression, portability, gateway, ...)
 
-## Hermes home and agent isolation [#hermes-home-and-profile-isolation]
+## Synapse home and agent isolation [#synapse-home-and-profile-isolation]
 
-`get_hermes_home()` is the authoritative filesystem resolver for state and
-configuration. It uses a context-local override first, then the `HERMES_HOME`
-environment variable, and finally the platform default (`~/.hermes` on macOS
-and Linux; `%LOCALAPPDATA%/hermes` on Windows). Consequently, the default
-database is always `get_hermes_home() / "state.db"`, not a path that callers
-should hard-code as `~/.hermes/state.db`.
+`get_synapse_home()` is the authoritative filesystem resolver for state and
+configuration. It uses a context-local override first, then the `SYNAPSE_HOME`
+environment variable, and finally the platform default (`~/.synapse` on macOS
+and Linux; `%LOCALAPPDATA%/synapse` on Windows). Consequently, the default
+database is always `get_synapse_home() / "state.db"`, not a path that callers
+should hard-code as `~/.synapse/state.db`.
 
 Named agents are isolated directories: an agent named `coder`, for example,
-uses `<default Hermes root>/profiles/coder/` and therefore has its own
+uses `<default Synapse root>/profiles/coder/` and therefore has its own
 `state.db`, configuration, logs, and other agent-scoped state. A process that
 creates a database, reads configuration, or starts a child process for a
-agent must retain or pass that agent's `HERMES_HOME`; falling back to the
+agent must retain or pass that agent's `SYNAPSE_HOME`; falling back to the
 default root mixes the wrong agent's state into the operation.
 
 The CLI bootstrap calls `_apply_profile_override()` before importing the rest
-of Hermes. An explicit `--profile`/`-p` resolves that agent and writes the
-resolved directory to `HERMES_HOME`. Without an explicit selector, a
-agent-specific `HERMES_HOME` is preserved; otherwise the bootstrap can use
+of Synapse. An explicit `--profile`/`-p` resolves that agent and writes the
+resolved directory to `SYNAPSE_HOME`. Without an explicit selector, a
+agent-specific `SYNAPSE_HOME` is preserved; otherwise the bootstrap can use
 the default root's active-agent selection. `HOME` only determines the
-platform default used when no context override or `HERMES_HOME` is available.
+platform default used when no context override or `SYNAPSE_HOME` is available.
 Changing `HOME` is not a safe way to select a named agent. In particular, a
-subprocess that drops `HERMES_HOME` can fall back to the default agent even
+subprocess that drops `SYNAPSE_HOME` can fall back to the default agent even
 when another agent is active, so subprocess spawners should pass
-`HERMES_HOME` explicitly.
+`SYNAPSE_HOME` explicitly.
 
-Use `display_hermes_home()` only for user-facing text. It formats the resolved
+Use `display_synapse_home()` only for user-facing text. It formats the resolved
 home relative to the user's home directory when possible (for example,
-`~/.hermes/profiles/coder`); it does not provide a separate resolution rule.
+`~/.synapse/profiles/coder`); it does not provide a separate resolution rule.
 
 ### Test isolation guard
 
-Tests must use a temporary `HERMES_HOME` or an explicit temporary database
+Tests must use a temporary `SYNAPSE_HOME` or an explicit temporary database
 path. The live-system guard raises before a test-context process opens a
-production `state.db` under the real default Hermes root or a real named
+production `state.db` under the real default Synapse root or a real named
 agent, preventing fixture data or SQLite side effects from reaching a live
 installation.
 
-`HERMES_STATE_DB_GUARD_BYPASS=1` is a test-only escape hatch for a spawned
+`SYNAPSE_STATE_DB_GUARD_BYPASS=1` is a test-only escape hatch for a spawned
 child process that genuinely must access the live database. The equivalent
 in-process escape hatch is `@pytest.mark.live_system_guard_bypass`. Do not set
-either bypass in normal Hermes commands, development shells, or application
+either bypass in normal Synapse commands, development shells, or application
 configuration: it disables the guard (a hard `RuntimeError`) that protects live
 session history, and a shell that exports it hands the bypass to every later
 pytest run.
 
 ### Desktop agent isolation and compaction generations [#desktop-profile-isolation-and-compaction-generations]
 
-Each named agent stores its transcript in its own `$HERMES_HOME/state.db`,
-including when one process (the multiplex gateway, or a `hermes serve`) serves several agents. In-session
+Each named agent stores its transcript in its own `$SYNAPSE_HOME/state.db`,
+including when one process (the multiplex gateway, or a `synapse serve`) serves several agents. In-session
 agent rebuilds (Bot Chat capability refresh and `tools.configure`) must retain
 that session's database handle and bind its agent home during construction.
 Releasing the outgoing agent must not close the handle inherited by its replacement.
@@ -89,7 +89,7 @@ history that appears to revert.
 
 The agent persists an accepted user input before starting its Codex turn. Codex
 then projects that input as a leading `userMessage` notification. At the runtime
-splice boundary, Hermes excludes only that leading item when it exactly matches
+splice boundary, Synapse excludes only that leading item when it exactly matches
 the text serialized into `turn/start`, including rich-input coercion. Later or
 nonmatching user events remain intact, as do separately accepted identical turns.
 This also applies to synthetic/keyless input; it does not depend on a platform
@@ -122,7 +122,7 @@ ownership for a redelivered event.
 ## Architecture Overview
 
 ```
-~/.hermes/state.db (SQLite, WAL mode)
+~/.synapse/state.db (SQLite, WAL mode)
 ├── sessions              — Session metadata, token counts, billing
 ├── messages              — Full message history per session
 ├── session_model_usage   — Per-model/per-task usage attribution rows
@@ -169,13 +169,13 @@ writable open runs comes before the takeover and is not gated by the check.) A s
 build can read is taken over and stamped with this build in `state_compat.writer.v1`. Only a
 build that has this check reads the markers, so they guard no move to a release older than this check.
 
-`hermes sessions recover` copies the row-bearing tables above into the
+`synapse sessions recover` copies the row-bearing tables above into the
 recovered database (FTS indexes and `schema_version` are regenerated), including
 the lazily-created `delivery_obligations` ledger when the source has one — its
 row count is verified like `sessions`/`messages`. The four runtime-ledger tables
 (`runtime_epoch`, `session_admissions`, `worker_executions`, `worker_receipts`) are
 inventoried and reported as excluded, not copied: a partial ledger could replay
-started effects or adopt another owner's workers. A full `hermes backup` restore keeps
+started effects or adopt another owner's workers. A full `synapse backup` restore keeps
 the complete ledger for startup reconciliation instead.
 
 Key design decisions:
@@ -257,7 +257,7 @@ before the column fall back to the newest assistant row's timestamp (`assumed`, 
 
 `user_id` is the principal on the other end of the session: messaging adapters
 store the platform sender id, and `desktop` / dashboard sessions opened through
-an authenticated `hermes serve` (OAuth or the basic username/password provider)
+an authenticated `synapse serve` (OAuth or the basic username/password provider)
 store the login as `<provider>:<user id>` (for example `basic:alice`). Sessions
 with nobody behind them — anonymous loopback use, `subagent`, `cron`, `kanban`
 — keep it empty. The value is set when the row is created and never inferred
@@ -297,7 +297,7 @@ CREATE INDEX IF NOT EXISTS idx_messages_session_id ON messages(session_id, id);
 Notes:
 - `tool_calls` is stored as a JSON string (serialized list of tool call objects)
 - `reasoning_details`, `codex_reasoning_items`, and `codex_message_items` are stored as JSON strings
-- `reasoning`, `reasoning_content` and `reasoning_details` are always kept in history. On the chat-completions wire every assistant turn replays its stored reasoning on the carriers the route reads (`agent/message_sanitization.py::route_reasoning_carriers`): `reasoning_content` everywhere by default; plus `reasoning` and `reasoning_details` on OpenRouter-format gateways (OpenRouter, Kilo, Vercel AI Gateway, Nous Portal); `reasoning_details` on Novita, MiniMax `/v1` and TokenHub; `reasoning` on local servers, Ollama and Upstage. Strict schemas (Mistral, Groq, Cerebras, SambaNova) get no reasoning key, and Fireworks gets `reasoning_content` only. Only DeepSeek, Kimi and MiMo pad a reasoning-less tool-call turn with `" "`. When a route rejects a field by name ("Extra inputs are not permitted, field: messages[N].reasoning_details"), Hermes records it for that provider/host/model, strips it and retries once. The record lasts for the session and never touches history.
+- `reasoning`, `reasoning_content` and `reasoning_details` are always kept in history. On the chat-completions wire every assistant turn replays its stored reasoning on the carriers the route reads (`agent/message_sanitization.py::route_reasoning_carriers`): `reasoning_content` everywhere by default; plus `reasoning` and `reasoning_details` on OpenRouter-format gateways (OpenRouter, Kilo, Vercel AI Gateway, Nous Portal); `reasoning_details` on Novita, MiniMax `/v1` and TokenHub; `reasoning` on local servers, Ollama and Upstage. Strict schemas (Mistral, Groq, Cerebras, SambaNova) get no reasoning key, and Fireworks gets `reasoning_content` only. Only DeepSeek, Kimi and MiMo pad a reasoning-less tool-call turn with `" "`. When a route rejects a field by name ("Extra inputs are not permitted, field: messages[N].reasoning_details"), Synapse records it for that provider/host/model, strips it and retries once. The record lasts for the session and never touches history.
 - Desktop history hydration retains assistant sidecars in both REST and JSON-RPC (`session.resume`, `session.activate`, `session.history`) projections, including rows with reasoning and tool calls. REST may return the SQLite JSON string while RPC returns decoded items; Desktop accepts both. A final Responses reply may live only in `codex_message_items` while `content` is empty. Canonical content still takes precedence, and analysis/commentary items are not promoted to reply text.
 - `reasoning` stores the raw reasoning text for providers that expose it
 - A reasoning-only clean stop (empty `content`, `finish_reason=stop`, reasoning present) is answered with the reasoning text, but the assistant row is never written with that text as `content`: `content` stays empty, the text lives in `reasoning`/`reasoning_content`, and `api_content` carries it so the next request replays the answer byte-identically. History surfaces therefore show it as reasoning, not as a reply.
@@ -415,7 +415,7 @@ Declarative column adds use `ALTER TABLE ADD COLUMN` wrapped in try/except to ha
 ## Write Contention Handling
 
 Several processes still open one `state.db`: the gateway (the canonical session
-writer), read-only browsers (dashboard, `hermes sessions list`), maintenance commands,
+writer), read-only browsers (dashboard, `synapse sessions list`), maintenance commands,
 and writers of non-session tables. The SQLite backend's store holder (`StoreHolder` in
 `persistence/sqlite/_holder.py`) handles write contention with:
 
@@ -439,13 +439,13 @@ _CHECKPOINT_EVERY_N_WRITES = 50
 When a writer exhausts its budget the turn ends with
 `session_persistence_failed:locked` and, on Linux, `persistence/sqlite/_state/lockowners.py`
 logs a WARNING naming the process that held the lock at that moment
-(`PID 594094 (hermes --worktree --yolo) holds WAL write lock on state.db-shm`),
+(`PID 594094 (synapse --worktree --yolo) holds WAL write lock on state.db-shm`),
 read from `/proc/locks` — SQLite's byte-range `fcntl` locks encode the lock kind
 in their offset (`state.db-shm` byte 120 = WAL write, 121 = checkpoint,
 123-127 = read slots; the 1 GiB pending-byte page on `state.db` = rollback-journal
 PENDING/RESERVED/SHARED). The open-descriptor scan cannot make this distinction
-because every Hermes process has the DB open. Look for that line in
-`~/.hermes/logs/errors.log` next to the `database is locked` failure.
+because every Synapse process has the DB open. Look for that line in
+`~/.synapse/logs/errors.log` next to the `database is locked` failure.
 
 Lock contention is recognised by SQLite result code (`SQLITE_BUSY` /
 `SQLITE_LOCKED`, `storage_errors.is_sqlite_lock_error`), not by message
@@ -467,9 +467,9 @@ Application code reaches the store through one entry point, `persistence_assembl
 from pathlib import Path
 from persistence_assembly import open_persistence, open_persistence_reader, profile_scope
 
-store = open_persistence(profile_scope())          # Default: get_hermes_home() / "state.db"
+store = open_persistence(profile_scope())          # Default: get_synapse_home() / "state.db"
 store = open_persistence(profile_scope("coder"))   # A named profile's store
-store = open_persistence(profile_scope(home=Path("~/.hermes/cache/scratch/test-home").expanduser()))  # <home>/state.db
+store = open_persistence(profile_scope(home=Path("~/.synapse/cache/scratch/test-home").expanduser()))  # <home>/state.db
 store.close()                                      # Each handle releases its reference once
 
 # Read-only access never creates, migrates or repairs a store
@@ -663,11 +663,11 @@ LIMIT 10;
 ## Export and Cleanup
 
 ```python
-from hermes_constants import get_hermes_dir
+from synapse_constants import get_synapse_dir
 from persistence.conversation.messages import ReplaceMode
 
 # The profile's retained native inputs, removed with the sessions that hold them.
-media_root = str((get_hermes_dir("cache/documents", "document_cache") / "native-inputs").resolve())
+media_root = str((get_synapse_dir("cache/documents", "document_cache") / "native-inputs").resolve())
 
 # Export a single session with messages (SessionExport: .session row, .messages)
 export = store.maintenance.export_session("sess_abc123")
@@ -689,9 +689,9 @@ store.sessions.delete("sess_abc123", media_root=media_root)
 
 ## Database Location
 
-Default path: `get_hermes_home() / "state.db"` — `~/.hermes/state.db` for the
-default agent, `~/.hermes/profiles/<name>/state.db` for a named agent, or
-wherever `HERMES_HOME` points (see [Hermes home and agent isolation](#hermes-home-and-profile-isolation)).
+Default path: `get_synapse_home() / "state.db"` — `~/.synapse/state.db` for the
+default agent, `~/.synapse/profiles/<name>/state.db` for a named agent, or
+wherever `SYNAPSE_HOME` points (see [Synapse home and agent isolation](#synapse-home-and-profile-isolation)).
 
 The database file, WAL file (`state.db-wal`), and shared-memory file
 (`state.db-shm`) are all created in the same directory.

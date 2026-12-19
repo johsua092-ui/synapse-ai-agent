@@ -1,10 +1,10 @@
 """When a supervised long-lived service should restart to let go of a superseded dependency generation.
 
-Every Hermes process leases the dependency generation it boots on (``pm.environments.activate_dependencies``),
+Every Synapse process leases the dependency generation it boots on (``pm.environments.activate_dependencies``),
 and an in-process adoption (``pm.environments_adopt.adopt``) keeps that lease while it takes one on the new
 generation. Nothing moves a running process off a generation, so a service that runs for weeks (the
 container's dashboard, a supervised gateway) pins every generation it booted on or adopted, and the
-collector (``hermes_cli.runtime_state.collect_generations``) can never reclaim any of them. Each is a
+collector (``synapse_cli.runtime_state.collect_generations``) can never reclaim any of them. Each is a
 full virtualenv (1.5-2 GB with the usual extras), so a few plugin installs fill a hosted volume.
 
 A service whose supervisor restarts it polls :func:`superseded_reason` and, once it is provably idle,
@@ -18,7 +18,7 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
-from hermes_cli.runtime_state import collect_generations, held_generations
+from synapse_cli.runtime_state import collect_generations, held_generations
 from pm.environments import install_state_dir, selected_venv
 
 log = logging.getLogger(__name__)
@@ -41,7 +41,7 @@ def superseded_generations(project_root: Path) -> list[Path]:
 
 def _update_in_progress(project_root: Path) -> bool:
     try:
-        from hermes_cli.update_lock import update_in_progress
+        from synapse_cli.update_lock import update_in_progress
 
         return update_in_progress(project_root)
     except Exception:  # health: allow BLE001 -- an unreadable update lock cannot prove the swap is over

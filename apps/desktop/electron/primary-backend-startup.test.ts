@@ -11,7 +11,7 @@ import {
 import { createPrimaryRemoteConnection } from './primary-remote-startup'
 
 const bootstrapBackend = {
-  activeRoot: '/tmp/hermes-home/hermes-agent',
+  activeRoot: '/tmp/synapse-home/synapse-agent',
   kind: 'bootstrap-needed',
   platform: 'linux'
 }
@@ -20,7 +20,7 @@ function startupOptions<T extends Record<string, unknown> = Record<string, never
   const base = {
     assertCurrentAttempt: () => {},
     connectRemote: vi.fn(async remote => ({ baseUrl: remote.baseUrl, mode: 'remote' as const })),
-    ensureLocalRuntime: vi.fn(async backend => ({ ...backend, command: 'hermes' })),
+    ensureLocalRuntime: vi.fn(async backend => ({ ...backend, command: 'synapse' })),
     prepareLocalBackend: vi.fn(async () => bootstrapBackend),
     resolveRemote: vi.fn(async () => null),
     waitForDecision: vi.fn(async () => 'continue-local' as const),
@@ -58,7 +58,7 @@ test('primary remote descriptor keeps the gateway endpoint of an SSH connection 
     authority_epoch: 1,
     capabilities: ['session-authority-v1'],
     instance_id: 'gw-1',
-    profile_id: '/home/dev/.hermes',
+    profile_id: '/home/dev/.synapse',
     runtime_protocol: 1,
     supervisor: 'none',
     transport: 'ssh' as const
@@ -88,7 +88,7 @@ test('primary remote descriptor type-checks the gateway endpoint it carries', ()
     {
       baseUrl: 'http://127.0.0.1:37263',
       // @ts-expect-error not a GatewayEndpoint
-      gatewayEndpoint: { profile_id: '/home/dev/.hermes' },
+      gatewayEndpoint: { profile_id: '/home/dev/.synapse' },
       token: '',
       wsUrl: 'ws://127.0.0.1:37263/api/ws'
     },
@@ -127,7 +127,7 @@ test('primary remote descriptor preserves the effective SSH dialing identity', (
   const ssh = {
     effectiveConfigFingerprint: 'effective-config',
     host: 'build-host',
-    remoteHermesPath: '/srv/hermes',
+    remoteSynapsePath: '/srv/synapse',
     remoteProfile: 'default',
     user: 'alice'
   }
@@ -165,7 +165,7 @@ test('primary remote descriptor keeps legacy unregistered routes unqualified', (
 
 test('remote apply re-resolves the saved connection without ensuring a local runtime', async () => {
   const gate = createFirstRunSetupGate({ stuckAfterMs: 0 })
-  const savedRemote = { baseUrl: 'https://gateway.example.com/hermes' }
+  const savedRemote = { baseUrl: 'https://gateway.example.com/synapse' }
   let configuredRemote: typeof savedRemote | null = null
 
   const options = startupOptions({
@@ -189,7 +189,7 @@ test('remote apply re-resolves the saved connection without ensuring a local run
 })
 
 test('an already-saved remote bypasses every local startup step', async () => {
-  const savedRemote = { baseUrl: 'https://gateway.example.com/hermes' }
+  const savedRemote = { baseUrl: 'https://gateway.example.com/synapse' }
   const options = startupOptions({ resolveRemote: vi.fn(async () => savedRemote) })
 
   assert.deepEqual(await runPrimaryBackendStartup(options), {
@@ -254,7 +254,7 @@ test('a null post-update primary still spawns local exactly once', async () => {
 
 test('continue local waits for update exclusion and ensures the prepared runtime exactly once', async () => {
   const gate = createFirstRunSetupGate({ stuckAfterMs: 0 })
-  const runtimeBackend = { ...bootstrapBackend, command: 'hermes' }
+  const runtimeBackend = { ...bootstrapBackend, command: 'synapse' }
 
   const options = startupOptions({
     ensureLocalRuntime: vi.fn(async () => runtimeBackend),

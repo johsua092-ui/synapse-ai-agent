@@ -96,11 +96,11 @@ class TestInactivityJanitorMultiplex:
 
     def test_janitor_tears_down_under_owner_profile_scope(self, tmp_path, monkeypatch):
         from agent import secret_scope
-        from hermes_constants import (
-            get_hermes_home, reset_hermes_home_override, set_hermes_home_override,
+        from synapse_constants import (
+            get_synapse_home, reset_synapse_home_override, set_synapse_home_override,
         )
 
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
         monkeypatch.delenv("BROWSER_USE_API_KEY", raising=False)
         monkeypatch.delenv("BROWSER_CDP_URL", raising=False)
         p1 = tmp_path / "profiles" / "p1"
@@ -108,7 +108,7 @@ class TestInactivityJanitorMultiplex:
         (p1 / ".env").write_text("BROWSER_USE_API_KEY=p1-key\n", encoding="utf-8")
 
         # Profile p1's turn opens the session; the janitor later runs unscoped.
-        home_tok = set_hermes_home_override(str(p1))
+        home_tok = set_synapse_home_override(str(p1))
         scope_tok = secret_scope.set_secret_scope(secret_scope.build_profile_secret_scope(p1))
         try:
             lifecycle.update_session_activity("t1")
@@ -116,13 +116,13 @@ class TestInactivityJanitorMultiplex:
                                          "launcher_key": "t1", "features": {"local": True}}
         finally:
             secret_scope.reset_secret_scope(scope_tok)
-            reset_hermes_home_override(home_tok)
+            reset_synapse_home_override(home_tok)
         bs._session_last_activity["t1"] -= 10
 
         seen = {}
 
         def fake_stop(launcher_key):
-            seen["home"] = str(get_hermes_home())
+            seen["home"] = str(get_synapse_home())
             seen["key"] = secret_scope.get_secret("BROWSER_USE_API_KEY")
 
         with patch("browser.launcher.stop_browser", side_effect=fake_stop):
@@ -178,7 +178,7 @@ class TestAtexitStopSwallowsInterrupt:
 
 class TestAtexitLifecycleUnimportable:
     def test_hook_stays_silent_when_lifecycle_import_fails(self, monkeypatch):
-        """Mid-`hermes update` the on-disk tree can be half-new, so the atexit hook's import of
+        """Mid-`synapse update` the on-disk tree can be half-new, so the atexit hook's import of
         the lifecycle module raises; the hook must stay silent (#112437)."""
         monkeypatch.setitem(sys.modules, "browser.session_lifecycle", None)  # import -> ImportError
         bs._atexit_cleanup()  # must not raise
@@ -296,8 +296,8 @@ def fake_sandbox(monkeypatch, isolated_sessions):
     monkeypatch.setattr(streams, "sandbox_temp_dir", lambda env: "/tmp")  # no-tmp: ok — sandbox-side path
     monkeypatch.setattr(runtime, "_sandbox_env", lambda create=False: env)
     monkeypatch.setattr(runtime, "published_env", lambda: {"DISPLAY": ":5"})
-    monkeypatch.setattr(sandbox_host, "_user_for", lambda env: "hermes")
-    monkeypatch.setattr(sandbox_host, "browser_profile_dir", lambda env: "/home/hermes/.bot-browser")
+    monkeypatch.setattr(sandbox_host, "_user_for", lambda env: "synapse")
+    monkeypatch.setattr(sandbox_host, "browser_profile_dir", lambda env: "/home/synapse/.bot-browser")
     monkeypatch.setattr(sandbox_host, "chromium_executable", lambda env: "/usr/bin/chromium")
     return sandbox
 
@@ -466,19 +466,19 @@ def fake_containers(monkeypatch, isolated_sessions):
     monkeypatch.setattr(streams, "sandbox_temp_dir", lambda env: "/tmp")  # no-tmp: ok — sandbox-side path
     monkeypatch.setattr(runtime, "_sandbox_env", lambda create=False: containers.current)
     monkeypatch.setattr(runtime, "published_env", lambda: {"DISPLAY": ":5"})
-    monkeypatch.setattr(sandbox_host, "_user_for", lambda env: "hermes")
-    monkeypatch.setattr(sandbox_host, "browser_profile_dir", lambda env: "/home/hermes/.bot-browser")
+    monkeypatch.setattr(sandbox_host, "_user_for", lambda env: "synapse")
+    monkeypatch.setattr(sandbox_host, "browser_profile_dir", lambda env: "/home/synapse/.bot-browser")
     monkeypatch.setattr(sandbox_host, "chromium_executable", lambda env: "/usr/bin/chromium")
     return containers
 
 
 def _in_home(home, fn):
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
-    token = set_hermes_home_override(str(home))
+    from synapse_constants import reset_synapse_home_override, set_synapse_home_override
+    token = set_synapse_home_override(str(home))
     try:
         return fn()
     finally:
-        reset_hermes_home_override(token)
+        reset_synapse_home_override(token)
 
 
 class TestSandboxBrowserPerContainer:
@@ -577,7 +577,7 @@ class TestSharedBrowserTabCleanup:
     def _clean_tab_state(self, monkeypatch):
         monkeypatch.setattr(lifecycle, "_shared_tab_activity", {}, raising=False)
         monkeypatch.setattr(lifecycle, "_session_targets", {}, raising=False)
-        monkeypatch.setattr(lifecycle, "_hermes_created_tabs", {}, raising=False)
+        monkeypatch.setattr(lifecycle, "_synapse_created_tabs", {}, raising=False)
         monkeypatch.setattr(lifecycle, "_browser_prune_locks", {}, raising=False)
         monkeypatch.setattr(bs, "human_holds_shared_browser", lambda _info: False)
 
@@ -670,13 +670,13 @@ class TestSharedBrowserTabCleanup:
 
         with _FakeCdpBrowser([_page("T0"), _page("T-RP")]) as cdp:
             isolated_sessions["rp-task"] = {
-                "session_name": "rp_1", "cdp_url": cdp.cdp_url, "launcher_key": "hermes-real-profile@h",
+                "session_name": "rp_1", "cdp_url": cdp.cdp_url, "launcher_key": "synapse-real-profile@h",
                 "shared_profile": True, "features": {"local": True, "real_profile": True},
             }
             sups = {"rp-task": SimpleNamespace(_driven_target_id="T-RP", stop=lambda: None)}
             monkeypatch.setattr(SUPERVISOR_REGISTRY, "get", sups.get)
             monkeypatch.setattr(SUPERVISOR_REGISTRY, "stop", lambda k: sups.pop(k, None))
-            lifecycle.record_session_created_targets("rp-task", ["T-RP"], launcher_key="hermes-real-profile@h")
+            lifecycle.record_session_created_targets("rp-task", ["T-RP"], launcher_key="synapse-real-profile@h")
             lifecycle._session_targets.clear()
 
             with patch("browser.launcher.stop_browser") as mock_stop:
@@ -688,7 +688,7 @@ class TestSharedBrowserTabCleanup:
 
             # Never close the sole remaining page target in a browser that stays alive.
             isolated_sessions["rp-last"] = {
-                "session_name": "rp_2", "cdp_url": cdp.cdp_url, "launcher_key": "hermes-real-profile@h",
+                "session_name": "rp_2", "cdp_url": cdp.cdp_url, "launcher_key": "synapse-real-profile@h",
                 "shared_profile": True, "features": {"local": True, "real_profile": True},
                 "target_ids": ["T0"],
             }
@@ -741,11 +741,11 @@ class TestSharedBrowserTabCleanup:
                 "session_name": "c", "cdp_url": "wss://cloud.test/x", "features": {}, "home_key": "home1",
             }
             isolated_sessions["bu-named-topic::rp"] = {
-                "session_name": "rp", "cdp_url": cdp.cdp_url, "launcher_key": "hermes-real-profile@home1",
+                "session_name": "rp", "cdp_url": cdp.cdp_url, "launcher_key": "synapse-real-profile@home1",
                 "shared_profile": True, "features": {"local": True, "real_profile": True}, "home_key": "home1",
             }
             lifecycle.record_session_created_targets(
-                "own-tab-preamble", ["T1"], launcher_key="hermes-real-profile@home1")
+                "own-tab-preamble", ["T1"], launcher_key="synapse-real-profile@home1")
 
             lifecycle.cleanup_single_session("bu-named-topic::rp")
 
@@ -771,10 +771,10 @@ class TestSharedBrowserTabCleanup:
         monkeypatch.setattr(browser_harness_dirs, "harness_current_target", paused_target_read)
         with _FakeCdpBrowser([_page("T0"), _page("T1")]) as cdp:
             isolated_sessions["bu-named-topic::rp"] = {
-                "session_name": "rp", "cdp_url": cdp.cdp_url, "launcher_key": "hermes-real-profile@home1",
+                "session_name": "rp", "cdp_url": cdp.cdp_url, "launcher_key": "synapse-real-profile@home1",
                 "shared_profile": True, "features": {"local": True, "real_profile": True}, "home_key": "home1",
             }
-            lifecycle.record_session_created_targets("t", ["T1"], launcher_key="hermes-real-profile@home1")
+            lifecycle.record_session_created_targets("t", ["T1"], launcher_key="synapse-real-profile@home1")
             teardown = threading.Thread(target=lifecycle.cleanup_single_session, args=("bu-named-topic::rp",))
             teardown.start()
             assert reading.wait(5)
@@ -789,7 +789,7 @@ class TestSharedBrowserTabCleanup:
             assert daemon in bu_cli._driven_daemons
             assert cdp.closed == []
 
-    def test_janitor_evicts_only_unowned_hermes_tabs_preserving_human_and_sibling_tabs(
+    def test_janitor_evicts_only_unowned_synapse_tabs_preserving_human_and_sibling_tabs(
             self, fake_sandbox, isolated_sessions, monkeypatch):
         from browser.session_sandbox import create_sandbox_session
         from browser.supervisor import SUPERVISOR_REGISTRY
@@ -807,19 +807,19 @@ class TestSharedBrowserTabCleanup:
             info_b = {**create_sandbox_session("task-B"), "cdp_url": cdp.cdp_url}
             lk = info_b["launcher_key"]
             isolated_sessions["task-B"] = info_b
-            # Record Hermes-created tabs: U0..U3 are unowned (ended session), T-B-bg & T-live belong to task-B.
-            # H0 and H1 are external/human-opened pages never created by Hermes.
+            # Record Synapse-created tabs: U0..U3 are unowned (ended session), T-B-bg & T-live belong to task-B.
+            # H0 and H1 are external/human-opened pages never created by Synapse.
             lifecycle.record_session_created_targets("ended", [f"U{i}" for i in range(4)], launcher_key=lk)
             lifecycle._session_targets.pop("ended", None)
             lifecycle.record_session_created_targets("task-B", ["T-B-bg", "T-live"], launcher_key=lk)
 
-            # First sweep caps 8 pages to 5 by evicting 3 unowned Hermes tabs, keeping human + all sibling tabs.
+            # First sweep caps 8 pages to 5 by evicting 3 unowned Synapse tabs, keeping human + all sibling tabs.
             lifecycle.cleanup_inactive_sessions()
             remaining = [t["targetId"] for t in cdp.targets]
             assert len(remaining) == 5
             assert {"H0", "H1", "T-B-bg", "T-live"}.issubset(remaining)
 
-            # After idle timeout, the last unowned Hermes tab closes; human and sibling non-current tabs stay.
+            # After idle timeout, the last unowned Synapse tab closes; human and sibling non-current tabs stay.
             clock[0] += 120.0
             lifecycle.cleanup_inactive_sessions()
             assert [t["targetId"] for t in cdp.targets] == ["H0", "H1", "T-B-bg", "T-live"]
@@ -837,7 +837,7 @@ class TestSharedBrowserTabCleanup:
         barrier = threading.Barrier(2)
         with _FakeCdpBrowser([_page("T-A"), _page("T-B")]) as cdp:
             info = {
-                "session_name": "rp", "cdp_url": cdp.cdp_url, "launcher_key": "hermes-real-profile@h",
+                "session_name": "rp", "cdp_url": cdp.cdp_url, "launcher_key": "synapse-real-profile@h",
                 "shared_profile": True, "features": {"local": True, "real_profile": True},
             }
             for key, tid in (("A", "T-A"), ("B", "T-B")):
@@ -848,7 +848,7 @@ class TestSharedBrowserTabCleanup:
             }
             monkeypatch.setattr(SUPERVISOR_REGISTRY, "get", sups.get)
             monkeypatch.setattr(SUPERVISOR_REGISTRY, "stop", lambda k: sups.pop(k, None))
-            lifecycle.record_session_created_targets("x", ["T-A", "T-B"], launcher_key="hermes-real-profile@h")
+            lifecycle.record_session_created_targets("x", ["T-A", "T-B"], launcher_key="synapse-real-profile@h")
             lifecycle._session_targets.clear()
             orig_release = lifecycle.release_session_backend
 
@@ -980,7 +980,7 @@ class TestSharedBrowserTabCleanup:
         isolated_sessions["cloud-task"] = {"session_name": "c", "cdp_url": "wss://cloud.test/x", "features": {}}
         lifecycle.record_session_created_targets("cloud-task", ["T-C1"])
         lifecycle.cleanup_browser("cloud-task")
-        assert lifecycle._session_targets == {} and lifecycle._hermes_created_tabs == {}
+        assert lifecycle._session_targets == {} and lifecycle._synapse_created_tabs == {}
 
     def test_tab_selection_keeps_last_page_and_race_loser_keeps_winner_targets(self, isolated_sessions):
         assert lifecycle._select_tabs_to_close(

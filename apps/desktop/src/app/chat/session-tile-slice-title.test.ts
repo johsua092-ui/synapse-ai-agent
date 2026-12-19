@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { $projectTree } from '@/store/projects'
 import { $cronSessions, $messagingSessions, $sessions, $unlistedSessionOwnerRows } from '@/store/session'
 import { setPortalPreferred } from '@/store/shell-variant'
-import type { SessionInfo } from '@/types/hermes'
+import type { SessionInfo } from '@/types/synapse'
 
 import { tileAwaitsTitle, tileStoredRow, tileTitle } from './session-tile'
 

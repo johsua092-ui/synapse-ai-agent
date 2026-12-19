@@ -21,7 +21,7 @@ _MAX_RECOVERY_DELAY = 300.0
 # 618 (jwt:expired) is GitHub's release CDN refusing a stale redirect token: the whole request,
 # from the github.com URL again, gets a fresh one (scripts/build/transient-failures.json).
 _HTTP_RETRY = frozenset({408, 429, 500, 502, 503, 504, 618})
-_R2_HOSTS = frozenset({"hermes-assets.nousresearch.com"})
+_R2_HOSTS = frozenset({"synapse-assets.nousresearch.com"})
 _NETWORK_ERRNOS = frozenset({
     errno.ECONNABORTED, errno.ECONNREFUSED, errno.ECONNRESET,
     errno.ENETDOWN, errno.ENETRESET, errno.ENETUNREACH,

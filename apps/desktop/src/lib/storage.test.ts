@@ -32,7 +32,7 @@ describe('a shared preference whose default changed', () => {
 
   it('follows the new default where only the old one was stored, and keeps a user pick', () => {
     // A key the machine store shares between Desktop and the Webapp (ui-preferences/keys.ts).
-    const key = 'hermes.desktop.reasoning.collapsedByDefault'
+    const key = 'synapse.desktop.reasoning.collapsedByDefault'
 
     // An older build wrote its default (off) without the user ever choosing it.
     persistBoolean(key, false, { isDefault: true, provisional: true })

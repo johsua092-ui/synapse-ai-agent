@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
-import { type GatewayEvent } from '@hermes/shared'
+import { type GatewayEvent } from '@synapse/shared'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { HermesGateway } from '@/api/client'
+import { SynapseGateway } from '@/api/client'
 
 import { connectionWire } from './connection-wire'
 import {
@@ -35,7 +35,7 @@ const history: SequencedEvent[] = []
 const onEvent = vi.fn<(event: GatewayEvent) => void>()
 const onActiveRouteChanged = vi.fn()
 const ambient = vi.fn<() => Promise<never>>()
-let primary: HermesGateway
+let primary: SynapseGateway
 
 class NetworkSocket extends EventTarget {
   static readonly CONNECTING = 0
@@ -142,7 +142,7 @@ beforeEach(async () => {
   sockets.length = 0
   history.length = 0
   vi.clearAllMocks()
-  ;(window as unknown as { hermesDesktop: unknown }).hermesDesktop = {
+  ;(window as unknown as { synapseDesktop: unknown }).synapseDesktop = {
     getConnectionFor: vi.fn(async () => ({
       ...owner,
       authMode: 'token',
@@ -158,7 +158,7 @@ beforeEach(async () => {
     onEvent,
     onActiveRouteChanged
   })
-  primary = new HermesGateway()
+  primary = new SynapseGateway()
   const connected = primary.connect('wss://h2-local.invalid/api/ws')
   await vi.advanceTimersByTimeAsync(1)
   await connected
@@ -172,7 +172,7 @@ afterEach(() => {
   primary.close()
   setPrimaryGateway(null)
   setPrimaryGatewayConnectionId(null)
-  delete (window as unknown as { hermesDesktop?: unknown }).hermesDesktop
+  delete (window as unknown as { synapseDesktop?: unknown }).synapseDesktop
   vi.clearAllTimers()
   vi.useRealTimers()
   vi.restoreAllMocks()
@@ -300,7 +300,7 @@ describe('background remote turn reconnect', () => {
       } else if (cleanup === 'prune') {
         pruneSecondaryGateways(new Set())
       } else {
-        vi.mocked(window.hermesDesktop!.getConnectionFor!).mockRejectedValueOnce(
+        vi.mocked(window.synapseDesktop!.getConnectionFor!).mockRejectedValueOnce(
           new Error(`No connection with id "${owner.connectionId}"`)
         )
       }

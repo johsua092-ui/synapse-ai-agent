@@ -68,7 +68,7 @@ class TestNtNamespaceGuard(unittest.TestCase):
         real_resolve, real_realpath = Path.resolve, os.path.realpath
 
         # Refuse only the model-supplied path: the tools legitimately resolve other paths on
-        # the way (the per-test HERMES_HOME's registry key), and whether that resolve is still
+        # the way (the per-test SYNAPSE_HOME's registry key), and whether that resolve is still
         # cached depends on which test imported the tools first.
         def resolve(self, *args, **kwargs):
             if "attacker.example" in str(self):

@@ -1,4 +1,4 @@
-import { jsonRpcErrorReason, JsonRpcGatewayError, type PluginCheckRow, type PluginsManageParams } from '@hermes/shared'
+import { jsonRpcErrorReason, JsonRpcGatewayError, type PluginCheckRow, type PluginsManageParams } from '@synapse/shared'
 import { atom } from 'nanostores'
 
 import {
@@ -10,14 +10,14 @@ import {
 import { notifyError } from '@/store/notifications'
 
 /**
- * Feature store for backend (agent) plugins — the native Hermes plugins plus
+ * Feature store for backend (agent) plugins — the native Synapse plugins plus
  * portable Agent Plugins v1 packages the backend discovers on disk. Settings
  * renders this next to the desktop (renderer) plugin inventory so every plugin
  * the user has is discoverable and toggleable from one page, whatever process
  * it runs in.
  *
  * Backed by the gateway's `plugins.manage` RPC — the same list/toggle
- * primitives `hermes plugins` and the dashboard use, so all surfaces agree on
+ * primitives `synapse plugins` and the dashboard use, so all surfaces agree on
  * what's installed and what's enabled. Works against every backend topology
  * (local spawn, SSH, URL+token) because it rides the session's own transport.
  */
@@ -25,7 +25,7 @@ import { notifyError } from '@/store/notifications'
 export type AgentPluginServerState =
   | 'connected'
   | 'app_not_running'
-  | 'hermes_not_connected'
+  | 'synapse_not_connected'
   | 'endpoint_unavailable'
   | 'no_interactive_session'
   | 'version_too_old'
@@ -48,7 +48,7 @@ export interface AgentPluginRow {
   /** 'bundled' | 'user' | 'git' | 'project' | 'entrypoint' */
   source: string
   status: 'enabled' | 'disabled' | 'not enabled'
-  /** Agent Plugins v1 package (portable skills/MCP format) vs native Hermes. */
+  /** Agent Plugins v1 package (portable skills/MCP format) vs native Synapse. */
   portable?: boolean
   /** Curated-catalog provenance (from the install sidecar), when present. */
   catalog_name?: string
@@ -169,7 +169,7 @@ const withProfile = (params: Record<string, unknown>, profile?: string | null) =
   profile ? { ...params, profile } : params
 
 /** Fetch the backend plugin list, optionally scoped to another profile's
- *  HERMES_HOME. Always refetches (it's a cheap local disk scan on the
+ *  SYNAPSE_HOME. Always refetches (it's a cheap local disk scan on the
  *  backend); concurrent callers for the SAME profile share one in-flight
  *  request — a different profile starts fresh so a scope switch can't get a
  *  stale list. Resolves `true` once this load's list is published, `false`
@@ -455,7 +455,7 @@ export async function installAgentPlugin(
      *  refused by the backend, never installed at the new tip. */
     inspectedSha?: string
     capabilityConsent?: PluginCapabilityConsent
-    /** Target profile's HERMES_HOME (null/undefined = backend launch profile). */
+    /** Target profile's SYNAPSE_HOME (null/undefined = backend launch profile). */
     profile?: string | null
   }
 ): Promise<AgentPluginInstallResult> {
@@ -783,7 +783,7 @@ export interface AgentPluginCheckResult {
 const CHECK_UNSUPPORTED_CODES = new Set([4017, -32601])
 
 /** Ask the backend to check every installed plugin for updates (`plugins.manage
- *  check`, the read-only `hermes plugins check-updates`) and refresh the shared
+ *  check`, the read-only `synapse plugins check-updates`) and refresh the shared
  *  list from the answer. Nothing is installed or applied. A backend that predates
  *  the action (4017 / unknown method) answers `supported: false` instead of
  *  throwing; any other failure rejects so the caller can report it. */
@@ -835,7 +835,7 @@ export async function checkAgentPlugins(
 }
 
 /** Uninstall a user-installed agent plugin (backend `plugins.manage remove`;
- *  deletes `<HERMES_HOME>/plugins/<name>` and its install metadata). Drops the
+ *  deletes `<SYNAPSE_HOME>/plugins/<name>` and its install metadata). Drops the
  *  row locally on success — callers rescan so a unified package's desktop half
  *  is pruned too. Returns whether the plugin was removed. */
 export async function removeAgentPlugin(

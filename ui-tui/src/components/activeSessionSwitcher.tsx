@@ -1,7 +1,7 @@
-import { Box, Text, useInput, useStdout } from '@hermes/ink'
-import type { SessionListResult, SessionListRow } from '@hermes/shared/gateway-events'
-import type { SessionActiveItem, SessionActiveListResponse, SessionCloseResponse } from '@hermes/shared/gateway-types'
-import { sessionScopedModelArg } from '@hermes/shared/slash-input'
+import { Box, Text, useInput, useStdout } from '@synapse/ink'
+import type { SessionListResult, SessionListRow } from '@synapse/shared/gateway-events'
+import type { SessionActiveItem, SessionActiveListResponse, SessionCloseResponse } from '@synapse/shared/gateway-types'
+import { sessionScopedModelArg } from '@synapse/shared/slash-input'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import type { GatewayClient } from '../gatewayClient.js'

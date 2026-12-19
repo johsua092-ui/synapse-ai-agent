@@ -1,6 +1,6 @@
 """I/O seams shared by the platform setup wizard tests."""
 
-from hermes_cli import config, setup
+from synapse_cli import config, setup
 
 
 def patch_setup_env_reader(monkeypatch, existing):

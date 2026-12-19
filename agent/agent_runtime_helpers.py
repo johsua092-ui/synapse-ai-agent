@@ -12,13 +12,13 @@ import logging
 import re
 import threading
 import time
-import hermes_time
+import synapse_time
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
-from hermes_cli.runtime_provider_missing_key import NO_KEY_PLACEHOLDER
-from hermes_cli.timeouts import get_provider_request_timeout
-from hermes_cli.auth_xai import apply_xai_grok_proxy_headers
+from synapse_cli.runtime_provider_missing_key import NO_KEY_PLACEHOLDER
+from synapse_cli.timeouts import get_provider_request_timeout
+from synapse_cli.auth_xai import apply_xai_grok_proxy_headers
 from agent.message_sanitization import _FULL_ARGS_LOG_BOUND, coerce_tool_name
 from session_rules.turns import coalesce_tool_call_id, tool_call_id_variants, tool_result_id_variants
 from agent.cache_bounds import publish_lru
@@ -686,7 +686,7 @@ def _apply_primary_runtime_fields(agent, rt: dict[str, Any]) -> None:
     agent.provider = rt["provider"]
     agent.requested_provider = rt.get("requested_provider", agent.provider)
     agent.base_url = rt["base_url"]           # setter updates _base_url_lower
-    from hermes_cli.providers import is_actual_route
+    from synapse_cli.providers import is_actual_route
     agent.api_mode = "chat_completions" if is_actual_route(agent.provider, agent.base_url) else rt["api_mode"]
     if hasattr(agent, "_transport_cache"):
         agent._transport_cache.clear()
@@ -923,7 +923,7 @@ def _primary_quota_reopened_early(agent, primary_provider, primary_model, matche
     """
     if primary_provider != "openai-codex":
         return False
-    from hermes_cli.auth_codex import CODEX_QUOTA_PROBE_MIN_INTERVAL_SECONDS
+    from synapse_cli.auth_codex import CODEX_QUOTA_PROBE_MIN_INTERVAL_SECONDS
     now = time.monotonic()
     if now - getattr(agent, "_codex_reopen_checked_at", float("-inf")) < CODEX_QUOTA_PROBE_MIN_INTERVAL_SECONDS:
         return False
@@ -958,7 +958,7 @@ def restore_primary_runtime(agent) -> bool:
     primary_provider = str((rt or {}).get("provider") or "").strip().lower()
     primary_model = str((rt or {}).get("model") or "").strip()
     from agent.fallback_cooldown import _is_entitlement_rejected
-    from hermes_cli.chat_catalog import is_known_non_chat_model
+    from synapse_cli.chat_catalog import is_known_non_chat_model
     if primary_model and (
         _is_entitlement_rejected(agent, primary_provider, primary_model)
         or is_known_non_chat_model(primary_model)
@@ -978,7 +978,7 @@ def restore_primary_runtime(agent) -> bool:
         return loaded if loaded is not None and _matches_primary(loaded) else None
     if _primary_quota_reopened_early(agent, primary_provider, primary_model, _matches_primary, _load_primary_pool, primary_runtime_base_url or None):
         agent._rate_limited_until = 0
-    if getattr(agent, "_rate_limited_until", 0) > hermes_time.deadline_clock():
+    if getattr(agent, "_rate_limited_until", 0) > synapse_time.deadline_clock():
         return False  # primary still in rate-limit cooldown, stay on fallback
     blocked, prefetched_pool, prefetched = _primary_reset_gate_blocks(
         agent, rt, primary_provider, primary_runtime_base_url, _matches_primary, _load_primary_pool
@@ -1102,7 +1102,7 @@ def dump_api_request_debug(
         }
         if error is not None:
             dump_payload["error"] = _api_error_debug_info(error)
-        # Sanitize the session ID (may come from an untrusted X-Hermes-Session-Id header) so a
+        # Sanitize the session ID (may come from an untrusted X-Synapse-Session-Id header) so a
         # "../"-shaped ID cannot write outside logs_dir.
         from agent.session_persistence import _safe_session_filename_component
         safe_sid = _safe_session_filename_component(agent.session_id)
@@ -1113,7 +1113,7 @@ def dump_api_request_debug(
         _redacted_payload = redact_structured(dump_payload)
         atomic_json_write(dump_file, _redacted_payload, default=str)
         agent._vprint(f"{agent.log_prefix}🧾 Request debug dump written to: {dump_file}")
-        if env_var_enabled("HERMES_DUMP_REQUEST_STDOUT"):
+        if env_var_enabled("SYNAPSE_DUMP_REQUEST_STDOUT"):
             print(json.dumps(_redacted_payload, ensure_ascii=False, indent=2, default=str))
         return dump_file
     except Exception as dump_error:
@@ -1147,7 +1147,7 @@ def cache_ttl_means_disabled(ttl: Any) -> bool:
 def _raw_cache_ttl_from_config(default: Any) -> Any:
     """Raw ``prompt_caching.cache_ttl`` config value, or ``default`` when config cannot be read."""
     try:
-        from hermes_cli.config import load_config_readonly
+        from synapse_cli.config import load_config_readonly
         return (load_config_readonly().get("prompt_caching", {}) or {}).get("cache_ttl", "auto")
     except Exception:
         return default
@@ -1238,9 +1238,9 @@ def _moa_aggregator_cache_policy(agent, eff_model: str) -> tuple[bool, bool]:
     """MoA virtual provider: resolve the policy from the preset's real aggregator slot (the
     virtual provider matches no caching branch and would silently lose caching)."""
     try:
-        from hermes_cli.config import load_config as _load_moa_cfg
-        from hermes_cli.moa_config import resolve_moa_preset
-        from hermes_cli.runtime_provider import resolve_runtime_provider
+        from synapse_cli.config import load_config as _load_moa_cfg
+        from synapse_cli.moa_config import resolve_moa_preset
+        from synapse_cli.runtime_provider import resolve_runtime_provider
         agg = resolve_moa_preset(_load_moa_cfg().get("moa") or {}, eff_model or None).get("aggregator") or {}
         agg_provider = str(agg.get("provider") or "").strip()
         agg_model = str(agg.get("model") or "").strip()
@@ -1264,8 +1264,8 @@ def _route_may_be_custom(agent, eff_provider: str, provider_lower: str, eff_base
     if custom_providers:
         # Same semantics as the capability helper (normalize_route_base_url +
         # custom_provider_aliases) so spelling differences don't drop declarations.
-        from hermes_cli.providers import custom_provider_aliases
-        from hermes_cli.route_identity import normalize_route_base_url
+        from synapse_cli.providers import custom_provider_aliases
+        from synapse_cli.route_identity import normalize_route_base_url
         provider_ids = {provider_lower, provider_lower.removeprefix("custom:")}
         eff_url_normalized = normalize_route_base_url(eff_base_url)
         return any(
@@ -1278,7 +1278,7 @@ def _route_may_be_custom(agent, eff_provider: str, provider_lower: str, eff_base
     # None = list not attached yet (early init or blank stub). Avoid rebuilding the list for
     # ordinary built-in routes.
     try:
-        from hermes_cli.providers import get_provider
+        from synapse_cli.providers import get_provider
         # allow_network=False: never trigger a registry fetch from the send path; a catalog miss
         # degrades to the conservative capability lookup.
         provider_def = get_provider(eff_provider, allow_network=False)
@@ -1344,7 +1344,7 @@ def anthropic_prompt_cache_policy(
         or _route_may_be_custom(agent, eff_provider, provider_lower, eff_base_url)
     ):
         try:
-            from hermes_cli.config import get_custom_provider_model_capability
+            from synapse_cli.config import get_custom_provider_model_capability
             custom_prompt_caching = get_custom_provider_model_capability(
                 model=eff_model, base_url=eff_base_url, capability="prompt_caching",
                 custom_providers=getattr(agent, "_custom_providers", None),
@@ -1522,7 +1522,7 @@ def create_openai_client(agent, client_kwargs: dict, *, reason: str, shared: boo
     _validate_base_url(client_kwargs.get("base_url"))
     # Provider-supplied client (registration seam): a provider whose wire protocol is not
     # OpenAI-over-HTTP supplies its own client from ProviderProfile.create_client(). Consulted
-    # before the built-in ladder so a profile registered from ~/.hermes/plugins/ or a pip entry
+    # before the built-in ladder so a profile registered from ~/.synapse/plugins/ or a pip entry
     # point can ship a transport without editing this function (what makes an out-of-tree ACP
     # provider possible). None (the default) falls through, so existing providers are unaffected.
     provider_client = _provider_supplied_client(agent, client_kwargs)
@@ -1564,7 +1564,7 @@ def create_openai_client(agent, client_kwargs: dict, *, reason: str, shared: boo
     # double-retry inside it (#26293). auxiliary_client keeps its own retry policy.
     client_kwargs.setdefault("max_retries", 0)
     _ensure_route_client_headers(client_kwargs, str(getattr(agent, "provider", "") or ""))
-    # All primary construction and recovery paths must identify Hermes to the official Codex
+    # All primary construction and recovery paths must identify Synapse to the official Codex
     # endpoint, including snapshots with custom header overrides.
     from agent.codex_headers import apply_required_codex_headers
     apply_required_codex_headers(
@@ -1592,7 +1592,7 @@ def _apply_switched_provider_request_overrides(agent, new_provider):
     custom_providers = getattr(agent, "_custom_providers", None)
     if custom_providers is None:
         try:
-            from hermes_cli.config import load_config, get_compatible_custom_providers
+            from synapse_cli.config import load_config, get_compatible_custom_providers
             custom_providers = get_compatible_custom_providers(load_config())
         except Exception:
             custom_providers = []
@@ -1637,9 +1637,9 @@ def _restore_switch_snapshot(agent, snapshot: dict[str, Any]) -> None:
 
 def _resolve_switch_destination(agent, new_model, new_provider, base_url, api_mode, capabilities, old_norm, new_norm):
     """Resolve ``(api_mode, base_url, destination_capabilities)`` for the switch target."""
-    from hermes_cli.providers import determine_api_mode, is_actual_route
+    from synapse_cli.providers import determine_api_mode, is_actual_route
     from agent.native_compaction import resolve_native_compaction_capabilities
-    from hermes_cli.models import opencode_provider_family
+    from synapse_cli.models import opencode_provider_family
     # Pass model so dual-wire providers (Nous Portal anthropic/* -> Messages) resolve correctly.
     if not api_mode:
         api_mode = determine_api_mode(new_provider, base_url, model=new_model)
@@ -1654,7 +1654,7 @@ def _resolve_switch_destination(agent, new_model, new_provider, base_url, api_mo
     if is_actual_route(new_provider, effective_base_url):
         api_mode = "chat_completions"
         if effective_base_url:
-            from hermes_cli.auth import normalize_actual_base_url
+            from synapse_cli.auth import normalize_actual_base_url
             base_url = normalize_actual_base_url(effective_base_url)
     destination_capabilities = (
         dict(capabilities)
@@ -1704,7 +1704,7 @@ def _build_switched_client(agent, new_provider, api_key, base_url, api_mode, new
         # agent_init.py).
         if new_provider == "minimax-oauth" and isinstance(effective_key, str) and effective_key:
             try:
-                from hermes_cli.auth import build_minimax_oauth_token_provider
+                from synapse_cli.auth import build_minimax_oauth_token_provider
                 effective_key = build_minimax_oauth_token_provider()
             except Exception as _mm_exc:
                 logger.warning(
@@ -1724,7 +1724,7 @@ def _build_switched_client(agent, new_provider, api_key, base_url, api_mode, new
     effective_base = base_url or agent.base_url
     agent._client_kwargs = {"api_key": api_key or agent.api_key, "base_url": effective_base}
     try:
-        from hermes_cli.config import (
+        from synapse_cli.config import (
             apply_custom_provider_tls_to_client_kwargs, get_compatible_custom_providers,
             load_config_readonly,
         )
@@ -1795,7 +1795,7 @@ def _resolve_switch_context_length(agent, snapshot):
     """Resolve the destination context length (LM Studio preload first); returns ``(custom_providers, effective_len)``."""
     custom_providers = None
     try:
-        from hermes_cli.config import get_compatible_custom_providers, load_config
+        from synapse_cli.config import get_compatible_custom_providers, load_config
         from agent.context_pin import configured_context_length_for_runtime
         switch_cfg = load_config()
         custom_providers = get_compatible_custom_providers(switch_cfg)
@@ -1832,7 +1832,7 @@ def _update_switch_compressor(agent, custom_providers, effective_context_length,
     from agent.model_metadata import get_model_context_length
     if custom_providers is None:
         try:
-            from hermes_cli.config import get_compatible_custom_providers, load_config
+            from synapse_cli.config import get_compatible_custom_providers, load_config
             custom_providers = get_compatible_custom_providers(load_config())
         except Exception:
             custom_providers = None
@@ -1941,8 +1941,8 @@ def switch_model(
     # Re-read the per-model reasoning_effort override so it applies immediately (per-model > global;
     # YAML False = disabled).
     try:
-        from hermes_constants import resolve_reasoning_config
-        from hermes_cli.config import load_config as _sm_load_config
+        from synapse_constants import resolve_reasoning_config
+        from synapse_cli.config import load_config as _sm_load_config
         agent.reasoning_config = resolve_reasoning_config(_sm_load_config() or {}, agent.model)
         logger.info(
             "switch_model: reasoning_config resolved for %s: %s", agent.model, agent.reasoning_config
@@ -1968,7 +1968,7 @@ def switch_model(
 def _pre_tool_block_message(agent, function_name, function_args, effective_task_id, tool_call_id, middleware_trace):
     """Plugin pre-tool-call hook verdict: ``(block_message, function_args)``; failures never block."""
     try:
-        from hermes_cli.plugins import _dispatch_pre_tool_call_hooks
+        from synapse_cli.plugins import _dispatch_pre_tool_call_hooks
         block_message, modified_args = _dispatch_pre_tool_call_hooks(
             function_name, function_args, task_id=effective_task_id or "",
             session_id=getattr(agent, "session_id", "") or "", tool_call_id=tool_call_id or "",
@@ -1999,7 +1999,7 @@ def invoke_tool(agent, function_name: str, function_args: dict, effective_task_i
     hook_ids = tool_hook_ids(agent, effective_task_id, tool_call_id)
     _tool_middleware_trace = list(tool_request_middleware_trace or [])
     try:
-        from hermes_cli.middleware import apply_tool_request_middleware
+        from synapse_cli.middleware import apply_tool_request_middleware
         if not skip_tool_request_middleware:
             _tool_request_mw = apply_tool_request_middleware(function_name, function_args, **hook_ids)
             function_args, _tool_middleware_trace = _tool_request_mw.payload, _tool_request_mw.trace
@@ -2058,7 +2058,7 @@ def invoke_tool(agent, function_name: str, function_args: dict, effective_task_i
             return call_path.handle_function_call(function_name, next_args, effective_task_id, **dispatch_kwargs)
     if skip_tool_execution_middleware:
         return _execute(function_args)
-    from hermes_cli.middleware import run_tool_execution_middleware
+    from synapse_cli.middleware import run_tool_execution_middleware
     return run_tool_execution_middleware(
         function_name, function_args,
         lambda next_args: _execute(next_args if isinstance(next_args, dict) else function_args),
@@ -2148,7 +2148,7 @@ def fill_empty_non_final_wire_payload(msg: dict[str, Any], *, is_final: bool) ->
 
 def _session_id_for_heal_log() -> str:
     try:
-        from hermes_logging import _session_context
+        from synapse_logging import _session_context
         return str(getattr(_session_context, "session_id", None) or "")
     except Exception:
         return ""
@@ -2157,7 +2157,7 @@ def _session_id_for_heal_log() -> str:
 def _heal_escalation_threshold() -> int:
     """Escalation threshold from ``agent.sanitizer_heal_escalation_threshold``, else the module default (fail-safe on any read error)."""
     with contextlib.suppress(Exception):
-        from hermes_cli.config import load_config_readonly
+        from synapse_cli.config import load_config_readonly
         raw = (load_config_readonly().get("agent", {}) or {}).get("sanitizer_heal_escalation_threshold")
         if raw is not None:
             return int(raw)
@@ -2216,7 +2216,7 @@ def _log_empty_non_final_heal(healed: int) -> None:
                     "⚠️ Your session transcript required repeated repair "
                     f"({total_events} heal passes so far). Replies keep "
                     "working, but a corrupted turn is stuck in this "
-                    "session's history — run /debug share or `hermes "
+                    "session's history — run /debug share or `synapse "
                     "doctor` to capture diagnostics, or /new to start a clean session."
                 )
     if escalate:
@@ -2552,7 +2552,7 @@ def _realign_tool_result_names(messages: list[dict[str, Any]]) -> list[dict[str,
     #   ``tool_name_by_call_id`` over the result name; requests that reach Gemini through the
     #   OpenAI-compatible path (OpenRouter, Vertex/LiteLLM proxies, any OpenAI-shaped gateway) skip that
     #   translation entirely and still send the internal name on the wire. Normalizing here rather than in
-    #   the OpenAI-compat serializer keeps it provider-agnostic: Gemini reaches Hermes under many model
+    #   the OpenAI-compat serializer keeps it provider-agnostic: Gemini reaches Synapse under many model
     #   strings and base URLs, so sniffing for "is this really Google?" is unreliable, and every other
     #   provider either ignores the field or agrees with the call name. Runs on the per-call copy, so the
     #   stored trajectory keeps the real tool name for the session DB and the UI — only the wire payload
@@ -3031,7 +3031,7 @@ def _iter_pool_sockets(client: Any):
         return
     if not pools:
         return
-    from agent.process_bootstrap import HERMES_TRANSPORT_OWNER_EXT
+    from agent.process_bootstrap import SYNAPSE_TRANSPORT_OWNER_EXT
     seen: set[int] = set()
     for pool, owner in pools:
         # ``is None``, not falsiness: an empty ``_connections`` must still let us walk in-flight ``_requests``.
@@ -3045,7 +3045,7 @@ def _iter_pool_sockets(client: Any):
         for pool_req in list(getattr(pool, "_requests", None) or []):
             if owner is not None:
                 exts = getattr(getattr(pool_req, "request", None), "extensions", None) or {}
-                if exts.get(HERMES_TRANSPORT_OWNER_EXT) != owner:
+                if exts.get(SYNAPSE_TRANSPORT_OWNER_EXT) != owner:
                     continue
             conn = getattr(pool_req, "connection", None)
             if conn is not None:

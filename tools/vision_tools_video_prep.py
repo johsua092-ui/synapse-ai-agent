@@ -15,7 +15,7 @@ from typing import Any, Awaitable, Callable, Optional
 
 from agent.codex_responses_adapter import CodexUnsupportedVideoError
 from agent.media_input import frame_sampling_runs
-from hermes_platform.resolver import locate_command
+from synapse_platform.resolver import locate_command
 from terminal_backends.local import build_subprocess_env
 
 logger = logging.getLogger(__name__)
@@ -156,7 +156,7 @@ async def prepare_video_for_responses(
 
     duration, has_audio = await _probe_video(video_path)
 
-    with tempfile.TemporaryDirectory(prefix="hermes_video_prep_") as td:
+    with tempfile.TemporaryDirectory(prefix="synapse_video_prep_") as td:
         out_dir = Path(td)
         # Uniform samples at ≤ 1 fps; short clips (<1s) can produce 0 frames, so then a single frame.
         _, runs = frame_sampling_runs(ffmpeg, video_path, out_dir, duration, max_frames=max_frames, max_fps=1.0,

@@ -44,7 +44,7 @@ if TYPE_CHECKING:
 
 def release_version(tag: str) -> str:
     """The version a stable or canary tag publishes; packages are named after it."""
-    from hermes_cli.update_channel import release_version as version_for
+    from synapse_cli.update_channel import release_version as version_for
 
     version = version_for(tag)
     if version is None:
@@ -57,7 +57,7 @@ def release_channel(tag: str) -> str:
 
     The tag decides, never a caller flag, so a stable candidate can never write a canary feed or
     the reverse (scripts/termux/deb_version.py and scripts/releases/r2.py key on it the same way)."""
-    from hermes_cli.update_channel import is_canary_tag, is_commit_tag
+    from synapse_cli.update_channel import is_canary_tag, is_commit_tag
 
     if is_commit_tag(tag):
         raise ValueError(f"Commit builds publish to no release channel: {tag!r}")
@@ -162,7 +162,7 @@ def stamp_matches(stamp: dict, tag: str, commit: str, *, channel_request: dict |
                 or stamp.get("commit") != channel_request["commit"] or stamp.get("tag")):
             raise ValueError("Built package provenance does not match the channel request")
         return
-    from hermes_cli.update_channel import is_commit_tag, tag_core
+    from synapse_cli.update_channel import is_commit_tag, tag_core
 
     if legacy_commit_build:
         if not is_commit_tag(tag):
@@ -246,7 +246,7 @@ def _packaged_windows_executable_version(
     if not executable_relpath:
         raise ValueError("MSIX application manifest has no Executable attribute")
     target = PureWindowsPath(executable_relpath).as_posix().lstrip("/")
-    # MakeAppx percent-encodes part names: "Hermes Agent.exe" is stored as Hermes%20Agent.exe.
+    # MakeAppx percent-encodes part names: "Synapse Agent.exe" is stored as Synapse%20Agent.exe.
     entry = single(
         name for name in archive.namelist()
         if unquote(name.replace("\\", "/")).lstrip("/").casefold() == target.casefold()
@@ -269,7 +269,7 @@ def _record_macos(
     channel_request: dict | None,
     legacy_commit_build: bool,
 ) -> dict:
-    from hermes_cli.update_channel import artifact_version, is_commit_tag
+    from synapse_cli.update_channel import artifact_version, is_commit_tag
 
     if channel_request is not None:
         version = str(channel_request["version"])
@@ -331,7 +331,7 @@ def _record_macos(
 
 
 def _record_termux(root: Path, tag: str, commit: str, *, legacy_commit_build: bool) -> dict:
-    from hermes_cli.update_channel import is_commit_tag, tag_core
+    from synapse_cli.update_channel import is_commit_tag, tag_core
 
     package = single((root / "deb").glob("*.deb"))
     fields = subprocess.check_output(
@@ -363,7 +363,7 @@ def record(platform: str, arch: str, root: Path, tag: str, commit: str, out: Pat
            *, channel_request: dict | None = None, executable_version_probe=None,
            legacy_commit_build: bool = False) -> None:
     """Read identities from the built packages, never from the workflow matrix."""
-    from hermes_cli.update_channel import artifact_version, is_commit_tag, tag_core
+    from synapse_cli.update_channel import artifact_version, is_commit_tag, tag_core
 
     if legacy_commit_build and (channel_request is not None or not is_commit_tag(tag)):
         raise ValueError("Legacy commit build mode is only allowed for commit claims")
@@ -1327,7 +1327,7 @@ def publish_canary_appinstaller(root: Path, *, tag: str, variant: str, bundle: P
                                identity: str, publisher: str, version: str, public_base: str) -> None:
     """Native SDK work is complete; verify its identity before writing a feed."""
     from scripts.releases.r2 import put
-    from hermes_cli.update_channel import is_canary_tag
+    from synapse_cli.update_channel import is_canary_tag
 
     if not is_canary_tag(tag):
         raise ValueError("Only canary feeds publish directly; stable requires accepted candidates")
@@ -1368,12 +1368,12 @@ def write_embedded_appinstaller(out: Path, *, tag: str, archive: str, bundle: st
 
 
 STABLE_DARWIN_DMG_CONTENT_TYPE = "application/x-apple-diskimage"
-STABLE_DARWIN_DMG_DISPOSITION = 'attachment; filename="HermesBundled-mac-arm64.dmg"'
+STABLE_DARWIN_DMG_DISPOSITION = 'attachment; filename="SynapseBundled-mac-arm64.dmg"'
 WINDOWS_MSIXBUNDLE_CONTENT_TYPE = "application/msixbundle"
 
 
 def _windows_msixbundle_disposition(arch: str) -> str:
-    return f'attachment; filename="HermesBundled-win-{arch}.msixbundle"'
+    return f'attachment; filename="SynapseBundled-win-{arch}.msixbundle"'
 
 
 @dataclass(frozen=True)
@@ -1417,7 +1417,7 @@ def _channel_windows_msixbundle_items(manifest: dict, public_base: str) -> dict[
 
 
 def _compare_channel_release_order(channel: str, tag: str, existing_release: str, label: str) -> int:
-    from hermes_cli.update_channel import canary_timestamp, is_canary_tag, is_commit_tag, published_canary_timestamp
+    from synapse_cli.update_channel import canary_timestamp, is_canary_tag, is_commit_tag, published_canary_timestamp
     from scripts.releases import semver
 
     if channel == "stable":
@@ -1559,7 +1559,7 @@ def _check_stable_dmg_state(
     expected_size: int,
     expected_sha256: str,
 ) -> bool:
-    from hermes_cli.update_channel import is_canary_tag, is_commit_tag
+    from synapse_cli.update_channel import is_canary_tag, is_commit_tag
     from scripts.releases import semver
 
     if existing is None:
@@ -1600,7 +1600,7 @@ def _check_stable_page_state(
     key fails closed. Feed order is checked before promotion, so a newer stable page can only come
     from render-builds-table's `complete` step rendering a newer release while this older advance
     was pending; refusing would wedge the sequencer, which advances oldest first."""
-    from hermes_cli.update_channel import published_canary_timestamp
+    from synapse_cli.update_channel import published_canary_timestamp
     from scripts.releases.downloads_page import recorded_build, supersedes
 
     if existing is None:
@@ -1836,7 +1836,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--out", type=Path)
     parser.add_argument("--tag", default=os.environ.get("RELEASE_TAG"))
-    parser.add_argument("--archive", default=os.environ.get("HERMES_ARCHIVE_TAG"),
+    parser.add_argument("--archive", default=os.environ.get("SYNAPSE_ARCHIVE_TAG"),
                         help="Attempt ref the release archive is keyed under when the payload tag is plain vX.Y.Z")
     # A stable run dispatches from the default branch, so GITHUB_SHA is not the admitted claim commit.
     parser.add_argument("--commit", default=os.environ.get("RELEASE_COMMIT") or os.environ.get("GITHUB_SHA"))

@@ -13,9 +13,9 @@ SECOND_KEY = "second-key-BBBB2222"
 
 
 def _home(tmp_path, monkeypatch, config):
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".synapse"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     for var in ("OPENAI_API_KEY", "OPENROUTER_API_KEY", "OPENAI_BASE_URL", "CUSTOM_BASE_URL", "OPENROUTER_BASE_URL"):
         monkeypatch.delenv(var, raising=False)
     (home / "config.yaml").write_text(json.dumps(config), encoding="utf-8")
@@ -29,7 +29,7 @@ def test_named_key_env_provider_never_gets_the_main_models_key(tmp_path, monkeyp
         "providers": {"second": {"name": "Second account", "api": URL, "key_env": "SECOND_KEY", "default_model": "m"}},
     })
     from agent.credential_pool import load_pool
-    from hermes_cli.runtime_provider import resolve_runtime_provider
+    from synapse_cli.runtime_provider import resolve_runtime_provider
 
     assert resolve_runtime_provider(requested="second")["api_key"] == SECOND_KEY
     assert resolve_runtime_provider(requested="custom")["api_key"] == MAIN_KEY
@@ -45,7 +45,7 @@ def test_agent_keeps_its_own_pool_when_a_sibling_is_listed_first(tmp_path, monke
         "custom_providers": [{"name": "Second", "base_url": URL, "api_key": SECOND_KEY},
                              {"name": "Own", "base_url": URL, "api_key": MAIN_KEY}],
     })
-    from hermes_cli.runtime_provider import resolve_runtime_provider
+    from synapse_cli.runtime_provider import resolve_runtime_provider
     from run_agent import AIAgent
 
     rt = resolve_runtime_provider(requested=requested)
@@ -66,7 +66,7 @@ def test_bare_route_sends_only_its_own_entrys_extra_headers(tmp_path, monkeypatc
         custom.append({"name": "Own", "base_url": URL, "api_key": MAIN_KEY, "extra_headers": {"X-Account": "own"}})
     _home(tmp_path, monkeypatch, {"model": {"provider": "custom", "base_url": URL, "default": "m", "api_key": MAIN_KEY},
                                   "custom_providers": custom})
-    from hermes_cli.runtime_provider import resolve_runtime_provider
+    from synapse_cli.runtime_provider import resolve_runtime_provider
     from run_agent import AIAgent
 
     rt = resolve_runtime_provider(requested="custom")

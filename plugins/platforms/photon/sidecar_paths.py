@@ -4,7 +4,7 @@ Hosted images keep the plugin tree read-only (EROFS), so, mirroring
 ``resolve_whatsapp_bridge_dir``: (1) ``PHOTON_SIDECAR_DIR`` override as-is; (2) writable
 source dir → run in place; (3) read-only with baked, current ``node_modules`` → in place;
 (4) read-only and deps missing/stale → mirror the source files to
-``$HERMES_HOME/photon/sidecar``. The mirror is refreshed by content compare; ``node_modules``
+``$SYNAPSE_HOME/photon/sidecar``. The mirror is refreshed by content compare; ``node_modules``
 is left alone so the lockfile-vs-install-marker check triggers ``npm ci`` inside the mirror.
 Resolution never happens at import time (it probes/copies on disk).
 """
@@ -36,7 +36,7 @@ _MIRROR_FILES = (
 )
 # Tests monkeypatch these module globals directly; the accessors honor a non-None value.
 _SIDECAR_DIR: Optional[Path] = None
-# Written by `hermes photon install-sidecar` on npm failure so check_requirements() can
+# Written by `synapse photon install-sidecar` on npm failure so check_requirements() can
 # surface the root cause later; cleared on success.
 _NPM_ERROR_LOG: Optional[Path] = None
 _NPM_ERROR_LOG_MAX_CHARS = 300
@@ -61,10 +61,10 @@ def _is_in_sealed_bundle(path: Path) -> bool:
 
 def sealed_bundle_deps_missing(sidecar_dir: Path) -> str:
     """Why nothing installs the deps of a sidecar the resolver left inside a sealed bundle: it only
-    does that when mirroring to HERMES_HOME failed (baked, current deps run in place)."""
+    does that when mirroring to SYNAPSE_HOME failed (baked, current deps run in place)."""
     return (f"Photon sidecar deps are not installed, and {sidecar_dir} is inside the desktop app, which "
-            "must not be written to. Copying the sidecar to HERMES_HOME/photon/sidecar failed (see the "
-            "[photon] warning in the log); make HERMES_HOME writable and retry.")
+            "must not be written to. Copying the sidecar to SYNAPSE_HOME/photon/sidecar failed (see the "
+            "[photon] warning in the log); make SYNAPSE_HOME writable and retry.")
 
 
 def dir_writable(path: Path) -> bool:
@@ -72,7 +72,7 @@ def dir_writable(path: Path) -> bool:
     / read-only bind mounts)."""
     if _is_in_sealed_bundle(path):
         return False
-    probe = path / ".hermes-write-probe"
+    probe = path / ".synapse-write-probe"
     try:
         probe.touch()
         probe.unlink(missing_ok=True)
@@ -107,10 +107,10 @@ def resolve_sidecar_dir(source_dir: Optional[Path] = None) -> Path:
     # Read-only tree with baked, current deps: run in place (the sidecar never writes there).
     if (source / "node_modules").exists() and not _lock_newer_than_install(source):
         return source
-    from hermes_constants import get_hermes_home, mkdir_under_hermes_home
-    mirror = get_hermes_home() / "photon" / "sidecar"
+    from synapse_constants import get_synapse_home, mkdir_under_synapse_home
+    mirror = get_synapse_home() / "photon" / "sidecar"
     try:
-        mkdir_under_hermes_home(mirror)  # a dead profile home falls back like a read-only one
+        mkdir_under_synapse_home(mirror)  # a dead profile home falls back like a read-only one
         for name in _MIRROR_FILES:
             src, dst = source / name, mirror / name
             if src.exists() and (not dst.exists() or not filecmp.cmp(str(src), str(dst), shallow=False)):

@@ -1,5 +1,5 @@
 name: blender
-repo: https://github.com/NousResearch/hermes-official-plugins
+repo: https://github.com/NousResearch/synapse-official-plugins
 sha: 80025332933bf84fb3c7b68f369d9fe59a771e98
 subdir: blender
 version: "0.4.1"
@@ -8,8 +8,8 @@ title: Blender
 maintainer: NousResearch
 tier: official
 category: tools
-docs_url: https://github.com/NousResearch/hermes-official-plugins/tree/main/blender
-image: https://raw.githubusercontent.com/NousResearch/hermes-official-plugins/80025332933bf84fb3c7b68f369d9fe59a771e98/assets/blender.jpg
+docs_url: https://github.com/NousResearch/synapse-official-plugins/tree/main/blender
+image: https://raw.githubusercontent.com/NousResearch/synapse-official-plugins/80025332933bf84fb3c7b68f369d9fe59a771e98/assets/blender.jpg
 platforms: [windows, macos, linux]
 onboarding: true
 capabilities:

@@ -13,7 +13,7 @@ import threading
 import pytest
 
 from tests.waiting import async_wait_until
-from tests.fixtures.child_env import hermes_child_env
+from tests.fixtures.child_env import synapse_child_env
 
 ROOT = Path(__file__).resolve().parents[2]
 PROBE = 'printf "%s|%s" "$NVM_DIR" "$(whichclient)"'
@@ -72,9 +72,9 @@ def test_managed_workers_run_each_sessions_tools_under_its_client_toolchain(tmp_
         'platform_toolsets': {'cli': ['terminal']}}))
     system_path = os.environ['PATH']
     bins = {name: _bin(tmp_path, name) for name in ('daemon', 'alpha', 'beta')}
-    env = hermes_child_env(('LANG', 'TZ'))
+    env = synapse_child_env(('LANG', 'TZ'))
     env.update(PATH=f'{bins["daemon"]}{os.pathsep}{system_path}', HOME=str(user), USERPROFILE=str(user),
-               HERMES_HOME=str(home), PYTHONPATH=str(ROOT), OPENAI_API_KEY='loopback-only', OPENAI_BASE_URL=url)
+               SYNAPSE_HOME=str(home), PYTHONPATH=str(ROOT), OPENAI_API_KEY='loopback-only', OPENAI_BASE_URL=url)
     # Never printed by the probe: if it shows anywhere public, the private client map leaked.
     sentinels = {name: f'--title=client-env-sentinel-{name}' for name in ('alpha', 'beta')}
 
@@ -118,7 +118,7 @@ def test_managed_workers_run_each_sessions_tools_under_its_client_toolchain(tmp_
     assert outputs['beta'].strip().endswith('/nvm/beta|beta'), outputs
     assert outputs['desktop'].strip().endswith('|daemon'), outputs  # no client_env: the gateway's own
     from dataclasses import asdict
-    from hermes_cli.session_export import to_legacy_export_dict
+    from synapse_cli.session_export import to_legacy_export_dict
     from persistence.conversation.sessions import SessionOrder, SessionQuery, SessionWindow
     from persistence_assembly import open_persistence, profile_scope
     with open_persistence(profile_scope(home=home)) as db:

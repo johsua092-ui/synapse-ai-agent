@@ -1,9 +1,9 @@
 """tui_gateway test fixtures.
 
-Several files here import ``tui_gateway.server`` inside a ``patch.dict("sys.modules", {"hermes_constants":
+Several files here import ``tui_gateway.server`` inside a ``patch.dict("sys.modules", {"synapse_constants":
 MagicMock(...)})`` window so the module binds a fixed home. The server's import graph reaches
-``agent.process_bootstrap`` → ``hermes_bootstrap``, which is process boot: PM dependency activation reads
-the real install root through ``hermes_constants`` and exits the process when that is a MagicMock.
+``agent.process_bootstrap`` → ``synapse_bootstrap``, which is process boot: PM dependency activation reads
+the real install root through ``synapse_constants`` and exits the process when that is a MagicMock.
 Importing it once here, before any window opens, keeps boot out of the mocked import.
 
 The SQLite backend is loaded whole here for the same window: ``patch.dict`` restores ``sys.modules`` on exit,
@@ -14,7 +14,7 @@ that still holds it: ``sqlite repository 'hosted_room_attachments' already regis
 same pooled worker.
 """
 
-import hermes_bootstrap
+import synapse_bootstrap
 import persistence.sqlite
 
 import sys
@@ -81,11 +81,11 @@ def reload_session(monkeypatch):
     from tests.tools.mcp.fixtures.fake_mcp_server import RunningFakeHttpMcpServer
     from tests.tools.mcp.fixtures.runtime import reset_mcp_state
     from tests.tui_gateway.reload_mcp_fixtures import RecordingWorker, write_config
-    from hermes_constants import get_hermes_home
+    from synapse_constants import get_synapse_home
     from tui_gateway import server
 
     # The gateway binds its launch home at import; this test's isolated home is the launch home here.
-    monkeypatch.setattr(server, "_hermes_home", get_hermes_home())
+    monkeypatch.setattr(server, "_synapse_home", get_synapse_home())
     with reset_mcp_state(), RunningFakeHttpMcpServer() as srv:
         write_config(servers={})
         sid = f"sid-{uuid.uuid4().hex[:8]}"

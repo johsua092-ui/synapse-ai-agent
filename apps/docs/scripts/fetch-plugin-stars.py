@@ -34,16 +34,16 @@ from pathlib import Path
 # Repo root = four levels up from apps/docs/scripts/.
 REPO_ROOT = Path(__file__).resolve().parents[3]
 # Run as `python apps/docs/scripts/fetch-plugin-stars.py`, so sys.path[0] is this directory and the
-# repo-root `hermes_yaml` shim is not importable without this (broke every scheduled probe).
+# repo-root `synapse_yaml` shim is not importable without this (broke every scheduled probe).
 sys.path.insert(0, str(REPO_ROOT))
-import hermes_yaml as yaml
+import synapse_yaml as yaml
 
 DEFAULT_CATALOG_DIR = REPO_ROOT / "plugin-catalog"
 DEFAULT_OUTPUT = REPO_ROOT / "apps" / "docs" / "public" / "api" / "plugin-stars.json"
 # Every published copy is read and the newest wins, so a mirror outage cannot zero the counts.
 LIVE_URLS = (
-    "https://hermes-assets.nousresearch.com/api/plugin-stars.json",
-    "https://hermes-agent.nousresearch.com/docs/api/plugin-stars.json",
+    "https://synapse-assets.nousresearch.com/api/plugin-stars.json",
+    "https://synapse-agent.nousresearch.com/docs/api/plugin-stars.json",
 )
 _GITHUB_REPO_RE = re.compile(r"^https://github\.com/([^/\s]+)/([^/\s#?]+?)(?:\.git)?/?$")
 
@@ -74,7 +74,7 @@ def catalog_slugs(catalog_dir: Path) -> list[str]:
 
 
 def _http_json(url: str, headers: dict[str, str], timeout: float = 15.0):
-    req = urllib.request.Request(url, headers={"User-Agent": "hermes-agent-docs", **headers})
+    req = urllib.request.Request(url, headers={"User-Agent": "synapse-agent-docs", **headers})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return json.loads(resp.read().decode("utf-8"))
 
@@ -108,7 +108,7 @@ _BATCH = 100
 def _graphql(query: str, token: str) -> dict:
     req = urllib.request.Request(
         _GRAPHQL_URL, data=json.dumps({"query": query}).encode("utf-8"), method="POST",
-        headers={"User-Agent": "hermes-agent-docs", "Authorization": f"Bearer {token}",
+        headers={"User-Agent": "synapse-agent-docs", "Authorization": f"Bearer {token}",
                  "Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=30.0) as resp:
         return json.loads(resp.read().decode("utf-8"))

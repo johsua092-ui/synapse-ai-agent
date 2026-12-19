@@ -137,8 +137,8 @@ def _install_compression_failure_agent(monkeypatch, agent_cls=_CompressionThenFa
     fake_run_agent = types.ModuleType("run_agent")
     fake_run_agent.AIAgent = agent_cls
     monkeypatch.setitem(sys.modules, "run_agent", fake_run_agent)
-    monkeypatch.setenv("HERMES_TOOL_PROGRESS_MODE", "off")
-    monkeypatch.setenv("HERMES_AGENT_TIMEOUT", "0")
+    monkeypatch.setenv("SYNAPSE_TOOL_PROGRESS_MODE", "off")
+    monkeypatch.setenv("SYNAPSE_AGENT_TIMEOUT", "0")
     monkeypatch.setattr(gateway_run, "_load_gateway_config", dict)
     monkeypatch.setattr("gateway.stream_consumer.GatewayStreamConsumer", _StreamConsumer)
 

@@ -1,6 +1,6 @@
 name: Docs Search Monitor
 
-# Live check that search works on hermesagent.com/docs. Search
+# Live check that search works on synapseagent.com/docs. Search
 # broke in production twice in one month with every build green (a deleted
 # Algolia search key, then Vercel access controls), because nothing ever
 # exercised the deployed site.
@@ -30,7 +30,7 @@ concurrency:
 
 jobs:
   probe:
-    if: github.repository == 'NousResearch/hermes-agent'
+    if: github.repository == 'NousResearch/synapse-agent'
     runs-on: blacksmith-2vcpu-ubuntu-2404
     timeout-minutes: 15
     steps:

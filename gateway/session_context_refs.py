@@ -52,10 +52,10 @@ async def inbound_references(runner, source, session_key, text):
     files (#157590). A local session's policy is not bound yet here, so its frozen one is judged."""
     try:
         from gateway.session_policy import policy_for_source
-        from hermes_constants import get_hermes_home
+        from synapse_constants import get_synapse_home
         from tools.session_search_tool import _cross_profile_reads_confined
         cwd = _inbound_cwd(runner, source)
-        own_home = get_hermes_home() if _cross_profile_reads_confined(policy_for_source(runner, source)) else None
+        own_home = get_synapse_home() if _cross_profile_reads_confined(policy_for_source(runner, source)) else None
         context_length = await runner._inbound_model_context_length(source, session_key)
     except Exception as exc:
         logger.warning("@ context reference expansion failed: %s", exc, exc_info=True)

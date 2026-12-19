@@ -49,7 +49,7 @@ class GatewayInboundNativeMediaMixin:
         """``(audio_mode, video_mode)``, each ``"native"`` or ``"text"``, for the session's turn model."""
         try:
             from agent.media_input import decide_media_input_mode
-            from hermes_cli.config import load_config
+            from synapse_cli.config import load_config
 
             cfg = load_config()
             provider, model, requested, api_mode = _session_route(self, source, session_key, cfg)

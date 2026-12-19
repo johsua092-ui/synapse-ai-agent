@@ -43,7 +43,7 @@ export { SHIKI_THEME } from '@/components/chat/shiki-config'
  * output is cached by content so warm-session switches never re-tokenize
  * unchanged blocks (#95595).
  */
-interface HermesSyntaxHighlighterProps extends SyntaxHighlighterProps {
+interface SynapseSyntaxHighlighterProps extends SyntaxHighlighterProps {
   defer?: boolean
 }
 
@@ -217,7 +217,7 @@ export function copyableCodeText(code: string): string {
   })
 }
 
-export const SyntaxHighlighter: FC<HermesSyntaxHighlighterProps> = ({
+export const SyntaxHighlighter: FC<SynapseSyntaxHighlighterProps> = ({
   components: { Pre },
   language,
   code,

@@ -1,5 +1,5 @@
 import type { Translations } from '@/i18n'
-import type { ConfigFieldSchema, HermesConfigRecord } from '@/types/hermes'
+import type { ConfigFieldSchema, SynapseConfigRecord } from '@/types/synapse'
 
 import { SECTIONS } from './constants'
 import { settingSearchTargets } from './settings-manifest'
@@ -10,7 +10,7 @@ interface AdvancedSearchOptions {
   activeSectionId: string
   agentModel?: boolean
   compactAgent?: boolean
-  config: HermesConfigRecord | null
+  config: SynapseConfigRecord | null
   locale: string
   portal: boolean
   schema: Record<string, ConfigFieldSchema> | null

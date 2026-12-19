@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import type { DelegationRouting, ProfileScope } from '@/hermes'
+import type { DelegationRouting, ProfileScope } from '@/synapse'
 import { useI18n } from '@/i18n'
 import type { DelegationRoutingTranslations } from '@/i18n/types_delegation_routing'
 import { AlertTriangle, Check, GitFork, Plug, RefreshCw, SlidersHorizontal } from '@/lib/icons'

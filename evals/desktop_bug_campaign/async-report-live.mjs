@@ -6,7 +6,7 @@ const { chromium } = createRequire(new URL('../../apps/desktop/package.json', im
 const a=process.env.ASYNC_REPORT_ARTIFACT_DIR
 if (!a) throw new Error('Set ASYNC_REPORT_ARTIFACT_DIR to an offline artifact directory')
 const tag=process.argv[2]??'after'
-// pm's Chromium: PLAYWRIGHT_BROWSERS_PATH (from `hermes pm env`) is where channel 'chromium' finds it.
+// pm's Chromium: PLAYWRIGHT_BROWSERS_PATH (from `synapse pm env`) is where channel 'chromium' finds it.
 const browser=await chromium.launch({channel:'chromium',headless:true,args:['--no-sandbox']})
 const page=await browser.newPage({viewport:{width:1400,height:1000}})
 const errors=[];page.on('pageerror',e=>errors.push(String(e)))

@@ -9,7 +9,7 @@ import { runExportProfileFlow, runImportProfileFlow } from '@/store/profile-shar
 import { $connection } from '@/store/session'
 import { dropSessionState } from '@/store/session-states'
 
-import { useHermesConfig } from '../use-hermes-config'
+import { useSynapseConfig } from '../use-synapse-config'
 
 import { actRender, Harness, type HarnessHandle, RUNTIME_SESSION_ID } from './index-test-utils'
 import { clearSingleFlightSessionResumeState } from './single-flight-resume'
@@ -18,11 +18,11 @@ import { formatHistory } from './slash-desktop-commands'
 // T11 (#134889): Desktop commands the shared gateway refused as `slash.exec`, or that Desktop never
 // offered, run on the owner's existing verbs instead.
 
-vi.mock('@/hermes', () => ({
+vi.mock('@/synapse', () => ({
   getLatestSessionMessages: vi.fn(async () => ({ messages: [], session_id: 'session' })),
   getProfiles: vi.fn(async () => ({ profiles: [] })),
-  getHermesConfig: vi.fn(async () => ({ display: { timestamps: false } })),
-  getHermesConfigDefaults: vi.fn(async () => ({})),
+  getSynapseConfig: vi.fn(async () => ({ display: { timestamps: false } })),
+  getSynapseConfigDefaults: vi.fn(async () => ({})),
   getSession: vi.fn(),
   PROMPT_SUBMIT_REQUEST_TIMEOUT_MS: 1_800_000,
   setApiRequestProfile: vi.fn(),
@@ -303,7 +303,7 @@ describe('/config', () => {
   })
 
   it('fails closed on a legacy raw config: only the canonical allowlist renders', async () => {
-    // A standalone `hermes serve` answers config.get key=full with the raw effective config.
+    // A standalone `synapse serve` answers config.get key=full with the raw effective config.
     const S = 'PROBE-SECRET'
 
     const requestGateway = gateway(method =>
@@ -383,7 +383,7 @@ describe('/history', () => {
     expect(callsOf(requestGateway, 'slash.exec')).toEqual([])
     const text = renderedText(handle)
     expect(text).toContain(`${copy.historyYou}: first question`)
-    expect(text).toContain(`${copy.historyHermes}: first answer`)
+    expect(text).toContain(`${copy.historySynapse}: first answer`)
     expect(text).not.toContain('tool noise')
   })
 
@@ -397,9 +397,9 @@ describe('/history', () => {
     ] as never)
 
     expect(history).toContain(`${copy.historyYou}: ARCHIVED QUESTION`)
-    expect(history).toContain(`${copy.historyHermes}: ARCHIVED ANSWER`)
+    expect(history).toContain(`${copy.historySynapse}: ARCHIVED ANSWER`)
     expect(history).toContain(`${copy.historyYou}: /skill question`)
-    expect(history).toContain(`${copy.historyHermes}: VISIBLE ANSWER`)
+    expect(history).toContain(`${copy.historySynapse}: VISIBLE ANSWER`)
     expect(history).not.toContain('MODEL ONLY')
   })
 })
@@ -408,11 +408,11 @@ describe('/save writes on the Electron side', () => {
   it('asks the owner for the rendered file (session.export) and saves it through the main process', async () => {
     const saveTextFileAs = vi.fn(async () => ({ saved: true, path: '/home/u/Documents/notes.md' }))
 
-    ;(window as unknown as { hermesDesktop: unknown }).hermesDesktop = { saveTextFileAs }
+    ;(window as unknown as { synapseDesktop: unknown }).synapseDesktop = { saveTextFileAs }
 
     const requestGateway = gateway(method =>
       method === 'session.export'
-        ? { format: 'md', filename: 'hermes_session_s1.md', content: '# transcript' }
+        ? { format: 'md', filename: 'synapse_session_s1.md', content: '# transcript' }
         : undefined
     )
 
@@ -433,10 +433,10 @@ describe('/save writes on the Electron side', () => {
   it('defaults to json and the owner filename, and reports a cancelled dialog', async () => {
     const saveTextFileAs = vi.fn(async () => ({ saved: false, canceled: true }))
 
-    ;(window as unknown as { hermesDesktop: unknown }).hermesDesktop = { saveTextFileAs }
+    ;(window as unknown as { synapseDesktop: unknown }).synapseDesktop = { saveTextFileAs }
 
     const requestGateway = gateway(method =>
-      method === 'session.export' ? { format: 'json', filename: 'hermes_session_s1.json', content: '{}' } : undefined
+      method === 'session.export' ? { format: 'json', filename: 'synapse_session_s1.json', content: '{}' } : undefined
     )
 
     const handle = await mount(requestGateway)
@@ -444,12 +444,12 @@ describe('/save writes on the Electron side', () => {
     await handle.submitText('/save')
 
     expect(callsOf(requestGateway, 'session.export')).toEqual([{ session_id: RUNTIME_SESSION_ID, format: 'json' }])
-    expect(saveTextFileAs).toHaveBeenCalledWith(expect.objectContaining({ defaultPath: 'hermes_session_s1.json' }))
+    expect(saveTextFileAs).toHaveBeenCalledWith(expect.objectContaining({ defaultPath: 'synapse_session_s1.json' }))
     expect(renderedText(handle)).toContain(copy.saveCancelled)
   })
 
   it('HADESK-138: falls back to a browser Blob download when saveTextFileAs is unavailable', async () => {
-    ;(window as unknown as { hermesDesktop: unknown }).hermesDesktop = {}
+    ;(window as unknown as { synapseDesktop: unknown }).synapseDesktop = {}
     const createObjectURL = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:test-export')
     const revokeObjectURL = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined)
     const clicks: string[] = []
@@ -540,12 +540,12 @@ describe('/timestamps, /palette, /worktree, /statusbar', () => {
   it('/timestamps is a window override that survives an ordinary config refresh', async () => {
     const { $displayTimestamps } = await import('@/store/display-timestamps')
     $displayTimestamps.set(false)
-    const config = renderHook(() => useHermesConfig({ activeSessionIdRef: { current: RUNTIME_SESSION_ID } }))
+    const config = renderHook(() => useSynapseConfig({ activeSessionIdRef: { current: RUNTIME_SESSION_ID } }))
     const handle = await mount(gateway(() => undefined))
 
     await handle.submitText('/timestamps on')
     await act(async () => {
-      await config.result.current.refreshHermesConfig()
+      await config.result.current.refreshSynapseConfig()
     })
 
     expect($displayTimestamps.get()).toBe(true)
@@ -750,14 +750,14 @@ describe('/backup export and /backup import (profile archives)', () => {
 
   it('allows /backup export via browser archive download in the Webapp while keeping /backup import remote-refused', async () => {
     $connection.set({ mode: 'remote', wsUrl: 'wss://example.test/api/ws' } as never)
-    const previousDesktop = window.hermesDesktop
-    window.hermesDesktop = {
+    const previousDesktop = window.synapseDesktop
+    window.synapseDesktop = {
       ...(previousDesktop || {}),
       profile: {
         ...(previousDesktop?.profile || {}),
         downloadArchive: vi.fn(async () => ({ filename: 'work.tar.gz' }))
       }
-    } as unknown as Window['hermesDesktop']
+    } as unknown as Window['synapseDesktop']
     const requestGateway = gateway(() => undefined)
     const handle = await mount(requestGateway)
 
@@ -771,9 +771,9 @@ describe('/backup export and /backup import (profile archives)', () => {
       expect(renderedText(handle)).toContain(copy.importRemote)
     } finally {
       if (previousDesktop) {
-        window.hermesDesktop = previousDesktop
+        window.synapseDesktop = previousDesktop
       } else {
-        Reflect.deleteProperty(window, 'hermesDesktop')
+        Reflect.deleteProperty(window, 'synapseDesktop')
       }
     }
   })

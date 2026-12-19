@@ -13,7 +13,7 @@ const { isObjCNil, quitInstalledApp, readAppExecutablePaths, resolveUrlPath } = 
   import.meta.url
 )(helperPath)
 
-const INSTALLED_BIN = '/var/folders/e2e/home/.hermes/hermes-agent/apps/desktop/release/mac-arm64/Hermes.app/Contents/MacOS/Hermes'
+const INSTALLED_BIN = '/var/folders/e2e/home/.synapse/synapse-agent/apps/desktop/release/mac-arm64/Synapse.app/Contents/MacOS/Synapse'
 const RESOLVED_BIN = `/private${INSTALLED_BIN}`
 
 function makeObjCNil() {
@@ -166,8 +166,8 @@ test('skips processes with ObjC nil, undefined, unresolvable, or throwing execut
   const throwingResolved = makeFakeApp({
     executableURL: makeNSURL('/usr/libexec/transient', new Error('ENOENT')),
   })
-  const unrelatedHermes = makeFakeApp({
-    executableURL: makeNSURL('/Applications/Hermes.app/Contents/MacOS/Hermes'),
+  const unrelatedSynapse = makeFakeApp({
+    executableURL: makeNSURL('/Applications/Synapse.app/Contents/MacOS/Synapse'),
   })
   const matchingSymlinked = makeFakeApp({
     executableURL: makeNSURL(RESOLVED_BIN, RESOLVED_BIN),
@@ -182,7 +182,7 @@ test('skips processes with ObjC nil, undefined, unresolvable, or throwing execut
       undefinedResolved,
       throwingExec,
       throwingResolved,
-      unrelatedHermes,
+      unrelatedSynapse,
       matchingSymlinked,
     ],
   })
@@ -199,7 +199,7 @@ test('skips processes with ObjC nil, undefined, unresolvable, or throwing execut
     undefinedResolved,
     throwingExec,
     throwingResolved,
-    unrelatedHermes,
+    unrelatedSynapse,
   ]) {
     expect(skipped.terminateCalls).toBe(0)
   }
@@ -314,7 +314,7 @@ test('helper predicates distinguish ObjC nil proxies from valid URL objects', ()
   expect(isObjCNil(null)).toBe(true)
   expect(isObjCNil(undefined)).toBe(true)
   expect(isObjCNil(makeObjCNil())).toBe(true)
-  expect(isObjCNil(makeNSURL('/Applications/Hermes.app/Contents/MacOS/Hermes'))).toBe(false)
+  expect(isObjCNil(makeNSURL('/Applications/Synapse.app/Contents/MacOS/Synapse'))).toBe(false)
 
   const bridge = makeJxaBridge()
   expect(resolveUrlPath(makeObjCNil(), bridge.ObjC)).toBeNull()

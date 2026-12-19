@@ -5,7 +5,7 @@ import { PrTag } from '@/app/chat/pr-tag'
 import { Codicon } from '@/components/ui/codicon'
 import { DiffCount } from '@/components/ui/diff-count'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import type { HermesRepoStatus } from '@/global'
+import type { SynapseRepoStatus } from '@/global'
 import { useI18n } from '@/i18n'
 import { desktopGitFor, type GitOwnerRoute } from '@/lib/desktop-git'
 import { displayPath, pathLeaf } from '@/lib/display-path'
@@ -76,9 +76,9 @@ export function SessionBranchesChip({ folderBranch, folderPath, sessionId }: Ses
 
 /** A checkout's uncommitted +/-, probed only while the list is open (the content unmounts on close):
  *  the window's shared status store, or the owning gateway's git for another gateway's checkout. */
-function useCheckoutStatus(path: string, owner: GitOwnerRoute | undefined): HermesRepoStatus | null {
+function useCheckoutStatus(path: string, owner: GitOwnerRoute | undefined): SynapseRepoStatus | null {
   const local = useStore(repoStatusForCwd(owner ? undefined : path))
-  const [owned, setOwned] = useState<HermesRepoStatus | null>(null)
+  const [owned, setOwned] = useState<SynapseRepoStatus | null>(null)
   const ownerConnection = owner?.connectionId
   const ownerProfile = owner?.profile
 

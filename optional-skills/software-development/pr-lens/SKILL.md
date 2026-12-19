@@ -6,7 +6,7 @@ author: Coldtea AI (adapted by Nous Research)
 license: MIT
 platforms: [linux, macos]
 metadata:
-  hermes:
+  synapse:
     tags: [diagrams, pull-requests, code-review, svg]
     category: software-development
     related_skills: []
@@ -131,7 +131,7 @@ Validator failure codes:
 Smoke test (live-verified 2026-09-12 with `@coldtea/pr-lens-cli` via npx, node on Linux):
 
 ```bash
-cp references/example.graph.json ~/.hermes/cache/scratch/prlens-smoke/ && cd ~/.hermes/cache/scratch/prlens-smoke
+cp references/example.graph.json ~/.synapse/cache/scratch/prlens-smoke/ && cd ~/.synapse/cache/scratch/prlens-smoke
 npx -y @coldtea/pr-lens-cli@latest validate example.graph.json
 # ✓ example.graph.json — graph document · 3 lanes, 10 nodes, 13 edges, 1 flow · 6 walkthrough steps
 npx -y @coldtea/pr-lens-cli@latest render example.graph.json --theme light

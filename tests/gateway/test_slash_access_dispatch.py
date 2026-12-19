@@ -356,9 +356,9 @@ async def test_whatsapp_group_admin_listed_by_phone_is_admin_under_any_id_form(s
     """WhatsApp sends a group sender as their LID while operators list phone numbers in
     ``group_allow_admin_from``: the slash gate resolves the bridge's ``lid-mapping`` files like
     message authorization does, so the listed admin is not refused in their own group."""
-    from hermes_constants import get_hermes_home
+    from synapse_constants import get_synapse_home
 
-    session_dir = get_hermes_home() / "whatsapp" / "session"
+    session_dir = get_synapse_home() / "whatsapp" / "session"
     session_dir.mkdir(parents=True, exist_ok=True)
     (session_dir / "lid-mapping-351912345678.json").write_text(json.dumps("77214955630717"), encoding="utf-8")
     (session_dir / "lid-mapping-77214955630717_reverse.json").write_text(
@@ -391,7 +391,7 @@ def test_routed_whatsapp_admin_resolves_against_the_receiving_bridge(tmp_path, m
         bridge_dir.mkdir(parents=True)
         (bridge_dir / f"lid-mapping-{lid}_reverse.json").write_text(json.dumps(phone), encoding="utf-8")
         whatsapp_identity.register_bridge_session_dir(home, bridge_dir)
-    monkeypatch.setenv("HERMES_HOME", str(launch_home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(launch_home))
     runner = _make_runner(platform=Platform.WHATSAPP, multiplex_profiles=True, platform_extra={
         "group_allow_admin_from": [listed_phone], "group_user_allowed_commands": []})
     source = _make_source(platform=Platform.WHATSAPP, user_id=f"{lid}@lid", chat_type="group",
@@ -408,7 +408,7 @@ def test_routed_whatsapp_admin_resolves_against_the_receiving_bridge(tmp_path, m
 async def test_non_admin_denied_a_plugin_command_under_either_separator(monkeypatch, typed):
     """The access check sees the registered plugin name however it was typed: `/my-tool` reaches
     plugin `my_tool` (separator folding) only through the same gate `/my_tool` meets."""
-    from hermes_cli import plugins as plugins_mod
+    from synapse_cli import plugins as plugins_mod
     ran = []
     monkeypatch.setattr(plugins_mod, "get_plugin_commands", lambda: {"my_tool": {"description": "probe"}})
     monkeypatch.setattr(plugins_mod, "get_plugin_command_handler",
@@ -603,7 +603,7 @@ async def test_codex_runtime_grant_runs_model_runtime_but_not_a_model_switch():
 
 @pytest.mark.asyncio
 async def test_egress_grant_answers_status_with_the_egress_proxy_status_only(monkeypatch):
-    from hermes_cli import proxy_cli
+    from synapse_cli import proxy_cli
     monkeypatch.setattr(proxy_cli, "format_status_text", lambda: "EGRESS-STATUS")
     runner = _gated(["egress"])
     src = _make_source(user_id="999")
@@ -644,7 +644,7 @@ async def test_help_shows_a_parent_grant_without_the_forms_folded_into_it():
 
 def test_every_folded_hint_names_a_live_hint_alternative():
     """A registry wording change that orphans a folded alternative fails here, never silently in help."""
-    from hermes_cli.commands import COMMAND_REGISTRY, FOLDED_PERMISSION_FORMS, _hint_for
+    from synapse_cli.commands import COMMAND_REGISTRY, FOLDED_PERMISSION_FORMS, _hint_for
 
     owners = [cmd for cmd in COMMAND_REGISTRY if cmd.folded_hints]
     assert {key for cmd in owners for key, _ in cmd.folded_hints} <= set(FOLDED_PERMISSION_FORMS)

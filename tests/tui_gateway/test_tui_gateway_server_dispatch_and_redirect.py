@@ -613,7 +613,7 @@ def test_file_attach_uses_in_workspace_file_without_copying(monkeypatch, tmp_pat
         assert resp["result"]["ref_text"] == "@file:data/exam.csv"
         # No copy: nothing staged under desktop-attachments or the home
         # attachments dir.
-        assert not (workspace / ".hermes" / "desktop-attachments").exists()
+        assert not (workspace / ".synapse" / "desktop-attachments").exists()
         assert not (tmp_path / "home" / "attachments").exists()
     finally:
         server._sessions.pop("sid", None)
@@ -681,7 +681,7 @@ def test_file_attach_quotes_ref_with_spaces(monkeypatch, tmp_path):
 def test_file_attach_workspace_storage_follows_the_owning_profiles_config(monkeypatch, tmp_path):
     """``attachments.storage: workspace`` is read from the SESSION's profile config.
 
-    Opt-in profiles stage under ``<workspace>/.hermes/attachments`` (inside the
+    Opt-in profiles stage under ``<workspace>/.synapse/attachments`` (inside the
     allowed ref root, #110662); a profile without the opt-in keeps the
     bind-mounted ``<profile home>/attachments`` — one serve process, two homes,
     each session follows its own profile's config.
@@ -717,17 +717,17 @@ def test_file_attach_workspace_storage_follows_the_owning_profiles_config(monkey
             },
         )
 
-        staged_a = workspace_a / ".hermes" / "attachments" / "report.txt"
+        staged_a = workspace_a / ".synapse" / "attachments" / "report.txt"
         assert resp["result"]["attached"] is True
         assert resp["result"]["path"] == str(staged_a)
         assert staged_a.read_text(encoding="utf-8") == "hello"
         # Workspace staging lands inside the allowed ref root: the ref is
         # workspace-relative, not an absolute out-of-workspace path.
-        assert resp["result"]["ref_text"] == "@file:.hermes/attachments/report.txt"
+        assert resp["result"]["ref_text"] == "@file:.synapse/attachments/report.txt"
         assert not (home_a / "attachments").exists()
 
         # Same serve process, second profile WITHOUT the opt-in: staging stays
-        # on that profile's hermes-home attachments dir.
+        # on that profile's synapse-home attachments dir.
         workspace_b = tmp_path / "work-b"
         workspace_b.mkdir()
         home_b = tmp_path / "home-b"
@@ -745,7 +745,7 @@ def test_file_attach_workspace_storage_follows_the_owning_profiles_config(monkey
         staged_b = home_b / "attachments" / "report.txt"
         assert resp["result"]["path"] == str(staged_b)
         assert staged_b.read_text(encoding="utf-8") == "hello"
-        assert not (workspace_b / ".hermes").exists()
+        assert not (workspace_b / ".synapse").exists()
     finally:
         server._sessions.pop("sid-a", None)
         server._sessions.pop("sid-b", None)
@@ -792,9 +792,9 @@ def test_file_attach_workspace_storage_falls_back_for_non_local_workspace(monkey
         server._sessions.pop("sid", None)
 
 
-@pytest.mark.parametrize("link", [".hermes", ".hermes/attachments"])
+@pytest.mark.parametrize("link", [".synapse", ".synapse/attachments"])
 def test_file_attach_workspace_storage_stays_inside_the_workspace(monkeypatch, tmp_path, link):
-    """A workspace whose ``.hermes`` or ``.hermes/attachments`` is a link leading out of it
+    """A workspace whose ``.synapse`` or ``.synapse/attachments`` is a link leading out of it
     (e.g. a checked-out repository) does not receive the store: the attachment falls back to
     ``<profile home>/attachments`` and nothing is written at the link's target. A link that
     stays inside the workspace keeps the workspace store."""
@@ -802,12 +802,12 @@ def test_file_attach_workspace_storage_stays_inside_the_workspace(monkeypatch, t
     home.mkdir()
     (home / "config.yaml").write_text("attachments:\n  storage: workspace\n", encoding="utf-8")
     workspace = tmp_path / "work"
-    (workspace / ".hermes").mkdir(parents=True)
+    (workspace / ".synapse").mkdir(parents=True)
     elsewhere, inside = tmp_path / "elsewhere", workspace / "kept"
     elsewhere.mkdir()
     inside.mkdir()
-    if link == ".hermes":
-        (workspace / ".hermes").rmdir()
+    if link == ".synapse":
+        (workspace / ".synapse").rmdir()
     fake_cli = types.ModuleType("cli")
     fake_cli._detect_file_drop = lambda raw: None
     fake_cli._split_path_input = lambda raw: (raw, "")
@@ -831,7 +831,7 @@ def test_file_attach_workspace_storage_stays_inside_the_workspace(monkeypatch, t
         (workspace / link).unlink()
         (workspace / link).symlink_to(inside, target_is_directory=True)
         resp = attach()
-        assert resp["result"]["path"] == str(inside / ("attachments" if link == ".hermes" else "") / "report.txt")
+        assert resp["result"]["path"] == str(inside / ("attachments" if link == ".synapse" else "") / "report.txt")
     finally:
         server._sessions.pop("sid", None)
 
@@ -995,7 +995,7 @@ def test_commands_catalog_includes_desktop_meta_without_skills():
 
 def test_commands_catalog_includes_plugin_commands(monkeypatch):
     monkeypatch.setattr(
-        "hermes_cli.plugins.get_plugin_commands",
+        "synapse_cli.plugins.get_plugin_commands",
         lambda: {
             "lcm": {
                 "description": "Latent consistency",
@@ -1023,17 +1023,17 @@ def test_commands_catalog_includes_plugin_commands(monkeypatch):
 
 def test_plugin_slash_command_runs_under_the_session_env(monkeypatch):
     # TUI/Desktop sibling of #108698: command.dispatch and slash.exec ran plugin handlers on the RPC
-    # thread with no HERMES_SESSION_* binding, so a handler reading get_session_env() saw "" (or the
+    # thread with no SYNAPSE_SESSION_* binding, so a handler reading get_session_env() saw "" (or the
     # launch process's inherited values) instead of the session it was invoked from.
     from gateway.session_context import get_session_env
 
     seen = {}
 
     def handler(arg):
-        seen["key"] = get_session_env("HERMES_SESSION_KEY")
+        seen["key"] = get_session_env("SYNAPSE_SESSION_KEY")
         return f"ok:{arg}"
 
-    monkeypatch.setattr("hermes_cli.plugins.get_plugin_command_handler",
+    monkeypatch.setattr("synapse_cli.plugins.get_plugin_command_handler",
                         lambda name: handler if name == "whoami" else None)
     monkeypatch.setattr(server, "_sessions", {"sid-p": {"session_key": "agent:tui:key-p", "cwd": ""}})
 
@@ -1042,7 +1042,7 @@ def test_plugin_slash_command_runs_under_the_session_env(monkeypatch):
     assert res["result"] == {"type": "plugin", "output": "ok:x"}
     assert seen["key"] == "agent:tui:key-p"
     # Nothing leaks past the RPC.
-    assert get_session_env("HERMES_SESSION_KEY") in ("", None)
+    assert get_session_env("SYNAPSE_SESSION_KEY") in ("", None)
 
 
 def test_session_status_reads_live_gateway_agent(monkeypatch):

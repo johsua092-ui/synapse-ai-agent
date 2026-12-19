@@ -21,7 +21,7 @@ import {
   currentSessionId,
   DESKTOP_ROOT,
   freePort,
-  hermesCli,
+  synapseCli,
   recordWebSockets,
   renderedTranscript,
   REPO_ROOT,
@@ -41,7 +41,7 @@ const nonce = Math.random()
 const U = (n: number) => `U${n}-mobresume${nonce}`
 const A = (n: number) => `A${n}-mobresume${nonce}`
 
-const PYTHON = process.env.HERMES_E2E_PYTHON || 'python3'
+const PYTHON = process.env.SYNAPSE_E2E_PYTHON || 'python3'
 
 function signInGateYaml(port: number, publicUrl: string, user: string, passwordHash: string, secret: string): string {
   return (
@@ -96,7 +96,7 @@ test('390px mobile Webapp resumes an active turn across background suspension an
 
   const provider = await startScriptedProvider()
   const sandbox = createCoreSandbox('webapp-mobile-resume')
-  writeProviderHome(sandbox.hermesHome, provider.url)
+  writeProviderHome(sandbox.synapseHome, provider.url)
   const port = await freePort()
   const proxy = await startTcpProxy(port)
   const origin = `http://127.0.0.1:${proxy.port}`
@@ -108,8 +108,8 @@ test('390px mobile Webapp resumes an active turn across background suspension an
   )
   const secret = python(sandbox, 'import secrets; print(secrets.token_hex(32))')
   fs.appendFileSync(
-    path.join(sandbox.hermesHome, 'config.yaml'),
-    signInGateYaml(port, `http://hermes-webapp.test:${proxy.port}`, 'owner', hash, secret)
+    path.join(sandbox.synapseHome, 'config.yaml'),
+    signInGateYaml(port, `http://synapse-webapp.test:${proxy.port}`, 'owner', hash, secret)
   )
 
   const holdBg = gate()
@@ -117,10 +117,10 @@ test('390px mobile Webapp resumes an active turn across background suspension an
   let browser: Browser | null = null
 
   try {
-    const started = hermesCli(sandbox, ['webapp', '--no-open', '--skip-build'])
+    const started = synapseCli(sandbox, ['webapp', '--no-open', '--skip-build'])
     expect(started.code, started.output).toBe(0)
 
-    browser = await chromium.launch({ executablePath: process.env.HERMES_E2E_CHROMIUM || undefined })
+    browser = await chromium.launch({ executablePath: process.env.SYNAPSE_E2E_CHROMIUM || undefined })
     const context = await browser.newContext({
       hasTouch: true,
       viewport: { width: 390, height: 844 }

@@ -1,6 +1,6 @@
 """The gateway's session listener serves local sessions without importing the dashboard app.
 
-``start_gateway_api`` imported ``hermes_cli.web_server`` (about 690 routes, ~0.6 s on the event loop)
+``start_gateway_api`` imported ``synapse_cli.web_server`` (about 690 routes, ~0.6 s on the event loop)
 before the listener bound, stalling every cold start and the control socket's identify. The native
 ticketed ``/api/ws`` must be served — with the same Host and peer boundary — before the dashboard is
 imported, and the dashboard routes must still answer on the same origin (mounted on first request).
@@ -26,8 +26,8 @@ _PROBE = textwrap.dedent("""
         import tui_gateway.ws
 
         async def fake_handle_ws(ws, **kwargs):
-            await ws.accept(subprotocol="hermes-gateway-v1")
-            await ws.send_json({"native": True, "dashboard_loaded": "hermes_cli.web_server" in sys.modules})
+            await ws.accept(subprotocol="synapse-gateway-v1")
+            await ws.send_json({"native": True, "dashboard_loaded": "synapse_cli.web_server" in sys.modules})
             await ws.close()
         tui_gateway.ws.handle_ws = fake_handle_ws
 
@@ -42,10 +42,10 @@ _PROBE = textwrap.dedent("""
         out = {}
         handle = await start_gateway_api(runner)
         try:
-            out["after_bind"] = sorted(m for m in ("hermes_cli.web_server", "fastapi") if m in sys.modules)
+            out["after_bind"] = sorted(m for m in ("synapse_cli.web_server", "fastapi") if m in sys.modules)
             url = handle.api_origin.replace("http:", "ws:") + "/api/ws"
             def protocols():
-                return ["hermes-gateway-v1", "hermes-gateway-ticket." + tickets.mint(
+                return ["synapse-gateway-v1", "synapse-gateway-ticket." + tickets.mint(
                     profile_id=home, subject="human", purpose="interactive")]
             async with connect(url, subprotocols=protocols()) as ws:
                 out["native"] = json.loads(await ws.recv())
@@ -61,17 +61,17 @@ _PROBE = textwrap.dedent("""
             await writer.drain()
             out["rebind"] = int((await asyncio.wait_for(reader.readline(), 10)).split()[1])
             writer.close()
-            out["before_http"] = "hermes_cli.web_server" in sys.modules
+            out["before_http"] = "synapse_cli.web_server" in sys.modules
             async with httpx.AsyncClient(base_url=handle.api_origin, trust_env=False) as client:
                 out["status"] = (await client.get("/api/status")).status_code
                 out["rebind_http"] = (await client.get("/api/status", headers={"Host": "attacker.invalid"})).status_code
-            out["after_http"] = "hermes_cli.web_server" in sys.modules
-            from hermes_cli import web_server
+            out["after_http"] = "synapse_cli.web_server" in sys.modules
+            from synapse_cli import web_server
             out["runner_bound"] = web_server.app.state.gateway_runner is runner
             out["token_withheld"] = bool(web_server.app.state.withhold_session_token)
         finally:
             await stop_gateway_api(handle)
-        from hermes_cli import web_server
+        from synapse_cli import web_server
         out["unbound"] = web_server.app.state.gateway_runner is None
         print("RESULT " + json.dumps(out), file=sys.stderr, flush=True)
 
@@ -80,10 +80,10 @@ _PROBE = textwrap.dedent("""
 
 
 def test_session_listener_serves_native_ws_before_importing_the_dashboard(tmp_path):
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".synapse"
     home.mkdir()
-    env = {k: v for k, v in os.environ.items() if k in {"PATH", "LANG", "TZ", "HERMES_RUNTIME_DIR", "TMPDIR"}}
-    env.update(HOME=str(tmp_path), HERMES_HOME=str(home), PYTHONPATH=str(REPO))
+    env = {k: v for k, v in os.environ.items() if k in {"PATH", "LANG", "TZ", "SYNAPSE_RUNTIME_DIR", "TMPDIR"}}
+    env.update(HOME=str(tmp_path), SYNAPSE_HOME=str(home), PYTHONPATH=str(REPO))
     proc = subprocess.run([sys.executable, "-c", _PROBE, str(home)], cwd=str(REPO), env=env,
                           capture_output=True, text=True, timeout=120, check=False)
     lines = [ln for ln in (proc.stdout + proc.stderr).splitlines() if ln.startswith("RESULT ")]

@@ -6,7 +6,7 @@
  * - Owner: a connection (`ownerKeyOf`). Each chat inside is keyed by the connection that owns its
  *   row, its profile and its id, so a chat of another machine or profile never shares an entry.
  * - Kept between visits: each owner's snapshot lives in localStorage
- *   (`hermes:item-index:v1:<owner>`) and paints before any request. Only extracted records are
+ *   (`synapse:item-index:v1:<owner>`) and paints before any request. Only extracted records are
  *   stored, bounded per chat and per snapshot (item-index-snapshot.ts); at most
  *   {@link MAX_STORED_OWNERS} owners are kept, least recently used dropped first.
  * - Incremental refresh: the session list (one cheap request) carries each chat's `last_active` and
@@ -43,9 +43,9 @@ import {
   mergeSnapshots,
   sessionMarker
 } from '@/app/artifacts/item-index-snapshot'
-import { getSessionMessages, listAllProfileSessions } from '@/hermes'
+import { getSessionMessages, listAllProfileSessions } from '@/synapse'
 import { readJson, readKey, writeJson, writeKey } from '@/lib/storage'
-import type { SessionInfo, SessionMessage } from '@/types/hermes'
+import type { SessionInfo, SessionMessage } from '@/types/synapse'
 
 import { $activeConnectionId } from './connections'
 import { $removedSessionIds } from './session-removal'
@@ -55,8 +55,8 @@ export const INDEXED_CHAT_WINDOW = 30
 
 export const MAX_STORED_OWNERS = 3
 
-const KEY_PREFIX = 'hermes:item-index:v1:'
-const OWNERS_KEY = 'hermes:item-index:owners'
+const KEY_PREFIX = 'synapse:item-index:v1:'
+const OWNERS_KEY = 'synapse:item-index:owners'
 
 /** Writes coalesce: a streaming turn records many items in a burst, so a write waits for a quiet
  *  spell, but never longer than the max wait after the first unsaved change. A hidden or closing

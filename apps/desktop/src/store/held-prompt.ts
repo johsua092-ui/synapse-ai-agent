@@ -19,10 +19,10 @@ import { computed } from 'nanostores'
 
 import { type Codec, persistentAtom } from '@/lib/persisted'
 
-export const HELD_PROMPT_KEY = 'hermes.desktop.heldPrompt.v1'
+export const HELD_PROMPT_KEY = 'synapse.desktop.heldPrompt.v1'
 
 /** The Web Lock that serializes the read-then-clear claim across this browser's tabs. */
-const HELD_PROMPT_CLAIM_LOCK = 'hermes.desktop.heldPrompt.claim'
+const HELD_PROMPT_CLAIM_LOCK = 'synapse.desktop.heldPrompt.claim'
 
 /** A day: long enough for sign up and checkout, short enough that it is still what they meant. */
 export const HELD_PROMPT_TTL_MS = 24 * 60 * 60 * 1000

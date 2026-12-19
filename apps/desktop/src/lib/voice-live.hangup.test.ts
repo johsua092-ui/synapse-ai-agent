@@ -33,7 +33,7 @@ function install() {
     value: { getUserMedia: vi.fn(() => new Promise(resolve => (grantMic = resolve))) }
   })
   const api = vi.fn(() => new Promise(resolve => (answerPost = resolve)))
-  Object.defineProperty(window, 'hermesDesktop', { configurable: true, value: { api } })
+  Object.defineProperty(window, 'synapseDesktop', { configurable: true, value: { api } })
 
   return {
     answerPost: () => answerPost({ ok: true, session: { id: 's1' }, transport: { sdp: 'answer', type: 'answer' } }),
@@ -48,7 +48,7 @@ function install() {
 const handlers = { onClosed: vi.fn(), onDelegation: () => undefined, onError: () => undefined }
 
 afterEach(() => {
-  Reflect.deleteProperty(window, 'hermesDesktop')
+  Reflect.deleteProperty(window, 'synapseDesktop')
   Reflect.deleteProperty(globalThis, 'RTCPeerConnection')
   Reflect.deleteProperty(window.navigator, 'mediaDevices')
 })

@@ -396,8 +396,8 @@ class TestSocketModeRestart:
             ok = await adapter.connect()
 
         assert ok is True
-        assert seen_kwargs.get("name") == "hermes-slack"
+        assert seen_kwargs.get("name") == "synapse-slack"
         mock_stack.assert_not_called()
         if real_sdk:
-            assert adapter._app.name == "hermes-slack"
+            assert adapter._app.name == "synapse-slack"
             assert adapter._app.logger.name == "slack_bolt.AsyncApp"

@@ -8,7 +8,7 @@ import subprocess
 
 import pytest
 
-from hermes_constants import pin_process_hermes_home, reset_hermes_home_override, set_hermes_home_override
+from synapse_constants import pin_process_synapse_home, reset_synapse_home_override, set_synapse_home_override
 from terminal_backends import docker as docker_env
 from tools import terminal_tool
 from tools.terminal_tool_result import finalize_foreground_result
@@ -50,27 +50,27 @@ def _workspace_sources(argv):
 def _point_home(monkeypatch, home):
     monkeypatch.setenv("HOME", str(home))
     monkeypatch.setenv("USERPROFILE", str(home))
-    monkeypatch.delenv("HERMES_REAL_HOME", raising=False)
+    monkeypatch.delenv("SYNAPSE_REAL_HOME", raising=False)
     # The guard also protects the OS account's root, read from the password database, not HOME.
-    monkeypatch.setattr("hermes_constants._account_home", lambda: home)
+    monkeypatch.setattr("synapse_constants._account_home", lambda: home)
 
 
 @pytest.fixture
 def layout(tmp_path, monkeypatch):
-    """A fake user home holding the Hermes root, with the active profile under it."""
+    """A fake user home holding the Synapse root, with the active profile under it."""
     home = tmp_path / "home"
-    root = home / ".hermes"
+    root = home / ".synapse"
     profile = root / "profiles" / "work"
     project = home / "projects" / "app"
     for path in (profile, project):
         path.mkdir(parents=True)
     _point_home(monkeypatch, home)
-    monkeypatch.setenv("HERMES_HOME", str(profile))
+    monkeypatch.setenv("SYNAPSE_HOME", str(profile))
     return {"home": home, "root": root, "profile": profile, "project": project, "tmp": tmp_path}
 
 
 @pytest.mark.parametrize("which", ["home", "root", "profile", "tmp"])
-def test_home_and_hermes_dirs_are_not_bound_into_the_container(docker_run_argv, layout, which, caplog):
+def test_home_and_synapse_dirs_are_not_bound_into_the_container(docker_run_argv, layout, which, caplog):
     caplog.set_level(logging.WARNING, logger=docker_env.__name__)
 
     env, argv = docker_run_argv(layout[which])
@@ -87,8 +87,8 @@ def test_home_and_hermes_dirs_are_not_bound_into_the_container(docker_run_argv, 
     "profiles", "profiles/other", "profiles/other/sessions", "profiles/work/sessions", "profiles/work/memories",
     "kanban", "kanban/boards/review", "kanban/attachments", "kanban/boards/review/logs", "sandboxes",
     "profiles/work/sandboxes/docker/t/home",
-    "hermes-agent"])  # the install checkout: a dashboard-started gateway's cwd, and code the host runs
-def test_hermes_state_below_the_hermes_root_is_not_bound(docker_run_argv, layout, below):
+    "synapse-agent"])  # the install checkout: a dashboard-started gateway's cwd, and code the host runs
+def test_synapse_state_below_the_synapse_root_is_not_bound(docker_run_argv, layout, below):
     source = layout["root"] / below
     source.mkdir(parents=True, exist_ok=True)
 
@@ -100,7 +100,7 @@ def test_hermes_state_below_the_hermes_root_is_not_bound(docker_run_argv, layout
 @pytest.mark.parametrize("below", [
     "kanban/workspaces/t1", "kanban/boards/review/workspaces/t1",
     "profiles/work/kanban/workspaces/t1", "profiles/work/workspace", "profiles/other/sandboxes/docker/t/workspace"])
-def test_work_trees_hermes_keeps_below_its_home_are_still_bound(docker_run_argv, layout, below):
+def test_work_trees_synapse_keeps_below_its_home_are_still_bound(docker_run_argv, layout, below):
     source = layout["root"] / below
     source.mkdir(parents=True, exist_ok=True)
 
@@ -122,14 +122,14 @@ def test_a_work_tree_typed_in_another_case_is_still_a_work_tree_on_windows(layou
     assert host_cwd_mount_refusal(str(layout["root"] / "MEMORIES")) is not None
 
 
-def test_the_user_home_is_refused_when_hermes_lives_elsewhere(docker_run_argv, tmp_path, monkeypatch):
-    """A service-style install: HERMES_HOME outside the user's home still never binds the home."""
-    home, service = tmp_path / "home", tmp_path / "srv" / "hermes"
+def test_the_user_home_is_refused_when_synapse_lives_elsewhere(docker_run_argv, tmp_path, monkeypatch):
+    """A service-style install: SYNAPSE_HOME outside the user's home still never binds the home."""
+    home, service = tmp_path / "home", tmp_path / "srv" / "synapse"
     (home / "code").mkdir(parents=True)
     service.mkdir(parents=True)
     _point_home(monkeypatch, home)
-    monkeypatch.setenv("HERMES_REAL_HOME", str(tmp_path))  # the account home differs from HOME here
-    monkeypatch.setenv("HERMES_HOME", str(service))
+    monkeypatch.setenv("SYNAPSE_REAL_HOME", str(tmp_path))  # the account home differs from HOME here
+    monkeypatch.setenv("SYNAPSE_HOME", str(service))
 
     assert _workspace_sources(docker_run_argv(home)[1]) == []
     assert _workspace_sources(docker_run_argv(home / "code")[1]) == [str(home / "code")]
@@ -138,7 +138,7 @@ def test_the_user_home_is_refused_when_hermes_lives_elsewhere(docker_run_argv, t
 def test_the_account_home_is_refused_when_home_is_repointed(docker_run_argv, layout, monkeypatch):
     account = layout["tmp"] / "account"
     account.mkdir()
-    monkeypatch.setenv("HERMES_REAL_HOME", str(account))
+    monkeypatch.setenv("SYNAPSE_REAL_HOME", str(account))
 
     env, argv = docker_run_argv(account)
 
@@ -147,23 +147,23 @@ def test_the_account_home_is_refused_when_home_is_repointed(docker_run_argv, lay
 
 def test_the_launch_root_is_refused_while_serving_a_routed_profile(docker_run_argv, layout):
     """A multiplexed process serving a profile outside the launch root protects both roots."""
-    routed = layout["tmp"] / "srv" / "hermes" / "profiles" / "ops"
+    routed = layout["tmp"] / "srv" / "synapse" / "profiles" / "ops"
     routed.mkdir(parents=True)
-    token = set_hermes_home_override(routed)
+    token = set_synapse_home_override(routed)
     try:
         launch_root = docker_run_argv(layout["root"])[1]
         routed_root = docker_run_argv(routed.parent.parent)[1]
     finally:
-        reset_hermes_home_override(token)
+        reset_synapse_home_override(token)
 
     assert _workspace_sources(launch_root) == []
     assert _workspace_sources(routed_root) == []
 
 
 def test_a_sibling_of_a_pinned_launch_profile_is_refused(docker_run_argv, tmp_path, monkeypatch):
-    """An embedding host (Hermes WebUI) pins its launch profile and mirrors the served one into
-    HERMES_HOME: the pinned profile's root, with its sibling profiles, stays protected."""
-    home, launch_root, routed_root = tmp_path / "home", tmp_path / "opt" / "hermes", tmp_path / "srv" / "hermes"
+    """An embedding host (Synapse WebUI) pins its launch profile and mirrors the served one into
+    SYNAPSE_HOME: the pinned profile's root, with its sibling profiles, stays protected."""
+    home, launch_root, routed_root = tmp_path / "home", tmp_path / "opt" / "synapse", tmp_path / "srv" / "synapse"
     launch, sibling = launch_root / "profiles" / "main", launch_root / "profiles" / "other"
     routed = routed_root / "profiles" / "ops"
     for path in (home, launch, sibling, routed):
@@ -171,30 +171,30 @@ def test_a_sibling_of_a_pinned_launch_profile_is_refused(docker_run_argv, tmp_pa
     for root in (launch_root, routed_root):
         (root / "config.yaml").write_text("{}\n")
     _point_home(monkeypatch, home)
-    monkeypatch.setenv("HERMES_HOME", str(routed))  # the host's mirror of the served profile
-    pin_process_hermes_home(launch)
-    token = set_hermes_home_override(routed)
+    monkeypatch.setenv("SYNAPSE_HOME", str(routed))  # the host's mirror of the served profile
+    pin_process_synapse_home(launch)
+    token = set_synapse_home_override(routed)
     try:
         env, argv = docker_run_argv(sibling)
     finally:
-        reset_hermes_home_override(token)
-        pin_process_hermes_home(None)
+        reset_synapse_home_override(token)
+        pin_process_synapse_home(None)
 
     assert _workspace_sources(argv) == [] and env.host_cwd is None
 
 
 @pytest.fixture
 def linked_profile(tmp_path, monkeypatch):
-    """A default-profile session (HERMES_HOME is the root) whose sibling profile ``profiles/work`` and
+    """A default-profile session (SYNAPSE_HOME is the root) whose sibling profile ``profiles/work`` and
     whose ``memories`` are links to directories outside the root. Marker files only."""
-    home, root, srv = tmp_path / "home", tmp_path / "home" / ".hermes", tmp_path / "srv"
+    home, root, srv = tmp_path / "home", tmp_path / "home" / ".synapse", tmp_path / "srv"
     for path in (root / "profiles", srv / "work-home" / "workspace", srv / "memory-store", srv / "other"):
         path.mkdir(parents=True)
     (srv / "work-home" / "config.yaml").write_text("marker: true\n")
     (root / "profiles" / "work").symlink_to(srv / "work-home", target_is_directory=True)
     (root / "memories").symlink_to(srv / "memory-store", target_is_directory=True)
     _point_home(monkeypatch, home)
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SYNAPSE_HOME", str(root))
     return {"root": root, "srv": srv}
 
 
@@ -277,14 +277,14 @@ def live_env_registry(monkeypatch):
 
 @pytest.fixture
 def service(tmp_path, monkeypatch):
-    """A service-style HERMES_HOME (``<tmp>/srv/hermes``): outside the user home and matching none of
+    """A service-style SYNAPSE_HOME (``<tmp>/srv/synapse``): outside the user home and matching none of
     the /home, /Users or drive prefixes, so only the refusal marks it as a host path."""
-    home, service = tmp_path / "home", tmp_path / "srv" / "hermes"
-    for path in (home, service / "sessions", service / "workspace" / "app", service.with_name("hermes2")):
+    home, service = tmp_path / "home", tmp_path / "srv" / "synapse"
+    for path in (home, service / "sessions", service / "workspace" / "app", service.with_name("synapse2")):
         path.mkdir(parents=True)
     service.with_name("alias").symlink_to(service, target_is_directory=True)
     _point_home(monkeypatch, home)
-    monkeypatch.setenv("HERMES_HOME", str(service))
+    monkeypatch.setenv("SYNAPSE_HOME", str(service))
     return service
 
 
@@ -391,9 +391,9 @@ def test_a_cwd_the_container_reported_under_the_refused_spelling_is_kept(docker_
 
 @pytest.mark.parametrize("candidate,dropped", [
     ("{srv}/alias/sessions", True),  # symlink alias into the refused dir
-    ("{srv}/hermes2/../hermes/sessions", True),  # .. back into it
-    ("{srv}/hermes/../hermes2", False),  # .. out of it
-    ("{srv}/hermes2", False),  # common-prefix sibling
+    ("{srv}/synapse2/../synapse/sessions", True),  # .. back into it
+    ("{srv}/synapse/../synapse2", False),  # .. out of it
+    ("{srv}/synapse2", False),  # common-prefix sibling
 ])
 def test_containment_is_judged_on_the_resolved_path(docker_run_argv, live_env_registry, service, candidate, dropped):
     env, _ = docker_run_argv(service)

@@ -1,6 +1,6 @@
 """Canonical ``session.info`` carries the profile's ``approvals.mode``, and the gateway re-publishes it
 to that profile's open chats when the mode changes, whoever wrote it: the owner's own ``config.set``
-at once, any other writer (a settings save, ``hermes config set``, a hand edit) through the change
+at once, any other writer (a settings save, ``synapse config set``, a hand edit) through the change
 watcher's config signature."""
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ import asyncio
 import json
 from types import SimpleNamespace
 
-import hermes_yaml as yaml
+import synapse_yaml as yaml
 import pytest
 
 from tests.gateway.fixtures.local_recovery_probe import rpc, websocket
@@ -35,7 +35,7 @@ def _record_publishes(authority, published):
 def _save_mode_like_a_settings_save(home, edit):
     """The dashboard's ``PUT /api/config`` write: ``load_config`` + ``save_config`` under the profile."""
     from gateway.run import _profile_runtime_scope
-    from hermes_cli.config import load_config, save_config
+    from synapse_cli.config import load_config, save_config
     with _profile_runtime_scope(home):
         config = load_config()
         edit(config)
@@ -116,8 +116,8 @@ async def test_a_watched_change_repaints_a_secondary_profiles_messaging_chat_wit
         home.mkdir(parents=True)
         (home / 'config.yaml').write_text(yaml.safe_dump({
             'model': {'default': model, 'provider': provider}, 'approvals': {'mode': mode}}))
-    monkeypatch.setenv('HERMES_HOME', str(root))
-    monkeypatch.setattr(run, '_hermes_home', root)
+    monkeypatch.setenv('SYNAPSE_HOME', str(root))
+    monkeypatch.setattr(run, '_synapse_home', root)
     runner = run.GatewayRunner(GatewayConfig(multiplex_profiles=True))
     runner._gateway_loop = asyncio.get_running_loop()
     registry = runner.session_authorities = SessionAuthorities(root, multiplexed=True)
@@ -185,7 +185,7 @@ def test_config_set_and_a_hand_edit_repaint_every_open_chat_of_the_profile(tmp_p
                 assert result.get('result') == {'key': 'approvals.mode', 'value': 'smart'}, result
                 for socket, session, frames in ((ws, sid, seen), (other, peer_sid, ())):
                     assert await _mode_event(socket, session, 'smart', frames), session
-                # A writer outside the gateway (a settings save, ``hermes config set``, an editor)
+                # A writer outside the gateway (a settings save, ``synapse config set``, an editor)
                 # only moves the file: the change watcher picks it up.
                 config = yaml.safe_load((home / 'config.yaml').read_text())
                 config['approvals']['mode'] = 'off'

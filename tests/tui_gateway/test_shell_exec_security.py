@@ -43,15 +43,15 @@ def test_shell_exec_scrubs_child_env_and_force_redacts_rpc_output(monkeypatch):
 @pytest.fixture
 def shell_run(tmp_path, monkeypatch):
     """Launch home + secondary ``profiles/b`` on disk, clean multiplex/passthrough state, fake run."""
-    root = tmp_path / "hermes_home"
+    root = tmp_path / "synapse_home"
     b = root / "profiles" / "b"
     b.mkdir(parents=True)
     (root / ".env").write_text("SHARED_TOKEN=launch-val\nLAUNCH_TOKEN=launch-only\nLAUNCH_SETTING=residue\n")
     (b / ".env").write_text("SHARED_TOKEN=b-val\n")
     for name, value in (("SHARED_TOKEN", "launch-val"), ("LAUNCH_TOKEN", "launch-only"), ("LAUNCH_SETTING", "residue")):
         monkeypatch.setenv(name, value)
-    monkeypatch.setenv("HERMES_HOME", str(root))
-    monkeypatch.setattr(server, "_hermes_home", root)
+    monkeypatch.setenv("SYNAPSE_HOME", str(root))
+    monkeypatch.setattr(server, "_synapse_home", root)
     monkeypatch.setattr(server, "_served_profile_homes", set())
     monkeypatch.setattr(lpp, "_snapshot", None)
     monkeypatch.setattr(secret_scope, "_MULTIPLEX_ACTIVE", False)
@@ -84,7 +84,7 @@ def test_shell_exec_routes_profile_param_and_rejects_unknown(shell_run):
     response = run(profile="b")
     assert response["result"]["code"] == 0, response
     env = calls[0]["env"]
-    assert env["HERMES_HOME"] == str(b)
+    assert env["SYNAPSE_HOME"] == str(b)
     assert env["SHARED_TOKEN"] == "b-val"  # the secondary's own value, never the launch one
     assert "LAUNCH_TOKEN" not in env and "LAUNCH_SETTING" not in env  # no launch residue
     assert dict(os.environ) == before
@@ -96,9 +96,9 @@ def test_shell_exec_routes_profile_param_and_rejects_unknown(shell_run):
 
 def test_shell_exec_single_profile_keeps_process_env_passthrough(shell_run, monkeypatch):
     _root, _b, calls, run = shell_run
-    monkeypatch.setenv("HERMES_SHELL_EXEC_PASSTHRU", "single-profile-value")
-    ep.register_env_passthrough(["HERMES_SHELL_EXEC_PASSTHRU"])
+    monkeypatch.setenv("SYNAPSE_SHELL_EXEC_PASSTHRU", "single-profile-value")
+    ep.register_env_passthrough(["SYNAPSE_SHELL_EXEC_PASSTHRU"])
     response = run()
     assert response["result"]["code"] == 0, response
     assert not secret_scope.is_multiplex_active()
-    assert calls[0]["env"]["HERMES_SHELL_EXEC_PASSTHRU"] == "single-profile-value"
+    assert calls[0]["env"]["SYNAPSE_SHELL_EXEC_PASSTHRU"] == "single-profile-value"

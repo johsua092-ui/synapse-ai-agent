@@ -3,7 +3,7 @@
 ``tui_gateway/server.py::_session_info`` on main put the session's tools (by toolset), skills (by
 category), MCP servers, version / release date, update notice, git branch, project and provider on
 every ``session.info`` / create / resume ``info``; the Ink banner (``components/branding.tsx``) and
-the classic CLI banner (``hermes_cli/banner.py::build_welcome_banner``) render them. A canonical
+the classic CLI banner (``synapse_cli/banner.py::build_welcome_banner``) render them. A canonical
 session's agent is built on its first turn, so the inventory is computed here from the session's
 frozen policy (the toolsets that turn will run with), with main's own builders, in the owner
 process. Every builder does I/O (skills tree walk, tool ``check_fn`` probes, git), so callers run
@@ -36,7 +36,7 @@ def _start_update_prefetch():
     if _update_prefetch_started:
         return
     _update_prefetch_started = True
-    from hermes_cli.banner import prefetch_update_check
+    from synapse_cli.banner import prefetch_update_check
     prefetch_update_check()
 
 
@@ -69,7 +69,7 @@ def _project(cwd):
     """``tui_gateway/server.py::_project_info_for_cwd``: the named project owning *cwd*, or None."""
     if not str(cwd or "").strip():
         return None
-    from hermes_cli import projects_db as pdb
+    from synapse_cli import projects_db as pdb
     try:
         with pdb.connect_closing() as conn:
             project = pdb.project_for_path(conn, cwd)
@@ -81,12 +81,12 @@ def _project(cwd):
 
 
 def _cli_startup_notices(enabled):
-    """The lines main's HermesCLI printed under its banner, computed where the tools run: the toolset
+    """The lines main's SynapseCLI printed under its banner, computed where the tools run: the toolset
     availability warning (``cli.py::_show_tool_availability_warnings``). The classic CLI renders them
     with its own console."""
     notices: dict = {"tool_availability_warnings": []}
     with contextlib.suppress(Exception):
-        from hermes_cli.tool_availability_notices import (
+        from synapse_cli.tool_availability_notices import (
             current_terminal_backend, filter_to_enabled_toolsets, tool_availability_warning_lines)
         from tools.schemas import check_tool_availability
         from tools.terminal_tool import terminal_backend_unavailable_reason
@@ -100,21 +100,21 @@ def _cli_startup_notices(enabled):
 
 
 def _unknown_toolsets(enabled, config):
-    """Main's "Unknown toolsets" startup warning (``HermesCLI._init_toolsets``), judged where the plugins
+    """Main's "Unknown toolsets" startup warning (``SynapseCLI._init_toolsets``), judged where the plugins
     load: the session's toolset names the profile's registry, MCP servers, plugin toolsets and platform
     bundles cannot place (an uninstalled plugin's stale ``platform_toolsets`` entry)."""
     if "all" in enabled or "*" in enabled:
         return []
     with contextlib.suppress(Exception):
-        from hermes_cli.toolset_validation import saved_toolset_resolver
+        from synapse_cli.toolset_validation import saved_toolset_resolver
         known = saved_toolset_resolver(config)
         return [name for name in enabled if not known(name)]
     return []
 
 
 def _cli_skills():
-    """``hermes_cli.banner.get_available_skills`` as main's classic CLI computed it: ``cmd_chat`` pins
-    ``HERMES_KANBAN_BOARD`` before HermesCLI starts, so ``environments: [kanban]`` skills are offered.
+    """``synapse_cli.banner.get_available_skills`` as main's classic CLI computed it: ``cmd_chat`` pins
+    ``SYNAPSE_KANBAN_BOARD`` before SynapseCLI starts, so ``environments: [kanban]`` skills are offered.
     The owner never sets that env; the kanban relevance is scoped to this scan (a ContextVar) and the
     catalog cache entry it would poison is restored, so other surfaces keep their own view."""
     from tools import skills_tool
@@ -135,7 +135,7 @@ def _cli_skills():
 
 
 def _session_provider(view, config=None):
-    from hermes_cli.runtime_provider_custom import session_provider_identity
+    from synapse_cli.runtime_provider_custom import session_provider_identity
     return session_provider_identity(getattr(view, "provider", None), getattr(view, "requested_provider", None),
                                      getattr(view, "base_url", None), getattr(view, "model", None), config=config)
 
@@ -184,7 +184,7 @@ def _config_file_fingerprint(profile_id):
     if not profile_id:
         return None
     try:
-        from hermes_cli.config_backend import config_cache_version
+        from synapse_cli.config_backend import config_cache_version
         return config_cache_version(Path(str(profile_id)) / 'config.yaml')
     except (FileNotFoundError, OSError, ImportError):
         return None
@@ -226,7 +226,7 @@ def _inventory_cache_key(authority, policy, agent, cwd):
         registry._generation,
         check_fn_cache_epoch(),
         _config_file_fingerprint(getattr(authority, 'profile_id', None)),
-        (os.environ.get('HERMES_KANBAN_TASK') or '') != '',
+        (os.environ.get('SYNAPSE_KANBAN_TASK') or '') != '',
         _mcp_runtime_signature(),
     )
 
@@ -244,8 +244,8 @@ def volatile_inventory(cwd) -> dict:
     from tui_gateway import git_probe
     fields: dict = {"branch": git_probe.branch(cwd) if cwd else "", "project": _project(cwd)}
     with contextlib.suppress(Exception):
-        from hermes_cli.banner import get_update_result
-        from hermes_cli.config import recommended_update_command
+        from synapse_cli.banner import get_update_result
+        from synapse_cli.config import recommended_update_command
         _start_update_prefetch()
         fields["update_behind"] = get_update_result(timeout=0.5)
         fields["update_command"] = recommended_update_command()
@@ -281,7 +281,7 @@ def session_inventory(authority, policy, agent, cwd):
         info["enabled_toolsets"] = sorted(enabled)
         with contextlib.suppress(Exception):
             # The classic CLI banner colours lazy (yellow) / disabled (red) tools from this.
-            from hermes_cli.banner import compute_toolset_availability
+            from synapse_cli.banner import compute_toolset_availability
             info["tool_availability"] = compute_toolset_availability(enabled)
         if policy is not None and policy.source == "cli":
             info.update(_cli_startup_notices(enabled), unknown_toolsets=_unknown_toolsets(enabled, config))
@@ -289,14 +289,14 @@ def session_inventory(authority, policy, agent, cwd):
             if policy is not None and policy.source == "cli":
                 info["skills"] = _cli_skills()
             else:
-                from hermes_cli.banner import get_available_skills
+                from synapse_cli.banner import get_available_skills
                 info["skills"] = get_available_skills()
         with contextlib.suppress(Exception):
             from tools.mcp.manager import get_mcp_status
             info["mcp_servers"] = get_mcp_status()
     with contextlib.suppress(Exception):
-        from hermes_cli import __release_date__
-        from hermes_cli.version_info import get_version_info
+        from synapse_cli import __release_date__
+        from synapse_cli.version_info import get_version_info
         info.update(version=get_version_info().base_version, release_date=__release_date__)
     info.update(volatile_inventory(cwd))
     return info

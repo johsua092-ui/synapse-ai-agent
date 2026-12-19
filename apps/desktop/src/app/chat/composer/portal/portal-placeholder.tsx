@@ -120,7 +120,7 @@ export function useCyclingPlaceholder({
   const exitTimer = useRef<number | undefined>(undefined)
 
   // A fresh draft starts at the first line again; another agent's chat re-rolls with its own name.
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- local, non-atom bookkeeping (waveform smoothing / rotation cursor / metric edge)
+  // eslint-disable-next-line synapse-desktop/no-atom-mirrored-ref -- local, non-atom bookkeeping (waveform smoothing / rotation cursor / metric edge)
   useEffect(() => {
     indexRef.current = 0
     setIndex(0)
@@ -128,7 +128,7 @@ export function useCyclingPlaceholder({
     setCycled(false)
   }, [name, scopeKey])
 
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- local, non-atom bookkeeping (waveform smoothing / rotation cursor / metric edge)
+  // eslint-disable-next-line synapse-desktop/no-atom-mirrored-ref -- local, non-atom bookkeeping (waveform smoothing / rotation cursor / metric edge)
   useEffect(() => {
     if (!redesign || stopped || motionDisabled) {
       indexRef.current = 0
@@ -183,7 +183,7 @@ interface PortalPlaceholderProps {
   animated: boolean
 }
 
-/** Visual only. The editor keeps `aria-label="Message Hermes"` and its own aria placeholder. */
+/** Visual only. The editor keeps `aria-label="Message Synapse"` and its own aria placeholder. */
 export function PortalPlaceholder({ animated, leaving, phrase }: PortalPlaceholderProps) {
   return (
     <div

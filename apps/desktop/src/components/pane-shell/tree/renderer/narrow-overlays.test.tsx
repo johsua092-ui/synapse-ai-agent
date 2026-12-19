@@ -4,7 +4,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, onTestFinished,
 import { PANE_TOGGLE_REVEAL_EVENT } from '@/components/pane-shell'
 import { $narrowOverlayPaneIds } from '@/components/pane-shell/narrow-overlay-state'
 import { registry } from '@/contrib/registry'
-import type { HermesConnection } from '@/global'
+import type { SynapseConnection } from '@/global'
 import { setEdgeHoverReveal } from '@/store/edge-hover-reveal'
 import { $paneStates, setPaneWidthOverride } from '@/store/panes'
 import { $connection } from '@/store/session'
@@ -67,8 +67,8 @@ afterEach(() => {
   $connection.set(null)
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
-  delete window.document.documentElement.dataset.hermesDesktopHost
-  delete (window as unknown as { hermesDesktop?: unknown }).hermesDesktop
+  delete window.document.documentElement.dataset.synapseDesktopHost
+  delete (window as unknown as { synapseDesktop?: unknown }).synapseDesktop
   disposers.splice(0).forEach(dispose => dispose())
 })
 
@@ -92,12 +92,12 @@ it('reveals a pane unhidden by the same user action before React rerenders', () 
 
 // The page the browser-hosted Desktop serves (its bridge writes this marker).
 const asBrowserHost = () => {
-  window.document.documentElement.dataset.hermesDesktopHost = 'browser'
+  window.document.documentElement.dataset.synapseDesktopHost = 'browser'
 }
 
 // Native Desktop: the Electron preload's bridge exists and no browser marker is set.
 const asNativeDesktop = () => {
-  ;(window as unknown as { hermesDesktop?: unknown }).hermesDesktop = {}
+  ;(window as unknown as { synapseDesktop?: unknown }).synapseDesktop = {}
 }
 
 describe('narrow overlay in native Desktop', () => {
@@ -229,7 +229,7 @@ describe('narrow overlay of a stacked zone', () => {
   })
 
   it('reserves the browser touch titlebar above overlay tabs', () => {
-    window.document.documentElement.dataset.hermesDesktopHost = 'browser'
+    window.document.documentElement.dataset.synapseDesktopHost = 'browser'
     // Classic's pointer band is the compact one; the redesign's 60px band already fits touch.
     $shellChoice.set(false)
     onTestFinished(() => $shellChoice.set(null))
@@ -308,7 +308,7 @@ describe('narrow overlay of a stacked zone', () => {
     onTestFinished(() => $shellChoice.set(null))
     declareDefaultTree(split('row', [group(['sessions', 'bots']), group(['workspace'])]))
     $narrowViewport.set(true)
-    Object.defineProperty(window, 'hermesDesktop', { configurable: true, value: {} })
+    Object.defineProperty(window, 'synapseDesktop', { configurable: true, value: {} })
     $connection.set({ windowButtonPosition: { x: 24, y: 0 } } as never)
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
       bottom: 800,
@@ -537,7 +537,7 @@ describe('narrow overlay window-controls drag spacer', () => {
       nativeChrome: { end: 144, start: 0, top: 34 },
       nativeOverlayWidth: 144,
       windowButtonPosition: null
-    } as unknown as HermesConnection)
+    } as unknown as SynapseConnection)
 
     const overlay = revealWithSpacer()
 
@@ -552,7 +552,7 @@ describe('narrow overlay window-controls drag spacer', () => {
       nativeChrome: null,
       nativeOverlayWidth: 0,
       windowButtonPosition: { x: 11, y: 23 }
-    } as unknown as HermesConnection)
+    } as unknown as SynapseConnection)
 
     const overlay = revealWithSpacer()
 

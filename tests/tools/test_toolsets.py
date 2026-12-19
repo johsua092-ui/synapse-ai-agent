@@ -162,7 +162,7 @@ class TestToolsetConsistency:
 
     def test_importing_toolsets_gives_the_registry_the_core_tool_names(self):
         from tools.registry import registry
-        assert registry.core_tool_names == frozenset(toolsets_mod._HERMES_CORE_TOOLS)
+        assert registry.core_tool_names == frozenset(toolsets_mod._SYNAPSE_CORE_TOOLS)
 
 class TestPluginToolsets:
     def test_get_all_toolsets_includes_plugin_toolset(self, monkeypatch):
@@ -237,12 +237,12 @@ class TestResolveToolsetMemo:
 
         monkeypatch.setattr(toolsets_mod, "get_toolset", counting_get_toolset)
 
-        resolve_toolset("hermes-cli")
+        resolve_toolset("synapse-cli")
         assert get_toolset_calls["n"] == 1
 
         # Simulate a registry mutation bumping the generation.
         registry._generation += 1
-        resolve_toolset("hermes-cli")
+        resolve_toolset("synapse-cli")
         assert get_toolset_calls["n"] == 2, (
             "generation bump must invalidate the memo and re-resolve"
         )

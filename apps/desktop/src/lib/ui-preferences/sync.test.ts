@@ -55,11 +55,11 @@ function memoryStore(initial: null | Record<string, string>) {
   return { bridge, external, snapshot, writes }
 }
 
-const DENSITY = 'hermes.desktop.sessionListDensity'
-const MODE = 'hermes-desktop-mode-v1'
-const DRAFT = 'hermes.desktop.composerQueue.v1'
-const EDGE_HOVER = 'hermes.desktop.edgeHoverReveal.v1'
-const COMPOSER_AUTOPREDICT = 'hermes.desktop.composerAutopredict.v1'
+const DENSITY = 'synapse.desktop.sessionListDensity'
+const MODE = 'synapse-desktop-mode-v1'
+const DRAFT = 'synapse.desktop.composerQueue.v1'
+const EDGE_HOVER = 'synapse.desktop.edgeHoverReveal.v1'
+const COMPOSER_AUTOPREDICT = 'synapse.desktop.composerAutopredict.v1'
 
 describe('machine UI preferences sync', () => {
   let stop: () => void = () => undefined
@@ -242,7 +242,7 @@ describe('machine UI preferences sync', () => {
 
   it('reads the store before the first write made on a host snapshot, retrying while it is unreachable', async () => {
     const store = memoryStore({ [DENSITY]: 'compact' })
-    window.localStorage.setItem('hermes:ui-preferences:generation', 'g1')
+    window.localStorage.setItem('synapse:ui-preferences:generation', 'g1')
     window.localStorage.setItem(DENSITY, 'compact')
     const read = vi.fn(store.bridge.read).mockRejectedValueOnce(new Error('offline'))
 
@@ -264,7 +264,7 @@ describe('machine UI preferences sync', () => {
   })
 })
 
-const OUTBOX_PREFIX = 'hermes:ui-preferences:outbox:'
+const OUTBOX_PREFIX = 'synapse:ui-preferences:outbox:'
 
 /** The values still saved in this origin's outbox, null when it holds nothing. */
 function savedOutboxValues(): null | Record<string, null | string> {

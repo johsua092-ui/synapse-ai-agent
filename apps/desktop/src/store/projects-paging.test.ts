@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { JsonRpcRequestChannel, type JsonRpcTransport } from '@hermes/shared/json-rpc-channel'
+import { JsonRpcRequestChannel, type JsonRpcTransport } from '@synapse/shared/json-rpc-channel'
 import { atom } from 'nanostores'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -15,7 +15,7 @@ import {
 import { $pinnedSessionIds, $sidebarShowAllSessions } from '@/store/layout'
 import { $connection, $sessions } from '@/store/session'
 import { $removedSessionIds } from '@/store/session-removal'
-import type { SessionInfo } from '@/types/hermes'
+import type { SessionInfo } from '@/types/synapse'
 
 const gatewayMock = vi.hoisted(() => ({
   activeGateway: vi.fn(),

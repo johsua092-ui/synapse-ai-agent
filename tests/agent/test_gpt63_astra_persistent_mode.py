@@ -79,7 +79,7 @@ class TestAstra63MaxAnd900kParity:
         wire_label = session_effort_wire("max", "openai-codex", model, "codex_responses", CODEX_URL)
         params = transport.build_kwargs(
             model,
-            [{"role": "system", "content": "You are Hermes."}, {"role": "user", "content": "test"}],
+            [{"role": "system", "content": "You are Synapse."}, {"role": "user", "content": "test"}],
             provider="openai-codex",
             base_url=CODEX_URL,
             is_codex_backend=True,
@@ -106,7 +106,7 @@ class TestAstra63MaxAnd900kParity:
         wire_label = session_effort_wire("max", "openai-api", model, "codex_responses", base_url)
         params = transport.build_kwargs(
             model,
-            [{"role": "system", "content": "You are Hermes."}, {"role": "user", "content": "test"}],
+            [{"role": "system", "content": "You are Synapse."}, {"role": "user", "content": "test"}],
             provider="openai-api",
             base_url=base_url,
             is_codex_backend=False,
@@ -124,7 +124,7 @@ class TestAstra63MaxAnd900kParity:
         from agent import model_metadata as metadata
         from agent.transports.codex import ResponsesApiTransport
 
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
         assert metadata.is_codex_context_variant("gpt-6.3-astra-900k")
         assert metadata._resolve_codex_oauth_context_length_with_source("gpt-6.3-astra") == (272_000, "fallback")
         assert metadata._resolve_codex_oauth_context_length_with_source("gpt-6.3-astra-900k") == (900_000, "fallback")
@@ -146,7 +146,7 @@ class TestAstra63MaxAnd900kParity:
         ) == 872_000
 
         transport = ResponsesApiTransport()
-        msgs = [{"role": "system", "content": "You are Hermes."}, {"role": "user", "content": "Hi"}]
+        msgs = [{"role": "system", "content": "You are Synapse."}, {"role": "user", "content": "Hi"}]
         for effort in ("low", "high", "max", "persistent"):
             base_kw = transport.build_kwargs(
                 "gpt-6.3-astra", msgs, provider="openai-codex", base_url=CODEX_URL,
@@ -172,7 +172,7 @@ class TestDualProtocolPersistentMode:
         assert session_effort_wire("persistent", "openai-codex", model, "codex_responses", CODEX_URL) == "persistent"
         params = transport.build_kwargs(
             model,
-            [{"role": "system", "content": "You are Hermes."}, {"role": "user", "content": "Run long task"}],
+            [{"role": "system", "content": "You are Synapse."}, {"role": "user", "content": "Run long task"}],
             tools=[],
             provider="openai-codex",
             base_url=CODEX_URL,
@@ -207,7 +207,7 @@ class TestDualProtocolPersistentMode:
         }
         params = transport.build_kwargs(
             model,
-            [{"role": "system", "content": "You are Hermes."}, {"role": "user", "content": "Solve hard task"}],
+            [{"role": "system", "content": "You are Synapse."}, {"role": "user", "content": "Solve hard task"}],
             tools=[client_tool],
             provider="openai-api",
             base_url=base_url,
@@ -262,7 +262,7 @@ class TestDualProtocolPersistentMode:
         )
         aliased_wire = transport.preflight_kwargs(aliased_kw)
         assert {"type": "clock"} in aliased_wire["tools"]
-        assert any(t.get("type") == "function" and t.get("name") == "hermes_clock" for t in aliased_wire["tools"])
+        assert any(t.get("type") == "function" and t.get("name") == "synapse_clock" for t in aliased_wire["tools"])
 
         fake_resp = SimpleNamespace(
             status="completed",
@@ -270,7 +270,7 @@ class TestDualProtocolPersistentMode:
                 SimpleNamespace(type="clock_call", status="in_progress", id="clk_1"),
                 SimpleNamespace(
                     type="function_call", status="completed", id="fc_1", call_id="call_1",
-                    name="hermes_clock", arguments="{}",
+                    name="synapse_clock", arguments="{}",
                 ),
             ],
         )
@@ -341,13 +341,13 @@ class TestDualProtocolPersistentMode:
             "summary": "auto",
         }
         assert {"type": "clock"} in override_wire["tools"]
-        assert any(t.get("type") == "function" and t.get("name") == "hermes_clock" for t in override_wire["tools"])
+        assert any(t.get("type") == "function" and t.get("name") == "synapse_clock" for t in override_wire["tools"])
         fake_resp = SimpleNamespace(
             status="completed",
             output=[
                 SimpleNamespace(
                     type="function_call", status="completed", id="fc_ov", call_id="call_ov",
-                    name="hermes_clock", arguments="{}",
+                    name="synapse_clock", arguments="{}",
                 ),
             ],
         )
@@ -430,7 +430,7 @@ class TestDualProtocolPersistentMode:
 
     def test_authority_mutations_and_chat_completions_clamp_for_persistent(self):
         from agent.reasoning_effort import clamp_chat_reasoning
-        from hermes_cli.codex_models import codex_model_requires_account_discovery
+        from synapse_cli.codex_models import codex_model_requires_account_discovery
         from persistence.authority.runtime import ModelPick, ReasoningPick, parse_mutation
 
         # Canonical authority accepts persistent for both reasoning and model mutations.
@@ -502,7 +502,7 @@ class TestAstra63ZeroUltrafastAndCatalogCapabilities:
     ])
     def test_zero_ultrafast_on_astra63_while_priority_fast_remains_supported(self, model):
         from agent.codex_service_tiers import ultrafast_offered
-        from hermes_cli.models import model_supports_ultrafast, resolve_fast_mode_overrides
+        from synapse_cli.models import model_supports_ultrafast, resolve_fast_mode_overrides
 
         assert model_supports_ultrafast(model) is False
         for provider, base_url in (
@@ -525,8 +525,8 @@ class TestAstra63ZeroUltrafastAndCatalogCapabilities:
     def test_codex_catalog_gates_persistent_capability_and_never_sets_ultrafast(self, monkeypatch):
         from agent import codex_service_tiers as tiers
         from agent import model_metadata as mm
-        from hermes_cli import auth_codex
-        from hermes_cli.inventory import _apply_capabilities
+        from synapse_cli import auth_codex
+        from synapse_cli.inventory import _apply_capabilities
 
         monkeypatch.setattr(mm, "_codex_oauth_context_cache", {})
         monkeypatch.setattr(mm, "_codex_oauth_max_context_cache", {})
@@ -603,8 +603,8 @@ class TestAstra63ZeroUltrafastAndCatalogCapabilities:
 def test_named_connection_offers_persistent_only_on_official_responses_route(monkeypatch, entry, expected):
     """A named connection is judged as the ``custom`` runtime it resolves to (PR 171036 review)."""
     from agent.codex_service_tiers import persistent_offered
-    from hermes_cli import config as config_mod
-    from hermes_cli import runtime_provider as rp
+    from synapse_cli import config as config_mod
+    from synapse_cli import runtime_provider as rp
 
     cfg = {"providers": {"my-openai": dict(entry, api_key="sk-test")}}
     monkeypatch.setattr(rp, "load_config", lambda: cfg)

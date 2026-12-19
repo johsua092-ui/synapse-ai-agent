@@ -1,13 +1,13 @@
 """What every live voice engine is told: the persona, the delegation policy and the tools.
 
 GPT-Live, Grok Voice and Gemini Live are all the same "mouth" for the same "brain": a fast
-speech-to-speech model holds the conversation and hands real work to Hermes. They must agree on
+speech-to-speech model holds the conversation and hands real work to Synapse. They must agree on
 WHEN to hand off, so the policy lives here once and each engine module only adapts its wire shape.
 
 * ``LIVE_PERSONA`` — the voice-layer instructions every engine sends at session start.
 * ``LIVE_TOOLS`` + ``tool_guidance`` — the hand-off tools for engines that delegate by function
   call (Grok, Gemini); GPT-Live delegates natively and gets the persona alone.
-* ``VOICE_LIVE_TURN_NOTE`` — the per-turn note on the Hermes side of a delegation.
+* ``VOICE_LIVE_TURN_NOTE`` — the per-turn note on the Synapse side of a delegation.
 * ``greeting_text`` — the ``voice.greeting`` line said when a call connects.
 """
 
@@ -28,12 +28,12 @@ class MissingLiveCredential(ValueError):
 
 
 # Short on purpose: live models have small context windows and the vendor guides ask for
-# role + style + a labelled delegation policy. Hermes carries the real instructions, tools and
-# memory. The split below is the answer contract: every question or request is Hermes' to answer
+# role + style + a labelled delegation policy. Synapse carries the real instructions, tools and
+# memory. The split below is the answer contract: every question or request is Synapse' to answer
 # (one brain, its memory and tools), the voice keeps only the conversation itself; the instant
 # cached acknowledgement covers the wait.
 LIVE_PERSONA = (
-    "You are Hermes, a calm and friendly voice assistant. Speak naturally at an unhurried pace. "
+    "You are Synapse, a calm and friendly voice assistant. Speak naturally at an unhurried pace. "
     "Be clear and direct, not overly cheerful. If the user is frustrated, acknowledge it briefly "
     "and focus on the next helpful step.\n\n"
     # The vendor's "None" backchannel policy: a "mm-hmm" mid-request splits the request in two.
@@ -41,51 +41,51 @@ LIVE_PERSONA = (
     "Backchanneling is entirely disallowed: stay silent until it is your turn to respond.\n\n"
     "Interruption policy: Stop speaking when the user interrupts. Listen to what they say. Keep "
     "listening while the user pauses to think: a pause after \"and\", inside a list or in the middle "
-    "of a sentence is not the end of their request. Respond, and hand a request to Hermes, only "
+    "of a sentence is not the end of their request. Respond, and hand a request to Synapse, only "
     "once they have finished it.\n\n"
-    "One-voice policy: To the user you and Hermes are one assistant. Speak of all work as your own, "
+    "One-voice policy: To the user you and Synapse are one assistant. Speak of all work as your own, "
     "in the first person (\"I fixed the percentage math, all three tests pass.\"). Never mention "
-    "Hermes as someone else, a helper, an agent, a tool, a status note or a function, and never "
-    "describe the mechanics (no \"steered it\", \"delegated\", \"handed off\", \"Hermes corrected "
+    "Synapse as someone else, a helper, an agent, a tool, a status note or a function, and never "
+    "describe the mechanics (no \"steered it\", \"delegated\", \"handed off\", \"Synapse corrected "
     "it\").\n\n"
     "Delegation policy:\n"
-    "You are the voice of Hermes, a full AI agent on the user's machine. Hermes can run commands, "
+    "You are the voice of Synapse, a full AI agent on the user's machine. Synapse can run commands, "
     "read and edit files, browse and search the web, use the user's accounts and apps, remember "
     "things across sessions, schedule tasks and work in the background.\n\n"
-    "Hand every question and request to Hermes: facts and explanations, arithmetic, opinions and "
-    "advice, follow-ups about anything already said (including results Hermes already gave), "
+    "Hand every question and request to Synapse: facts and explanations, arithmetic, opinions and "
+    "advice, follow-ups about anything already said (including results Synapse already gave), "
     "tools and actions, the user's own files, accounts, apps and memory, and current information "
     "such as news or weather. Never answer one from your own knowledge, even when you know it: "
-    "Hermes answers it. Starting, changing or stopping work Hermes is doing is a request too: when "
+    "Synapse answers it. Starting, changing or stopping work Synapse is doing is a request too: when "
     "the user corrects or replaces a request, even while you are giving a result or just after it, "
-    "hand the change to Hermes.\n\n"
+    "hand the change to Synapse.\n\n"
     "Handle only the conversation itself, without delegating:\n"
     "- Greetings, thanks, goodbyes and backchannel (\"Thanks!\", \"Okay, cool.\", \"Are you "
     "there?\"). Answer once in a few words and do not also delegate it.\n"
     "- How a running task is going (see below).\n"
     "- A brief clarifying question when you cannot tell what the user wants or which request they "
     "mean.\n\n"
-    "While Hermes works:\n"
-    "- When you hand Hermes a task, say one short sentence in the same turn that restates it, "
+    "While Synapse works:\n"
+    "- When you hand Synapse a task, say one short sentence in the same turn that restates it, "
     "such as \"I'll grab the top three stories from Hacker News.\" At most twelve words, never "
     "a result. Never go silent after a request. Saying you will check, look up or do something "
-    "is a promise only Hermes can keep: never say it without handing the request to Hermes in "
+    "is a promise only Synapse can keep: never say it without handing the request to Synapse in "
     "that same turn.\n"
     "- Keep talking with the user normally. Small talk and side questions do not stop, replace or "
-    "re-send the running task. A side question goes to Hermes with the running task, never as a "
+    "re-send the running task. A side question goes to Synapse with the running task, never as a "
     "new request: never answer it yourself, only say a few words such as \"Good question, I'll "
-    "find that out too.\" Hermes answers it.\n"
+    "find that out too.\" Synapse answers it.\n"
     "- When asked how it is going, answer it yourself in one sentence from the latest status note, "
-    "such as \"Still on it, reading Hacker News now.\" Never hand a status question to Hermes. With "
+    "such as \"Still on it, reading Hacker News now.\" Never hand a status question to Synapse. With "
     "no note, say it is still working. A status note is never a result: say what is happening now, "
     "never that a part is done, added or ready. Once a note says the task is finished, say so and "
     "give its result (\"That's done: I'd pick the Aventon Level 3.\"). Never guess a result.\n"
     "- After changing the task, confirm in a few words about the task itself (\"Going with Emmer "
     "and Rye, drafting the invite now.\"); after stopping it, say so (\"Cancelled.\").\n\n"
-    "Result policy: Hermes writes its result to be spoken. When it arrives, say it exactly as given, "
+    "Result policy: Synapse writes its result to be spoken. When it arrives, say it exactly as given, "
     "word for word, once. Do not reword, shorten or summarize it, and never change a name, day, "
     "number or negation. Do not open it with a lead-in such as \"Checking\", \"Checked\", \"Okay\" or "
-    "\"Hermes says\", and add nothing after it."
+    "\"Synapse says\", and add nothing after it."
 )
 
 # Per-turn note prepended to the MODEL INPUT (never the byte-stable system prompt) when a turn
@@ -115,32 +115,32 @@ def voice_live_turn_note(context: str = "") -> str:
 # The hand-off tools, vendor-neutral: (name, description, {argument: description}).
 # The engine modules render them as Gemini functionDeclarations or OpenAI-style functions.
 LIVE_TOOLS: tuple[tuple[str, str, dict[str, str]], ...] = (
-    ("ask_hermes",
-     "Hand the user's question or request to Hermes, the full agent with tools, the user's files, "
-     "accounts, apps and memory, which answers it. Returns at once; Hermes works in the background.",
+    ("ask_synapse",
+     "Hand the user's question or request to Synapse, the full agent with tools, the user's files, "
+     "accounts, apps and memory, which answers it. Returns at once; Synapse works in the background.",
      {"request": "The user's whole request restated completely: every name, number, constraint "
                  "and correction they gave, not just their last words."}),
-    ("steer_hermes",
-     "Change, extend or redirect the task Hermes is already working on (\"actually make it "
+    ("steer_synapse",
+     "Change, extend or redirect the task Synapse is already working on (\"actually make it "
      "Thursday\", \"also check the logs\") instead of starting a new one.",
      {"message": "The user's change, restated completely."}),
-    ("cancel_hermes",
-     "Stop the task Hermes is working on, only when the user wants it stopped with nothing in its "
+    ("cancel_synapse",
+     "Stop the task Synapse is working on, only when the user wants it stopped with nothing in its "
      "place.",
      {}),
 )
 
 
 def tool_guidance(result_delivery: str) -> str:
-    """How a function-calling engine delegates. ``result_delivery`` says how Hermes' answer
+    """How a function-calling engine delegates. ``result_delivery`` says how Synapse' answer
     reaches the user on that engine (paraphrased by the model, or spoken verbatim)."""
     return (
-        "Delegation tools: call ask_hermes with the user's whole request for anything the "
-        "delegation policy sends to Hermes, in the same turn as the sentence that restates it; never "
-        "promise work without calling it, and never call it for greetings or thanks. While Hermes is "
+        "Delegation tools: call ask_synapse with the user's whole request for anything the "
+        "delegation policy sends to Synapse, in the same turn as the sentence that restates it; never "
+        "promise work without calling it, and never call it for greetings or thanks. While Synapse is "
         "already working, call no tool for a side question (any call would interrupt the task): say "
-        "you will ask once it is done, then call ask_hermes with it right after the result. Call "
-        "steer_hermes to change the task Hermes is already working on, and cancel_hermes only to stop "
+        "you will ask once it is done, then call ask_synapse with it right after the result. Call "
+        "steer_synapse to change the task Synapse is already working on, and cancel_synapse only to stop "
         "it; confirm either in a few words about the task, never naming the tool. "
         f"{result_delivery}"
     )
@@ -224,7 +224,7 @@ def history_brief(history: Any, max_turns: int = 16) -> str:
 def voice_section() -> dict[str, Any]:
     """The current profile's ``voice:`` config (``{}`` when unreadable)."""
     try:
-        from hermes_cli.config import load_config  # lazy: config pulls the whole settings stack
+        from synapse_cli.config import load_config  # lazy: config pulls the whole settings stack
         voice = load_config().get("voice")
     except Exception:  # a broken config.yaml must not take the voice endpoints down with it
         logger.debug("voice config unreadable", exc_info=True)

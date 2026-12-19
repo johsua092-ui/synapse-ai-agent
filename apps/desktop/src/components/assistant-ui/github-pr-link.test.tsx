@@ -11,7 +11,7 @@ import { wipeSessionListsForGatewaySwitch } from '@/store/gateway-switch'
 import { closeGithubPrCard, placeGithubPrCard, PR_CARD_HIDE_GRACE_MS, PR_CARD_OPEN_DELAY_MS } from './github-pr-link'
 import { MarkdownTextContent } from './markdown-text'
 
-const URL_164443 = 'https://github.com/NousResearch/hermes-agent/pull/164443'
+const URL_164443 = 'https://github.com/NousResearch/synapse-agent/pull/164443'
 
 function preview(number: number, state: string, extra: Record<string, unknown> = {}) {
   return {
@@ -27,11 +27,11 @@ function preview(number: number, state: string, extra: Record<string, unknown> =
     merged: state === 'merged',
     number,
     owner: 'NousResearch',
-    repo: 'hermes-agent',
+    repo: 'synapse-agent',
     state,
     title: `PR ${number} title`,
     updatedAt: '2026-12-05T08:00:44Z',
-    url: `https://github.com/NousResearch/hermes-agent/pull/${number}`,
+    url: `https://github.com/NousResearch/synapse-agent/pull/${number}`,
     ...extra
   }
 }
@@ -50,7 +50,7 @@ function installApi(handler?: (path: string) => unknown) {
 
     return preview(number, STATES[number] ?? 'open')
   })
-  Object.defineProperty(window, 'hermesDesktop', {
+  Object.defineProperty(window, 'synapseDesktop', {
     configurable: true,
     value: { api, openExternal: vi.fn().mockResolvedValue(undefined) },
     writable: true
@@ -125,7 +125,7 @@ function bringNear(target: Element) {
 function chipFor(number: number): HTMLElement {
   const anchor = screen
     .getAllByRole('link')
-    .find(link => link.getAttribute('href') === `https://github.com/NousResearch/hermes-agent/pull/${number}`)!
+    .find(link => link.getAttribute('href') === `https://github.com/NousResearch/synapse-agent/pull/${number}`)!
 
   return anchor.closest('[data-slot="github-pr-link"]') as HTMLElement
 }
@@ -147,7 +147,7 @@ afterEach(() => {
   cleanup()
   vi.useRealTimers()
   globalThis.IntersectionObserver = realIntersectionObserver
-  Object.defineProperty(window, 'hermesDesktop', { configurable: true, value: undefined, writable: true })
+  Object.defineProperty(window, 'synapseDesktop', { configurable: true, value: undefined, writable: true })
 })
 
 describe('GitHub PR inline links', () => {
@@ -175,7 +175,7 @@ describe('GitHub PR inline links', () => {
     [3, 'Closed']
   ])('marks PR #%i as %s on its glyph', async (number, label) => {
     render(
-      <MarkdownTextContent isRunning={false} text={`See https://github.com/NousResearch/hermes-agent/pull/${number}`} />
+      <MarkdownTextContent isRunning={false} text={`See https://github.com/NousResearch/synapse-agent/pull/${number}`} />
     )
 
     expect(await screen.findByRole('img', { name: label })).toBeTruthy()
@@ -187,13 +187,13 @@ describe('GitHub PR inline links', () => {
     render(
       <MarkdownTextContent
         isRunning={false}
-        text={`[NousResearch/hermes-agent#164443](${URL_164443}) and [#164443](${URL_164443}) and [discussion_r4809715896](${URL_164443}#discussion_r4809715896) and [my fix](${URL_164443}/files)`}
+        text={`[NousResearch/synapse-agent#164443](${URL_164443}) and [#164443](${URL_164443}) and [discussion_r4809715896](${URL_164443}#discussion_r4809715896) and [my fix](${URL_164443}/files)`}
       />
     )
 
     const links = (await screen.findAllByRole('link')) as HTMLAnchorElement[]
     expect(links.map(link => link.textContent)).toEqual([
-      'NousResearch/hermes-agent#164443',
+      'NousResearch/synapse-agent#164443',
       'PR #164443',
       'discussion_r4809715896',
       'my fix'
@@ -220,14 +220,14 @@ describe('GitHub PR inline links', () => {
 
     // ⌘/Ctrl-click still hands the PR to the system browser (ExternalLink behavior is untouched).
     fireEvent.click(anchor, { ctrlKey: true, metaKey: true })
-    expect(window.hermesDesktop?.openExternal).toHaveBeenCalledWith(URL_164443)
+    expect(window.synapseDesktop?.openExternal).toHaveBeenCalledWith(URL_164443)
   })
 
   it('leaves non-PR GitHub links alone', async () => {
-    render(<MarkdownTextContent isRunning={false} text="See https://github.com/NousResearch/hermes-agent/issues/12" />)
+    render(<MarkdownTextContent isRunning={false} text="See https://github.com/NousResearch/synapse-agent/issues/12" />)
 
     const anchor = await screen.findByRole('link')
-    expect(anchor.textContent).toContain('github.com/NousResearch/hermes-agent/issues/12')
+    expect(anchor.textContent).toContain('github.com/NousResearch/synapse-agent/issues/12')
     expect(api).not.toHaveBeenCalled()
   })
 })
@@ -254,7 +254,7 @@ describe('GitHub PR hover card', () => {
     })
 
     const card = screen.getByRole('tooltip')
-    expect(card.textContent).toContain('NousResearch/hermes-agent')
+    expect(card.textContent).toContain('NousResearch/synapse-agent')
     expect(card.textContent).toContain('#164443')
     expect(card.textContent).toContain('PR 164443 title')
     expect(card.textContent).toContain('fix/relayed-cron-run-now-and-docker-docs')
@@ -364,8 +364,8 @@ describe('GitHub PR hover card', () => {
     const prevInnerWidth = window.innerWidth
     const prevInnerHeight = window.innerHeight
     const zoomListeners = new Set<(state: { level: number; percent: number }) => void>()
-    const prevDesktop = window.hermesDesktop
-    window.hermesDesktop = {
+    const prevDesktop = window.synapseDesktop
+    window.synapseDesktop = {
       ...prevDesktop,
       zoom: {
         factor: () => Number(window.document.documentElement.style.getPropertyValue('--browser-ui-scale')) || 1,
@@ -377,7 +377,7 @@ describe('GitHub PR hover card', () => {
         },
         setPercent: () => {}
       }
-    } as Window['hermesDesktop']
+    } as Window['synapseDesktop']
 
     try {
       Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1200 })
@@ -419,7 +419,7 @@ describe('GitHub PR hover card', () => {
       window.document.documentElement.style.removeProperty('--browser-ui-scale')
       Object.defineProperty(window, 'innerWidth', { configurable: true, value: prevInnerWidth })
       Object.defineProperty(window, 'innerHeight', { configurable: true, value: prevInnerHeight })
-      window.hermesDesktop = prevDesktop
+      window.synapseDesktop = prevDesktop
     }
   })
 })
@@ -561,7 +561,7 @@ describe('GitHub PR link: early hover and live refresh', () => {
     render(
       <MarkdownTextContent
         isRunning={false}
-        text="See https://github.com/NousResearch/hermes-agent/pull/1, https://github.com/NousResearch/hermes-agent/pull/2 and https://github.com/NousResearch/hermes-agent/pull/3."
+        text="See https://github.com/NousResearch/synapse-agent/pull/1, https://github.com/NousResearch/synapse-agent/pull/2 and https://github.com/NousResearch/synapse-agent/pull/3."
       />
     )
     await flush()
@@ -656,7 +656,7 @@ describe('GitHub PR link: early hover and live refresh', () => {
 
 describe('GitHub PR link: near-viewport loading', () => {
   const THREE =
-    'See https://github.com/NousResearch/hermes-agent/pull/1, https://github.com/NousResearch/hermes-agent/pull/2 and https://github.com/NousResearch/hermes-agent/pull/3.'
+    'See https://github.com/NousResearch/synapse-agent/pull/1, https://github.com/NousResearch/synapse-agent/pull/2 and https://github.com/NousResearch/synapse-agent/pull/3.'
 
   it('asks for a link only once it nears the viewport, through one shared observer', async () => {
     near = 'manual'

@@ -615,7 +615,7 @@ const RECEIPT_TIMESTAMP_STATUS = [
 ];
 
 /**
- * Delivery/read status of a message Hermes sent, as a queue event for the adapter to log.
+ * Delivery/read status of a message Synapse sent, as a queue event for the adapter to log.
  * `messages.update` carries `update.status` for 1:1 chats; `message-receipt.update` carries a
  * per-recipient `receipt` for groups. Returns null for anything that is not a status change of
  * one of our own sends (`isOwnSend(id)`), so human messages on the linked phone are never logged.
@@ -757,7 +757,7 @@ export function pairCloseFailure(reason, message = '') {
   if (PAIR_RETRYABLE_CLOSES.has(reason)) return null;
   const detail = `${reason ?? 'no status'} ${message || ''}`.replace(/\s+/g, ' ').trim();
   return `WhatsApp closed the connection before linking (${detail}). `
-    + 'Run pairing again; if it repeats, run `hermes update` (WhatsApp may have refused this WhatsApp Web version).';
+    + 'Run pairing again; if it repeats, run `synapse update` (WhatsApp may have refused this WhatsApp Web version).';
 }
 
 const WA_VERSION_KEY = 'whatsapp.web_version';

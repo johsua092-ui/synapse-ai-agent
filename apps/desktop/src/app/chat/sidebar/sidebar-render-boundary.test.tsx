@@ -30,7 +30,7 @@ vi.mock('@/lib/chat-runtime', async importOriginal => {
 // The screen-reader region derives titles too, from a store listener and not a render.
 vi.mock('./portal/portal-sidebar-live-region', () => ({ PortalSidebarLiveRegion: () => null }))
 
-vi.mock('@/plugins/hermes-bots/i18n', async original =>
+vi.mock('@/plugins/synapse-bots/i18n', async original =>
   (await import('@/test/bots-screen-mocks')).botsI18nMock(original)
 )
 

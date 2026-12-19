@@ -1,4 +1,4 @@
-/** A roster source's reach. A Hermes Cloud machine waiting on a new Nous sign-in is not down: it
+/** A roster source's reach. A Synapse Cloud machine waiting on a new Nous sign-in is not down: it
  *  stays available like a sleeping one (its default agent listed), and the user's click retries
  *  and meets the sign-in prompt. */
 export function rosterSourceStatus(source: {

@@ -23,9 +23,9 @@ def _never_called() -> str:
 
 
 def _config_api_line(capsys, api_key) -> str:
-    from cli import HermesCLI
+    from cli import SynapseCLI
 
-    cli = HermesCLI.__new__(HermesCLI)
+    cli = SynapseCLI.__new__(SynapseCLI)
     cli.api_key, cli.agent = api_key, None
     cli.model, cli.base_url = "m", "https://example.invalid/v1"
     cli.max_turns, cli.enabled_toolsets, cli.verbose = 10, [], False
@@ -68,7 +68,7 @@ def _key_cmd_provider(monkeypatch):
 
 
 def _minimax_provider(monkeypatch):
-    import hermes_cli.auth_minimax as mm
+    import synapse_cli.auth_minimax as mm
 
     monkeypatch.setattr(mm, "_minimax_fresh_state", lambda: _never_called())
     return mm.build_minimax_oauth_token_provider()

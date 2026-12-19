@@ -207,7 +207,7 @@ FAL_FAMILIES: dict[str, dict[str, Any]] = {
                         image_drop_keys=("aspect_ratio",), aspect_ratios=("16:9", "9:16", "1:1"), durations=(3, 15), audio=True, end_image=True),
     # Kling 4.5 Preview (Dec 2026): integer duration 3-45, 480p (draft) / 1080p, i2v takes `start_image_url` and follows the image's
     # aspect; neither endpoint declares `seed`, `negative_prompt` or an audio toggle (output always carries an audio track).
-    # i2v also takes an optional `end_image_url` beside `start_image_url` on both routes (managed: hermes-portal#2733, rollout
+    # i2v also takes an optional `end_image_url` beside `start_image_url` on both routes (managed: synapse-portal#2733, rollout
     # switch `kling_45_end_frame`). An omitted duration sends 10s explicitly, matching fal's schema default (a `null` duration
     # would run 30s; the gateway refuses null and fills 10 too), so both routes bill the same clip. An unsupported resolution (the
     # tool's 720p default) is dropped and the endpoint renders 1080p: 10s at 1080p is ~$1.97.
@@ -323,7 +323,7 @@ def _selected_family(explicit: Optional[str]) -> tuple[str, str]:
     """Return the first nonblank choice and its source, without substituting an unknown model."""
     import os
     try:
-        from hermes_cli.config import load_config
+        from synapse_cli.config import load_config
         cfg = load_config()
     except Exception as exc:
         logger.debug("Could not load video_gen config: %s", exc, exc_info=True)
@@ -348,7 +348,7 @@ def _resolve_family(explicit: Optional[str]) -> tuple[str, dict[str, Any]]:
     fid = _normalize_family_key(selected)
     if not fid:
         raise ValueError(f"Unknown FAL video family {selected!r} selected by {source}. "
-                         f"Known families: {', '.join(FAL_FAMILIES)}. Choose one in `hermes tools` → Video Generation.")
+                         f"Known families: {', '.join(FAL_FAMILIES)}. Choose one in `synapse tools` → Video Generation.")
     return fid, FAL_FAMILIES[fid]
 
 
@@ -407,7 +407,7 @@ def _input_refusal(family_id: str, family: dict[str, Any], *, image_url: Optiona
     if end_image_url and not _takes_end_image(family, managed=managed):
         takes = ", ".join(fid for fid, meta in FAL_FAMILIES.items() if _takes_end_image(meta, managed=managed))
         return (f"FAL family {family_id} does not take an end frame (end_image_url). Leave it out, or pick a family that does in "
-                f"`hermes tools` → Video Generation: {takes}.", "end_image_unsupported")
+                f"`synapse tools` → Video Generation: {takes}.", "end_image_unsupported")
     if end_image_url and not image_url:
         return "end_image_url needs image_url: an end frame pins the last frame of an image-to-video job.", "end_image_without_start"
     motions = family["camera_motions"]
@@ -550,7 +550,7 @@ def _submit_fal_video_request(endpoint: str, arguments: dict[str, Any]):
                 raise ValueError(f"Nous Subscription gateway rejected the request to '{endpoint}' (HTTP {status}): {detail}") from exc
             raise ValueError(f"Nous Subscription gateway rejected endpoint '{endpoint}' (HTTP {status}). This model may not yet be enabled "
                              f"on the Nous Portal's FAL proxy. Either:\n  • Set FAL_KEY in your environment to use FAL.ai directly, or\n"
-                             f"  • Pick a different model via `hermes tools` → Video Generation.") from exc
+                             f"  • Pick a different model via `synapse tools` → Video Generation.") from exc
         raise
 
 
@@ -589,10 +589,10 @@ def _upscale_video(video_url: str, source_request_id: Optional[str] = None) -> O
     return upscaled
 
 
-_NO_BACKEND_MSG = ("No FAL backend available. Either set FAL_KEY (run `hermes tools` → Video Generation → FAL to configure) "
-                   "or sign in to Nous (`hermes setup`) for managed gateway access.")
+_NO_BACKEND_MSG = ("No FAL backend available. Either set FAL_KEY (run `synapse tools` → Video Generation → FAL to configure) "
+                   "or sign in to Nous (`synapse setup`) for managed gateway access.")
 _MODALITY_MISSING_MSG = {
-    "image": "FAL family {fid} has no image-to-video endpoint. Pick a family with image-to-video support via `hermes tools` → Video Generation.",
+    "image": "FAL family {fid} has no image-to-video endpoint. Pick a family with image-to-video support via `synapse tools` → Video Generation.",
     "text": "FAL family {fid} has no text-to-video endpoint. Pass an image_url to use its image-to-video endpoint, or pick a different family.",
 }
 
@@ -797,7 +797,7 @@ class FALVideoGenProvider(VideoGenProvider):
                 able = sorted(fid for fid, meta in FAL_FAMILIES.items() if _media_spec(meta, kind))
                 what = "edit a source video (video_url)" if kind == "video" else "take driving audio (audio_url)"
                 return _fal_error(f"FAL family {family_id} cannot {what}. Families that can: {', '.join(able)} "
-                                  f"(set via `hermes tools` → Video Generation).", "modality_unsupported", prompt, model=family_id)
+                                  f"(set via `synapse tools` → Video Generation).", "modality_unsupported", prompt, model=family_id)
             return _fal_error(f"FAL family {family_id}: {error}.", "invalid_request", prompt, model=family_id)
         spec = _media_spec(family, "video" if "video_url" in checked else "audio")
         if spec is None:  # check_media_request only passes inputs the family declares

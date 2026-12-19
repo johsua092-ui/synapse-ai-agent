@@ -8,7 +8,7 @@ maintainer: Resortlife Travel
 tier: community
 category: tools
 docs_url: https://resortlife.travel/docs
-requires_hermes: ">=0.21.6"
+requires_synapse: ">=0.21.6"
 readme: true
 platforms: []
 capabilities:

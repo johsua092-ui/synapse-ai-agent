@@ -1,6 +1,6 @@
 import { atom } from 'nanostores'
 
-import type { CronJob } from '@/hermes'
+import type { CronJob } from '@/synapse'
 
 /** A routine is (agent, id): two agents can each own a `daily-brief`. */
 export interface RoutineRef {

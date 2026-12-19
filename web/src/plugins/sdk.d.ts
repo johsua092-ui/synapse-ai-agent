@@ -1,16 +1,16 @@
 /**
- * Hermes Dashboard Plugin SDK — typed contract (SPIKE)
+ * Synapse Dashboard Plugin SDK — typed contract (SPIKE)
  * ====================================================
  *
- * This is the public type surface for ``window.__HERMES_PLUGIN_SDK__`` and
- * ``window.__HERMES_PLUGINS__``, the globals the dashboard host exposes to
+ * This is the public type surface for ``window.__SYNAPSE_PLUGIN_SDK__`` and
+ * ``window.__SYNAPSE_PLUGINS__``, the globals the dashboard host exposes to
  * plugin bundles (see ``web/src/plugins/registry.ts::exposePluginSDK``).
  *
  * STATUS: spike. This file documents the contract and gives plugin authors
  * (in-repo IIFEs and external bundles alike) editor types without bundling
  * their own copies of React / the API client. It is intentionally a
  * hand-authored ambient declaration rather than ``typeof
- * window.__HERMES_PLUGIN_SDK__`` because:
+ * window.__SYNAPSE_PLUGIN_SDK__`` because:
  *   1. The runtime object is assembled from many internal modules
  *      (``@/lib/api``, ``@nous-research/ui``, …). Deriving the type would
  *      leak those internal import paths into the public contract and couple
@@ -19,13 +19,13 @@
  *      it is a deliberate act, visible in review, not an accidental
  *      consequence of refactoring an internal helper.
  *
- * Versioning: bump ``HermesPluginSDK["sdkVersion"]`` (and the
+ * Versioning: bump ``SynapsePluginSDK["sdkVersion"]`` (and the
  * ``SDK_CONTRACT_VERSION`` const the host exposes) on any
  * backwards-incompatible change to this surface. Additive changes
  * (new optional fields, new helpers) don't require a major bump.
  *
  * OPEN QUESTIONS for productionising this spike (do not block the auth fix):
- *   - Ship as a published ``@hermes/dashboard-plugin-sdk`` types package, or
+ *   - Ship as a published ``@synapse/dashboard-plugin-sdk`` types package, or
  *     keep in-repo and copy into external plugin repos?
  *   - Should the host assert at runtime that a plugin's declared
  *     ``manifest.sdk_version`` is compatible before executing it?
@@ -58,7 +58,7 @@ export type FetchJSON = <T = unknown>(
  * binary/blob downloads). Same auth handling as ``fetchJSON`` but returns
  * the raw ``Response``, does not parse, does not throw on non-2xx, and does
  * not run the 401 redirect. Plugins MUST use this (or ``fetchJSON``) instead
- * of calling ``fetch`` with a hand-read ``window.__HERMES_SESSION_TOKEN__``.
+ * of calling ``fetch`` with a hand-read ``window.__SYNAPSE_SESSION_TOKEN__``.
  * Both reject a URL on another origin instead of sending it the session
  * token; fetch third-party URLs with plain ``fetch``.
  */
@@ -79,7 +79,7 @@ export type BuildWsUrl = (
 export type BuildWsAuthParam = () => Promise<[string, string]>;
 
 // ---------------------------------------------------------------------------
-// Registry surface (window.__HERMES_PLUGINS__)
+// Registry surface (window.__SYNAPSE_PLUGINS__)
 // ---------------------------------------------------------------------------
 
 export interface PluginRegistry {
@@ -90,10 +90,10 @@ export interface PluginRegistry {
 }
 
 // ---------------------------------------------------------------------------
-// SDK surface (window.__HERMES_PLUGIN_SDK__)
+// SDK surface (window.__SYNAPSE_PLUGIN_SDK__)
 // ---------------------------------------------------------------------------
 
-export interface HermesPluginSDK {
+export interface SynapsePluginSDK {
   /** Contract version of this SDK surface (see SDK_CONTRACT_VERSION). */
   readonly sdkVersion: string;
 
@@ -178,8 +178,8 @@ export interface HermesPluginSDK {
 
 declare global {
   interface Window {
-    __HERMES_PLUGIN_SDK__?: HermesPluginSDK;
-    __HERMES_PLUGINS__?: PluginRegistry;
+    __SYNAPSE_PLUGIN_SDK__?: SynapsePluginSDK;
+    __SYNAPSE_PLUGINS__?: PluginRegistry;
   }
 }
 

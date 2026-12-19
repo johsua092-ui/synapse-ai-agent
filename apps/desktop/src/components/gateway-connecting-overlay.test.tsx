@@ -27,7 +27,7 @@ import { GatewayConnectingOverlay } from './gateway-connecting-overlay'
 // reconnects, leaving chat/settings usable while the reconnect loop runs.
 
 function resetStores() {
-  delete window.document.documentElement.dataset.hermesDesktopHost
+  delete window.document.documentElement.dataset.synapseDesktopHost
   $shellChoice.set(false)
   setGatewayState('idle')
   $gatewaySwitching.set(false)
@@ -317,7 +317,7 @@ describe('loading copy by host', () => {
   })
 
   it('names the Webapp in a browser tab', async () => {
-    window.document.documentElement.dataset.hermesDesktopHost = 'browser'
+    window.document.documentElement.dataset.synapseDesktopHost = 'browser'
 
     await showLoadingScreen()
 

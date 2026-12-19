@@ -267,7 +267,7 @@ interface FirstTimeSplashProps {
   reopened: boolean
 }
 
-/** "Welcome to Hermes" (Figma Onboarding 18695:17147 → 18695:18059): the places in the nav, then
+/** "Welcome to Synapse" (Figma Onboarding 18695:17147 → 18695:18059): the places in the nav, then
  *  "Make it yours" and the way in (sign up where it is required). Its own controls, Escape and any
  *  click in the nav close it; it has no ×. */
 export function FirstTimeSplash({ reopened }: FirstTimeSplashProps) {

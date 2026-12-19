@@ -14,9 +14,9 @@ _LIB = f"lib/python{sys.version_info.major}.{sys.version_info.minor}"
 
 
 def _make_payload(root: Path) -> Path:
-    (root / "hermes-agent" / "pkg").mkdir(parents=True)
-    (root / "hermes-agent" / "pkg" / "__init__.py").write_text("")
-    (root / "hermes-agent" / "pkg" / "mod.py").write_text("X = 1\n")
+    (root / "synapse-agent" / "pkg").mkdir(parents=True)
+    (root / "synapse-agent" / "pkg" / "__init__.py").write_text("")
+    (root / "synapse-agent" / "pkg" / "mod.py").write_text("X = 1\n")
     site = root / "venv" / _LIB / "site-packages"
     site.mkdir(parents=True)
     (site / "dep.py").write_text("Y = 2\n")
@@ -56,7 +56,7 @@ def test_bake_produces_owner_writable_unchecked_hash_pycs(tmp_path):
     root = _make_payload(tmp_path)
     result = bake_bytecode(root, _staged_python(root))
     assert (root / MARKER).read_text().strip() == "unchecked-hash"
-    pyc = next((root / "hermes-agent" / "pkg" / "__pycache__").glob("mod*.pyc"))
+    pyc = next((root / "synapse-agent" / "pkg" / "__pycache__").glob("mod*.pyc"))
     # PEP 552 header, little-endian flags at bytes 4..8: value 1 =
     # hash-based (bit0) and unchecked (bit1 clear). Timestamp pycs would be 0;
     # checked-hash would be 3.
@@ -101,7 +101,7 @@ def test_bare_payload_python_writes_nothing_after_packaging_moves_mtimes(tmp_pat
     for source in root.rglob("*.py"):
         os.utime(source, (later, later))
     before = _files(root)
-    roots = [root / "hermes-agent", root / "venv" / _LIB / "site-packages",
+    roots = [root / "synapse-agent", root / "venv" / _LIB / "site-packages",
              root / "pm-runtime" / _LIB / "site-packages", root / "tools" / "python-staged" / _LIB]
     code = f"import sys; sys.path.extend({[str(r) for r in roots]!r}); import pkg.mod, dep, pmdep, stdmod"
     env = {key: value for key, value in os.environ.items() if not key.startswith("PYTHON")}
@@ -132,7 +132,7 @@ def test_bake_fails_closed_on_uncompilable_module(tmp_path):
     silently shipping cold-compile-every-launch bytecode."""
     import subprocess as _sp
     root = _make_payload(tmp_path)
-    (root / "hermes-agent" / "pkg" / "broken.py").write_text("this is (( not python\n")
+    (root / "synapse-agent" / "pkg" / "broken.py").write_text("this is (( not python\n")
     with pytest.raises(_sp.CalledProcessError):
         bake_bytecode(root, _staged_python(root))
 
@@ -146,11 +146,11 @@ def test_uncovered_reports_parseable_module_without_pyc(tmp_path):
     python = _staged_python(root)
     bake_bytecode(root, python)
     from scripts.bundles.bytecode import _uncovered
-    missing, unparseable = _uncovered(root / "hermes-agent", python)
+    missing, unparseable = _uncovered(root / "synapse-agent", python)
     assert missing == [] and unparseable == 0
-    pyc = Path(cache_from_source(root / "hermes-agent" / "pkg" / "mod.py"))
+    pyc = Path(cache_from_source(root / "synapse-agent" / "pkg" / "mod.py"))
     pyc.unlink()
-    missing, _ = _uncovered(root / "hermes-agent", python)
+    missing, _ = _uncovered(root / "synapse-agent", python)
     assert [m.name for m in missing] == ["mod.py"]
 
 
@@ -201,8 +201,8 @@ def test_bake_compiles_all_roots_parallel_with_no_write_bytecode_on_posix(tmp_pa
 @pytest.mark.platforms("windows")
 def test_bake_compiles_stdlib_single_process_on_windows(tmp_path, monkeypatch):
     root = tmp_path / "payload"
-    (root / "hermes-agent" / "pkg").mkdir(parents=True)
-    (root / "hermes-agent" / "pkg" / "mod.py").write_text("X = 1\n")
+    (root / "synapse-agent" / "pkg").mkdir(parents=True)
+    (root / "synapse-agent" / "pkg" / "mod.py").write_text("X = 1\n")
     site = root / "venv" / "Lib" / "site-packages"
     site.mkdir(parents=True)
     (site / "dep.py").write_text("Y = 2\n")
@@ -230,7 +230,7 @@ def test_bake_compiles_stdlib_single_process_on_windows(tmp_path, monkeypatch):
     by_root = {Path(cmd[-1]).resolve(): cmd for cmd in seen}
     assert "-j" not in by_root[stdlib.resolve()]
     assert "-B" in by_root[stdlib.resolve()]
-    for non_stdlib in (root / "hermes-agent", site, pm):
+    for non_stdlib in (root / "synapse-agent", site, pm):
         cmd = by_root[non_stdlib.resolve()]
         assert "-B" in cmd
         assert cmd[cmd.index("-j") + 1] == "0"
@@ -240,7 +240,7 @@ def _load_wrapper():
     """Import the wrapper with placeholders substituted, like the build does."""
     from scripts.build.launchers import render_wrapper
 
-    text = render_wrapper("stubmod.entry:main", "../hermes-agent", "../venv/Lib/site-packages")
+    text = render_wrapper("stubmod.entry:main", "../synapse-agent", "../venv/Lib/site-packages")
     namespace: dict = {"__name__": "launcher_wrapper_under_test"}
     wrapper = Path("scripts/build/launcher_wrapper.py")
     exec(compile(text, str(wrapper), "exec"), namespace)
@@ -271,13 +271,13 @@ def test_launcher_keeps_user_cache_redirect_without_marker_win32(tmp_path):
     payload = _make_payload(tmp_path)
     here = payload / "bin"
     here.mkdir()
-    # The user cache root on win32 is %LOCALAPPDATA%\hermes\pycache. Host-native
+    # The user cache root on win32 is %LOCALAPPDATA%\synapse\pycache. Host-native
     # per tests/AGENTS.md: no sys.platform patching, the windows lane owns this arm.
     environ = {"LOCALAPPDATA": str(tmp_path / "userhome")}
     original = sys.pycache_prefix
     try:
         ns["configure"](str(here), environ=environ)
-        assert environ["PYTHONPYCACHEPREFIX"] == str(tmp_path / "userhome" / Path("hermes", "pycache"))
+        assert environ["PYTHONPYCACHEPREFIX"] == str(tmp_path / "userhome" / Path("synapse", "pycache"))
     finally:
         sys.pycache_prefix = original
 
@@ -288,12 +288,12 @@ def test_launcher_keeps_user_cache_redirect_without_marker_posix(tmp_path):
     payload = _make_payload(tmp_path)
     here = payload / "bin"
     here.mkdir()
-    # Elsewhere the user cache root is $HOME/.cache/hermes-pycache; the posix
+    # Elsewhere the user cache root is $HOME/.cache/synapse-pycache; the posix
     # lane owns this arm.
     environ = {"HOME": str(tmp_path / "userhome")}
     original = sys.pycache_prefix
     try:
         ns["configure"](str(here), environ=environ)
-        assert environ["PYTHONPYCACHEPREFIX"] == str(tmp_path / "userhome" / Path(".cache", "hermes-pycache"))
+        assert environ["PYTHONPYCACHEPREFIX"] == str(tmp_path / "userhome" / Path(".cache", "synapse-pycache"))
     finally:
         sys.pycache_prefix = original

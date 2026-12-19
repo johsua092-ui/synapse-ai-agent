@@ -13,7 +13,7 @@ const sections = [
     ],
   },
   {
-    title: 'Using Hermes', prefix: 'user-guide',
+    title: 'Using Synapse', prefix: 'user-guide',
     first: [
       'user-guide/cli', 'user-guide/tui', 'user-guide/configuration', 'user-guide/configuring-models',
       'user-guide/sessions', 'user-guide/profiles', 'user-guide/git-worktrees', 'user-guide/docker',
@@ -69,8 +69,8 @@ const sections = [
     title: 'Guides & Tutorials', prefix: 'guides',
     first: [
       'guides/tips', 'guides/local-llm-on-mac', 'guides/daily-briefing-bot',
-      'guides/team-telegram-assistant', 'guides/python-library', 'guides/use-mcp-with-hermes',
-      'guides/use-voice-mode-with-hermes', 'guides/use-soul-with-hermes', 'guides/automate-with-cron',
+      'guides/team-telegram-assistant', 'guides/python-library', 'guides/use-mcp-with-synapse',
+      'guides/use-voice-mode-with-synapse', 'guides/use-soul-with-synapse', 'guides/automate-with-cron',
       'guides/work-with-skills', 'guides/delegation-patterns', 'guides/github-pr-review-agent',
     ],
   },
@@ -117,10 +117,10 @@ function entry(page: DocPage) {
 
 export function docsIndex() {
   return [
-    '# Hermes Agent',
+    '# Synapse Agent',
     `> ${source.getPage([], 'en')?.data.description}`,
-    'Install: `curl -fsSL https://raw.githubusercontent.com/NousResearch/hermes-agent/main/scripts/install.sh | bash` (Linux, macOS, WSL2)',
-    'Repo: https://github.com/NousResearch/hermes-agent',
+    'Install: `curl -fsSL https://raw.githubusercontent.com/NousResearch/synapse-agent/main/scripts/install.sh | bash` (Linux, macOS, WSL2)',
+    'Repo: https://github.com/NousResearch/synapse-agent',
     `Full text: ${canonicalUrl('/llms-full.txt')}. Append .md to an article URL for Markdown.`,
     ...sections.map(({ title, first }) => {
       const items = pages([...first, ...(groups.get(title) ?? [])]);
@@ -133,5 +133,5 @@ export async function docsFull() {
   const corpus = llms({ ...source, getPages: () => pages([...promoted, ...remaining]) }, {
     renderPage: async (page) => `<!-- source: apps/docs/content/${page.path} -->\n${await renderPage(page)}\n---`,
   });
-  return `# Hermes Agent — Full Documentation\n\nCanonical site: ${canonicalUrl('/')}\nShort index: ${canonicalUrl('/llms.txt')}\n\n---\n\n${await corpus.full('en')}\n`;
+  return `# Synapse Agent — Full Documentation\n\nCanonical site: ${canonicalUrl('/')}\nShort index: ${canonicalUrl('/llms.txt')}\n\n---\n\n${await corpus.full('en')}\n`;
 }

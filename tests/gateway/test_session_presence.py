@@ -15,7 +15,7 @@ import pytest
 from tests.gateway.test_local_desktop_identity import _connect
 from tests.waiting import async_wait_until
 
-DESKTOP = {'name': 'hermes-desktop', 'version': '2.1.0', 'kind': 'desktop'}
+DESKTOP = {'name': 'synapse-desktop', 'version': '2.1.0', 'kind': 'desktop'}
 
 
 def _peer(identity):
@@ -184,12 +184,12 @@ async def test_viewers_are_the_attached_connections_with_their_hello(tmp_path, m
         assert seen == [
             {'name': None, 'kind': None, 'idle_seconds': None, 'basis': None, 'can_alert': None,
              'connection_id': other.transport.client_presence.connection_id},
-            {'name': 'hermes-desktop', 'kind': 'desktop', 'idle_seconds': 7.0, 'basis': 'system', 'can_alert': True,
+            {'name': 'synapse-desktop', 'kind': 'desktop', 'idle_seconds': 7.0, 'basis': 'system', 'can_alert': True,
              'connection_id': desktop.transport.client_presence.connection_id},
         ]
         await _report(other, [sid], 1)
         await other.call('session.detach', session_id=sid, subscription_id=subscription)
-        assert [v['name'] for v in _viewers(conn, sid)] == ['hermes-desktop']
+        assert [v['name'] for v in _viewers(conn, sid)] == ['synapse-desktop']
         await desktop.connection.close()
         assert _viewers(conn, sid) == []
         assert _viewers(conn, 'no-such-session') == []
@@ -318,9 +318,9 @@ async def _profiles(tmp_path, monkeypatch):
     from tests.fixtures.storage_seed import seed_session
     monkeypatch.setattr(Path, 'home', lambda: tmp_path)
     authorities = []
-    for home in (tmp_path / '.hermes' / 'profiles' / 'beta', tmp_path / '.hermes'):
+    for home in (tmp_path / '.synapse' / 'profiles' / 'beta', tmp_path / '.synapse'):
         home.mkdir(parents=True, exist_ok=True)
-        monkeypatch.setenv('HERMES_HOME', str(home))
+        monkeypatch.setenv('SYNAPSE_HOME', str(home))
         store = SessionStore(home / 'sessions', GatewayConfig())
         runner = SimpleNamespace(_session_db=store.persistence, session_store=store, _draining=False,
                                  _adapter_for_source=lambda source: None)
@@ -607,33 +607,33 @@ async def test_active_clients_tracks_non_chat_views_withdraw_detach_away_and_clo
         await desktop.call('client.capabilities', client=DESKTOP)
 
         def desktop_entry():
-            return next((c for c in _active_clients(conn.authority) if c['name'] == 'hermes-desktop'), None)
+            return next((c for c in _active_clients(conn.authority) if c['name'] == 'synapse-desktop'), None)
 
         # Unattached client on a non-chat view reporting explicit can_alert=True is active connection-wide.
         assert (await _report(desktop, [], 4, can_alert=True))['result'] == {}
-        assert [v['name'] for v in _viewers(conn, sid) if v['name'] == 'hermes-desktop'] == []
+        assert [v['name'] for v in _viewers(conn, sid) if v['name'] == 'synapse-desktop'] == []
         assert desktop_entry() == {
-            'name': 'hermes-desktop', 'kind': 'desktop', 'idle_seconds': 4.0, 'basis': 'system', 'can_alert': True,
+            'name': 'synapse-desktop', 'kind': 'desktop', 'idle_seconds': 4.0, 'basis': 'system', 'can_alert': True,
             'connection_id': desktop.transport.client_presence.connection_id,
         }
 
         # Attaching and then detaching drops per-session report but keeps connection-level report.
         sub = (await _attach(desktop, sid))['subscription_id']
         assert (await _report(desktop, [sid], 2, can_alert=True))['result'] == {}
-        assert next(v for v in _viewers(conn, sid) if v['name'] == 'hermes-desktop')['idle_seconds'] == 2.0
+        assert next(v for v in _viewers(conn, sid) if v['name'] == 'synapse-desktop')['idle_seconds'] == 2.0
         await desktop.call('session.detach', session_id=sid, subscription_id=sub)
-        assert [v['name'] for v in _viewers(conn, sid) if v['name'] == 'hermes-desktop'] == []
+        assert [v['name'] for v in _viewers(conn, sid) if v['name'] == 'synapse-desktop'] == []
         assert desktop_entry()['idle_seconds'] == 2.0 and desktop_entry()['can_alert'] is True
 
         # Re-attaching then reporting sessions=[] with can_alert=True drops per-session viewer evidence only.
         await _attach(desktop, sid)
         assert (await _report(desktop, [sid], 2, can_alert=True))['result'] == {}
         assert (await _report(desktop, [], 1, can_alert=True))['result'] == {}
-        desktop_viewer = next(v for v in _viewers(conn, sid) if v['name'] == 'hermes-desktop')
+        desktop_viewer = next(v for v in _viewers(conn, sid) if v['name'] == 'synapse-desktop')
         assert (desktop_viewer['idle_seconds'], desktop_viewer['basis'], desktop_viewer['can_alert']) == (
             None, None, None)
         assert desktop_entry() == {
-            'name': 'hermes-desktop', 'kind': 'desktop', 'idle_seconds': 1.0, 'basis': 'system', 'can_alert': True,
+            'name': 'synapse-desktop', 'kind': 'desktop', 'idle_seconds': 1.0, 'basis': 'system', 'can_alert': True,
             'connection_id': desktop.transport.client_presence.connection_id,
         }
 
@@ -642,7 +642,7 @@ async def test_active_clients_tracks_non_chat_views_withdraw_detach_away_and_clo
         assert desktop_entry()['basis'] == 'input'
         assert (await _report(desktop, [], 0))['result'] == {}
         assert desktop_entry() == {
-            'name': 'hermes-desktop', 'kind': 'desktop', 'idle_seconds': None, 'basis': None, 'can_alert': None,
+            'name': 'synapse-desktop', 'kind': 'desktop', 'idle_seconds': None, 'basis': None, 'can_alert': None,
             'connection_id': desktop.transport.client_presence.connection_id,
         }
 
@@ -680,7 +680,7 @@ async def test_active_clients_enumerates_and_dedupes_across_multiplexed_profiles
     beta_only._rid = 0
     try:
         await shared.call('client.capabilities', client=DESKTOP)
-        await beta_only.call('client.capabilities', client={'name': 'hermes-webapp', 'kind': 'webapp'})
+        await beta_only.call('client.capabilities', client={'name': 'synapse-webapp', 'kind': 'webapp'})
         for params in ({}, {'profile': 'beta'}):
             assert 'result' in await shared.call('session.resume', session_id='s', **params)
         # Ambiguous per-session id 's' gives viewers() None, yet connection-level active_clients() still knows Desktop.
@@ -690,9 +690,9 @@ async def test_active_clients_enumerates_and_dedupes_across_multiplexed_profiles
             'result'] == {}
 
         expected = [
-            {'name': 'hermes-desktop', 'kind': 'desktop', 'idle_seconds': 3.0, 'basis': 'system', 'can_alert': True,
+            {'name': 'synapse-desktop', 'kind': 'desktop', 'idle_seconds': 3.0, 'basis': 'system', 'can_alert': True,
              'connection_id': shared.transport.client_presence.connection_id},
-            {'name': 'hermes-webapp', 'kind': 'webapp', 'idle_seconds': 5.0, 'basis': 'page', 'can_alert': True,
+            {'name': 'synapse-webapp', 'kind': 'webapp', 'idle_seconds': 5.0, 'basis': 'page', 'can_alert': True,
              'connection_id': beta_only.transport.client_presence.connection_id},
         ]
         for authority in (launch, beta):

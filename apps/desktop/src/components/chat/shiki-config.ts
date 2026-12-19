@@ -20,7 +20,7 @@ export interface HighlightTheme {
  * the rendering (highlighter, themes) changes: a key must never produce a
  * different DOM than the one it was computed with.
  */
-const SHIKI_HIGHLIGHT_SCOPE = 'hermes-highlights-v1'
+const SHIKI_HIGHLIGHT_SCOPE = 'synapse-highlights-v1'
 
 /**
  * Cache scope for one theme pair. Part of the highlight-cache key: a block

@@ -15,8 +15,8 @@ import time
 
 import pytest
 
-import hermes_cli.auth as auth_mod
-from hermes_cli.auth import AuthError
+import synapse_cli.auth as auth_mod
+from synapse_cli.auth import AuthError
 
 
 def _jwt(expires_in: float) -> str:
@@ -29,12 +29,12 @@ def _jwt(expires_in: float) -> str:
 
 
 def test_second_pool_instance_adopts_the_peer_rotation_instead_of_replaying(tmp_path, monkeypatch):
-    home = tmp_path / "hermes"
+    home = tmp_path / "synapse"
     home.mkdir()
     (home / "auth.json").write_text(json.dumps({"version": 1, "credential_pool": {"openai-codex": [
         {"id": "m", "label": "m", "auth_type": "oauth", "priority": 0, "source": "manual:device_code",
          "access_token": _jwt(-60), "refresh_token": "RT-0"}]}}), encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     posted: list[str] = []
 
     def refresh_once(access_token, refresh_token, **_kw):
@@ -59,7 +59,7 @@ def test_second_pool_instance_adopts_the_peer_rotation_instead_of_replaying(tmp_
 
 def test_a_failed_save_does_not_make_the_sync_replay_the_spent_token(tmp_path, monkeypatch):
     """A borrowed row whose write-through failed keeps its rotated pair; the older disk row is not a peer's."""
-    root = tmp_path / "hermes-root"  # not $HOME/.hermes: the pytest seat-belt blocks root writes there
+    root = tmp_path / "synapse-root"  # not $HOME/.synapse: the pytest seat-belt blocks root writes there
     profile = root / "profiles" / "coder"
     profile.mkdir(parents=True)
     (tmp_path / "fakehome").mkdir()
@@ -68,9 +68,9 @@ def test_a_failed_save_does_not_make_the_sync_replay_the_spent_token(tmp_path, m
          "access_token": _jwt(-60), "refresh_token": "RT-0"}]}}), encoding="utf-8")
     (profile / "auth.json").write_text(json.dumps({"version": 1, "credential_pool": {}}), encoding="utf-8")
     monkeypatch.setenv("HOME", str(tmp_path / "fakehome"))
-    monkeypatch.setenv("HERMES_HOME", str(profile))
-    import hermes_constants
-    monkeypatch.setattr(hermes_constants, "_default_hermes_root_memo", None)
+    monkeypatch.setenv("SYNAPSE_HOME", str(profile))
+    import synapse_constants
+    monkeypatch.setattr(synapse_constants, "_default_synapse_root_memo", None)
     monkeypatch.setattr(auth_mod, "_global_auth_store_cache", None)
     posted: list[str] = []
 
@@ -108,7 +108,7 @@ def test_a_deferred_refresh_never_deadlocks_a_pool_lock_holder_waiting_for_the_s
     """A pool-lock holder waits for the store lock while a deferred refresh POSTs (ABBA). The refresher saves early and
     drops the store locks; a failed early save (disk full) must not lose the rotated pair or stall, and a peer that
     rotates the row in that gap must not have the spent token written back over its pair."""
-    home = tmp_path / "hermes"
+    home = tmp_path / "synapse"
     home.mkdir()
     source = "device_code" if gap == "peer_rotates" else "manual:device_code"
     singleton = {"tokens": {"access_token": _jwt(-60), "refresh_token": "RT-0"}, "auth_mode": "chatgpt"}
@@ -117,7 +117,7 @@ def test_a_deferred_refresh_never_deadlocks_a_pool_lock_holder_waiting_for_the_s
         "credential_pool": {"openai-codex": [
             {"id": "m", "label": "m", "auth_type": "oauth", "priority": 0, "source": source,
              "access_token": _jwt(-60), "refresh_token": "RT-0"}]}}), encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     posting, release, posted, disk_full = threading.Event(), threading.Event(), [], {"once": False}
 
     def slow_refresh(access_token, refresh_token, **_kw):
@@ -186,12 +186,12 @@ def test_a_deferred_refresh_never_deadlocks_a_pool_lock_holder_waiting_for_the_s
 def test_a_deferred_refresh_is_not_starved_by_sustained_pool_lock_traffic(tmp_path, monkeypatch):
     """Back-to-back pool-lock -> store-lock commits out-poll the refresher's flock wait and win every try-lock lap; it
     takes the ordered path instead of waiting for the traffic to stop."""
-    home = tmp_path / "hermes"
+    home = tmp_path / "synapse"
     home.mkdir()
     rows = [{"id": rid, "label": rid, "auth_type": "oauth", "priority": prio, "source": "manual:device_code",
              "access_token": _jwt(exp), "refresh_token": f"RT-{rid}"} for rid, exp, prio in (("h", 7200, 0), ("x", -60, 1))]
     (home / "auth.json").write_text(json.dumps({"version": 1, "credential_pool": {"openai-codex": rows}}), encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     monkeypatch.setattr(auth_mod, "refresh_codex_oauth_pure", lambda access_token, refresh_token, **_kw: {
         "access_token": _jwt(7200), "refresh_token": refresh_token + "-next"})
     from agent.credential_pool import load_pool

@@ -10,7 +10,7 @@ import { clearSingleFlightSessionResumeState } from './single-flight-resume'
 // This suite exercises the real staging loop and the wire payload for a batch
 // attachment send. Only the Electron/HTTP edges are substituted, matching the
 // sibling usePromptActions suites.
-vi.mock('@/hermes', () => ({
+vi.mock('@/synapse', () => ({
   getLatestSessionMessages: vi.fn(async () => ({ messages: [], session_id: 'session' })),
   getProfiles: vi.fn(async () => ({ profiles: [] })),
   getSession: vi.fn(),
@@ -26,7 +26,7 @@ vi.mock('@/store/gateway', async importOriginal => ({
 
 beforeEach(() => {
   clearSingleFlightSessionResumeState()
-  window.localStorage.removeItem('hermes.desktop.composerQueue.v1')
+  window.localStorage.removeItem('synapse.desktop.composerQueue.v1')
 })
 
 describe('usePromptActions batch attachment submit (HADESK-593)', () => {
@@ -41,7 +41,7 @@ describe('usePromptActions batch attachment submit (HADESK-593)', () => {
     $composerAttachments.set([])
     $connection.set(null)
     $currentCwd.set('')
-    Reflect.deleteProperty(window, 'hermesDesktop')
+    Reflect.deleteProperty(window, 'synapseDesktop')
     vi.restoreAllMocks()
   })
 
@@ -49,7 +49,7 @@ describe('usePromptActions batch attachment submit (HADESK-593)', () => {
     $connection.set({ mode: 'local' } as never)
     $currentCwd.set('/root')
 
-    Object.defineProperty(window, 'hermesDesktop', {
+    Object.defineProperty(window, 'synapseDesktop', {
       configurable: true,
       writable: true,
       value: {
@@ -66,7 +66,7 @@ describe('usePromptActions batch attachment submit (HADESK-593)', () => {
       calls.push({ method, params })
 
       if (method === 'image.attach_bytes') {
-        return { attached: true, path: `/root/.hermes/images/${String(params?.filename)}` } as never
+        return { attached: true, path: `/root/.synapse/images/${String(params?.filename)}` } as never
       }
 
       if (method === 'image.attach') {
@@ -76,8 +76,8 @@ describe('usePromptActions batch attachment submit (HADESK-593)', () => {
       if (method === 'file.attach') {
         return {
           attached: true,
-          path: `/root/.hermes/attachments/${String(params?.name)}`,
-          ref_text: `@file:.hermes/attachments/${String(params?.name)}`,
+          path: `/root/.synapse/attachments/${String(params?.name)}`,
+          ref_text: `@file:.synapse/attachments/${String(params?.name)}`,
           uploaded: true
         } as never
       }
@@ -118,8 +118,8 @@ describe('usePromptActions batch attachment submit (HADESK-593)', () => {
     expect(calls.filter(call => call.method === 'file.attach')).toHaveLength(2)
 
     const submit = calls.at(-1)?.params
-    expect(submit?.text).toContain('@file:.hermes/attachments/notes.txt')
-    expect(submit?.text).toContain('@file:.hermes/attachments/report.pdf')
+    expect(submit?.text).toContain('@file:.synapse/attachments/notes.txt')
+    expect(submit?.text).toContain('@file:.synapse/attachments/report.pdf')
     // Legacy images ride agent.pending_images, never the canonical batch field.
     expect(submit?.attachments).toBeUndefined()
   })
@@ -140,7 +140,7 @@ describe('usePromptActions batch attachment submit (HADESK-593)', () => {
       kind: 'image',
       label: name,
       mime: 'image/png',
-      path: `/root/.hermes/cache/images/${index + 1}-${name}`
+      path: `/root/.synapse/cache/images/${index + 1}-${name}`
     }))
 
     expect(await handle!.submitText('describe all three', { attachments: images })).toBe(true)
@@ -149,9 +149,9 @@ describe('usePromptActions batch attachment submit (HADESK-593)', () => {
       'prompt.submit',
       expect.objectContaining({
         attachments: [
-          { path: '/root/.hermes/cache/images/1-one.png', mime: 'image/png' },
-          { path: '/root/.hermes/cache/images/2-two.png', mime: 'image/png' },
-          { path: '/root/.hermes/cache/images/3-three.png', mime: 'image/png' }
+          { path: '/root/.synapse/cache/images/1-one.png', mime: 'image/png' },
+          { path: '/root/.synapse/cache/images/2-two.png', mime: 'image/png' },
+          { path: '/root/.synapse/cache/images/3-three.png', mime: 'image/png' }
         ],
         text: 'describe all three'
       }),

@@ -11,7 +11,7 @@ from threading import Event
 import pytest
 
 from cron import lifecycle_guard
-from hermes_cli.sqlite_safe_read import connect_tracked
+from synapse_cli.sqlite_safe_read import connect_tracked
 
 
 @pytest.mark.parametrize("suffix", ["", "-wal", "-shm"])
@@ -117,7 +117,7 @@ def test_referenced_script_read_preserves_normal_script_behavior(tmp_path):
 
 def test_invalid_referenced_script_path_is_still_tolerated():
     text, unsafe = lifecycle_guard._read_referenced_script(
-        Path("/tmp/hermes\x00binary")
+        Path("/tmp/synapse\x00binary")
     )
     assert text is None
     assert unsafe is False

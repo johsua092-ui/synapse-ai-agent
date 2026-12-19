@@ -8,7 +8,7 @@
  * error that crossed Electron IPC, or was rewrapped by a caller, arrives as a plain Error.
  *
  * A reply deadline is NOT proof the request failed: the gateway usually still runs it and answers late
- * (`ws response send failed` on the server). Copy for `no_reply` must say Hermes is slow, not that the
+ * (`ws response send failed` on the server). Copy for `no_reply` must say Synapse is slow, not that the
  * action failed or was lost.
  */
 export type GatewayFailureKind =
@@ -20,7 +20,7 @@ export type GatewayFailureKind =
   | 'connection_changed'
   /** There was no open connection to send on. */
   | 'not_connected'
-  /** The connection never opened: Hermes is not running, still starting, or out of reach. */
+  /** The connection never opened: Synapse is not running, still starting, or out of reach. */
   | 'unreachable'
   /** The gateway is restarting or updating. */
   | 'restarting'
@@ -43,21 +43,21 @@ const TEXT_KINDS: ReadonlyArray<readonly [RegExp, GatewayFailureKind]> = [
   [/\bWebSocket heartbeat acknowledgement timed out\b/, 'disconnected'],
   [/\bWebSocket stalled: liveness probe failed\b/, 'disconnected'],
   [/\brequest timed out after \d+s: [\w./-]+/, 'no_reply'],
-  [/\bHermes gateway request timed out\b/, 'no_reply'],
-  [/\bHermes gateway connection changed; reopen the session\b/, 'connection_changed'],
+  [/\bSynapse gateway request timed out\b/, 'no_reply'],
+  [/\bSynapse gateway connection changed; reopen the session\b/, 'connection_changed'],
   [/\bgateway attach url changed\b/, 'connection_changed'],
   [/^gateway restarting\b/, 'restarting'],
-  [/\bTimed out connecting to Hermes backend\b/, 'unreachable'],
-  [/\bCould not connect to Hermes gateway\b/, 'unreachable'],
+  [/\bTimed out connecting to Synapse backend\b/, 'unreachable'],
+  [/\bCould not connect to Synapse gateway\b/, 'unreachable'],
   [/\bconnection closed before protocol readiness\b/, 'unreachable'],
   [/\bprotocol readiness timed out\b/, 'unreachable'],
   [/^gateway websocket (?:unavailable|connection failed|startup failed)\b/, 'unreachable'],
   [/^gateway websocket closed \(\d+\) during connect\b/, 'unreachable'],
   [/^WebSocket connection failed\b/, 'unreachable'],
   [/^gateway not (?:connected|running)\b/, 'not_connected'],
-  [/\bHermes gateway is not connected\b/, 'not_connected'],
+  [/\bSynapse gateway is not connected\b/, 'not_connected'],
   [/^socket is not open$/, 'not_connected'],
-  [/\bHermes gateway connection closed\b/, 'disconnected'],
+  [/\bSynapse gateway connection closed\b/, 'disconnected'],
   [/^gateway (?:websocket closed|exited|closed)\b/, 'disconnected'],
   [/^WebSocket closed\b/, 'disconnected']
 ]

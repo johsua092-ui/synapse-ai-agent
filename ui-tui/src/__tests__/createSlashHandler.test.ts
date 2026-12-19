@@ -1,5 +1,5 @@
-import { JsonRpcGatewayError } from '@hermes/shared/json-rpc-channel'
-import { TUI_SESSION_MODEL_FLAG } from '@hermes/shared/slash-input'
+import { JsonRpcGatewayError } from '@synapse/shared/json-rpc-channel'
+import { TUI_SESSION_MODEL_FLAG } from '@synapse/shared/slash-input'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import SLASH_EXEC from '../../../apps/shared/src/slash-exec-verdicts.json' with { type: 'json' }
@@ -20,7 +20,7 @@ import * as TerminalSetupModule from '../lib/terminalSetup.js'
 import { defineWidgetApp, removeWidgetApp } from '../sdk/registry.js'
 import type { Msg, SlashCatalog } from '../types.js'
 
-// DASHBOARD_TUI_MODE resolves once at module load from HERMES_TUI_DASHBOARD,
+// DASHBOARD_TUI_MODE resolves once at module load from SYNAPSE_TUI_DASHBOARD,
 // so toggling process.env in a test body can't move it. Mock just that one
 // export (everything else stays real) and flip the holder per test.
 const envState = { dashboardTuiMode: false }
@@ -251,14 +251,14 @@ describe('createSlashHandler', () => {
 
   it('routes /status to live session.status instead of slash worker', async () => {
     patchUiState({ sid: 'sid-abc' })
-    const rpc = vi.fn(() => Promise.resolve({ output: 'Hermes TUI Status' }))
+    const rpc = vi.fn(() => Promise.resolve({ output: 'Synapse TUI Status' }))
     const ctx = buildCtx({ gateway: { ...buildGateway(), rpc } })
 
     expect(createSlashHandler(ctx)('/status')).toBe(true)
     expect(rpc).toHaveBeenCalledWith('session.status', { session_id: 'sid-abc' })
     expect(gatewayWork(ctx)).toEqual([])
     await vi.waitFor(() => {
-      expect(ctx.transcript.page).toHaveBeenCalledWith('Hermes TUI Status', t('slashCmd.core.status.pageTitle'))
+      expect(ctx.transcript.page).toHaveBeenCalledWith('Synapse TUI Status', t('slashCmd.core.status.pageTitle'))
     })
   })
 
@@ -1075,7 +1075,7 @@ describe('createSlashHandler', () => {
 
   it('falls through to command.dispatch for skill commands, sending the body but showing the invocation', async () => {
     const skillMessage =
-      '[IMPORTANT: The user has invoked the "hermes-agent-dev" skill, indicating they want you to follow its instructions.\n' +
+      '[IMPORTANT: The user has invoked the "synapse-agent-dev" skill, indicating they want you to follow its instructions.\n' +
       'The full skill content is loaded below.]\n\nUse this skill to do X.\n\n## Steps\n1. First step'
 
     const ctx = buildCtx({
@@ -1091,8 +1091,8 @@ describe('createSlashHandler', () => {
               return Promise.resolve({
                 type: 'skill',
                 message: skillMessage,
-                name: 'hermes-agent-dev',
-                display: '/hermes-agent-dev'
+                name: 'synapse-agent-dev',
+                display: '/synapse-agent-dev'
               })
             }
 
@@ -1104,9 +1104,9 @@ describe('createSlashHandler', () => {
     })
 
     const h = createSlashHandler(ctx)
-    expect(h('/hermes-agent-dev')).toBe(true)
+    expect(h('/synapse-agent-dev')).toBe(true)
     await vi.waitFor(() => {
-      expect(ctx.transcript.send).toHaveBeenCalledWith(skillMessage, true, '/hermes-agent-dev')
+      expect(ctx.transcript.send).toHaveBeenCalledWith(skillMessage, true, '/synapse-agent-dev')
     })
 
     // The expanded skill body is model-facing: no transcript line may carry it.
@@ -1199,7 +1199,7 @@ describe('createSlashHandler', () => {
         gw: {
           getLogTail: vi.fn(() => ''),
           request: vi.fn((method: string) =>
-            Promise.resolve(method === 'slash.exec' ? { output: 'Hermes v1', type: 'exec' } : {})
+            Promise.resolve(method === 'slash.exec' ? { output: 'Synapse v1', type: 'exec' } : {})
           )
         },
         rpc: vi.fn(() => Promise.resolve({}))
@@ -1207,7 +1207,7 @@ describe('createSlashHandler', () => {
     })
 
     expect(createSlashHandler(ctx)('/version')).toBe(true)
-    await vi.waitFor(() => expect(ctx.transcript.sys).toHaveBeenCalledWith('Hermes v1'))
+    await vi.waitFor(() => expect(ctx.transcript.sys).toHaveBeenCalledWith('Synapse v1'))
     expect(ctx.transcript.page).not.toHaveBeenCalled()
   })
 
@@ -1283,7 +1283,7 @@ describe('createSlashHandler', () => {
   it('/save forwards to session.save RPC and reports the returned file', async () => {
     patchUiState({ sid: 'sid-abc' })
 
-    const rpc = vi.fn(() => Promise.resolve({ file: '/tmp/hermes_conversation_test.json' }))
+    const rpc = vi.fn(() => Promise.resolve({ file: '/tmp/synapse_conversation_test.json' }))
 
     const ctx = buildCtx({
       gateway: { ...buildGateway(), rpc },
@@ -1303,7 +1303,7 @@ describe('createSlashHandler', () => {
     expect(rpc).toHaveBeenCalledWith('session.save', { session_id: 'sid-abc' })
 
     await vi.waitFor(() => {
-      expect(ctx.transcript.sys).toHaveBeenCalledWith(expect.stringContaining('/tmp/hermes_conversation_test.json'))
+      expect(ctx.transcript.sys).toHaveBeenCalledWith(expect.stringContaining('/tmp/synapse_conversation_test.json'))
     })
   })
 
@@ -1312,7 +1312,7 @@ describe('createSlashHandler', () => {
     arg => {
       patchUiState({ sid: 'sid-abc' })
 
-      const rpc = vi.fn(() => Promise.resolve({ file: '/gateway/host/hermes_conversation.json' }))
+      const rpc = vi.fn(() => Promise.resolve({ file: '/gateway/host/synapse_conversation.json' }))
 
       const ctx = buildCtx({
         gateway: { ...buildGateway(), rpc },
@@ -1331,7 +1331,7 @@ describe('createSlashHandler', () => {
     async arg => {
       patchUiState({ sid: 'sid-abc' })
 
-      const file = '/gateway/host/hermes_conversation.json'
+      const file = '/gateway/host/synapse_conversation.json'
       const rpc = vi.fn(() => Promise.resolve({ file }))
 
       const ctx = buildCtx({

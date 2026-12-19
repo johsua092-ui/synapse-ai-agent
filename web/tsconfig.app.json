@@ -19,9 +19,9 @@
     /* Path aliases */
     "paths": {
       "@/*": ["./src/*"],
-      "@hermes/shared": ["../apps/shared/src/index.ts"],
-      "@hermes/shared/ansi": ["../apps/shared/src/ansi.ts"],
-      "@hermes/shared/i18n": ["../apps/shared/src/i18n.ts"]
+      "@synapse/shared": ["../apps/shared/src/index.ts"],
+      "@synapse/shared/ansi": ["../apps/shared/src/ansi.ts"],
+      "@synapse/shared/i18n": ["../apps/shared/src/i18n.ts"]
     },
 
     /* Linting */

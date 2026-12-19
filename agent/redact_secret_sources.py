@@ -2,11 +2,11 @@
 command sources, ...).
 
 The shape-based passes in ``agent.redact`` cannot recognise an arbitrary vault value (a
-``DATABASE_URL``, an opaque field with no vendor prefix), so ``hermes_cli.env_loader`` publishes
+``DATABASE_URL``, an opaque field with no vendor prefix), so ``synapse_cli.env_loader`` publishes
 each home's applied values here whenever it publishes that home's snapshot, and every
 ``redact_sensitive_text`` caller plus the tool-result builder scrub them by exact substring.
 
-Keyed by ``hermes_home_key`` so a multiplex gateway never scrubs profile B's output with profile
+Keyed by ``synapse_home_key`` so a multiplex gateway never scrubs profile B's output with profile
 A's values (which would also confirm to B that the bytes exist), and by publisher ``origin`` so
 each publisher owns its own set: the terminal tool publishes the sudo password it pipes to
 ``sudo -S`` (a line sudo leaves unread is printed by whatever reads stdin next), and a secret-source
@@ -66,7 +66,7 @@ class _Applied:
 
 # (home key, origin) -> its registered exact values, longest first; or, until a scrub first reads it,
 # the applied map. Classifying imports agent.redact, which latches security.redact_secrets at import,
-# and startup publishes from load_hermes_dotenv BEFORE hermes_cli/main.py bridges that setting.
+# and startup publishes from load_synapse_dotenv BEFORE synapse_cli/main.py bridges that setting.
 _VALUES_BY_HOME: dict[tuple[str, str], tuple[str, ...] | _Applied] = {}
 _LOCK = threading.Lock()
 
@@ -136,15 +136,15 @@ def _exact_forms(applied: _Applied) -> tuple[str, ...]:
     return tuple(sorted(exact, key=len, reverse=True))
 
 
-def publish_secret_source_values(hermes_home: str | Path, values: dict[str, str], *,
+def publish_secret_source_values(synapse_home: str | Path, values: dict[str, str], *,
                                  origin: str = SECRET_SOURCES_ORIGIN, min_chars: int = _MIN_VALUE_CHARS) -> None:
-    """Replace ``hermes_home``'s values from *origin* with the ones it just applied (classified by the
+    """Replace ``synapse_home``'s values from *origin* with the ones it just applied (classified by the
     first scrub that reads them, see ``_VALUES_BY_HOME``). Only a publisher whose values are known
     credentials lowers *min_chars*, to ``MIN_KNOWN_SECRET_CHARS`` at most (see there)."""
-    from hermes_constants import hermes_home_key
+    from synapse_constants import synapse_home_key
 
     applied = {name: value for name, value in values.items() if isinstance(value, str)}
-    key = (hermes_home_key(hermes_home), origin)
+    key = (synapse_home_key(synapse_home), origin)
     with _LOCK:
         if applied:
             _VALUES_BY_HOME[key] = _Applied(applied, max(MIN_KNOWN_SECRET_CHARS, min_chars))
@@ -183,9 +183,9 @@ def redact_secret_source_values(text: str) -> str:
     """Exact-substring scrub of the current profile's applied secret-source values."""
     if not _VALUES_BY_HOME or not isinstance(text, str) or not text:
         return text
-    from hermes_constants import hermes_home_key
+    from synapse_constants import synapse_home_key
 
-    for value in secret_source_values(hermes_home_key()):
+    for value in secret_source_values(synapse_home_key()):
         if value in text:
             text = text.replace(value, REDACTED_SECRET_SOURCE_VALUE)
     return text

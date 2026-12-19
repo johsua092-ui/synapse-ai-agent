@@ -5,7 +5,7 @@ import { $connectionsRegistry, sshRemoteProfile } from '@/store/connection-regis
 import { noteRosterAnswered } from '@/store/connection-sockets'
 
 // The union agent roster — every profile on every registered gateway — as
-// Electron enumerates it over REST/SSH (`hermes:agents:roster`). Bot Mode and
+// Electron enumerates it over REST/SSH (`synapse:agents:roster`). Bot Mode and
 // the Capabilities scope selector already read it; the Sessions profile rail
 // is its third consumer. Fetched on demand only (mount / focus / registry
 // change), never on a timer: the multi-connection docs rule out periodic
@@ -163,7 +163,7 @@ export function reconcileFleetRoster(
 }
 
 export async function refreshFleetRoster(options: { force?: boolean } = {}): Promise<void> {
-  const bridge = window.hermesDesktop?.getAgentRoster
+  const bridge = window.synapseDesktop?.getAgentRoster
 
   if (!bridge) {
     return

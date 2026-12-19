@@ -6,7 +6,7 @@ import subprocess
 import sys
 
 import pytest
-from tests.fixtures.child_env import hermes_child_env
+from tests.fixtures.child_env import synapse_child_env
 
 
 @pytest.mark.parametrize('kind', ['approval', 'clarify'])
@@ -15,8 +15,8 @@ def test_fresh_local_session_owns_execution_across_viewers(tmp_path, kind):
     home, state = tmp_path / 'home', tmp_path / 'state'
     home.mkdir()
     state.mkdir()
-    env = hermes_child_env(('PATH', 'SYSTEMROOT', 'LANG', 'TZ'))
-    env.update(HOME=str(home), USERPROFILE=str(home), HERMES_HOME=str(state), PYTHONPATH=str(repo))
+    env = synapse_child_env(('PATH', 'SYSTEMROOT', 'LANG', 'TZ'))
+    env.update(HOME=str(home), USERPROFILE=str(home), SYNAPSE_HOME=str(state), PYTHONPATH=str(repo))
     result = subprocess.run(
         [sys.executable, str(Path(__file__).parent / 'fixtures' / 'local_session_peer.py'), kind],
         cwd=tmp_path, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=100, check=False)

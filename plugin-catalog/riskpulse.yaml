@@ -6,7 +6,7 @@ maintainer: Oko300
 tier: community
 category: tools
 version: "0.1.0"
-requires_hermes: ">=0.21.0"
+requires_synapse: ">=0.21.0"
 capabilities:
   provides_tools:
     - analyze_8k_risk

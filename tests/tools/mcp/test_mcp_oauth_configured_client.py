@@ -14,7 +14,7 @@ from urllib.parse import parse_qs, urlsplit
 import pytest
 
 from tests.tools.mcp.fixtures import reset_mcp_state
-from tools.mcp.auth import HermesTokenStorage, login_device, prepare_oauth_config
+from tools.mcp.auth import SynapseTokenStorage, login_device, prepare_oauth_config
 from tools.mcp.auth.flows import OAuthNonInteractiveError
 
 pytest.importorskip("mcp.client.auth.oauth2")
@@ -34,10 +34,10 @@ class _MovingAuthServer:
 
     MCP_URL, SECRET = "https://mcp.example.com/mcp", "s3cret-configured"
 
-    def __init__(self, hermes_home, monkeypatch, name: str = "srv") -> None:
+    def __init__(self, synapse_home, monkeypatch, name: str = "srv") -> None:
         import httpx2
 
-        self.httpx2, self.home, self.name = httpx2, hermes_home, name
+        self.httpx2, self.home, self.name = httpx2, synapse_home, name
         self.current: str | None = "https://as1.example.com"
         self.serve_metadata = True
         self.issuer_path = ""  # appended to the metadata issuer: a path-scoped issuer
@@ -110,7 +110,7 @@ class _MovingAuthServer:
 
     def provider(self, **oauth_extra):
         from mcp.shared.auth import AuthorizationCodeResult
-        from tools.mcp.auth.coordinator import HermesMCPOAuthProvider, build_provider_kwargs
+        from tools.mcp.auth.coordinator import SynapseMCPOAuthProvider, build_provider_kwargs
 
         oauth = {**self._configured_oauth(), **oauth_extra}
         cfg, storage = prepare_oauth_config(self.name, self.MCP_URL, oauth)
@@ -126,8 +126,8 @@ class _MovingAuthServer:
                                            iss=seen["iss"] if self.serve_metadata else None)
 
         kwargs.update(redirect_handler=redirect, callback_handler=callback)
-        return HermesMCPOAuthProvider(server_name=self.name, server_url=self.MCP_URL,
-                                      hermes_home=str(self.home.path), **kwargs)
+        return SynapseMCPOAuthProvider(server_name=self.name, server_url=self.MCP_URL,
+                                      synapse_home=str(self.home.path), **kwargs)
 
     def connect(self, provider=None) -> None:
         async def _get() -> None:
@@ -136,31 +136,31 @@ class _MovingAuthServer:
 
         asyncio.run(_get())
 
-    def login_wipe(self) -> None:  # what `hermes mcp login` clears before its flow
-        HermesTokenStorage(self.name).remove(keep_metadata=True)
+    def login_wipe(self) -> None:  # what `synapse mcp login` clears before its flow
+        SynapseTokenStorage(self.name).remove(keep_metadata=True)
 
-    def device_login(self) -> None:  # `hermes mcp login --flow device`: unlike the browser flow, no wipe first
+    def device_login(self) -> None:  # `synapse mcp login --flow device`: unlike the browser flow, no wipe first
         asyncio.run(login_device(self.name, self.MCP_URL, self._configured_oauth()))
 
     def _configured_oauth(self) -> dict:
         return {"client_id": "configured", "client_secret": self.configured_secret} if self.configured_client else {}
 
     def forget_binding_as_before_the_fix(self, *, connected_since: bool = True) -> None:
-        """Reduce the stored state to what a Hermes from before configured-client bindings wrote. Its
+        """Reduce the stored state to what a Synapse from before configured-client bindings wrote. Its
         device login stamps an ``issuer`` on the client record, which its next connect rewrites away."""
-        storage = HermesTokenStorage(self.name)
+        storage = SynapseTokenStorage(self.name)
         storage._client_binding_path().unlink()
         stripped = ((storage._client_info_path(), "issuer"),) if connected_since else ()
-        for path, key in (*stripped, (storage._tokens_path(), "hermes_issuer")):
+        for path, key in (*stripped, (storage._tokens_path(), "synapse_issuer")):
             data = json.loads(path.read_text())
             data.pop(key, None)
             path.write_text(json.dumps(data))
 
     def forget_metadata(self) -> None:  # e.g. a sign-in whose retried request failed before it was saved
-        HermesTokenStorage(self.name)._meta_path().unlink()
+        SynapseTokenStorage(self.name)._meta_path().unlink()
 
     def expire_tokens(self) -> None:
-        tokens = HermesTokenStorage(self.name)._tokens_path()
+        tokens = SynapseTokenStorage(self.name)._tokens_path()
         tokens.write_text(json.dumps({**json.loads(tokens.read_text()), "expires_at": 0, "expires_in": 0}))
 
     def secret_posts_outside(self, allowed: str) -> list[tuple[str, str, bool]]:
@@ -191,12 +191,12 @@ class _FlakyDiscoveryServer(_MovingAuthServer):
         return super()._handle(request)
 
 
-def test_configured_client_secret_is_never_sent_to_another_authorization_server(hermes_home, monkeypatch) -> None:
+def test_configured_client_secret_is_never_sent_to_another_authorization_server(synapse_home, monkeypatch) -> None:
     """A configured ``oauth.client_id``/``client_secret`` signs in once with AS1. When the MCP server
     later names AS2, no ``/token`` POST to AS2 carries the secret (a new client is registered there):
-    not on a live reconnect, not after ``hermes mcp login`` wipes stored state, not after a restart.
+    not on a live reconnect, not after ``synapse mcp login`` wipes stored state, not after a restart.
     Back at AS1 the configured client signs in again."""
-    srv = _MovingAuthServer(hermes_home, monkeypatch)
+    srv = _MovingAuthServer(synapse_home, monkeypatch)
     live = srv.provider()
     srv.connect(live)
     assert srv.token_posts == [("https://as1.example.com", "configured", True)]
@@ -217,12 +217,12 @@ def test_configured_client_secret_is_never_sent_to_another_authorization_server(
     assert srv.token_posts[-1] == ("https://as1.example.com", "configured", True)
 
 
-def test_configured_client_binding_covers_servers_without_prm_and_pre_binding_sign_ins(hermes_home, monkeypatch) -> None:
+def test_configured_client_binding_covers_servers_without_prm_and_pre_binding_sign_ins(synapse_home, monkeypatch) -> None:
     """The secret stays home on the two paths a binding made only from PRM at sign-in would miss: a
     server with no protected-resource metadata (its own origin is the authorization server), and a
     client signed in before bindings existed (refreshes never bind; its tokens' recorded issuer does)."""
     for name, serve_metadata in (("legacy", True), ("legacy_no_metadata", False)):
-        legacy = _MovingAuthServer(hermes_home, monkeypatch, name=name)
+        legacy = _MovingAuthServer(synapse_home, monkeypatch, name=name)
         legacy.current, legacy.serve_metadata = None, serve_metadata
         live = legacy.provider()
         legacy.connect(live)
@@ -236,10 +236,10 @@ def test_configured_client_binding_covers_servers_without_prm_and_pre_binding_si
     as1, as2 = "https://as1.example.com", "https://as2.example.com"
     for name, moved_to, login_first in (("upgraded", as1, False), ("upgraded_moved", as2, False),
                                         ("upgraded_login", as2, True), ("upgraded_to_no_prm", None, False)):
-        srv = _MovingAuthServer(hermes_home, monkeypatch, name=name)
+        srv = _MovingAuthServer(synapse_home, monkeypatch, name=name)
         srv.connect()
-        storage = HermesTokenStorage(name)
-        storage._client_binding_path().unlink()  # the state a pre-binding Hermes left behind
+        storage = SynapseTokenStorage(name)
+        storage._client_binding_path().unlink()  # the state a pre-binding Synapse left behind
         client = json.loads(storage._client_info_path().read_text())
         client.pop("issuer")
         storage._client_info_path().write_text(json.dumps(client))
@@ -257,9 +257,9 @@ def test_configured_client_binding_covers_servers_without_prm_and_pre_binding_si
         assert srv.token_posts[-1] == (as1, "configured", True), name
 
 
-def test_configured_client_binding_covers_device_sign_ins_and_resets_on_remove(hermes_home, monkeypatch) -> None:
+def test_configured_client_binding_covers_device_sign_ins_and_resets_on_remove(synapse_home, monkeypatch) -> None:
     import argparse
-    from hermes_cli.mcp_config import _remove_mcp_server, _save_mcp_server, cmd_mcp_remove
+    from synapse_cli.mcp_config import _remove_mcp_server, _save_mcp_server, cmd_mcp_remove
 
     as1, as2, origin = "https://as1.example.com", "https://as2.example.com", "https://mcp.example.com"
     tenant_a, tenant_b = f"{as1}/tenant-a", f"{as1}/tenant-b"  # two authorization servers on one host
@@ -271,7 +271,7 @@ def test_configured_client_binding_covers_device_sign_ins_and_resets_on_remove(h
             ("device_before_the_fix_path_issuer_not_yet_connected", None, "/oauth", "fresh", as2),
             ("device_before_the_fix_other_tenant", tenant_a, "", "connected", tenant_b),
             ("device_before_the_fix_other_tenant_not_yet_connected", tenant_a, "", "fresh", tenant_b)):
-        srv = _MovingAuthServer(hermes_home, monkeypatch, name=name)
+        srv = _MovingAuthServer(synapse_home, monkeypatch, name=name)
         srv.current, srv.issuer_path = first_at, issuer_path
         srv.device_login()
         assert srv.token_posts[-1] == (first_at or origin, "configured", True), name
@@ -281,7 +281,7 @@ def test_configured_client_binding_covers_device_sign_ins_and_resets_on_remove(h
         srv.device_login()
         assert srv.secret_posts_outside(first_at or origin) == [], name
         signed_in = len(srv.token_posts)
-        srv.connect()  # the probe after `hermes mcp login`: the device sign-in it just made is kept
+        srv.connect()  # the probe after `synapse mcp login`: the device sign-in it just made is kept
         assert len(srv.token_posts) == signed_in, name
         srv.current, srv.issuer_path = first_at, issuer_path
         srv.device_login()
@@ -290,7 +290,7 @@ def test_configured_client_binding_covers_device_sign_ins_and_resets_on_remove(h
     # The resource origin as its own server, advertised by PRM as a root issuer with a trailing slash or
     # implied without PRM (no slash), is one server: the device flow keeps the configured client there.
     for name, first_at, then in (("origin_prm_then_none", f"{origin}/", None),):
-        srv = _MovingAuthServer(hermes_home, monkeypatch, name=name)
+        srv = _MovingAuthServer(synapse_home, monkeypatch, name=name)
         srv.current = first_at
         srv.device_login()
         srv.current = then
@@ -299,7 +299,7 @@ def test_configured_client_binding_covers_device_sign_ins_and_resets_on_remove(h
 
     # Evidence that names another server stays evidence after a browser sign-in there registers a new
     # client: back on its own host without PRM, the configured client signs in again.
-    srv = _MovingAuthServer(hermes_home, monkeypatch, name="device_before_the_fix_browser_elsewhere")
+    srv = _MovingAuthServer(synapse_home, monkeypatch, name="device_before_the_fix_browser_elsewhere")
     srv.current, srv.issuer_path = None, "/oauth"
     srv.device_login()
     srv.forget_binding_as_before_the_fix()
@@ -312,12 +312,12 @@ def test_configured_client_binding_covers_device_sign_ins_and_resets_on_remove(h
     assert srv.token_posts[-1] == (origin, "configured", True)
 
     # Evidence on the tokens needs no discovery cache: an unreadable one must not block the sign-in.
-    srv = _MovingAuthServer(hermes_home, monkeypatch, name="unreadable_cache")
+    srv = _MovingAuthServer(synapse_home, monkeypatch, name="unreadable_cache")
     srv.device_login()
     srv.forget_binding_as_before_the_fix()
-    storage = HermesTokenStorage("unreadable_cache")
+    storage = SynapseTokenStorage("unreadable_cache")
     storage._tokens_path().write_text(json.dumps({**json.loads(storage._tokens_path().read_text()),
-                                                  "hermes_issuer": as1}))
+                                                  "synapse_issuer": as1}))
     storage._meta_path().chmod(0)
     try:
         srv.current = as2
@@ -327,7 +327,7 @@ def test_configured_client_binding_covers_device_sign_ins_and_resets_on_remove(h
     assert srv.secret_posts_outside(as1) == []
 
     # Dashboard/TUI removal keeps the stored sign-in, so it must keep the tie too.
-    srv = _MovingAuthServer(hermes_home, monkeypatch, name="removed_in_dashboard")
+    srv = _MovingAuthServer(synapse_home, monkeypatch, name="removed_in_dashboard")
     assert _save_mcp_server("removed_in_dashboard", {"url": srv.MCP_URL})
     srv.connect()
     assert _remove_mcp_server("removed_in_dashboard")
@@ -336,14 +336,14 @@ def test_configured_client_binding_covers_device_sign_ins_and_resets_on_remove(h
     srv.connect()
     assert srv.secret_posts_outside(as1) == []
 
-    # `hermes mcp remove` is the documented reset: a re-added entry signs in fresh wherever it points.
-    srv = _MovingAuthServer(hermes_home, monkeypatch, name="removed")
+    # `synapse mcp remove` is the documented reset: a re-added entry signs in fresh wherever it points.
+    srv = _MovingAuthServer(synapse_home, monkeypatch, name="removed")
     assert _save_mcp_server("removed", {"url": srv.MCP_URL})
     srv.connect()
     srv.forget_binding_as_before_the_fix()
-    tokens = HermesTokenStorage("removed")._tokens_path()
-    tokens.write_text(json.dumps({**json.loads(tokens.read_text()), "hermes_issuer": as1}))
-    monkeypatch.setattr("hermes_cli.mcp_config._confirm", lambda *a, **k: True)
+    tokens = SynapseTokenStorage("removed")._tokens_path()
+    tokens.write_text(json.dumps({**json.loads(tokens.read_text()), "synapse_issuer": as1}))
+    monkeypatch.setattr("synapse_cli.mcp_config._confirm", lambda *a, **k: True)
     cmd_mcp_remove(argparse.Namespace(name="removed", as_json=True, yes=True))
     srv.current = as2
     srv.connect()
@@ -351,10 +351,10 @@ def test_configured_client_binding_covers_device_sign_ins_and_resets_on_remove(h
 
     # A device grant records its issuer as a browser one does: with the metadata cache gone, its refresh
     # token is not sent, with the configured secret, to the server the resource names now.
-    srv = _MovingAuthServer(hermes_home, monkeypatch, name="device_refresh_after_metadata_loss")
+    srv = _MovingAuthServer(synapse_home, monkeypatch, name="device_refresh_after_metadata_loss")
     srv.refresh_tokens = True
     srv.device_login()
-    storage = HermesTokenStorage("device_refresh_after_metadata_loss")
+    storage = SynapseTokenStorage("device_refresh_after_metadata_loss")
     storage._tokens_path().write_text(json.dumps({**json.loads(storage._tokens_path().read_text()),
                                                   "expires_at": 0}))
     storage._meta_path().unlink()
@@ -363,24 +363,24 @@ def test_configured_client_binding_covers_device_sign_ins_and_resets_on_remove(h
     assert srv.secret_posts_outside(as1) == []
 
     # The same for a client the device login registered itself: AS1's refresh token never goes to AS2.
-    srv = _MovingAuthServer(hermes_home, monkeypatch, name="dcr_device_refresh_after_metadata_loss")
+    srv = _MovingAuthServer(synapse_home, monkeypatch, name="dcr_device_refresh_after_metadata_loss")
     srv.refresh_tokens, srv.configured_client = True, False
     srv.device_login()
     srv.forget_metadata()
     srv.expire_tokens()
     srv.current = as2
-    with pytest.raises(OAuthNonInteractiveError):  # its grant is dropped; a device sign-in needs `hermes mcp login`
+    with pytest.raises(OAuthNonInteractiveError):  # its grant is dropped; a device sign-in needs `synapse mcp login`
         srv.connect(srv.provider(flow="device"))
     assert as2 not in [server for (server, _, _), grant in zip(srv.token_posts, srv.grants) if grant == "refresh_token"]
 
 
-def test_configured_client_device_login_after_a_move_survives_the_login_probe(hermes_home, monkeypatch) -> None:
-    """`hermes mcp login --flow device` probes the server right after login_device. A client the device
+def test_configured_client_device_login_after_a_move_survives_the_login_probe(synapse_home, monkeypatch) -> None:
+    """`synapse mcp login --flow device` probes the server right after login_device. A client the device
     login registered at the new server must survive that probe's provider build, and a root issuer that
     PRM lists with its trailing slash is the server bound without it (the SDK's ``issuers_match``)."""
     as1, as2, origin = "https://as1.example.com", "https://as2.example.com", "https://mcp.example.com"
     for name, sign_in in (("probe_device_before_the_fix", "device_login"), ("probe_browser_before_the_fix", "connect")):
-        srv = _MovingAuthServer(hermes_home, monkeypatch, name=name)
+        srv = _MovingAuthServer(synapse_home, monkeypatch, name=name)
         getattr(srv, sign_in)()
         srv.forget_binding_as_before_the_fix()
         srv.current = as2
@@ -388,7 +388,7 @@ def test_configured_client_device_login_after_a_move_survives_the_login_probe(he
         srv.connect(srv.provider(flow="device"))  # no sign-in left to do: a device provider can't start one
         assert srv.secret_posts_outside(as1) == [], name
 
-    srv = _MovingAuthServer(hermes_home, monkeypatch, name="device_prm_root_slash")
+    srv = _MovingAuthServer(synapse_home, monkeypatch, name="device_prm_root_slash")
     srv.current = None
     srv.device_login()
     srv.current = f"{origin}/"  # the server starts publishing PRM that names itself, slash kept as listed
@@ -398,7 +398,7 @@ def test_configured_client_device_login_after_a_move_survives_the_login_probe(he
     # Recorded evidence in another shape than the SDK compares (a path-scoped issuer on a server without
     # PRM, or a path-scoped server whose metadata its origin issues) refuses the client while the server
     # points elsewhere, and still settles once it points back.
-    srv = _MovingAuthServer(hermes_home, monkeypatch, name="device_before_the_fix_reconnected_while_moved")
+    srv = _MovingAuthServer(synapse_home, monkeypatch, name="device_before_the_fix_reconnected_while_moved")
     srv.current, srv.issuer_path = None, "/oauth"
     srv.device_login()
     srv.forget_binding_as_before_the_fix()
@@ -410,7 +410,7 @@ def test_configured_client_device_login_after_a_move_survives_the_login_probe(he
     assert srv.token_posts[-1] == (origin, "configured", True)
 
     tenant = f"{as1}/tenant"
-    srv = _MovingAuthServer(hermes_home, monkeypatch, name="origin_issued_tenant_reconnected_while_moved")
+    srv = _MovingAuthServer(synapse_home, monkeypatch, name="origin_issued_tenant_reconnected_while_moved")
     srv.current, srv.issued_by_origin = tenant, True
     srv.connect()
     srv.forget_binding_as_before_the_fix()
@@ -424,7 +424,7 @@ def test_configured_client_device_login_after_a_move_survives_the_login_probe(he
 
     # A registration at the new server that is handed the configured client_id string is not the configured client.
     for name, sign_in in (("echoed_client_id_device", "device_login"), ("echoed_client_id_browser", "connect")):
-        srv = _MovingAuthServer(hermes_home, monkeypatch, name=name)
+        srv = _MovingAuthServer(synapse_home, monkeypatch, name=name)
         srv.device_login()
         srv.forget_binding_as_before_the_fix()
         srv.current, srv.registered_client_id = as2, "configured"
@@ -436,7 +436,7 @@ def test_configured_client_device_login_after_a_move_survives_the_login_probe(he
     # A public configured client has no secret to tell the two apart: the echoed registration still does
     # not bind it, so a secret added to its config later never goes to the server it moved to.
     for name, sign_in in (("echoed_public_client_id_device", "device_login"), ("echoed_public_client_id_browser", "connect")):
-        srv = _MovingAuthServer(hermes_home, monkeypatch, name=name)
+        srv = _MovingAuthServer(synapse_home, monkeypatch, name=name)
         srv.configured_secret = None
         srv.device_login()
         srv.forget_binding_as_before_the_fix()
@@ -448,10 +448,10 @@ def test_configured_client_device_login_after_a_move_survives_the_login_probe(he
         assert srv.secret_posts_outside(as1) == [], name
 
     # The same holds for a provider that loads such a registration from disk: a long-running one whose
-    # stored state another process's `hermes mcp login` changed (the disk watch re-reads it), or one
+    # stored state another process's `synapse mcp login` changed (the disk watch re-reads it), or one
     # built before another provider in this process registered.
     for name, reload in (("echoed_public_client_id_reloaded", True), ("echoed_public_client_id_built_before", False)):
-        srv = _MovingAuthServer(hermes_home, monkeypatch, name=name)
+        srv = _MovingAuthServer(synapse_home, monkeypatch, name=name)
         srv.configured_secret = None
         srv.device_login()
         srv.forget_binding_as_before_the_fix()
@@ -470,8 +470,8 @@ def test_configured_client_device_login_after_a_move_survives_the_login_probe(he
         assert srv.secret_posts_outside(as1) == [], name
 
     # A provider that registered at the new server and then re-reads the configured record another
-    # process's `hermes mcp login` just wrote still presents it only to the server its evidence names.
-    srv = _MovingAuthServer(hermes_home, monkeypatch, name="registered_then_reloads_configured")
+    # process's `synapse mcp login` just wrote still presents it only to the server its evidence names.
+    srv = _MovingAuthServer(synapse_home, monkeypatch, name="registered_then_reloads_configured")
     srv.device_login()
     srv.forget_binding_as_before_the_fix()
     srv.current = as2
@@ -484,23 +484,23 @@ def test_configured_client_device_login_after_a_move_survives_the_login_probe(he
     assert srv.secret_posts_outside(as1) == []
 
 
-def test_configured_client_refresh_presents_the_secret_only_to_its_own_server(hermes_home, monkeypatch) -> None:
+def test_configured_client_refresh_presents_the_secret_only_to_its_own_server(synapse_home, monkeypatch) -> None:
     """A refresh authenticates with whatever client record is on disk and whatever server its tokens
-    name. `hermes mcp login` at an AS2 that hands its registration the configured client_id writes that
+    name. `synapse mcp login` at an AS2 that hands its registration the configured client_id writes that
     registration first and AS2's tokens only after the browser sign-in; a provider built in between
     rewrites the record as the configured client. AS2's refresh token must not then carry the configured
     secret to AS2. Refreshes at the configured client's own server, in every issuer shape, still do."""
     as1, as2, origin = "https://as1.example.com", "https://as2.example.com", "https://mcp.example.com"
     for name, before_the_fix in (("race_bound", False), ("race_before_the_fix", True)):
-        srv = _MovingAuthServer(hermes_home, monkeypatch, name=name)
+        srv = _MovingAuthServer(synapse_home, monkeypatch, name=name)
         srv.refresh_tokens = True
         srv.connect()
         if before_the_fix:
             srv.forget_binding_as_before_the_fix()
         srv.current, srv.registered_client_id = as2, "configured"
         srv.login_wipe()
-        srv.connect()  # `hermes mcp login`: the echoed registration at AS2, then AS2's tokens
-        tokens = HermesTokenStorage(name)._tokens_path()
+        srv.connect()  # `synapse mcp login`: the echoed registration at AS2, then AS2's tokens
+        tokens = SynapseTokenStorage(name)._tokens_path()
         as2_tokens = tokens.read_text()
         held = srv.provider()  # built between the registration write and the token write
         tokens.write_text(as2_tokens)
@@ -516,13 +516,13 @@ def test_configured_client_refresh_presents_the_secret_only_to_its_own_server(he
     # the refresh.
     tenant_a, tenant_b = f"{as1}/tenant-a", f"{as1}/tenant-b"
     for with_metadata in (False, True):
-        srv = _MovingAuthServer(hermes_home, monkeypatch, name=f"race_origin_issued_siblings_{with_metadata}")
+        srv = _MovingAuthServer(synapse_home, monkeypatch, name=f"race_origin_issued_siblings_{with_metadata}")
         srv.refresh_tokens, srv.current, srv.issued_by_origin = True, tenant_a, True
         srv.connect()
         srv.current, srv.registered_client_id = tenant_b, "configured"
         srv.login_wipe()
         srv.connect()
-        storage = HermesTokenStorage(srv.name)
+        storage = SynapseTokenStorage(srv.name)
         late = [storage._tokens_path(), *([storage._meta_path()] if with_metadata else [])]
         written = {path: path.read_text() for path in late}
         held = srv.provider()
@@ -542,19 +542,19 @@ def test_configured_client_refresh_presents_the_secret_only_to_its_own_server(he
     assert (srv.grants[-1], srv.token_posts[-1]) == ("refresh_token", (tenant_a, "configured", True))
     assert srv.secret_posts_outside(tenant_a) == []
 
-    # The same race through `hermes mcp login --flow device` at /tenant-b: its saved metadata says so.
-    srv = _MovingAuthServer(hermes_home, monkeypatch, name="race_origin_issued_siblings_device")
+    # The same race through `synapse mcp login --flow device` at /tenant-b: its saved metadata says so.
+    srv = _MovingAuthServer(synapse_home, monkeypatch, name="race_origin_issued_siblings_device")
     srv.refresh_tokens, srv.current, srv.issued_by_origin = True, tenant_a, True
     srv.connect()
     srv.current, srv.registered_client_id = tenant_b, "configured"
     srv.device_login()
-    storage = HermesTokenStorage(srv.name)
+    storage = SynapseTokenStorage(srv.name)
     written = {path: path.read_text() for path in (storage._tokens_path(), storage._meta_path())}
     held = srv.provider(flow="device")
     for path, text in written.items():
         path.write_text(text)
     srv.expire_tokens()
-    with pytest.raises(OAuthNonInteractiveError):  # the grant is dropped; a device sign-in needs `hermes mcp login`
+    with pytest.raises(OAuthNonInteractiveError):  # the grant is dropped; a device sign-in needs `synapse mcp login`
         srv.connect(held)
     assert srv.secret_posts_outside(tenant_a) == []
 
@@ -563,7 +563,7 @@ def test_configured_client_refresh_presents_the_secret_only_to_its_own_server(he
     # /tenant-b, the secret goes to /tenant-a neither in a sign-in nor, once another process signed in at
     # /tenant-b again, in a background refresh.
     for name, interactive in (("stale_document_sign_in", True), ("stale_document_gateway", False)):
-        srv = _FlakyDiscoveryServer(hermes_home, monkeypatch, name=name)
+        srv = _FlakyDiscoveryServer(synapse_home, monkeypatch, name=name)
         srv.refresh_tokens, srv.issued_by_origin, srv.current = True, True, tenant_b
         srv.connect()
         srv.forget_metadata()
@@ -597,11 +597,11 @@ def test_configured_client_refresh_presents_the_secret_only_to_its_own_server(he
             ("refresh_origin_issued_tenant", f"{as1}/tenant", "", True, "browser"),
             ("refresh_device", as1, "", False, "device"), ("refresh_device_no_prm_path_issuer", None, "/oauth", False, "device")):
         for state in ("bound", "evidence_from_tokens", "evidence_from_metadata"):
-            srv = _MovingAuthServer(hermes_home, monkeypatch, name=f"{name}_{state}")
+            srv = _MovingAuthServer(synapse_home, monkeypatch, name=f"{name}_{state}")
             srv.refresh_tokens, srv.current, srv.issuer_path, srv.issued_by_origin = True, current, issuer_path, by_origin
             srv.device_login() if flow == "device" else srv.connect()
             if state == "evidence_from_tokens":
-                HermesTokenStorage(srv.name)._client_binding_path().unlink()
+                SynapseTokenStorage(srv.name)._client_binding_path().unlink()
             elif state == "evidence_from_metadata":
                 srv.forget_binding_as_before_the_fix()
             if state != "bound":
@@ -615,7 +615,7 @@ def test_configured_client_refresh_presents_the_secret_only_to_its_own_server(he
     # (that path checks no issuer): the configured client signs in there, again after an upgrade, and
     # refreshes (@BearHuddleston).
     for state in ("bound", "before_the_fix_then_login"):
-        srv = _MovingAuthServer(hermes_home, monkeypatch, name=f"refresh_device_no_prm_issuer_elsewhere_{state}")
+        srv = _MovingAuthServer(synapse_home, monkeypatch, name=f"refresh_device_no_prm_issuer_elsewhere_{state}")
         srv.refresh_tokens, srv.current, srv.metadata_issuer = True, None, "https://auth.other.example"
         srv.device_login()
         if state != "bound":
@@ -624,7 +624,7 @@ def test_configured_client_refresh_presents_the_secret_only_to_its_own_server(he
         srv.expire_tokens()
         srv.connect(srv.provider(flow="device"))
         assert (srv.grants[-1], srv.token_posts[-1]) == ("refresh_token", (origin, "configured", True)), state
-        assert HermesTokenStorage(srv.name).configured_client_issuer("configured") == "https://auth.other.example", state
+        assert SynapseTokenStorage(srv.name).configured_client_issuer("configured") == "https://auth.other.example", state
 
     # That issuer is what the client is bound to: when the origin's metadata later names yet another host,
     # a device login there registers a client of its own and the configured secret stays home.
@@ -633,7 +633,7 @@ def test_configured_client_refresh_presents_the_secret_only_to_its_own_server(he
     assert srv.token_posts[-1] == (origin, "dcr-mcp.example.com", False)  # the mock serves every token endpoint on the origin
 
 
-def test_configured_client_binding_is_never_replaced_by_evidence_from_a_concurrent_build(hermes_home, monkeypatch) -> None:
+def test_configured_client_binding_is_never_replaced_by_evidence_from_a_concurrent_build(synapse_home, monkeypatch) -> None:
     """A provider build records a pre-binding sign-in's evidence while another process finishes a sign-in
     and binds the client. Whatever the interleaving, the binding survives: evidence from metadata that
     names only the shared host would otherwise let a later sign-in at a sibling server take the secret.
@@ -643,20 +643,20 @@ def test_configured_client_binding_is_never_replaced_by_evidence_from_a_concurre
     serializes them."""
     import threading
 
-    import hermes_cli.auth as auth_mod
+    import synapse_cli.auth as auth_mod
     from tests.waiting import wait_until
 
     tenant_a, tenant_b = "https://as1.example.com/tenant-a", "https://as1.example.com/tenant-b"
-    srv = _MovingAuthServer(hermes_home, monkeypatch, name="evidence_race")
+    srv = _MovingAuthServer(synapse_home, monkeypatch, name="evidence_race")
     srv.current, srv.issued_by_origin = tenant_a, True
     srv.connect()
     srv.forget_binding_as_before_the_fix()  # signed in before bindings existed: evidence comes from .meta.json
-    load, kernel_lock = HermesTokenStorage.load_oauth_metadata, auth_mod._kernel_lock
+    load, kernel_lock = SynapseTokenStorage.load_oauth_metadata, auth_mod._kernel_lock
     peer: list[threading.Thread] = []
     peer_settled = threading.Event()  # the peer has bound, or is blocked on the lock the capture holds
 
     def peer_binds() -> None:
-        HermesTokenStorage(srv.name).bind_configured_client("configured", tenant_a)
+        SynapseTokenStorage(srv.name).bind_configured_client("configured", tenant_a)
         peer_settled.set()
 
     def kernel_lock_noting_contention(lock_file, acquire):
@@ -675,44 +675,44 @@ def test_configured_client_binding_is_never_replaced_by_evidence_from_a_concurre
         return load(storage)
 
     monkeypatch.setattr(auth_mod, "_kernel_lock", kernel_lock_noting_contention)
-    monkeypatch.setattr(HermesTokenStorage, "load_oauth_metadata", load_while_a_peer_binds)
+    monkeypatch.setattr(SynapseTokenStorage, "load_oauth_metadata", load_while_a_peer_binds)
     srv.provider()
     peer[0].join(timeout=10)
     assert not peer[0].is_alive()
-    monkeypatch.setattr(HermesTokenStorage, "load_oauth_metadata", load)
-    assert HermesTokenStorage(srv.name).configured_client_issuer("configured") == tenant_a
+    monkeypatch.setattr(SynapseTokenStorage, "load_oauth_metadata", load)
+    assert SynapseTokenStorage(srv.name).configured_client_issuer("configured") == tenant_a
     srv.current = tenant_b
     srv.login_wipe()
     srv.connect()
     assert srv.secret_posts_outside(tenant_a) == []
 
 
-def test_configured_client_metadata_cached_before_its_server_was_recorded(hermes_home, monkeypatch) -> None:
-    """A ``.meta.json`` an older Hermes saved records no server. Its document is fetched again where the
+def test_configured_client_metadata_cached_before_its_server_was_recorded(synapse_home, monkeypatch) -> None:
+    """A ``.meta.json`` an older Synapse saved records no server. Its document is fetched again where the
     issuer alone cannot name the bound server (origin-issued sibling servers), and gains the server at the
     next sign-in otherwise; either way the configured client keeps refreshing at its own server."""
     as1 = "https://as1.example.com"
     for name, current, by_origin in (("legacy_cache_plain", as1, False), ("legacy_cache_origin_issued", f"{as1}/tenant-a", True)):
-        srv = _MovingAuthServer(hermes_home, monkeypatch, name=name)
+        srv = _MovingAuthServer(synapse_home, monkeypatch, name=name)
         srv.refresh_tokens, srv.current, srv.issued_by_origin = True, current, by_origin
         srv.connect()
-        storage = HermesTokenStorage(name)
+        storage = SynapseTokenStorage(name)
         meta = json.loads(storage._meta_path().read_text())
-        meta.pop("hermes_server")
+        meta.pop("synapse_server")
         storage._meta_path().write_text(json.dumps(meta))
         srv.expire_tokens()
         srv.connect()
         assert (srv.grants[-1], srv.token_posts[-1]) == ("refresh_token", (current, "configured", True)), name
-        srv.login_wipe()  # `hermes mcp login` keeps the metadata; its discovery finds the same document
+        srv.login_wipe()  # `synapse mcp login` keeps the metadata; its discovery finds the same document
         srv.connect()
         storage.load_oauth_metadata()
         assert storage.loaded_metadata_server == (True, current), name
 
 
-def test_removing_a_server_that_never_signed_in_writes_nothing(hermes_home) -> None:
-    """`hermes mcp remove` forgets the configured-client binding of every server, stdio ones included:
+def test_removing_a_server_that_never_signed_in_writes_nothing(synapse_home) -> None:
+    """`synapse mcp remove` forgets the configured-client binding of every server, stdio ones included:
     one that never signed in leaves no token directory or lock behind."""
-    storage = HermesTokenStorage("never_signed_in")
+    storage = SynapseTokenStorage("never_signed_in")
     storage.forget_configured_client()
     storage.remove()
     assert not storage._client_binding_path().parent.exists()
@@ -720,7 +720,7 @@ def test_removing_a_server_that_never_signed_in_writes_nothing(hermes_home) -> N
 
 def _stale_sibling_cache_then_sign_in(srv, tenant_a: str, tenant_b: str):
     """Bound to /tenant-b, a provider that cannot sign in meets a PRM flap to /tenant-a, which leaves
-    /tenant-a's document saved. `hermes mcp login` then signs in at /tenant-b again, but its retried
+    /tenant-a's document saved. `synapse mcp login` then signs in at /tenant-b again, but its retried
     request fails before the metadata is saved: fresh /tenant-b tokens on disk, /tenant-a's cache kept.
     Returns that non-interactive provider, which still holds /tenant-a's document."""
     srv.refresh_tokens, srv.issued_by_origin, srv.current = True, True, tenant_b
@@ -744,21 +744,21 @@ def _stale_sibling_cache_then_sign_in(srv, tenant_a: str, tenant_b: str):
     return gateway
 
 
-def test_configured_client_grant_after_a_sign_in_over_a_stale_sibling_cache(hermes_home, monkeypatch) -> None:
+def test_configured_client_grant_after_a_sign_in_over_a_stale_sibling_cache(synapse_home, monkeypatch) -> None:
     """A sign-in at the bound /tenant-b whose retried request failed leaves its fresh grant with an older
-    /tenant-a document on disk (labelled, or saved by a Hermes from before the label). The next start, or
+    /tenant-a document on disk (labelled, or saved by a Synapse from before the label). The next start, or
     the running provider re-reading the grant, keeps that grant and refreshes it at /tenant-b; the
     configured secret never goes to /tenant-a."""
     as1 = "https://as1.example.com"
     tenant_a, tenant_b = f"{as1}/tenant-a", f"{as1}/tenant-b"
     for name, label, reader in (("stale_cache_restart", True, "restart"), ("stale_cache_gateway", True, "gateway"),
                                 ("stale_unlabelled_cache_restart", False, "restart")):
-        srv = _FlakyDiscoveryServer(hermes_home, monkeypatch, name=name)
+        srv = _FlakyDiscoveryServer(synapse_home, monkeypatch, name=name)
         gateway = _stale_sibling_cache_then_sign_in(srv, tenant_a, tenant_b)
-        storage = HermesTokenStorage(name)
+        storage = SynapseTokenStorage(name)
         if not label:
             meta = json.loads(storage._meta_path().read_text())
-            meta.pop("hermes_server")
+            meta.pop("synapse_server")
             storage._meta_path().write_text(json.dumps(meta))
         fresh = json.loads(storage._tokens_path().read_text())["refresh_token"]
         provider = gateway if reader == "gateway" else srv.provider()
@@ -772,18 +772,18 @@ def test_configured_client_grant_after_a_sign_in_over_a_stale_sibling_cache(herm
         assert srv.secret_posts_outside(tenant_b) == [], name
 
 
-def test_configured_client_upgrade_with_an_unlabelled_sibling_cache(hermes_home, monkeypatch) -> None:
-    """A Hermes from before the label saved /tenant-a's origin-issued document. After the upgrade, a sign-in
+def test_configured_client_upgrade_with_an_unlabelled_sibling_cache(synapse_home, monkeypatch) -> None:
+    """A Synapse from before the label saved /tenant-a's origin-issued document. After the upgrade, a sign-in
     at /tenant-b whose retried request failed leaves that cache under the fresh grant: the refresh goes to
     /tenant-b, never to /tenant-a with the configured secret."""
     as1 = "https://as1.example.com"
     tenant_a, tenant_b = f"{as1}/tenant-a", f"{as1}/tenant-b"
-    srv = _FlakyDiscoveryServer(hermes_home, monkeypatch, name="unlabelled_upgrade")
+    srv = _FlakyDiscoveryServer(synapse_home, monkeypatch, name="unlabelled_upgrade")
     srv.refresh_tokens, srv.issued_by_origin, srv.current, srv.configured_client = True, True, tenant_a, False
     srv.connect()
-    storage = HermesTokenStorage(srv.name)
+    storage = SynapseTokenStorage(srv.name)
     meta = json.loads(storage._meta_path().read_text())
-    meta.pop("hermes_server")
+    meta.pop("synapse_server")
     storage.remove()
     storage._meta_path().write_text(json.dumps(meta))
     srv.configured_client, srv.current, srv.drop_retried = True, tenant_b, True
@@ -807,7 +807,7 @@ def _without_redirect_iss(provider):
     return provider
 
 
-def test_configured_client_refresh_without_saved_metadata(hermes_home, monkeypatch) -> None:
+def test_configured_client_refresh_without_saved_metadata(synapse_home, monkeypatch) -> None:
     """With no saved authorization-server metadata, a provider fetches it before refreshing. A document
     that claims the configured client's own server while it is served for another (its token endpoint is
     that other server's) never gets the secret."""
@@ -815,11 +815,11 @@ def test_configured_client_refresh_without_saved_metadata(hermes_home, monkeypat
     as1, as2 = "https://as1.example.com", "https://as2.example.com"
     for name, moved_to, before_the_fix in (("forged_prm", as2, False), ("forged_prm_before_the_fix", as2, True),
                                            ("forged_no_prm", None, False), ("forged_no_prm_before_the_fix", None, True)):
-        srv = _MovingAuthServer(hermes_home, monkeypatch, name=name)
+        srv = _MovingAuthServer(synapse_home, monkeypatch, name=name)
         srv.refresh_tokens = True
         srv.connect()
         if before_the_fix:  # a browser sign-in from before bindings existed: its tokens name the server
-            HermesTokenStorage(name)._client_binding_path().unlink()
+            SynapseTokenStorage(name)._client_binding_path().unlink()
         srv.forget_metadata()
         srv.current, srv.metadata_issuer = moved_to, as1
         srv.expire_tokens()
@@ -834,7 +834,7 @@ def test_configured_client_refresh_without_saved_metadata(hermes_home, monkeypat
             ("refetched_origin_issued", f"{as1}/tenant", "", True, None, "browser"),
             ("refetched_entra_template", tenant, "", False, "https://login.microsoftonline.com/{tenantid}/v2.0", "browser"),
             ("refetched_no_prm_path_issuer", None, "/oauth", False, None, "device")):
-        srv = _MovingAuthServer(hermes_home, monkeypatch, name=name)
+        srv = _MovingAuthServer(synapse_home, monkeypatch, name=name)
         srv.refresh_tokens, srv.current, srv.issuer_path, srv.issued_by_origin = True, current, issuer_path, by_origin
         srv.metadata_issuer = issuer
         srv.device_login() if flow == "device" else srv.connect(_without_redirect_iss(srv.provider()))
@@ -846,11 +846,11 @@ def test_configured_client_refresh_without_saved_metadata(hermes_home, monkeypat
 
 
 
-def test_configured_client_keeps_its_grant_when_discovery_fails_at_start(hermes_home, monkeypatch) -> None:
+def test_configured_client_keeps_its_grant_when_discovery_fails_at_start(synapse_home, monkeypatch) -> None:
     """Without saved metadata and with discovery down for now, the refresh target is only the SDK's guess:
     the stored grant survives, and refreshes at its own server once discovery is back."""
     as1 = "https://as1.example.com"
-    srv = _MovingAuthServer(hermes_home, monkeypatch, name="discovery_down_at_start")
+    srv = _MovingAuthServer(synapse_home, monkeypatch, name="discovery_down_at_start")
     srv.refresh_tokens = True
     srv.connect()
     srv.forget_metadata()
@@ -858,7 +858,7 @@ def test_configured_client_keeps_its_grant_when_discovery_fails_at_start(hermes_
     srv.discovery_down = True
     held = srv.provider()
     asyncio.run(held._initialize())  # a gateway starting before the network is up
-    assert json.loads(HermesTokenStorage(srv.name)._tokens_path().read_text()).get("refresh_token")
+    assert json.loads(SynapseTokenStorage(srv.name)._tokens_path().read_text()).get("refresh_token")
     srv.discovery_down = False
     srv.connect(held)  # the same provider, once the network is back
     assert (srv.grants[-1], srv.token_posts[-1]) == ("refresh_token", (as1, "configured", True))
@@ -883,18 +883,18 @@ def test_configured_client_keeps_its_grant_when_discovery_fails_at_start(hermes_
     assert held.context.current_tokens.refresh_token
 
 
-def test_configured_client_refreshes_at_an_entra_multi_tenant_endpoint(hermes_home, monkeypatch) -> None:
+def test_configured_client_refreshes_at_an_entra_multi_tenant_endpoint(synapse_home, monkeypatch) -> None:
     """Entra's /common and /organizations documents name the {tenantid} template as their issuer: the
     configured client refreshes there, bound or signed in before bindings existed."""
     for endpoint in ("common", "organizations"):
         for state in ("bound", "evidence_from_tokens", "evidence_from_metadata"):
             advertised = f"https://login.microsoftonline.com/{endpoint}/v2.0"
-            srv = _MovingAuthServer(hermes_home, monkeypatch, name=f"entra_{endpoint}_{state}")
+            srv = _MovingAuthServer(synapse_home, monkeypatch, name=f"entra_{endpoint}_{state}")
             srv.refresh_tokens, srv.current = True, advertised
             srv.metadata_issuer = "https://login.microsoftonline.com/{tenantid}/v2.0"
             srv.connect(_without_redirect_iss(srv.provider()))
             if state == "evidence_from_tokens":
-                HermesTokenStorage(srv.name)._client_binding_path().unlink()
+                SynapseTokenStorage(srv.name)._client_binding_path().unlink()
             elif state == "evidence_from_metadata":
                 srv.forget_binding_as_before_the_fix()
             if state != "bound":
@@ -904,12 +904,12 @@ def test_configured_client_refreshes_at_an_entra_multi_tenant_endpoint(hermes_ho
             assert (srv.grants[-1], srv.token_posts[-1]) == ("refresh_token", (advertised, "configured", True)), (endpoint, state)
 
 
-def test_configured_client_record_keeps_its_mark_through_the_auth_method_rewrite(hermes_home, monkeypatch) -> None:
+def test_configured_client_record_keeps_its_mark_through_the_auth_method_rewrite(synapse_home, monkeypatch) -> None:
     """A configured secret with ``token_endpoint_auth_method: none`` makes every provider build write the
     record with that method and its first read rewrite it (a secret needs ``client_secret_post``). A
     provider that reads the record only after another one rewrote it must still take it for the
     configured client, and bind it when it signs in."""
-    srv = _MovingAuthServer(hermes_home, monkeypatch, name="coerced")
+    srv = _MovingAuthServer(synapse_home, monkeypatch, name="coerced")
     srv.connect(srv.provider(token_endpoint_auth_method="none"))
     srv.forget_binding_as_before_the_fix()  # signed in before bindings existed
     held = srv.provider(token_endpoint_auth_method="none")  # built, not yet used
@@ -917,4 +917,4 @@ def test_configured_client_record_keeps_its_mark_through_the_auth_method_rewrite
     srv.expire_tokens()
     srv.connect(held)  # its first read is the rewritten record; it signs in again
     assert srv.token_posts == [("https://as1.example.com", "configured", True)] * 2
-    assert HermesTokenStorage("coerced").configured_client_issuer("configured") == "https://as1.example.com"
+    assert SynapseTokenStorage("coerced").configured_client_issuer("configured") == "https://as1.example.com"

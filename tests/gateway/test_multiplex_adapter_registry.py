@@ -33,7 +33,7 @@ class TestCredentialFingerprint:
         import hashlib
 
         valid, odd = _FakeAdapter("tok"), _FakeAdapter("tok\ud800")
-        assert GatewayRunner._adapter_credential_fingerprint(valid) == hashlib.sha256(b"hermes-mux:tok").hexdigest()[:16]
+        assert GatewayRunner._adapter_credential_fingerprint(valid) == hashlib.sha256(b"synapse-mux:tok").hexdigest()[:16]
         assert GatewayRunner._adapter_credential_fingerprint(odd)
         photon = types.SimpleNamespace(_sidecar_bind="0.0.0.0", _sidecar_port=float("inf"))
         assert GatewayRunner._adapter_listener_claim(Platform("photon"), photon) is None
@@ -257,7 +257,7 @@ def _install_secondary_reconnect_context(
 
     monkeypatch.setattr(gateway_run, "_profile_runtime_scope", fake_scope)
     monkeypatch.setattr(
-        "hermes_cli.profiles.get_profile_dir", lambda name: Path("/profiles") / name
+        "synapse_cli.profiles.get_profile_dir", lambda name: Path("/profiles") / name
     )
     monkeypatch.setattr(
         "gateway.config.load_gateway_config",
@@ -277,10 +277,10 @@ def _stub_secondary_start(monkeypatch, runner):
     async def connect(adapter, platform):
         return True
 
-    monkeypatch.setattr("hermes_cli.env_loader.hydrate_profile_secret_sources", lambda h: {})
+    monkeypatch.setattr("synapse_cli.env_loader.hydrate_profile_secret_sources", lambda h: {})
     monkeypatch.setattr(gateway_run, "_load_gateway_config", dict)
     monkeypatch.setattr(runner, "_snapshot_profile_busy_modes", lambda *a, **k: None)
-    monkeypatch.setattr("hermes_cli.plugins.discover_plugins", lambda: None)
+    monkeypatch.setattr("synapse_cli.plugins.discover_plugins", lambda: None)
     monkeypatch.setattr(runner, "_connect_initial_adapter_with_timeout", connect)
 
 
@@ -323,13 +323,13 @@ class TestSecondaryProfileFatalRecovery:
             return True
 
         monkeypatch.setattr(
-            "hermes_cli.env_loader.hydrate_profile_secret_sources", slow_hydrate
+            "synapse_cli.env_loader.hydrate_profile_secret_sources", slow_hydrate
         )
         monkeypatch.setattr(runner, "_connect_adapter_with_timeout", connect)
         monkeypatch.setattr(runner, "_connect_initial_adapter_with_timeout", connect)
         monkeypatch.setattr(gateway_run, "_load_gateway_config", dict)
         monkeypatch.setattr(runner, "_snapshot_profile_busy_modes", lambda *a, **k: None)
-        monkeypatch.setattr("hermes_cli.plugins.discover_plugins", lambda: None)
+        monkeypatch.setattr("synapse_cli.plugins.discover_plugins", lambda: None)
         if entry == "startup":
             coro = runner._start_one_profile_adapters(
                 "reviewer", Path("/profiles/reviewer"), {}
@@ -360,10 +360,10 @@ class TestSecondaryProfileFatalRecovery:
         _install_secondary_reconnect_context(monkeypatch, runner, adapter)
         synced = []
         runner._sync_voice_mode_state_to_adapter = synced.append
-        monkeypatch.setattr("hermes_cli.env_loader.hydrate_profile_secret_sources", lambda h: {})
+        monkeypatch.setattr("synapse_cli.env_loader.hydrate_profile_secret_sources", lambda h: {})
         monkeypatch.setattr(gateway_run, "_load_gateway_config", dict)
         monkeypatch.setattr(runner, "_snapshot_profile_busy_modes", lambda *a, **k: None)
-        monkeypatch.setattr("hermes_cli.plugins.discover_plugins", lambda: None)
+        monkeypatch.setattr("synapse_cli.plugins.discover_plugins", lambda: None)
 
         async def connect(a, platform):
             return True
@@ -396,9 +396,9 @@ class TestSecondaryProfileFatalRecovery:
         redelivery_homes = []
 
         async def redeliver(platform, *, profile=None):
-            from hermes_constants import get_hermes_home
+            from synapse_constants import get_synapse_home
 
-            redelivery_homes.append(Path(get_hermes_home()))
+            redelivery_homes.append(Path(get_synapse_home()))
             return 0
 
         runner._redeliver_failed_obligations_for_platform.side_effect = redeliver
@@ -752,9 +752,9 @@ class TestSecondaryStartupFailureRecovery:
             async def get_chat_info(self, chat_id):
                 return {"id": chat_id}
 
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
         monkeypatch.setattr("gateway.status.acquire_scoped_lock", lambda scope, identity, metadata=None: (
-            False, {"pid": 4242, "start_time": 1, "hermes_home": str(tmp_path), "profile": "reviewer"}))
+            False, {"pid": 4242, "start_time": 1, "synapse_home": str(tmp_path), "profile": "reviewer"}))
         runner = _secondary_recovery_runner()
         failed = _LockedDiscord()
         _install_secondary_reconnect_context(monkeypatch, runner, _SecondaryRecoveryAdapter())
@@ -999,11 +999,11 @@ class TestSecondaryProfileConfigHandling:
             ]
 
         monkeypatch.setattr(
-            "hermes_cli.profiles.profiles_to_serve",
+            "synapse_cli.profiles.profiles_to_serve",
             fake_profiles_to_serve,
         )
         monkeypatch.setattr(
-            "hermes_cli.profiles.get_active_profile_name",
+            "synapse_cli.profiles.get_active_profile_name",
             lambda: "default",
         )
         monkeypatch.setattr(runner, "_prepare_one_profile_adapters", fake_start_one)
@@ -1025,12 +1025,12 @@ class TestSecondaryProfileConfigHandling:
     @pytest.mark.asyncio
     async def test_single_profile_start_clears_inherited_served_profiles(self, monkeypatch, tmp_path):
         """Runtime-status publication re-stamps the previous writer's record in place, so a multiplexer's
-        ``served_profiles`` survived into a later single-profile run and every `hermes -p X` surface
+        ``served_profiles`` survived into a later single-profile run and every `synapse -p X` surface
         kept treating X as served (exit 78 on start, "running via multiplexer" on status)."""
         import json
         from gateway.status import read_runtime_status
 
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
         (tmp_path / "gateway_state.json").write_text(json.dumps(
             {"pid": 1, "gateway_state": "stopped", "served_profiles": ["default", "coder"]}))
         runner = GatewayRunner.__new__(GatewayRunner)
@@ -1057,14 +1057,14 @@ class TestSecondaryProfileConfigHandling:
             )
 
         monkeypatch.setattr(
-            "hermes_cli.profiles.profiles_to_serve",
+            "synapse_cli.profiles.profiles_to_serve",
             lambda multiplex, **kw: [
                 ("default", Path("/tmp/default")),
                 ("unsafe", Path("/tmp/unsafe")),
             ],
         )
         monkeypatch.setattr(
-            "hermes_cli.profiles.get_active_profile_name",
+            "synapse_cli.profiles.get_active_profile_name",
             lambda: "default",
         )
         monkeypatch.setattr(runner, "_prepare_one_profile_adapters", fake_start_one)
@@ -1240,7 +1240,7 @@ class TestSecondaryProfileConfigHandling:
         assert factory_calls == ([Platform.WHATSAPP, Platform.DISCORD] if paired else [Platform.DISCORD])
         if not paired:
             assert statuses[-1][1]["error_code"] == "whatsapp_unpaired"
-            assert "hermes -p clientbot whatsapp" in statuses[-1][1]["error_message"]
+            assert "synapse -p clientbot whatsapp" in statuses[-1][1]["error_message"]
 
 
 class TestSecondaryProfileHookRegistration:
@@ -1265,14 +1265,14 @@ class TestSecondaryProfileHookRegistration:
         profile_cfg = {
             "hooks": {
                 "pre_tool_call": [
-                    {"matcher": "write_file", "command": "~/.hermes/deny.sh"}
+                    {"matcher": "write_file", "command": "~/.synapse/deny.sh"}
                 ],
                 "outbound": [
                     {"url": "http://127.0.0.1:9000/hook", "events": ["on_session_end"]}
                 ],
             }
         }
-        monkeypatch.setattr("hermes_cli.config.load_config", lambda: profile_cfg)
+        monkeypatch.setattr("synapse_cli.config.load_config", lambda: profile_cfg)
 
         seen = []
         monkeypatch.setattr(
@@ -1297,19 +1297,19 @@ class TestTransportTraitsAcrossProfiles:
     def test_an_entry_loaded_only_in_a_secondary_answers_from_the_launch_scope(self, tmp_path):
         from gateway.config import platform_binds_port
         from gateway.platform_registry import PlatformEntry, platform_registry, registered_trait
-        from hermes_constants import hermes_home_key
+        from synapse_constants import synapse_home_key
 
         secondary = tmp_path / "profiles" / "reviewer"
         secondary.mkdir(parents=True)
         platform_registry.register(PlatformEntry(
             name="modebinder", label="Mode binder", adapter_factory=lambda cfg: None, check_fn=lambda: True,
             binds_port_fn=lambda extra: extra.get("connection_mode") == "webhook", thread_reply_anchor=True),
-            scope=hermes_home_key(secondary))
+            scope=synapse_home_key(secondary))
         try:
             assert platform_binds_port("modebinder", {"connection_mode": "webhook"}) is True
             assert registered_trait("modebinder", "thread_reply_anchor", False) is True
         finally:
-            platform_registry.unregister("modebinder", scope=hermes_home_key(secondary))
+            platform_registry.unregister("modebinder", scope=synapse_home_key(secondary))
 
     def test_each_secondary_reads_its_own_profiles_binds_port_rule(self, monkeypatch):
         """Two profiles load different builds of one platform plugin: one binds a port, the other does not.
@@ -1318,15 +1318,15 @@ class TestTransportTraitsAcrossProfiles:
         from types import SimpleNamespace
 
         from gateway.platform_registry import PlatformEntry, platform_registry
-        from hermes_cli.profiles import get_profile_dir
-        from hermes_constants import hermes_home_key, reset_hermes_home_override, set_hermes_home_override
+        from synapse_cli.profiles import get_profile_dir
+        from synapse_constants import synapse_home_key, reset_synapse_home_override, set_synapse_home_override
 
         homes = {name: get_profile_dir(name) for name in ("binder", "outbound")}
         for name, home in homes.items():
             home.mkdir(parents=True, exist_ok=True)
             platform_registry.register(PlatformEntry(
                 name="forkbinder", label="Fork binder", adapter_factory=lambda cfg: None, check_fn=lambda: True,
-                binds_port_fn=lambda extra, binds=(name == "binder"): binds), scope=hermes_home_key(home))
+                binds_port_fn=lambda extra, binds=(name == "binder"): binds), scope=synapse_home_key(home))
         runner = GatewayRunner.__new__(GatewayRunner)
         runner.config = GatewayConfig(multiplex_profiles=True)
         monkeypatch.setattr(runner, "_wire_adapter_handlers", lambda *a, **k: None, raising=False)
@@ -1335,9 +1335,9 @@ class TestTransportTraitsAcrossProfiles:
                       "_make_profile_busy_session_handler", "_make_adapter_auth_check",
                       "_make_profile_platform_event_handler"):
             monkeypatch.setattr(runner, maker, lambda *a, **k: None, raising=False)
-        token = set_hermes_home_override(str(homes["binder"]))
+        token = set_synapse_home_override(str(homes["binder"]))
         platform = Platform("forkbinder")
-        reset_hermes_home_override(token)
+        reset_synapse_home_override(token)
         try:
             for owner in ("outbound", "binder", "outbound"):
                 adapter = SimpleNamespace(config=SimpleNamespace(extra={}))
@@ -1345,7 +1345,7 @@ class TestTransportTraitsAcrossProfiles:
                 assert getattr(adapter, "_shared_listener_profile", None) == (owner if owner == "binder" else None)
         finally:
             for home in homes.values():
-                platform_registry.unregister("forkbinder", scope=hermes_home_key(home))
+                platform_registry.unregister("forkbinder", scope=synapse_home_key(home))
 
     def test_a_raising_binds_port_fn_reads_as_no_port(self):
         from gateway.config import platform_binds_port

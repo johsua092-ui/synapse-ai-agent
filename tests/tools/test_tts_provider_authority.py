@@ -19,7 +19,7 @@ def _fake_key(tag: str) -> str:
 
 @pytest.fixture(autouse=True)
 def clean_env(monkeypatch):
-    for key in ("OPENAI_API_KEY", "HERMES_SESSION_PLATFORM"):
+    for key in ("OPENAI_API_KEY", "SYNAPSE_SESSION_PLATFORM"):
         monkeypatch.delenv(key, raising=False)
 
 

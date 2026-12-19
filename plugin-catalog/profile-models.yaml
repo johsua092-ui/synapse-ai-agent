@@ -7,7 +7,7 @@ maintainer: AllenRobinHubert
 tier: community
 category: desktop
 version: "1.0.1"
-requires_hermes: ">=0.21.5"
+requires_synapse: ">=0.21.5"
 docs_url: https://github.com/AllenRobinHubert/profile-models#readme
 readme: true
 screenshots:

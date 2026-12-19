@@ -7,7 +7,7 @@ export const arSessionCommands = {
   retryNothing: 'لا يوجد ما يمكن إعادة محاولته',
   retryUnsupported: '/retry: لا يمكن إعادة محاولة الوسائط أو أجزاء المحتوى غير المعروفة',
   busy: (command: string) =>
-    `الجلسة مشغولة — ما زال Hermes يرد. أوقف الرد الحالي أولاً (زر الإيقاف، أو Ctrl+C في الطرفية)، ثم شغّل /${command}.`,
+    `الجلسة مشغولة — ما زال Synapse يرد. أوقف الرد الحالي أولاً (زر الإيقاف، أو Ctrl+C في الطرفية)، ثم شغّل /${command}.`,
   titleSet: (title: string, queued: boolean) => `تم تعيين عنوان الجلسة: ${title}${queued ? ' (في الانتظار حتى تبدأ الجلسة)' : ''}`,
   titleCleared: 'تم مسح عنوان الجلسة.',
   busyCompressing: (command: string) =>
@@ -24,5 +24,5 @@ export const arSessionCommands = {
   queueEditKept: 'بدأت أو رُفضت قبل حفظ تعديلك. نصك المعدّل موجود في مربع الكتابة.',
   queueEditUnconfirmedTitle: 'لم يتم تأكيد التعديل',
   queueEditUnconfirmed:
-    'تعذّر على Hermes تأكيد تعديلك. احفظ مرة أخرى لإعادة محاولة التعديل نفسه؛ لن يُضاف إلى قائمة الانتظار مرتين.'
+    'تعذّر على Synapse تأكيد تعديلك. احفظ مرة أخرى لإعادة محاولة التعديل نفسه؛ لن يُضاف إلى قائمة الانتظار مرتين.'
 }

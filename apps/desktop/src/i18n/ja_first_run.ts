@@ -2,10 +2,10 @@ import type { FirstRunCopy } from './types_first_run'
 
 export const jaFirstRun: FirstRunCopy = {
   guide: {
-    title: 'Hermes を設定',
+    title: 'Synapse を設定',
     resume: 'セットアップを再開',
     upgradeRequired:
-      'セッションなしのセットアップには、このマシン上の Hermes の更新が必要です。そのマシンで hermes update を実行し、Hermes を再起動してから再試行してください。チャットは変更されません。',
+      'セッションなしのセットアップには、このマシン上の Synapse の更新が必要です。そのマシンで synapse update を実行し、Synapse を再起動してから再試行してください。チャットは変更されません。',
     intro: '任意の設定をいくつか選ぶと、いつものチャットを使えます。セットアップで会話が作成されることはありません。',
     appearance: '外観',
     model: 'モデルを選択',
@@ -58,7 +58,7 @@ export const jaFirstRun: FirstRunCopy = {
     notNow: '今はしない'
   },
   intro: {
-    greeting: 'こんにちは、Hermes です。',
+    greeting: 'こんにちは、Synapse です。',
     plan: 'まずはあなたに合わせて設定しましょう。そのあと、何かすごいものを作りましょう。'
   },
   rerun: {

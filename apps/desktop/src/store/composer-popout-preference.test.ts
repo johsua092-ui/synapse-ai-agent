@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const GESTURES_KEY = 'hermes.desktop.composerPopout.gesturesEnabled'
-const ZONES_KEY = 'hermes.desktop.composerPopout.zones.v1'
+const GESTURES_KEY = 'synapse.desktop.composerPopout.gesturesEnabled'
+const ZONES_KEY = 'synapse.desktop.composerPopout.zones.v1'
 
 const loadStore = () => import('./composer-popout')
 

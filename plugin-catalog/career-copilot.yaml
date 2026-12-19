@@ -13,8 +13,8 @@ description: >-
   and contain the private profile, CV, stories, contacts and tracker; the bundled
   local scripts act only when the user or host agent invokes them. `draft_only`
   remains the default. The released core has clean, reversible local lifecycle
-  evidence for Hermes Agent, Claude Code and OpenClaw; this catalog entry only
-  distributes the Hermes package. Optional Google Sheets, Gmail and Obsidian
+  evidence for Synapse Agent, Claude Code and OpenClaw; this catalog entry only
+  distributes the Synapse package. Optional Google Sheets, Gmail and Obsidian
   integrations require separate user configuration and explicit authorization.
   The opt-in Job Radar queries candidate-selected public Greenhouse or Lever
   boards only when explicitly invoked or separately scheduled by the user.
@@ -24,7 +24,7 @@ description: >-
 maintainer: ricardo588
 tier: community
 category: general
-requires_hermes: ">=0.22.2"
+requires_synapse: ">=0.22.2"
 docs_url: https://github.com/ricardo588/career-copilot/blob/e6b51730defc38c6038749ee14954812631a19cd/README.md
 readme: true
 platforms: []

@@ -2,8 +2,8 @@
 // An esbuild define would replace reads, not populate the child process env.
 // Match scripts/releases/bundle_env.py and the channel request decoder.
 const ALLOWED_KEYS = new Set([
-  'HERMES_HOME', 'HERMES_DATA_DIR_SUFFIX', 'HERMES_DESKTOP_USER_DATA_DIR',
-  'HERMES_SHARED_AUTH_DIR', 'HERMES_PREVIEW_FULL_CONNECTORS'
+  'SYNAPSE_HOME', 'SYNAPSE_DATA_DIR_SUFFIX', 'SYNAPSE_DESKTOP_USER_DATA_DIR',
+  'SYNAPSE_SHARED_AUTH_DIR', 'SYNAPSE_PREVIEW_FULL_CONNECTORS'
 ])
 
 /** Validate a bundle environment object: plain object of identifiers to

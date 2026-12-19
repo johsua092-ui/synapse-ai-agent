@@ -20,7 +20,7 @@ describe('default profile preference', () => {
     const read = deferred<DesktopProfileRoute>()
     const saved = { connectionId: 'lab', profile: 'research' }
     const profile = { getDefault: vi.fn(() => read.promise), setDefault: vi.fn(async () => saved) }
-    vi.stubGlobal('window', { hermesDesktop: { profile } })
+    vi.stubGlobal('window', { synapseDesktop: { profile } })
 
     const loading = preference.refreshDefaultProfile()
     preference.beginProfilePick()()
@@ -46,7 +46,7 @@ describe('default profile preference', () => {
 
       return vi.fn()
     })
-    vi.stubGlobal('window', { hermesDesktop: { profile: { onDefaultChanged } } })
+    vi.stubGlobal('window', { synapseDesktop: { profile: { onDefaultChanged } } })
     preference.$defaultProfileRoute.set({ connectionId: null, profile: 'personal' })
     const stop = preference.subscribeDefaultProfile()
     preference.beginProfilePick()()
@@ -91,7 +91,7 @@ describe('default profile preference', () => {
       return read.promise
     })
 
-    vi.stubGlobal('window', { hermesDesktop: { profile: { getDefault, onDefaultChanged } } })
+    vi.stubGlobal('window', { synapseDesktop: { profile: { getDefault, onDefaultChanged } } })
     const { unmount } = renderHook(useDefaultProfilePreference)
 
     await act(async () => {
@@ -110,7 +110,7 @@ describe('default profile preference', () => {
     const read = deferred<typeof first>()
     const getDefault = vi.fn(() => read.promise)
     const setDefault = vi.fn(async () => second)
-    vi.stubGlobal('window', { hermesDesktop: { profile: { getDefault, setDefault } } })
+    vi.stubGlobal('window', { synapseDesktop: { profile: { getDefault, setDefault } } })
 
     const refreshing = preference.refreshDefaultProfile()
     await preference.setDefaultProfile(second)

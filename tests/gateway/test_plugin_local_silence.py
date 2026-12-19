@@ -14,9 +14,9 @@ from gateway.session_authority import admission_row, initialize_session_authorit
 from gateway.session_contract import SessionActor, Submission
 from gateway.session_local import create_local_session
 from gateway.session_results import finish_result
-from hermes_cli import plugins
+from synapse_cli import plugins
 from persistence.conversation.messages import ConversationRequest, NewMessage, TranscriptView
-from tests.fakes.fake_llm_provider import MODEL_ID, Error, FakeLLMServer, Response, Text, write_hermes_home
+from tests.fakes.fake_llm_provider import MODEL_ID, Error, FakeLLMServer, Response, Text, write_synapse_home
 from tests.fixtures.storage_read import conversation
 from tests.waiting import async_wait_until
 
@@ -93,8 +93,8 @@ async def test_local_viewer_silence(case, tmp_path, monkeypatch, record_property
     held = case.startswith("E-")
     answer, scripts = _scripted_replies(case)
     managed = case.startswith(("M-", "N-"))
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-    monkeypatch.setattr("gateway.run._hermes_home", tmp_path)
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
+    monkeypatch.setattr("gateway.run._synapse_home", tmp_path)
     monkeypatch.setenv("OPENAI_API_KEY", "sk-fake-e2e")
     checks = []
 
@@ -108,7 +108,7 @@ async def test_local_viewer_silence(case, tmp_path, monkeypatch, record_property
     plugins._reset_plugin_managers_for_tests()
 
     with FakeLLMServer(scripts) as model:
-        write_hermes_home(tmp_path, model.base_url, extra_config=(
+        write_synapse_home(tmp_path, model.base_url, extra_config=(
             "platform_toolsets: {tui: [todo], cli: [todo]}\n"
             + ("gateway: {managed_workers: true}\n" if managed else "")
             + 'tools: {tool_search: {enabled: "off"}}\n'
@@ -139,7 +139,7 @@ async def test_local_viewer_silence(case, tmp_path, monkeypatch, record_property
             assert await control.start()
             await start_gateway_runtime_api(runner)
             publish_gateway_runtime_ready(runner)
-            from hermes_cli.gateway_runtime import discover_gateway_endpoint
+            from synapse_cli.gateway_runtime import discover_gateway_endpoint
             discovery = await asyncio.to_thread(discover_gateway_endpoint, tmp_path, timeout=5)
             assert discovery.state == 'ready', discovery
         else:
@@ -291,8 +291,8 @@ async def test_late_steer_seals_only_the_visible_first_reply(first, tmp_path, mo
     from types import SimpleNamespace
     from gateway.session_busy_controls import correct
 
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
-    monkeypatch.setattr('gateway.run._hermes_home', tmp_path)
+    monkeypatch.setenv('SYNAPSE_HOME', str(tmp_path))
+    monkeypatch.setattr('gateway.run._synapse_home', tmp_path)
     monkeypatch.setenv('OPENAI_API_KEY', 'sk-fake-e2e')
     plugins._reset_plugin_managers_for_tests()
     loop = asyncio.get_running_loop()
@@ -311,7 +311,7 @@ async def test_late_steer_seals_only_the_visible_first_reply(first, tmp_path, mo
         return Text(PROSE if human or first == 'transformed' else first, chunk_chars=4)
 
     with FakeLLMServer(respond) as model:
-        write_hermes_home(tmp_path, model.base_url, extra_config=(
+        write_synapse_home(tmp_path, model.base_url, extra_config=(
             'platform_toolsets: {tui: [todo]}\ntools: {tool_search: {enabled: "off"}}\n'
             f'plugins: {{entries: {{{PLUGIN}: {{allow_gateway_injection: true}}}}}}\n'))
         runner = GatewayRunner(GatewayConfig(sessions_dir=tmp_path / 'sessions', streaming=StreamingConfig()))

@@ -1,5 +1,5 @@
 import { type OwnerScope, ownerScoped } from '@/api/client'
-import { hermesApi } from '@/hermes'
+import { synapseApi } from '@/synapse'
 
 import type { LiveEngineMode, LiveHistoryMessage } from './voice-live'
 
@@ -62,7 +62,7 @@ export async function mintLiveGrant<T extends Record<string, unknown>>(
   owner: null | OwnerScope,
   body: Record<string, unknown>
 ): Promise<T> {
-  const response = await hermesApi<{ detail?: string; ok?: boolean } & T>({
+  const response = await synapseApi<{ detail?: string; ok?: boolean } & T>({
     ...ownerScoped(owner ?? undefined),
     body: { ...body, engine },
     method: 'POST',

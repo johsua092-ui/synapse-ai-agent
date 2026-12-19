@@ -1,7 +1,7 @@
 """A profile's ``approvals.mode`` on canonical ``session.info``, pushed to its open chats when it moves.
 
 The mode is a profile setting with many writers: a settings save, ``config.set``, ``/approvals``,
-``hermes config set``, a hand edit of ``config.yaml``. Most of them run in another process, so the
+``synapse config set``, a hand edit of ``config.yaml``. Most of them run in another process, so the
 config layer is the only shared signal: the change watcher polls each served profile's config
 signature, re-reads the mode only when the signature moved, and re-publishes ``session.info`` only
 when the mode itself changed. The owner's own write publishes at once and records the mode here, so
@@ -60,7 +60,7 @@ def poll_approval_modes(runner) -> None:
     """One change-watcher pass (its thread): for each served profile, one config signature read; the
     mode is read only when that moved, and published only when the mode changed. First sight seeds."""
     from gateway.session_authorities import serving_authorities
-    from hermes_cli.config_backend import config_cache_version_or_none
+    from synapse_cli.config_backend import config_cache_version_or_none
     served = set()
     for authority in serving_authorities(runner):
         key = str(authority.profile_id)

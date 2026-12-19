@@ -5,7 +5,7 @@
 
 import { atom, type WritableAtom } from 'nanostores'
 
-import type { ResolvedOwner } from '@/hermes'
+import type { ResolvedOwner } from '@/synapse'
 import { fetchVoiceClientConfigFor } from '@/lib/voice-client-direct'
 import { endpointHoldMs } from '@/lib/voice-endpointing'
 import type { SharedMic } from '@/lib/voice-shared-mic'

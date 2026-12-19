@@ -1,7 +1,7 @@
 """scripts/move/generate_shims.py: the files that keep old module paths working across a move.
 
 Each test builds a small git repo with the generator, the compat package and one moved package
-(``oldpkg`` -> ``hermes_agent.oldpkg``), then runs the generated files in fresh processes.
+(``oldpkg`` -> ``synapse_agent.oldpkg``), then runs the generated files in fresh processes.
 """
 from __future__ import annotations
 
@@ -37,23 +37,23 @@ def repo(tmp_path: Path) -> Path:
     root = tmp_path / "repo"
     (root / "scripts/move").mkdir(parents=True)
     shutil.copy2(REPO / "scripts/move/generate_shims.py", root / "scripts/move/generate_shims.py")
-    shutil.copytree(REPO / "hermes_agent/compat", root / "hermes_agent/compat",
+    shutil.copytree(REPO / "synapse_agent/compat", root / "synapse_agent/compat",
                     ignore=shutil.ignore_patterns("__pycache__"))
-    shutil.copy2(REPO / "hermes_agent/__init__.py", root / "hermes_agent/__init__.py")
+    shutil.copy2(REPO / "synapse_agent/__init__.py", root / "synapse_agent/__init__.py")
     _write(root, {
-        "hermes_agent/compat/moves.py": 'MOVES = {"oldpkg": "hermes_agent.oldpkg", "oldtop": "hermes_agent.oldtop"}\n',
-        "hermes_agent/compat/required_names.py": (
+        "synapse_agent/compat/moves.py": 'MOVES = {"oldpkg": "synapse_agent.oldpkg", "oldtop": "synapse_agent.oldtop"}\n',
+        "synapse_agent/compat/required_names.py": (
             'REQUIRED_NAMES = {"oldpkg": "package", "oldpkg.tool": "module", "oldpkg/data.py": "copy",'
             ' "oldtop": "hand"}\nREQUIRED_TEXT = {"oldpkg.tool": "MARKER the release greps for"}\n'),
-        "hermes_agent/oldpkg/__init__.py": "",
-        "hermes_agent/oldpkg/tool.py": MOVED_TOOL,
-        "hermes_agent/oldpkg/data.py": "# copied byte for byte\nX = 1\n",
-        "hermes_agent/oldtop.py": "",
+        "synapse_agent/oldpkg/__init__.py": "",
+        "synapse_agent/oldpkg/tool.py": MOVED_TOOL,
+        "synapse_agent/oldpkg/data.py": "# copied byte for byte\nX = 1\n",
+        "synapse_agent/oldtop.py": "",
         "oldtop.py": "# hand-written\n",
-        "hermes_bootstrap.py": "import sys\nsys.stderr.write('bootstrap ran\\n')\n",
+        "synapse_bootstrap.py": "import sys\nsys.stderr.write('bootstrap ran\\n')\n",
         ".gitattributes": "*.py text eol=lf\n" + BLOCK,
         ".gitignore": "__pycache__/\noldpkg/build/\n",
-        "pyproject.toml": '[tool.hermes]\nupdate-startup-files = ["oldtop.py"]\n',
+        "pyproject.toml": '[tool.synapse]\nupdate-startup-files = ["oldtop.py"]\n',
     })
     subprocess.run(["git", "init", "-q"], cwd=root, check=True)
     assert _generate(root).returncode == 0
@@ -67,7 +67,7 @@ def test_written_tree_passes_check_and_is_marked_generated(repo):
     assert {"/oldpkg/__init__.py", "/oldpkg/tool.py", "/oldpkg/data.py"} <= {
         line.split()[0] for line in block.splitlines()[1:] if line.startswith("/")}
     assert "/oldtop.py" not in block
-    assert (repo / "oldpkg/data.py").read_bytes() == (repo / "hermes_agent/oldpkg/data.py").read_bytes()
+    assert (repo / "oldpkg/data.py").read_bytes() == (repo / "synapse_agent/oldpkg/data.py").read_bytes()
     assert "MARKER the release greps for" in (repo / "oldpkg/tool.py").read_text()
 
 
@@ -75,7 +75,7 @@ def test_old_updater_package_reaches_the_moved_module_through_the_shim(repo):
     # An updater imported the old package before the swap: Python finds oldpkg/tool.py on its
     # __path__ and never asks a finder, since none is installed in that process yet.
     probe = (f"import sys, types; p = types.ModuleType('oldpkg'); p.__path__ = [{str(repo / 'oldpkg')!r}]; "
-             "sys.modules['oldpkg'] = p; import oldpkg.tool, hermes_agent.oldpkg.tool as m; "
+             "sys.modules['oldpkg'] = p; import oldpkg.tool, synapse_agent.oldpkg.tool as m; "
              "assert sys.modules['oldpkg.tool'] is m; print(m.VALUE)")
     assert _run(repo, "-c", probe).stdout.strip() == "42"
 
@@ -90,26 +90,26 @@ def test_run_as_a_script_does_not_import_from_the_old_folder(repo):
     """``python oldpkg/tool.py`` puts ``oldpkg/`` first on ``sys.path``; a folder there named like
     an installed package must not be imported in its place by the moved module."""
     _write(repo, {"oldpkg/sibling/__init__.py": "",
-                  "hermes_agent/oldpkg/tool.py": "import importlib.util\nprint(importlib.util.find_spec('sibling'))\n"})
+                  "synapse_agent/oldpkg/tool.py": "import importlib.util\nprint(importlib.util.find_spec('sibling'))\n"})
     result = _run(repo, "oldpkg/tool.py")
     assert result.stdout.strip() == "None", result.stderr
 
 
-def test_old_name_launch_repairs_a_torn_update_before_importing_hermes_agent(repo):
-    # The entry's first import, hermes_bootstrap, repairs a killed update; a merge killed while writing
-    # hermes_agent/ must not stop `python -m <old name>` from reaching it.
-    (repo / "hermes_agent/compat/__init__.py").write_text("def install(", encoding="utf-8")
+def test_old_name_launch_repairs_a_torn_update_before_importing_synapse_agent(repo):
+    # The entry's first import, synapse_bootstrap, repairs a killed update; a merge killed while writing
+    # synapse_agent/ must not stop `python -m <old name>` from reaching it.
+    (repo / "synapse_agent/compat/__init__.py").write_text("def install(", encoding="utf-8")
     assert "bootstrap ran" in _run(repo, "-m", "oldpkg.tool").stderr
     assert "bootstrap ran" in _run(repo, "oldpkg/tool.py").stderr  # `python cli.py` is an entry launch too
     plain = _run(repo, "-c", "import oldpkg")  # a plain import stays light and shows the real damage
     assert "bootstrap ran" not in plain.stderr and "SyntaxError" in plain.stderr
 
 
-def test_old_name_launch_from_a_cwd_with_another_hermes_agent_runs_this_trees_module(repo, tmp_path):
-    # `python -m` puts the cwd first on sys.path, so a project there that has its own hermes_agent/ (but no
+def test_old_name_launch_from_a_cwd_with_another_synapse_agent_runs_this_trees_module(repo, tmp_path):
+    # `python -m` puts the cwd first on sys.path, so a project there that has its own synapse_agent/ (but no
     # old-name package) must not capture the forward: the launch still runs the shim's own tree.
     cwd = tmp_path / "project"
-    _write(cwd, {"hermes_agent/__init__.py": ""})
+    _write(cwd, {"synapse_agent/__init__.py": ""})
     env = {**os.environ, "PYTHONPATH": str(repo)}
     result = subprocess.run([sys.executable, "-m", "oldpkg.tool", "a"], cwd=cwd, env=env,
                             capture_output=True, text=True, timeout=60, check=False)
@@ -119,7 +119,7 @@ def test_old_name_launch_from_a_cwd_with_another_hermes_agent_runs_this_trees_mo
 def test_old_name_launch_on_a_healthy_tree_does_not_run_the_bootstrap(repo):
     # Light -m targets (an old updater's abort recovery, uninstall) never imported the bootstrap, so a
     # bootstrap that fails (dependencies that do not activate) must not stop them.
-    (repo / "hermes_bootstrap.py").write_text("import sys\nsys.exit('bootstrap ran')\n", encoding="utf-8")
+    (repo / "synapse_bootstrap.py").write_text("import sys\nsys.exit('bootstrap ran')\n", encoding="utf-8")
     result = _run(repo, "-m", "oldpkg.tool", "a")
     assert (result.returncode, result.stdout.strip()) == (0, "argv ['a']"), result.stderr
 
@@ -131,36 +131,36 @@ def test_loaded_by_path_carries_the_moved_names(repo):
 
 
 def test_copy_row_for_a_data_file_copies_that_file(repo):
-    # Released apps fetch hermes_cli/local_runtime/catalog.json from main by URL, so the old path must
+    # Released apps fetch synapse_cli/local_runtime/catalog.json from main by URL, so the old path must
     # keep the moved data file's bytes, not its sibling module's.
-    _write(repo, {"hermes_agent/oldpkg/data.json": '{"schema_version": 3}\n'})
-    names = repo / "hermes_agent/compat/required_names.py"
+    _write(repo, {"synapse_agent/oldpkg/data.json": '{"schema_version": 3}\n'})
+    names = repo / "synapse_agent/compat/required_names.py"
     names.write_text(names.read_text().replace('"oldtop": "hand"}', '"oldtop": "hand", "oldpkg/data.json": "copy"}'))
     assert _generate(repo).returncode == 0
-    assert (repo / "oldpkg/data.json").read_bytes() == (repo / "hermes_agent/oldpkg/data.json").read_bytes()
+    assert (repo / "oldpkg/data.json").read_bytes() == (repo / "synapse_agent/oldpkg/data.json").read_bytes()
     assert _generate(repo, "--check").returncode == 0
 
 
 def test_exists_row_writes_a_marker_that_refuses_to_load(repo):
     # A release scans the old folder for __init__.py. The file must exist, and a process that started
     # before the update must not get the moved package through it: it fails and names the new module.
-    _write(repo, {"hermes_agent/oldpkg/sub/__init__.py": "", "hermes_agent/oldpkg/sub/real.py": "VALUE = 7\n"})
-    names = repo / "hermes_agent/compat/required_names.py"
+    _write(repo, {"synapse_agent/oldpkg/sub/__init__.py": "", "synapse_agent/oldpkg/sub/real.py": "VALUE = 7\n"})
+    names = repo / "synapse_agent/compat/required_names.py"
     names.write_text(names.read_text().replace('"oldtop": "hand"}', '"oldtop": "hand", "oldpkg/sub/__init__.py": "exists"}'))
     assert _generate(repo).returncode == 0
     assert (repo / "oldpkg/sub/__init__.py").is_file() and not (repo / "oldpkg/sub/real.py").exists()
     assert _generate(repo, "--check").returncode == 0
     loaded = _run(repo, "-c", "import runpy; runpy.run_path('oldpkg/sub/__init__.py')")
-    assert loaded.returncode != 0 and "ImportError" in loaded.stderr and "hermes_agent.oldpkg.sub" in loaded.stderr
+    assert loaded.returncode != 0 and "ImportError" in loaded.stderr and "synapse_agent.oldpkg.sub" in loaded.stderr
     # The marker is not in the way of the old name: the import reaches the moved package.
-    old_name = _run(repo, "-c", "import oldpkg.sub.real as m; print(m.VALUE, 'hermes_agent' in m.__file__)")
+    old_name = _run(repo, "-c", "import oldpkg.sub.real as m; print(m.VALUE, 'synapse_agent' in m.__file__)")
     assert old_name.stdout.split() == ["7", "True"], old_name.stderr
 
 
 def test_platform_folders_a_release_scans_keep_their_marker_and_manifest():
     # Released code accepts plugins/platforms/<name>/ only with __init__.py and plugin.yaml, and only then
     # loads <name>/gateway_env.py. A gateway_env.py row without the other two does nothing.
-    from hermes_agent.compat.required_names import REQUIRED_NAMES
+    from synapse_agent.compat.required_names import REQUIRED_NAMES
 
     folders = {name.rsplit("/", 1)[0] for name in REQUIRED_NAMES if name.startswith("plugins/platforms/")}
     assert len(folders) >= 16
@@ -189,14 +189,14 @@ def test_check_fails_on_drift_and_strays_but_not_on_ignored_output(repo):
 
 
 def test_startup_list_and_hand_files_fail_only_the_check(repo):
-    (repo / "pyproject.toml").write_text('[tool.hermes]\nupdate-startup-files = ["oldpkg/gone.py"]\n')
+    (repo / "pyproject.toml").write_text('[tool.synapse]\nupdate-startup-files = ["oldpkg/gone.py"]\n')
     for args, code in ((["--check"], 1), ([], 0)):
         result = _generate(repo, *args)
         assert result.returncode == code
-        assert "oldpkg/gone.py: listed in [tool.hermes] update-startup-files" in result.stdout
-        assert "oldtop.py: hand-written file is not in [tool.hermes] update-startup-files" in result.stdout
+        assert "oldpkg/gone.py: listed in [tool.synapse] update-startup-files" in result.stdout
+        assert "oldtop.py: hand-written file is not in [tool.synapse] update-startup-files" in result.stdout
 
-    (repo / "pyproject.toml").write_text('[tool.hermes]\nupdate-startup-files = ["oldtop.py"]\n')
+    (repo / "pyproject.toml").write_text('[tool.synapse]\nupdate-startup-files = ["oldtop.py"]\n')
     (repo / "oldtop.py").unlink()
     assert "oldtop.py: hand-written file (required_names kind 'hand') is missing" in _generate(repo, "--check").stdout
 
@@ -207,17 +207,17 @@ def test_check_rejects_in_tree_imports_of_moved_and_compat_only_modules(repo):
     _write(repo, {
         "app/bad_top.py": "from oldpkg.tool import VALUE\n",
         "app/bad_spaced.py": "import oldpkg . tool\n",
-        "app/bad_continued.py": "from hermes_cli \\\n    import plugin_compat\n",
+        "app/bad_continued.py": "from synapse_cli \\\n    import plugin_compat\n",
         "app/bad_lazy.py": "def f():\n    import model_tools\n    return model_tools\n",
         "agent/bad_rel.py": "from  . import copilot_acp_client\n",
-        "app/good.py": "from hermes_agent.oldpkg.tool import VALUE\n",
+        "app/good.py": "from synapse_agent.oldpkg.tool import VALUE\n",
         "tests/test_compat.py": "import oldpkg.tool\nimport model_tools\n",
     })
     result = _generate(repo, "--check")
     assert result.returncode == 1
-    assert "app/bad_top.py:1: imports the old name oldpkg.tool; import hermes_agent.oldpkg.tool instead" in result.stdout
-    assert "app/bad_spaced.py:1: imports the old name oldpkg.tool; import hermes_agent.oldpkg.tool instead" in result.stdout
-    assert "app/bad_continued.py:1: imports hermes_cli.plugin_compat, kept only for releases and plugins" in result.stdout
+    assert "app/bad_top.py:1: imports the old name oldpkg.tool; import synapse_agent.oldpkg.tool instead" in result.stdout
+    assert "app/bad_spaced.py:1: imports the old name oldpkg.tool; import synapse_agent.oldpkg.tool instead" in result.stdout
+    assert "app/bad_continued.py:1: imports synapse_cli.plugin_compat, kept only for releases and plugins" in result.stdout
     assert "app/bad_lazy.py:2: imports model_tools, kept only for releases and plugins" in result.stdout
     assert "agent/bad_rel.py:1: imports agent.copilot_acp_client, kept only for releases and plugins" in result.stdout
     assert "app/good.py" not in result.stdout
@@ -225,7 +225,7 @@ def test_check_rejects_in_tree_imports_of_moved_and_compat_only_modules(repo):
 
 
 def test_check_accepts_generated_copy_with_relative_sibling_import(repo):
-    _write(repo, {"hermes_agent/oldpkg/data.py": '"""Values for oldpkg."""\nfrom .tool import VALUE\n'})
+    _write(repo, {"synapse_agent/oldpkg/data.py": '"""Values for oldpkg."""\nfrom .tool import VALUE\n'})
     assert _generate(repo).returncode == 0
     result = _generate(repo, "--check")
     assert result.returncode == 0, result.stdout

@@ -1,5 +1,5 @@
 """Env names plugins keep their own secrets under: a ``config_schema`` ``type: secret`` field's
-``.env`` name (:func:`hermes_cli.plugins_settings.secret_env_name`) and a non-platform manifest's
+``.env`` name (:func:`synapse_cli.plugins_settings.secret_env_name`) and a non-platform manifest's
 ``requires_env`` entry marked ``secret``/``password``. Platform manifests are covered by the adapter
 policy (``local_env_policy._home_adapter_secret_env``). The terminal scrub drops these names unless
 ``terminal.env_passthrough`` or a skill's ``required_environment_variables`` passes them through, so
@@ -9,11 +9,11 @@ import os
 from pathlib import Path
 
 from agent.safe_worker_policy import safe_worker_enabled
-from hermes_cli.config import _platform_manifest_env_entries
-from hermes_cli.plugin_identity import is_skipped_plugin_dir
-from hermes_cli.plugins_discovery import scan_directory
-from hermes_cli.plugins_settings.fields import _field_type, _manifest_config_schema, secret_env_name
-from hermes_constants import get_hermes_home, hermes_home_key
+from synapse_cli.config import _platform_manifest_env_entries
+from synapse_cli.plugin_identity import is_skipped_plugin_dir
+from synapse_cli.plugins_discovery import scan_directory
+from synapse_cli.plugins_settings.fields import _field_type, _manifest_config_schema, secret_env_name
+from synapse_constants import get_synapse_home, synapse_home_key
 from utils.files import file_signature
 
 _MANIFEST_FILES = ("plugin.yaml", "plugin.yml", "plugin.json")
@@ -62,9 +62,9 @@ def plugin_secret_env() -> frozenset:
     (bundled plugins are not scanned), cached per home on the manifest stamp."""
     if safe_worker_enabled():
         return frozenset()
-    home = get_hermes_home()
+    home = get_synapse_home()
     root = str(home / "plugins")
-    key, stamp = hermes_home_key(home), _manifest_stamp(root)
+    key, stamp = synapse_home_key(home), _manifest_stamp(root)
     cached = _HOME_CACHE.get(key)
     if cached is not None and cached[0] == stamp:
         return cached[1]

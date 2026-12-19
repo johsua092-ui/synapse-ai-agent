@@ -45,7 +45,7 @@ function makeExecutable(filePath) {
 //
 // Node's native (non-libuv) rewrite of fs.cpSync/fs.rmSync mishandles
 // non-ASCII Windows paths (observed on v24.11.1 with an accented Windows
-// user name, i.e. a default %LOCALAPPDATA%\hermes home): a recursive
+// user name, i.e. a default %LOCALAPPDATA%\synapse home): a recursive
 // cpSync fails with EIO "Access is denied" or hard-crashes the process,
 // an overwriting cpSync fails with a bogus errno-0 unlink error, and
 // rmSync silently deletes nothing — leaving a half-staged tree that
@@ -547,7 +547,7 @@ export function stageGetWindowsInto(
       removeDirSync(destRoot)
       throw new Error(
         '[stage-native-deps] get-windows is missing its macOS helper binary (main); ' +
-          'the dependency install is incomplete. Run `hermes desktop --force-build` to reinstall it.'
+          'the dependency install is incomplete. Run `synapse desktop --force-build` to reinstall it.'
       )
     }
     copyFileSync(helper, join(destRoot, 'main'))
@@ -736,14 +736,14 @@ export function missingGetWindowsMessage({ platform, arch, halfInstalledDir }) {
     `[stage-native-deps] get-windows not installed (for ${platform}-${arch}); ` +
       (platform === 'win32'
         ? 'read_window_below will be unavailable in this build'
-        : 'the dependency install is incomplete. Run `hermes desktop --force-build` to reinstall it.')
+        : 'the dependency install is incomplete. Run `synapse desktop --force-build` to reinstall it.')
   ]
   if (halfInstalledDir) {
     lines.push(
       `[stage-native-deps] ${halfInstalledDir} exists but is not a loadable package — an ` +
         'interrupted install left it half-extracted (look for TAR_ENTRY_ERROR in the install log). ' +
-        'To restore read_window_below: close every Hermes window and gateway so the extract is not ' +
-        'interrupted again, then run `hermes desktop --force-build` — it reinstalls the dependency tree.'
+        'To restore read_window_below: close every Synapse window and gateway so the extract is not ' +
+        'interrupted again, then run `synapse desktop --force-build` — it reinstalls the dependency tree.'
     )
   }
   return lines.join('\n')

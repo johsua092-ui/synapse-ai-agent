@@ -33,7 +33,7 @@ function servedMode(registry: DesktopConnectionsRegistry | null, activeId: null 
 const SAVED_CONNECTIONS_POLL_MS = 5_000
 
 /**
- * Machines in the Webapp: the same Connection mode cards and Hermes Cloud view as native Desktop
+ * Machines in the Webapp: the same Connection mode cards and Synapse Cloud view as native Desktop
  * (the serving gateway holds the Nous accounts), which host serves the page and signing out of it,
  * then the Saved connections list this machine keeps. Local runtime controls and logs stay native.
  */
@@ -52,7 +52,7 @@ export function WebappGatewaySettings({ embedded }: { embedded: boolean }) {
   useEffect(() => {
     let cancelled = false
 
-    void window.hermesDesktop
+    void window.synapseDesktop
       .getConnectionConfig(null)
       .then(config => {
         if (!cancelled) {
@@ -70,7 +70,7 @@ export function WebappGatewaySettings({ embedded }: { embedded: boolean }) {
   // An edit in native Desktop or another tab shows here while the page is open (the read publishes
   // what changed, which the section and the gateway switcher follow).
   useEffect(() => {
-    const list = window.hermesDesktop?.connections?.list
+    const list = window.synapseDesktop?.connections?.list
 
     if (!list) {
       return
@@ -86,7 +86,7 @@ export function WebappGatewaySettings({ embedded }: { embedded: boolean }) {
     setSigningOut(true)
 
     try {
-      await window.hermesDesktop.oauthLogoutConnectionConfig(url)
+      await window.synapseDesktop.oauthLogoutConnectionConfig(url)
       // The signed-out account's chats must not paint on the next launch.
       clearAllSidebarSnapshots()
     } catch (err) {

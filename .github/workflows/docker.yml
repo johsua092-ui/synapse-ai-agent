@@ -62,7 +62,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  IMAGE_NAME: nousresearch/hermes-agent
+  IMAGE_NAME: nousresearch/synapse-agent
   # A stable run is on the default branch, so GITHUB_SHA is not the candidate.
   CANDIDATE_COMMIT: ${{ inputs.commit || github.sha }}
 
@@ -146,7 +146,7 @@ jobs:
     needs: [mode]
     if: >-
       !cancelled() && needs.mode.result == 'success' &&
-      ((needs.mode.outputs.release != 'true' && github.repository == 'NousResearch/hermes-agent' && needs.mode.outputs.build == 'true') || needs.mode.outputs.phase == 'test')
+      ((needs.mode.outputs.release != 'true' && github.repository == 'NousResearch/synapse-agent' && needs.mode.outputs.build == 'true') || needs.mode.outputs.phase == 'test')
     strategy:
       fail-fast: false
       matrix:
@@ -229,14 +229,14 @@ jobs:
           # (Blacksmith dashboard) lets only default-branch push, schedule and dispatch jobs
           # commit it; a pull request hydrates a private clone that is discarded. So main and
           # release builds write it and PR builds start from main's layers.
-          cache-key: hermes-agent/image-v1-${{ matrix.variant }}-${{ matrix.arch }}
+          cache-key: synapse-agent/image-v1-${{ matrix.variant }}-${{ matrix.arch }}
 
       - name: Set up Docker Buildx (retry)
         if: steps.buildx.outcome == 'failure'
         uses: useblacksmith/setup-docker-builder@19215110ab936351210feebdfa5b440b4493e184  # v2
         with:
           # Same disk as the first attempt (see above).
-          cache-key: hermes-agent/image-v1-${{ matrix.variant }}-${{ matrix.arch }}
+          cache-key: synapse-agent/image-v1-${{ matrix.variant }}-${{ matrix.arch }}
 
       # Build once, load into the local daemon for testing.  Cached
       # per-arch; the push step below reuses every layer from this build.
@@ -249,7 +249,7 @@ jobs:
           platforms: ${{ matrix.platform }}
           tags: ${{ env.IMAGE_NAME }}:test
           build-args: |
-            HERMES_BOT_DESKTOP=${{ matrix.variant == 'desktop' && '1' || '0' }}
+            SYNAPSE_BOT_DESKTOP=${{ matrix.variant == 'desktop' && '1' || '0' }}
           # Slim owns the scope; desktop adds the gated apt layer, so it reads
           # and writes nothing — a mode=max scope could exceed the cache cap.
           cache-from: type=gha,scope=docker-${{ matrix.arch }}
@@ -258,7 +258,7 @@ jobs:
 
       # Run the docker-integration test suite against the freshly-built image
       # already loaded into the local daemon (`:test`). The fixture's
-      # HERMES_TEST_IMAGE branch short-circuits the rebuild. Release tests
+      # SYNAPSE_TEST_IMAGE branch short-circuits the rebuild. Release tests
       # archive these exact bytes rather than rebuilding at publish time.
       # Park the stamp while PM provisions the runner, then restore it so
       # tests/docker can compare the image's provenance with the checkout.
@@ -280,7 +280,7 @@ jobs:
         if: inputs.skip-tests != true
         env:
           # Skip rebuild; use the image already loaded by the build step.
-          HERMES_TEST_IMAGE: ${{ env.IMAGE_NAME }}:test
+          SYNAPSE_TEST_IMAGE: ${{ env.IMAGE_NAME }}:test
           # Match the policy in tests.yml :: test job — no accidental
           # real-API calls from inside the harness.
           OPENROUTER_API_KEY: ""
@@ -290,7 +290,7 @@ jobs:
           # Each of these tests drives a container, so the docker daemon sets
           # the limit and not the processor. This pins the runner's worker
           # count to the core count.
-          HERMES_TEST_WORKERS=$(nproc) scripts/run_tests.sh tests/docker/
+          SYNAPSE_TEST_WORKERS=$(nproc) scripts/run_tests.sh tests/docker/
 
       - name: Verify release image identity
         if: needs.mode.outputs.phase == 'test'
@@ -298,7 +298,7 @@ jobs:
           RELEASE_VERSION: ${{ inputs.version }}
         run: |
           actual="$(docker run --rm --entrypoint python "${IMAGE_NAME}:test" -c \
-            'import json; print(json.load(open("/opt/hermes/install-stamp.json"))["baseVersion"])')"
+            'import json; print(json.load(open("/opt/synapse/install-stamp.json"))["baseVersion"])')"
           # baseVersion is the stable core; a canary carries +canary.<stamp> only in displayVersion.
           test "$actual" = "${RELEASE_VERSION%%+*}"
 
@@ -357,7 +357,7 @@ jobs:
   publish:
     if: >-
       needs.mode.outputs.release != 'true' &&
-      github.repository == 'NousResearch/hermes-agent' &&
+      github.repository == 'NousResearch/synapse-agent' &&
       github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [mode, build]
     environment: container-publish
@@ -430,7 +430,7 @@ jobs:
           file: Dockerfile
           platforms: ${{ matrix.platform }}
           build-args: |
-            HERMES_BOT_DESKTOP=${{ matrix.variant == 'desktop' && '1' || '0' }}
+            SYNAPSE_BOT_DESKTOP=${{ matrix.variant == 'desktop' && '1' || '0' }}
           labels: |
             org.opencontainers.image.revision=${{ env.CANDIDATE_COMMIT }}
           outputs: type=image,name=${{ env.IMAGE_NAME }},push-by-digest=true,name-canonical=true,push=true
@@ -462,7 +462,7 @@ jobs:
   merge:
     # `needs` is the whole 4-leg matrix: only publish both :main variants
     # after every arch and variant publisher succeeds.
-    if: ${{ !cancelled() && needs.mode.outputs.release != 'true' && github.repository == 'NousResearch/hermes-agent' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    if: ${{ !cancelled() && needs.mode.outputs.release != 'true' && github.repository == 'NousResearch/synapse-agent' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     # imagetools needs no BuildKit, but it reads the current builder's buildkitd.toml
     # registry config. Not useblacksmith/setup-docker-builder: its no-cache-key fallback marks
     # docker.io `http = true`, Docker Hub 301s the plain-HTTP manifest PUT to HTTPS, Go replays
@@ -750,7 +750,7 @@ jobs:
           import json, sys
           manifest = json.load(open("/tmp/manifest/manifest.json"))
           manifest["list-digest"] = sys.argv[2]
-          manifest["image"] = "nousresearch/hermes-agent"
+          manifest["image"] = "nousresearch/synapse-agent"
           manifest["tags"] = [sys.argv[1]]
           json.dump(manifest, open("/tmp/manifest/manifest.json", "w"), indent=2)
           EOF

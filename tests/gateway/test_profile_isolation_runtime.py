@@ -2,14 +2,14 @@
 
 In runtimes that serve every profile from one OS process (the desktop
 ``tui_gateway``), the profile boundary is the context-local
-``_HERMES_HOME_OVERRIDE`` ContextVar, not the process environment.  State that
+``_SYNAPSE_HOME_OVERRIDE`` ContextVar, not the process environment.  State that
 escapes the request call stack — import-time-frozen path constants, direct
 ``os.environ`` reads, or worker threads that don't inherit the request context —
 silently reverts to the launch/default profile and leaks one profile's data
 into another.
 
 These tests drive each previously-leaking site under override A then override B
-with real temp HERMES_HOME directories (no mocks) and assert the *active*
+with real temp SYNAPSE_HOME directories (no mocks) and assert the *active*
 profile's path is used.  They are the productionized form of the manual smoke
 probes used to confirm the bug class.
 """
@@ -19,16 +19,16 @@ from pathlib import Path
 
 import pytest
 
-from hermes_constants import (
-    get_hermes_home,
-    reset_hermes_home_override,
-    set_hermes_home_override,
+from synapse_constants import (
+    get_synapse_home,
+    reset_synapse_home_override,
+    set_synapse_home_override,
 )
 
 
 @pytest.fixture
 def two_profiles(tmp_path):
-    """Two distinct profile HERMES_HOME dirs with the dir skeleton created."""
+    """Two distinct profile SYNAPSE_HOME dirs with the dir skeleton created."""
     prof_a = tmp_path / "profA"
     prof_b = tmp_path / "profB"
     for p in (prof_a, prof_b):
@@ -40,11 +40,11 @@ def two_profiles(tmp_path):
 
 def _under_override(home: Path, fn):
     """Run ``fn`` with the profile override set to ``home`` and reset after."""
-    token = set_hermes_home_override(str(home))
+    token = set_synapse_home_override(str(home))
     try:
         return fn()
     finally:
-        reset_hermes_home_override(token)
+        reset_synapse_home_override(token)
 
 
 # ---------------------------------------------------------------------------
@@ -102,8 +102,8 @@ class TestRichSentStorePathResolution:
 
     def test_store_path_follows_override(self, two_profiles, monkeypatch):
         _prof_a, prof_b = two_profiles
-        # Ensure no ambient HERMES_HOME env masks the test.
-        monkeypatch.delenv("HERMES_HOME", raising=False)
+        # Ensure no ambient SYNAPSE_HOME env masks the test.
+        monkeypatch.delenv("SYNAPSE_HOME", raising=False)
         import gateway.rich_sent_store as rss
 
         b_seen = _under_override(prof_b, lambda: rss._store_path())
@@ -211,7 +211,7 @@ class TestThreadContextPropagation:
         """run_async's worker-thread branch must keep the override.
 
         This is the generic sync->async bridge for every async tool; if it
-        leaks, every async tool that resolves get_hermes_home() leaks.
+        leaks, every async tool that resolves get_synapse_home() leaks.
         """
         import asyncio
 
@@ -219,7 +219,7 @@ class TestThreadContextPropagation:
         from tools.context import run_async
 
         async def reads_home():
-            return str(get_hermes_home())
+            return str(get_synapse_home())
 
         async def driver():
             # Inside a running loop, run_async spawns a worker thread + loop.

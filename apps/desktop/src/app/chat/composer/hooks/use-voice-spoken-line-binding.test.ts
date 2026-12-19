@@ -147,7 +147,7 @@ describe('a call the voice answers itself', () => {
     result.current.beginSpokenLine()('Hi there.', 'user')
     result.current.beginSpokenLine()('Hi! How can I help?')
 
-    // The voice hands the next request to Hermes while the chat is still being created.
+    // The voice hands the next request to Synapse while the chat is still being created.
     const chatAtSubmit: Array<null | string> = []
     const handOff = result.current.submitFromVoice(() => {
       chatAtSubmit.push($chat.get())

@@ -42,26 +42,26 @@ def _dispatched_command(text):
 
 
 @pytest.mark.parametrize("text, command, args", [
-    ("/reasoning@hermes_bot medium", "reasoning", "medium"),
-    ("/reasoning@hermes_bot: high --global", "reasoning", "high --global"),
-    ("/memory@hermes_bot approve abc123", "memory", "approve abc123"),
-    ("/new@hermes_bot", "new", ""),
-    ("@hermes_bot /model@hermes_bot gpt-5", "model", "gpt-5"),
-    ("@hermes_bot, /model gpt-5", "model", "gpt-5"),
-    ("/btw did @hermes_bot already answer Alice?", "btw", "did @hermes_bot already answer Alice?"),
-    ("/btw@hermes_bot did @hermes_bot already answer?", "btw", "did @hermes_bot already answer?"),
-    ("/btw 👋 did @hermes_bot already answer?", "btw", "👋 did @hermes_bot already answer?"),
-    ("/model @hermes_bot gpt-5", "model", "gpt-5"),
-    ("/model gpt-5 @hermes_bot", "model", "gpt-5"),
-    ("/model gpt-5 @hermes_bot @hermes_bot", "model", "gpt-5"),
-    ("/reasoning high @hermes_bot --global", "reasoning", "high --global"),
-    ("/reasoning high @hermes_bot @hermes_bot --global", "reasoning", "high --global"),
-    ("/btw did @hermes_bot — our helper — already answer?", "btw", "did @hermes_bot — our helper — already answer?"),
-    ("/x a @hermes_bot --level 3", "x", "a --level 3"),
-    ("/x a @hermes_bot -v", "x", "a -v"),
-    ("/x a @hermes_bot —global", "x", "a —global"),
-    ("/x a @hermes_bot –global", "x", "a –global"),
-    ("/reload-mcp@hermes_bot x", "reload-mcp", "x"),
+    ("/reasoning@synapse_bot medium", "reasoning", "medium"),
+    ("/reasoning@synapse_bot: high --global", "reasoning", "high --global"),
+    ("/memory@synapse_bot approve abc123", "memory", "approve abc123"),
+    ("/new@synapse_bot", "new", ""),
+    ("@synapse_bot /model@synapse_bot gpt-5", "model", "gpt-5"),
+    ("@synapse_bot, /model gpt-5", "model", "gpt-5"),
+    ("/btw did @synapse_bot already answer Alice?", "btw", "did @synapse_bot already answer Alice?"),
+    ("/btw@synapse_bot did @synapse_bot already answer?", "btw", "did @synapse_bot already answer?"),
+    ("/btw 👋 did @synapse_bot already answer?", "btw", "👋 did @synapse_bot already answer?"),
+    ("/model @synapse_bot gpt-5", "model", "gpt-5"),
+    ("/model gpt-5 @synapse_bot", "model", "gpt-5"),
+    ("/model gpt-5 @synapse_bot @synapse_bot", "model", "gpt-5"),
+    ("/reasoning high @synapse_bot --global", "reasoning", "high --global"),
+    ("/reasoning high @synapse_bot @synapse_bot --global", "reasoning", "high --global"),
+    ("/btw did @synapse_bot — our helper — already answer?", "btw", "did @synapse_bot — our helper — already answer?"),
+    ("/x a @synapse_bot --level 3", "x", "a --level 3"),
+    ("/x a @synapse_bot -v", "x", "a -v"),
+    ("/x a @synapse_bot —global", "x", "a —global"),
+    ("/x a @synapse_bot –global", "x", "a –global"),
+    ("/reload-mcp@synapse_bot x", "reload-mcp", "x"),
 ])
 def test_command_menu_form_keeps_its_arguments(text, command, args):
     event = _dispatched_command(text)
@@ -72,30 +72,30 @@ def test_command_menu_form_keeps_its_arguments(text, command, args):
 
 def test_prose_mention_cleanup_is_unchanged():
     adapter = _make_adapter(require_mention=True)
-    assert adapter._clean_bot_trigger_text("@hermes_bot, summarize this") == "summarize this"
-    assert adapter._clean_bot_trigger_text("thanks @hermes_bot") == "thanks"
+    assert adapter._clean_bot_trigger_text("@synapse_bot, summarize this") == "summarize this"
+    assert adapter._clean_bot_trigger_text("thanks @synapse_bot") == "thanks"
 
 
 @pytest.mark.parametrize("text, expected", [
-    ("@hermes_bot /new@hermes_bot/log.txt", "/new/log.txt"),
-    ("/new@hermes_bot/log.txt", "/new /log.txt"),
-    ("@hermes_bot /new@alice/log.txt is missing", "/new@alice/log.txt is missing"),
+    ("@synapse_bot /new@synapse_bot/log.txt", "/new/log.txt"),
+    ("/new@synapse_bot/log.txt", "/new /log.txt"),
+    ("@synapse_bot /new@alice/log.txt is missing", "/new@alice/log.txt is missing"),
     ("/file.txt is missing", "/file.txt is missing"),
-    ("/file-name.txt mentions @hermes_bot here", "/file-name.txt mentions here"),
-    ("@hermes_bot , @ops_bot are you both listening?", "@hermes_bot , @ops_bot are you both listening?"),
-    ("@hermes_bot", "@hermes_bot"),
-    ("@hermes_bot, summarize this", "summarize this"),
-    ("thanks @hermes_bot", "thanks"),
+    ("/file-name.txt mentions @synapse_bot here", "/file-name.txt mentions here"),
+    ("@synapse_bot , @ops_bot are you both listening?", "@synapse_bot , @ops_bot are you both listening?"),
+    ("@synapse_bot", "@synapse_bot"),
+    ("@synapse_bot, summarize this", "summarize this"),
+    ("thanks @synapse_bot", "thanks"),
     ("/new", "/new"),
-    ("@hermes_bot /new", "/new"),
-    ("@file: /model@hermes_bot gpt-5", "@file: /model@hermes_bot gpt-5"),
-    ("/set-home @hermes_bot", "/set-home"),
+    ("@synapse_bot /new", "/new"),
+    ("@file: /model@synapse_bot gpt-5", "@file: /model@synapse_bot gpt-5"),
+    ("/set-home @synapse_bot", "/set-home"),
     ("/codex-runtime", "/codex-runtime"),
     ("/reload-mcp x", "/reload-mcp x"),
-    ("@alice /model@OtherBot failed; @hermes_bot can you explain?",
-     "@alice /model@OtherBot failed; @hermes_bot can you explain?"),
-    ("/model@hermes_bot gpt-5 @OtherBot", "/model@hermes_bot gpt-5 @OtherBot"),
-    ("@hermes_bot /btw ask @alice", "@hermes_bot /btw ask @alice"),
+    ("@alice /model@OtherBot failed; @synapse_bot can you explain?",
+     "@alice /model@OtherBot failed; @synapse_bot can you explain?"),
+    ("/model@synapse_bot gpt-5 @OtherBot", "/model@synapse_bot gpt-5 @OtherBot"),
+    ("@synapse_bot /btw ask @alice", "@synapse_bot /btw ask @alice"),
 ])
 def test_other_inputs_keep_parent_behavior(text, expected):
     entities = _telegram_entities(text)
@@ -112,5 +112,5 @@ def test_full_length_bot_username_keeps_parent_behavior():
 
 
 def test_path_without_entities_keeps_parent_behavior():
-    text = "@hermes_bot /new@alice/log.txt is missing"
+    text = "@synapse_bot /new@alice/log.txt is missing"
     assert [e.text for e in _dispatch(text, entities=[])] == ["/new@alice/log.txt is missing"]

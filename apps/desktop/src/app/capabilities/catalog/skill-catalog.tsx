@@ -3,13 +3,13 @@ import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 
 import { capabilityScoped } from '@/api/client'
 import { Loader } from '@/components/ui/loader'
-import { getOfficialSkills, getSkillHubUpdates, type ProfileScope, profileScopeKey } from '@/hermes'
+import { getOfficialSkills, getSkillHubUpdates, type ProfileScope, profileScopeKey } from '@/synapse'
 import { useI18n } from '@/i18n'
 import { memoArgs } from '@/lib/memo-args'
 import { HUB_SOURCES_KEY, installHubSkill, notifyHubActionFailed, OFFICIAL_SKILLS_KEY } from '@/store/hub-actions'
 import { notify } from '@/store/notifications'
 import { usePortalShell } from '@/store/shell-variant'
-import type { SkillInfo } from '@/types/hermes'
+import type { SkillInfo } from '@/types/synapse'
 import type { SkillHubSourcesResponse } from '@/types/skill-hub'
 
 import { skillSearchTerms, usageOf } from '../skills/skills-data'
@@ -230,7 +230,7 @@ function ScopedSkillCatalog({
   const pending = useRef(new Set<string>())
   const [installing, setInstalling] = useState<ReadonlySet<string>>(new Set())
 
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- lifecycle guard drops stale async completions; it does not mirror an atom
+  // eslint-disable-next-line synapse-desktop/no-atom-mirrored-ref -- lifecycle guard drops stale async completions; it does not mirror an atom
   useEffect(() => {
     mounted.current = true
 
@@ -263,7 +263,7 @@ function ScopedSkillCatalog({
     // lock map rather than guessing identity from a community skill's name.
     // The older getSkillHubSources helper cannot carry a connection pin.
     queryFn: () =>
-      window.hermesDesktop.api<SkillHubSourcesResponse>({
+      window.synapseDesktop.api<SkillHubSourcesResponse>({
         ...capabilityScoped(profile),
         path: '/api/skills/hub/sources',
         timeoutMs: 45_000

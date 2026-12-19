@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 
-import hermes_cli.skills_hub as cli_hub
+import synapse_cli.skills_hub as cli_hub
 import tools.skills_hub as hub
 from agent.skill_utils import EXCLUDED_SKILL_DIRS, iter_skill_index_files
 from tools.skills_guard import ScanResult

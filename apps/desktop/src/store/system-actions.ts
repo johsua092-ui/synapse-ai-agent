@@ -1,7 +1,7 @@
 import { atom } from 'nanostores'
 
 import type { ProfileScope } from '@/api/client'
-import { getActionStatus, getStatus, hermesApi, restartGateway } from '@/hermes'
+import { getActionStatus, getStatus, synapseApi, restartGateway } from '@/synapse'
 import { translateNow } from '@/i18n'
 import { sharedGatewayProfiles } from '@/lib/shared-gateway-restart'
 import { isSignedOutStatus } from '@/lib/signed-out-status'
@@ -15,7 +15,7 @@ import { $connectionsRegistry } from '@/store/connection-registry-state'
 import { $activeConnectionId } from '@/store/connections'
 import { reconnectGateway } from '@/store/gateway-reconnect'
 import { notify, notifyError } from '@/store/notifications'
-import type { ActionResponse } from '@/types/hermes'
+import type { ActionResponse } from '@/types/synapse'
 
 import { connectionTargetKey } from '../../electron/connection-target'
 
@@ -204,7 +204,7 @@ async function readSharedGatewayProfiles(profile?: ProfileScope): Promise<null |
     // body, which omits the served set. A gated read rotates the cookies; then ask again, so a
     // restart of the shared multiplexer still asks first.
     if (isSignedOutStatus(status)) {
-      await hermesApi({ path: '/api/auth/me' })
+      await synapseApi({ path: '/api/auth/me' })
       status = await getStatus(profile)
     }
 

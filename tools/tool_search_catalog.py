@@ -404,7 +404,7 @@ def _listing_group_label(source_name: str) -> str:
 
 def hidden_declared_sources() -> list[dict[str, Any]]:
     """Return deterministic summaries for declared MCP servers hidden by their check."""
-    from hermes_platform import declaration
+    from synapse_platform import declaration
     from tools.mcp.errors import unavailable_details
     from tools.registry import registry
 

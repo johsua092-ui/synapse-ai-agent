@@ -2,7 +2,7 @@ import { session } from 'electron'
 
 import { allowOnlyPermissions, installSessionPermissionPolicy } from './session-permission-policy'
 
-const EMBED_SESSION_PARTITION = 'persist:hermes-embed'
+const EMBED_SESSION_PARTITION = 'persist:synapse-embed'
 const EMBED_REFERER = 'https://www.youtube.com/'
 
 const YOUTUBE_REFERER_HOST_RE =

@@ -126,12 +126,12 @@ def test_linked_worktree_runs_the_main_checkouts_lefthook(checkout: Path):
 
 
 def test_job_without_just_runs_it_in_the_checkouts_own_env(checkout: Path):
-    """An unactivated shell has no `just`: a job gets it from scripts/run-in-hermes-env, never uv."""
+    """An unactivated shell has no `just`: a job gets it from scripts/run-in-synapse-env, never uv."""
     if shutil.which("just", path="/usr/bin:/bin"):
         pytest.skip("a system `just` would take the activated-shell branch")
     (checkout.parent / "bin" / "just").unlink()
     runner = checkout.parent / "runner"
-    _shim(checkout / "scripts" / "run-in-hermes-env", f'echo "$@" > "{posix(runner)}"')
+    _shim(checkout / "scripts" / "run-in-synapse-env", f'echo "$@" > "{posix(runner)}"')
 
     run = subprocess.run(["sh", str(checkout / "scripts" / "hook-just"), "ruff", "a.py"], cwd=checkout,
                          env={**os.environ, "PATH": f"{posix(checkout.parent / 'bin')}:/usr/bin:/bin"},
@@ -149,7 +149,7 @@ def test_hook_job_requires_explicit_roots_before_sync(checkout: Path, just_on_pa
     (bindir / "just").unlink()
     if not just_on_path and shutil.which("just", path="/usr/bin:/bin"):
         pytest.skip("a system just would take the on-PATH branch")
-    runner = checkout / "scripts" / "run-in-hermes-env"
+    runner = checkout / "scripts" / "run-in-synapse-env"
     for script in (runner.name, "_activation.sh"):
         shutil.copy2(REPO_ROOT / "scripts" / script, checkout / "scripts" / script)
     if just_on_path:
@@ -157,22 +157,22 @@ def test_hook_job_requires_explicit_roots_before_sync(checkout: Path, just_on_pa
     home = checkout.parent / "home"
     home.mkdir()
     setup_calls = checkout.parent / "setup-calls"
-    (checkout / "setup-hermes.sh").write_text(f'echo sync >> "{posix(setup_calls)}"; exit 1\n', encoding="utf-8")
+    (checkout / "setup-synapse.sh").write_text(f'echo sync >> "{posix(setup_calls)}"; exit 1\n', encoding="utf-8")
     env = {**os.environ, "HOME": posix(home), "PATH": f"{posix(bindir)}:/usr/bin:/bin"}
-    for name in ("HERMES_HOME", "HERMES_RUNTIME_DIR", "__HERMES_ACTIVATED"):
+    for name in ("SYNAPSE_HOME", "SYNAPSE_RUNTIME_DIR", "__SYNAPSE_ACTIVATED"):
         env.pop(name, None)
 
     command = ["sh", str(checkout / "scripts" / "hook-just"), "ruff", "a.py"]
-    for roots in ({}, {"HERMES_HOME": posix(home / "test-home")},
-                  {"HERMES_RUNTIME_DIR": posix(home / "test-tools")}):
+    for roots in ({}, {"SYNAPSE_HOME": posix(home / "test-home")},
+                  {"SYNAPSE_RUNTIME_DIR": posix(home / "test-tools")}):
         run = subprocess.run(command, cwd=checkout, env=env | roots,
                              capture_output=True, text=True, timeout=60, check=False)
         assert run.returncode != 0
         assert not setup_calls.exists(), run.stderr
         assert "source ./activate" in run.stderr
 
-    subprocess.run(command, cwd=checkout, env=env | {"HERMES_HOME": posix(home / "test-home"),
-                                                    "HERMES_RUNTIME_DIR": posix(home / "test-tools")},
+    subprocess.run(command, cwd=checkout, env=env | {"SYNAPSE_HOME": posix(home / "test-home"),
+                                                    "SYNAPSE_RUNTIME_DIR": posix(home / "test-tools")},
                    capture_output=True, text=True, timeout=60, check=False)
     assert setup_calls.read_text(encoding="utf-8").splitlines() == ["sync"]
 
@@ -238,7 +238,7 @@ def test_commit_no_job_matches_sets_up_no_environment(checkout: Path, tmp_path: 
     shutil.copy2(pinned, native)
     (tmp_path / "bin" / "just").unlink()
     runner = tmp_path / "runner"
-    _shim(checkout / "scripts" / "run-in-hermes-env", f'echo "$@" >> "{posix(runner)}"; exit 1')
+    _shim(checkout / "scripts" / "run-in-synapse-env", f'echo "$@" >> "{posix(runner)}"; exit 1')
 
     commit = _commit(checkout, env, "README.md")
 

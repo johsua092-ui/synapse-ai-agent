@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest'
 
-const KEY = 'hermes.desktop.portalSidebarStyle.v1'
+const KEY = 'synapse.desktop.portalSidebarStyle.v1'
 
 /** One page load: the store reads what this browser kept. */
 async function load(stored?: string) {

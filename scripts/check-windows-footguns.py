@@ -44,7 +44,7 @@ from typing import Any, Callable, Iterable
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.append(str(REPO_ROOT))
-from hermes_agent.compat.paths import current_path, original_path
+from synapse_agent.compat.paths import current_path, original_path
 
 SUPPRESS_MARKER = re.compile(r"#\s*windows-footgun\s*:\s*ok\b", re.IGNORECASE)
 
@@ -224,7 +224,7 @@ FOOTGUNS: list[Footgun] = [
         ),
         fix=(
             "Use psutil.pid_exists(pid) (psutil is a core dependency). "
-            "Or gateway.status._pid_exists(pid) for the hermes wrapper "
+            "Or gateway.status._pid_exists(pid) for the synapse wrapper "
             "with a stdlib fallback."
         ),
     ),
@@ -939,7 +939,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     p.add_argument(
         "--all",
         action="store_true",
-        help="Scan the full repository (hermes_cli/, gateway/, tools/, cron/, etc.).",
+        help="Scan the full repository (synapse_cli/, gateway/, tools/, cron/, etc.).",
     )
     p.add_argument(
         "--diff",
@@ -999,7 +999,7 @@ def _scan_and_format(
 
 
 ALL_ROOTS = (
-    "hermes_cli", "gateway", "tools", "browser", "speech", "approval", "bots",
+    "synapse_cli", "gateway", "tools", "browser", "speech", "approval", "bots",
     "terminal_backends", "cron", "agent", "plugins", "scripts", "acp_adapter",
 )
 

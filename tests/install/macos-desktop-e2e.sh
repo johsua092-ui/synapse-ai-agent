@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Prove a macOS user who installed OLD via the published desktop installer
-# (Hermes-Setup.dmg from the website) can reach HEAD.
+# (Synapse-Setup.dmg from the website) can reach HEAD.
 #
 # The macOS sibling of tests/install/windows-e2e.ps1's desktop-installer
 # arm, sharing the staging trick: every git process is pointed at a local
@@ -20,15 +20,15 @@
 #   update   advance served main to HEAD, apply ONE update method:
 #              open-app-update            launch the installed app binary
 #                                         under Playwright, click Update now
-#              hermes-desktop-app-update  capture `hermes desktop`'s spawn,
+#              synapse-desktop-app-update  capture `synapse desktop`'s spawn,
 #                                         launch the spec under Playwright,
 #                                         click Update now
-#              hermes-update              CLI update from the installed command
+#              synapse-update              CLI update from the installed command
 #              installer-script[+desktop] re-run the current install one-liner
 #
 # Usage:
 #   tests/install/macos-desktop-e2e.sh --phase stage|install|update|all
-#     --update-method open-app-update|hermes-desktop-app-update
+#     --update-method open-app-update|synapse-desktop-app-update
 #     [--install-ref REF] [--dmg-url URL]
 #     [--update-ref REF]   update target, default HEAD; pass the next
 #                          release tag for a stable-to-stable leg (label the
@@ -49,7 +49,7 @@ PHASE="all"
 UPDATE_METHOD=""
 INSTALL_REF=""
 UPDATE_REF=""
-DMG_URL="https://hermes-assets.nousresearch.com/Hermes-Setup.dmg"
+DMG_URL="https://synapse-assets.nousresearch.com/Synapse-Setup.dmg"
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --phase)
@@ -72,17 +72,17 @@ while [ "$#" -gt 0 ]; do
   esac
 done
 case "$UPDATE_METHOD" in
-  open-app-update|hermes-desktop-app-update|hermes-update|installer-script|installer-script+desktop) ;;
+  open-app-update|synapse-desktop-app-update|synapse-update|installer-script|installer-script+desktop) ;;
   *) echo "error: unsupported --update-method '$UPDATE_METHOD'" >&2; exit 1 ;;
 esac
 [ "$(uname -s)" = "Darwin" ] || { echo "error: this driver runs on macOS only" >&2; exit 1; }
 
 REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 ASSETS="$REPO_ROOT/tests/install/e2e-assets"
-export HERMES_E2E_NODE="${HERMES_E2E_NODE:-$(command -v node)}"
+export SYNAPSE_E2E_NODE="${SYNAPSE_E2E_NODE:-$(command -v node)}"
 
-WORK_ROOT="${HERMES_E2E_WORKROOT:-${RUNNER_TEMP:-${TMPDIR:-/tmp}}/hermes-macos-desktop-e2e}"
-LOG_DIR="${HERMES_E2E_LOG_DIR:-$WORK_ROOT/logs}"
+WORK_ROOT="${SYNAPSE_E2E_WORKROOT:-${RUNNER_TEMP:-${TMPDIR:-/tmp}}/synapse-macos-desktop-e2e}"
+LOG_DIR="${SYNAPSE_E2E_LOG_DIR:-$WORK_ROOT/logs}"
 SERVE_REPO="$WORK_ROOT/serve.git"
 STATE="$WORK_ROOT/shas.env"
 export HOME_SANDBOX="$WORK_ROOT/home"
@@ -93,8 +93,8 @@ fail() {
   # An in-app update's build error is only in the handoff log; owed-build.py prints its end
   # when the update owes the build, and nothing otherwise (see its docstring).
   # Only the sandbox home this driver selects: a fail() before that must not read the caller's.
-  [ "${HERMES_HOME:-}" != "${WORK_ROOT:-}/home/.hermes" ] \
-    || python3 -B "$REPO_ROOT/tests/install/e2e-assets/owed-build.py" "$HERMES_HOME" >&2 || true
+  [ "${SYNAPSE_HOME:-}" != "${WORK_ROOT:-}/home/.synapse" ] \
+    || python3 -B "$REPO_ROOT/tests/install/e2e-assets/owed-build.py" "$SYNAPSE_HOME" >&2 || true
   printf 'E2E ASSERTION FAILED: %s\n' "$*" >&2
   # The checked update hands this exact line to the known-failure classifier.
   [ -z "${FAILURE_FILE:-}" ] || printf 'E2E ASSERTION FAILED: %s\n' "$*" > "$FAILURE_FILE"
@@ -125,26 +125,26 @@ arm_redirect() {
   arm_source_redirect "$REPO_ROOT" "$WORK_ROOT" "$SERVE_REPO"
   export HOME="$HOME_SANDBOX"
   export PATH="$HOME/.local/bin:$PATH"
-  export HERMES_HOME="$HOME/.hermes"
-  export INSTALL_DIR="$HERMES_HOME/hermes-agent"
-  export HERMES_DESKTOP_USER_DATA_DIR="$WORK_ROOT/electron-user-data"
+  export SYNAPSE_HOME="$HOME/.synapse"
+  export INSTALL_DIR="$SYNAPSE_HOME/synapse-agent"
+  export SYNAPSE_DESKTOP_USER_DATA_DIR="$WORK_ROOT/electron-user-data"
 }
 
 desktop_checkpoint() { # phase, expected commit, selected method
-  source_build_env "$HERMES_E2E_NODE" "$ASSETS/source-desktop-smoke.mjs" \
-    --root "$INSTALL_DIR" --home "$HERMES_HOME" --user-data "$HERMES_DESKTOP_USER_DATA_DIR" \
+  source_build_env "$SYNAPSE_E2E_NODE" "$ASSETS/source-desktop-smoke.mjs" \
+    --root "$INSTALL_DIR" --home "$SYNAPSE_HOME" --user-data "$SYNAPSE_DESKTOP_USER_DATA_DIR" \
     --out "$LOG_DIR" --phase "$1" --expect-commit "$2" --desktop present --method "$3"
 }
 
 # HEAD's default-tool archives, fetched once per run (install-e2e.yml prepare-inputs), go into
-# the product's own PM store, <HERMES_HOME>/tools, as fetch-<sha256>/<file> entries: the
+# the product's own PM store, <SYNAPSE_HOME>/tools, as fetch-<sha256>/<file> entries: the
 # post-update default-tool install then skips only the download. Best effort; no dir = download.
 seed_pm_fetch_cache() {
-  local src="${HERMES_E2E_PM_FETCH_DIR:-}"
+  local src="${SYNAPSE_E2E_PM_FETCH_DIR:-}"
   [ -n "$src" ] && compgen -G "$src/fetch-*" >/dev/null || return 0
-  mkdir -p "$HERMES_HOME/tools"
-  if cp -R "$src"/fetch-* "$HERMES_HOME/tools/"; then
-    ok "seeded $(ls -d "$src"/fetch-* | wc -l | tr -d ' ') PM fetch entries into $HERMES_HOME/tools"
+  mkdir -p "$SYNAPSE_HOME/tools"
+  if cp -R "$src"/fetch-* "$SYNAPSE_HOME/tools/"; then
+    ok "seeded $(ls -d "$src"/fetch-* | wc -l | tr -d ' ') PM fetch entries into $SYNAPSE_HOME/tools"
   else
     echo "::warning::could not seed the PM fetch cache; HEAD downloads its default tools"
   fi
@@ -184,8 +184,8 @@ phase_stage() {
   git -C "$SERVE_REPO" config uploadpack.allowAnySHA1InWant true
 
   arm_redirect
-  mkdir -p "$HERMES_HOME"
-  touch "$HERMES_HOME/.skip_upstream_prompt"
+  mkdir -p "$SYNAPSE_HOME"
+  touch "$SYNAPSE_HOME/.skip_upstream_prompt"
   seed_pm_fetch_cache
 
   printf 'OLD_SHA=%s\nOLD_REF=%s\nHEAD_SHA=%s\nTARGET_SHA=%s\nTARGET_LABEL=%s\n' \
@@ -197,8 +197,8 @@ find_installed_app() {
   # Require this installation's app, never an unrelated /Applications copy.
   local cand
   for cand in \
-    "$INSTALL_DIR/apps/desktop/release/mac-arm64/Hermes.app" \
-    "$INSTALL_DIR/apps/desktop/release/mac/Hermes.app"; do
+    "$INSTALL_DIR/apps/desktop/release/mac-arm64/Synapse.app" \
+    "$INSTALL_DIR/apps/desktop/release/mac/Synapse.app"; do
     [ -d "$cand" ] && { printf '%s' "$cand"; return 0; }
   done
   return 1
@@ -206,14 +206,14 @@ find_installed_app() {
 
 quit_installed_app() {
   # Request normal Quit of any running instance of ONLY this installation's
-  # Hermes.app before Playwright owns it. Both the initial dmg bootstrap and
-  # in-app updates (open-app-update / hermes-desktop-app-update) can leave a
-  # self-relaunched instance running against the same HERMES_HOME; leaving it
-  # alive lets two Hermes.app processes race the gateway lock and
+  # Synapse.app before Playwright owns it. Both the initial dmg bootstrap and
+  # in-app updates (open-app-update / synapse-desktop-app-update) can leave a
+  # self-relaunched instance running against the same SYNAPSE_HOME; leaving it
+  # alive lets two Synapse.app processes race the gateway lock and
   # ui-preferences.json during the smoke checkpoint.
   local app installed_bin
   app="$(find_installed_app)" || return 0
-  installed_bin="$app/Contents/MacOS/Hermes"
+  installed_bin="$app/Contents/MacOS/Synapse"
   osascript -l JavaScript "$ASSETS/mac-quit-installed-app.js" "$installed_bin" \
     || fail "installed app did not close normally; no smoke launch attempted"
 }
@@ -222,7 +222,7 @@ phase_install() {
   # shellcheck disable=SC1090
   . "$STATE"
   arm_redirect
-  step "installing OLD ($OLD_REF) via the published Hermes-Setup.dmg"
+  step "installing OLD ($OLD_REF) via the published Synapse-Setup.dmg"
 
   # Pair both historical inputs. Today's downloaded install.sh can call helpers
   # absent from OLD (e.g. ensure-rolldown-binding.mjs). Use the published
@@ -239,7 +239,7 @@ phase_install() {
   # 600 s timeout; its browser is not what this leg tests (seed_playwright_browsers.py).
   python3 -B "$ASSETS/seed_playwright_browsers.py" --repo "$SERVE_REPO" --commit "$OLD_SHA" 2>&1 | ts_prefix
 
-  local dmg="$WORK_ROOT/Hermes-Setup.dmg"
+  local dmg="$WORK_ROOT/Synapse-Setup.dmg"
   # Bounded: a runner whose network went away fails this in minutes, not at the job timeout.
   # The workflow passes a file:// URL to the dmg its prepare job fetched once for the run.
   [ -f "$dmg" ] || curl -fsSL --retry 5 --retry-all-errors --retry-delay 5 --connect-timeout 20 \
@@ -264,17 +264,17 @@ phase_install() {
   # attach never works, and run bare it waits forever on its setup-choice
   # screen. Launch it in the background with our env (direct exec, not
   # `open`: launchd inherits NONE of the redirect env) and drive the
-  # "Install Hermes" button with native input.
+  # "Install Synapse" button with native input.
   local rc=0
-  HERMES_SETUP_DEV_REPO_ROOT="$bootstrap_root" source_build_env bash "$ASSETS/drive-dmg-install.sh" \
+  SYNAPSE_SETUP_DEV_REPO_ROOT="$bootstrap_root" source_build_env bash "$ASSETS/drive-dmg-install.sh" \
     --app-bin "$app_bin" \
     --install-dir "$INSTALL_DIR" \
     --proof-dir "$LOG_DIR" 2>&1 \
     | ts_prefix > "$LOG_DIR/bootstrap-install.log" || rc=$?
-  log_group "Hermes-Setup (dmg bootstrap) transcript" "$LOG_DIR/bootstrap-install.log"
+  log_group "Synapse-Setup (dmg bootstrap) transcript" "$LOG_DIR/bootstrap-install.log"
   local bootstrap_log="$LOG_DIR/bootstrap-logs/bootstrap-installer.log"
   if [ -f "$bootstrap_log" ]; then
-    log_group "Hermes-Setup inner installer log" "$bootstrap_log"
+    log_group "Synapse-Setup inner installer log" "$bootstrap_log"
   fi
   hdiutil detach "$mount" >/dev/null 2>&1 || true
   [ "$rc" -eq 0 ] || fail "dmg bootstrap exited $rc; transcript above"
@@ -286,13 +286,13 @@ phase_install() {
   got="$(git -C "$INSTALL_DIR" rev-parse HEAD)"
   [ "$got" = "$OLD_SHA" ] || fail "installed checkout is $got, expected OLD ($OLD_SHA)"
   ok "checkout is OLD ($OLD_SHA)"
-  local hermes
-  hermes="$(source_hermes "$INSTALL_DIR")" || fail "no installed command after install"
-  python3 -B "$ASSETS/source_driver.py" --root "$INSTALL_DIR" --launcher "$hermes" --desktop present \
+  local synapse
+  synapse="$(source_synapse "$INSTALL_DIR")" || fail "no installed command after install"
+  python3 -B "$ASSETS/source_driver.py" --root "$INSTALL_DIR" --launcher "$synapse" --desktop present \
     || fail "read-only verification failed after install"
-  HERMES_DISABLE_LAZY_INSTALLS=1 PYTHONDONTWRITEBYTECODE=1 source_build_env "$hermes" --version 2>&1 | ts_prefix > "$LOG_DIR/version-old.log" || fail "hermes --version failed after install"
-  ok "hermes --version works: $(head -c 120 "$LOG_DIR/version-old.log" | tr -d '\n')"
-  find_installed_app >/dev/null || fail "no installed Hermes.app after the dmg bootstrap"
+  SYNAPSE_DISABLE_LAZY_INSTALLS=1 PYTHONDONTWRITEBYTECODE=1 source_build_env "$synapse" --version 2>&1 | ts_prefix > "$LOG_DIR/version-old.log" || fail "synapse --version failed after install"
+  ok "synapse --version works: $(head -c 120 "$LOG_DIR/version-old.log" | tr -d '\n')"
+  find_installed_app >/dev/null || fail "no installed Synapse.app after the dmg bootstrap"
   ok "installed app: $(find_installed_app)"
   # The bootstrap can leave its launched app running. Preserve that handoff,
   # then request normal Quit of only this installed binary before smoke owns it.
@@ -303,7 +303,7 @@ phase_install() {
   # private mock whose port nothing can reclaim.
   # shellcheck source=../install/e2e-assets/mock-provider.sh
   source "$ASSETS/mock-provider.sh"
-  PATH="$(dirname "$HERMES_E2E_NODE"):$PATH" mock_start "$WORK_ROOT"
+  PATH="$(dirname "$SYNAPSE_E2E_NODE"):$PATH" mock_start "$WORK_ROOT"
   trap mock_stop EXIT
   desktop_checkpoint old "$OLD_SHA" desktop-installer@latest
 }
@@ -314,10 +314,10 @@ run_playwright_update() {
   local rc=0
   accept_installer_marker "$INSTALL_DIR" \
     || fail "installed source has changes other than the generated install marker"
-  (cd "$WORK_ROOT" && "$HERMES_E2E_NODE" "$ASSETS/launch-from-spec.mjs" \
+  (cd "$WORK_ROOT" && "$SYNAPSE_E2E_NODE" "$ASSETS/launch-from-spec.mjs" \
     --spec "$spec" \
-    --old-sha "$OLD_SHA" --chat-out "$LOG_DIR/update-window" --mock-url "$HERMES_E2E_MOCK_URL" \
-    --result "$HERMES_HOME/.hermes-update-result.json" \
+    --old-sha "$OLD_SHA" --chat-out "$LOG_DIR/update-window" --mock-url "$SYNAPSE_E2E_MOCK_URL" \
+    --result "$SYNAPSE_HOME/.synapse-update-result.json" \
     --expect-sha "$TARGET_SHA" \
     --repo-dir "$INSTALL_DIR" 2>&1 \
     | ts_prefix > "$LOG_DIR/app-update.log") || rc=$?
@@ -329,9 +329,9 @@ phase_update() {
   # shellcheck disable=SC1090
   . "$STATE"
   arm_redirect
-  local pin_hermes
-  pin_hermes="$(source_hermes "$INSTALL_DIR")" || fail "no installed command to record the update channel"
-  source_build_env pin_source_main_channel "$pin_hermes" || fail "could not record the main update channel"
+  local pin_synapse
+  pin_synapse="$(source_synapse "$INSTALL_DIR")" || fail "no installed command to record the update channel"
+  source_build_env pin_source_main_channel "$pin_synapse" || fail "could not record the main update channel"
   # Snapshot every plugin tree BEFORE the upgrade moves anything: fixtures
   # seeded here must survive through the verify after the update lands.
   preserve_before_upgrade
@@ -345,24 +345,24 @@ phase_update() {
   # the dev:mock flow does, so the app is genuinely configured.
   # shellcheck source=../install/e2e-assets/mock-provider.sh
   source "$ASSETS/mock-provider.sh"
-  PATH="$(dirname "$HERMES_E2E_NODE"):$PATH" mock_start "$WORK_ROOT"
+  PATH="$(dirname "$SYNAPSE_E2E_NODE"):$PATH" mock_start "$WORK_ROOT"
   trap mock_stop EXIT
   case "$UPDATE_METHOD" in
-    hermes-update)
+    synapse-update)
       # The CLI route a dmg user takes from a terminal. Probe the installed
       # help for both flags: this fixture stages unpublished main in serve.git,
       # so newer updaters need explicit --branch main (not the channel object).
-      local hermes help
-      hermes="$(source_hermes "$INSTALL_DIR")" || fail "no installed update command"
-      help="$(source_build_env "$hermes" update --help 2>&1)" || fail "installed update --help failed: $help"
-      build_source_update_command "$hermes" "$help"
+      local synapse help
+      synapse="$(source_synapse "$INSTALL_DIR")" || fail "no installed update command"
+      help="$(source_build_env "$synapse" update --help 2>&1)" || fail "installed update --help failed: $help"
+      build_source_update_command "$synapse" "$help"
       printf '  CLI update invocation:'
       printf ' %q' "${update_cmd[@]}"
       printf '\n'
       local rc=0
       (cd "$INSTALL_DIR" && source_build_env "${update_cmd[@]}" < /dev/null 2>&1 | ts_prefix > "$LOG_DIR/update.log") || rc=$?
-      log_group "hermes update transcript" "$LOG_DIR/update.log"
-      [ "$rc" -eq 0 ] || fail "hermes update exited $rc; transcript above"
+      log_group "synapse update transcript" "$LOG_DIR/update.log"
+      [ "$rc" -eq 0 ] || fail "synapse update exited $rc; transcript above"
       ;;
     installer-script)
       # A dmg user re-running today's install one-liner.
@@ -373,17 +373,17 @@ phase_update() {
       # The desktop stage is this leg's claim: the rebuilt app must exist.
       head_app=""
       for cand in \
-        "$INSTALL_DIR/apps/desktop/release/mac-arm64/Hermes.app" \
-        "$INSTALL_DIR/apps/desktop/release/mac/Hermes.app"; do
+        "$INSTALL_DIR/apps/desktop/release/mac-arm64/Synapse.app" \
+        "$INSTALL_DIR/apps/desktop/release/mac/Synapse.app"; do
         [ -d "$cand" ] && { head_app="$cand"; break; }
       done
-      [ -n "$head_app" ] || fail "no built Hermes.app under the checkout after the +desktop update"
+      [ -n "$head_app" ] || fail "no built Synapse.app under the checkout after the +desktop update"
       ok "rebuilt app present: $head_app"
       ;;
     open-app-update)
       # The installed app IS the user surface here (double-click the .app);
       # hand-build the spec Playwright launches from. Env: the redirect set,
-      # which is exactly what the app's children (git, hermes update) need.
+      # which is exactly what the app's children (git, synapse update) need.
       local app app_bin
       app="$(find_installed_app)" || fail "no installed app to launch"
       app_bin="$(find "$app/Contents/MacOS" -type f -perm +111 | head -1)"
@@ -400,26 +400,26 @@ with open(sys.argv[2], "w") as fh:
 PYEOF
       run_playwright_update "$WORK_ROOT/launch-spec.json"
       ;;
-    hermes-desktop-app-update)
+    synapse-desktop-app-update)
       # The product's own launch, captured at its spawn site.
-      local hermes
-      hermes="$(source_hermes "$INSTALL_DIR")" || fail "no installed desktop command"
+      local synapse
+      synapse="$(source_synapse "$INSTALL_DIR")" || fail "no installed desktop command"
       local spec="$WORK_ROOT/launch-spec.json"
       local rc=0
-      if [ "$hermes" = "$INSTALL_DIR/.hermes/bin/hermes" ]; then
+      if [ "$synapse" = "$INSTALL_DIR/.synapse/bin/synapse" ]; then
         # PM launchers use -I, which ignores PYTHONPATH/sitecustomize. Inject
         # the capture hook into the installed launcher's isolated command.
         (cd "$INSTALL_DIR" && source_build_env python3 -I "$ASSETS/launch-capture/pm-launch.py" \
-          "$hermes" "$spec" < /dev/null 2>&1 | ts_prefix > "$LOG_DIR/desktop-launch-capture.log") || rc=$?
+          "$synapse" "$spec" < /dev/null 2>&1 | ts_prefix > "$LOG_DIR/desktop-launch-capture.log") || rc=$?
       else
         (cd "$INSTALL_DIR" && \
           PYTHONPATH="$ASSETS/launch-capture${PYTHONPATH:+:$PYTHONPATH}" \
-          HERMES_E2E_CAPTURE_LAUNCH="$spec" \
-          source_build_env "$hermes" desktop < /dev/null 2>&1 | ts_prefix > "$LOG_DIR/desktop-launch-capture.log") || rc=$?
+          SYNAPSE_E2E_CAPTURE_LAUNCH="$spec" \
+          source_build_env "$synapse" desktop < /dev/null 2>&1 | ts_prefix > "$LOG_DIR/desktop-launch-capture.log") || rc=$?
       fi
-      log_group "hermes desktop (launch capture) transcript" "$LOG_DIR/desktop-launch-capture.log"
-      [ "$rc" -eq 0 ] || fail "hermes desktop exited $rc during launch capture"
-      [ -f "$spec.captured" ] || fail "hermes desktop exited 0 but no launch was captured"
+      log_group "synapse desktop (launch capture) transcript" "$LOG_DIR/desktop-launch-capture.log"
+      [ "$rc" -eq 0 ] || fail "synapse desktop exited $rc during launch capture"
+      [ -f "$spec.captured" ] || fail "synapse desktop exited 0 but no launch was captured"
       ok "captured $(cat "$spec.captured") launch spec"
       run_playwright_update "$spec"
       ;;
@@ -438,11 +438,11 @@ PYEOF
   # evidence must already be on disk when it does.
   local ildest="$LOG_DIR/install-logs"
   mkdir -p "$ildest"
-  cp -R "$HOME_SANDBOX/.hermes/logs" "$ildest/hermes-logs" 2>/dev/null || true
-  local ud="$HOME_SANDBOX/Library/Application Support/Hermes"
+  cp -R "$HOME_SANDBOX/.synapse/logs" "$ildest/synapse-logs" 2>/dev/null || true
+  local ud="$HOME_SANDBOX/Library/Application Support/Synapse"
   [ -d "$ud" ] && cp -R "$ud" "$ildest/desktop-userdata" 2>/dev/null || true
-  cp "$HERMES_HOME/.hermes-update-result.json" "$ildest" 2>/dev/null || true
-  ls -la "$HERMES_HOME" > "$ildest/hermes-home-ls.txt" 2>/dev/null || true
+  cp "$SYNAPSE_HOME/.synapse-update-result.json" "$ildest" 2>/dev/null || true
+  ls -la "$SYNAPSE_HOME" > "$ildest/synapse-home-ls.txt" 2>/dev/null || true
   ls -la "$INSTALL_DIR/venv/bin" > "$ildest/venv-bin-ls.txt" 2>/dev/null || true
   ls -la "$INSTALL_DIR/venv" > "$ildest/venv-ls.txt" 2>/dev/null || true
   ok "collected install-side logs to $ildest"
@@ -454,20 +454,20 @@ PYEOF
   # renderer target. Always drive the ordinary CLI startup before inspecting or
   # launching the app; launcher presence alone does not prove completion.
   step "next ordinary startup after the update (completes deferred source-update work)"
-  local startup_hermes startup_rc=0
-  startup_hermes="$(source_hermes_for_startup "$INSTALL_DIR")" \
+  local startup_synapse startup_rc=0
+  startup_synapse="$(source_synapse_for_startup "$INSTALL_DIR")" \
     || fail "no installed command to start after the update"
-  source_build_env "$startup_hermes" status > "$LOG_DIR/post-update-startup.log" 2>&1 || startup_rc=$?
+  source_build_env "$startup_synapse" status > "$LOG_DIR/post-update-startup.log" 2>&1 || startup_rc=$?
   log_group "post-update startup" "$LOG_DIR/post-update-startup.log"
   ok "post-update startup ran (exit $startup_rc); the read-only checks below assert completion"
 
   local command
-  command="$(source_hermes "$INSTALL_DIR")" || fail "no installed command after update"
+  command="$(source_synapse "$INSTALL_DIR")" || fail "no installed command after update"
   python3 -B "$ASSETS/source_driver.py" --root "$INSTALL_DIR" --launcher "$command" --desktop present \
     || fail "read-only verification failed after update; no repair was attempted"
-  HERMES_DISABLE_LAZY_INSTALLS=1 PYTHONDONTWRITEBYTECODE=1 source_build_env "$command" --version 2>&1 | ts_prefix > "$LOG_DIR/version-head.log" \
-    || fail "hermes --version failed after update"
-  ok "hermes --version works post-update"
+  SYNAPSE_DISABLE_LAZY_INSTALLS=1 PYTHONDONTWRITEBYTECODE=1 source_build_env "$command" --version 2>&1 | ts_prefix > "$LOG_DIR/version-head.log" \
+    || fail "synapse --version failed after update"
+  ok "synapse --version works post-update"
   preserve_after_upgrade
   quit_installed_app
   desktop_checkpoint new "$TARGET_SHA" "$UPDATE_METHOD"
@@ -478,22 +478,22 @@ PYEOF
 # known-failures.cjs matches the exact start commit, method pair, assertion
 # and fresh bootstrap-installer.log signatures (tests/install/KNOWN_FAILURES.md).
 phase_checked_update() {
-  local hermes_logs="$HOME_SANDBOX/.hermes/logs" rc=0 error receipt
+  local synapse_logs="$HOME_SANDBOX/.synapse/logs" rc=0 error receipt
   rm -f "$WORK_ROOT/known-failure.json" "$LOG_DIR/known-failure.json" "$WORK_ROOT/update-failure.txt"
   # Only evidence produced by this update attempt can match an exception.
-  if [ -f "$hermes_logs/bootstrap-installer.log" ]; then
-    mv -f "$hermes_logs/bootstrap-installer.log" "$hermes_logs/bootstrap-installer.log.before-update"
+  if [ -f "$synapse_logs/bootstrap-installer.log" ]; then
+    mv -f "$synapse_logs/bootstrap-installer.log" "$synapse_logs/bootstrap-installer.log.before-update"
   fi
   set +e
   (set -e; FAILURE_FILE="$WORK_ROOT/update-failure.txt"; phase_update)
   rc=$?
   set -e
   [ "$rc" -ne 0 ] || return 0
-  # phase_update snapshots HERMES_HOME/logs only once the checkout lands.
+  # phase_update snapshots SYNAPSE_HOME/logs only once the checkout lands.
   mkdir -p "$LOG_DIR/install-logs"
-  cp -R "$hermes_logs" "$LOG_DIR/install-logs/hermes-logs" 2>/dev/null || true
+  cp -R "$synapse_logs" "$LOG_DIR/install-logs/synapse-logs" 2>/dev/null || true
   error="$(cat "$WORK_ROOT/update-failure.txt" 2>/dev/null || true)"
-  receipt="$("$HERMES_E2E_NODE" "$ASSETS/known-failures.cjs" "$WORK_ROOT" desktop-installer@latest "$UPDATE_METHOD" "$error" macos)" \
+  receipt="$("$SYNAPSE_E2E_NODE" "$ASSETS/known-failures.cjs" "$WORK_ROOT" desktop-installer@latest "$UPDATE_METHOD" "$error" macos)" \
     || exit "$rc"
   cp "$WORK_ROOT/known-failure.json" "$LOG_DIR/known-failure.json"
   local id title

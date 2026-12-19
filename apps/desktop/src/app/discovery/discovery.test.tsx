@@ -15,7 +15,7 @@ import { $trayCleared, $traySeen } from '@/store/notification-tray'
 import { $renameSplash } from '@/store/rename-splash'
 import { $sessions, $sessionsLoadError, $sessionsLoading } from '@/store/session'
 import { $shellChoice } from '@/store/shell-variant'
-import type { SessionInfo } from '@/types/hermes'
+import type { SessionInfo } from '@/types/synapse'
 
 import { ChatDiscovery } from './chat-discovery'
 import { discoveryCopy } from './discovery-copy'

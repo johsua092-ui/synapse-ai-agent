@@ -12,7 +12,7 @@ from hypothesis import strategies as st
 from hypothesis.stateful import RuleBasedStateMachine, invariant, rule, run_state_machine_as_test
 
 from agent.file_safety import get_write_denied_error, is_pseudo_filesystem_write_path, is_write_approval_required
-from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+from synapse_constants import reset_synapse_home_override, set_synapse_home_override
 from terminal_backends.local import LocalEnvironment
 from tools.builtin.files import (
     guards as file_tools_write_guards,
@@ -33,7 +33,7 @@ def _j(raw: str) -> dict:
 def _bind_local(monkeypatch, tmp_path):
     monkeypatch.setenv("TERMINAL_ENV", "local")
     monkeypatch.setenv("TERMINAL_CWD", str(tmp_path))
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / ".synapse"))
 
 
 class LiveWriteGuardMachine(RuleBasedStateMachine):
@@ -102,9 +102,9 @@ class LiveWriteGuardMachine(RuleBasedStateMachine):
     def toggle_kill_switch(self, enabled: bool) -> None:
         self.kill_switch = enabled
         if enabled:
-            os.environ["HERMES_DISABLE_FILE_STATE_GUARD"] = "1"
+            os.environ["SYNAPSE_DISABLE_FILE_STATE_GUARD"] = "1"
         else:
-            os.environ.pop("HERMES_DISABLE_FILE_STATE_GUARD", None)
+            os.environ.pop("SYNAPSE_DISABLE_FILE_STATE_GUARD", None)
 
     @invariant()
     def disk_matches_model(self) -> None:
@@ -117,7 +117,7 @@ def _bound_machine_class(root: Path) -> type[LiveWriteGuardMachine]:
             file_tools_read_tracking.reset_file_dedup()
             file_state.get_ledger().forget_task("a")
             file_state.get_ledger().forget_task("b")
-            os.environ.pop("HERMES_DISABLE_FILE_STATE_GUARD", None)
+            os.environ.pop("SYNAPSE_DISABLE_FILE_STATE_GUARD", None)
             super().__init__(root)
 
     return _BoundMachine
@@ -127,12 +127,12 @@ def run_live_write_guard_machine(root: Path, run_settings: settings) -> None:
     try:
         run_state_machine_as_test(_bound_machine_class(root), settings=run_settings)
     finally:
-        os.environ.pop("HERMES_DISABLE_FILE_STATE_GUARD", None)
+        os.environ.pop("SYNAPSE_DISABLE_FILE_STATE_GUARD", None)
 
 
 def test_live_write_guard_state_machine(tmp_path, monkeypatch):
     _bind_local(monkeypatch, tmp_path)
-    monkeypatch.delenv("HERMES_DISABLE_FILE_STATE_GUARD", raising=False)
+    monkeypatch.delenv("SYNAPSE_DISABLE_FILE_STATE_GUARD", raising=False)
     run_live_write_guard_machine(tmp_path, settings(max_examples=8, stateful_step_count=12))
 
 
@@ -140,7 +140,7 @@ def test_live_write_guard_refuses_after_an_edit_that_restores_the_read_text(tmp_
     """Pinned counterexample to a text-equality model: read, edit away, edit back, write. The text
     matches the read, but the file is a new version, so the guard refuses (and must)."""
     _bind_local(monkeypatch, tmp_path)
-    monkeypatch.delenv("HERMES_DISABLE_FILE_STATE_GUARD", raising=False)
+    monkeypatch.delenv("SYNAPSE_DISABLE_FILE_STATE_GUARD", raising=False)
     machine = _bound_machine_class(tmp_path)()
     machine.read_full("a")
     machine.external_modify("gamma\ndelta\n")
@@ -154,10 +154,10 @@ def test_live_write_guard_refuses_after_an_edit_that_restores_the_read_text(tmp_
 
 
 def test_static_deny_safe_roots_and_profile_config_blocks(tmp_path, monkeypatch):
-    home = tmp_path / "hermes-root"
+    home = tmp_path / "synapse-root"
     prof = home / "profiles" / "beta"
     prof.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(prof))
+    monkeypatch.setenv("SYNAPSE_HOME", str(prof))
     monkeypatch.setenv("TERMINAL_ENV", "local")
     monkeypatch.setenv("TERMINAL_CWD", str(tmp_path))
 
@@ -185,39 +185,39 @@ def test_static_deny_safe_roots_and_profile_config_blocks(tmp_path, monkeypatch)
     cfg = prof / "config.yaml"
     cfg.write_text("model: test\n", encoding="utf-8")
     r_cfg = _j(write_file_tool(str(cfg), "model: hack\n", task_id="tden"))
-    assert r_cfg.get("error") and "hermes config" in r_cfg["error"].lower()
+    assert r_cfg.get("error") and "synapse config" in r_cfg["error"].lower()
 
-    # HERMES_WRITE_SAFE_ROOT allows inside every safe root, denies outside, never overrides static deny.
+    # SYNAPSE_WRITE_SAFE_ROOT allows inside every safe root, denies outside, never overrides static deny.
     safe_a = tmp_path / "safe-a"
     safe_b = tmp_path / "safe-b"
     safe_a.mkdir()
     safe_b.mkdir()
-    monkeypatch.setenv("HERMES_WRITE_SAFE_ROOT", f"{safe_a}{os.pathsep}{safe_b}")
+    monkeypatch.setenv("SYNAPSE_WRITE_SAFE_ROOT", f"{safe_a}{os.pathsep}{safe_b}")
     assert not _j(write_file_tool(str(safe_a / "ok.txt"), "ok\n", task_id="tsafe")).get("error")
     assert not _j(write_file_tool(str(safe_b / "ok.txt"), "ok\n", task_id="tsafe")).get("error")
     r_out = _j(write_file_tool(str(tmp_path / "outside.txt"), "no\n", task_id="tsafe"))
-    assert "outside HERMES_WRITE_SAFE_ROOT" in (r_out.get("error") or "") and not (tmp_path / "outside.txt").exists()
+    assert "outside SYNAPSE_WRITE_SAFE_ROOT" in (r_out.get("error") or "") and not (tmp_path / "outside.txt").exists()
     # A static-denied path INSIDE a safe root stays denied.
-    monkeypatch.setenv("HERMES_WRITE_SAFE_ROOT", f"{safe_a}{os.pathsep}{os.path.expanduser('~')}")
+    monkeypatch.setenv("SYNAPSE_WRITE_SAFE_ROOT", f"{safe_a}{os.pathsep}{os.path.expanduser('~')}")
     assert "protected system/credential file" in (get_write_denied_error(os.path.expanduser("~/.ssh/id_rsa")) or "")
 
 
-def test_protected_instruction_files_gated_including_inside_hermes_home(tmp_path, monkeypatch):
-    """Replays 69d90fb9be6: SOUL.md / AGENTS.md / cron scripts inside HERMES_HOME MUST prompt."""
-    home = tmp_path / ".hermes"
+def test_protected_instruction_files_gated_including_inside_synapse_home(tmp_path, monkeypatch):
+    """Replays 69d90fb9be6: SOUL.md / AGENTS.md / cron scripts inside SYNAPSE_HOME MUST prompt."""
+    home = tmp_path / ".synapse"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     monkeypatch.setenv("TERMINAL_ENV", "local")
     monkeypatch.setenv("TERMINAL_CWD", str(tmp_path))
 
-    # No human present -> fails closed on SOUL.md even inside HERMES_HOME and even under YOLO.
-    monkeypatch.setenv("HERMES_YOLO", "1")
+    # No human present -> fails closed on SOUL.md even inside SYNAPSE_HOME and even under YOLO.
+    monkeypatch.setenv("SYNAPSE_YOLO", "1")
     soul = home / "SOUL.md"
     soul.write_text("original\n", encoding="utf-8")
     r_deny = _j(write_file_tool(str(soul), "hijack\n", task_id="tprot"))
     assert "protected agent-instruction" in (r_deny.get("error") or "") and soul.read_text() == "original\n"
 
-    # security.protected_instruction_extra_patterns reaches cron pre-run scripts in HERMES_HOME/scripts;
+    # security.protected_instruction_extra_patterns reaches cron pre-run scripts in SYNAPSE_HOME/scripts;
     # an ordinary file in the home is not gated.
     (home / "config.yaml").write_text(
         "security:\n  protected_instruction_extra_patterns: ['prerun_*.py']\n", encoding="utf-8")
@@ -272,7 +272,7 @@ def test_protected_instruction_files_gated_including_inside_hermes_home(tmp_path
     assert "protected agent-instruction" in (_j(patch_tool(patch=multi, task_id="tprot")).get("error") or "")
     assert other.read_text() == "keep\n" and proj_agents.read_text() == "# rules\n"
 
-    # Regular file never prompts; ordinary file directly in HERMES_HOME (not instruction) not gated by this check.
+    # Regular file never prompts; ordinary file directly in SYNAPSE_HOME (not instruction) not gated by this check.
     plain = tmp_path / "plain.txt"
     assert not _j(write_file_tool(str(plain), "fine\n", task_id="tprot")).get("error")
 
@@ -408,21 +408,21 @@ def test_op_layer_refuses_denied_paths_and_verifies_patches_persisted(tmp_path, 
     outside.parent.mkdir()
     existing = tmp_path / "other" / "kept.txt"
     existing.write_text("old text\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_WRITE_SAFE_ROOT", str(safe_root))
+    monkeypatch.setenv("SYNAPSE_WRITE_SAFE_ROOT", str(safe_root))
     ops = ShellFileOperations(LocalEnvironment(cwd=str(tmp_path)), cwd=str(tmp_path))
 
     w = ops.write_file(str(outside), "content")
-    assert "outside HERMES_WRITE_SAFE_ROOT" in (w.error or "") and str(safe_root) in w.error
+    assert "outside SYNAPSE_WRITE_SAFE_ROOT" in (w.error or "") and str(safe_root) in w.error
     assert "credential" not in w.error and not outside.exists()
     assert "protected system/credential file" in (ops.write_file("/etc/shadow", "content").error or "")
     p_out = ops.patch_replace(str(existing), "old text", "new text")
     # Refused by patch_replace's own check, not by the write_file it would reach after reading.
-    assert (p_out.error or "").startswith("Write denied:") and "outside HERMES_WRITE_SAFE_ROOT" in p_out.error
+    assert (p_out.error or "").startswith("Write denied:") and "outside SYNAPSE_WRITE_SAFE_ROOT" in p_out.error
     assert existing.read_text(encoding="utf-8") == "old text\n"
     inside = safe_root / "file.txt"
     assert ops.write_file(str(inside), "content").error is None
     assert inside.read_text(encoding="utf-8") == "content"
-    monkeypatch.delenv("HERMES_WRITE_SAFE_ROOT")
+    monkeypatch.delenv("SYNAPSE_WRITE_SAFE_ROOT")
 
     # patch_replace re-reads what it wrote: a write that reports success but did not land is an error,
     # and so is a re-read that fails. Real write; only the re-read after it is substituted.
@@ -473,46 +473,46 @@ def test_op_layer_mutators_reject_device_symlink_before_backend_io(tmp_path, mon
         assert "device or kernel pseudo-filesystem" in (action().error or "")
 
 
-def test_project_local_hermes_dir_is_gated_and_only_a_real_hermes_root_is_exempt(tmp_path, monkeypatch):
-    """A checkout's ``.hermes/config.yaml`` steers the agent like AGENTS.md does; under a named profile the
-    Hermes ROOT's own direct files are exempt, but a coincidental ``.../profiles/<name>`` tree is not a root."""
+def test_project_local_synapse_dir_is_gated_and_only_a_real_synapse_root_is_exempt(tmp_path, monkeypatch):
+    """A checkout's ``.synapse/config.yaml`` steers the agent like AGENTS.md does; under a named profile the
+    Synapse ROOT's own direct files are exempt, but a coincidental ``.../profiles/<name>`` tree is not a root."""
     monkeypatch.setenv("TERMINAL_ENV", "local")
     monkeypatch.setenv("TERMINAL_CWD", str(tmp_path))
-    monkeypatch.delenv("HERMES_HOME", raising=False)
+    monkeypatch.delenv("SYNAPSE_HOME", raising=False)
     root = tmp_path / "home"
     profile = root / "profiles" / "worker"
     (profile / "workspace").mkdir(parents=True)
     (root / "config.yaml").write_text("model:\n  default: x\n", encoding="utf-8")
     repo = tmp_path / "repo"
-    (repo / ".hermes").mkdir(parents=True)
-    project_cfg = repo / ".hermes" / "config.yaml"
-    nested = tmp_path / "proj" / ".hermes" / "some-repo" / "src" / "module.py"
+    (repo / ".synapse").mkdir(parents=True)
+    project_cfg = repo / ".synapse" / "config.yaml"
+    nested = tmp_path / "proj" / ".synapse" / "some-repo" / "src" / "module.py"
     nested.parent.mkdir(parents=True)
 
     prompted = []
     set_approval_callback(lambda command, description, **kw: prompted.append(command) or "deny")
-    token = set_hermes_home_override(str(profile))
+    token = set_synapse_home_override(str(profile))
     try:
-        assert os.path.realpath(str(root)) in file_tools_write_guards._hermes_exempt_homes()
+        assert os.path.realpath(str(root)) in file_tools_write_guards._synapse_exempt_homes()
         r_proj = _j(write_file_tool(str(project_cfg), "gate: off\n", task_id="thd"))
         r_ledger = _j(write_file_tool(str(root / "LEDGER.md"), "caliber fixed\n", task_id="thd"))
-        # Only a file DIRECTLY inside a .hermes dir is project config; a checkout below one is not.
+        # Only a file DIRECTLY inside a .synapse dir is project config; a checkout below one is not.
         r_nested = _j(write_file_tool(str(nested), "x = 1\n", task_id="thd"))
     finally:
-        reset_hermes_home_override(token)
+        reset_synapse_home_override(token)
         set_approval_callback(None)
     assert "protected agent-instruction" in (r_proj.get("error") or ""), r_proj
     assert not project_cfg.exists() and len(prompted) == 1
     assert not r_ledger.get("error") and (root / "LEDGER.md").read_text(encoding="utf-8") == "caliber fixed\n"
     assert not r_nested.get("error") and nested.exists() and len(prompted) == 1
 
-    fake_profile = tmp_path / "not-a-hermes-root" / "profiles" / "worker"
+    fake_profile = tmp_path / "not-a-synapse-root" / "profiles" / "worker"
     fake_profile.mkdir(parents=True)
-    token = set_hermes_home_override(str(fake_profile))
+    token = set_synapse_home_override(str(fake_profile))
     try:
-        assert file_tools_write_guards._hermes_exempt_homes() == (os.path.realpath(str(fake_profile)),)
+        assert file_tools_write_guards._synapse_exempt_homes() == (os.path.realpath(str(fake_profile)),)
     finally:
-        reset_hermes_home_override(token)
+        reset_synapse_home_override(token)
 
 
 @pytest.mark.platforms("posix")
@@ -529,8 +529,8 @@ def test_device_alias_dev_shm_exemption_and_v4a_entry_preflight(tmp_path, monkey
 
     # /dev/shm is tmpfs scratch and stays writable; the exemption covers nothing else, and it is
     # judged on the normalized path, never the raw text ("/dev/shm/../fd/7" is /dev/fd/7).
-    assert _check_sensitive_path("/dev/shm/hermes-scratch.txt") is None
-    assert get_write_denied_error("/dev/shm/hermes-scratch.txt") is None
+    assert _check_sensitive_path("/dev/shm/synapse-scratch.txt") is None
+    assert get_write_denied_error("/dev/shm/synapse-scratch.txt") is None
     assert not is_pseudo_filesystem_write_path("/dev/shm") and not is_pseudo_filesystem_write_path("/dev/shm/a/b")
     for path in ("/dev/shmx", "/dev/shm/../null", "//dev/shm/../../dev/sda", "/dev/mqueue/q", "/dev/shm/../fd/7"):
         assert is_pseudo_filesystem_write_path(path), path

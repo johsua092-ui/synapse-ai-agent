@@ -252,7 +252,7 @@ def test_messaging_route_and_muted_turns_keep_suppressed_completion_text():
 
 
 def test_gateway_agent_does_not_reprint_already_streamed_interim():
-    from hermes_cli.gateway_agent import GatewayAgent, _Turn
+    from synapse_cli.gateway_agent import GatewayAgent, _Turn
 
     agent = object.__new__(GatewayAgent)
     agent._turn = _Turn("sid")
@@ -272,7 +272,7 @@ def test_gateway_agent_does_not_reprint_already_streamed_interim():
 def test_gateway_agent_closes_reasoning_box_before_tool_without_pre_tool_text():
     """No pre-tool text means no ``message.delta {text: None}``; the classic CLI still closes the
     reasoning box it opened before printing tool lines (main's in-process boundary)."""
-    from hermes_cli.gateway_agent import GatewayAgent, _Turn
+    from synapse_cli.gateway_agent import GatewayAgent, _Turn
 
     agent = object.__new__(GatewayAgent)
     agent._turn = _Turn("sid")

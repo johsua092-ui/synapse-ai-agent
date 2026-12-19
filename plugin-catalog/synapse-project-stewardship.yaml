@@ -1,0 +1,20 @@
+name: synapse-project-stewardship
+repo: https://github.com/Sahil-SS9/synapse-project-stewardship
+sha: 588d9d9468c358b35a1589353350a34cac3e7c6e
+description: "Durable project ownership and bounded initiative management for Synapse fleets. Disclosure — a `pre_llm_call` hook adds a project's saved rules, decisions and facts to turns of bots assigned to that project; objective checks run allowlisted local programs only at autonomy level 3+ and GitHub objectives shell out to your own `gh api`; it creates and edits Synapse Kanban tasks through Synapse' internal kanban modules (title/body/tenant written directly to kanban.db); onboarding creates Synapse project records in projects.db (archiving a half-provisioned one if setup fails), and binds a board to an existing project only when that project has none and no other project owns the board; it reads the project registries of other Synapse profiles read-only (names and project counts only) to hint where existing projects live during onboarding, keeps its own SQLite DB under `<Synapse home>/plugin-data/synapse-dockyard/` plus a provisioning journal and lock under `<Synapse home>/dockyard/`, and its optional HTTP API (`/stewardship/v1`, 127.0.0.1) stays closed until you set a bearer token."
+maintainer: Sahil-SS9
+tier: community
+category: automation
+requires_synapse: ">=0.21.0"
+docs_url: https://github.com/Sahil-SS9/synapse-project-stewardship
+platforms: []
+capabilities:
+  provides_tools:
+    - steward_status
+    - steward_run_cycle
+    - steward_propose_initiative
+  provides_hooks:
+    - pre_llm_call
+  provides_middleware: []
+  requires_env: []
+version: 0.5.8

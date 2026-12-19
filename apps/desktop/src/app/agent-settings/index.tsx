@@ -13,7 +13,7 @@ import { OverflowTip } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
 import { offerCloudSignInRefusal } from '@/lib/browser-transport'
 import { isBrowserHostedDesktop } from '@/lib/platform'
-import { openRosterBot } from '@/plugins/hermes-bots/roster-actions'
+import { openRosterBot } from '@/plugins/synapse-bots/roster-actions'
 import { $agentPlugins, $agentPluginsOwnerKey, $agentPluginsProfile } from '@/store/agent-plugins'
 import { $connectionsRegistry } from '@/store/connection-registry-state'
 import { $activeConnectionId, selectConnection } from '@/store/connections'
@@ -127,7 +127,7 @@ export function AgentSettingsView(props: AgentSettingsViewProps) {
           }
           className="mt-6"
           description={error ? <span role="alert">{error}</span> : c.openAgentDescription}
-          // Every machine's default agent is "Hermes": the machine badge says which one this is.
+          // Every machine's default agent is "Synapse": the machine badge says which one this is.
           title={
             <span className="agent-management-gated-title">
               {label}
@@ -212,7 +212,7 @@ function AgentSettingsContent({
   // The router's own navigation runs through window.history; the guard module stops it before
   // React Router renders the next route and asks THIS page, through the callback it armed with.
   // The draft never unmounts. Another mounted agent page arms and releases only its own entry.
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- the ref holds this page's guard release handle, not an atom mirror
+  // eslint-disable-next-line synapse-desktop/no-atom-mirrored-ref -- the ref holds this page's guard release handle, not an atom mirror
   useEffect(() => {
     if (!dirty) {
       return
@@ -506,8 +506,8 @@ function MachineBadge({ children, connected, name }: MachineBadgeProps) {
 }
 
 /** The agent's machine: the roster's label (what the chat opener records) and the label the chat
- *  sidebar shows ("Hermes host"), never the raw serving address; plus the agent's own name as the
- *  Agents list shows it ("Hermes" for a default). */
+ *  sidebar shows ("Synapse host"), never the raw serving address; plus the agent's own name as the
+ *  Agents list shows it ("Synapse" for a default). */
 function useAgentMachine(owner: AgentRouteOwner) {
   const { t } = useI18n()
   const roster = useStore($fleetRoster)

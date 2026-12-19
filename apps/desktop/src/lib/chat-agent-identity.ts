@@ -1,7 +1,7 @@
 import type { DesktopAgentRoster } from '@/global'
 import { defaultAgentDisplayName, profileLabel } from '@/store/profile'
 import { sessionMatchesStoredId } from '@/store/session'
-import type { ProfileInfo, SessionInfo } from '@/types/hermes'
+import type { ProfileInfo, SessionInfo } from '@/types/synapse'
 
 /** The agent a chat belongs to, as a floating chip shows it. */
 export interface ChatAgentIdentity {
@@ -43,7 +43,7 @@ function profileTitle(
   activeConnectionId: null | string
 ) {
   // The machine a row lives on names its untitled default agent ("Spark"), when its roster
-  // source carries a real name; "This device" and raw addresses keep the generic "Hermes".
+  // source carries a real name; "This device" and raw addresses keep the generic "Synapse".
   const machineLabel = roster?.sources.find(
     source => source.connectionId === (connectionId ?? activeConnectionId)
   )?.label

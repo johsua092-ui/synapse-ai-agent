@@ -30,12 +30,12 @@ def _now_ms() -> int:
 
 
 @pytest.fixture
-def hermes_home(tmp_path, monkeypatch):
-    """Isolated HOME and HERMES_HOME; the shared Claude Code credentials file is never reachable."""
+def synapse_home(tmp_path, monkeypatch):
+    """Isolated HOME and SYNAPSE_HOME; the shared Claude Code credentials file is never reachable."""
     monkeypatch.setenv("HOME", str(tmp_path))
-    home = tmp_path / "hermes"
+    home = tmp_path / "synapse"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     for var in ("ANTHROPIC_API_KEY", "ANTHROPIC_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN"):
         monkeypatch.delenv(var, raising=False)
     from agent import anthropic_credentials as AA
@@ -53,7 +53,7 @@ def _write_pool(home, *, expires_at_ms: int) -> None:
         "providers": {},
         "credential_pool": {"anthropic": [{
             "id": "sess01", "label": "session", "auth_type": "oauth", "priority": 0,
-            "source": "manual:hermes_pkce", "access_token": _STALE_ACCESS, "refresh_token": _STALE_REFRESH,
+            "source": "manual:synapse_pkce", "access_token": _STALE_ACCESS, "refresh_token": _STALE_REFRESH,
             "last_status": "ok", "base_url": "https://api.anthropic.com", "expires_at_ms": expires_at_ms,
             "request_count": 0,
         }]},
@@ -79,7 +79,7 @@ def refresh_posts(monkeypatch):
 
 
 @pytest.fixture
-def unpooled_agent(hermes_home):
+def unpooled_agent(synapse_home):
     """An agent holding the pool's token but with no credential pool bound (the local-session shape)."""
     with (
         patch("model_tools.get_tool_definitions", return_value=[]),
@@ -118,9 +118,9 @@ def _recover(agent, error, retry_state):
     return retry_now
 
 
-def test_expired_oauth_401_without_bound_pool_refreshes_once_and_retries(hermes_home, refresh_posts, unpooled_agent):
+def test_expired_oauth_401_without_bound_pool_refreshes_once_and_retries(synapse_home, refresh_posts, unpooled_agent):
     from agent.turn_retry_state import TurnRetryState
-    _write_pool(hermes_home, expires_at_ms=_now_ms() - 60_000)
+    _write_pool(synapse_home, expires_at_ms=_now_ms() - 60_000)
     retry_state = TurnRetryState()
 
     assert _recover(unpooled_agent, _expired_401(), retry_state) is True
@@ -128,18 +128,18 @@ def test_expired_oauth_401_without_bound_pool_refreshes_once_and_retries(hermes_
     assert refresh_posts == [_STALE_REFRESH]
     assert unpooled_agent._anthropic_api_key == _FRESH_ACCESS
     assert unpooled_agent.api_key == _FRESH_ACCESS
-    assert _stored_access_token(hermes_home) == _FRESH_ACCESS
+    assert _stored_access_token(synapse_home) == _FRESH_ACCESS
     # A second 401 in the same attempt surfaces as before: one refresh per attempt, no loop.
     assert _recover(unpooled_agent, _expired_401(), retry_state) is False
     assert refresh_posts == [_STALE_REFRESH]
 
 
-def test_request_client_build_does_not_force_refresh_a_pool_row(hermes_home, refresh_posts, unpooled_agent):
+def test_request_client_build_does_not_force_refresh_a_pool_row(synapse_home, refresh_posts, unpooled_agent):
     """Only a 401 forces the pool refresh; the per-request credential check leaves pool rows alone."""
-    _write_pool(hermes_home, expires_at_ms=_now_ms() - 60_000)
+    _write_pool(synapse_home, expires_at_ms=_now_ms() - 60_000)
 
     with patch("agent.anthropic_adapter.build_anthropic_client", return_value=MagicMock()):
         unpooled_agent._create_request_anthropic_client(reason="anthropic_stream_request")
 
     assert refresh_posts == []
-    assert _stored_access_token(hermes_home) == _STALE_ACCESS
+    assert _stored_access_token(synapse_home) == _STALE_ACCESS

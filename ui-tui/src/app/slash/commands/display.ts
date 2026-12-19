@@ -1,4 +1,4 @@
-import type { ConfigGetValueResponse, ConfigSetResponse, SystemBatteryResponse } from '@hermes/shared/gateway-types'
+import type { ConfigGetValueResponse, ConfigSetResponse, SystemBatteryResponse } from '@synapse/shared/gateway-types'
 
 import { isSectionName, nextDetailsMode, parseDetailsMode, SECTION_NAMES } from '../../../domain/details.js'
 import { t } from '../../../i18n/runtime.js'

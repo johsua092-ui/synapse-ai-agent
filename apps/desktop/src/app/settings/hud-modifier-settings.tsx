@@ -13,7 +13,7 @@ export function HudModifierSettings() {
   const { t } = useI18n()
   const copy = t.settings.hudModifier
   const common = t.settings.screenshot
-  const api = window.hermesDesktop?.hudModifier
+  const api = window.synapseDesktop?.hudModifier
   const [status, setStatus] = useState<HudModifierStatus | null>(null)
   const [busy, setBusy] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -50,7 +50,7 @@ export function HudModifierSettings() {
     [api, common.loadFailed, common.saveFailed]
   )
 
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- native IPC subscription, not a store mirror.
+  // eslint-disable-next-line synapse-desktop/no-atom-mirrored-ref -- native IPC subscription, not a store mirror.
   useEffect(() => {
     if (!api) {
       return

@@ -77,7 +77,7 @@ async function startSession() {
 
   spawnMock.fn.mockReturnValueOnce(fake.pty)
 
-  const start = handles.map.get('hermes:terminal:start') as (
+  const start = handles.map.get('synapse:terminal:start') as (
     event: { sender: ReturnType<typeof makeSender> },
     payload: Record<string, unknown>
   ) => Promise<{ cwd: string | null; id: string; shell: string }>
@@ -106,7 +106,7 @@ test('an exited shell releases its PTY handle without waiting for tab dispose', 
 
   // Killing the handle must not break the buffered-exit delivery: a renderer
   // attaching after the fast exit still gets the output gate's exit payload…
-  const attach = handles.map.get('hermes:terminal:attach') as (
+  const attach = handles.map.get('synapse:terminal:attach') as (
     event: { sender: ReturnType<typeof makeSender> },
     id: string
   ) => boolean
@@ -118,7 +118,7 @@ test('an exited shell releases its PTY handle without waiting for tab dispose', 
   assert.deepEqual(exitSend?.[1], { code: 0, signal: null })
 
   // …and once the exit is flushed the session is fully gone.
-  const write = handles.map.get('hermes:terminal:write') as (event: unknown, id: string, data: string) => boolean
+  const write = handles.map.get('synapse:terminal:write') as (event: unknown, id: string, data: string) => boolean
 
   assert.equal(write({}, session.id, 'echo hi'), false)
 })
@@ -126,12 +126,12 @@ test('an exited shell releases its PTY handle without waiting for tab dispose', 
 test('explicit dispose kills the PTY and drops the session', async () => {
   const { fake, session } = await startSession()
 
-  const dispose = handles.map.get('hermes:terminal:dispose') as (event: unknown, id: string) => boolean
+  const dispose = handles.map.get('synapse:terminal:dispose') as (event: unknown, id: string) => boolean
 
   assert.equal(dispose({}, session.id), true)
   assert.equal(fake.pty.kill.mock.calls.length >= 1, true)
 
-  const write = handles.map.get('hermes:terminal:write') as (event: unknown, id: string, data: string) => boolean
+  const write = handles.map.get('synapse:terminal:write') as (event: unknown, id: string, data: string) => boolean
 
   assert.equal(write({}, session.id, 'echo hi'), false)
   assert.equal(dispose({}, session.id), false)
@@ -139,7 +139,7 @@ test('explicit dispose kills the PTY and drops the session', async () => {
 
 test.each(['write', 'resize'] as const)('%s returns false if the PTY closes before exit delivery', async operation => {
   const { fake, session } = await startSession()
-  const invoke = handles.map.get(`hermes:terminal:${operation}`) as (
+  const invoke = handles.map.get(`synapse:terminal:${operation}`) as (
     event: unknown,
     id: string,
     data: unknown

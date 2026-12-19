@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 
-import { getHermesConfigRecord, peekConfigReadOrigin, retainConfigReadOrigin, saveHermesConfig } from '@/hermes'
+import { getSynapseConfigRecord, peekConfigReadOrigin, retainConfigReadOrigin, saveSynapseConfig } from '@/synapse'
 import { notifyError } from '@/store/notifications'
-import type { HermesConfigRecord } from '@/types/hermes'
+import type { SynapseConfigRecord } from '@/types/synapse'
 
 const DEFAULT_AUTO_ARCHIVE_DAYS = 3
 
@@ -24,20 +24,20 @@ export interface AutoArchiveConfig {
 // setting. Pins are exempt on the backend, so pinned chats survive regardless.
 // Null until the config is read: the control stays unmounted if it cannot be.
 export function useAutoArchiveConfig(failedMessage: string): AutoArchiveConfig | null {
-  const [config, setConfig] = useState<HermesConfigRecord | null>(null)
+  const [config, setConfig] = useState<SynapseConfigRecord | null>(null)
   const [enabled, setEnabled] = useState(false)
   const [days, setDays] = useState(DEFAULT_AUTO_ARCHIVE_DAYS)
 
   useEffect(() => {
     // Config REST is only reachable through the Electron bridge; skip in
     // non-Electron contexts (tests/storybook) rather than throwing.
-    if (!window.hermesDesktop) {
+    if (!window.synapseDesktop) {
       return
     }
 
     let alive = true
 
-    void getHermesConfigRecord()
+    void getSynapseConfigRecord()
       .then(record => {
         if (!alive) {
           return
@@ -82,7 +82,7 @@ export function useAutoArchiveConfig(failedMessage: string): AutoArchiveConfig |
 
       // Sparse patch: PUT /api/config deep-merges, and echoing the cached
       // snapshot would overwrite keys other surfaces changed since it loaded.
-      saveHermesConfig({ sessions: { auto_archive: autoArchive, auto_archive_days: archiveDays } }, writeScope).catch(
+      saveSynapseConfig({ sessions: { auto_archive: autoArchive, auto_archive_days: archiveDays } }, writeScope).catch(
         err => notifyError(err, failedMessage)
       )
     },

@@ -32,10 +32,10 @@ test('Portal sidebar renders HADESK-284 glyphs, labels, zero border arcs, hover 
       const context = await browser.newContext({ colorScheme: 'dark', viewport: { width: 1280, height: 860 } })
       await context.addInitScript(() => {
         localStorage.setItem(
-          'hermes.desktop.guidance.v1',
+          'synapse.desktop.guidance.v1',
           JSON.stringify({ firstTimeSplash: 'seen', renameSplash: 'not_applicable' })
         )
-        localStorage.setItem('hermes:update-toast-snooze-until', String(Date.now() + 86_400_000))
+        localStorage.setItem('synapse:update-toast-snooze-until', String(Date.now() + 86_400_000))
       })
       const page = await context.newPage()
       const ws = recordWebSockets(page)
@@ -183,10 +183,10 @@ test('HADESK-308: keyboard PageDown/PageUp scrolls an overflowing subagent popov
       const context = await browser.newContext({ colorScheme: 'dark', viewport: { width: 1280, height: 440 } })
       await context.addInitScript(() => {
         localStorage.setItem(
-          'hermes.desktop.guidance.v1',
+          'synapse.desktop.guidance.v1',
           JSON.stringify({ firstTimeSplash: 'seen', renameSplash: 'not_applicable' })
         )
-        localStorage.setItem('hermes:update-toast-snooze-until', String(Date.now() + 86_400_000))
+        localStorage.setItem('synapse:update-toast-snooze-until', String(Date.now() + 86_400_000))
       })
       const page = await context.newPage()
       const ws = recordWebSockets(page)

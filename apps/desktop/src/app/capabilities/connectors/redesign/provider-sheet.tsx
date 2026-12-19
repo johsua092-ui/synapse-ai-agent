@@ -6,11 +6,11 @@ import { useNavigate } from 'react-router'
 import { capabilityScoped } from '@/api/client'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent } from '@/components/ui/sheet'
-import type { ProfileScope } from '@/hermes'
+import type { ProfileScope } from '@/synapse'
 import { useRootAttribute } from '@/lib/root-attribute'
 import { cn } from '@/lib/utils'
 import { $activeGatewayProfile } from '@/store/profile'
-import type { OAuthProvider } from '@/types/hermes'
+import type { OAuthProvider } from '@/types/synapse'
 
 import { agentSettingsHref } from '../../../agent-settings/settings-routes'
 import {

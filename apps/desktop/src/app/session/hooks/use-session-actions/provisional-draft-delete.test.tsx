@@ -7,7 +7,7 @@ import {
   deleteProvisionalChat,
   NEW_SESSION_DRAFT_ID
 } from '@/app/chat/sidebar/provisional-chats'
-import { deleteSession, type SessionInfo } from '@/hermes'
+import { deleteSession, type SessionInfo } from '@/synapse'
 import { createClientSessionState } from '@/lib/chat-runtime'
 import { requestGatewayForAgent } from '@/store/gateway'
 import { $projectTree, getProjectTreeConnectionId } from '@/store/projects'
@@ -33,7 +33,7 @@ import type { ClientSessionState } from '../../../types'
 
 import { useSessionActions } from './index'
 
-vi.mock('@/hermes', async importOriginal => ({
+vi.mock('@/synapse', async importOriginal => ({
   ...(await importOriginal<Record<string, unknown>>()),
   deleteSession: vi.fn()
 }))

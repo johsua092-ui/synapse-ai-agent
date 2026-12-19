@@ -1,16 +1,16 @@
-import { resolveGatewayWsUrl } from '@hermes/shared'
+import { resolveGatewayWsUrl } from '@synapse/shared'
 
-import type { HermesConnection } from '@/global'
+import type { SynapseConnection } from '@/global'
 
 export function resolveDesktopGatewayWsUrl(
-  desktop: Window['hermesDesktop'],
-  connection: HermesConnection,
+  desktop: Window['synapseDesktop'],
+  connection: SynapseConnection,
   /** `wake`: the user's own reconnect, whose fresh ticket may re-ask a refused Cloud sign-in (main
    *  parks every other mint behind the Sign in again prompt). */
   options?: { signal?: AbortSignal; wake?: boolean }
 ): Promise<string> {
   // Only a registry-scoped descriptor may use the *For bridge (see
-  // HermesConnection.registryScoped); an absent bridge fails closed rather
+  // SynapseConnection.registryScoped); an absent bridge fails closed rather
   // than minting the peer's URL against the local pool.
   const { connectionId, profile, registryScoped } = connection
 

@@ -7,7 +7,7 @@
       "kind": "global",
       "values": {
         "model": {
-          "default": "hermes-4-405b"
+          "default": "synapse-4-405b"
         }
       },
       "locks": []
@@ -28,7 +28,7 @@
       "kind": "agent",
       "values": {
         "model": {
-          "default": "hermes-4-8b",
+          "default": "synapse-4-8b",
           "provider": "nous"
         }
       },
@@ -43,7 +43,7 @@
   "expect": {
     "effective": {
       "model": {
-        "default": "hermes-4-405b",
+        "default": "synapse-4-405b",
         "provider": "nous"
       }
     },

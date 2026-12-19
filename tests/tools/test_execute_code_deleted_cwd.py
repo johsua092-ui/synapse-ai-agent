@@ -45,7 +45,7 @@ def _execute_code(task_id):
 
 @pytest.mark.platforms("posix")
 @pytest.mark.usefixtures("child_env")
-def test_tools_still_answer_after_the_directory_hermes_was_started_in_is_deleted(tmp_path, monkeypatch):
+def test_tools_still_answer_after_the_directory_synapse_was_started_in_is_deleted(tmp_path, monkeypatch):
     launch = tmp_path / "launch-dir-gone"
     launch.mkdir()
     (tmp_path / "note.txt").write_text("kept")  # the fixture's HOME is tmp_path

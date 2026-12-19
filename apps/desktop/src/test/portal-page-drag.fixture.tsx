@@ -7,7 +7,7 @@ import { createRoot } from 'react-dom/client'
 import { OverlayView } from '@/app/overlays/overlay-view'
 import { WindowControls } from '@/app/shell/window-controls'
 import { RootTooltipProvider } from '@/components/ui/tooltip'
-import type { HermesConnection } from '@/global'
+import type { SynapseConnection } from '@/global'
 import { I18nProvider } from '@/i18n/context'
 import { $connection } from '@/store/session'
 import { $shellChoice, installShellAttribute } from '@/store/shell-variant'
@@ -15,7 +15,7 @@ import { $shellChoice, installShellAttribute } from '@/store/shell-variant'
 // A redesign full-page card under the self-drawn Windows/Linux - □ ×, and two workspace page zones
 // (one stripless, one with its own tab strip), under the app's real redesign cascade, for
 // e2e/core/portal-page-drag.spec.ts.
-window.hermesDesktop = {
+window.synapseDesktop = {
   windowControls: {
     close: () => undefined,
     custom: true,
@@ -23,9 +23,9 @@ window.hermesDesktop = {
     minimize: () => undefined,
     toggleMaximize: () => undefined
   }
-} as unknown as Window['hermesDesktop']
+} as unknown as Window['synapseDesktop']
 
-$connection.set({ customWindowControls: true, isFullscreen: false, nativeOverlayWidth: 0 } as unknown as HermesConnection)
+$connection.set({ customWindowControls: true, isFullscreen: false, nativeOverlayWidth: 0 } as unknown as SynapseConnection)
 $shellChoice.set(true)
 installShellAttribute()
 

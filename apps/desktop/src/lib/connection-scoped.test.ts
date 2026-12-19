@@ -90,7 +90,7 @@ async function relaunch(connection: Parameters<typeof connectionScopeSuffix>[0])
   const scoped = await import('./connection-scoped')
   scoped.rescopeConnectionScopedStores(connection)
 
-  return scoped.connectionScopedAtom('hermes.desktop.pinnedSessions', [] as string[], undefined, {
+  return scoped.connectionScopedAtom('synapse.desktop.pinnedSessions', [] as string[], undefined, {
     includeProfile: false
   })
 }

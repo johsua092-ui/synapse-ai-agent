@@ -22,7 +22,7 @@ def test_a_send_only_home_delivers_through_the_plugins_standalone_sender(monkeyp
     from gateway.platform_registry import PlatformEntry, platform_registry
     from gateway.platforms.send_targets import StandaloneSendPolicy
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     calls = []
 
     async def sender(pconfig, chat_id, message, **kw):

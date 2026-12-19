@@ -77,7 +77,7 @@ class _Event:
 def _write_auth(home, origin, *, expired: bool) -> None:
     ttl = -600 if expired else 3600
     state = {"portal_base_url": origin, "inference_base_url": "https://inference-api.nousresearch.com/v1",
-             "client_id": "hermes-cli", "token_type": "Bearer", "scope": "inference:invoke",
+             "client_id": "synapse-cli", "token_type": "Bearer", "scope": "inference:invoke",
              "access_token": make_jwt("verdict", ttl_s=ttl), "refresh_token": "rt-verdict",
              "obtained_at": "2026-11-28T00:00:00+00:00", "expires_in": ttl,
              "expires_at": "2000-01-01T00:00:00+00:00" if expired else "2099-01-01T00:00:00+00:00",
@@ -92,17 +92,17 @@ def test_every_billing_command_reads_one_lookup_verdict(case, command, tmp_path,
     spec = _CASES[case]
     expired, token_answer, endpoint_answer = spec or (False, None, None)
     portal = _Portal(token_answer, endpoint_answer)
-    home = tmp_path / "hermes"
+    home = tmp_path / "synapse"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
-    monkeypatch.setenv("HERMES_PORTAL_BASE_URL", portal.origin)
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_PORTAL_BASE_URL", portal.origin)
     monkeypatch.setenv("NO_PROXY", "127.0.0.1")
-    monkeypatch.delenv("HERMES_DEV_SUBSCRIPTION_FIXTURE", raising=False)
-    monkeypatch.delenv("HERMES_DEV_BILLING_FIXTURE", raising=False)
-    (home / ".env").write_text(f"HERMES_PORTAL_BASE_URL={portal.origin}\n")
+    monkeypatch.delenv("SYNAPSE_DEV_SUBSCRIPTION_FIXTURE", raising=False)
+    monkeypatch.delenv("SYNAPSE_DEV_BILLING_FIXTURE", raising=False)
+    (home / ".env").write_text(f"SYNAPSE_PORTAL_BASE_URL={portal.origin}\n")
     if spec is not None:
         _write_auth(home, portal.origin, expired=expired)
-    from hermes_cli import nous_account, nous_billing
+    from synapse_cli import nous_account, nous_billing
     nous_account.reset_nous_portal_account_info_cache()
     nous_billing._token_cache.clear()
     try:

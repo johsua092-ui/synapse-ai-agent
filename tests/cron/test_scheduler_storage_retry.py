@@ -17,7 +17,7 @@ from cron import unreachable_retry as ur
 from cron.jobs import create_job, get_job
 from cron.scheduler_bookkeeping import finish_completed_run
 from gateway import session_cron
-from hermes_constants import get_hermes_home
+from synapse_constants import get_synapse_home
 from tests.cron.test_scheduler import _run_owned_job
 
 _CALL = {"id": "call-1", "type": "function", "function": {"name": "terminal", "arguments": "{}"}}
@@ -42,8 +42,8 @@ _EXTRA_FIRE = {"fire_claim": {"at": "2026-01-01T00:00:00+00:00", "by": "m:1", "e
 def test_run_job_flags_only_a_pre_tool_locked_turn(tmp_path, tally, script, fields, flagged):
     job = {"id": "storage-busy-job", "name": "test", "prompt": "hello", "model": "test-model"}
     if script:
-        # The monitor source resolves under the run's profile home (patched below), the pre-run script under HERMES_HOME.
-        scripts = (tmp_path if fields.get("monitor") else get_hermes_home()) / "scripts"
+        # The monitor source resolves under the run's profile home (patched below), the pre-run script under SYNAPSE_HOME.
+        scripts = (tmp_path if fields.get("monitor") else get_synapse_home()) / "scripts"
         scripts.mkdir(parents=True, exist_ok=True)
         (scripts / script).write_text("#!/bin/sh\necho ready\n")
         job["monitor_script" if fields.get("monitor") else "script"] = script
@@ -67,12 +67,12 @@ def test_run_job_flags_only_a_pre_tool_locked_turn(tmp_path, tally, script, fiel
         "error": "session storage was busy", "final_response": "",
         "current_turn_user_idx": 0, "messages": _PRE_TOOL, **tally,
     }
-    with patch("cron.scheduler._hermes_home", tmp_path), \
+    with patch("cron.scheduler._synapse_home", tmp_path), \
          patch("cron.scheduler_delivery._resolve_origin", return_value=None), \
-         patch("hermes_cli.env_loader.load_hermes_dotenv"), \
-         patch("hermes_cli.env_loader.reset_secret_source_cache"), \
-         patch("hermes_state_registry.acquire", return_value=fake_db), \
-         patch("hermes_cli.runtime_provider.resolve_runtime_provider", return_value={
+         patch("synapse_cli.env_loader.load_synapse_dotenv"), \
+         patch("synapse_cli.env_loader.reset_secret_source_cache"), \
+         patch("synapse_state_registry.acquire", return_value=fake_db), \
+         patch("synapse_cli.runtime_provider.resolve_runtime_provider", return_value={
              "api_key": "test-key", "base_url": "https://example.invalid/v1",
              "provider": "openrouter", "api_mode": "chat_completions"}), \
          patch("gateway.session_cron.execute", capture_bridge_result), \
@@ -92,7 +92,7 @@ def test_run_job_flags_only_a_pre_tool_locked_turn(tmp_path, tally, script, fiel
 def test_storage_busy_run_is_rerun_on_a_short_bounded_ladder(tmp_path, monkeypatch):
     """The bookkeeping tail turns the flag into a 1-then-5-minute re-run, then gives the
     job back to its own schedule."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     monkeypatch.setattr(sched, "finish_execution", lambda *_a, **_kw: None)
     job_id = create_job("daily research brief", "every 24h")["id"]
     now = datetime.now(UTC)

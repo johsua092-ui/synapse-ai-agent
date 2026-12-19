@@ -328,7 +328,7 @@ class ContextEngine(ABC):
         when that transaction commits or rolls back."""
 
     def on_session_start(self, session_id: str, **kwargs) -> None:
-        """Session begins: load persisted state. kwargs may include hermes_home, platform, model."""
+        """Session begins: load persisted state. kwargs may include synapse_home, platform, model."""
 
     def on_session_end(self, session_id: str, messages: list[dict[str, Any]]) -> None:
         """Real session boundary (CLI exit, /reset, gateway expiry) — never per-turn."""

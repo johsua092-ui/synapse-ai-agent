@@ -59,7 +59,7 @@ def test_pre_build_setup_prints_the_dispatch_before_any_other_work():
 @pytest.mark.parametrize("extra", [
     {"CHANNEL": "magic-test"},
     {"CHANNEL": "magic-test", "BRANDING": "stable"},
-    {"CHANNEL": "magic-test", "BUNDLE_ENV_JSON": json.dumps({"HERMES_DATA_DIR_SUFFIX": "-test", "HERMES_HOME": None})},
+    {"CHANNEL": "magic-test", "BUNDLE_ENV_JSON": json.dumps({"SYNAPSE_DATA_DIR_SUFFIX": "-test", "SYNAPSE_HOME": None})},
 ])
 def test_printed_command_is_the_dispatcher_command(extra):
     kind = "channel"
@@ -94,7 +94,7 @@ def test_unrecreatable_dispatches_name_the_kind_and_no_command(override):
 
 
 @pytest.mark.parametrize("extra", [{}, {"JOBS": "termux"},
-                                   {"BUNDLE_ENV_JSON": json.dumps({"HERMES_HOME": None})}])
+                                   {"BUNDLE_ENV_JSON": json.dumps({"SYNAPSE_HOME": None})}])
 def test_a_tagless_commit_dispatch_from_main_has_no_replay_and_no_receipt(extra):
     # From main, release.py --build-commit runs Stable Release on a commit claim; a direct tagless
     # commit dispatch there is one no release.py command recreates, and it mints no receipt.
@@ -104,7 +104,7 @@ def test_a_tagless_commit_dispatch_from_main_has_no_replay_and_no_receipt(extra)
     assert "receipt: this dispatch writes no post-build receipt tag" in text
 
 
-@pytest.mark.parametrize("extra", [{}, {"BUNDLE_ENV_JSON": json.dumps({"HERMES_HOME": None, "HERMES_DATA_DIR_SUFFIX": "-t"})}])
+@pytest.mark.parametrize("extra", [{}, {"BUNDLE_ENV_JSON": json.dumps({"SYNAPSE_HOME": None, "SYNAPSE_DATA_DIR_SUFFIX": "-t"})}])
 def test_a_tagless_commit_dispatch_off_main_prints_the_release_py_command_that_sent_it(extra):
     values = env(BUILD_COMMIT=SHA, DEFAULT_BRANCH="develop", GITHUB_REF="refs/heads/develop", **extra)
     baked = json.loads(values["BUNDLE_ENV_JSON"])
@@ -154,7 +154,7 @@ def test_module_prints_the_report_from_the_process_environment(monkeypatch, caps
 
 
 def test_bundle_env_round_trips_the_cli_flags():
-    baked = parse_assignments(["HERMES_SHARED_AUTH_DIR=/shared"], ["HERMES_HOME"])
+    baked = parse_assignments(["SYNAPSE_SHARED_AUTH_DIR=/shared"], ["SYNAPSE_HOME"])
     facts = dispatch_log.describe(env(BUILD_COMMIT=SHA, BUNDLE_ENV_JSON=json.dumps(baked)))
     flags = dispatch_log.command_flags(facts)
-    assert flags == ["--build-commit", SHA, "--bundle-unset", "HERMES_HOME", "--bundle-env", "HERMES_SHARED_AUTH_DIR=/shared"]
+    assert flags == ["--build-commit", SHA, "--bundle-unset", "SYNAPSE_HOME", "--bundle-env", "SYNAPSE_SHARED_AUTH_DIR=/shared"]

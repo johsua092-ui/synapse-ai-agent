@@ -1,11 +1,11 @@
-import { fileUrlToNativePath, pathToFileUrl } from '@hermes/shared'
+import { fileUrlToNativePath, pathToFileUrl } from '@synapse/shared'
 
 import type {
-  HermesApiRequest,
-  HermesPreviewFileChanged,
-  HermesPreviewWatch,
-  HermesPreviewWatchOptions,
-  HermesReadFileErrorResult
+  SynapseApiRequest,
+  SynapsePreviewFileChanged,
+  SynapsePreviewWatch,
+  SynapsePreviewWatchOptions,
+  SynapseReadFileErrorResult
 } from '@/global'
 import { BrowserApiError, BrowserReauthRequiredError } from '@/lib/browser-transport'
 import { isUnroutedRestPath } from '@/lib/gateway-rpc'
@@ -42,13 +42,13 @@ interface TargetRecord {
 }
 
 export interface BrowserPreviewWatchOptions {
-  api: <T>(request: HermesApiRequest) => Promise<T>
+  api: <T>(request: SynapseApiRequest) => Promise<T>
   currentConnectionId: () => string
   currentProfile: () => null | string
 }
 
 export interface BrowserPreviewWatchController {
-  bridge: Pick<Window['hermesDesktop'], 'onPreviewFileChanged' | 'stopPreviewFileWatch' | 'watchPreviewFile'>
+  bridge: Pick<Window['synapseDesktop'], 'onPreviewFileChanged' | 'stopPreviewFileWatch' | 'watchPreviewFile'>
   dispose: () => void
   pause: () => void
   resume: () => void
@@ -56,7 +56,7 @@ export interface BrowserPreviewWatchController {
 
 type StatErrorKind = 'forbidden' | 'invalid' | 'missing' | 'transient' | 'unsupported'
 
-function normalizeWatchTarget(rawUrl: string): { ok: true; path: string } | HermesReadFileErrorResult {
+function normalizeWatchTarget(rawUrl: string): { ok: true; path: string } | SynapseReadFileErrorResult {
   const raw = String(rawUrl || '').trim()
 
   if (!raw) {
@@ -156,7 +156,7 @@ export function createBrowserPreviewWatchBridge({
   const targets = new Map<string, TargetRecord>()
   const watchToTarget = new Map<string, TargetRecord>()
   const inertWatches = new Set<string>()
-  const listeners = new Set<(payload: HermesPreviewFileChanged) => void>()
+  const listeners = new Set<(payload: SynapsePreviewFileChanged) => void>()
 
   let disposed = false
   let nextId = 0
@@ -240,7 +240,7 @@ export function createBrowserPreviewWatchBridge({
         continue
       }
 
-      const payload: HermesPreviewFileChanged = { id, path: target.path, url }
+      const payload: SynapsePreviewFileChanged = { id, path: target.path, url }
 
       for (const listener of [...listeners]) {
         try {
@@ -411,7 +411,7 @@ export function createBrowserPreviewWatchBridge({
       sessionId?: string
       stamp: string
     }
-  ): HermesPreviewWatch => {
+  ): SynapsePreviewWatch => {
     const raced = targets.get(key)
 
     if (raced) {
@@ -454,9 +454,9 @@ export function createBrowserPreviewWatchBridge({
     sessionId: string | undefined,
     requestPath: string,
     error: unknown
-  ): HermesPreviewWatch | HermesReadFileErrorResult => {
+  ): SynapsePreviewWatch | SynapseReadFileErrorResult => {
     const classified = classifyStatError(error)
-    const terminalError: Partial<Record<StatErrorKind, HermesReadFileErrorResult['error']>> = {
+    const terminalError: Partial<Record<StatErrorKind, SynapseReadFileErrorResult['error']>> = {
       forbidden: 'EACCES',
       invalid: 'EINVAL',
       missing: 'ENOENT'
@@ -489,8 +489,8 @@ export function createBrowserPreviewWatchBridge({
 
   const watchPreviewFile = async (
     rawUrl: string,
-    options?: HermesPreviewWatchOptions
-  ): Promise<HermesPreviewWatch | HermesReadFileErrorResult> => {
+    options?: SynapsePreviewWatchOptions
+  ): Promise<SynapsePreviewWatch | SynapseReadFileErrorResult> => {
     const normalized = normalizeWatchTarget(rawUrl)
 
     if (!normalized.ok) {
@@ -546,7 +546,7 @@ export function createBrowserPreviewWatchBridge({
     return removeWatch(id)
   }
 
-  const onPreviewFileChanged = (callback: (payload: HermesPreviewFileChanged) => void): (() => void) => {
+  const onPreviewFileChanged = (callback: (payload: SynapsePreviewFileChanged) => void): (() => void) => {
     listeners.add(callback)
 
     return () => {

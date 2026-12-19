@@ -14,8 +14,8 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex')
 // Resolve an already-prepared packaging manifest on bundle runners so signature-cache tests
 // reuse the R2-archived signtool instead of re-downloading windows-kits-bundle from GitHub.
 function resolvePreparedPackaging(env = process.env) {
-  if (env.HERMES_PREPARED_PACKAGING) {
-    return { prepared: env.HERMES_PREPARED_PACKAGING, target: env.HERMES_PREPARED_TARGET }
+  if (env.SYNAPSE_PREPARED_PACKAGING) {
+    return { prepared: env.SYNAPSE_PREPARED_PACKAGING, target: env.SYNAPSE_PREPARED_TARGET }
   }
   if (!env.RUNNER_TEMP) return null
   const jobManifest = path.join(env.RUNNER_TEMP, 'desktop-job', 'prepared.json')
@@ -23,7 +23,7 @@ function resolvePreparedPackaging(env = process.env) {
   try {
     const parsed = JSON.parse(fs.readFileSync(jobManifest, 'utf8'))
     if (parsed?.schema === 1 && typeof parsed.packager === 'string' && fs.existsSync(parsed.packager)) {
-      return { prepared: parsed.packager, target: parsed.request?.target || env.HERMES_PREPARED_TARGET }
+      return { prepared: parsed.packager, target: parsed.request?.target || env.SYNAPSE_PREPARED_TARGET }
     }
   } catch {
     return null
@@ -96,8 +96,8 @@ test('resolvePreparedPackaging reuses job-prepared packager manifest before cold
   try {
     expect(resolvePreparedPackaging({})).toBeNull()
     expect(resolvePreparedPackaging({
-      HERMES_PREPARED_PACKAGING: '/tmp/explicit/prepared.json',
-      HERMES_PREPARED_TARGET: 'win32-x64',
+      SYNAPSE_PREPARED_PACKAGING: '/tmp/explicit/prepared.json',
+      SYNAPSE_PREPARED_TARGET: 'win32-x64',
     })).toEqual({ prepared: '/tmp/explicit/prepared.json', target: 'win32-x64' })
 
     const runnerTemp = path.join(f.root, 'runner-temp')

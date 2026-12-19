@@ -540,11 +540,11 @@ describe('narrow-viewport horizontal clamping (#166427)', () => {
 
   it('re-clamps an open menu when Webapp zoom changes and stops listening on unmount', () => {
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1366 })
-    const bridge = window.hermesDesktop
+    const bridge = window.synapseDesktop
     let zoomChanged: (() => void) | undefined
     const unsubscribe = vi.fn()
     Object.assign(window, {
-      hermesDesktop: {
+      synapseDesktop: {
         zoom: {
           onChanged: (callback: () => void) => {
             zoomChanged = callback
@@ -597,7 +597,7 @@ describe('narrow-viewport horizontal clamping (#166427)', () => {
       unmount()
       expect(unsubscribe).toHaveBeenCalledTimes(1)
     } finally {
-      Object.assign(window, { hermesDesktop: bridge })
+      Object.assign(window, { synapseDesktop: bridge })
     }
   })
 })

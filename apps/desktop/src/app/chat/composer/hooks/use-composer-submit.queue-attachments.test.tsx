@@ -2,7 +2,7 @@ import { act, cleanup, renderHook } from '@testing-library/react'
 import type { PropsWithChildren } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { HermesConnection } from '@/global'
+import type { SynapseConnection } from '@/global'
 import type { ComposerAttachment } from '@/store/composer'
 import { $queuedPromptsBySession, getQueuedPrompts } from '@/store/composer-queue'
 import { $notifications, clearNotifications } from '@/store/notifications'
@@ -85,7 +85,7 @@ function renderComposer(text: string, { busy = true, disabled = false } = {}) {
 describe('a typed /queue or /steer with an attachment while a turn runs', () => {
   beforeEach(() => {
     // A canonical session: the queue action admits the prompt into the owner's queue via submit.
-    $connection.set({ mode: 'local', wsUrl: 'ws://localhost/api/ws?native_dial=unminted' } as HermesConnection)
+    $connection.set({ mode: 'local', wsUrl: 'ws://localhost/api/ws?native_dial=unminted' } as SynapseConnection)
     $queuedPromptsBySession.set({})
     clearNotifications()
   })

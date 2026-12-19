@@ -55,7 +55,7 @@ def test_complete_command_preserves_stdin_status_and_session(local_shell, paddin
 @pytest.mark.platforms("windows")
 def test_many_config_declared_keys_keep_terminal_and_file_reads_working(local_shell):
     env = local_shell
-    home = Path(os.environ["HERMES_HOME"])
+    home = Path(os.environ["SYNAPSE_HOME"])
     home.mkdir(exist_ok=True)
     names = [f"CUSTOM_PROVIDER_{index:02d}_API_KEY" for index in range(20)]
     (home / "config.yaml").write_text(json.dumps({
@@ -94,7 +94,7 @@ def test_spawn_failure_removes_the_staged_command(local_shell, monkeypatch):
     staged: list[Path] = []
 
     def _refuse(*_args, **_kwargs):
-        staged.extend(path for path in script_dir.iterdir() if path.name.startswith("hermes-command-"))
+        staged.extend(path for path in script_dir.iterdir() if path.name.startswith("synapse-command-"))
         raise ValueError("embedded null character")
 
     bash = _find_bash()  # resolve before Popen refuses: the Git Bash probe spawns too

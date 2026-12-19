@@ -29,7 +29,7 @@ def test_plain_manual_compress_splices_the_prepared_summary(tmp_path, monkeypatc
     from tests.fixtures.storage_read import conversation
     from tests.fixtures.storage_seed import seed_messages, seed_session
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     gate, calls = threading.Event(), []
 
     def _summary_model(**_kw):

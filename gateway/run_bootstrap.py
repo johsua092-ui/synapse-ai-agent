@@ -49,14 +49,14 @@ STOP_PATH_MODULES = (
     "gateway.restart_watcher_env", "gateway.restart_when_idle", "gateway.run_api", "gateway.session_acp_lifecycle",
     "gateway.session_hosted_service", "gateway.session_llm_oneshot", "gateway.shutdown_flush", "gateway.status",
     "gateway.stuck_loop_counts",
-    "hermes_cli._launchers", "hermes_cli.nous_auth_keepalive", "hermes_cli.observability.shared_metrics_process",
-    "hermes_platform.resolver.windows_package",
+    "synapse_cli._launchers", "synapse_cli.nous_auth_keepalive", "synapse_cli.observability.shared_metrics_process",
+    "synapse_platform.resolver.windows_package",
     "persistence_assembly",
     "agent.subagents.background", "browser.session_lifecycle", "terminal_backends.environment",
     "terminal_backends.local", "terminal_backends.process_registry", "terminal_backends.lifecycle",
     "agent.subagents.resumable", "persistence.sqlite.services", "browser.session",
     "browser.session_cloud", "browser.launcher", "tui_gateway.launch_profile_policy",
-    "hermes_cli.update_pause_record", "hermes_cli.plugins_session_env", "agent.terminal_env_registry",
+    "synapse_cli.update_pause_record", "synapse_cli.plugins_session_env", "agent.terminal_env_registry",
 )
 
 
@@ -70,33 +70,33 @@ def preload_stop_path_modules() -> None:
                            "read it from disk", name, exc_info=True)
 
 async def _start_gateway_replace_existing_instance(existing_pid: int, replace: bool) -> bool:
-    """Handle a live gateway PID under this HERMES_HOME: replace it (``--replace``) or refuse.
+    """Handle a live gateway PID under this SYNAPSE_HOME: replace it (``--replace``) or refuse.
     Returns False when startup must abort (refused, permission denied, target still alive)."""
-    from gateway.run import (_clear_takeover_marker_quiet, _replace_target_belongs_to_other_profile, _wait_for_pid_exit, get_hermes_home, suppress)
+    from gateway.run import (_clear_takeover_marker_quiet, _replace_target_belongs_to_other_profile, _wait_for_pid_exit, get_synapse_home, suppress)
     from gateway.status import get_process_start_time, remove_pid_file, terminate_pid
     if not replace:
-        hermes_home = str(get_hermes_home())
+        synapse_home = str(get_synapse_home())
         logger.error(
-            "Another gateway instance is already running (PID %d, HERMES_HOME=%s) and did not "
+            "Another gateway instance is already running (PID %d, SYNAPSE_HOME=%s) and did not "
             "publish a host record this process could attach to.",
-            existing_pid, hermes_home)
+            existing_pid, synapse_home)
         print(
             f"\n❌ A gateway already owns this host (PID {existing_pid}).\n"
             f"   One gateway per host serves every profile, so there is nothing to start here.\n"
             f"   Attach is impossible: PID {existing_pid} published no usable host record\n"
             f"   (an older build, or an unwritable lock directory).\n"
-            f"   Take the host over:  hermes gateway run --replace\n"
-            f"   Or stop it first:    hermes gateway stop\n")
+            f"   Take the host over:  synapse gateway run --replace\n"
+            f"   Or stop it first:    synapse gateway stop\n")
         return False
 
     # Never signal a process not provably ours (a poisoned PID record → cross-profile restart loop).
     if _replace_target_belongs_to_other_profile(existing_pid):
-        from gateway.status import _get_process_hermes_home, write_runtime_status
+        from gateway.status import _get_process_synapse_home, write_runtime_status
         logger.error(
             "Refusing --replace: PID %d cannot be proven to belong "
-            "to this profile's gateway (HERMES_HOME %s). Remove the "
+            "to this profile's gateway (SYNAPSE_HOME %s). Remove the "
             "stale PID record or stop the owning profile explicitly.",
-            existing_pid, _get_process_hermes_home())
+            existing_pid, _get_process_synapse_home())
         # The stamp must be ON DISK before this process exits: every CLI exit path funnels
         # through _exit_after_graceful_shutdown(), whose os._exit() never flushes the queued
         # runtime-status writer. A fire-and-forget stamp can die in the queue, the supervisor
@@ -162,7 +162,7 @@ async def _start_gateway_replace_existing_instance(existing_pid: int, replace: b
     remove_pid_file()
     # remove_pid_file() is a no-op when the PID doesn't match; force-unlink covers a crashed old process.
     with suppress(Exception):
-        (get_hermes_home() / "gateway.pid").unlink(missing_ok=True)
+        (get_synapse_home() / "gateway.pid").unlink(missing_ok=True)
     # The old process may not have consumed the marker (SIGKILL'd before its handler read it).
     _clear_takeover_marker_quiet()
     # Stopped (Ctrl+Z) processes don't release scoped locks on exit; stale lock files block the new gateway.
@@ -178,7 +178,7 @@ async def _start_gateway_replace_existing_instance(existing_pid: int, replace: b
 
 def _start_gateway_configure_logging(verbosity: Optional[int]) -> None:
     """Sync bundled skills, set up file logging + startup security audit, and the -v/-q stderr handler."""
-    from gateway.run import (_best_effort, _gateway_stderr_formatter, _hermes_home, logging)
+    from gateway.run import (_best_effort, _gateway_stderr_formatter, _synapse_home, logging)
     def _sync_skills() -> None:
         from tools.skills_sync import sync_skills
         sync_skills(quiet=True)
@@ -186,18 +186,18 @@ def _start_gateway_configure_logging(verbosity: Optional[int]) -> None:
     _best_effort(_sync_skills)
 
     # Centralized logging (agent.log INFO+, errors.log WARNING+, gateway.log gateway-only); idempotent.
-    from hermes_logging import setup_logging, _safe_stderr
-    setup_logging(hermes_home=_hermes_home, mode="gateway")
+    from synapse_logging import setup_logging, _safe_stderr
+    setup_logging(synapse_home=_synapse_home, mode="gateway")
 
     def _security_audit() -> None:
         # Warn-on-load, never blocks: surfaces root / weak-SSH / unauthenticated-listener exposure.
-        from hermes_cli.security_audit_startup import log_startup_security_warnings
+        from synapse_cli.security_audit_startup import log_startup_security_warnings
 
         def _raw_cfg():
-            from hermes_cli.config import read_raw_config
+            from synapse_cli.config import read_raw_config
             return read_raw_config()
 
-        log_startup_security_warnings(hermes_home=_hermes_home, config=_best_effort(_raw_cfg))
+        log_startup_security_warnings(synapse_home=_synapse_home, config=_best_effort(_raw_cfg))
 
     _best_effort(_security_audit, "Startup security audit failed (non-fatal): %s")
 
@@ -215,7 +215,7 @@ def _start_gateway_configure_logging(verbosity: Optional[int]) -> None:
 
 def _start_gateway_make_shutdown_signal_handler(runner, _signal_initiated_shutdown: list):
     """Build the SIGINT/SIGTERM handler; ``_signal_initiated_shutdown[0]`` records an unplanned signal."""
-    from gateway.run import (_best_effort, _hermes_home, asyncio, logger, signal)
+    from gateway.run import (_best_effort, _synapse_home, asyncio, logger, signal)
     planned_stop_seen = [False]
 
     def shutdown_signal_handler(received_signal=None):
@@ -237,7 +237,7 @@ def _start_gateway_make_shutdown_signal_handler(runner, _signal_initiated_shutdo
         planned_takeover = bool(_best_effort(_takeover, "Takeover marker check failed: %s"))
         planned_stop = received_signal == signal.SIGINT or (
             not planned_takeover and bool(_best_effort(_planned_stop, "Planned stop marker check failed: %s")))
-        # `hermes gateway stop` writes the marker, THEN signals: the planned-stop watcher can consume
+        # `synapse gateway stop` writes the marker, THEN signals: the planned-stop watcher can consume
         # the marker in between, and the CLI's own SIGTERM must not then read as an external kill.
         if planned_stop:
             planned_stop_seen[0] = True
@@ -270,7 +270,7 @@ def _start_gateway_make_shutdown_signal_handler(runner, _signal_initiated_shutdo
                 # down; bounded by an internal timeout, never blocks.
                 from gateway.shutdown_forensics import spawn_async_diagnostic
                 spawn_async_diagnostic(
-                    _hermes_home / "logs" / "gateway-shutdown-diag.log", _shutdown_ctx["signal"], timeout_seconds=5.0)
+                    _synapse_home / "logs" / "gateway-shutdown-diag.log", _shutdown_ctx["signal"], timeout_seconds=5.0)
 
             _best_effort(_log_context, "format_context_for_log failed: %s")
             _best_effort(_diagnostic, "spawn_async_diagnostic failed: %s")
@@ -307,7 +307,7 @@ def _start_gateway_claim_pid_file(force: bool = False) -> bool:
         return False
     atexit.register(remove_pid_file)
     atexit.register(release_gateway_runtime_lock)
-    from hermes_cli.gateway_multiplex_mode import publish_pending_multiplex_decision
+    from synapse_cli.gateway_multiplex_mode import publish_pending_multiplex_decision
     publish_pending_multiplex_decision()
     _claim_host_gateway_role(force=force)
     bind_restart_record()
@@ -317,7 +317,7 @@ def _start_gateway_claim_pid_file(force: bool = False) -> bool:
 def _current_store_pause(params: dict) -> bool:
     """A queued Store pause is valid only for this process and until rollback withdraws its marker."""
     import psutil
-    from hermes_cli.update_lock import update_marker_path
+    from synapse_cli.update_lock import update_marker_path
 
     try:
         return (params.get("pid") == os.getpid() and params.get("started") == psutil.Process().create_time()
@@ -334,7 +334,7 @@ async def _start_gateway_start_control_socket(runner):
     _control_server = None
     try:
         # Started immediately after the PID-file claim: winning that O_EXCL race is the moment this process
-        # becomes the authoritative gateway for its HERMES_HOME, so from here on "does a socket answer?" is
+        # becomes the authoritative gateway for its SYNAPSE_HOME, so from here on "does a socket answer?" is
         # a truthful liveness/identity query for updater and fleet consumers. Returns None on failure and
         # start_gateway aborts startup: the listener mints every local client's attach ticket, so a
         # gateway without it can serve no local session. See #92091.
@@ -379,11 +379,11 @@ async def _start_gateway_start_control_socket(runner):
         store_pause: tuple[str, object] | None = None
 
         def _pause_for_update_handler(params: dict) -> dict:
-            # ``{"force": true}`` (hermes update --force): stop live work now instead of waiting for idle.
+            # ``{"force": true}`` (synapse update --force): stop live work now instead of waiting for idle.
             force = params.get("force") is True
             only_if_draining = params.get("only_if_draining") is True
             try:
-                from hermes_cli.gateway import _get_restart_drain_timeout
+                from synapse_cli.gateway import _get_restart_drain_timeout
                 _drain = 0.0 if force else float(_get_restart_drain_timeout())
             except Exception:
                 _drain = 30.0
@@ -457,7 +457,7 @@ async def _start_gateway_start_control_socket(runner):
             }
 
         def _rescan_profiles_handler() -> dict:
-            """``hermes profile create/delete`` asks the multiplexer to reconcile ``profiles/`` now
+            """``synapse profile create/delete`` asks the multiplexer to reconcile ``profiles/`` now
             (the watcher also rescans periodically). Runs on the socket executor: marshal onto the loop
             and wait briefly so the caller learns whether the profile is served. A gateway standalone
             only because the host had one profile starts multiplexing in place on this rescan."""
@@ -480,7 +480,7 @@ async def _start_gateway_start_control_socket(runner):
                            "unserve-profile": unserve_profile_verb(runner),
                            "serve-profile": serve_profile_verb(runner),
                            "purge-profile-identity": purge_profile_identity_verb(runner),
-                           # `hermes gateway stop/restart` refuse while this names live work.
+                           # `synapse gateway stop/restart` refuse while this names live work.
                            "active-work": active_work_verb(runner, _main_loop),
                            # A plugin installed/enabled by another process loads now and re-wires the
                            # live adapters' handlers (#87770); tools/prompt still wait for the next session.
@@ -503,8 +503,8 @@ async def _start_gateway_start_control_socket(runner):
         # The Webapp's verbs answer from the socket's first moment ("starting" until the listener
         # settles): a client polling a restarting gateway must never read "unknown verb" as a failure.
         from gateway.webapp_listener import register_control_verbs
-        from hermes_constants import get_hermes_home
-        register_control_verbs(runner, get_hermes_home(), server=_control_server)
+        from synapse_constants import get_synapse_home
+        register_control_verbs(runner, get_synapse_home(), server=_control_server)
         if not await _control_server.start():
             _control_server = None
         else:
@@ -654,7 +654,7 @@ async def _start_gateway_shutdown_tail(
             logger.debug("Control socket stop failed (non-fatal)", exc_info=True)
 
     def _stop_keepalive() -> None:
-        from hermes_cli.nous_auth_keepalive import stop_nous_auth_keepalive
+        from synapse_cli.nous_auth_keepalive import stop_nous_auth_keepalive
         stop_nous_auth_keepalive()
 
     _best_effort(_stop_keepalive)
@@ -702,18 +702,18 @@ def _launch_home_may_multiplex(config=None) -> bool:
     the operator's choice, so it is downgraded the way every other implicit-multiplex blocker is:
     this process comes up standalone, says why, and *config* is flipped in place so the boot below
     reserves and serves only the launch profile."""
-    from hermes_constants import profile_name_for_home
-    from gateway.run import get_hermes_home, logger
-    name = profile_name_for_home(get_hermes_home())
+    from synapse_constants import profile_name_for_home
+    from gateway.run import get_synapse_home, logger
+    name = profile_name_for_home(get_synapse_home())
     if name in (None, "default"):
         return True
-    from hermes_cli.gateway_multiplex_mode import explicit_multiplex_flag
-    if config is not None and not explicit_multiplex_flag(get_hermes_home()):
-        from hermes_cli.gateway_multiplex_mode import MultiplexDecision, log_multiplex_decision
+    from synapse_cli.gateway_multiplex_mode import explicit_multiplex_flag
+    if config is not None and not explicit_multiplex_flag(get_synapse_home()):
+        from synapse_cli.gateway_multiplex_mode import MultiplexDecision, log_multiplex_decision
         decision = MultiplexDecision(
             False, "guard",
             f"profile {name!r} launched the gateway, and only the default profile runs the multiplexer "
-            "(start it with `hermes gateway run` from the default profile to serve every profile)")
+            "(start it with `synapse gateway run` from the default profile to serve every profile)")
         config.multiplex_profiles = False
         # The first load armed fail-closed secret reads for a multiplexer; boot work before the
         # runner (the left-core install) reads this profile's own env, unscoped.
@@ -726,7 +726,7 @@ def _launch_home_may_multiplex(config=None) -> bool:
     logger.error(
         "gateway.multiplex_profiles is set on profile %r, but only the default profile can run the "
         "multiplexer. Unset the flag in this profile's config.yaml, or start the gateway from the "
-        "default profile (`hermes gateway run`), which serves this profile too.", name)
+        "default profile (`synapse gateway run`), which serves this profile too.", name)
     _write_runtime_status_quiet(gateway_state="startup_failed", exit_reason="multiplex_requires_default_profile")
     raise SystemExit(GATEWAY_FATAL_CONFIG_EXIT_CODE)
 
@@ -740,8 +740,8 @@ def _reload_config_keeping_multiplex_verdict(first: GatewayConfig) -> GatewayCon
     from gateway.config import load_gateway_config
     if getattr(first, "multiplex_profiles", False):
         from gateway.run import _profile_runtime_scope
-        from hermes_constants import get_default_hermes_root
-        with _profile_runtime_scope(Path(get_default_hermes_root())):
+        from synapse_constants import get_default_synapse_root
+        with _profile_runtime_scope(Path(get_default_synapse_root())):
             reloaded = load_gateway_config()
     else:
         reloaded = load_gateway_config()
@@ -754,11 +754,11 @@ def _reload_config_keeping_multiplex_verdict(first: GatewayConfig) -> GatewayCon
 
 def _refuse_profile_run_elsewhere() -> None:
     """Exit 78 before reading any config when a plugin runs this profile's backend elsewhere
-    (``hermes_cli.profiles_run_elsewhere``). The host gateway runs as the default profile, so a
+    (``synapse_cli.profiles_run_elsewhere``). The host gateway runs as the default profile, so a
     marked ``default`` keeps it down; a marked named profile is also left out of its served set."""
-    from gateway.run import get_hermes_home
-    from hermes_cli.profiles_run_elsewhere import run_elsewhere_for_home
-    elsewhere = run_elsewhere_for_home(get_hermes_home())
+    from gateway.run import get_synapse_home
+    from synapse_cli.profiles_run_elsewhere import run_elsewhere_for_home
+    elsewhere = run_elsewhere_for_home(get_synapse_home())
     if elsewhere is None:
         return
     from gateway.restart import GATEWAY_FATAL_CONFIG_EXIT_CODE
@@ -808,9 +808,9 @@ def _reserve_waiting_out_browse_reconcile(ownership, homes, *, wait_s: float | N
 
 def _start_gateway_reserve_profiles(profile_homes) -> bool:
     """Reserve the launch home plus every served profile home; False when startup must abort."""
-    from gateway.run import get_hermes_home
+    from gateway.run import get_synapse_home
     from gateway.runtime_ownership import process_ownership, OwnershipConflict
-    homes = [get_hermes_home(), *(home for _, home in profile_homes)]
+    homes = [get_synapse_home(), *(home for _, home in profile_homes)]
     try:
         _reserve_waiting_out_browse_reconcile(process_ownership, homes)
     except OwnershipConflict as exc:
@@ -819,13 +819,13 @@ def _start_gateway_reserve_profiles(profile_homes) -> bool:
         # verdict (gateway.multiplex_profiles), not a transient fault: exit EX_CONFIG so systemd's
         # RestartPreventExitStatus=78 parks the unit instead of restart-looping (#51228, #97120).
         # Any other same-user contender keeps the ordinary "already running" exit 1.
-        from hermes_cli.gateway import named_profile_served_by_running_multiplexer
+        from synapse_cli.gateway import named_profile_served_by_running_multiplexer
         if named_profile_served_by_running_multiplexer():
             from gateway.restart import GATEWAY_FATAL_CONFIG_EXIT_CODE
             from gateway.run import _write_runtime_status_quiet
             logger.error(
                 "The default gateway is running as a profile multiplexer and already serves this profile. "
-                "Manage it with `hermes gateway restart` from the default profile instead of starting a "
+                "Manage it with `synapse gateway restart` from the default profile instead of starting a "
                 "second gateway for the profile.")
             _write_runtime_status_quiet(gateway_state="startup_failed", exit_reason=str(exc))
             raise SystemExit(GATEWAY_FATAL_CONFIG_EXIT_CODE)
@@ -867,7 +867,7 @@ async def _start_gateway_listener_and_runner(
     )
     from gateway.run_common import abort_startup_if_shutdown_requested, startup_should_abort
     from gateway.run_runtime_listener import WEBAPP_ADDRESS_WAIT_SECONDS, start_gateway_runtime_api
-    from hermes_cli.web_server_boundary import DashboardAuthRefusal
+    from synapse_cli.web_server_boundary import DashboardAuthRefusal
     try:
         # A client's own idle-exit gateway (TUI, chat -q) has that client waiting on a hard start budget
         # (Ink's is 30 s), and the boot race the address wait covers is a supervised unit's.
@@ -902,7 +902,7 @@ async def _start_gateway_listener_and_runner(
         return record_startup()
 
     def _start_keepalive() -> None:
-        from hermes_cli.nous_auth_keepalive import start_nous_auth_keepalive
+        from synapse_cli.nous_auth_keepalive import start_nous_auth_keepalive
         start_nous_auth_keepalive()
 
     _unclean_exit = _best_effort(_lifecycle_record_startup, "Lifecycle ledger startup record failed: %s")
@@ -962,7 +962,7 @@ def _start_gateway_early_environment_probe() -> None:
     """Background-start the host toolchain probe the warm-up and first prompt read (idempotent;
     honours ``agent.environment_probe: false``). Never raises: the warm-up still runs it lazily."""
     try:
-        from hermes_cli.config import load_config_readonly
+        from synapse_cli.config import load_config_readonly
         agent_cfg = load_config_readonly().get("agent")
         if isinstance(agent_cfg, dict) and not agent_cfg.get("environment_probe", True):
             return
@@ -976,12 +976,12 @@ def _start_gateway_own_process_env() -> None:
     """Settle process-wide env owned by the gateway before config, listener, or dashboard load.
 
     Set here (not at import) so incidental ``gateway.run`` imports from CLI code do not poison
-    the caller. The gateway is never the headless ``hermes serve`` backend: dropping an inherited
-    ``HERMES_SERVE_HEADLESS`` prevents ``mount_spa()`` from installing the headless 404 catch-all
+    the caller. The gateway is never the headless ``synapse serve`` backend: dropping an inherited
+    ``SYNAPSE_SERVE_HEADLESS`` prevents ``mount_spa()`` from installing the headless 404 catch-all
     on the Webapp listener and stops the gateway's children from carrying the flag on (#158262).
     """
-    os.environ["HERMES_EXEC_ASK"] = "1"
-    for key in [k for k in os.environ if k.upper() == "HERMES_SERVE_HEADLESS"]:
+    os.environ["SYNAPSE_EXEC_ASK"] = "1"
+    for key in [k for k in os.environ if k.upper() == "SYNAPSE_SERVE_HEADLESS"]:
         os.environ.pop(key, None)
 
 
@@ -991,7 +991,7 @@ async def start_gateway(config: Optional[GatewayConfig] = None, replace: bool = 
     """Run the gateway without ever turning an inherited daemon TTY (tmux respawn loop, hidden
     Windows console) into a lazy-install ``input()`` prompt that blocks the event loop (#125607)."""
     from pm.extras import suppress_interactive_install_prompts
-    from hermes_cli.pool_claim import claim_started, is_pool_unclaimed
+    from synapse_cli.pool_claim import claim_started, is_pool_unclaimed
     if is_pool_unclaimed() and claim_started().exists():
         from gateway.restart import GATEWAY_FATAL_CONFIG_EXIT_CODE
         logger.error("Incomplete pool claim; retire this slot")
@@ -1009,9 +1009,9 @@ async def _boot_platform_baseline(config: Optional[GatewayConfig]):
         return None
     from gateway.run_platform_reconcile import boot_platform_baseline
     from gateway.run_shutdown import _log_suppressed
-    from hermes_constants import get_process_hermes_home
+    from synapse_constants import get_process_synapse_home
     with _log_suppressed(logging.DEBUG, "boot platform baseline failed", exc_info=True):
-        return await asyncio.to_thread(boot_platform_baseline, get_process_hermes_home())
+        return await asyncio.to_thread(boot_platform_baseline, get_process_synapse_home())
     return None
 
 
@@ -1040,11 +1040,11 @@ async def _start_gateway_runtime(config: Optional[GatewayConfig] = None, replace
     )
     _refuse_profile_run_elsewhere()
     _start_gateway_own_process_env()
-    from hermes_cli.update_proxy_env import restore_user_proxy_env
+    from synapse_cli.update_proxy_env import restore_user_proxy_env
     restore_user_proxy_env()  # a gateway an update restarted keeps the user's proxy env, not the update's
     _start_gateway_resolve_terminal_cwd()
 
-    from hermes_cli.resource_limits import apply_nofile_soft_limit
+    from synapse_cli.resource_limits import apply_nofile_soft_limit
     apply_nofile_soft_limit()
 
     # Snapshot the revision while sys.modules matches disk so a later `git pull` is detected safely.
@@ -1074,7 +1074,7 @@ async def _start_gateway_runtime(config: Optional[GatewayConfig] = None, replace
     if _host_decision is not None:
         return _host_decision
 
-    # Duplicate-instance guard scoped to HERMES_HOME (the host record is absent or unusable here).
+    # Duplicate-instance guard scoped to SYNAPSE_HOME (the host record is absent or unusable here).
     from gateway.status import get_running_pid
     existing_pid = get_running_pid()
     if (existing_pid is not None and existing_pid != os.getpid()
@@ -1148,12 +1148,12 @@ async def _start_gateway_runtime(config: Optional[GatewayConfig] = None, replace
 
         _start_gateway_install_signal_handlers(loop, shutdown_signal_handler, restart_signal_handler)
 
-        # Windows has no add_signal_handler, so `hermes gateway stop`'s SIGTERM would never drain; poll the
+        # Windows has no add_signal_handler, so `synapse gateway stop`'s SIGTERM would never drain; poll the
         # planned-stop marker (written BEFORE the kill) instead. Runs everywhere so masked-SIGTERM drains.
-        # Windows fallback: asyncio.add_signal_handler raises NotImplementedError on Windows, so `hermes gateway
+        # Windows fallback: asyncio.add_signal_handler raises NotImplementedError on Windows, so `synapse gateway
         # stop`'s SIGTERM (which Python maps to TerminateProcess on Windows) never invokes
         # shutdown_signal_handler. That means the drain loop never runs, mark_resume_pending never fires, and
-        # sessions are silently lost across restarts (issue #33778). The fix is a marker-polling thread: `hermes
+        # sessions are silently lost across restarts (issue #33778). The fix is a marker-polling thread: `synapse
         # gateway stop` writes the planned-stop marker BEFORE killing, and this thread notices it and drives the
         # same shutdown path the signal handler would have. Runs on every platform (cheap, defensive) so
         # non-signal-bearing environments (Windows native, sandboxed CI runners that mask SIGTERM) still get a

@@ -40,8 +40,8 @@ def db(tmp_path):
 def _surface_texts(db, sid):
     """Every user-visible transcript read of *sid*, as ``{surface: [text of each shown row]}``."""
     from tui_gateway import server
-    from hermes_cli.cli_agent_setup_mixin import _collect_resume_entries
-    from hermes_cli.web_routers.sessions import _project_for_display
+    from synapse_cli.cli_agent_setup_mixin import _collect_resume_entries
+    from synapse_cli.web_routers.sessions import _project_for_display
     from persistence.conversation.messages import ConversationRequest, TranscriptRead, TranscriptView
 
     def page(view):

@@ -1,14 +1,14 @@
 """Host directories the Docker backend must not bind as the container's working directory.
 
 The cwd bind (``terminal.docker_mount_cwd_to_workspace``, or a Windows drive path) is read-write, so
-a source that is or contains a user home or a Hermes home would hand the container every profile's
-``config.yaml``, ``.env`` and ``state.db``. The same holds for anything below a Hermes home
+a source that is or contains a user home or a Synapse home would hand the container every profile's
+``config.yaml``, ``.env`` and ``state.db``. The same holds for anything below a Synapse home
 (``sessions/``, ``memories/``, the kanban board databases, a sibling profile under ``profiles/``)
-except a short list of work trees Hermes itself starts sessions in: a profile's ``workspace/``, kanban
+except a short list of work trees Synapse itself starts sessions in: a profile's ``workspace/``, kanban
 task workspaces (the dispatcher starts workers there and points ``TERMINAL_CWD`` at them) and a Docker
 sandbox's ``workspace`` (another profile's shared container mounts its creator's sandbox at
 ``/workspace``). Those are trusted as work trees, not checked for content: a file the user put there
-is still mounted. The ``hermes-agent`` install checkout is not one of them: a gateway the dashboard
+is still mounted. The ``synapse-agent`` install checkout is not one of them: a gateway the dashboard
 starts runs there, and a writable bind would let the sandbox rewrite code the host runs.
 """
 
@@ -18,14 +18,14 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
-from hermes_constants import (
-    account_default_hermes_home, get_default_hermes_root, get_hermes_home, get_process_hermes_home,
-    get_real_home, get_routing_process_hermes_home,
+from synapse_constants import (
+    account_default_synapse_home, get_default_synapse_root, get_synapse_home, get_process_synapse_home,
+    get_real_home, get_routing_process_synapse_home,
 )
 from terminal_backends.config import _host_path_key
 from utils.path_containment import is_within
 
-# Path prefixes below a Hermes (or profile) home that are work trees; "*" matches one component.
+# Path prefixes below a Synapse (or profile) home that are work trees; "*" matches one component.
 _WORK_TREES = (
     ("workspace",), ("kanban", "workspaces", "*"), ("kanban", "boards", "*", "workspaces", "*"),
     ("sandboxes", "docker", "*", "workspace"),
@@ -63,13 +63,13 @@ def _linked_profile_homes(roots: list[Path]) -> list[Path]:
     return found
 
 
-def _hermes_homes() -> list[Path]:
+def _synapse_homes() -> list[Path]:
     """Active (possibly routed) profile home, the launch home (pinned or not), the roots holding them,
     and the real directories of the profiles under them."""
-    active, launch = get_hermes_home(), get_routing_process_hermes_home()
+    active, launch = get_synapse_home(), get_routing_process_synapse_home()
     homes = _distinct((
-        active, get_process_hermes_home(), launch, get_default_hermes_root(), get_default_hermes_root(home=active),
-        get_default_hermes_root(home=launch), account_default_hermes_home()))
+        active, get_process_synapse_home(), launch, get_default_synapse_root(), get_default_synapse_root(home=active),
+        get_default_synapse_root(home=launch), account_default_synapse_home()))
     return _distinct((*homes, *_linked_profile_homes(homes)))
 
 
@@ -86,27 +86,27 @@ def host_cwd_mount_refusal(host_dir: str) -> str | None:
     """Why *host_dir* must not be bound as the container's host working directory, or None.
 
     The path as spelled (normalized, links kept) and its resolved form are both judged, and either
-    refusal counts: a link to the home is judged as the home, and a link below a Hermes home (a
+    refusal counts: a link to the home is judged as the home, and a link below a Synapse home (a
     ``profiles/<name>`` or state dir pointing elsewhere) is still inside it.
     """
-    hermes_homes = _hermes_homes()
+    synapse_homes = _synapse_homes()
     user_homes = _distinct((Path.home(), get_real_home()))
     for source in dict.fromkeys((Path(os.path.abspath(os.path.expanduser(host_dir))), Path(host_dir).resolve())):
-        if reason := _source_refusal(source, hermes_homes, user_homes):
+        if reason := _source_refusal(source, synapse_homes, user_homes):
             return reason
     return None
 
 
-def _source_refusal(source: Path, hermes_homes: list[Path], user_homes: list[Path]) -> str | None:
-    for label, homes in (("a Hermes home", hermes_homes), ("the home directory", user_homes)):
+def _source_refusal(source: Path, synapse_homes: list[Path], user_homes: list[Path]) -> str | None:
+    for label, homes in (("a Synapse home", synapse_homes), ("the home directory", user_homes)):
         for home in homes:
             if home == source:
                 return f"it is {label} ({home})"
             if home.is_relative_to(source):
                 return f"it contains {label} ({home})"
-    for home in hermes_homes:
+    for home in synapse_homes:
         if source.is_relative_to(home) and not _is_work_tree(source.relative_to(home).parts):
-            return f"it is inside the Hermes home ({home}) outside its work trees"
+            return f"it is inside the Synapse home ({home}) outside its work trees"
     return None
 
 

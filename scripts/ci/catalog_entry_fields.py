@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Read the PR-controlled clone source of one catalog entry and print it as one JSON object.
 
-Prints ``{"REPO": ..., "SHA": ..., "SUBDIR": ..., "ATTESTED": ..., "REQUIRES_HERMES": ..., "BAD": ...}``,
+Prints ``{"REPO": ..., "SHA": ..., "SUBDIR": ..., "ATTESTED": ..., "REQUIRES_SYNAPSE": ..., "BAD": ...}``,
 every value a string (``ATTESTED`` is newline-separated). These fields are
 PR-controlled, so the entry is rejected here (non-empty ``BAD``) before anything uses them: the
 clone must be remote-only and the subdir a plain relative path, or the pinned sha ends up
@@ -72,22 +72,22 @@ def _attested(data: object) -> tuple[list[str], str]:
 
 
 # The comparator clauses the structural validator accepts (``>=0.19``, ``<0.23.6``, comma = AND).
-_REQUIRES_HERMES_RE = re.compile(r"(?:>=|<=|==|!=|>|<)\s*\d+(?:\.\d+)*")
+_REQUIRES_SYNAPSE_RE = re.compile(r"(?:>=|<=|==|!=|>|<)\s*\d+(?:\.\d+)*")
 
 
-def _requires_hermes(data: object) -> tuple[str, str]:
-    """The entry's ``requires_hermes`` spec and the rejection for a malformed one.
+def _requires_synapse(data: object) -> tuple[str, str]:
+    """The entry's ``requires_synapse`` spec and the rejection for a malformed one.
 
     The gate compares it with the core it validates against and echoes it into the log, so only
     the structural validator's comparator clauses pass.
     """
-    spec = data.get("requires_hermes", "") if isinstance(data, dict) else ""
+    spec = data.get("requires_synapse", "") if isinstance(data, dict) else ""
     if spec is None:
         spec = ""
     if not isinstance(spec, str):
-        return "", "requires_hermes must be a string"
-    if spec.strip() and not all(_REQUIRES_HERMES_RE.fullmatch(clause.strip()) for clause in spec.split(",")):
-        return "", "requires_hermes must be comparator clauses like '>=0.19'"
+        return "", "requires_synapse must be a string"
+    if spec.strip() and not all(_REQUIRES_SYNAPSE_RE.fullmatch(clause.strip()) for clause in spec.split(",")):
+        return "", "requires_synapse must be comparator clauses like '>=0.19'"
     return spec.strip(), ""
 
 
@@ -102,7 +102,7 @@ def _platforms(data: object) -> list[str]:
 
 
 def source_fields(data: object) -> dict[str, str]:
-    """REPO, SHA, SUBDIR, ATTESTED, DEFAULT, PLATFORMS, REQUIRES_HERMES and the BAD verdict for a parsed entry."""
+    """REPO, SHA, SUBDIR, ATTESTED, DEFAULT, PLATFORMS, REQUIRES_SYNAPSE and the BAD verdict for a parsed entry."""
     mapping = data if isinstance(data, dict) else {}
     repo = str(mapping.get("repo", ""))
     sha = mapping.get("sha", "")
@@ -111,18 +111,18 @@ def source_fields(data: object) -> dict[str, str]:
         subdir_raw = ""  # `subdir:` with no value means the repo root
     subdir = subdir_raw if isinstance(subdir_raw, str) else ""
     attested, attested_bad = _attested(data)
-    requires_hermes, requires_bad = _requires_hermes(data)
+    requires_synapse, requires_bad = _requires_synapse(data)
     bad = _rejection(data, repo, sha, subdir_raw, subdir) or attested_bad or requires_bad
     return {
         "REPO": repo,
         "SHA": str(sha),
         "SUBDIR": subdir,
         "ATTESTED": "\n".join(attested),
-        # A ``default: ">=X"`` spec is a default too (on Hermes X+), so it gets the same venv-rebuild lint.
+        # A ``default: ">=X"`` spec is a default too (on Synapse X+), so it gets the same venv-rebuild lint.
         "DEFAULT": "true" if mapping.get("default") is True or (
             isinstance(mapping.get("default"), str) and mapping["default"].strip()) else "",
         "PLATFORMS": "\n".join(_platforms(data)),
-        "REQUIRES_HERMES": requires_hermes,
+        "REQUIRES_SYNAPSE": requires_synapse,
         "BAD": bad,
     }
 

@@ -1,7 +1,7 @@
 """``just desktop-rig <command>``: Desktop before/after rigs with warm caches.
 
 Modules:
-  paths          durable cache (``<hermes home>/cache/desktop-rig``) and per-run scratch dirs
+  paths          durable cache (``<synapse home>/cache/desktop-rig``) and per-run scratch dirs
   procs          spawn with a record, root-first stop, run-tagged sweep, port allocation
   trees          refs -> reusable detached worktrees; activation, node deps, Electron bundle
   seed           fake homes: fake model config, machines pre-saved as connections

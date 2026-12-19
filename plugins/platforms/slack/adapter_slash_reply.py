@@ -16,7 +16,7 @@ import contextvars
 import time
 from typing import Any, Iterator, Optional
 
-REPLY_OWNER_KEY = "_hermes_reply_owner"
+REPLY_OWNER_KEY = "_synapse_reply_owner"
 _DM_REPLACE_TTL = 120.0  # seconds a DM reply may still replace the "Running /cmd…" ack
 
 _slash_reply_context: contextvars.ContextVar[Optional[dict[str, Any]]] = contextvars.ContextVar(

@@ -2,7 +2,7 @@ import { useStore } from '@nanostores/react'
 import type { RefObject } from 'react'
 
 import { Button } from '@/components/ui/button'
-import { getHermesConfigDefaults, getHermesConfigRecord, saveHermesConfig } from '@/hermes'
+import { getSynapseConfigDefaults, getSynapseConfigRecord, saveSynapseConfig } from '@/synapse'
 import { useI18n } from '@/i18n'
 import { triggerHaptic } from '@/lib/haptics'
 import { confirmInScope } from '@/store/confirm'
@@ -25,12 +25,12 @@ export function useConfigTransfer(importInputRef: RefObject<HTMLInputElement | n
 
   const exportConfig = async () => {
     try {
-      const cfg = await getHermesConfigRecord(scope)
+      const cfg = await getSynapseConfigRecord(scope)
       const blob = new Blob([JSON.stringify(cfg, null, 2)], { type: 'application/json' })
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url
-      a.download = 'hermes-config.json'
+      a.download = 'synapse-config.json'
       a.click()
       URL.revokeObjectURL(url)
       triggerHaptic('success')
@@ -59,7 +59,7 @@ export function useConfigTransfer(importInputRef: RefObject<HTMLInputElement | n
     }
 
     try {
-      await saveHermesConfig(await getHermesConfigDefaults(scope), scope)
+      await saveSynapseConfig(await getSynapseConfigDefaults(scope), scope)
       triggerHaptic('success')
       onConfigSaved?.()
     } catch (err) {

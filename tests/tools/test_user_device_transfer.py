@@ -20,7 +20,7 @@ from tools.user_device.transfer import (
 
 _HELPER = """
 import json, os, sys
-sys.path.insert(0, os.environ["HERMES_REPO"])
+sys.path.insert(0, os.environ["SYNAPSE_REPO"])
 from tools.user_device.transfer import ScanResult, encode_transfer_answer, parse_transfer_request
 request = parse_transfer_request(json.load(sys.stdin))
 with open(os.environ["HELPER_LOG"], "a") as log:
@@ -44,9 +44,9 @@ class _App:
         self.log = tmp_path / "helper.log"
         if helper:
             (tmp_path / "helper.py").write_text(_HELPER)
-            hermes = self.bin / "hermes"
-            hermes.write_text(f"#!/bin/sh\nexec {shlex.quote(sys.executable)} -I {shlex.quote(str(tmp_path / 'helper.py'))} \"$@\"\n")
-            hermes.chmod(0o755)
+            synapse = self.bin / "synapse"
+            synapse.write_text(f"#!/bin/sh\nexec {shlex.quote(sys.executable)} -I {shlex.quote(str(tmp_path / 'helper.py'))} \"$@\"\n")
+            synapse.chmod(0o755)
         self.descriptor = {"device_id": "dev-transfer-1", "os": "linux", "home": str(tmp_path), "cwd": str(self.work),
                            "temp_dir": str(tmp_path), "shell_available": True}
         self.grants, self.withdrawn, self.live = GrantBook(), False, True
@@ -72,9 +72,9 @@ class _App:
         if self.hang is not None:
             self.hang.set()
             wait_until(cancelled, timeout=10, what="the transfer to see the stop")
-            raise DeviceRequestError(0, "the Hermes Desktop app did not answer")
+            raise DeviceRequestError(0, "the Synapse Desktop app did not answer")
         script = f"cd -- {shlex.quote(params['cwd'])} || exit 126\n{params['command']}"
-        env = {"PATH": str(self.bin), "HELPER_LOG": str(self.log), "HERMES_REPO": _REPO}
+        env = {"PATH": str(self.bin), "HELPER_LOG": str(self.log), "SYNAPSE_REPO": _REPO}
         ran = subprocess.run([shutil.which("bash") or "bash", "-c", script], input=params["stdin"], capture_output=True, text=True, env=env,
                              timeout=60, check=False)
         return {"output": ran.stdout + ran.stderr, "exit_code": ran.returncode}
@@ -113,7 +113,7 @@ def test_an_approved_transfer_runs_only_the_fixed_helper_in_the_task_cwd(bound):
     seen = [json.loads(line) for line in app.log.read_text().splitlines()]
     assert seen == [{"argv": ["connector-transfer"], "cwd": str(app.work),
                      "request": {"operation": "scan", "path": str(app.work / "docs"), "mode": "directory"}}]
-    assert [p["command"] for p in app.execs()] == ["hermes connector-transfer"]
+    assert [p["command"] for p in app.execs()] == ["synapse connector-transfer"]
     assert [m for m, _ in app.calls] == ["device.authorize", "device.exec", "device.release"]
     assert str(app.work / "docs") in app.calls[0][1]["detail"]
 

@@ -1,12 +1,12 @@
 """Instance-scoping of the uninspectable-holder fallback.
 
 Field-verified 2026-09-07 on a production host running TWO independent
-Hermes instances: a main gateway (user ``ubuntu``,
-HERMES_HOME=/home/ubuntu/.hermes) and a demo gateway (user ``demo``,
-HERMES_HOME=/home/demo/.hermes).  The demo gateway runs as another user, so
+Synapse instances: a main gateway (user ``ubuntu``,
+SYNAPSE_HOME=/home/ubuntu/.synapse) and a demo gateway (user ``demo``,
+SYNAPSE_HOME=/home/demo/.synapse).  The demo gateway runs as another user, so
 its ``/proc/<pid>/fd`` table is unreadable from the main instance and the
-holder scan falls back to ``/proc/<pid>/cmdline`` + ``_looks_like_hermes``.
-The demo process's argv matches the Hermes patterns exactly, so the fallback
+holder scan falls back to ``/proc/<pid>/cmdline`` + ``_looks_like_synapse``.
+The demo process's argv matches the Synapse patterns exactly, so the fallback
 flagged it as an uninspectable holder of the MAIN instance's state.db even
 though ``lsof`` proved zero open handles on it.  Consequence: the stale-FTS
 rebuild in ``persistence.sqlite._schema._recover_stale_fts`` was deferred 42 times
@@ -14,11 +14,11 @@ across 6 gateway restarts, the ``fts_stale`` breadcrumb never cleared, and
 FTS self-repair stayed permanently disabled.
 
 PR #92419 fixed substring false positives (journalctl/grep mentioning
-hermes); a genuine second instance with a DIFFERENT HERMES_HOME is still
+synapse); a genuine second instance with a DIFFERENT SYNAPSE_HOME is still
 misjudged on current main (issue #92401).
 
 Behavior contract: an uninspectable holder identified only by argv must be
-counted unless its own argv proves it is scoped to a *different* Hermes
+counted unless its own argv proves it is scoped to a *different* Synapse
 home / state.db and never references ours.  Ambiguous argv (no absolute
 paths at all) must remain fail-closed, exactly as before — the conservative
 intent of the fallback is preserved.
@@ -38,24 +38,24 @@ _REAL_READLINK = os.readlink
 
 
 # Representative demo-gateway argv on the two-instance host: every absolute
-# token lives under /home/demo/.hermes, the binary name matches the Hermes
+# token lives under /home/demo/.synapse, the binary name matches the Synapse
 # patterns, and nothing references the main instance's home or state.db.
 DEMO_HOME_ARGV = [
-    "/home/demo/.hermes/hermes-agent/hermes",
+    "/home/demo/.synapse/synapse-agent/synapse",
     "gateway",
     "run",
 ]
 
-# Same, spelled through the venv interpreter + hermes launcher script.
+# Same, spelled through the venv interpreter + synapse launcher script.
 DEMO_VENV_ARGV = [
-    "/home/demo/.hermes/hermes-agent/venv/bin/python",
-    "/home/demo/.hermes/hermes-agent/hermes_cli/main.py",
+    "/home/demo/.synapse/synapse-agent/venv/bin/python",
+    "/home/demo/.synapse/synapse-agent/synapse_cli/main.py",
     "gateway",
 ]
 
-# A Hermes-shaped argv with no absolute paths: cannot disprove that this
+# A Synapse-shaped argv with no absolute paths: cannot disprove that this
 # process touches our state.db, so it must stay fail-closed.
-AMBIGUOUS_ARGV = ["hermes", "gateway", "run"]
+AMBIGUOUS_ARGV = ["synapse", "gateway", "run"]
 
 
 def _install_fake_proc(monkeypatch, tmp_path, unreadable_pids=(), fd_pids=()):
@@ -111,10 +111,10 @@ def _install_fake_argv(monkeypatch, argv_by_pid):
 class TestUninspectableHolderInstanceScope:
     def test_other_instance_argv_is_not_a_holder_of_our_db(self, tmp_path, monkeypatch):
         """RED: fd dir unreadable + argv proves the process belongs to a
-        DIFFERENT Hermes home → not a holder of our state.db."""
-        # A real ``.hermes`` home, as on the field host this test is drawn from: the install
+        DIFFERENT Synapse home → not a holder of our state.db."""
+        # A real ``.synapse`` home, as on the field host this test is drawn from: the install
         # location can only identify a home that is itself part of an install layout.
-        db_path = tmp_path / ".hermes" / "state.db"
+        db_path = tmp_path / ".synapse" / "state.db"
         _install_fake_proc(monkeypatch, tmp_path, unreadable_pids=(222,))
         _install_fake_argv(monkeypatch, {222: DEMO_HOME_ARGV})
 
@@ -128,11 +128,11 @@ class TestUninspectableHolderInstanceScope:
         our_home = str(tmp_path)
 
         for argv in (
-            ["hermes", f"--db={db_path}", "gateway"],
-            ["hermes", "checkpoint", f"{db_path}-wal"],
-            ["hermes", "--home", our_home, "gateway"],
+            ["synapse", f"--db={db_path}", "gateway"],
+            ["synapse", "checkpoint", f"{db_path}-wal"],
+            ["synapse", "--home", our_home, "gateway"],
         ):
-            assert state_holders._looks_like_hermes(argv) or argv[0] == "hermes"
+            assert state_holders._looks_like_synapse(argv) or argv[0] == "synapse"
             _install_fake_proc(monkeypatch, tmp_path, unreadable_pids=(222,))
             _install_fake_argv(monkeypatch, {222: argv})
 
@@ -144,11 +144,11 @@ class TestUninspectableHolderInstanceScope:
         """One process per host serves EVERY profile, so argv naming only the install root does
         not prove the process is another instance: it holds ``<root>/profiles/<name>/state.db``
         too. A DIFFERENT install root is still proof."""
-        root = tmp_path / ".hermes"
+        root = tmp_path / ".synapse"
         db_path = root / "profiles" / "b" / "state.db"
         db_path.parent.mkdir(parents=True)
-        multiplexer = ["hermes", "--home", str(root), "gateway", "run"]
-        other_install = ["hermes", "--home", "/home/demo/.hermes", "gateway", "run"]
+        multiplexer = ["synapse", "--home", str(root), "gateway", "run"]
+        other_install = ["synapse", "--home", "/home/demo/.synapse", "gateway", "run"]
 
         _install_fake_proc(monkeypatch, db_path.parent, unreadable_pids=(222,))
         _install_fake_argv(monkeypatch, {222: multiplexer})
@@ -161,15 +161,15 @@ class TestUninspectableHolderInstanceScope:
     def test_shared_binary_plus_another_profile_selection_is_dismissed(self, tmp_path, monkeypatch):
         """argv[0] is the SHARED install binary, so it cannot prove a hold of profile b's store.
 
-        Every hermes process on a normal host runs ``<root>/venv/bin/hermes``; counting that token
-        as proof made ``hermes -p other chat -q`` an uninspectable holder of every OTHER profile's
+        Every synapse process on a normal host runs ``<root>/venv/bin/synapse``; counting that token
+        as proof made ``synapse -p other chat -q`` an uninspectable holder of every OTHER profile's
         state.db, deferring its FTS rebuild and auto-VACUUM for as long as the sibling lived
         (#92401, inside a single install). The process's own ``-p``/``--profile`` selection decides.
         """
-        root = tmp_path / ".hermes"
+        root = tmp_path / ".synapse"
         db_path = root / "profiles" / "b" / "state.db"
         db_path.parent.mkdir(parents=True)
-        shared_binary = str(root / "venv" / "bin" / "hermes")
+        shared_binary = str(root / "venv" / "bin" / "synapse")
 
         for argv, expected in (
             ([shared_binary, "-p", "other", "chat", "-q"], []),
@@ -190,42 +190,42 @@ class TestUninspectableHolderInstanceScope:
         It sits under our install root, so a blanket own-prefix test read the strongest evidence of
         a different scope as proof of ours.
         """
-        root = tmp_path / ".hermes"
+        root = tmp_path / ".synapse"
         db_path = root / "profiles" / "b" / "state.db"
         db_path.parent.mkdir(parents=True)
         other_store = root / "profiles" / "other" / "state.db"
 
         for argv in (
-            ["hermes", f"--db={other_store}", "sessions", "optimize"],
-            [str(root / "venv" / "bin" / "hermes"), "sessions", str(other_store)],
+            ["synapse", f"--db={other_store}", "sessions", "optimize"],
+            [str(root / "venv" / "bin" / "synapse"), "sessions", str(other_store)],
         ):
             _install_fake_proc(monkeypatch, db_path.parent, unreadable_pids=(222,))
             _install_fake_argv(monkeypatch, {222: argv})
             assert state_holders.foreign_state_db_holders(db_path) == [], argv
 
-    def test_unrelated_install_under_a_non_hermes_profiles_tree_stays_dismissed(
+    def test_unrelated_install_under_a_non_synapse_profiles_tree_stays_dismissed(
         self, tmp_path, monkeypatch
     ):
         """``<X>/profiles/<n>/state.db`` does not make all of ``<X>`` ours.
 
         A raw ``basename == "profiles"`` test promoted any such parent to the install root, so an
-        unrelated Hermes install living under it was counted as a holder — the literal two-instance
+        unrelated Synapse install living under it was counted as a holder — the literal two-instance
         shape #92401 was filed about. The canonical ``named_profile_home`` predicate requires the
-        parent to be a real Hermes home.
+        parent to be a real Synapse home.
         """
         work = tmp_path / "work"
         db_path = work / "profiles" / "b" / "state.db"
         db_path.parent.mkdir(parents=True)
-        unrelated_home = work / "demo" / ".hermes"
+        unrelated_home = work / "demo" / ".synapse"
         unrelated_home.mkdir(parents=True)
 
         _install_fake_proc(monkeypatch, db_path.parent, unreadable_pids=(222,))
         _install_fake_argv(
-            monkeypatch, {222: ["hermes", "--hermes-home", str(unrelated_home), "gateway", "run"]})
+            monkeypatch, {222: ["synapse", "--synapse-home", str(unrelated_home), "gateway", "run"]})
         assert state_holders.foreign_state_db_holders(db_path) == []
 
     def test_custom_home_is_not_dismissed_by_the_install_location(self, tmp_path, monkeypatch):
-        """A store at a custom HERMES_HOME is SERVED BY the binary under ``~/.hermes``.
+        """A store at a custom SYNAPSE_HOME is SERVED BY the binary under ``~/.synapse``.
 
         Dismissing on that argv[0] admitted auto-VACUUM and the FTS rebuild under the live
         multiplexer that holds the store. argv[0] locates the install, never the home.
@@ -235,6 +235,6 @@ class TestUninspectableHolderInstanceScope:
 
         _install_fake_proc(monkeypatch, db_path.parent, unreadable_pids=(222,))
         _install_fake_argv(
-            monkeypatch, {222: ["/home/u/.hermes/venv/bin/hermes", "gateway", "run"]})
+            monkeypatch, {222: ["/home/u/.synapse/venv/bin/synapse", "gateway", "run"]})
         holders = state_holders.foreign_state_db_holders(db_path)
         assert [pid for pid, _ in holders] == [222]

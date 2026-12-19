@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   propose:
-    if: github.repository == 'NousResearch/hermes-agent' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && vars.LANGUAGE_PACKS_PIN == 'on'
+    if: github.repository == 'NousResearch/synapse-agent' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && vars.LANGUAGE_PACKS_PIN == 'on'
     runs-on: blacksmith-4vcpu-ubuntu-2404
     environment: trusted-automation
     timeout-minutes: 10
@@ -44,7 +44,7 @@ jobs:
           client-id: ${{ vars.APP_CLIENT_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
           owner: NousResearch
-          repositories: hermes-agent
+          repositories: synapse-agent
       - name: Stage-check, close stale proposals, propose a newer public catalog version
         if: steps.app-token.outcome == 'success'
         env:

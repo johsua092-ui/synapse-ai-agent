@@ -1,6 +1,6 @@
 import './compact-controls-sheet.css'
 
-import { DEFAULT_REASONING_EFFORT } from '@hermes/shared'
+import { DEFAULT_REASONING_EFFORT } from '@synapse/shared'
 import { useStore } from '@nanostores/react'
 import { atom } from 'nanostores'
 import { type MouseEvent, type MutableRefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'

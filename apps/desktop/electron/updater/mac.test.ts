@@ -57,8 +57,8 @@ describe('macOS strategy', () => {
   })
 
   it.each([
-    ['App Translocation', '/private/var/folders/x/T/AppTranslocation/1F2E/d/Hermes.app', undefined],
-    ['a mounted disk image', '/Volumes/Hermes/Hermes.app', 'EROFS']
+    ['App Translocation', '/private/var/folders/x/T/AppTranslocation/1F2E/d/Synapse.app', undefined],
+    ['a mounted disk image', '/Volumes/Synapse/Synapse.app', 'EROFS']
   ])('refuses before any download or teardown when run from %s', async (_label, bundlePath, code) => {
     const { deps, events } = fixture()
 
@@ -69,19 +69,19 @@ describe('macOS strategy', () => {
     })
 
     const strategy = new MacStrategy({ ...deps, bundlePath, access })
-    await expect(strategy.apply()).rejects.toThrow('drag Hermes into the Applications folder')
+    await expect(strategy.apply()).rejects.toThrow('drag Synapse into the Applications folder')
     expect(events).toEqual([])
     expect(deps.emitProgress).toHaveBeenCalledWith(expect.objectContaining({ stage: 'error' }))
   })
 
   it('leaves a writable or admin-owned Applications folder to Squirrel', () => {
-    expect(macReadOnlyBundleReason('/Applications/Hermes.app', () => undefined)).toBeNull()
+    expect(macReadOnlyBundleReason('/Applications/Synapse.app', () => undefined)).toBeNull()
 
     const eacces = () => {
       throw Object.assign(new Error('permission denied'), { code: 'EACCES' })
     }
 
-    expect(macReadOnlyBundleReason('/Applications/Hermes.app', eacces)).toBeNull()
+    expect(macReadOnlyBundleReason('/Applications/Synapse.app', eacces)).toBeNull()
   })
 
   it.each(['downloadUpdate', 'prepareInstall'] as const)('keeps backends alive on %s failure', async failure => {

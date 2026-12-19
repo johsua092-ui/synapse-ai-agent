@@ -35,7 +35,7 @@ from pm.package import InstallError
 def _make_payload_cache(tmp_path: Path, monkeypatch, *, symlink_sdist: bool = False) -> tuple[Path, Path]:
     """Create a realistic sealed payload ``uv-cache/`` and isolated machine cache."""
     machine = tmp_path / "home" / "cache" / "uv"
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / "home"))
     monkeypatch.setattr(packages, "uv_cache_path", lambda: machine)
     code = tmp_path / "repo"
     code.mkdir()
@@ -74,7 +74,7 @@ def _make_payload_cache(tmp_path: Path, monkeypatch, *, symlink_sdist: bool = Fa
     # Stale CI editable sdist leftovers (excluded from selective seed)
     editable = uv_cache / "sdists-v10" / "editable" / "41249dcef36e59ed" / "rev0"
     editable.mkdir(parents=True)
-    (editable / "hermes_agent-0.0.0-0.editable-py3-none-any.whl").write_bytes(b"editable")
+    (editable / "synapse_agent-0.0.0-0.editable-py3-none-any.whl").write_bytes(b"editable")
 
     # Pure wheel pointer + simple index (excluded from selective seed)
     wheel_dir = uv_cache / "wheels-v7" / "pypi" / "httpx"

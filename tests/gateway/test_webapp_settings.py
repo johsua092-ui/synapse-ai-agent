@@ -1,7 +1,7 @@
 """A ``webapp:`` block that asks for the Webapp but cannot be used says why.
 
 A malformed block keeps the Webapp off (the listener stays private), and the reason reaches the user:
-``webapp_settings`` returns it, the gateway reports the Webapp unavailable with it, and ``hermes webapp``
+``webapp_settings`` returns it, the gateway reports the Webapp unavailable with it, and ``synapse webapp``
 prints it instead of telling the user to set ``webapp.enabled: true`` when it is already set.
 """
 import asyncio
@@ -15,11 +15,11 @@ from gateway import webapp_listener as webapp
 MALFORMED = [
     ("webapp: yes\n", "webapp in"),
     ("webapp:\n  enabled: 'true'\n", "webapp.enabled"),
-    ("webapp:\n  enabled: true\n  host: hermes.example.net\n", "webapp.host"),
+    ("webapp:\n  enabled: true\n  host: synapse.example.net\n", "webapp.host"),
     ("webapp:\n  enabled: true\n  host: ''\n", "webapp.host"),
     ("webapp:\n  enabled: true\n  port: 70000\n", "webapp.port"),
     ("webapp:\n  enabled: true\n  port: http\n", "webapp.port"),
-    ("webapp:\n  enabled: true\n  public_url: hermes.example.net\n", "webapp.public_url"),
+    ("webapp:\n  enabled: true\n  public_url: synapse.example.net\n", "webapp.public_url"),
 ]
 
 
@@ -53,7 +53,7 @@ def test_a_webapp_block_that_is_off_still_reads_its_address(tmp_path):
         False, "0.0.0.0", 9333, "https://webapp.example.net", None)
     assert off.bind == ("127.0.0.1", 0)
     unusable = webapp.webapp_settings(_home(tmp_path / "unusable", (
-        "webapp:\n  enabled: true\n  host: hermes.example.net\n  port: 9333\n  public_url: https://u:p@x.example\n")))
+        "webapp:\n  enabled: true\n  host: synapse.example.net\n  port: 9333\n  public_url: https://u:p@x.example\n")))
     assert (unusable.enabled, unusable.host, unusable.port, unusable.public_url) == (False, "127.0.0.1", 9333, "")
     assert unusable.bind == ("127.0.0.1", 0)
     assert "webapp.host" in unusable.reason
@@ -91,7 +91,7 @@ def test_the_webapp_and_its_sign_in_gate_agree_on_which_hosts_stay_on_this_machi
     open, and only a wildcard bind needs sign-in. Another spelling of 127.0.0.1, ::1 or localhost
     binds that address; any other loopback address, which the gate would treat as public, keeps the
     Webapp off and says which hosts work."""
-    from hermes_cli.web_server_boundary import should_require_auth
+    from synapse_cli.web_server_boundary import should_require_auth
 
     settings = webapp.webapp_settings(_home(tmp_path, f"webapp:\n  enabled: true\n  host: {host}\n"))
     if bind_host is None:
@@ -108,7 +108,7 @@ def _gateway(monkeypatch, tmp_path, config):
     from gateway.control_socket import GatewayControlServer
 
     home = _home(tmp_path, config)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
 
     async def start(runner, *, host="127.0.0.1", port=0, webapp=None):
         return SimpleNamespace(api_origin=f"http://127.0.0.1:{port or 50001}")

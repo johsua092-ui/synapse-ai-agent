@@ -1,4 +1,4 @@
-import { GatewayReauthRequiredError } from '@hermes/shared'
+import { GatewayReauthRequiredError } from '@synapse/shared'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 import {
@@ -106,7 +106,7 @@ describe('cron jobs first-load outcome', () => {
     expect($cronJobsLoadFailure.get()).toBeNull()
 
     expect(isCronAuthError(unauthorized)).toBe(true)
-    expect(isCronAuthError(new Error("Error invoking remote method 'hermes:api': Error: 401: {\"detail\":\"Unauthorized\"}"))).toBe(true)
+    expect(isCronAuthError(new Error("Error invoking remote method 'synapse:api': Error: 401: {\"detail\":\"Unauthorized\"}"))).toBe(true)
     expect(isCronAuthError(new Error('HTTP 401 {"reason":"no_cookie","login_url":"/login"}'))).toBe(true)
     expect(isCronAuthError(new GatewayReauthRequiredError('expired'))).toBe(true)
     expect(isCronAuthError({ statusCode: 403 })).toBe(true)

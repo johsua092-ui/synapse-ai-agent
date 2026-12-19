@@ -256,7 +256,7 @@ def _ty_analysis_python(ty_python: Path | None) -> Generator[Path]:
             raise RuntimeError(f"--ty-python path does not exist: {resolved}")
         yield resolved
         return
-    with tempfile.TemporaryDirectory(prefix="hermes-ty-env-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="synapse-ty-env-") as tmp:
         env_dir = Path(tmp) / "empty-venv"
         for sp in ("lib/python3.13/site-packages", "lib/python3.14/site-packages", "Lib/site-packages"):
             (env_dir / sp).mkdir(parents=True, exist_ok=True)
@@ -364,7 +364,7 @@ def _base_worktree(repo: Path, base_sha: str) -> Generator[Path]:
     # Strip snapshot GIT_WORK_TREE/GIT_INDEX_FILE (set by scripts/check --staged/--commit) so
     # `git worktree add` operates on the temporary worktree instead of refusing GIT_WORK_TREE.
     wt_env = {k: v for k, v in os.environ.items() if k not in ("GIT_WORK_TREE", "GIT_INDEX_FILE")}
-    with tempfile.TemporaryDirectory(prefix="hermes-lint-base-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="synapse-lint-base-") as tmp:
         wt = Path(tmp) / "base"
         _git(repo, "worktree", "add", "--detach", str(wt), base_sha, env=wt_env)
         try:
@@ -703,7 +703,7 @@ def cmd_ty_gate(args: argparse.Namespace) -> int:
     except RuntimeError as exc:
         print(f"ty gate failed: {exc}", file=sys.stderr)
         return 2
-    with tempfile.TemporaryDirectory(prefix="hermes-ty-gate-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="synapse-ty-gate-") as tmp:
         rc, _, _ = _write_and_run_diff(
             repo,
             Path(tmp),

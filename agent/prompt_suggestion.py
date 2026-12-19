@@ -63,7 +63,7 @@ _NO_ANSWER = frozenset({"none", "no suggestion", "nothing", "n/a"})
 
 
 def enabled() -> bool:
-    from hermes_cli.config import cfg_get, load_config_readonly
+    from synapse_cli.config import cfg_get, load_config_readonly
     from utils import is_truthy_value
 
     try:

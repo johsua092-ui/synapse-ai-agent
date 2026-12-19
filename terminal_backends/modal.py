@@ -16,7 +16,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Optional
 
-from hermes_constants import get_hermes_home, hermes_home_key
+from synapse_constants import get_synapse_home, synapse_home_key
 from terminal_backends.environment import BaseEnvironment, _update_json_store
 from terminal_backends.environment_output import _ThreadedProcessHandle
 from terminal_backends.file_sync import (
@@ -29,7 +29,7 @@ logger = logging.getLogger(__name__)
 def _snapshot_store() -> Path:
     # Resolved per call: the multiplexed gateway serves every profile from one process, so an
     # import-time path would keep every profile's snapshots in the launch profile's home.
-    return get_hermes_home() / "modal_snapshots.json"
+    return get_synapse_home() / "modal_snapshots.json"
 
 
 def _load_snapshots() -> dict:
@@ -291,7 +291,7 @@ class ModalEnvironment(BaseEnvironment):
         # Read in the caller's thread: the SDK coroutines run on the worker loop, outside the turn's
         # profile scope.
         pair = _routed_token_pair()
-        home = hermes_home_key() if pair else ""
+        home = synapse_home_key() if pair else ""
         ensure_lazy_dep("modal")
         import modal as _modal
         self._worker.start()
@@ -305,7 +305,7 @@ class ModalEnvironment(BaseEnvironment):
                         raise _ClientBuildError(exc) from exc
                 else:
                     client = None
-                app = await _modal.App.lookup.aio("hermes-agent", create_if_missing=True, client=client)
+                app = await _modal.App.lookup.aio("synapse-agent", create_if_missing=True, client=client)
                 create_kwargs = dict(modal_sandbox_kwargs or {})
                 sandbox = await _modal.Sandbox.create.aio(
                     "sleep", "infinity", image=image_spec, app=app, client=client,
@@ -335,7 +335,7 @@ class ModalEnvironment(BaseEnvironment):
             raise
         logger.info("Modal: sandbox created (task=%s)", self._task_id)
         self._sync_manager = FileSyncManager(
-            get_files_fn=lambda: iter_sync_files("/root/.hermes"),
+            get_files_fn=lambda: iter_sync_files("/root/.synapse"),
             upload_fn=self._modal_upload, delete_fn=self._modal_delete,
             bulk_upload_fn=self._modal_bulk_upload, bulk_download_fn=self._modal_bulk_download)
         self._sync_manager.sync(force=True)
@@ -376,9 +376,9 @@ class ModalEnvironment(BaseEnvironment):
         self._exec(cmd, stdin=payload, timeout=120, fail_label="bulk upload")
 
     def _modal_bulk_download(self, dest: Path) -> None:
-        """Download remote .hermes/ as a tar archive (sandboxes run as root, so /root/.hermes)."""
+        """Download remote .synapse/ as a tar archive (sandboxes run as root, so /root/.synapse)."""
         # --exclude: live sockets cannot be archived ("socket ignored") and must not fail the download.
-        data = self._exec("tar cf - --exclude='*.sock' -C / root/.hermes", timeout=120, fail_label="bulk download", capture=True)
+        data = self._exec("tar cf - --exclude='*.sock' -C / root/.synapse", timeout=120, fail_label="bulk download", capture=True)
         dest.write_bytes(data.encode() if isinstance(data, str) else data)
 
     def _modal_delete(self, remote_paths: list[str]) -> None:
@@ -418,7 +418,7 @@ class ModalEnvironment(BaseEnvironment):
         if self._persistent:
             async def _snapshot():
                 # ttl=None: the SDK default (30 days) would silently expire an idle
-                # persistent sandbox's snapshot; Hermes owns its lifetime.
+                # persistent sandbox's snapshot; Synapse owns its lifetime.
                 return (await self._sandbox.snapshot_filesystem.aio(ttl=None)).object_id
             try:
                 snapshot_id = self._worker.run_coroutine(_snapshot(), timeout=60)

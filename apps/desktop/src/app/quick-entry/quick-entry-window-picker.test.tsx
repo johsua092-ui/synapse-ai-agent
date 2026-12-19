@@ -25,7 +25,7 @@ it('explains why a non-reparenting X11 session offers no capture', async () => {
   const root = createRoot(host)
   const listWindows = async () => ({ ok: false, reason: 'x11-frame-unavailable' })
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
-  vi.stubGlobal('hermesDesktop', { quickEntry: { listWindows } })
+  vi.stubGlobal('synapseDesktop', { quickEntry: { listWindows } })
   try {
     await act(async () => root.render(<QuickEntryWindowPicker onCancel={vi.fn()} onPicked={vi.fn()} />))
     expect(host.querySelector('[role="alert"]')?.textContent).toBe('Cannot verify X11 frames')
@@ -68,7 +68,7 @@ it.each([
     .mockResolvedValueOnce({ ok: true, attachmentId: 'image', label: fresh.label, preview: 'preview' })
 
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
-  vi.stubGlobal('hermesDesktop', { quickEntry: { captureWindow, listWindows } })
+  vi.stubGlobal('synapseDesktop', { quickEntry: { captureWindow, listWindows } })
   try {
     await act(async () => root.render(<QuickEntryWindowPicker onCancel={vi.fn()} onPicked={picked} />))
     await act(async () => host.querySelector('button')!.click())
@@ -108,7 +108,7 @@ it('refreshes stale choices and releases a late capture after Escape without att
     )
 
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
-  vi.stubGlobal('hermesDesktop', { quickEntry: { captureWindow, listWindows, releaseWindow } })
+  vi.stubGlobal('synapseDesktop', { quickEntry: { captureWindow, listWindows, releaseWindow } })
   try {
     await act(async () => root.render(<QuickEntryWindowPicker onCancel={close} onPicked={picked} />))
     await act(async () => {

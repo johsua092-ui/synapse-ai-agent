@@ -1,4 +1,4 @@
-import { stringWidth, wrapAnsi } from '@hermes/ink'
+import { stringWidth, wrapAnsi } from '@synapse/ink'
 
 import type { Msg } from '../types.js'
 

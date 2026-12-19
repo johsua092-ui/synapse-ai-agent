@@ -162,7 +162,7 @@ describe('ReportExportMenu', () => {
     render(<ReportExportMenu filePath="/r/report.md" text="x" />)
 
     open()
-    expect(await screen.findByText('This backend cannot export reports. Update Hermes to enable it.')).toBeTruthy()
+    expect(await screen.findByText('This backend cannot export reports. Update Synapse to enable it.')).toBeTruthy()
     expect(screen.queryByTestId('report-export-run')).toBeNull()
   })
 })

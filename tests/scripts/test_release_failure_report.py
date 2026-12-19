@@ -135,7 +135,7 @@ def _gate_env(tmp_path) -> dict:
     needs["ci"]["result"] = "failure"
     return {"RELEASE_NEEDS": json.dumps(needs), "LANES": json.dumps(lane_set.flags(lane_set.DEFAULT)),
             "POLICY": "stable", "GITHUB_STEP_SUMMARY": str(tmp_path / "summary.md"),
-            "GITHUB_REPOSITORY": "example/hermes-agent", "GITHUB_RUN_ID": str(RUN_ID), "GITHUB_RUN_ATTEMPT": "1",
+            "GITHUB_REPOSITORY": "example/synapse-agent", "GITHUB_RUN_ID": str(RUN_ID), "GITHUB_RUN_ATTEMPT": "1",
             "RELEASE_COMMIT": COMMIT, "RELEASE_CLAIM_TAG": "rc.1-v0.22.1",
             "FAILURE_REPORT_DIR": str(tmp_path / "report")}
 
@@ -195,19 +195,19 @@ def test_publish_prints_the_report_and_needs_accept_waived_to_dispatch():
     dispatched = []
     state = {"auto": [LEG], "report": "## Failure report\n| Job |", "run_url": "https://example.test/runs/777"}
     with pytest.raises(ReleaseRefused, match="--accept-waived") as refused:
-        publish("0.22.1", repository="example/hermes-agent", dispatch=dispatched.append, state=lambda: state)
+        publish("0.22.1", repository="example/synapse-agent", dispatch=dispatched.append, state=lambda: state)
     assert "## Failure report" in str(refused.value) and dispatched == []
 
-    result = publish("0.22.1", repository="example/hermes-agent", dispatch=dispatched.append,
+    result = publish("0.22.1", repository="example/synapse-agent", dispatch=dispatched.append,
                      state=lambda: state, accept_waived=True)
-    assert dispatched == [["gh", "workflow", "run", "stable-release-publication.yml", "--repo", "example/hermes-agent",
+    assert dispatched == [["gh", "workflow", "run", "stable-release-publication.yml", "--repo", "example/synapse-agent",
                            "--raw-field", "version=0.22.1", "--raw-field", "accept-waived=true"]]
     printed = publish_steps({**result, "run_url": ""})
     assert printed.startswith("## Failure report") and "Accepted 1 auto-waived test failure" in printed
 
     # Nothing auto-waived: the dispatch is exactly the plain request, and no flag is needed.
     dispatched.clear()
-    publish("0.22.1", repository="example/hermes-agent", dispatch=dispatched.append,
+    publish("0.22.1", repository="example/synapse-agent", dispatch=dispatched.append,
             state=lambda: {"auto": [], "report": ""})
-    assert dispatched == [["gh", "workflow", "run", "stable-release-publication.yml", "--repo", "example/hermes-agent",
+    assert dispatched == [["gh", "workflow", "run", "stable-release-publication.yml", "--repo", "example/synapse-agent",
                            "--raw-field", "version=0.22.1"]]

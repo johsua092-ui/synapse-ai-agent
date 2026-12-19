@@ -24,7 +24,7 @@
 import { atom, batch } from 'nanostores'
 
 import { ambientOwnerConnectionId } from '@/api/client'
-import { setSessionPinnedRemote } from '@/hermes'
+import { setSessionPinnedRemote } from '@/synapse'
 import {
   activeConnectionScopeSuffix,
   activeGatewayScopeSuffix,
@@ -58,7 +58,7 @@ import {
 } from '@/store/session'
 import { isSessionNotFoundError } from '@/store/session-gone-latch'
 import { isSessionRemovalPending } from '@/store/session-removal'
-import type { SessionInfo } from '@/types/hermes'
+import type { SessionInfo } from '@/types/synapse'
 
 // pin ids we've successfully PATCHed pinned=true this session.
 const mirrored = new Set<string>()
@@ -697,7 +697,7 @@ function flushUnpinIntents(current: ReadonlySet<string>, intents: PinIntents): v
 
 function reconcileInner(): void {
   // Config/session REST is only reachable through the Electron bridge.
-  if (!window.hermesDesktop) {
+  if (!window.synapseDesktop) {
     return
   }
 
@@ -778,7 +778,7 @@ export function watchSessionPins(): void {
   // the PREVIOUS backend and must reset before that reload reconciles.
   onConnectionScopeChange(resetSessionPinMirror)
   // Only where the pins can be written (the Electron bridge): elsewhere there is nothing to send.
-  if (window.hermesDesktop) {
+  if (window.synapseDesktop) {
     setPinIntentSink(recordPinIntent)
   }
   reconcile()

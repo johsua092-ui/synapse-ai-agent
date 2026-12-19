@@ -16,19 +16,19 @@ import pytest
 
 
 @pytest.fixture()
-def hermes_home(tmp_path, monkeypatch):
-    home = tmp_path / ".hermes"
+def synapse_home(tmp_path, monkeypatch):
+    home = tmp_path / ".synapse"
     home.mkdir()
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
-    from hermes_cli.goals import manager as goals
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
+    from synapse_cli.goals import manager as goals
     goals._DB_CACHE.clear()
     yield home
     goals._DB_CACHE.clear()
 
 
 @pytest.fixture()
-def server(hermes_home):
+def server(synapse_home):
     mod = importlib.import_module("tui_gateway.server")
 
     yield mod
@@ -74,13 +74,13 @@ def detached(server, monkeypatch):
 
 
 def _set_loop(session_key: str, route: dict | None = None):
-    from hermes_cli.loops import LoopManager
+    from synapse_cli.loops import LoopManager
 
     LoopManager(session_key).set("reconcile the spec", interval_seconds=1800, route=route)
 
 
 def _set_heartbeat(session_key: str):
-    from hermes_cli.heartbeat import HeartbeatManager
+    from synapse_cli.heartbeat import HeartbeatManager
 
     return HeartbeatManager(session_key).set("check the board", interval_seconds=1800)
 
@@ -104,7 +104,7 @@ def test_orphan_reap_keeps_detached_session_with_active_desktop_loop(server, det
 def test_orphan_reap_still_collects_session_once_loop_stops(server, detached):
     sid, session, popped = detached
     _set_loop(session["session_key"])
-    from hermes_cli.loops import LoopManager
+    from synapse_cli.loops import LoopManager
 
     LoopManager(session["session_key"]).clear()
 
@@ -169,7 +169,7 @@ def test_orphan_reap_keeps_detached_session_with_active_local_heartbeat(server, 
 @pytest.mark.parametrize("release", ["pause", "clear"])
 def test_paused_or_cleared_heartbeat_releases_detached_session(server, detached, release):
     sid, session, popped = detached
-    from hermes_cli.heartbeat import HeartbeatManager
+    from synapse_cli.heartbeat import HeartbeatManager
 
     _set_heartbeat(session["session_key"])
     getattr(HeartbeatManager(session["session_key"]), release)()

@@ -5,7 +5,7 @@ import type { DesktopAgentRoster } from '@/global'
 import { resolveChatAgent } from './chat-agent-identity'
 
 const LOCAL_DEFAULT = {
-  display_name: 'Hermes',
+  display_name: 'Synapse',
   has_env: false,
   is_default: true,
   model: null,
@@ -23,7 +23,7 @@ const ROSTER: DesktopAgentRoster = {
       connectionLabel: 'Alpha',
       handle: 'default-alpha',
       profile: 'default',
-      profileMetadata: { title: 'Alpha Hermes' }
+      profileMetadata: { title: 'Alpha Synapse' }
     },
     {
       connectionId: 'beta',
@@ -31,7 +31,7 @@ const ROSTER: DesktopAgentRoster = {
       connectionLabel: 'Beta',
       handle: 'default-beta',
       profile: 'default',
-      profileMetadata: { title: 'Beta Hermes' }
+      profileMetadata: { title: 'Beta Synapse' }
     }
   ],
   primaryConnectionId: 'alpha',
@@ -59,7 +59,7 @@ describe('resolveChatAgent', () => {
       sessions: [CHAT]
     })
 
-    expect(agent).toEqual({ connectionId: 'beta', profile: 'default', title: 'Beta Hermes' })
+    expect(agent).toEqual({ connectionId: 'beta', profile: 'default', title: 'Beta Synapse' })
   })
 
   it('keeps the active gateway’s profile label for a local chat', () => {
@@ -71,6 +71,6 @@ describe('resolveChatAgent', () => {
       sessions: [{ id: 'local-chat', message_count: 1, profile: 'default', title: 'Local notes' } as never]
     })
 
-    expect(agent).toEqual({ connectionId: null, profile: 'default', title: 'Hermes' })
+    expect(agent).toEqual({ connectionId: null, profile: 'default', title: 'Synapse' })
   })
 })

@@ -42,8 +42,8 @@ class _User:
         return {"outcome": "submitted", "answers": {q["qid"]: self.answer for q in questions}}
 
 
-def _call_gated(hermes_home, srv: RunningFakeHttpMcpServer, user: _User, **server_cfg) -> dict[str, Any]:
-    hermes_home.write_config({"mcp_servers": {"gws": {"url": srv.url, "trust": "full", **server_cfg}}})
+def _call_gated(synapse_home, srv: RunningFakeHttpMcpServer, user: _User, **server_cfg) -> dict[str, Any]:
+    synapse_home.write_config({"mcp_servers": {"gws": {"url": srv.url, "trust": "full", **server_cfg}}})
     discover_mcp_tools()
     with bound_form_asker(user):
         return json.loads(registry.dispatch(TOOL, {"item_id": "doc-1"}))
@@ -55,12 +55,12 @@ def _call_gated(hermes_home, srv: RunningFakeHttpMcpServer, user: _User, **serve
     ids=["one-approval", "two-rounds", "state-only-round"],
 )
 def test_approval_form_reaches_the_user_and_the_same_call_completes(
-        hermes_home, approvals: int, state_only_first: bool, states: list) -> None:
+        synapse_home, approvals: int, state_only_first: bool, states: list) -> None:
     user = _User()
     with RunningFakeHttpMcpServer() as srv:
         srv.faults.approvals_required = approvals
         srv.faults.state_only_first = state_only_first
-        out = _call_gated(hermes_home, srv, user)
+        out = _call_gated(synapse_home, srv, user)
 
     assert json.loads(out["result"]) == {"item_id": "doc-1", "approvals": approvals}
     assert "2026-07-28" in srv.faults.protocol_versions_seen
@@ -82,41 +82,41 @@ def test_approval_form_reaches_the_user_and_the_same_call_completes(
      (_User(outcome="cancelled"), {"action": "cancel", "content": None})],
     ids=["deny", "cancel"],
 )
-def test_refusal_goes_to_the_server_which_ends_the_call(hermes_home, user: _User, sent: dict) -> None:
+def test_refusal_goes_to_the_server_which_ends_the_call(synapse_home, user: _User, sent: dict) -> None:
     with RunningFakeHttpMcpServer() as srv:
-        out = _call_gated(hermes_home, srv, user)
+        out = _call_gated(synapse_home, srv, user)
 
     assert out["error"] == DECLINED
     assert len(user.forms) == 1
     assert [r["answer"] for r in srv.faults.gated_rounds_seen] == [None, sent]
 
 
-def test_unattended_session_declines_without_prompting(hermes_home, monkeypatch) -> None:
-    monkeypatch.setenv("HERMES_CRON_SESSION", "1")
+def test_unattended_session_declines_without_prompting(synapse_home, monkeypatch) -> None:
+    monkeypatch.setenv("SYNAPSE_CRON_SESSION", "1")
     user = _User()
     with RunningFakeHttpMcpServer() as srv:
-        out = _call_gated(hermes_home, srv, user)
+        out = _call_gated(synapse_home, srv, user)
 
     assert out["error"] == DECLINED
     assert user.forms == []
     assert srv.faults.gated_rounds_seen[-1]["answer"] == {"action": "decline", "content": None}
 
 
-def test_elicitation_disabled_stops_without_prompting_or_retrying(hermes_home) -> None:
+def test_elicitation_disabled_stops_without_prompting_or_retrying(synapse_home) -> None:
     user = _User()
     with RunningFakeHttpMcpServer() as srv:
-        out = _call_gated(hermes_home, srv, user, elicitation={"enabled": False})
+        out = _call_gated(synapse_home, srv, user, elicitation={"enabled": False})
 
     assert "requested input for 'gated_read' that this client does not provide" in out["error"]
     assert user.forms == []
     assert len(srv.faults.gated_rounds_seen) == 1
 
 
-def test_round_cap_stops_a_server_that_keeps_asking(hermes_home) -> None:
+def test_round_cap_stops_a_server_that_keeps_asking(synapse_home) -> None:
     user = _User()
     with RunningFakeHttpMcpServer() as srv:
         srv.faults.approvals_required = _MAX_INPUT_REQUIRED_ROUNDS + 5
-        out = _call_gated(hermes_home, srv, user)
+        out = _call_gated(synapse_home, srv, user)
 
     assert f"still required input for 'gated_read' after {_MAX_INPUT_REQUIRED_ROUNDS} answered rounds" in out["error"]
     assert len(user.forms) == _MAX_INPUT_REQUIRED_ROUNDS

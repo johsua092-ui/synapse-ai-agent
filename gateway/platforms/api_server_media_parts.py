@@ -97,7 +97,7 @@ def audio_input_native(adapter: Any, *, route: Optional[dict[str, Any]], overrid
     (credential resolution, catalog lookup): call it off the event loop."""
     from agent.media_input import decide_media_input_mode
     from gateway.platforms.api_server_request_options import resolve_agent_runtime
-    from hermes_cli.config import load_config
+    from synapse_cli.config import load_config
 
     try:
         model, rk, *_ = resolve_agent_runtime(

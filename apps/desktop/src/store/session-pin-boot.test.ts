@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { HermesConnection } from '@/global'
-import type { SessionInfo } from '@/types/hermes'
+import type { SynapseConnection } from '@/global'
+import type { SessionInfo } from '@/types/synapse'
 
 // A cached pin is localStorage, not a click: replaying it at boot or after a
 // connection rescope overwrote an unpin another client made meanwhile
@@ -15,19 +15,19 @@ const patch = vi.fn<(id: string, pinned: boolean, profile?: null | string) => Pr
 
 const archive = vi.fn(() => Promise.resolve({ ok: true }))
 
-vi.mock('@/hermes', () => ({
+vi.mock('@/synapse', () => ({
   setApiRequestProfile: () => {},
   setSessionArchived: () => archive(),
   setSessionPinnedRemote: (id: string, pinned: boolean, profile?: null | string) => patch(id, pinned, profile)
 }))
 
-const PIN_KEY = 'hermes.desktop.pinnedSessions'
+const PIN_KEY = 'synapse.desktop.pinnedSessions'
 
 const row = (id: string, extra: Partial<SessionInfo> = {}): SessionInfo =>
   ({ id, message_count: 1, source: 'cli', started_at: 0, title: id, ...extra }) as SessionInfo
 
-const remote = (baseUrl: string): HermesConnection =>
-  ({ baseUrl, mode: 'remote', profile: 'default', token: 't', wsUrl: 'ws://x' }) as unknown as HermesConnection
+const remote = (baseUrl: string): SynapseConnection =>
+  ({ baseUrl, mode: 'remote', profile: 'default', token: 't', wsUrl: 'ws://x' }) as unknown as SynapseConnection
 
 const flush = () => Promise.resolve()
 
@@ -41,7 +41,7 @@ async function bootWithCachedPins(pins: string[]) {
 
   sync.watchSessionPins()
   // The app publishes its (local, bare-key) connection after pin sync starts.
-  session.setConnection({ mode: 'local' } as unknown as HermesConnection)
+  session.setConnection({ mode: 'local' } as unknown as SynapseConnection)
   await flush()
 
   return { ...layout, ...session }
@@ -77,7 +77,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
   ;(globalThis as { window?: unknown }).window ??= {}
-  ;(window as unknown as { hermesDesktop: unknown }).hermesDesktop = {}
+  ;(window as unknown as { synapseDesktop: unknown }).synapseDesktop = {}
   window.localStorage.clear()
   patch.mockClear()
 })
@@ -234,7 +234,7 @@ describe('cached pins after a connection rescope (#152798, #157222)', () => {
     await flush()
 
     const { batch } = await import('nanostores')
-    batch(() => setConnection({ mode: 'local' } as unknown as HermesConnection))
+    batch(() => setConnection({ mode: 'local' } as unknown as SynapseConnection))
     $sessions.set([row('stale', { pinned: false })])
     await flush()
 
@@ -249,7 +249,7 @@ describe('cached pins after a connection rescope (#152798, #157222)', () => {
     patch.mockImplementationOnce(() => new Promise((_, reject) => (fail = reject)))
     pinSession('a')
     $sessions.set([])
-    setConnection({ ...remote('https://gw-b.example'), connectionId: 'box' } as HermesConnection)
+    setConnection({ ...remote('https://gw-b.example'), connectionId: 'box' } as SynapseConnection)
     patch.mockClear()
 
     fail(new Error('offline'))
@@ -361,6 +361,6 @@ describe('pin and unpin intent survives a restart', () => {
 
     await (await archiveActions()).archiveSession('a', { ...chat, profile: 'research' })
 
-    expect(JSON.parse(window.localStorage.getItem('hermes.desktop.pinIntents') ?? '{}').a?.profile).toBe('default')
+    expect(JSON.parse(window.localStorage.getItem('synapse.desktop.pinIntents') ?? '{}').a?.profile).toBe('default')
   })
 })

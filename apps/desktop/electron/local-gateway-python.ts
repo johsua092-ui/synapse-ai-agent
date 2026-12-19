@@ -15,7 +15,7 @@ interface TicketEndpoint {
 
 // Reuse the runtime's bounded control client: POSIX home/ACL/socket checks and
 // Windows pipe server PID/SID validation have one canonical implementation.
-// Profile-blind: `home` comes from each request's endpoint, never HERMES_HOME, so one
+// Profile-blind: `home` comes from each request's endpoint, never SYNAPSE_HOME, so one
 // helper process can serve every local profile.
 const TICKET_SCRIPT = `
 import json, os, sys
@@ -23,8 +23,8 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from types import SimpleNamespace
 with redirect_stdout(sys.stderr):
-    from hermes_cli.gateway_client import _session_ticket
-    from hermes_cli.gateway_runtime_discovery import DiscoveryError, _private_node
+    from synapse_cli.gateway_client import _session_ticket
+    from synapse_cli.gateway_runtime_discovery import DiscoveryError, _private_node
 while True:
     line = sys.stdin.buffer.readline(65537)
     if not line:
@@ -191,7 +191,7 @@ const RUNTIME_COMMAND_TIMEOUT_MS = 30_000
 /** Ask an installation launcher for its interpreter; it owns ABI and store selection. */
 function launcherRuntimePython(backend: ResolvedTicketBackend & { root: string }): Promise<string> {
   return new Promise((resolve, reject) => {
-    const fail = (detail: string) => reject(new Error(`Gateway ticket bootstrap could not resolve the installed Hermes Python runtime: ${detail}`))
+    const fail = (detail: string) => reject(new Error(`Gateway ticket bootstrap could not resolve the installed Synapse Python runtime: ${detail}`))
 
     if (!backend.command) {
       return fail('missing launcher command')
@@ -266,7 +266,7 @@ export async function ticketRuntimeFor(backend: ResolvedTicketBackend): Promise<
     return { command: python, env: { ...backend.env, PYTHONPATH: backend.root } }
   }
 
-  throw new Error('Gateway ticket bootstrap requires the installed Hermes Python runtime')
+  throw new Error('Gateway ticket bootstrap requires the installed Synapse Python runtime')
 }
 
 export function createGatewayTicketResolver(resolveBackend: () => Promise<ResolvedTicketBackend>, cwd: () => string) {
@@ -302,7 +302,7 @@ export function mintGatewayTicketWithPython(
   purpose: GatewayTicketPurpose
 ): Promise<string> {
   // Identity travels in each request, never in this env: TICKET_SCRIPT resolves `home` from
-  // request['endpoint'] and _session_ticket mints from that home, so neither reads HERMES_HOME.
+  // request['endpoint'] and _session_ticket mints from that home, so neither reads SYNAPSE_HOME.
   // Adding the profile here keyed one helper per profile — a cold Windows CreateProcessW on the
   // UI thread for every profile, every five-minute refresh (#163475).
   const env = { ...process.env, ...backend.env, PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1' }

@@ -13,19 +13,19 @@ from gateway import cgroup_cleanup
 class TestOwnCgroupPath:
     def test_parses_v2_cgroup_path(self, tmp_path, monkeypatch):
         proc_self = tmp_path / "cgroup"
-        proc_self.write_text("0::/user.slice/user-1000.slice/hermes-gateway.service\n")
+        proc_self.write_text("0::/user.slice/user-1000.slice/synapse-gateway.service\n")
         monkeypatch.setattr(
             cgroup_cleanup,
             "Path",
             lambda p: proc_self if p == "/proc/self/cgroup" else Path(p),
         )
 
-        assert cgroup_cleanup._own_cgroup_path() == "/user.slice/user-1000.slice/hermes-gateway.service"
+        assert cgroup_cleanup._own_cgroup_path() == "/user.slice/user-1000.slice/synapse-gateway.service"
 
 
 class TestReapCgroup:
     def test_noop_when_procs_file_missing(self, tmp_path, monkeypatch):
-        cgroup_path = "/missing.slice/hermes-gateway.service"
+        cgroup_path = "/missing.slice/synapse-gateway.service"
         monkeypatch.setattr(
             cgroup_cleanup,
             "Path",
@@ -71,7 +71,7 @@ class TestLiveGatewayGuard:
         import gateway.status
 
         cgroup_path = "/some.slice/some-gateway.service"
-        gateway_cmdline = f"/opt/hermes/venv/bin/python -m hermes_cli.main gateway {verb}"
+        gateway_cmdline = f"/opt/synapse/venv/bin/python -m synapse_cli.main gateway {verb}"
         monkeypatch.setattr(
             cgroup_cleanup, "_read_cgroup_pids", lambda _p: [777, os.getpid()]
         )
@@ -115,7 +115,7 @@ class TestLiveGatewayGuard:
 
 class TestForegroundScopeSweep:
     """The ExecStopPost parity for foreground scopes (#70716): a SIGKILLed gateway
-    leaves its long-lived command in ``hermes-fg-<pid>-*.scope``, which neither the
+    leaves its long-lived command in ``synapse-fg-<pid>-*.scope``, which neither the
     unit's KillMode nor the cgroup reap reaches, and the next gateway has a new PID.
 
     The sweep enumerates those units and reads the PID out of each name, so it never
@@ -132,11 +132,11 @@ class TestForegroundScopeSweep:
         # The sweep's own from-import binding: patching gateway.status misses it once imported.
         monkeypatch.setattr(local, "_pid_exists", lambda pid: pid == live)
         units = [
-            "hermes-fg-4242-c0ffee01.scope",  # a gateway that is gone: its command stops
-            f"hermes-fg-{live}-c0ffee02.scope",  # a live gateway: it keeps its command
-            "hermes-fg-4242-c0ffee03.scope",  # the dead gateway's second command
-            "hermes-fg-c0ffee04.scope",  # no PID in the name: never touched
-            "hermes-pty-99.scope",  # another scope family entirely
+            "synapse-fg-4242-c0ffee01.scope",  # a gateway that is gone: its command stops
+            f"synapse-fg-{live}-c0ffee02.scope",  # a live gateway: it keeps its command
+            "synapse-fg-4242-c0ffee03.scope",  # the dead gateway's second command
+            "synapse-fg-c0ffee04.scope",  # no PID in the name: never touched
+            "synapse-pty-99.scope",  # another scope family entirely
         ]
         # Real `systemctl --user list-units --plain --no-legend` rows: the parser keeps column 1.
         listing = "".join(f"{u} loaded active running Scope for a command\n" for u in units).encode()
@@ -155,8 +155,8 @@ class TestForegroundScopeSweep:
         # --no-block: on the restart path a stop job for a SIGTERM-ignoring escapee must not
         # spend the unit's TimeoutStopSec.
         assert stops == [
-            ["/usr/bin/systemctl", "--user", "--no-block", "stop", "hermes-fg-4242-c0ffee01.scope"],
-            ["/usr/bin/systemctl", "--user", "--no-block", "stop", "hermes-fg-4242-c0ffee03.scope"],
+            ["/usr/bin/systemctl", "--user", "--no-block", "stop", "synapse-fg-4242-c0ffee01.scope"],
+            ["/usr/bin/systemctl", "--user", "--no-block", "stop", "synapse-fg-4242-c0ffee03.scope"],
         ]
 
     def test_main_sweeps_only_after_a_permitted_reap(self, monkeypatch):

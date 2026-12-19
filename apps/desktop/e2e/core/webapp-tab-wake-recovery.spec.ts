@@ -3,7 +3,7 @@
  * nudges during reconnect, and parallel post-reconnect config/session refreshes.
  *
  * Uses the real built Webapp renderer (`pnpm run build:webapp`), the real profile
- * gateway (`hermes webapp`), and a real Chromium tab.
+ * gateway (`synapse webapp`), and a real Chromium tab.
  */
 
 import * as fs from 'node:fs'
@@ -69,14 +69,14 @@ test('paired visibilitychange + focus fires one gateway.ping on the real Webapp 
 
   const provider = await startScriptedProvider()
   const sandbox = createCoreSandbox('webapp-wake-ping')
-  writeProviderHome(sandbox.hermesHome, provider.url)
+  writeProviderHome(sandbox.synapseHome, provider.url)
   const port = await freePort()
-  fs.appendFileSync(path.join(sandbox.hermesHome, 'config.yaml'), `\nwebapp:\n  enabled: true\n  port: ${port}\n`)
+  fs.appendFileSync(path.join(sandbox.synapseHome, 'config.yaml'), `\nwebapp:\n  enabled: true\n  port: ${port}\n`)
   let browser: Browser | null = null
 
   try {
     const link = webappLaunchLink(sandbox)
-    browser = await chromium.launch({ executablePath: process.env.HERMES_E2E_CHROMIUM || undefined })
+    browser = await chromium.launch({ executablePath: process.env.SYNAPSE_E2E_CHROMIUM || undefined })
     const page: Page = await (await browser.newContext({ viewport: { width: 1280, height: 860 } })).newPage()
     const ws = recordWebSockets(page)
 
@@ -121,9 +121,9 @@ test('Webapp reconnect retains a wake nudge without superseding the active mint 
 
   const provider = await startScriptedProvider()
   const sandbox = createCoreSandbox('webapp-wake-reconnect')
-  writeProviderHome(sandbox.hermesHome, provider.url)
+  writeProviderHome(sandbox.synapseHome, provider.url)
   const port = await freePort()
-  fs.appendFileSync(path.join(sandbox.hermesHome, 'config.yaml'), `\nwebapp:\n  enabled: true\n  port: ${port}\n`)
+  fs.appendFileSync(path.join(sandbox.synapseHome, 'config.yaml'), `\nwebapp:\n  enabled: true\n  port: ${port}\n`)
   const proxy = await startTcpProxy(port)
   let browser: Browser | null = null
 
@@ -133,7 +133,7 @@ test('Webapp reconnect retains a wake nudge without superseding the active mint 
     const link = rawLink.toString()
     const origin = `http://127.0.0.1:${proxy.port}`
 
-    browser = await chromium.launch({ executablePath: process.env.HERMES_E2E_CHROMIUM || undefined })
+    browser = await chromium.launch({ executablePath: process.env.SYNAPSE_E2E_CHROMIUM || undefined })
     const page: Page = await (await browser.newContext({ viewport: { width: 1280, height: 860 } })).newPage()
     const ws = recordWebSockets(page)
 

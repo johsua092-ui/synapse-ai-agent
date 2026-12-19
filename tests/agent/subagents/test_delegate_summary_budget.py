@@ -32,7 +32,7 @@ class _FakeParent:
 def test_batch_reuses_short_siblings_share_without_raising_ceiling(monkeypatch, tmp_path):
     from agent.subagents import results as mod
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     monkeypatch.setattr(mod.delegate_tool_config, "_load_config", lambda: {"max_summary_chars": 9000})
     # 8k remaining tokens -> 16k chars; previously 4k each. One-pass
     # redistribution would still trim the 8k reply after the 5k one fills up.
@@ -61,9 +61,9 @@ def test_small_summaries_pass_through_untouched():
 
 
 def test_batch_overflow_trimmed_and_spilled_losslessly(monkeypatch):
-    # Isolate spill directory to a temp HERMES_HOME.
+    # Isolate spill directory to a temp SYNAPSE_HOME.
     with tempfile.TemporaryDirectory() as td:
-        monkeypatch.setenv("HERMES_HOME", os.path.join(td, ".hermes"))
+        monkeypatch.setenv("SYNAPSE_HOME", os.path.join(td, ".synapse"))
         # Distinct head + tail markers so we can prove the tail survives.
         big = "HEAD_MARKER\n" + ("X" * 50_000) + "\nTAIL_MARKER"
         # Parent nearly full (120k/131k) → tiny headroom → aggressive trim.

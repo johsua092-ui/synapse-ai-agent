@@ -27,7 +27,7 @@ export const SOURCE_CONFIG: Record<string, { icon: typeof Terminal; color: strin
     oneshot: { icon: Terminal, color: "text-warning" },
     api_server: { icon: Globe, color: "text-muted-foreground" },
     acp: { icon: Database, color: "text-muted-foreground" },
-    hermes_flow: { icon: Play, color: "text-warning" },
+    synapse_flow: { icon: Play, color: "text-warning" },
     vulcan_delegate: { icon: Play, color: "text-warning" },
     webhook: { icon: Globe, color: "text-warning" },
   };
@@ -38,12 +38,12 @@ export const AUTOMATION_SESSION_SOURCES = [
   "oneshot",
   "api_server",
   "acp",
-  "hermes_flow",
+  "synapse_flow",
   "vulcan_delegate",
   "webhook",
 ];
 const AUTOMATION_SESSION_SOURCE_SET = new Set(AUTOMATION_SESSION_SOURCES);
-export const NO_MATCHING_SESSION_SOURCE = "__hermes_dashboard_no_matching_source__";
+export const NO_MATCHING_SESSION_SOURCE = "__synapse_dashboard_no_matching_source__";
 
 export type SessionFilterCategory = "chats" | "automation" | "all";
 export type SourceSelectionsByCategory = Record<SessionFilterCategory, string[] | null>;
@@ -87,8 +87,8 @@ export function sourceLabel(source: string): string {
       return "Cron";
     case "tool":
       return "Tool";
-    case "hermes_flow":
-      return "Hermes Flow";
+    case "synapse_flow":
+      return "Synapse Flow";
     case "vulcan_delegate":
       return "Vulcan delegate";
     case "webhook":

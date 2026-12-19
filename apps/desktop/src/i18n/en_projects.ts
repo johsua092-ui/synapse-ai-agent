@@ -46,8 +46,8 @@ export const enProjects: Translations['sidebar']['projects'] = {
   undoHide: 'Undo',
   createFailed: 'Could not create project',
   staleBackend:
-    'Update the Hermes backend to create projects — your backend is older than this desktop app (Settings → Updates → Backend).',
-  deleteConfirm: 'This removes the saved project from Hermes. Files, git repos, and worktrees stay untouched.',
+    'Update the Synapse backend to create projects — your backend is older than this desktop app (Settings → Updates → Backend).',
+  deleteConfirm: 'This removes the saved project from Synapse. Files, git repos, and worktrees stay untouched.',
   startWork: 'New worktree',
   newWorktreeTitle: 'New worktree',
   newWorktreeDesc: 'Name the branch for this worktree.',
@@ -57,10 +57,10 @@ export const enProjects: Translations['sidebar']['projects'] = {
   baseBranchNone: 'No branches found',
   startWorkFailed: 'Could not create worktree',
   worktreeStaleBackend:
-    'Update the Hermes backend to create worktrees over this remote connection — it predates the git worktree API.',
+    'Update the Synapse backend to create worktrees over this remote connection — it predates the git worktree API.',
   lowDiskTitle: 'Not enough disk space for a new worktree',
   lowDiskBody: (free, need) =>
-    `A new worktree needs ${need} free on this disk and only ${free} is left. Free space with \`hermes worktree prune --emergency\`, or set \`worktree_min_free_gb: 0\` in config.yaml to turn this check off.`,
+    `A new worktree needs ${need} free on this disk and only ${free} is left. Free space with \`synapse worktree prune --emergency\`, or set \`worktree_min_free_gb: 0\` in config.yaml to turn this check off.`,
   lowDiskFree: 'Free',
   lowDiskNeeded: 'Needed',
   lowDiskRepo: 'Repository',

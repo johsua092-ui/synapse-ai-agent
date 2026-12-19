@@ -1,6 +1,6 @@
 """Cross-process use of a named browser-harness daemon, for its idle expiry (#121095).
 
-A named daemon is shared by every Hermes process on the same profile and session name (the harness
+A named daemon is shared by every Synapse process on the same profile and session name (the harness
 keys it by its runtime dir + ``BU_NAME``), so one process's own bookkeeping cannot tell whether another
 process is driving it. Beside the daemon's pid file each call holds a lease, and the call's start and
 end stamp a shared activity file:

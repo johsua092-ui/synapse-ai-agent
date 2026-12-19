@@ -21,7 +21,7 @@ from gateway.config import Platform, StreamingConfig
 from gateway.session import SessionSource
 from gateway.session_local import LocalSessionAdapter
 from gateway.session_results import execution_result
-from tests.fakes.fake_llm_provider import FakeLLMServer, Text, write_hermes_home
+from tests.fakes.fake_llm_provider import FakeLLMServer, Text, write_synapse_home
 from tests.gateway.test_run_progress_topics import _make_runner
 
 PIPELINE = ("received", "admitted", "claimed", "worker_start", "agent_ready", "prompt_start", "prompt_built",
@@ -32,15 +32,15 @@ PIPELINE = ("received", "admitted", "claimed", "worker_start", "agent_ready", "p
 async def test_a_streamed_gateway_turn_logs_its_hops_in_order(monkeypatch, caplog):
     import gateway.run as gateway_run
 
-    home = Path(os.environ["HERMES_HOME"])
+    home = Path(os.environ["SYNAPSE_HOME"])
     authority = MagicMock()
     authority.sessions = {"sid": MagicMock()}
     authority.db.get_session.return_value = {"runtime_generation": 1}
     authority.publish_execution.return_value = True
     source = SessionSource(platform=Platform.LOCAL, chat_id="sid", user_id="u", chat_type="dm")
     with FakeLLMServer([Text(text="hello there", chunk_chars=64, delay_per_chunk=0.2)]) as srv:
-        write_hermes_home(home, srv.base_url)
-        monkeypatch.setattr(gateway_run, "_hermes_home", home)
+        write_synapse_home(home, srv.base_url)
+        monkeypatch.setattr(gateway_run, "_synapse_home", home)
         monkeypatch.setattr(gateway_run, "_resolve_runtime_agent_kwargs", lambda: {
             "api_key": "sk-fake-e2e", "base_url": srv.base_url, "provider": "custom", "api_mode": "chat_completions"})
         runner = _make_runner(LocalSessionAdapter(authority))

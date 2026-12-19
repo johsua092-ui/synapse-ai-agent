@@ -2,7 +2,7 @@
 
 Every pool flush rewrites each row it holds, ``priority`` included. A process that loaded the
 pool before another runtime rotated it (round robin) or before the operator reordered it
-(``hermes auth priority``) would otherwise put its stale order back on its next cooldown write.
+(``synapse auth priority``) would otherwise put its stale order back on its next cooldown write.
 Deliberate reorders (``move_entry``, a round-robin pick) stay authoritative.
 """
 
@@ -42,11 +42,11 @@ def root(tmp_path, monkeypatch):
     monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path))
     for var in ("ANTHROPIC_API_KEY", "ANTHROPIC_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN", "OPENROUTER_API_KEY"):
         monkeypatch.delenv(var, raising=False)
-    root = tmp_path / "hermes"
+    root = tmp_path / "synapse"
     (root / "profiles" / "forge").mkdir(parents=True)
     for home in (root, root / "profiles" / "forge"):
         (home / "config.yaml").write_text("")
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SYNAPSE_HOME", str(root))
     _seed(root, "anthropic")
     return root
 
@@ -55,11 +55,11 @@ def root(tmp_path, monkeypatch):
 def test_stale_cooldown_write_keeps_operator_reorder(root, monkeypatch, stale_home):
     from agent.credential_pool import load_pool
 
-    monkeypatch.setenv("HERMES_HOME", str(root / stale_home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(root / stale_home))
     stale = load_pool("anthropic")  # a long-running gateway, loaded before the reorder
-    monkeypatch.setenv("HERMES_HOME", str(root))
-    load_pool("anthropic").move_entry("gamma", 0)  # `hermes auth priority anthropic gamma 1`
-    monkeypatch.setenv("HERMES_HOME", str(root / stale_home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(root))
+    load_pool("anthropic").move_entry("gamma", 0)  # `synapse auth priority anthropic gamma 1`
+    monkeypatch.setenv("SYNAPSE_HOME", str(root / stale_home))
 
     next_entry = stale.mark_exhausted_and_rotate(status_code=429, credential_id="alpha")
 
@@ -122,7 +122,7 @@ def _jwt(account: str, expires_in: float) -> str:
 
 
 def _operator_moves_gamma_first(home, provider: str) -> None:
-    """Another process's `hermes auth priority <provider> gamma 1`, written straight to the store."""
+    """Another process's `synapse auth priority <provider> gamma 1`, written straight to the store."""
     store = json.loads((home / "auth.json").read_text())
     order = dict(OPERATOR_ORDER)
     for row in store["credential_pool"][provider]:
@@ -133,7 +133,7 @@ def _operator_moves_gamma_first(home, provider: str) -> None:
 @pytest.mark.parametrize("stale_home", ["", "profiles/forge"], ids=["owned", "borrowed-root"])
 def test_contended_refresh_save_keeps_operator_reorder(root, monkeypatch, stale_home):
     """A refresh that finds the pool lock taken saves the rotated pair without it; that save keeps the order too."""
-    import hermes_cli.auth as auth_mod
+    import synapse_cli.auth as auth_mod
     from agent.credential_pool import load_pool
 
     store = json.loads((root / "auth.json").read_text())
@@ -141,7 +141,7 @@ def test_contended_refresh_save_keeps_operator_reorder(root, monkeypatch, stale_
         {"id": cid, "label": cid, "priority": i, "auth_type": "oauth", "source": "manual:device_code",
          "access_token": _jwt(cid, 7200), "refresh_token": f"rt-{cid}"} for i, cid in enumerate(IDS)]
     (root / "auth.json").write_text(json.dumps(store))
-    monkeypatch.setenv("HERMES_HOME", str(root / stale_home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(root / stale_home))
     stale = load_pool("openai-codex")  # a long-running gateway, loaded before the reorder
     _operator_moves_gamma_first(root, "openai-codex")
     held, release, unlocked_saves = threading.Event(), threading.Event(), []
@@ -186,7 +186,7 @@ def test_select_after_expired_cooldown_follows_operator_reorder(root, monkeypatc
     store["credential_pool"]["anthropic"][0].update(
         last_status="exhausted", last_status_at=time.time() - 7 * 86400, last_error_code=429)
     (root / "auth.json").write_text(json.dumps(store))
-    monkeypatch.setenv("HERMES_HOME", str(root / stale_home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(root / stale_home))
     stale = load_pool("anthropic")
     assert next((e.id, e.last_status) for e in stale.entries()) == ("alpha", "exhausted")
     _operator_moves_gamma_first(root, "anthropic")
@@ -226,8 +226,8 @@ def test_prune_on_load_keeps_concurrent_operator_reorder(root, monkeypatch):
     import agent.credential_pool.seeding as pool_mod
 
     store = json.loads((root / "auth.json").read_text())
-    store["credential_pool"]["anthropic"].append(  # seeded from a ~/.hermes/.anthropic_oauth.json that is gone
-        {**_row("gone", 3), "auth_type": "oauth", "source": "hermes_pkce", "refresh_token": "rt-gone"})
+    store["credential_pool"]["anthropic"].append(  # seeded from a ~/.synapse/.anthropic_oauth.json that is gone
+        {**_row("gone", 3), "auth_type": "oauth", "source": "synapse_pkce", "refresh_token": "rt-gone"})
     (root / "auth.json").write_text(json.dumps(store))
     seed_from_env = pool_mod._seed_from_env
 
@@ -252,7 +252,7 @@ def test_cooldown_recovery_skips_row_the_root_marked_dead(root, monkeypatch):
     store["credential_pool"]["anthropic"][0].update(
         last_status="exhausted", last_status_at=time.time() - 7 * 86400, last_error_code=429)
     (root / "auth.json").write_text(json.dumps(store))
-    monkeypatch.setenv("HERMES_HOME", str(root / "profiles" / "forge"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(root / "profiles" / "forge"))
     stale = load_pool("anthropic")  # borrows the root's rows
     _operator_moves_gamma_first(root, "anthropic")
     store = json.loads((root / "auth.json").read_text())
@@ -273,7 +273,7 @@ def test_non_tail_prune_on_load_keeps_concurrent_operator_reorder(root, monkeypa
 
     store = json.loads((root / "auth.json").read_text())
     store["credential_pool"]["anthropic"] += [
-        {**_row("gone", 3), "auth_type": "oauth", "source": "hermes_pkce", "refresh_token": "rt-gone"},
+        {**_row("gone", 3), "auth_type": "oauth", "source": "synapse_pkce", "refresh_token": "rt-gone"},
         {**_row("env-key", 4), "source": "env:ANTHROPIC_API_KEY"}]
     (root / "auth.json").write_text(json.dumps(store))
     seed_from_env = pool_mod._seed_from_env

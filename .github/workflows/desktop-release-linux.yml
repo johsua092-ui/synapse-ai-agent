@@ -132,12 +132,12 @@ jobs:
     env: &linux-env
       LINUX_BUNDLE_TARGET: ${{ matrix.target.label }}
       DEBIAN_FRONTEND: noninteractive
-      HERMES_DESKTOP_VARIANT: bundled
-      HERMES_PAYLOAD_TAG: ${{ inputs.tag }}
+      SYNAPSE_DESKTOP_VARIANT: bundled
+      SYNAPSE_PAYLOAD_TAG: ${{ inputs.tag }}
       RELEASE_CLAIM_TAG: ${{ inputs.claim-tag }}
-      HERMES_ARCHIVE_TAG: ${{ needs.validate.outputs.archive-tag }}
-      HERMES_RELEASE_COMMIT: ${{ needs.validate.outputs.sha }}
-      HERMES_PAYLOAD_VERSION: ${{ needs.validate.outputs.payload-version }}
+      SYNAPSE_ARCHIVE_TAG: ${{ needs.validate.outputs.archive-tag }}
+      SYNAPSE_RELEASE_COMMIT: ${{ needs.validate.outputs.sha }}
+      SYNAPSE_PAYLOAD_VERSION: ${{ needs.validate.outputs.payload-version }}
       CLOUDFLARE_R2_BUCKET: ${{ vars.CLOUDFLARE_R2_BUCKET }}
       CLOUDFLARE_R2_PUBLIC_URL: ${{ needs.validate.outputs.public-root }}
     steps: &linux-steps
@@ -202,8 +202,8 @@ jobs:
         shell: bash scripts/ci/linux_bundle_shell.sh build {0}
         timeout-minutes: 40
         run: |
-          args=(--tag "$HERMES_PAYLOAD_TAG")
-          if [ -n "$HERMES_RELEASE_COMMIT" ]; then args+=(--release-commit "$HERMES_RELEASE_COMMIT"); fi
+          args=(--tag "$SYNAPSE_PAYLOAD_TAG")
+          if [ -n "$SYNAPSE_RELEASE_COMMIT" ]; then args+=(--release-commit "$SYNAPSE_RELEASE_COMMIT"); fi
           python3 scripts/bundles/desktop.py "${args[@]}" --variant bundled --prepare-only \
             --work "$GITHUB_WORKSPACE/.build/desktop-job" --cache "$GITHUB_WORKSPACE/.cache/desktop-inputs"
           python3 -m scripts.ci.desktop_commands "$GITHUB_WORKSPACE/.build/desktop-job/prepared.json"
@@ -276,8 +276,8 @@ jobs:
           shopt -s nullglob
           args=(--include '*.AppImage')
           expected_feed=""
-          if [ -n "${CLOUDFLARE_R2_PUBLIC_URL:-}" ] && [ -n "${HERMES_PAYLOAD_TAG:-}" ]; then
-            case "$HERMES_PAYLOAD_TAG" in
+          if [ -n "${CLOUDFLARE_R2_PUBLIC_URL:-}" ] && [ -n "${SYNAPSE_PAYLOAD_TAG:-}" ]; then
+            case "$SYNAPSE_PAYLOAD_TAG" in
               commit.*|channel.*) ;;
               canary.*)
                 if [ "$TARGET" = "linux-x64" ]; then expected_feed="canary-linux.yml"; else expected_feed="canary-linux-arm64.yml"; fi
@@ -297,7 +297,7 @@ jobs:
             feeds=(apps/desktop/release/*-linux*.yml)
             if [ ${#feeds[@]} -gt 0 ]; then args+=(--include '*-linux*.yml'); fi
           fi
-          python -m scripts.releases.handoff stage --tag "${HERMES_ARCHIVE_TAG:-$HERMES_PAYLOAD_TAG}" --commit "$RELEASE_COMMIT" \
+          python -m scripts.releases.handoff stage --tag "${SYNAPSE_ARCHIVE_TAG:-$SYNAPSE_PAYLOAD_TAG}" --commit "$RELEASE_COMMIT" \
             --name "$TARGET" --root apps/desktop/release "${args[@]}"
 
   build-linux-arm64:

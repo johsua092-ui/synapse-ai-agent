@@ -252,7 +252,7 @@ def _deliver_fd_transcript(text: str, owner: dict) -> None:
 
 def _speak_text_with_barge(text: str) -> None:
     """speak_text registered in ``_fd_speak_pipelines`` so the listener can cut it / waits for it."""
-    from hermes_cli.voice import speak_text
+    from synapse_cli.voice import speak_text
     stop, done = threading.Event(), threading.Event()
     with _fd_listener_lock:
         _fd_speak_pipelines.add((stop, done))

@@ -43,7 +43,7 @@ async def _heartbeat(connection, ref, params, action):
     from gateway.run import _profile_runtime_scope
     from gateway.session_busy_controls import authorize
     from gateway.session_local import authorize_local_source
-    from hermes_cli.loops import heartbeat_control_output
+    from synapse_cli.loops import heartbeat_control_output
     authority = connection.authority
     authorize(connection, ref, params, 'session:control')
     live = authority.sessions[ref.session_id]
@@ -108,7 +108,7 @@ def has_running_goal(authority, ref):
     """A steer should yield a goal's in-flight draft, not finish it before the correction."""
     from gateway.session_ancillary import physical_target
     from gateway.session_persistence import authority_persistence
-    from hermes_cli.goals import GoalState
+    from synapse_cli.goals import GoalState
     store = authority_persistence(authority)
     try:
         raw = store.state_meta.get('goal:' + store.lineage.tip(physical_target(authority, ref)))
@@ -123,7 +123,7 @@ def _pause_current_goal(authority, ref, interrupted_at):
     from gateway.run_goals import goal_round_key
     from gateway.session_ancillary import physical_target
     from gateway.session_persistence import authority_persistence
-    from hermes_cli.goals import GoalState
+    from synapse_cli.goals import GoalState
 
     store = authority_persistence(authority)
     for _ in range(3):

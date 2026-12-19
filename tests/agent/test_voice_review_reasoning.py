@@ -4,7 +4,7 @@ import pytest
 
 from agent.background_review import build_cache_parity_fork, release_cache_parity_fork
 from run_agent import AIAgent
-from tests.fakes.fake_llm_provider import Error, FakeLLMServer, Text, write_hermes_home
+from tests.fakes.fake_llm_provider import Error, FakeLLMServer, Text, write_synapse_home
 
 # Voice turns inherit the session's effort unless one is set: these tests set it explicitly.
 _VOICE_OFF = "auxiliary:\n  voice_chat:\n    reasoning_effort: none\n"
@@ -17,8 +17,8 @@ def test_review_reasoning_tracks_voice_without_changing_session(tmp_path, monkey
         if separate_voice_model:
             extra += ("    provider: custom\n    model: voice-model\n"
                       f"    base_url: {server.base_url}\n    api_key: sk-test-voice\n")
-        home = write_hermes_home(tmp_path / "home", server.base_url, extra_config=extra)
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        home = write_synapse_home(tmp_path / "home", server.base_url, extra_config=extra)
+        monkeypatch.setenv("SYNAPSE_HOME", str(home))
         parent = AIAgent(model="fake-model", provider="custom", base_url=server.base_url,
                          api_key="sk-test-main", quiet_mode=True, skip_context_files=True,
                          skip_memory=True, enabled_toolsets=["memory"],
@@ -89,8 +89,8 @@ def test_scheduled_review_keeps_effort_after_next_turn(tmp_path, monkeypatch, de
     from agent.voice_turn_route import review_reasoning
 
     with FakeLLMServer(default_text="done") as server:
-        home = write_hermes_home(tmp_path / "home", server.base_url, extra_config=_VOICE_OFF)
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        home = write_synapse_home(tmp_path / "home", server.base_url, extra_config=_VOICE_OFF)
+        monkeypatch.setenv("SYNAPSE_HOME", str(home))
         parent = AIAgent(model="fake-model", provider="custom", base_url=server.base_url,
                          api_key="sk-test-main", quiet_mode=True, skip_context_files=True,
                          skip_memory=True, enabled_toolsets=["memory"],
@@ -136,8 +136,8 @@ def test_scheduled_review_keeps_effort_after_next_turn(tmp_path, monkeypatch, de
 
 
 def _voice_parent(server, tmp_path, monkeypatch):
-    home = write_hermes_home(tmp_path / "home", server.base_url, extra_config=_VOICE_OFF)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    home = write_synapse_home(tmp_path / "home", server.base_url, extra_config=_VOICE_OFF)
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     return AIAgent(model="fake-model", provider="custom", base_url=server.base_url, api_key="sk-test-main",
                    quiet_mode=True, skip_context_files=True, skip_memory=True, enabled_toolsets=["memory"],
                    reasoning_config={"enabled": True, "effort": "high"})
@@ -251,9 +251,9 @@ def test_review_resends_the_turns_last_accepted_reasoning(tmp_path, monkeypatch,
     script += [Text("done")] if ending == "one_shot" else [Error(status=400, message="invalid request")]
     session = {"enabled": True, "effort": "high"} if inherit else {"enabled": False}
     with FakeLLMServer(script) as server:
-        home = write_hermes_home(tmp_path / "home", server.base_url, extra_config=(
+        home = write_synapse_home(tmp_path / "home", server.base_url, extra_config=(
             "auxiliary:\n  voice_chat:\n    reasoning_effort: " + ('""' if inherit else "high") + "\n"))
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        monkeypatch.setenv("SYNAPSE_HOME", str(home))
         parent = AIAgent(model="fake-model", provider="custom", base_url=server.base_url, api_key="sk-test-main",
                          quiet_mode=True, skip_context_files=True, skip_memory=True, enabled_toolsets=["memory"],
                          reasoning_config=dict(session))

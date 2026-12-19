@@ -8,7 +8,7 @@ import {
   normalizeConnectionRequest,
   setConnectionRequest
 } from '@/store/connection-request'
-import type { SessionResumeResult } from '@/types/hermes'
+import type { SessionResumeResult } from '@/types/synapse'
 
 export interface PendingConnectionResumeState {
   authoritativeAbsent: boolean

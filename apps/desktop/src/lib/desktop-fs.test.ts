@@ -70,7 +70,7 @@ const api = vi.fn(async ({ path }: { path: string }): Promise<unknown> => {
 
 function stubBridge() {
   vi.stubGlobal('window', {
-    hermesDesktop: {
+    synapseDesktop: {
       api,
       gitRoot,
       readDir,
@@ -87,7 +87,7 @@ describe('desktop filesystem facade', () => {
     stubBridge()
     $connection.set(null)
     setApiRequestConnection(null)
-    delete document.documentElement.dataset.hermesDesktopHost
+    delete document.documentElement.dataset.synapseDesktopHost
   })
 
   afterEach(() => {
@@ -95,7 +95,7 @@ describe('desktop filesystem facade', () => {
     vi.clearAllMocks()
     $connection.set(null)
     setApiRequestConnection(null)
-    delete document.documentElement.dataset.hermesDesktopHost
+    delete document.documentElement.dataset.synapseDesktopHost
     setDesktopFsRemotePicker(null)
     resetRemoteFsRenameSupport()
   })
@@ -140,7 +140,7 @@ describe('desktop filesystem facade', () => {
 
   it('treats browser-hosted local Desktop as backend filesystem mode', async () => {
     $connection.set({ mode: 'local', profile: 'phone' } as never)
-    document.documentElement.dataset.hermesDesktopHost = 'browser'
+    document.documentElement.dataset.synapseDesktopHost = 'browser'
     const remoteSelect = vi.fn(async () => ['/backend/project'])
     setDesktopFsRemotePicker({ selectPaths: remoteSelect })
 
@@ -523,7 +523,7 @@ describe('desktop filesystem facade', () => {
 
   it('routes remote/browser renameDesktopPath through POST /api/fs/rename with connection & profile scope', async () => {
     $connection.set({ connectionId: 'relayed-box', mode: 'remote', profile: 'ops' } as never)
-    document.documentElement.dataset.hermesDesktopHost = 'browser'
+    document.documentElement.dataset.synapseDesktopHost = 'browser'
     api.mockImplementationOnce(async () => ({ ok: true, path: '/srv/work/renamed.md' }))
 
     const scope = captureDesktopFsOperationScope()
@@ -796,12 +796,12 @@ describe('shouldOfferLocalReveal', () => {
   })
 
   it('never offers it in a Webapp tab, whose `local` is the gateway serving the page', () => {
-    window.document.documentElement.dataset.hermesDesktopHost = 'browser'
+    window.document.documentElement.dataset.synapseDesktopHost = 'browser'
 
     try {
       expect(shouldOfferLocalReveal('local', true)).toBe(false)
     } finally {
-      delete window.document.documentElement.dataset.hermesDesktopHost
+      delete window.document.documentElement.dataset.synapseDesktopHost
     }
   })
 })

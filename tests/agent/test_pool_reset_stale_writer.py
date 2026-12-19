@@ -1,5 +1,5 @@
 # Copyright 2025 Nous Research (Licensed under the Apache License, Version 2.0)
-"""A `hermes auth reset` run while a long-lived session holds the pool stays reset (#148937).
+"""A `synapse auth reset` run while a long-lived session holds the pool stays reset (#148937).
 
 The session's pool snapshot predates the reset, so its model cooldowns are the ones the user just
 cleared: neither its next ordinary save nor a new cooldown it records may write them back. A cooldown
@@ -10,8 +10,8 @@ import json
 import time
 
 import agent.credential_pool as cp
-from hermes_cli.auth import read_credential_pool
-from hermes_constants import get_hermes_home
+from synapse_cli.auth import read_credential_pool
+from synapse_constants import get_synapse_home
 
 _MODEL = "claude-opus-5"
 _OTHER = "claude-sonnet-5"
@@ -24,7 +24,7 @@ def _row(idx, **health):
 
 
 def _seed(cooldowns, **health):
-    (get_hermes_home() / "auth.json").write_text(json.dumps({"version": 1, "providers": {}, "credential_pool": {
+    (get_synapse_home() / "auth.json").write_text(json.dumps({"version": 1, "providers": {}, "credential_pool": {
         "anthropic": [_row(0, model_cooldowns=cooldowns, **health)]}}))
 
 
@@ -38,7 +38,7 @@ def test_reset_survives_a_stale_session_save_and_its_next_cooldown():
     _seed({_MODEL: old_bench})
     session = cp.load_pool("anthropic")  # long-lived gateway session, loaded before the reset
 
-    assert cp.load_pool("anthropic").reset_statuses() == 1  # `hermes auth reset anthropic` elsewhere
+    assert cp.load_pool("anthropic").reset_statuses() == 1  # `synapse auth reset anthropic` elsewhere
     assert _disk_cooldowns() == {}
 
     session._persist()  # the session's next ordinary save
@@ -69,7 +69,7 @@ def test_a_reset_elsewhere_lifts_a_credential_wide_bench_and_its_model_cooldowns
     session = cp.load_pool("anthropic")  # live session: benched everywhere, and on _MODEL for six days
     assert session.reclaim("key00000", model=_MODEL) is None
 
-    assert cp.load_pool("anthropic").reset_statuses() == 1  # `hermes auth reset anthropic` in another terminal
+    assert cp.load_pool("anthropic").reset_statuses() == 1  # `synapse auth reset anthropic` in another terminal
 
     back = session.reclaim("key00000", model=_MODEL)
     assert back is not None and not back.model_cooldowns
@@ -78,7 +78,7 @@ def test_a_reset_elsewhere_lifts_a_credential_wide_bench_and_its_model_cooldowns
 
 
 def test_a_model_only_cooldown_another_pool_records_steers_this_pools_next_pick():
-    (get_hermes_home() / "auth.json").write_text(json.dumps({"version": 1, "providers": {}, "credential_pool": {
+    (get_synapse_home() / "auth.json").write_text(json.dumps({"version": 1, "providers": {}, "credential_pool": {
         "anthropic": [_row(0), _row(1)]}}))
     session, other = cp.load_pool("anthropic"), cp.load_pool("anthropic")
     reset_at = time.time() + 600

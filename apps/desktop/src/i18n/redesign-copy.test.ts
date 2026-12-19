@@ -1,4 +1,4 @@
-import { flattenMessageKeys, isRecord } from '@hermes/shared/i18n'
+import { flattenMessageKeys, isRecord } from '@synapse/shared/i18n'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { settingsHomeCopy } from '@/app/settings/settings-home-copy'
@@ -28,7 +28,7 @@ function leaves(english: unknown, resolved: unknown, path: string): [string, unk
 }
 
 describe('redesign copy and language packs', () => {
-  it('a pack for a language Hermes does not bundle translates the redesigned Settings home', () => {
+  it('a pack for a language Synapse does not bundle translates the redesigned Settings home', () => {
     registerAppLocale(
       'ko',
       {

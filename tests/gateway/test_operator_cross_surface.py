@@ -6,7 +6,7 @@ import subprocess
 import sys
 
 import pytest
-from tests.fixtures.child_env import hermes_child_env
+from tests.fixtures.child_env import synapse_child_env
 
 
 @pytest.mark.platforms("linux")
@@ -17,8 +17,8 @@ def test_operator_cross_surface_real_auth_fifo_and_attribution(tmp_path, creator
     home.mkdir(mode=0o700)
     user.mkdir()
     # Do not inherit credentials, plugins, provider configuration, or user state.
-    env = hermes_child_env(('PATH', 'LANG', 'TZ'))
-    env.update(HOME=str(user), USERPROFILE=str(user), HERMES_HOME=str(home),
+    env = synapse_child_env(('PATH', 'LANG', 'TZ'))
+    env.update(HOME=str(user), USERPROFILE=str(user), SYNAPSE_HOME=str(home),
                PYTHONPATH=str(root), PYTHONUNBUFFERED='1')
     result = subprocess.run(
         [sys.executable, str(root / 'tests/gateway/fixtures/operator_cross_surface_peer.py'), creator],

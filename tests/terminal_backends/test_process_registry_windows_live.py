@@ -24,7 +24,7 @@ pytestmark = pytest.mark.platforms("windows")  # live Windows background-executo
 
 @pytest.fixture()
 def registry(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes-home"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / "synapse-home"))
     import terminal_backends.process_registry as pr
 
     reg = pr.ProcessRegistry()
@@ -66,7 +66,7 @@ class TestWindowsSpawnParity:
         from gateway import systemd_scope
         import terminal_backends.process_registry as pr
 
-        monkeypatch.setenv("_HERMES_GATEWAY", "1")
+        monkeypatch.setenv("_SYNAPSE_GATEWAY", "1")
         monkeypatch.setattr(
             "gateway.status.get_running_pid",
             lambda *, cleanup_stale=False: os.getpid(),

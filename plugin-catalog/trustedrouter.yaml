@@ -1,6 +1,6 @@
 name: trustedrouter
 title: TrustedRouter
-repo: https://github.com/Lore-Hex/hermes-trustedrouter
+repo: https://github.com/Lore-Hex/synapse-trustedrouter
 sha: 9f5971ca37eeaabc0e6597b557f695ec04e70eb2
 subdir: plugins/model-providers/trustedrouter
 description: >-
@@ -17,8 +17,8 @@ description: >-
 maintainer: Lore-Hex
 tier: community
 category: models
-requires_hermes: ">=0.22.6"
-docs_url: https://github.com/Lore-Hex/hermes-trustedrouter#readme
+requires_synapse: ">=0.22.6"
+docs_url: https://github.com/Lore-Hex/synapse-trustedrouter#readme
 version: "1.0.0"
 capabilities:
   provides_tools: []

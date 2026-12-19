@@ -1,5 +1,5 @@
 // OSC 7577 Program Resume Protocol (rev 0.5):
-// the TUI's twin of hermes_cli/terminal_notify.py::program_resume_sequence.
+// the TUI's twin of synapse_cli/terminal_notify.py::program_resume_sequence.
 import { createHash } from 'node:crypto'
 
 import { atom } from 'nanostores'
@@ -28,7 +28,7 @@ export const markSessionPersisted = (sid: null | string | undefined): void => {
 let cachedToken: null | string = null
 let cachedOwnerPid: null | number = null
 let cachedResumePrefix: null | readonly string[] = null
-// A --safe-mode / --ignore-user-config launch has no bare form (hermes_cli/program_resume.py::resume_argv).
+// A --safe-mode / --ignore-user-config launch has no bare form (synapse_cli/program_resume.py::resume_argv).
 let cachedSessionOnly = false
 let envConsumed = false
 let reported = false
@@ -57,14 +57,14 @@ const isValidArgv0 = (arg: string): boolean => {
 /** Cache OSC 7577 launch metadata from *env* and strip those variables before spawning children. */
 export function consumeProgramResumeEnv(env: NodeJS.ProcessEnv = process.env): void {
   const rawToken = env.OSC7577_TOKEN
-  const rawPid = env.HERMES_TUI_OWNER_PID
-  const rawArgv = env.HERMES_TUI_RESUME_ARGV
+  const rawPid = env.SYNAPSE_TUI_OWNER_PID
+  const rawArgv = env.SYNAPSE_TUI_RESUME_ARGV
 
-  cachedSessionOnly = env.HERMES_TUI_RESUME_SESSION_ONLY === '1'
+  cachedSessionOnly = env.SYNAPSE_TUI_RESUME_SESSION_ONLY === '1'
   delete env.OSC7577_TOKEN
-  delete env.HERMES_TUI_OWNER_PID
-  delete env.HERMES_TUI_RESUME_ARGV
-  delete env.HERMES_TUI_RESUME_SESSION_ONLY
+  delete env.SYNAPSE_TUI_OWNER_PID
+  delete env.SYNAPSE_TUI_RESUME_ARGV
+  delete env.SYNAPSE_TUI_RESUME_SESSION_ONLY
 
   cachedToken = isValidOsc7577Token(rawToken) ? rawToken : null
 
@@ -202,7 +202,7 @@ export const markProgramResumeReported = (): void => {
 
 export const isProgramResumeReported = (): boolean => reported
 
-// die() (/quit, Ctrl+C or Ctrl+D at an idle prompt) and a SIGINT: the user ended Hermes.
+// die() (/quit, Ctrl+C or Ctrl+D at an idle prompt) and a SIGINT: the user ended Synapse.
 export const markProgramResumeUserQuit = (): void => {
   userQuit = true
 }

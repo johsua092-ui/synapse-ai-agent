@@ -13,7 +13,7 @@ def test_a_refused_duplicate_id_leaves_the_original_recovery_report(tmp_path):
     once the owner exits, recovery still reports the original task's goal and progress, not the refusal."""
     repo = str(Path(__file__).resolve().parents[2])
     out = tmp_path / "out.json"
-    env = {**os.environ, "HERMES_HOME": str(tmp_path), "PYTHONPATH": repo, "REPRO_OUT": str(out)}
+    env = {**os.environ, "SYNAPSE_HOME": str(tmp_path), "PYTHONPATH": repo, "REPRO_OUT": str(out)}
     (tmp_path / "config.yaml").write_text("delegation:\n  independent_completions: true\n", encoding="utf-8")
     producer = r'''
 import json, os, threading, uuid
@@ -81,7 +81,7 @@ print(json.dumps([q.get_nowait() for _ in range(ad.restore_undelivered_completio
 def test_unfinished_delegation_recovery_keeps_transcript_locator(tmp_path, split, missing_writer, isolated):
     repo = str(Path(__file__).resolve().parents[2])
     handle_path = tmp_path / "dispatch.json"
-    env = {**os.environ, "HERMES_HOME": str(tmp_path), "PYTHONPATH": repo,
+    env = {**os.environ, "SYNAPSE_HOME": str(tmp_path), "PYTHONPATH": repo,
            "REPRO_HANDLE": str(handle_path), "REPRO_SPLIT": str(int(split)),
            "REPRO_MISSING": str(int(missing_writer))}
     (tmp_path / 'config.yaml').write_text('delegation:\n  independent_completions: true\n', encoding='utf-8')

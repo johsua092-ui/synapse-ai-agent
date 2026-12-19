@@ -1,5 +1,5 @@
 name: goal-prompt-coach
-repo: https://github.com/dontcallmejames/hermes-goal-prompt-coach
+repo: https://github.com/dontcallmejames/synapse-goal-prompt-coach
 sha: 58e2d200b427b1e1e7bf803c2928fa3443b02812
 version: "1.0.1"
 title: Goal Prompt Coach
@@ -10,7 +10,7 @@ description: 'Coaches a rough idea into one ready-to-paste /goal prompt with a c
 maintainer: dontcallmejames
 tier: community
 category: general
-docs_url: https://github.com/dontcallmejames/hermes-goal-prompt-coach
+docs_url: https://github.com/dontcallmejames/synapse-goal-prompt-coach
 platforms: []
 capabilities:
   provides_tools: []

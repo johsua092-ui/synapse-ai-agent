@@ -11,7 +11,7 @@ import threading
 import time
 from pathlib import Path
 
-from hermes_cli.observability import shared_metrics_process
+from synapse_cli.observability import shared_metrics_process
 from terminal_backends import environment_foreground as fg
 from terminal_backends.local import LocalEnvironment
 from tests.waiting import wait_until

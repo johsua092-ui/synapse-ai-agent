@@ -20,7 +20,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any, NamedTuple, Optional
 
-CARRIER_TYPE = "hermes.native_assistant"
+CARRIER_TYPE = "synapse.native_assistant"
 _GEMINI_KEY = "extra_content"
 
 

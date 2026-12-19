@@ -51,7 +51,7 @@ def _frame(stream) -> dict:
 
 
 def test_child_without_stdin_sees_nul_while_the_control_pipe_stays_open(tmp_path: Path) -> None:
-    env = {**os.environ, "PYTHONPATH": str(REPO_ROOT), "HERMES_HOME": str(tmp_path / "home")}
+    env = {**os.environ, "PYTHONPATH": str(REPO_ROOT), "SYNAPSE_HOME": str(tmp_path / "home")}
     proc = subprocess.Popen([sys.executable, "-c", _WORKER], cwd=REPO_ROOT, env=env,
                             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     assert proc.stdin is not None and proc.stdout is not None and proc.stderr is not None

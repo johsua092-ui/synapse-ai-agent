@@ -3,7 +3,7 @@
 A first task writes a plugin skill as ``<catalog-name>:<skill>`` and a portable plugin's skills register
 under the plugin's own name, so ``blender:blender`` is the name ``skill_view`` resolves. Skills saved
 under the older ``agent-plugin-<slug>-<sha8>:<skill>`` form still resolve. Real plugin discovery
-against a temp ``HERMES_HOME``.
+against a temp ``SYNAPSE_HOME``.
 """
 
 from __future__ import annotations
@@ -13,7 +13,7 @@ import json
 import pytest
 
 from session_rules import onboarding_flow as flow
-from hermes_cli import plugins as plugins_mod
+from synapse_cli import plugins as plugins_mod
 from tools.setup_beat_tool import _result
 
 PC = flow.Facts(os="windows", arch="amd64", machine_kind="PC", nvidia_platform="discrete")
@@ -21,12 +21,12 @@ PC = flow.Facts(os="windows", arch="amd64", machine_kind="PC", nvidia_platform="
 
 @pytest.fixture
 def home(tmp_path, monkeypatch):
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".synapse"
     (home / "plugins").mkdir(parents=True)
     (home / "config.yaml").write_text(json.dumps({"plugins": {"enabled": ["blender"]}}))
     bundled = tmp_path / "bundled"
     bundled.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     monkeypatch.setattr(plugins_mod, "get_bundled_plugins_dir", lambda: bundled)
     plugins_mod._reset_plugin_managers_for_tests()
     yield home
@@ -35,7 +35,7 @@ def home(tmp_path, monkeypatch):
 
 def _install_blender_from_catalog(home):
     """What a catalog install leaves: the portable plugin tree and the installer-owned record."""
-    from hermes_cli.agent_plugins import PLUGIN_SCHEMA_V1
+    from synapse_cli.agent_plugins import PLUGIN_SCHEMA_V1
 
     plugin = home / "plugins" / "blender"
     (plugin / "skills" / "blender").mkdir(parents=True)
@@ -65,7 +65,7 @@ def test_the_build_beat_names_an_installed_plugin_skill_by_its_registered_name(h
 
 
 def test_a_skill_saved_under_the_hashed_portable_name_still_loads(home):
-    from hermes_cli.plugins_manifest import _portable_data_namespace
+    from synapse_cli.plugins_manifest import _portable_data_namespace
     from tools.skills_tool import skill_view
 
     _install_blender_from_catalog(home)

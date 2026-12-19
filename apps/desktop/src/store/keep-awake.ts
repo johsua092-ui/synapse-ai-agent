@@ -24,9 +24,9 @@ import { DEFAULT_KEEP_AWAKE_MODE, type KeepAwakeMode, parseKeepAwakeMode } from 
 
 export type { KeepAwakeMode }
 
-const KEY = 'hermes.desktop.keepAwakeMode.v1'
+const KEY = 'synapse.desktop.keepAwakeMode.v1'
 /** The boolean the toggle persisted before modes existed; read once to migrate. */
-const LEGACY_KEY = 'hermes.desktop.keepAwake.v1'
+const LEGACY_KEY = 'synapse.desktop.keepAwake.v1'
 
 function initialKeepAwakeMode(): KeepAwakeMode {
   const stored = parseKeepAwakeMode(storedString(KEY))
@@ -67,7 +67,7 @@ export function offerKeepAwake(): void {
 if (typeof window !== 'undefined') {
   $keepAwakeMode.subscribe(mode => {
     persistString(KEY, mode)
-    window.hermesDesktop?.setKeepAwake?.(mode)
+    window.synapseDesktop?.setKeepAwake?.(mode)
   })
-  window.hermesDesktop?.onKeepAwakeOffer?.(offerKeepAwake)
+  window.synapseDesktop?.onKeepAwakeOffer?.(offerKeepAwake)
 }

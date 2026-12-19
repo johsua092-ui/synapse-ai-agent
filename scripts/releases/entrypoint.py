@@ -27,7 +27,7 @@ WORKFLOW = "stable-release.yml"
 # A fetch refspec may hold one ``*``; the parsers filter what the globs over-match.
 _ATTEMPT_GLOBS = ("rc.*", "abandoned-rc.*")
 # Local namespace for the remote's release-line branches, kept apart from the user's own remotes.
-_RELEASE_LINE_PREFIX = "hermes-release"
+_RELEASE_LINE_PREFIX = "synapse-release"
 
 
 class ReleaseRefused(RuntimeError):
@@ -333,7 +333,7 @@ def release(commit: str, *, bump: str, repo: Path, remote: str, repository: str,
             url = (execute([
                 "gh", "release", "create", tag, "--repo", repository,
                 "--verify-tag", "--draft", "--notes-file", file.name,
-                "--title", f"Hermes Agent v{version}",
+                "--title", f"Synapse Agent v{version}",
             ]) or "").strip()
         finally:
             os.unlink(file.name)
@@ -514,7 +514,7 @@ def publish(version: str, *, repository: str, dispatch, inspect=None, head_versi
     carries the acceptance, because the sequencer holds such an attempt otherwise.
     """
     tag = f"v{version}"
-    from hermes_cli.update_channel import STABLE_TAG_RE
+    from synapse_cli.update_channel import STABLE_TAG_RE
 
     if not STABLE_TAG_RE.fullmatch(tag):
         raise ReleaseRefused(f"{version} is not a stable version")

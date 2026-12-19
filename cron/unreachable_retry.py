@@ -28,7 +28,7 @@ from typing import Any, Dict, Optional
 
 from cron import extra_fire
 from cron.constants import is_recurring
-from hermes_time import now as _hermes_now
+from synapse_time import now as _synapse_now
 
 logger = logging.getLogger("cron.scheduler")
 
@@ -61,7 +61,7 @@ def retry_enabled(cfg: Optional[dict] = None) -> bool:
     model calls were made)."""
     if cfg is None:
         try:
-            from hermes_cli.config import load_config
+            from synapse_cli.config import load_config
 
             cfg = load_config() or {}
         except Exception:  # config unreadable — keep the reliability default
@@ -174,7 +174,7 @@ def will_retry(job: dict[str, Any]) -> bool:
         return False  # _advance_after_run completes the job; plan_retry never runs
     from cron.jobs import _parse_aware, compute_next_run
 
-    now = _hermes_now()
+    now = _synapse_now()
     natural_next = _parse_aware(compute_next_run(
         job.get("schedule") or {}, now.isoformat(), timezone=job.get("timezone")))
     if natural_next is None:
@@ -219,7 +219,7 @@ def plan_retry(job: dict[str, Any], *, cause: Any = MODEL_UNREACHABLE_CAUSE) -> 
 
     cause = _normalize_cause(cause)
     delays = _retry_delays(cause)
-    retry_dt = _ladder_instant(job, _parse_aware(job.get("next_run_at")), _hermes_now(), cause)
+    retry_dt = _ladder_instant(job, _parse_aware(job.get("next_run_at")), _synapse_now(), cause)
     attempt = int((job.get(STATE_KEY) or {}).get("attempt") or 0)
     if retry_dt is None:
         if attempt >= len(delays) and _ladder_applies(job):

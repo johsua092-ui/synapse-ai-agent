@@ -75,7 +75,7 @@ def _frames_until(peer, kind):
 async def test_the_suggestion_follows_its_turns_completion_with_its_turn_id(tmp_path, monkeypatch):
     from gateway.session_contract import Submission
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     agent = _Agent()
     monkeypatch.setattr(session_prompt_suggestion, "predict", lambda capture: capture.text)
 
@@ -103,7 +103,7 @@ async def test_the_suggestion_follows_its_turns_completion_with_its_turn_id(tmp_
 async def test_a_turn_that_left_no_capture_publishes_nothing(tmp_path, monkeypatch):
     from gateway.session_contract import Submission
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     agent = _Agent()
     called = []
     monkeypatch.setattr(session_prompt_suggestion, "predict", lambda capture: called.append(capture) or "x")
@@ -130,7 +130,7 @@ async def test_a_prediction_overtaken_by_a_newer_turn_is_never_published(tmp_pat
     never reaches the wire; turn 2's own suggestion still does."""
     from gateway.session_contract import Submission
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     agent = _Agent()
     release_first = threading.Event()
     first_started = threading.Event()
@@ -215,7 +215,7 @@ async def test_a_prediction_finishing_between_a_newer_turns_execution_and_settle
     from gateway import session_settlement_recovery
     from gateway.session_contract import Submission
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     agent = _Agent()
     release_first, first_started = threading.Event(), threading.Event()
 

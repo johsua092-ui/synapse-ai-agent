@@ -10,7 +10,7 @@ from agent.credential_pool.entries import (
     SUPPORTED_POOL_STRATEGIES,
 )
 from agent.custom_entry_pool import bare_custom_owns_keyed_pool
-from hermes_cli.auth import read_credential_pool
+from synapse_cli.auth import read_credential_pool
 
 
 def _load_config_safe() -> Optional[dict]:
@@ -18,8 +18,8 @@ def _load_config_safe() -> Optional[dict]:
     Inside ``frozen_runtime_config`` it is the session's frozen config: a key rotated in config.yaml
     must never seed a frozen session's pool."""
     try:
-        from hermes_cli.config import load_config_readonly
-        from hermes_cli.runtime_provider import _FROZEN_RUNTIME_CONFIG
+        from synapse_cli.config import load_config_readonly
+        from synapse_cli.runtime_provider import _FROZEN_RUNTIME_CONFIG
         return _FROZEN_RUNTIME_CONFIG.get() or load_config_readonly()
     except Exception:
         return None
@@ -44,7 +44,7 @@ def _iter_custom_providers(config: Optional[dict] = None):
     if config is None:
         return
     try:
-        from hermes_cli.config import get_compatible_custom_providers
+        from synapse_cli.config import get_compatible_custom_providers
 
         custom_providers = get_compatible_custom_providers(config)
     except Exception:
@@ -87,7 +87,7 @@ def custom_provider_pool_key_candidates(
     base_url: Optional[str], provider_name: Optional[str] = None, config: Optional[dict] = None,
 ) -> list[str]:
     """Return pool keys to try for a custom endpoint: the durable ``providers.<key>`` slug
-    (``hermes auth add <key>``), then legacy ``custom:<display-name>``, so a populated pool is not
+    (``synapse auth add <key>``), then legacy ``custom:<display-name>``, so a populated pool is not
     skipped for the ``no-key-required`` placeholder. ``config`` is a frozen route's config: ITS
     entry owns the endpoint, so a live edit of that entry's URL neither drops nor redirects the pool.
     """
@@ -201,7 +201,7 @@ def credential_pool_entry_serves_endpoint(entry: Any, base_url: Any) -> bool:
     entry_url = getattr(entry, "runtime_base_url", None) or getattr(entry, "base_url", None)
     if not isinstance(entry_url, str) or not entry_url:
         return True
-    from hermes_cli.route_identity import normalize_route_base_url
+    from synapse_cli.route_identity import normalize_route_base_url
     return normalize_route_base_url(entry_url) == normalize_route_base_url(base_url)
 
 

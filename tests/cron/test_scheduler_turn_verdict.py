@@ -50,9 +50,9 @@ def test_a_refused_run_keeps_its_token_usage_in_the_audit_row(tmp_path, monkeypa
     import run_agent
     from cron.jobs import create_job
 
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".synapse"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     refused = {**_tally(("terminal", True, False, "policy says no")),
                "prompt_tokens": 23, "completion_tokens": 7, "total_tokens": 30}
 
@@ -64,7 +64,7 @@ def test_a_refused_run_keeps_its_token_usage_in_the_audit_row(tmp_path, monkeypa
             return refused
 
     monkeypatch.setattr(run_agent, "AIAgent", Agent)
-    monkeypatch.setattr("hermes_cli.runtime_provider.resolve_runtime_provider",
+    monkeypatch.setattr("synapse_cli.runtime_provider.resolve_runtime_provider",
                         lambda **kwargs: {"provider": "openai", "api_key": "fixture"})
     ok, _output, _final, error = s.run_job(create_job(prompt="tidy the repo", schedule="0 8 * * *"))
     assert not ok and "Every tool call in this run was refused" in error

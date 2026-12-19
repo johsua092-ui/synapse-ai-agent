@@ -21,7 +21,7 @@ def test_jxa_quit_helper_walks_live_running_applications_without_crashing(tmp_pa
     real_dir.mkdir()
     link_dir = tmp_path / "link"
     link_dir.symlink_to(real_dir)
-    target = link_dir / "Hermes.app" / "Contents" / "MacOS" / "Hermes"
+    target = link_dir / "Synapse.app" / "Contents" / "MacOS" / "Synapse"
 
     result = subprocess.run(
         ["/usr/bin/osascript", "-l", "JavaScript", str(JXA_SCRIPT), str(target)],

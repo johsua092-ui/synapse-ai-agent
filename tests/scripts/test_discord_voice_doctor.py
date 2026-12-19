@@ -5,7 +5,7 @@ from pathlib import Path
 
 def test_env_check_reports_presence_without_credential_previews(monkeypatch, capsys):
     monkeypatch.setattr(sys, "path", sys.path.copy())
-    monkeypatch.setattr("hermes_cli.env_loader.load_hermes_dotenv", lambda **kwargs: None)
+    monkeypatch.setattr("synapse_cli.env_loader.load_synapse_dotenv", lambda **kwargs: None)
     monkeypatch.delenv("DISCORD_ALLOWED_USERS", raising=False)
     credentials = {
         "DISCORD_BOT_TOKEN": "abcd1234",

@@ -142,9 +142,9 @@ def _publish_completion(authority, live, ref, row, settled, response, captured, 
 
 
 RESTART_INTERRUPT_NOTICE = ('Gateway restarting: this turn was interrupted and will not be run again. '
-                            'Send your message again once Hermes reconnects.')
+                            'Send your message again once Synapse reconnects.')
 SHUTDOWN_INTERRUPT_NOTICE = ('Gateway shutting down: this turn was interrupted and will not be run again. '
-                             'Send your message again once Hermes is back.')
+                             'Send your message again once Synapse is back.')
 
 
 def owner_stop_notice(captured, outcome, row=None):
@@ -276,11 +276,11 @@ def _reply_row_committed(captured) -> bool:
 def full_disk_notice(authority, captured):
     """What the full disk cost this reply. Only the settlement write is known to have failed: the
     agent's own flush may already have committed the reply's transcript row."""
-    from hermes_constants import display_hermes_home
-    home = display_hermes_home(authority_persistence(authority).scope.profile_dir)
+    from synapse_constants import display_synapse_home
+    home = display_synapse_home(authority_persistence(authority).scope.profile_dir)
     if _reply_row_committed(captured):
-        return (f'The disk holding {home} is full, so Hermes could not record how this turn ended. '
-                'The reply is in the session history; Hermes will record the rest once some disk space is free.')
+        return (f'The disk holding {home} is full, so Synapse could not record how this turn ended. '
+                'The reply is in the session history; Synapse will record the rest once some disk space is free.')
     return (f'The disk holding {home} is full, so this reply was not saved to the session history. '
             'Free some disk space before you send another message.')
 

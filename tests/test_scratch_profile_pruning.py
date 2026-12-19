@@ -22,8 +22,8 @@ def _seed_scratch(home: Path) -> tuple[Path, Path]:
 
 def _boot(home: Path, code: str, *args: Path) -> None:
     env = {key: value for key, value in os.environ.items()
-           if key not in ("TMPDIR", "TMP", "TEMP", "HERMES_SCRATCH_DIR")}
-    env["HERMES_HOME"] = str(home)
+           if key not in ("TMPDIR", "TMP", "TEMP", "SYNAPSE_SCRATCH_DIR")}
+    env["SYNAPSE_HOME"] = str(home)
     subprocess.run(
         [sys.executable, "-c", code, *(str(arg) for arg in args)],
         cwd=Path(__file__).resolve().parents[1], env=env,
@@ -37,10 +37,10 @@ def test_bootstrap_then_profile_rehome_prunes_each_home(tmp_path: Path) -> None:
     _boot(homes[0], """
 import os, sys
 from pathlib import Path
-import hermes_bootstrap
-from hermes_constants import export_scratch_tmp_env
+import synapse_bootstrap
+from synapse_constants import export_scratch_tmp_env
 for home in sys.argv[1:]:
-    os.environ['HERMES_HOME'] = home
+    os.environ['SYNAPSE_HOME'] = home
     assert export_scratch_tmp_env()
     assert Path(os.environ['TMPDIR']) == Path(home) / 'cache' / 'scratch'
 """, *homes[1:])

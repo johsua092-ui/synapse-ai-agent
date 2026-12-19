@@ -1,6 +1,6 @@
 """Ramp Router (router.com) provider profile: Responses-only LLM gateway (verified live).
 
-``api_mode="codex_responses"`` + the ``api.router.com`` host mandate in ``hermes_cli/providers.py``
+``api_mode="codex_responses"`` + the ``api.router.com`` host mandate in ``synapse_cli/providers.py``
 keep every path on the native wire. The catalog is account-scoped, so no ``fallback_models``
 (picker uses ``fetch_models()``). Router 400s on ``reasoning.effort`` levels outside a model's
 published vocabulary and on any reasoning field for non-reasoning models, so the efforts map
@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 from agent.reasoning_effort import EFFORT_LADDER
-from hermes_cli.version_info import hermes_user_agent
+from synapse_cli.version_info import synapse_user_agent
 from providers import register_provider
 from providers.base import LazyHeaders, ProviderProfile, _profile_user_agent
 
@@ -36,7 +36,7 @@ _disk_checked = False
 
 
 class _CacheState:
-    """Efforts cache + once-only flags for one Hermes home (same names as the module slots)."""
+    """Efforts cache + once-only flags for one Synapse home (same names as the module slots)."""
 
     __slots__ = ("_disk_checked", "_efforts_cache", "_warm_started")
 
@@ -55,18 +55,18 @@ _state_by_home: dict[str, _CacheState] = {}
 def _state() -> Any:
     """Holder of ``_efforts_cache``/``_warm_started``/``_disk_checked``: this module when unscoped
     (tests monkeypatch those slots), else the active home's ``_CacheState``."""
-    from hermes_constants import get_hermes_home_override, hermes_home_key
+    from synapse_constants import get_synapse_home_override, synapse_home_key
 
-    if get_hermes_home_override() is None:
+    if get_synapse_home_override() is None:
         return sys.modules[__name__]
     with _efforts_lock:
-        return _state_by_home.setdefault(hermes_home_key(), _CacheState())
+        return _state_by_home.setdefault(synapse_home_key(), _CacheState())
 
 
 def _base_url() -> str:
     """Router base URL: profile ``.env`` first (scope-aware), plain os.environ as the fallback."""
     try:
-        from hermes_cli.config import get_env_value_prefer_dotenv as prefer_dotenv
+        from synapse_cli.config import get_env_value_prefer_dotenv as prefer_dotenv
     except Exception:
         prefer_dotenv = None
     for resolve in filter(None, (prefer_dotenv, os.environ.get)):
@@ -83,7 +83,7 @@ def _resolve_api_key() -> str:
     """Router key (documented var, then alias), preferring dotenv; plain os.environ
     is the fallback when the dotenv resolver is unavailable or raises."""
     try:
-        from hermes_cli.config import get_env_value_prefer_dotenv as prefer_dotenv
+        from synapse_cli.config import get_env_value_prefer_dotenv as prefer_dotenv
     except Exception:
         prefer_dotenv = None
     for resolve in filter(None, (prefer_dotenv, os.environ.get)):
@@ -138,8 +138,8 @@ def _parse_efforts(items: Any) -> Optional[dict[str, list[str]]]:
 
 def _disk_path() -> Optional[Path]:
     try:
-        from hermes_constants import get_hermes_home
-        return get_hermes_home() / "cache" / "router_catalog.json"
+        from synapse_constants import get_synapse_home
+        return get_synapse_home() / "cache" / "router_catalog.json"
     except Exception:
         return None
 
@@ -149,8 +149,8 @@ def _save_disk(efforts_by_id: dict[str, list[str]]) -> None:
     if path is None:
         return
     try:
-        from hermes_constants import mkdir_under_hermes_home
-        mkdir_under_hermes_home(path.parent)  # a dead profile home: skipped, not recreated
+        from synapse_constants import mkdir_under_synapse_home
+        mkdir_under_synapse_home(path.parent)  # a dead profile home: skipped, not recreated
         tmp = path.with_suffix(".tmp")  # write-then-rename keeps readers from seeing a torn file
         tmp.write_text(json.dumps({"ts": time.time(), "efforts": efforts_by_id}), encoding="utf-8")
         tmp.replace(path)
@@ -193,7 +193,7 @@ def _fetch_catalog_items(*, api_key: str = "", base_url: str = "", timeout: floa
     """Fetch the raw ``/v1/models`` ``data`` array. None on any failure."""
     import urllib.request
 
-    from hermes_cli.urllib_security import open_credentialed_url
+    from synapse_cli.urllib_security import open_credentialed_url
 
     req = urllib.request.Request((base_url or _base_url()).rstrip("/") + "/models")
     key = api_key or _resolve_api_key()
@@ -295,7 +295,7 @@ router = RouterProfile(
     env_vars=("RAMP_ROUTER_API_KEY", "ROUTER_API_KEY", "RAMP_ROUTER_BASE_URL"), base_url=_base_url(),
     auth_type="api_key",
     # Router attributes coding-agent clients by UA prefix; its WAF rejects default UAs.
-    default_headers=LazyHeaders({"User-Agent": lambda: hermes_user_agent("Hermes-Agent")}),
+    default_headers=LazyHeaders({"User-Agent": lambda: synapse_user_agent("Synapse-Agent")}),
     supports_vision=True, default_aux_model="gpt-5.4-mini",
     fallback_models=(),  # account-scoped IDs; the picker uses fetch_models()
 )

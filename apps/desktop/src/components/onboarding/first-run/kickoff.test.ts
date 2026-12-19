@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import type { OnboardingStartResult } from '@hermes/shared'
+import type { OnboardingStartResult } from '@synapse/shared'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { BACKEND_BOOT_WAIT_TIMEOUT_MS } from '@/lib/with-timeout'
@@ -34,7 +34,7 @@ const adopt = vi.fn(async (storedId: string) => {
 
 beforeEach(() => {
   $shellChoice.set(false)
-  Object.defineProperty(window, 'hermesDesktop', {
+  Object.defineProperty(window, 'synapseDesktop', {
     configurable: true,
     value: { chatOnboarding: { size } }
   })

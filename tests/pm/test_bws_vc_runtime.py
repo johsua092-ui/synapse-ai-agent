@@ -90,7 +90,7 @@ def test_windows_bws_stages_vc_runtime_from_build_store_outside_runtime_dir(
 ):
     ambient_runtime = tmp_path / "ambient-runtime"
     ambient_runtime.mkdir()
-    monkeypatch.setenv("HERMES_RUNTIME_DIR", str(ambient_runtime))
+    monkeypatch.setenv("SYNAPSE_RUNTIME_DIR", str(ambient_runtime))
 
     _pin_python(tmp_path, monkeypatch, target)
 
@@ -114,7 +114,7 @@ def test_windows_bws_stages_vc_runtime_from_runtime_store_when_staging_store_has
     tmp_path, monkeypatch, target, arch
 ):
     # A sealed bundle installs bws into its writable store; python lives in the runtime store.
-    monkeypatch.setenv("HERMES_RUNTIME_DIR", str(tmp_path / "ambient-runtime"))
+    monkeypatch.setenv("SYNAPSE_RUNTIME_DIR", str(tmp_path / "ambient-runtime"))
     _pin_python(tmp_path, monkeypatch, target)
     runtime = _record_python(Store(paths.store_root()), Facts(paths.facts_path()), target, arch, vc_runtime=True)
 

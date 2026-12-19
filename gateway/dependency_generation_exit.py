@@ -7,7 +7,7 @@ generation the install no longer selects, and the collector can never reclaim it
 auto-started gateway already retires after a lazy install it cannot load (``gateway.run_idle_exit``);
 a supervised one never did.
 
-This watcher runs only in an s6 gateway slot (``HERMES_S6_SUPERVISED_CHILD``, set by
+This watcher runs only in an s6 gateway slot (``SYNAPSE_S6_SUPERVISED_CHILD``, set by
 ``S6ServiceManager._render_run_script``), whose finish script restarts any exit except 0 and 78. Once
 the pin is confirmed on two consecutive polls (never while an update or a publication owns the
 install), it waits for a moment when nothing is live: no open WebSocket of any kind (session,
@@ -19,7 +19,7 @@ API, cron or managed-worker turn, no background delegation, process or queued no
 approval, admission or hosted-room task, no profile mid-start, no handoff, heartbeat or loop. Then it
 closes admission and stops with the service-restart code (75), so s6 boots the gateway again on the
 selected generation. Messaging adapters do not hold it: the restarted gateway reconnects them, as a
-``hermes gateway restart`` does. Every probe that cannot answer keeps the gateway up.
+``synapse gateway restart`` does. Every probe that cannot answer keeps the gateway up.
 
 systemd and launchd gateways are not armed yet: their restart policies differ per install kind.
 """
@@ -38,7 +38,7 @@ from gateway.restart_when_idle import background_units
 from gateway.run_idle_exit import _attaching, _ledger_busy, _profile_start_busy, _served_homes, _store_gates_busy
 from gateway.runtime_downgrade_exit import _stop_or_exit
 from gateway.run_watchers_idle import any_buffered_input
-from hermes_cli._startup_fast import project_root_str
+from synapse_cli._startup_fast import project_root_str
 from pm.generation_retirement import superseded_reason
 
 logger = logging.getLogger("gateway.run")
@@ -58,17 +58,17 @@ def _dashboard_mount_busy() -> Optional[str]:
     and terminal starts, and every chat or Webapp host terminal it keeps, including one retained for
     a reattach after its socket closed. Read from ``sys.modules``: a gateway that never mounted the
     dashboard has none, and importing it here would load the whole dashboard."""
-    retirement = sys.modules.get("hermes_cli.backend_retirement")
+    retirement = sys.modules.get("synapse_cli.backend_retirement")
     if retirement is not None and retirement.retirement.active_count():
         return "dashboard work admitted"
-    chat = sys.modules.get("hermes_cli.web_server_chat")
+    chat = sys.modules.get("synapse_cli.web_server_chat")
     if chat is not None and chat.PTY_REGISTRY.open_count():
         return "chat terminal open"
-    web = sys.modules.get("hermes_cli.web_server")
+    web = sys.modules.get("synapse_cli.web_server")
     registries = getattr(web.app.state, "_host_terminal_registries", ()) if web is not None else ()
     if any(registry.open_count() for registry in list(registries)):
         return "host terminal open"
-    mcp = sys.modules.get("hermes_cli.web_server_mcp")
+    mcp = sys.modules.get("synapse_cli.web_server_mcp")
     if mcp is not None and mcp.pending_oauth_flow_count():
         return "MCP sign-in in progress"
     return None
@@ -145,7 +145,7 @@ async def dependency_generation_watcher(runner, *, project_root: Optional[Path] 
 
 def arm_dependency_generation_watcher(runner) -> bool:
     """Start the watcher in an s6 gateway slot only. Returns whether it armed."""
-    if os.environ.get("HERMES_S6_SUPERVISED_CHILD", "").strip().lower() not in _TRUTHY:
+    if os.environ.get("SYNAPSE_S6_SUPERVISED_CHILD", "").strip().lower() not in _TRUTHY:
         return False
     runner._spawn_supervised(lambda: dependency_generation_watcher(runner), "dependency_generation_watcher")
     return True

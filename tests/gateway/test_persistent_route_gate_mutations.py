@@ -58,7 +58,7 @@ def test_reasoning_mutation_pins_persistent_on_astra_and_other_levels_anywhere(m
 
 def _prepare_model(monkeypatch, target, reasoning):
     import gateway.session_policy as sp
-    import hermes_cli.model_switch as ms
+    import synapse_cli.model_switch as ms
     provider, model, base_url, api_mode = target
     monkeypatch.setattr(sp, 'restore_policy', lambda data: _Policy(follows_profile=False,
                                                                      ignore_user_config=True))

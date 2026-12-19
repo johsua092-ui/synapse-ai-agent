@@ -1,5 +1,5 @@
 /**
- * engine.ts — the Hermes wing: partially dissolved, optionally flapping, shedding particles on a
+ * engine.ts — the Synapse wing: partially dissolved, optionally flapping, shedding particles on a
  * seamless loop. Pure TypeScript, no DOM, no dependencies, deterministic (seeded; no Math.random).
  *
  *   const engine = createWingBreeze(sourceImage, settings)   // sourceImage: { width, height, data: RGBA bytes }

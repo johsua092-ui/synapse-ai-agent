@@ -15,7 +15,7 @@ import {
   startProviderOAuth
 } from '@/store/onboarding'
 import { makeOAuthProvider } from '@/test/oauth-provider'
-import type { CliLoginAccount } from '@/types/hermes'
+import type { CliLoginAccount } from '@/types/synapse'
 
 vi.mock('@/store/confirm', () => ({ confirm: async () => true }))
 
@@ -94,7 +94,7 @@ let backend: ReturnType<typeof fakeBackend>
 
 beforeEach(() => {
   backend = fakeBackend()
-  Object.defineProperty(window, 'hermesDesktop', { configurable: true, value: { api: backend.api } })
+  Object.defineProperty(window, 'synapseDesktop', { configurable: true, value: { api: backend.api } })
 })
 
 afterEach(() => {
@@ -176,7 +176,7 @@ describe('one CLI sign-in attempt', () => {
 
       return { providers: [] }
     })
-    Object.defineProperty(window, 'hermesDesktop', { configurable: true, value: { api } })
+    Object.defineProperty(window, 'synapseDesktop', { configurable: true, value: { api } })
     const retry = retryFailedSignIn(missing, ctx)
     await STEPS.settings('new')
     const [session] = backend.started

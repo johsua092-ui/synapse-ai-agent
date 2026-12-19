@@ -161,7 +161,7 @@ test.skipIf(process.platform === 'win32').each([
       `kill -CONT "$(cat '${dir}/owner.pid')"`,
       `while [ ! -s '${dir}/owner.exit' ]; do sleep 0.05; done`,
       `cp web/node_modules/web-only/built '${dir}/after-owner.built'`,
-      `ls node_modules/.hermes-node-deps* > '${dir}/after-owner.receipts' 2>/dev/null; exit 0`
+      `ls node_modules/.synapse-node-deps* > '${dir}/after-owner.receipts' 2>/dev/null; exit 0`
     ].join('; ')
   )
   withLockTiming({ grace: 500, poll: 50, stale: 800 }, () => {
@@ -174,7 +174,7 @@ test.skipIf(process.platform === 'win32').each([
   expect(readFileSync(join(dir, 'after-owner.built'), 'utf8')).toBe(readFileSync(join(dir, 'takeover.built'), 'utf8'))
   expect(readFileSync(join(dir, 'after-owner.receipts'), 'utf8')).toBe('')
   expect(readFileSync(join(source, 'web/node_modules/web-only/built'), 'utf8')).toBe(readFileSync(join(dir, 'takeover.built'), 'utf8'))
-  expect(readFileSync(join(source, 'node_modules/.hermes-node-deps.native-toolchain'), 'utf8')).toMatch(/"second"\n$/)
+  expect(readFileSync(join(source, 'node_modules/.synapse-node-deps.native-toolchain'), 'utf8')).toMatch(/"second"\n$/)
   expect(readdirSync(join(source, '.cache'))).toEqual([])
   prepareNodeDependencies({ env, install: false, nativeToolchain: 'second', reuse: true, source, workspaces: ['web'] })
   expect(() => prepareNodeDependencies({ env, install: false, nativeToolchain: 'third', reuse: true, source, workspaces: ['web'] })).toThrow(/disabled/)
@@ -221,7 +221,7 @@ test.skipIf(process.platform === 'win32')("an owner stopped during its pnpm inst
   expect(output).toMatch(/this run lost the checkout lock/)
   expect(existsSync(join(source, 'node_modules/.written-by-the-stopped-pnpm'))).toBe(false)
   expect(readFileSync(join(webOnly(source), 'built'), 'utf8')).toBe(built)
-  expect(readFileSync(join(source, 'node_modules/.hermes-node-deps.native-toolchain'), 'utf8')).toMatch(/"second"\n$/)
+  expect(readFileSync(join(source, 'node_modules/.synapse-node-deps.native-toolchain'), 'utf8')).toMatch(/"second"\n$/)
   expect(readdirSync(join(source, '.cache'))).toEqual([])
   prepareNodeDependencies({ env, install: false, nativeToolchain: 'second', reuse: true, source, workspaces: ['web'] })
 }, 60000)

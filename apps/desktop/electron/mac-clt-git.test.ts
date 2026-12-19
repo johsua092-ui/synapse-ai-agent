@@ -38,7 +38,7 @@ function makeExecutable(filePath: string, body = '#!/usr/bin/env bash\nexit 0\n'
 }
 
 test('uninstalled macOS CLT stub is skipped without probing and resolves to null', () => {
-  const dir = makeTempDir('hermes-mac-clt-')
+  const dir = makeTempDir('synapse-mac-clt-')
   const stub = makeExecutable(path.join(dir, 'usr_bin', 'git'))
   const probed: string[] = []
 
@@ -62,7 +62,7 @@ test('uninstalled macOS CLT stub is skipped without probing and resolves to null
 })
 
 test('symlink to macOS CLT stub is also blocked before binaryRuns', () => {
-  const dir = makeTempDir('hermes-mac-clt-link-')
+  const dir = makeTempDir('synapse-mac-clt-link-')
   const stub = makeExecutable(path.join(dir, 'usr_bin', 'git'))
   const aliasDir = path.join(dir, 'alias')
   const alias = path.join(aliasDir, 'git')
@@ -92,7 +92,7 @@ test('symlink to macOS CLT stub is also blocked before binaryRuns', () => {
 })
 
 test('Homebrew git ahead of CLT stub wins without calling xcode-select or probing the stub', () => {
-  const dir = makeTempDir('hermes-mac-clt-brew-')
+  const dir = makeTempDir('synapse-mac-clt-brew-')
   const stub = makeExecutable(path.join(dir, 'usr_bin', 'git'))
   const homebrew = makeExecutable(path.join(dir, 'homebrew', 'bin', 'git'))
   const probed: string[] = []
@@ -119,7 +119,7 @@ test('Homebrew git ahead of CLT stub wins without calling xcode-select or probin
 })
 
 test('Homebrew git after CLT stub is selected while skipping the stub without probing it', () => {
-  const dir = makeTempDir('hermes-mac-clt-after-')
+  const dir = makeTempDir('synapse-mac-clt-after-')
   const stub = makeExecutable(path.join(dir, 'usr_bin', 'git'))
   const homebrew = makeExecutable(path.join(dir, 'homebrew', 'bin', 'git'))
   const probed: string[] = []
@@ -144,7 +144,7 @@ test('Homebrew git after CLT stub is selected while skipping the stub without pr
 })
 
 test('Homebrew git missing from a minimal Finder PATH is found in the fallback dirs', () => {
-  const dir = makeTempDir('hermes-mac-clt-fallback-')
+  const dir = makeTempDir('synapse-mac-clt-fallback-')
   const stub = makeExecutable(path.join(dir, 'usr_bin', 'git'))
   const homebrew = makeExecutable(path.join(dir, 'homebrew', 'bin', 'git'))
   const probed: string[] = []
@@ -170,7 +170,7 @@ test('Homebrew git missing from a minimal Finder PATH is found in the fallback d
 })
 
 test('fallback dirs come after PATH and a dir on both is probed once', () => {
-  const dir = makeTempDir('hermes-mac-clt-fallback-order-')
+  const dir = makeTempDir('synapse-mac-clt-fallback-order-')
   const broken = makeExecutable(path.join(dir, 'local', 'bin', 'git'))
   const nix = makeExecutable(path.join(dir, 'nix', 'bin', 'git'))
   const homebrew = makeExecutable(path.join(dir, 'homebrew', 'bin', 'git'))
@@ -197,7 +197,7 @@ test('fallback dirs come after PATH and a dir on both is probed once', () => {
 })
 
 test('DEVELOPER_DIR accepts both a Developer directory and an Xcode.app bundle', () => {
-  const dir = makeTempDir('hermes-mac-clt-devdir-')
+  const dir = makeTempDir('synapse-mac-clt-devdir-')
   const stub = makeExecutable(path.join(dir, 'usr_bin', 'git'))
   const xcodeApp = path.join(dir, 'Xcode.app')
   const emptyApp = path.join(dir, 'Empty.app')
@@ -242,7 +242,7 @@ test('DEVELOPER_DIR accepts both a Developer directory and an Xcode.app bundle',
 })
 
 test('negative CLT cache expires after TTL while positive cache sticks', () => {
-  const dir = makeTempDir('hermes-mac-clt-cache-')
+  const dir = makeTempDir('synapse-mac-clt-cache-')
   const stub = makeExecutable(path.join(dir, 'usr_bin', 'git'))
   const devDir = path.join(dir, 'clt')
 
@@ -286,7 +286,7 @@ test('negative CLT cache expires after TTL while positive cache sticks', () => {
 })
 
 test('non-darwin hosts never run the CLT probe', () => {
-  const dir = makeTempDir('hermes-mac-clt-linux-')
+  const dir = makeTempDir('synapse-mac-clt-linux-')
   const stub = makeExecutable(path.join(dir, 'usr_bin', 'git'))
 
   const selected = resolvePosixGitBinary({
@@ -306,7 +306,7 @@ test('non-darwin hosts never run the CLT probe', () => {
 })
 
 test('unset PATH on darwin with only the CLT stub resolves to null instead of bare git', () => {
-  const dir = makeTempDir('hermes-mac-clt-unset-path-')
+  const dir = makeTempDir('synapse-mac-clt-unset-path-')
   const stub = makeExecutable(path.join(dir, 'usr_bin', 'git'))
 
   const selected = resolvePosixGitBinary({
@@ -324,7 +324,7 @@ test('unset PATH on darwin with only the CLT stub resolves to null instead of ba
 })
 
 test.skipIf(process.platform === 'win32')('xcode-select probe enforces its timeout on a slow response', () => {
-  const dir = makeTempDir('hermes-mac-clt-timeout-')
+  const dir = makeTempDir('synapse-mac-clt-timeout-')
   const devDir = path.join(dir, 'developer')
 
   makeExecutable(path.join(devDir, 'usr', 'bin', 'git'))

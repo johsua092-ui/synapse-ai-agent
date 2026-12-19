@@ -29,8 +29,8 @@ _LOCK = threading.Lock()
 
 
 def _store_path() -> str:
-    from hermes_constants import get_hermes_home  # honors the active profile override
-    return os.path.join(str(get_hermes_home()), "state", "rich_sent_index.json")
+    from synapse_constants import get_synapse_home  # honors the active profile override
+    return os.path.join(str(get_synapse_home()), "state", "rich_sent_index.json")
 
 
 def _update(chat_id, message_id, fields: dict) -> bool:

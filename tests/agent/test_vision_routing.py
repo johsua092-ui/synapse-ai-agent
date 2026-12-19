@@ -39,18 +39,18 @@ import pytest
 
 @pytest.fixture
 def isolated_home(monkeypatch):
-    """Temp HERMES_HOME with config + clean credential env vars."""
-    test_home = tempfile.mkdtemp(prefix="hermes_test_31179_")
-    hermes_home = os.path.join(test_home, ".hermes")
-    os.makedirs(hermes_home)
-    monkeypatch.setenv("HERMES_HOME", hermes_home)
+    """Temp SYNAPSE_HOME with config + clean credential env vars."""
+    test_home = tempfile.mkdtemp(prefix="synapse_test_31179_")
+    synapse_home = os.path.join(test_home, ".synapse")
+    os.makedirs(synapse_home)
+    monkeypatch.setenv("SYNAPSE_HOME", synapse_home)
 
     # Strip all credential-shaped env vars so each scenario starts hermetic.
     for k in list(os.environ.keys()):
         if k.endswith("_API_KEY") or k.endswith("_TOKEN"):
             monkeypatch.delenv(k, raising=False)
 
-    yield hermes_home
+    yield synapse_home
     shutil.rmtree(test_home, ignore_errors=True)
 
 
@@ -60,7 +60,7 @@ def _write_config(home: str, text: str) -> None:
 
 
 _RELOAD_PREFIXES = ("agent.auxiliary_client", "agent.image_routing",
-                    "tools.vision_tools", "hermes_cli.config")
+                    "tools.vision_tools", "synapse_cli.config")
 
 
 def _drop_reload_targets():
@@ -86,7 +86,7 @@ def _module_isolation():
 
 
 def _fresh_modules():
-    """Drop cached hermes modules so each test reloads against current env."""
+    """Drop cached synapse modules so each test reloads against current env."""
     _drop_reload_targets()
 
 

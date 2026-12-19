@@ -73,7 +73,7 @@ class ActivityTrackingMixin:
             self._turn_liveness_abort_claim = None
         if not persist:
             return
-        if os.environ.get("HERMES_KANBAN_TASK"):
+        if os.environ.get("SYNAPSE_KANBAN_TASK"):
             # Never let the bridge break the loop; this guard covers import-time failures.
             with suppress(Exception):
                 from tools.kanban_tools import (

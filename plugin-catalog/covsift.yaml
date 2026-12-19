@@ -18,11 +18,11 @@ description: >-
   (never runs git or tests; the diff is passed in), no third-party
   dependencies, no self-update; XML entity declarations are refused.
   Disclosure: reads the local report and diff paths you pass it (read-only),
-  only regular files, and honours Hermes' core read denylist.
+  only regular files, and honours Synapse' core read denylist.
 maintainer: rodricksz4h5
 tier: community
 category: tools
-requires_hermes: ">=0.22.0"
+requires_synapse: ">=0.22.0"
 docs_url: https://github.com/rodricksz4h5/covsift/tree/5d2ea15e76887225c7286fe884fb0a065829b3d7
 capabilities:
   provides_tools:

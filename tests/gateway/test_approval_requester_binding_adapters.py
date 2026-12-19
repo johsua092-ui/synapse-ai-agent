@@ -45,7 +45,7 @@ async def test_teams_card_click(approvers, allowed, monkeypatch):
     monkeypatch.setattr(teams_mod, "TextBlock", lambda **kw: kw)  # the mocked SDK leaves it None
     ctx = SimpleNamespace(activity=SimpleNamespace(
         from_=SimpleNamespace(aad_object_id="aad-bob", id="29:bob"),
-        value=SimpleNamespace(action=SimpleNamespace(data={"hermes_action": "approve_once", "session_key": "sess-t",
+        value=SimpleNamespace(action=SimpleNamespace(data={"synapse_action": "approve_once", "session_key": "sess-t",
                                                   "request_id": entry.data["request_id"]}))))
 
     response = await adapter._on_card_action(ctx)

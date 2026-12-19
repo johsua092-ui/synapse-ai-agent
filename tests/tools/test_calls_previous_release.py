@@ -2,7 +2,7 @@
 
 A gateway or managed session worker that booted on v0.23.6 caches ``tools.toolsets`` during turn
 warm-up, before ``is_parked_mcp_tool_selected`` existed, and first imports ``tools.calls`` from the
-updated checkout on its next tool call after ``hermes update``.
+updated checkout on its next tool call after ``synapse update``.
 """
 
 from __future__ import annotations

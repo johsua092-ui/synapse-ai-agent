@@ -274,7 +274,7 @@ function useShortcutSearch({
   )
   const gesture = gestureSearchMatches(gestureTargets, needle, isSearching)
   // Both gestures need the desktop bridge; a browser tab has neither, so no empty Advanced.
-  const showAdvanced = redesign && Boolean(window.hermesDesktop?.hudModifier || window.hermesDesktop?.screenshot)
+  const showAdvanced = redesign && Boolean(window.synapseDesktop?.hudModifier || window.synapseDesktop?.screenshot)
   const advancedMatches = showAdvanced && (!isSearching || gesture.hud || gesture.screenshot)
   const shortcutMatches = matched.primary.length > 0 || matched.nested
   const pageHasMatches =

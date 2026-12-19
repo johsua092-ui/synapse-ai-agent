@@ -1,7 +1,7 @@
-import { randomUuid } from '@hermes/shared'
+import { randomUuid } from '@synapse/shared'
 import { atom } from 'nanostores'
 
-import { type CronOwnerScope, deleteCronJob, pauseCronJob, resumeCronJob } from '@/hermes'
+import { type CronOwnerScope, deleteCronJob, pauseCronJob, resumeCronJob } from '@/synapse'
 import { readJson, writeJson } from '@/lib/storage'
 
 // Delete with Undo. A real delete destroys the routine's run history, so Delete only HOLDS it while the
@@ -40,7 +40,7 @@ export const ROUTINE_BACKEND: HeldDeleteBackend = {
 }
 
 /** Every window's held deletes on this device, each naming its owner and the window holding it. */
-const MARKERS_KEY = 'hermes.desktop.routines.heldDeletes.v1'
+const MARKERS_KEY = 'synapse.desktop.routines.heldDeletes.v1'
 /** A holding window re-stamps its marker this often... */
 const BEAT_MS = 10_000
 /** ...so a marker unstamped this long has no live window left to finish it. */

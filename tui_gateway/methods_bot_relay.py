@@ -16,7 +16,7 @@ method = _registry.method
 
 
 def _relay_root() -> Path:
-    """This gateway's relay mailbox folder: HERMES_HOME itself, the profile's own folder that
+    """This gateway's relay mailbox folder: SYNAPSE_HOME itself, the profile's own folder that
     ``message_agent`` queues in and the owner gateway drains. Not where teammates are listed: that is
     ``_roster_root``."""
     from bots.roster_probe import _default_home
@@ -26,8 +26,8 @@ def _relay_root() -> Path:
 def _roster_root() -> Path:
     """The install root whose profiles are this gateway's teammates, the root ``message_agent`` lists
     them from; a ``..`` home such as ``<root>/profiles/x/../w`` is ``<root>``'s."""
-    from bots.roster_probe import _default_home, _hermes_root
-    return _hermes_root(Path(_default_home()))
+    from bots.roster_probe import _default_home, _synapse_root
+    return _synapse_root(Path(_default_home()))
 
 
 # Desktop deadline mirror; no retry runs here. The owner gateway retries a transiently failed
@@ -96,7 +96,7 @@ def _(rid, params: dict, _root=_relay_root, _roster_root=_roster_root) -> dict:
         # A logged-in client's sender fields are NOT trusted — but the delivery is not refused
         # either: the Desktop is itself a logged-in client on every gateway that requires sign-in
         # (it mints a ws-ticket carrying the signed-in {user_id, provider} —
-        # hermes_cli/dashboard_auth/routes.py), so refusing took cross-connection relay offline
+        # synapse_cli/dashboard_auth/routes.py), so refusing took cross-connection relay offline
         # for exactly the auth-gated gateways it serves; only ``?internal=`` callers are
         # identity-exempt and the Desktop cannot present one. Nor is the author dropped: an
         # unattributed turn is the HUMAN's to the recipient's memory, so a bot DM must stay
@@ -113,12 +113,12 @@ def _(rid, params: dict, _root=_relay_root, _roster_root=_roster_root) -> dict:
     # not teammates (#99392), so a DM never targets one.
     from bots.roster_probe import _profile_for_handle, _roster
     roster = dict(_roster(_roster_root()))
-    resolved = _profile_for_handle('hermes', roster) if profile.lower() == 'hermes' else profile
+    resolved = _profile_for_handle('synapse', roster) if profile.lower() == 'synapse' else profile
     home = roster.get(resolved)
     if home is None:
         return _err(rid, 4092, f"no profile '{profile}' on this gateway", data={'reason': 'unknown_profile'})
     if isinstance(forwarded.get("message"), str):
-        # The sender stamped itself with its bare @handle; a relayed "@hermes" is ANOTHER machine's
+        # The sender stamped itself with its bare @handle; a relayed "@synapse" is ANOTHER machine's
         # default, so re-stamp it with the form this gateway can reply to (#103731).
         from bots.roster_probe import local_taken_forms
         from bots.relay import qualify_sender_stamp, read_remote_roster

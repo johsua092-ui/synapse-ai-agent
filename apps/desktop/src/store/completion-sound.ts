@@ -4,8 +4,8 @@ import { persistStore } from '@/lib/persist-store'
 import { type Codec, persistentAtom } from '@/lib/persisted'
 import { persistString, storedString } from '@/lib/storage'
 
-const STORAGE_KEY = 'hermes.desktop.completionSoundVariantId'
-const VOLUME_STORAGE_KEY = 'hermes.desktop.completionSoundVolume'
+const STORAGE_KEY = 'synapse.desktop.completionSoundVariantId'
+const VOLUME_STORAGE_KEY = 'synapse.desktop.completionSoundVolume'
 
 export const DEFAULT_COMPLETION_SOUND_VARIANT_ID = 1
 export const DEFAULT_COMPLETION_SOUND_VOLUME = 50

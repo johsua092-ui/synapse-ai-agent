@@ -1,6 +1,6 @@
 """Anthropic OAuth access token expires mid-turn: one refresh, the turn completes, the rotation persists.
 
-Real ``hermes -z`` process (the aux-call cell: a real ``tui_gateway`` session, since
+Real ``synapse -z`` process (the aux-call cell: a real ``tui_gateway`` session, since
 one-shots send no title call), native ``anthropic`` provider on the OAuth route
 (``sk-ant-oat…`` pool credential), inference against the SDK-oracle loopback
 Messages endpoint (accepted base-URL override ``http://127.0.0.1:<port>/anthropic``),
@@ -35,7 +35,7 @@ from tests.e2e.core.providers._oauth_helpers import (
     OLD_ACCESS,
     Hold,
     credential,
-    run_hermes,
+    run_synapse,
     start_anthropic_rig,
     text,
     tool,
@@ -118,7 +118,7 @@ def _run_turn(tmp_path, *, aux_401: bool, clock_expired: bool):
         # interactive session (the TUI/Desktop backend) is where the two calls still overlap.
         args = ["-z", "Read the note file and report."]
         proc = (_tui_turn(rig, args[1]) if aux_401 else
-                run_hermes(rig.fh, args, extra_env=rig.child_env, timeout=150))
+                run_synapse(rig.fh, args, extra_env=rig.child_env, timeout=150))
     finally:
         for ev in (aux_sent, refresh_in_flight, aux_answered, aux_settled):
             ev.set()

@@ -1,4 +1,4 @@
-import type { SessionInfo, SessionSearchResult } from '@/hermes'
+import type { SessionInfo, SessionSearchResult } from '@/synapse'
 
 // The backend's FTS layer wraps matched terms in literal '>>>' / '<<<'
 // highlight markers (sqlite snippet() delimiters — see persistence/sqlite/conversation/_store/search.py).

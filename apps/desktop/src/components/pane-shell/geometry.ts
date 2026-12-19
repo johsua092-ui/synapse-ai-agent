@@ -74,7 +74,7 @@ export function windowControlsAreCustom(connection: ConnectionLike | null): bool
     return connection.customWindowControls
   }
 
-  return typeof window !== 'undefined' && window.hermesDesktop?.windowControls?.custom === true
+  return typeof window !== 'undefined' && window.synapseDesktop?.windowControls?.custom === true
 }
 
 /**
@@ -93,7 +93,7 @@ export function windowControlsDragOverlap(overlap: Rect | null): Rect | null {
  * hidden controls).
  */
 export function windowControlsRect(connection: ConnectionLike | null, viewportWidth: number): Rect | null {
-  const inElectron = typeof window !== 'undefined' && 'hermesDesktop' in window
+  const inElectron = typeof window !== 'undefined' && 'synapseDesktop' in window
 
   if (!inElectron) {
     return null

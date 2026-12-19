@@ -4,7 +4,7 @@ Unknown users receive a one-time pairing code that the bot owner approves via th
 CLI, instead of static user-ID allowlists. Security properties (OWASP + NIST SP
 800-63-4): 8-char codes from a 32-char unambiguous alphabet via ``secrets``, 1-hour
 expiry, max 3 pending per platform, 1 request per user per 10 min, lockout after 5
-failed approvals, chmod 0600 data files, codes never logged. Storage: ~/.hermes/pairing/
+failed approvals, chmod 0600 data files, codes never logged. Storage: ~/.synapse/pairing/
 """
 
 import contextlib
@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Optional
 
 from gateway.whatsapp_identity import expand_whatsapp_aliases, normalize_whatsapp_identifier
-from hermes_constants import get_hermes_dir, get_hermes_home
+from synapse_constants import get_synapse_dir, get_synapse_home
 from utils import atomic_json_write, file_cache_version
 
 logger = logging.getLogger(__name__)
@@ -37,26 +37,26 @@ MAX_FAILED_ATTEMPTS = 5             # Failed approvals before lockout
 DECLINE_DEDUPE_SECONDS = 24 * 3600  # One polite decline per (platform, sender) per window (#88028)
 
 # Default pairing directory override. Deliberately ``None``: an eagerly computed
-# path would freeze the HERMES_HOME/profile context at gateway boot, ignoring later
-# context-local overrides, so the gateway and ``hermes pairing`` CLI wrote different
+# path would freeze the SYNAPSE_HOME/profile context at gateway boot, ignoring later
+# context-local overrides, so the gateway and ``synapse pairing`` CLI wrote different
 # directories. ``_default_pairing_dir()`` resolves fresh per call; tests patch this.
 PAIRING_DIR = None
 
 
 # Default (non-profile-scoped) pairing directory. Left unresolved (``None``) here rather than computed
 # eagerly: this module is imported once by the long-lived gateway process at container/process boot, and
-# computing the path eagerly freezes it to whatever HERMES_HOME/profile context existed at that exact import
+# computing the path eagerly freezes it to whatever SYNAPSE_HOME/profile context existed at that exact import
 # moment for the rest of the process's lifetime -- even if a context-local override (see
-# hermes_constants.set_hermes_home_override) is established afterward. A freshly-started, short-lived
-# process (e.g. the ``hermes pairing`` CLI) re-imports this module later with the final environment already
+# synapse_constants.set_synapse_home_override) is established afterward. A freshly-started, short-lived
+# process (e.g. the ``synapse pairing`` CLI) re-imports this module later with the final environment already
 # in place, so it never observes the stale value -- the resulting asymmetry is what made pending pairing
 # codes issued by the gateway unrecoverable while CLI-side writes to the same directory kept working
-# (NousResearch/hermes-agent#93449). ``_default_pairing_dir()`` below resolves this fresh on every call in
+# (NousResearch/synapse-agent#93449). ``_default_pairing_dir()`` below resolves this fresh on every call in
 # production. Tests patch this attribute directly to a concrete path for isolation (e.g.
 # ``patch("gateway.pairing.PAIRING_DIR", tmp_path)``); that continues to work unchanged, since a patched
 # (non-``None``) value takes precedence over recomputing.
 def _default_pairing_dir() -> Path:
-    return PAIRING_DIR if PAIRING_DIR is not None else get_hermes_dir("platforms/pairing", "pairing")
+    return PAIRING_DIR if PAIRING_DIR is not None else get_synapse_dir("platforms/pairing", "pairing")
 
 
 def _allowlist_env_for_platform(platform: str) -> Optional[str]:
@@ -65,11 +65,11 @@ def _allowlist_env_for_platform(platform: str) -> Optional[str]:
     Approving a code also writes the user into an already-configured allowlist (revoke removes
     them) so the operator's list stays the visible source of truth. Platforms without one (or with
     no allowlist configured) keep the pairing store as the sole grant record (authz union). See
-    #23778. Discovers plugins first: ``hermes pairing approve`` runs in a CLI process that may not
+    #23778. Discovers plugins first: ``synapse pairing approve`` runs in a CLI process that may not
     have loaded them yet."""
     platform = (platform or "").lower().strip()
     with contextlib.suppress(Exception):
-        from hermes_cli.plugins import discover_plugins
+        from synapse_cli.plugins import discover_plugins
         discover_plugins()  # idempotent
     with contextlib.suppress(Exception):
         from gateway.platform_env import authz_field
@@ -146,7 +146,7 @@ def _configured_allowlist(platform: str):
 def _write_allowlist_env(env_var: str, ids: list) -> None:
     """Best-effort persist (empty list removes the key); the pairing store grant still authorizes via the union."""
     with contextlib.suppress(Exception):
-        from hermes_cli.config import save_env_value, remove_env_value
+        from synapse_cli.config import save_env_value, remove_env_value
         save_env_value(env_var, ",".join(ids)) if ids else remove_env_value(env_var)
 
 
@@ -254,7 +254,7 @@ def _load_json_file(path: Path) -> dict:
     except PermissionError as e:
         try:
             # Surface this loudly: a 0600 file owned by a different user (classic Docker symptom: `docker
-            # exec` runs as root and writes the file, then the gateway process — running as `hermes` after
+            # exec` runs as root and writes the file, then the gateway process — running as `synapse` after
             # gosu drop — can't read it) would otherwise be swallowed by the generic OSError branch below,
             # silently leaving the user marked unauthorized. See issue #10270.
             st = path.stat()
@@ -264,9 +264,9 @@ def _load_json_file(path: Path) -> dict:
         euid = os.geteuid() if hasattr(os, "geteuid") else "n/a"  # no geteuid on Windows
         logger.warning(
             "Pairing file %s exists but is not readable as uid=%s (%s; %s). "
-            "If you ran `docker exec <container> hermes pairing approve ...` as root, "
-            "re-run with `docker exec -u hermes <container> ...` and "
-            "chown the existing file to the hermes user, or restart the "
+            "If you ran `docker exec <container> synapse pairing approve ...` as root, "
+            "re-run with `docker exec -u synapse <container> ...` and "
+            "chown the existing file to the synapse user, or restart the "
             "container so the entrypoint can fix ownership.",
             path, euid, owner_info, e,
         )
@@ -296,7 +296,7 @@ def _migrate_split_pairing_dirs(*, home: Optional[Path] = None, active: Optional
     If both exist, approved users in the inactive location must not be silently
     ignored (they would be asked for a fresh code). Active data wins on key conflict.
     """
-    home = home or get_hermes_home()
+    home = home or get_synapse_home()
     old_dir = home / "pairing"
     active = active if active is not None else _default_pairing_dir()
     alternate = home / "platforms" / "pairing" if active.resolve() == old_dir.resolve() else old_dir
@@ -338,7 +338,7 @@ class PairingStore:
 
     Files per platform: ``{platform}-pending.json``, ``{platform}-approved.json``, plus
     shared ``_rate_limits.json``. With ``profile="<name>"`` storage resolves from that
-    profile's HERMES_HOME exactly as ``hermes -p <name> pairing ...`` does, so multiplex
+    profile's SYNAPSE_HOME exactly as ``synapse -p <name> pairing ...`` does, so multiplex
     gateways and profile-scoped CLI approvals share one whitelist.
     """
 
@@ -346,9 +346,9 @@ class PairingStore:
         profile_home = None
         if profile:
             # The name becomes a path component: resolve it through the validating helper.
-            from hermes_cli.profiles import get_profile_dir
+            from synapse_cli.profiles import get_profile_dir
             profile_home = get_profile_dir(profile)
-        self._dir = get_hermes_dir("platforms/pairing", "pairing", home=profile_home) if profile else _default_pairing_dir()
+        self._dir = get_synapse_dir("platforms/pairing", "pairing", home=profile_home) if profile else _default_pairing_dir()
         self._dir.mkdir(parents=True, exist_ok=True)
         # Merge the alternate old/new layout so upgrades cannot split approvals.
         _migrate_split_pairing_dirs(home=profile_home, active=self._dir)
@@ -392,7 +392,7 @@ class PairingStore:
         The file lock is taken FIRST: ``is_approved`` runs on the gateway event loop under
         ``self._lock``, so holding it while waiting (up to 10 s) on another process would stall
         every chat on that loop. ``is_approved`` never takes the file lock, so the order is safe."""
-        from hermes_cli.auth import _file_lock
+        from synapse_cli.auth import _file_lock
         with _file_lock(
             self._dir / ".lock", _dir_lock_holder(self._dir), 10.0,
             f"Timed out waiting for the pairing store lock ({self._dir})",

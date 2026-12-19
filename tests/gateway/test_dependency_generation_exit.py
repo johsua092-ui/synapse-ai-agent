@@ -12,7 +12,7 @@ import pytest
 
 from gateway import dependency_generation_exit as dge
 from gateway.restart import GATEWAY_SERVICE_RESTART_EXIT_CODE
-from hermes_cli.runtime_state import collect_generations
+from synapse_cli.runtime_state import collect_generations
 from tests._fixtures.dependency_generations import make_generations, read_line, select, spawn_reader, stop_reader
 
 GATEWAY = '''
@@ -54,7 +54,7 @@ asyncio.run(main())
 def test_s6_gateway_restarts_off_a_superseded_generation_only_after_the_turn(tmp_path, monkeypatch):
     repo = tmp_path / "repo"
     repo.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / "home"))
     environments = make_generations(repo, "first", "second")
     select(repo, "first")
     gateway = spawn_reader(repo, GATEWAY, home=tmp_path)
@@ -79,9 +79,9 @@ def test_s6_gateway_restarts_off_a_superseded_generation_only_after_the_turn(tmp
 def test_only_an_s6_slot_arms_the_watcher(monkeypatch):
     spawned = []
     runner = SimpleNamespace(_spawn_supervised=lambda factory, name: spawned.append(name))
-    monkeypatch.delenv("HERMES_S6_SUPERVISED_CHILD", raising=False)
+    monkeypatch.delenv("SYNAPSE_S6_SUPERVISED_CHILD", raising=False)
     assert dge.arm_dependency_generation_watcher(runner) is False  # foreground, systemd, launchd, Desktop
-    monkeypatch.setenv("HERMES_S6_SUPERVISED_CHILD", "1")
+    monkeypatch.setenv("SYNAPSE_S6_SUPERVISED_CHILD", "1")
     assert dge.arm_dependency_generation_watcher(runner) is True
     assert spawned == ["dependency_generation_watcher"]
 
@@ -134,9 +134,9 @@ def test_a_browser_or_webapp_session_socket_holds_the_gateway():
 def test_a_terminal_in_the_mounted_dashboard_holds_the_gateway():
     """The gateway serves the dashboard and Webapp, whose terminals outlive their sockets for a
     reattach: a retained one is still running the user's shell, so it holds the restart."""
-    from hermes_cli import web_server
-    from hermes_cli.pty_bridge import PtyBridge
-    from hermes_cli.pty_session import PtySessionRegistry
+    from synapse_cli import web_server
+    from synapse_cli.pty_bridge import PtyBridge
+    from synapse_cli.pty_session import PtySessionRegistry
 
     registry = PtySessionRegistry(ttl=60, max_sessions=2, buffer_cap=1024, read_timeout=0.2)
     web_server.app.state._host_terminal_registries = [registry]

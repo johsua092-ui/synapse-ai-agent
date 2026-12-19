@@ -2,7 +2,7 @@
  * In-window navigation scope for every BrowserWindow (`will-navigate`,
  * `will-redirect`).
  *
- * Each window carries the `hermesDesktop` preload bridge, and the preload runs
+ * Each window carries the `synapseDesktop` preload bridge, and the preload runs
  * again on whatever document the window navigates to. So a window may only
  * navigate to the app's own entry document: an http(s) URL on the dev server's
  * origin in dev, or the renderer's index.html when packaged. Query and hash
@@ -15,7 +15,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 export interface AppEntry {
-  /** HERMES_DESKTOP_DEV_SERVER when set; its origin is the whole app in dev. */
+  /** SYNAPSE_DESKTOP_DEV_SERVER when set; its origin is the whole app in dev. */
   devServer?: string
   /** Every index.html a window may load in packaged mode. */
   rendererIndexes: readonly string[]

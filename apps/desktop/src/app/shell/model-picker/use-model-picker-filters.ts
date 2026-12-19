@@ -1,4 +1,4 @@
-import { type ModelOptionProvider, randomUuid } from '@hermes/shared'
+import { type ModelOptionProvider, randomUuid } from '@synapse/shared'
 import { useStore } from '@nanostores/react'
 import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
@@ -90,7 +90,7 @@ export function useModelPickerFilterState(
     [pickerOpenId, portal]
   )
 
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- the close event reports the filter state the user last chose; the cleanup cannot read render-time state
+  // eslint-disable-next-line synapse-desktop/no-atom-mirrored-ref -- the close event reports the filter state the user last chose; the cleanup cannot read render-time state
   useEffect(() => {
     if (!portal) {
       return

@@ -145,9 +145,9 @@ async def test_strict_photon_accepts_only_current_staged_copy(monkeypatch, tmp_p
     other.write_text("other")
     monkeypatch.setenv("TERMINAL_ENV", "docker")
     monkeypatch.setenv("TERMINAL_DOCKER_VOLUMES", f'["{project}:/workspace"]')
-    monkeypatch.setenv("HERMES_MEDIA_DELIVERY_STRICT", "1")
-    monkeypatch.setenv("HERMES_MEDIA_TRUST_RECENT_FILES", "0")
-    monkeypatch.setenv("HERMES_MEDIA_ALLOW_DIRS", str(project))
+    monkeypatch.setenv("SYNAPSE_MEDIA_DELIVERY_STRICT", "1")
+    monkeypatch.setenv("SYNAPSE_MEDIA_TRUST_RECENT_FILES", "0")
+    monkeypatch.setenv("SYNAPSE_MEDIA_ALLOW_DIRS", str(project))
     assert adapter.validate_media_delivery_path(str(source)) == str(source)
     with ExitStack() as cleanup:
         [(path, _)], _ = await stage_docker_media([(str(source), False)], [], cleanup)

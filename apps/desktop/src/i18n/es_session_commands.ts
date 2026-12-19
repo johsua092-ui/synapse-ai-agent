@@ -7,7 +7,7 @@ export const esSessionCommands = {
   retryNothing: 'nada que reintentar',
   retryUnsupported: '/retry: no se pueden reintentar contenidos multimedia o partes desconocidas',
   busy: (command: string) =>
-    `sesión ocupada — Hermes sigue respondiendo. Detén primero la respuesta actual (botón Detener o Ctrl+C en una terminal) y luego ejecuta /${command}.`,
+    `sesión ocupada — Synapse sigue respondiendo. Detén primero la respuesta actual (botón Detener o Ctrl+C en una terminal) y luego ejecuta /${command}.`,
   titleSet: (title: string, queued: boolean) => `Título de la sesión establecido: ${title}${queued ? ' (en cola mientras se inicia la sesión)' : ''}`,
   titleCleared: 'Título de la sesión borrado.',
   busyCompressing: (command: string) =>
@@ -24,5 +24,5 @@ export const esSessionCommands = {
   queueEditKept: 'Empezó o fue rechazado antes de guardar tu edición. Tu texto editado está en el editor.',
   queueEditUnconfirmedTitle: 'Edición sin confirmar',
   queueEditUnconfirmed:
-    'Hermes no pudo confirmar tu edición. Guarda de nuevo para reintentar la misma edición; nunca se pone en cola dos veces.'
+    'Synapse no pudo confirmar tu edición. Guarda de nuevo para reintentar la misma edición; nunca se pone en cola dos veces.'
 }

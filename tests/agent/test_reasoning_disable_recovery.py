@@ -147,7 +147,7 @@ def _recover(agent, message, retry=None, expect_retry=True):
     classified = classify_api_error(err, provider="custom", model=agent.model)
     assert classified.reason == FailoverReason.reasoning_mandatory
     retry = retry if retry is not None else TurnRetryState()
-    with patch("hermes_cli.models_reasoning_caps.refresh_reasoning_caps_async", lambda provider: None):
+    with patch("synapse_cli.models_reasoning_caps.refresh_reasoning_caps_async", lambda provider: None):
         retry_now, _ = recover_after_classification(
             agent, err, classified, retry, status_code=400, error_context={}, messages=[], api_messages=[],
         )
@@ -202,7 +202,7 @@ def test_listed_level_is_one_the_entry_clamp_keeps(monkeypatch):
     """A model whose own level list (managed catalog; a declared one on #164699) lacks a listed level
     retries at a level both accept: the entry clamp would remap ``low`` back to the rejected ``medium``."""
     from agent.reasoning_effort import clamp_chat_reasoning
-    monkeypatch.setattr("hermes_cli.local_runtime.capabilities.managed_reasoning_efforts",
+    monkeypatch.setattr("synapse_cli.local_runtime.capabilities.managed_reasoning_efforts",
                         lambda provider, base_url, model: ("medium", "high"))
     agent = _WireAgent({"enabled": True, "effort": "medium"})
     assert clamp_chat_reasoning(_wire_reasoning_config(agent), agent.model, agent.base_url)["effort"] == "medium"  # 400s

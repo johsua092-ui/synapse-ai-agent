@@ -1,4 +1,4 @@
-import { isGatewayReauthRequired, LOCAL_CONNECTION_ID } from '@hermes/shared'
+import { isGatewayReauthRequired, LOCAL_CONNECTION_ID } from '@synapse/shared'
 import { useStore } from '@nanostores/react'
 
 import type { DesktopConnectionsRegistry } from '@/global'
@@ -17,7 +17,7 @@ import { windowProfileOverride } from '@/store/windows'
 import type { ReconnectAttemptSource } from './wake-recovery'
 
 /**
- * The window's primary when it is a Hermes Cloud machine (a row linked to a Cloud machine). A
+ * The window's primary when it is a Synapse Cloud machine (a row linked to a Cloud machine). A
  * Cloud machine is always available: asleep, waking or waiting on a sign-in, it is never a broken
  * install. So the app start never blocks on its dial, and the user's own reconnect waits out its
  * cold start inside the one budget both shells share (CLOUD_WAKE_TIMEOUT_MS), saying so.

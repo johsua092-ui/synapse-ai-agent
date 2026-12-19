@@ -9,7 +9,7 @@ export const enSessionCommands: SessionCommandNotices = {
   retryNothing: 'nothing to retry',
   retryUnsupported: '/retry: retry does not support media or unknown content parts',
   busy: (command: string) =>
-    `session busy — Hermes is still replying. Stop the current reply first (Stop button, or Ctrl+C in a terminal), then run /${command}.`,
+    `session busy — Synapse is still replying. Stop the current reply first (Stop button, or Ctrl+C in a terminal), then run /${command}.`,
   titleSet: (title: string, queued: boolean) => `Session title set: ${title}${queued ? ' (queued while session initializes)' : ''}`,
   titleCleared: 'Session title cleared.',
   busyCompressing: (command: string) =>
@@ -26,5 +26,5 @@ export const enSessionCommands: SessionCommandNotices = {
   queueEditKept: 'It started or was refused before your edit was saved. Your edited text is in the composer.',
   queueEditUnconfirmedTitle: 'Edit not confirmed',
   queueEditUnconfirmed:
-    'Hermes could not confirm your edit. Save again to retry the same edit; it is never queued twice.'
+    'Synapse could not confirm your edit. Save again to retry the same edit; it is never queued twice.'
 }

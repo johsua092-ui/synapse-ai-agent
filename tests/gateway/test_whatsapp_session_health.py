@@ -42,7 +42,7 @@ async def _poll_once(adapter, batch):
 @pytest.mark.asyncio
 async def test_decrypt_failure_event_degrades_the_platform_until_a_decrypt_succeeds(tmp_path, monkeypatch):
     from plugins.platforms.whatsapp.adapter import WhatsAppAdapter
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
 
     adapter = WhatsAppAdapter(PlatformConfig(enabled=True, extra={}))
     adapter._http_session = object()
@@ -51,11 +51,11 @@ async def test_decrypt_failure_event_degrades_the_platform_until_a_decrypt_succe
 
     failing = {"event": "session_health", "state": "failing", "failedMessages": 5, "threshold": 5,
                "lastError": "Bad MAC", "lastFailureAt": 1764700000000, "lastSuccessAt": None,
-               "hint": "Re-pair from the dashboard or run `hermes whatsapp`."}
+               "hint": "Re-pair from the dashboard or run `synapse whatsapp`."}
     degraded = await _poll_once(adapter, [failing])
     assert degraded["state"] == "retrying"
     assert degraded["error_code"] == "whatsapp_session_desync"
-    assert "Bad MAC" in degraded["error_message"] and "hermes whatsapp" in degraded["error_message"]
+    assert "Bad MAC" in degraded["error_message"] and "synapse whatsapp" in degraded["error_message"]
 
     recovered = await _poll_once(adapter, [{**failing, "state": "ok", "failedMessages": 0, "hint": ""}])
     assert recovered["state"] == "connected"
@@ -66,7 +66,7 @@ async def test_decrypt_failure_event_degrades_the_platform_until_a_decrypt_succe
 @pytest.mark.asyncio
 async def test_health_in_a_poll_applies_even_when_an_earlier_message_handler_raises(tmp_path, monkeypatch, caplog):
     from plugins.platforms.whatsapp.adapter import WhatsAppAdapter
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
 
     adapter = WhatsAppAdapter(PlatformConfig(enabled=True, extra={}))
     adapter._http_session = object()
@@ -91,7 +91,7 @@ async def test_adopted_desynced_bridge_stays_degraded_through_the_gateways_conne
     on /health, and the gateway's own "connected" stamp after connect() must not erase it."""
     from gateway.run import GatewayRunner
     from plugins.platforms.whatsapp import adapter as wa
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
 
     adapter = wa.WhatsAppAdapter(PlatformConfig(enabled=True, extra={}))
     bridge = Path(adapter._bridge_script)
@@ -117,4 +117,4 @@ async def test_adopted_desynced_bridge_stays_degraded_through_the_gateways_conne
     published = status.read_runtime_status()["platforms"]["whatsapp"]
     assert published["state"] == "retrying"
     assert published["error_code"] == "whatsapp_session_desync"
-    assert "7 failed" in published["error_message"] and "hermes whatsapp" in published["error_message"]
+    assert "7 failed" in published["error_message"] and "synapse whatsapp" in published["error_message"]

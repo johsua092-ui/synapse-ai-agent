@@ -15,8 +15,8 @@ from unittest.mock import MagicMock
 from gateway import kanban_watchers as kw
 from gateway import kanban_watchers_dispatcher as kwd
 from gateway.run import GatewayRunner
-from hermes_cli import kanban_db as kb
-from hermes_cli.config import load_config
+from synapse_cli import kanban_db as kb
+from synapse_cli.config import load_config
 
 
 def _write(cfg_path, text):
@@ -26,9 +26,9 @@ def _write(cfg_path, text):
 
 
 def _home(tmp_path, monkeypatch, text):
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".synapse"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     cfg_path = home / "config.yaml"
     cfg_path.write_text(text, encoding="utf-8")
     return cfg_path
@@ -84,7 +84,7 @@ def test_a_paused_board_stays_paused_through_a_half_saved_or_typod_config(tmp_pa
     # The restored file can carry the signature it had before the save (same bytes, and the
     # kernel's coarse timestamp clock gives both writes one mtime/ctime), so the read itself
     # must notice it paired a truncated load with the whole file.
-    from hermes_cli import config_backend
+    from synapse_cli import config_backend
     with monkeypatch.context() as same_tick:
         same_tick.setattr(config_backend, "config_cache_version_or_none", lambda _path: ("same-tick",))
         dispatcher.refresh_caps(load_during_a_save)
@@ -152,7 +152,7 @@ def test_a_managed_null_override_does_not_block_a_later_pause(tmp_path, monkeypa
     managed = tmp_path / "managed"
     managed.mkdir()
     (managed / "config.yaml").write_text("kanban:\n  max_in_progress: null\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_MANAGED_DIR", str(managed))
+    monkeypatch.setenv("SYNAPSE_MANAGED_DIR", str(managed))
     cfg_path = _home(tmp_path, monkeypatch, "kanban:\n  max_in_progress: 3\n")
     settings = kwd._resolve_dispatcher_settings(load_config().get("kanban", {}), kb)
     dispatcher = kwd._KanbanDispatcher(MagicMock(), settings)

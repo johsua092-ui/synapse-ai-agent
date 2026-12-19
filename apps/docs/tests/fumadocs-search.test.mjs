@@ -6,14 +6,14 @@ import { createDocsSearch } from '../src/lib/fumadocs-search.ts';
 import { searchIndex } from '../scripts/sync-search.mjs';
 
 test('Fumadocs indexes page links and localized sections without losing oversized text', async () => {
-  const paragraph = '安装 Hermes Agent。'.repeat(1000);
+  const paragraph = '安装 Synapse Agent。'.repeat(1000);
   const pages = ['en', 'zh-Hans'].map((locale) => ({
     locale,
     path: `${locale}/install.md`,
     url: locale === 'en' ? '/install' : '/zh-Hans/install',
     data: {
       title: locale === 'en' ? 'Install' : '安装',
-      description: 'Hermes Agent',
+      description: 'Synapse Agent',
       structuredData: {
         headings: [{ id: '快速开始', content: '开始' }],
         contents: [{ heading: '快速开始', content: paragraph }],
@@ -21,7 +21,7 @@ test('Fumadocs indexes page links and localized sections without losing oversize
     },
   }));
   const { objects, indexName } = await searchIndex({ getPages: () => pages });
-  assert.equal(indexName, 'hermes-docs-fumadocs-v1');
+  assert.equal(indexName, 'synapse-docs-fumadocs-v1');
   assert.ok(objects.every((o) => Buffer.byteLength(JSON.stringify(o)) < 10_000));
   assert.equal(objects.find((o) => o.tag === 'en').url, '/docs/install');
   const zh = objects.filter((o) => o.tag === 'zh-Hans');
@@ -35,7 +35,7 @@ test('modal and paged search filter by locale and open the same document and sec
   const client = liteClient('TESTAPP', 'fixture', { requester: {
     async send({ data }) {
       const [request] = JSON.parse(data).requests;
-      assert.equal(request.indexName, 'hermes-docs-fumadocs-v1');
+      assert.equal(request.indexName, 'synapse-docs-fumadocs-v1');
       assert.equal(request.filters, 'tag:zh-Hans');
       const hits = request.page === 1 ? [{ ...hit, url: '/docs/install' }, hit] : [hit];
       const result = { hits, page: request.page, nbPages: 3, nbHits: 50 };

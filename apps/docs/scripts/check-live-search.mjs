@@ -8,7 +8,7 @@ import { FUMADOCS_INDEX } from '../src/lib/search.ts';
 import { splitLocalePath } from '../src/lib/urls.ts';
 import { UA, checkAlgolia, checkHitPagesOpen, readDeployedConfig } from './live-search-probe.mjs';
 
-const DOCS_URL = (process.env.DOCS_URL || 'https://hermesagent.com/docs').replace(/\/$/, '');
+const DOCS_URL = (process.env.DOCS_URL || 'https://synapseagent.com/docs').replace(/\/$/, '');
 // The whole probe gets one deadline, so a slow-drip server fails the check
 // with time left to retry and alert instead of running into the job's timeout.
 const PROBE_DEADLINE_MS = 240_000;
@@ -86,7 +86,7 @@ async function checkBrowser(check) {
 async function probe() {
   const found = await readDeployedConfig(DOCS_URL);
   if (found.error) return fail(found.error);
-  const pages = found.config.indexName === 'hermes docs';
+  const pages = found.config.indexName === 'synapse docs';
   if (!pages && found.config.indexName !== FUMADOCS_INDEX) return fail('Unexpected deployed docs search index');
   ok(found.note);
   const { failures: algoliaFailures, notes, hitUrls } = await checkAlgolia(found.config, { docsUrl: DOCS_URL });

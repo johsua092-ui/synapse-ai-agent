@@ -28,11 +28,11 @@ export interface TrayItemSource {
   keepWhileAbsent?: boolean
 }
 
-const SEEN_KEY = 'hermes.desktop.notificationTray.seen.v1'
+const SEEN_KEY = 'synapse.desktop.notificationTray.seen.v1'
 
 export const $traySeen = persistentAtom<string[]>(SEEN_KEY, [], Codecs.stringArray)
 
-const CLEARED_KEY = 'hermes.desktop.notificationTray.cleared.v1'
+const CLEARED_KEY = 'synapse.desktop.notificationTray.cleared.v1'
 
 /** What the person cleared, as the same tokens: an item with nothing new is cleared as `''`. */
 export const $trayCleared = persistentAtom<string[]>(CLEARED_KEY, [], Codecs.stringArray)

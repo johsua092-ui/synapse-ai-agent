@@ -129,108 +129,108 @@ def _looks_like_credential(name: str) -> bool:
 # Families a config bridge writes straight into ``os.environ`` (importing ``gateway.run`` or
 # ``cli`` runs the launch dotenv load, which mirrors config.yaml's ``terminal:`` section, ~25
 # ``TERMINAL_*`` keys incl. ``TERMINAL_DOCKER_ENV`` values; ``apply_media_policy_env`` writes
-# ``HERMES_MEDIA_*``). No monkeypatch records those writes, so blank the whole family by prefix:
+# ``SYNAPSE_MEDIA_*``). No monkeypatch records those writes, so blank the whole family by prefix:
 # a hand list missed ``TERMINAL_DOCKER_IMAGE_PINNED`` and leaked it into later files' tests.
-_BRIDGED_ENV_PREFIXES = ("HERMES_BRIDGED_", "TERMINAL_", "HERMES_MEDIA_")
+_BRIDGED_ENV_PREFIXES = ("SYNAPSE_BRIDGED_", "TERMINAL_", "SYNAPSE_MEDIA_")
 
 
-# HERMES_* vars that change test behavior by being set. Unset all of these
+# SYNAPSE_* vars that change test behavior by being set. Unset all of these
 # unconditionally — individual tests that need them set do so explicitly.
-_HERMES_BEHAVIORAL_VARS = frozenset({
+_SYNAPSE_BEHAVIORAL_VARS = frozenset({
     # Voice/TTS runtime flags. ``tui_gateway/server.py`` reads these straight
     # off ``os.environ`` at call time (``_voice_mode_enabled`` /
     # ``_voice_tts_enabled``) and, on every completed turn, hands the turn's
-    # final response text to ``hermes_cli.voice.speak_text`` — real synthesis,
+    # final response text to ``synapse_cli.voice.speak_text`` — real synthesis,
     # real playback, out of the developer's speakers. Blank them per-test so a
     # leak (from the shell, or from an earlier test that drove the
     # ``voice.toggle`` RPC, which writes ``os.environ`` directly) cannot carry
     # into the next test. See ``_audio_playback_guard`` for the second layer.
-    "HERMES_VOICE",
-    "HERMES_VOICE_TTS",
-    "HERMES_YOLO_MODE",
+    "SYNAPSE_VOICE",
+    "SYNAPSE_VOICE_TTS",
+    "SYNAPSE_YOLO_MODE",
     # Injected into subprocess envs by the terminal tool (_make_run_env), so
-    # any test run launched FROM a Hermes agent session inherits them and
-    # hermes_constants home-resolution helpers prefer them over monkeypatched
+    # any test run launched FROM a Synapse agent session inherits them and
+    # synapse_constants home-resolution helpers prefer them over monkeypatched
     # HOME (test_subprocess_home_isolation red locally, green on CI).
-    "HERMES_REAL_HOME",
+    "SYNAPSE_REAL_HOME",
     "TERMINAL_HOME_MODE",
-    "HERMES_INTERACTIVE",
-    "HERMES_QUIET",
-    "HERMES_TOOL_PROGRESS",
-    "HERMES_TOOL_PROGRESS_MODE",
-    "HERMES_MAX_ITERATIONS",
-    "HERMES_SESSION_PLATFORM",
-    "HERMES_SESSION_CHAT_ID",
-    "HERMES_SESSION_CHAT_NAME",
-    "HERMES_SESSION_CHAT_TYPE",
-    "HERMES_SESSION_THREAD_ID",
-    "HERMES_SESSION_SOURCE",
-    "HERMES_SESSION_KEY",
-    "HERMES_GATEWAY_SESSION",
-    "HERMES_CRON_SESSION",
-    "_HERMES_GATEWAY",
-    "HERMES_PLATFORM",
-    "HERMES_MODEL",
-    "HERMES_INFERENCE_MODEL",
-    "HERMES_INFERENCE_PROVIDER",
-    "HERMES_TUI_PROVIDER",
-    "HERMES_MANAGED",
-    "HERMES_MANAGED_DIR",
-    # A Nix-wrapped `hermes` on the developer's host exports the store's read-only plugins
+    "SYNAPSE_INTERACTIVE",
+    "SYNAPSE_QUIET",
+    "SYNAPSE_TOOL_PROGRESS",
+    "SYNAPSE_TOOL_PROGRESS_MODE",
+    "SYNAPSE_MAX_ITERATIONS",
+    "SYNAPSE_SESSION_PLATFORM",
+    "SYNAPSE_SESSION_CHAT_ID",
+    "SYNAPSE_SESSION_CHAT_NAME",
+    "SYNAPSE_SESSION_CHAT_TYPE",
+    "SYNAPSE_SESSION_THREAD_ID",
+    "SYNAPSE_SESSION_SOURCE",
+    "SYNAPSE_SESSION_KEY",
+    "SYNAPSE_GATEWAY_SESSION",
+    "SYNAPSE_CRON_SESSION",
+    "_SYNAPSE_GATEWAY",
+    "SYNAPSE_PLATFORM",
+    "SYNAPSE_MODEL",
+    "SYNAPSE_INFERENCE_MODEL",
+    "SYNAPSE_INFERENCE_PROVIDER",
+    "SYNAPSE_TUI_PROVIDER",
+    "SYNAPSE_MANAGED",
+    "SYNAPSE_MANAGED_DIR",
+    # A Nix-wrapped `synapse` on the developer's host exports the store's read-only plugins
     # tree; tests must discover the checkout's plugins/ (get_bundled_plugins_dir), not a
     # different release's.
-    "HERMES_BUNDLED_PLUGINS",
-    "HERMES_DEV",
-    "HERMES_CONTAINER",
-    "HERMES_EPHEMERAL_SYSTEM_PROMPT",
-    "HERMES_TIMEZONE",
-    "HERMES_REDACT_SECRETS",
-    "HERMES_BACKGROUND_NOTIFICATIONS",
-    "HERMES_EXEC_ASK",
-    "HERMES_HOME_MODE",
-    "HERMES_AGENT_USE_LEGACY_SESSION_KEYS",
-    "HERMES_NEMO_RELAY_PLUGINS_TOML",
+    "SYNAPSE_BUNDLED_PLUGINS",
+    "SYNAPSE_DEV",
+    "SYNAPSE_CONTAINER",
+    "SYNAPSE_EPHEMERAL_SYSTEM_PROMPT",
+    "SYNAPSE_TIMEZONE",
+    "SYNAPSE_REDACT_SECRETS",
+    "SYNAPSE_BACKGROUND_NOTIFICATIONS",
+    "SYNAPSE_EXEC_ASK",
+    "SYNAPSE_HOME_MODE",
+    "SYNAPSE_AGENT_USE_LEGACY_SESSION_KEYS",
+    "SYNAPSE_NEMO_RELAY_PLUGINS_TOML",
     # Kanban path/board pins must never leak from a developer shell or
     # dispatched worker into tests; otherwise tests can write fake tasks to
-    # the real ~/.hermes/kanban.db instead of the per-test HERMES_HOME.
-    "HERMES_KANBAN_DB",
-    "HERMES_KANBAN_BOARD",
-    "HERMES_KANBAN_HOME",
-    "HERMES_KANBAN_WORKSPACES_ROOT",
-    "HERMES_KANBAN_LOGS_ROOT",
-    "HERMES_KANBAN_TASK",
-    "HERMES_KANBAN_WORKSPACE",
-    "HERMES_KANBAN_RUN_ID",
-    "HERMES_KANBAN_CLAIM_LOCK",
-    "HERMES_KANBAN_DISPATCH_IN_GATEWAY",
+    # the real ~/.synapse/kanban.db instead of the per-test SYNAPSE_HOME.
+    "SYNAPSE_KANBAN_DB",
+    "SYNAPSE_KANBAN_BOARD",
+    "SYNAPSE_KANBAN_HOME",
+    "SYNAPSE_KANBAN_WORKSPACES_ROOT",
+    "SYNAPSE_KANBAN_LOGS_ROOT",
+    "SYNAPSE_KANBAN_TASK",
+    "SYNAPSE_KANBAN_WORKSPACE",
+    "SYNAPSE_KANBAN_RUN_ID",
+    "SYNAPSE_KANBAN_CLAIM_LOCK",
+    "SYNAPSE_KANBAN_DISPATCH_IN_GATEWAY",
     # Pytest is routinely launched from a delegated worker.  The worker
     # lineage marker must not make parent-state tests run as delegated
     # children; tests that exercise child behavior set it explicitly.
-    "HERMES_DELEGATED_CHILD_CONTEXT",
-    "HERMES_TURN_LINEAGE",
-    "HERMES_TENANT",
+    "SYNAPSE_DELEGATED_CHILD_CONTEXT",
+    "SYNAPSE_TURN_LINEAGE",
+    "SYNAPSE_TENANT",
     # Honcho host selection changes which nested config block wins. A local
     # shell override leaked "myhost" into the full suite and flipped 20
-    # otherwise-unrelated config tests away from the default "hermes" host.
-    "HERMES_HONCHO_HOST",
+    # otherwise-unrelated config tests away from the default "synapse" host.
+    "SYNAPSE_HONCHO_HOST",
     # Dashboard OAuth auth gate (PR #30156). When set, the bundled
     # dashboard-auth `nous` plugin auto-registers itself on plugin discovery,
     # which is triggered by any `/api/status` call. That leaks a provider
     # into the dashboard_auth registry across tests in the same worker and
     # makes assertions like `auth_providers == []` flaky. CI never sets
     # these, so production tests must not see them either.
-    "HERMES_DASHBOARD_OAUTH_CLIENT_ID",
-    "HERMES_DASHBOARD_PORTAL_URL",
+    "SYNAPSE_DASHBOARD_OAUTH_CLIENT_ID",
+    "SYNAPSE_DASHBOARD_PORTAL_URL",
     # The dashboard's public URL moves every sign-in start to its host (``_public_host_redirect``).
     # ``save_env_value`` publishes it into ``os.environ`` (test_webapp_access does), so without
     # this an earlier file in a pooled worker sends a later file's ``/auth/login`` elsewhere.
-    "HERMES_DASHBOARD_PUBLIC_URL",
-    "HERMES_CONFIG_BACKEND",
-    "HERMES_CONFIG_REMOTE_URL",
-    "HERMES_CONFIG_INSTANCE_ID",
-    "HERMES_SERVE_HEADLESS",
-    "HERMES_LANGUAGE",
-    "HERMES_SINGLE_QUERY_SESSION",
+    "SYNAPSE_DASHBOARD_PUBLIC_URL",
+    "SYNAPSE_CONFIG_BACKEND",
+    "SYNAPSE_CONFIG_REMOTE_URL",
+    "SYNAPSE_CONFIG_INSTANCE_ID",
+    "SYNAPSE_SERVE_HEADLESS",
+    "SYNAPSE_LANGUAGE",
+    "SYNAPSE_SINGLE_QUERY_SESSION",
     "BROWSER_CDP_URL",
     "CAMOFOX_URL",
     # Proxy routing. A test that loads a .env writes the proxy it names straight into

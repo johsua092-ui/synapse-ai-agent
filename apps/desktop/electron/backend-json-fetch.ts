@@ -46,7 +46,7 @@ export interface BackendJsonTransportDeps {
 
 /** Recheck after alias translation and on every redial, using the exact descriptor about to receive the body. */
 async function checkPausedRoute(path: string, read: (path: string) => Promise<unknown>) {
-  const { pathname, searchParams } = new URL(path, 'http://hermes.local')
+  const { pathname, searchParams } = new URL(path, 'http://synapse.local')
   const expected = searchParams.get('expected_profile')
   const install = searchParams.get('expected_install')
   const profile = searchParams.get('profile')?.trim().toLowerCase()

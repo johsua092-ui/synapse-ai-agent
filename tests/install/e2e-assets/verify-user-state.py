@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""User-state upgrade-preservation verifier (Hermes install/update E2E hook).
+"""User-state upgrade-preservation verifier (Synapse install/update E2E hook).
 
 Answers the question the install/update E2E legs only answered indirectly:
 after an upgrade, is the user's *own* state still there?
@@ -7,11 +7,11 @@ after an upgrade, is the user's *own* state still there?
 Standalone and stdlib-only. Both modes are read-only against the home; nothing
 is ever created, deleted or written under it. There is deliberately NO `seed`
 mode: the state this verifies must be produced by the product through the
-ordinary user path (a real chat turn, `hermes auth add`, `hermes profile
+ordinary user path (a real chat turn, `synapse auth add`, `synapse profile
 create`), never hand-written by the harness. Assertions over fixtures we wrote
 ourselves would only prove the harness can write files.
 
-  snapshot  walk the durable state of a HERMES_HOME and record, per entry —
+  snapshot  walk the durable state of a SYNAPSE_HOME and record, per entry —
             kind (file/dir/symlink), byte size + sha256 for regular files, link
             target, and, for every state.db, its ROW COUNTS — into JSON.
   verify    re-walk and diff against a snapshot. FAILS (exit 1) on any deleted
@@ -36,7 +36,7 @@ Two things are deliberately NOT failed on:
   profile's ``agent.log`` whenever it logs for that profile, inside the verified
   window or not, so it is advisory.
 * Rotated ``backups/config/config.yaml.good.<YYYYMMDD-HHMMSS>`` snapshots under
-  a profile: ``hermes_cli.config_backups.backup_config`` keeps only the newest
+  a profile: ``synapse_cli.config_backups.backup_config`` keeps only the newest
   ``DEFAULT_KEEP`` copies per reason (plus one older large copy it spares after a
   shrink clobber), so legitimate config saves and migrations during an upgrade
   prune older ``.good.*`` copies. The verifier replays ``_prune_backups`` over the
@@ -69,8 +69,8 @@ cannot see a file cannot defend it. An empty snapshot is refused as
 inconclusive (exit 3) rather than reported as a pass.
 
 Usage:
-  python verify-user-state.py snapshot --home <HERMES_HOME> --out snap.json
-  python verify-user-state.py verify --home <HERMES_HOME> --snapshot snap.json [--report r.json]
+  python verify-user-state.py snapshot --home <SYNAPSE_HOME> --out snap.json
+  python verify-user-state.py verify --home <SYNAPSE_HOME> --snapshot snap.json [--report r.json]
 """
 
 from __future__ import annotations
@@ -97,7 +97,7 @@ LOGS_DIR = "logs"
 BACKUPS_DIR = "backups"
 CONFIG_BACKUPS_SUBDIR = "config"
 _GOOD_CONFIG_BACKUP_RE = re.compile(r"^config\.yaml\.good\.(\d{8}-\d{6})$")
-# hermes_cli.backup._KEPT_CACHE_SUBDIRS: durable artifacts nothing can rebuild.
+# synapse_cli.backup._KEPT_CACHE_SUBDIRS: durable artifacts nothing can rebuild.
 KEPT_PROFILE_CACHE_SUBDIRS = frozenset({
     "images", "audio", "videos", "documents", "screenshots", "citations", "generated"})
 CHUNK = 1 << 20
@@ -117,14 +117,14 @@ ADVISORY_ROOTS = (SKILLS_ROOT,)
 # is reported, not failed. Derived from the migration source so a newly retired
 # var cannot drift out of this set; unreadable source retires nothing, which
 # keeps every .env change fatal.
-MIGRATION_SOURCE = Path(__file__).resolve().parents[3] / "hermes_cli" / "config_migrations.py"
-CONFIG_BACKUPS_SOURCE = Path(__file__).resolve().parents[3] / "hermes_cli" / "config_backups.py"
+MIGRATION_SOURCE = Path(__file__).resolve().parents[3] / "synapse_cli" / "config_migrations.py"
+CONFIG_BACKUPS_SOURCE = Path(__file__).resolve().parents[3] / "synapse_cli" / "config_backups.py"
 EMPTY_VALUE_DIGEST = hashlib.sha256(b"").hexdigest()[:12]
 # state.db tables whose row counts stand in for "the user's data is still here".
 # Counting rows rather than hashing bytes: a live SQLite file changes for
 # benign reasons (WAL checkpoint, migration, a later turn).
 COUNTED_TABLES = ("sessions", "messages", "usage", "cron_jobs")
-# hermes_cli.default_plugins.installing_marker / left_core_migration.homes: present
+# synapse_cli.default_plugins.installing_marker / left_core_migration.homes: present
 # while an automatic plugin install into that home runs, removed once it reported.
 INSTALL_MARKER_PREFIXES = ("default-plugins.installing-", "left-core.installing-")
 INSTALL_SETTLE_SECONDS = 120.0
@@ -215,7 +215,7 @@ def _is_profile_cache(parts: list[str]) -> bool:
     Every entry under profiles/ is judged, so a profile's cache was, and its files
     move on an ordinary release: cache/schema_columns.json is keyed by a hash of the
     session schema and rewritten whenever a release changes that schema. Only
-    rebuildable entries are advisory. The subdirs hermes_cli/backup.py keeps because
+    rebuildable entries are advisory. The subdirs synapse_cli/backup.py keeps because
     nothing can rebuild them (delivered media, the citations ledger) stay judged, as
     does the cache/ dir itself. *parts* is always ``profiles/<name>/...``: a
     --profiles-dir walk is keyed under the same prefix (see _walk_root).
@@ -340,7 +340,7 @@ def _const_positive_int(node: ast.AST | None) -> int | None:
 
 
 def config_backup_keep(source: Path | None = None) -> int | None:
-    """Retention cap (``DEFAULT_KEEP``) from ``hermes_cli/config_backups.py``.
+    """Retention cap (``DEFAULT_KEEP``) from ``synapse_cli/config_backups.py``.
 
     Unreadable or unparseable source returns ``None``, keeping every deleted
     config backup fatal.
@@ -609,7 +609,7 @@ def in_flight_installs(home: str, profiles_dir: str | None = None) -> list[str]:
 
 
 def installer_pass_running(home: str) -> bool:
-    """A live process holds *home*'s installer lock (hermes_cli.default_plugins.installer_lock):
+    """A live process holds *home*'s installer lock (synapse_cli.default_plugins.installer_lock):
     a pass, the left-core migrator or a platform install runs, between its plugins too.
 
     A holder stamps its pid into the lock file and clears it on release. A Windows (msvcrt)
@@ -860,7 +860,7 @@ def _render(report: dict) -> str:
 def env_key_report(home: str, profiles_dir: str | None = None) -> list[str]:
     """Every .env this verifier judges, with its key names -- names only.
 
-    Exists to be compared against the driver's own view of ``$HERMES_HOME/.env``.
+    Exists to be compared against the driver's own view of ``$SYNAPSE_HOME/.env``.
     The install e2e's probe showed OPENAI_BASE_URL present immediately before AND
     after the snapshot while the report called it an ADDITION, which can only mean
     the snapshot read a different file than the run wrote. Printing the paths the

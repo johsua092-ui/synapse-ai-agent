@@ -60,7 +60,7 @@ def test_is_destructive_command_treats_cp_as_mutating():
 def _mock_plugin_discovery(monkeypatch):
     # Tool definitions are supplied by these unit fixtures. Scanning every
     # bundled plugin again for each isolated test home adds no coverage.
-    monkeypatch.setattr("hermes_cli.plugins.discover_plugins", lambda: None)
+    monkeypatch.setattr("synapse_cli.plugins.discover_plugins", lambda: None)
 
 
 @pytest.fixture()
@@ -191,7 +191,7 @@ def test_malformed_memory_config_still_builds_default_store():
     malformed = {"memory": "not-a-mapping"}
     with (
         patch(
-            "hermes_cli.config.load_config_readonly",
+            "synapse_cli.config.load_config_readonly",
             return_value=malformed,
         ),
         patch(
@@ -243,7 +243,7 @@ def test_aiagent_reuses_existing_errors_log_handler():
     """Repeated AIAgent init should not accumulate duplicate errors.log handlers."""
     root_logger = logging.getLogger()
     original_handlers = list(root_logger.handlers)
-    error_log_path = (run_agent._hermes_home / "logs" / "errors.log").resolve()
+    error_log_path = (run_agent._synapse_home / "logs" / "errors.log").resolve()
 
     try:
         for handler in list(root_logger.handlers):
@@ -616,7 +616,7 @@ class TestInit:
             patch("tools.schemas.get_tool_definitions", return_value=[]),
             patch("tools.schemas.check_toolset_requirements", return_value={}),
             patch("agent.process_bootstrap.OpenAI"),
-            patch("hermes_cli.config.load_config", return_value={}), patch("hermes_cli.config.load_config_readonly", return_value={}),
+            patch("synapse_cli.config.load_config", return_value={}), patch("synapse_cli.config.load_config_readonly", return_value={}),
         ):
             a = AIAgent(
                 api_key="test-k...7890",
@@ -639,11 +639,11 @@ class TestInit:
             patch("tools.schemas.check_toolset_requirements", return_value={}),
             patch("agent.process_bootstrap.OpenAI"),
             patch(
-                "hermes_cli.config.load_config",
+                "synapse_cli.config.load_config",
                 return_value={"prompt_caching": {"cache_ttl": falsy_value}},
             ),
             patch(
-                "hermes_cli.config.load_config_readonly",
+                "synapse_cli.config.load_config_readonly",
                 return_value={"prompt_caching": {"cache_ttl": falsy_value}},
             ),
         ):
@@ -667,11 +667,11 @@ class TestInit:
             patch("tools.schemas.check_toolset_requirements", return_value={}),
             patch("agent.process_bootstrap.OpenAI"),
             patch(
-                "hermes_cli.config.load_config",
+                "synapse_cli.config.load_config",
                 return_value={"prompt_caching": {"cache_ttl": False}},
             ),
             patch(
-                "hermes_cli.config.load_config_readonly",
+                "synapse_cli.config.load_config_readonly",
                 return_value={"prompt_caching": {"cache_ttl": False}},
             ),
         ):
@@ -698,10 +698,10 @@ class TestInit:
             patch("tools.schemas.check_toolset_requirements", return_value={}),
             patch("agent.process_bootstrap.OpenAI"),
             patch(
-                "hermes_cli.config.load_config",
+                "synapse_cli.config.load_config",
                 return_value={"model": {"max_tokens": 4096}},
             ), patch(
-                "hermes_cli.config.load_config_readonly",
+                "synapse_cli.config.load_config_readonly",
                 return_value={"model": {"max_tokens": 4096}},
             ),
         ):
@@ -989,10 +989,10 @@ class TestToolUseEnforcementConfig:
             patch("tools.schemas.check_toolset_requirements", return_value={}),
             patch("agent.process_bootstrap.OpenAI"),
             patch(
-                "hermes_cli.config.load_config",
+                "synapse_cli.config.load_config",
                 return_value={"agent": {"tool_use_enforcement": True}},
             ), patch(
-                "hermes_cli.config.load_config_readonly",
+                "synapse_cli.config.load_config_readonly",
                 return_value={"agent": {"tool_use_enforcement": True}},
             ),
         ):
@@ -1025,10 +1025,10 @@ class TestExecutionGuidanceConfig:
             patch("tools.schemas.check_toolset_requirements", return_value={}),
             patch("agent.process_bootstrap.OpenAI"),
             patch(
-                "hermes_cli.config.load_config",
+                "synapse_cli.config.load_config",
                 return_value={"agent": agent_cfg},
             ), patch(
-                "hermes_cli.config.load_config_readonly",
+                "synapse_cli.config.load_config_readonly",
                 return_value={"agent": agent_cfg},
             ),
         ):
@@ -1086,10 +1086,10 @@ class TestTaskCompletionGuidance:
             patch("tools.schemas.check_toolset_requirements", return_value={}),
             patch("agent.process_bootstrap.OpenAI"),
             patch(
-                "hermes_cli.config.load_config",
+                "synapse_cli.config.load_config",
                 return_value={"agent": agent_cfg},
             ), patch(
-                "hermes_cli.config.load_config_readonly",
+                "synapse_cli.config.load_config_readonly",
                 return_value={"agent": agent_cfg},
             ),
         ):
@@ -1123,10 +1123,10 @@ class TestTaskCompletionGuidance:
             patch("tools.schemas.check_toolset_requirements", return_value={}),
             patch("agent.process_bootstrap.OpenAI"),
             patch(
-                "hermes_cli.config.load_config",
+                "synapse_cli.config.load_config",
                 return_value={"agent": {"task_completion_guidance": True}},
             ), patch(
-                "hermes_cli.config.load_config_readonly",
+                "synapse_cli.config.load_config_readonly",
                 return_value={"agent": {"task_completion_guidance": True}},
             ),
         ):
@@ -1158,10 +1158,10 @@ class TestEnvironmentProbeIntegration:
             patch("tools.schemas.check_toolset_requirements", return_value={}),
             patch("agent.process_bootstrap.OpenAI"),
             patch(
-                "hermes_cli.config.load_config",
+                "synapse_cli.config.load_config",
                 return_value={"agent": {"environment_probe": environment_probe}},
             ), patch(
-                "hermes_cli.config.load_config_readonly",
+                "synapse_cli.config.load_config_readonly",
                 return_value={"agent": {"environment_probe": environment_probe}},
             ),
         ):

@@ -39,8 +39,8 @@ const status = (overrides: Partial<GatewayServiceStatus> = {}): GatewayServiceSt
   ...overrides
 })
 
-// Exactly what a Hermes CLI without `service-status` prints (exit 2) for `gateway service-status --json`.
-const OLDER_CLI_STDERR = "usage: hermes gateway [-h] ...\nhermes gateway: 'service-status' is not a `hermes gateway` command.\n"
+// Exactly what a Synapse CLI without `service-status` prints (exit 2) for `gateway service-status --json`.
+const OLDER_CLI_STDERR = "usage: synapse gateway [-h] ...\nsynapse gateway: 'service-status' is not a `synapse gateway` command.\n"
 
 const ok = (stdout = '') => ({ code: 0, stdout, stderr: '' })
 
@@ -87,7 +87,7 @@ test('parses the service-status contract and rejects malformed output', () => {
   expect(parseGatewayServiceStatus('{"available":"yes","installed":false}')).toBeNull()
 })
 
-test('get reads status read-only and fails closed for an older CLI or a missing Hermes', async () => {
+test('get reads status read-only and fails closed for an older CLI or a missing Synapse', async () => {
   const log = vi.fn()
   const cli = fakeCli(status({ choice: 'decline' }))
 
@@ -103,7 +103,7 @@ test('get reads status read-only and fails closed for an older CLI or a missing 
 
   const missing = createGatewayService({
     run: async () => {
-      throw new Error('Hermes is not installed on this computer')
+      throw new Error('Synapse is not installed on this computer')
     },
     log
   })
@@ -118,8 +118,8 @@ test('the real older-CLI stderr reads as unsupported while other exit-2 errors s
 
   await expect(read(2, OLDER_CLI_STDERR)).resolves.toEqual(UNSUPPORTED_GATEWAY_SERVICE_STATUS)
   await expect(read(1, OLDER_CLI_STDERR)).rejects.toThrow('exit 1')
-  await expect(read(2, "hermes: 'gateway' is not a `hermes` command.\n")).rejects.toThrow('exit 2')
-  await expect(read(2, 'hermes gateway: error: the following arguments are required: --json\n')).rejects.toThrow(
+  await expect(read(2, "synapse: 'gateway' is not a `synapse` command.\n")).rejects.toThrow('exit 2')
+  await expect(read(2, 'synapse gateway: error: the following arguments are required: --json\n')).rejects.toThrow(
     'exit 2'
   )
 })
@@ -171,7 +171,7 @@ test('a failed change rejects with the CLI reason, broadcasts nothing, and does 
 
   const service = createGatewayService({ run, log: vi.fn(), broadcast })
 
-  await expect(service.set(true)).rejects.toThrow('hermes gateway install failed (exit 1): App execution alias is turned off')
+  await expect(service.set(true)).rejects.toThrow('synapse gateway install failed (exit 1): App execution alias is turned off')
   expect(broadcast).not.toHaveBeenCalled()
   await expect(service.set(true)).resolves.toEqual(status({ installed: true, enabled: true }))
   expect(broadcast).toHaveBeenCalledTimes(1)
@@ -218,9 +218,9 @@ test('IPC handlers delegate to the service and coerce the enabled flag to a bool
   registerGatewayServiceIpc(service, () => true)
   const event = { sender: { id: 1 } }
 
-  await native.ipc.get('hermes:gateway-service:get')!(event)
-  await native.ipc.get('hermes:gateway-service:set')!(event, 'yes')
-  await native.ipc.get('hermes:gateway-service:set')!(event, true)
+  await native.ipc.get('synapse:gateway-service:get')!(event)
+  await native.ipc.get('synapse:gateway-service:set')!(event, 'yes')
+  await native.ipc.get('synapse:gateway-service:set')!(event, true)
 
   expect(service.get).toHaveBeenCalledTimes(1)
   expect(service.set.mock.calls).toEqual([[false], [true]])
@@ -233,29 +233,29 @@ test('the default broadcast reaches every live window', async () => {
   await createGatewayService({ run: fakeCli().run, log: vi.fn() }).set(true)
 
   expect(send).toHaveBeenCalledTimes(1)
-  expect(send).toHaveBeenCalledWith('hermes:gateway-service:changed', status({ installed: true, enabled: true, choice: 'install' }))
+  expect(send).toHaveBeenCalledWith('synapse:gateway-service:changed', status({ installed: true, enabled: true, choice: 'install' }))
 })
 
-test('the runner resolves the local backend per command and refuses when Hermes is absent', async () => {
-  const backend = { command: '/opt/hermes/bin/hermes', args: ['--profile', 'default'], env: {}, shell: false }
+test('the runner resolves the local backend per command and refuses when Synapse is absent', async () => {
+  const backend = { command: '/opt/synapse/bin/synapse', args: ['--profile', 'default'], env: {}, shell: false }
   const resolveBackend = vi.fn(async () => backend)
   native.ensure.mockResolvedValue(ok('{}'))
 
   const run = gatewayServiceRunner({
     resolveBackend,
     cwd: () => '/work',
-    home: '/home/u/.hermes',
+    home: '/home/u/.synapse',
     parentEnv: () => ({ PATH: '/bin' })
   })
 
   await expect(run(STATUS, { label: 'status', timeoutMs: 5 })).resolves.toEqual(ok('{}'))
   expect(resolveBackend).toHaveBeenCalledWith(STATUS)
-  expect(native.ensure).toHaveBeenCalledWith(backend, '/work', '/home/u/.hermes', { PATH: '/bin' }, { label: 'status', timeoutMs: 5 })
+  expect(native.ensure).toHaveBeenCalledWith(backend, '/work', '/home/u/.synapse', { PATH: '/bin' }, { label: 'status', timeoutMs: 5 })
 
   const absent = gatewayServiceRunner({
     resolveBackend: async () => null,
     cwd: () => '/work',
-    home: '/home/u/.hermes',
+    home: '/home/u/.synapse',
     parentEnv: () => ({})
   })
 
@@ -302,7 +302,7 @@ test('get throws operational failures so Settings can retry, and keeps the unsup
 
   await expect(
     failing(async () => {
-      throw new Error('hermes gateway service-status timed out after 20000ms')
+      throw new Error('synapse gateway service-status timed out after 20000ms')
     })
   ).rejects.toThrow('timed out')
   await expect(
@@ -311,14 +311,14 @@ test('get throws operational failures so Settings can retry, and keeps the unsup
     })
   ).rejects.toThrow('spawn EACCES')
   await expect(failing(async () => ({ code: 1, stdout: '', stderr: 'Traceback: boom\n' }))).rejects.toThrow(
-    'hermes gateway service-status failed (exit 1): Traceback: boom'
+    'synapse gateway service-status failed (exit 1): Traceback: boom'
   )
   await expect(failing(async () => ({ code: 2, stdout: '', stderr: 'error: config is unreadable\n' }))).rejects.toThrow(
     'exit 2'
   )
   await expect(failing(async () => ok('{not json'))).rejects.toThrow('unreadable status')
   await expect(
-    failing(async () => ({ code: 2, stdout: '', stderr: 'hermes: error: unrecognized arguments: --json' }))
+    failing(async () => ({ code: 2, stdout: '', stderr: 'synapse: error: unrecognized arguments: --json' }))
   ).resolves.toEqual(UNSUPPORTED_GATEWAY_SERVICE_STATUS)
 })
 
@@ -359,16 +359,16 @@ test('IPC refuses a window that is not on the local gateway before any command r
 
   const remote = { sender: { id: 2 } }
 
-  await expect(async () => native.ipc.get('hermes:gateway-service:set')!(remote, true)).rejects.toThrow(
+  await expect(async () => native.ipc.get('synapse:gateway-service:set')!(remote, true)).rejects.toThrow(
     "not connected to this computer's gateway"
   )
-  await expect(async () => native.ipc.get('hermes:gateway-service:get')!(remote)).rejects.toThrow(
+  await expect(async () => native.ipc.get('synapse:gateway-service:get')!(remote)).rejects.toThrow(
     "not connected to this computer's gateway"
   )
-  await expect(async () => native.ipc.get('hermes:gateway-service:set')!({}, true)).rejects.toThrow('Refused')
+  await expect(async () => native.ipc.get('synapse:gateway-service:set')!({}, true)).rejects.toThrow('Refused')
   expect(cli.calls).toEqual([])
 
-  await native.ipc.get('hermes:gateway-service:set')!({ sender: { id: 1 } }, true)
+  await native.ipc.get('synapse:gateway-service:set')!({ sender: { id: 1 } }, true)
   expect(cli.calls).toEqual([ENABLE, STATUS])
 })
 

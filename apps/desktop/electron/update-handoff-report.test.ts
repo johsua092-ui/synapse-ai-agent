@@ -18,7 +18,7 @@ function reportFor(
   const run = parkedRunReport()
   park(run)
   run.report({
-    hermesHome: home,
+    synapseHome: home,
     log: line => lines.push(line),
     dialog: {
       showMessageBox: async options => {
@@ -77,7 +77,7 @@ test('the boot wait reports the result of the run it last parked on, across line
 test('a completed update shows its own gateway migration blocker even on a later launch', () => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'handoff-report-'))
   const dir = path.join(home, 'logs', 'update_receipts')
-  const blocker = 'Profiles default and example share a Telegram bot token. Resolve the duplicate, then run hermes gateway migrate --multiplex.'
+  const blocker = 'Profiles default and example share a Telegram bot token. Resolve the duplicate, then run synapse gateway migrate --multiplex.'
   const finishedAt = Math.floor(Date.now() / 1000) - 3600
 
   fs.mkdirSync(dir, { recursive: true })
@@ -109,7 +109,7 @@ test('a completed update shows its own gateway migration blocker even on a later
 test('gateway migration blocker falls back to latest.json when latest-update.json is still open', () => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'handoff-report-'))
   const dir = path.join(home, 'logs', 'update_receipts')
-  const blocker = 'Unblock duplicate channel credentials, then run hermes gateway migrate --multiplex.'
+  const blocker = 'Unblock duplicate channel credentials, then run synapse gateway migrate --multiplex.'
   const finishedAt = Math.floor(Date.now() / 1000) - 3600
 
   fs.mkdirSync(dir, { recursive: true })
@@ -145,7 +145,7 @@ function failedReport(home: string, runId: string, stopClass: string | null): { 
     JSON.stringify({
       ok: false,
       exit_code: 1,
-      message: 'Update failed (exit 1). Run hermes debug share in a terminal to send a report.',
+      message: 'Update failed (exit 1). Run synapse debug share in a terminal to send a report.',
       branch: 'main',
       run_id: runId,
       started_at: finished_at - 60,
@@ -176,7 +176,7 @@ function failedReport(home: string, runId: string, stopClass: string | null): { 
 
   run.park({ startedAt: finished_at - 60, runId })
   run.report({
-    hermesHome: home,
+    synapseHome: home,
     log: line => lines.push(line),
     dialog: {
       showMessageBox: async (options: any) => {
@@ -212,7 +212,7 @@ test('a failed run with no receipt keeps the generic retry dialog', () => {
   const { lines, dialogs } = failedReport(home, 'run-plain', null)
 
   assert.equal(dialogs.length, 1)
-  assert.equal(dialogs[0].message, "Hermes couldn't finish updating")
+  assert.equal(dialogs[0].message, "Synapse couldn't finish updating")
   assert.deepEqual(dialogs[0].buttons, ['Try again', 'Open log', 'Close'])
   assert.ok(
     lines.some(line => line.includes('detached update FAILED (exit 1)') && !line.includes('stop_class')),

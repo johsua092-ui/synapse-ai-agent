@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { $routineSelection } from '@/app/routines/routines-store'
 import { type BillingApi, BillingApiProvider } from '@/app/settings/billing/api'
 import type { SubscriptionStateResponse } from '@/app/settings/billing/types'
-import type { HermesConnection } from '@/global'
+import type { SynapseConnection } from '@/global'
 import { $backendUpdateWait, resetBackendUpdateWait } from '@/store/backend-update-wait'
 import { $cronJobs } from '@/store/cron'
 import { $freeTierRoute, setFreeTierRoute } from '@/store/free-tier'
@@ -37,7 +37,7 @@ vi.mock('@/store/gateway', async importOriginal => ({
   activeGatewayRoute: () => mobileMocks.route
 }))
 
-vi.mock('@/hermes', async importOriginal => ({
+vi.mock('@/synapse', async importOriginal => ({
   ...(await importOriginal<Record<string, unknown>>()),
   listOAuthProviders: async () => ({
     providers: [
@@ -193,7 +193,7 @@ describe('the routine result in the notifications tray', () => {
   })
 })
 
-describe('the Hermes Mobile item in the notifications tray', () => {
+describe('the Synapse Mobile item in the notifications tray', () => {
   const subscription = (paid: boolean | null, loggedIn = true): SubscriptionStateResponse => ({
     can_change_plan: true,
     context: 'personal',
@@ -212,11 +212,11 @@ describe('the Hermes Mobile item in the notifications tray', () => {
   type Fetch = BillingApi['fetchSubscriptionState']
   const paid: Fetch = async () => ({ data: subscription(true), ok: true })
   const free: Fetch = async () => ({ data: subscription(false), ok: true })
-  const local = { baseUrl: 'http://127.0.0.1:9119', isFullscreen: false, mode: 'local' } as HermesConnection
+  const local = { baseUrl: 'http://127.0.0.1:9119', isFullscreen: false, mode: 'local' } as SynapseConnection
 
   function renderWithPlan(fetch: Fetch) {
     const openExternal = vi.fn()
-    vi.stubGlobal('hermesDesktop', { openExternal })
+    vi.stubGlobal('synapseDesktop', { openExternal })
     $connection.set(local)
     $gatewayState.set('open')
 
@@ -252,7 +252,7 @@ describe('the Hermes Mobile item in the notifications tray', () => {
       $connection.set({ ...local })
     })
 
-  it('offers a paid Nous Portal subscriber the app and a transfer to the Hermes Cloud their plan includes', async () => {
+  it('offers a paid Nous Portal subscriber the app and a transfer to the Synapse Cloud their plan includes', async () => {
     const openExternal = renderWithPlan(paid)
 
     expect(bell().getAttribute('aria-description')).toBe(copy.tray.unseen)
@@ -261,11 +261,11 @@ describe('the Hermes Mobile item in the notifications tray', () => {
     expect(await within(row()).findByRole('button', { name: copy.mobileApp.cloudAction })).toBeTruthy()
     expect(within(row()).getByText(copy.mobileApp.cloudDescription)).toBeTruthy()
     fireEvent.click(within(row()).getByRole('button', { name: copy.mobileApp.action }))
-    expect(openExternal).toHaveBeenCalledWith('https://hermesagent.com/mobile')
+    expect(openExternal).toHaveBeenCalledWith('https://synapseagent.com/mobile')
 
     fireEvent.click(bell())
     fireEvent.click(within(row()).getByRole('button', { name: copy.mobileApp.cloudAction }))
-    // Lands on Settings ▸ Backup & Transfer at its Transfer to Hermes Cloud section.
+    // Lands on Settings ▸ Backup & Transfer at its Transfer to Synapse Cloud section.
     expect(screen.getByText('Settings page ?tab=backup&section=transfer')).toBeTruthy()
   })
 
@@ -280,7 +280,7 @@ describe('the Hermes Mobile item in the notifications tray', () => {
     ['on Free', free, null, 1],
     ['not signed in to Nous Portal', paid, signedOut, 0],
     ['on the free-tier route', paid, freeTierRoute, 0],
-    ['whose agent already runs on Hermes Cloud', paid, cloud, 0],
+    ['whose agent already runs on Synapse Cloud', paid, cloud, 0],
     ['when the read is refused', refused, null, 2],
     ['when the Portal lookup failed', outage, null, 2],
     ['whose plan the Portal cannot identify', unidentified, null, 2]
@@ -392,7 +392,7 @@ describe('backend update waiting card in the notifications tray', () => {
 describe('a free-tier notice in the notifications tray (Figma 666:1406)', () => {
   const stubDesktop = () => {
     const spy = vi.fn()
-    vi.stubGlobal('hermesDesktop', { openExternal: spy })
+    vi.stubGlobal('synapseDesktop', { openExternal: spy })
 
     return spy
   }

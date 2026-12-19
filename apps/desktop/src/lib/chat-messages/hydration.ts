@@ -1,4 +1,4 @@
-import { skillInvocationText } from '@hermes/shared'
+import { skillInvocationText } from '@synapse/shared'
 
 import { formatRefValue } from '@/components/assistant-ui/directive-text'
 import {
@@ -13,7 +13,7 @@ import { splitFencedCode } from '@/lib/markdown-preprocess'
 import { liftMediaHints } from '@/lib/media-attachments'
 import { isTodoToolName } from '@/lib/todos'
 import { parseReplyTo } from '@/store/reply-target'
-import type { MessageReaction, SessionMessage } from '@/types/hermes'
+import type { MessageReaction, SessionMessage } from '@/types/synapse'
 
 import { startsHiddenTurn } from './hidden-turn'
 import {
@@ -259,7 +259,7 @@ const NOTICE_DISPLAY_KINDS = [
   'process_complete',
   'auto_continue',
   'personality_switch',
-  // Hermes closing a failed turn, not the model speaking.
+  // Synapse closing a failed turn, not the model speaking.
   'failed_turn',
   // A safety-refused turn retained for display: the user's own message, shown
   // greyed with a notice. Rendered through the system path, never a user bubble.
@@ -917,7 +917,7 @@ export function toChatMessages(messages: SessionMessage[]): ChatMessage[] {
     let foldedId: string | undefined
 
     // A machine notice stored as an assistant row (the failed-turn boundary) is
-    // Hermes speaking: it must not join the tool-call reply it follows.
+    // Synapse speaking: it must not join the tool-call reply it follows.
     if (displayRole === 'assistant') {
       if (pendingToolParts.length) {
         if (!appendPartsToActiveAssistant(pendingToolParts, message.timestamp ?? pendingToolTimestamp)) {

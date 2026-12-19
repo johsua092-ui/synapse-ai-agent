@@ -8,12 +8,12 @@ const coarsePointer = (matches: boolean) =>
 
 afterEach(() => {
   vi.unstubAllGlobals()
-  delete document.documentElement.dataset.hermesDesktopHost
+  delete document.documentElement.dataset.synapseDesktopHost
 })
 
 describe('touch input ownership in the browser-hosted Desktop', () => {
   beforeEach(() => {
-    document.documentElement.dataset.hermesDesktopHost = 'browser'
+    document.documentElement.dataset.synapseDesktopHost = 'browser'
   })
 
   it('uses coarse capability only when the event has no input evidence', () => {

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { reasoningEffortPending } from '@/app/chat/session-view'
 import type { ClientSessionState } from '@/app/types'
-import type * as HermesModule from '@/hermes'
+import type * as SynapseModule from '@/synapse'
 import { textPart, toChatMessages } from '@/lib/chat-messages'
 import { createClientSessionState } from '@/lib/chat-runtime'
 import { clearSessionDraft, stashSessionDraft, takeSessionDraft } from '@/store/composer'
@@ -19,7 +19,7 @@ import { __resetNativeNotifyBaselineForTests } from '@/store/notify-baseline'
 import { $cronRunReadOnlyVerdicts, recordCronRunVerdict } from '@/store/read-only-transcript'
 import { $activeSessionId, setSessionOwnerHint, setSessions } from '@/store/session'
 import { $sessionTiles, sessionTileDelegate } from '@/store/session-states'
-import type { SessionInfo } from '@/types/hermes'
+import type { SessionInfo } from '@/types/synapse'
 
 import { beginModelPick, modelPickKey, settleModelPick } from '../../session/hooks/model-pick-ledger'
 import {
@@ -29,8 +29,8 @@ import {
 
 import { useSessionTileDelegate } from './use-session-tile-delegate'
 
-vi.mock('@/hermes', async importActual => ({
-  ...(await importActual<typeof HermesModule>()),
+vi.mock('@/synapse', async importActual => ({
+  ...(await importActual<typeof SynapseModule>()),
   getLatestSessionMessages: vi.fn(async () => ({ messages: [], session_id: '' })),
   getOlderSessionMessages: vi.fn(async () => ({ messages: [], session_id: '' })),
   getSession: vi.fn()
@@ -46,7 +46,7 @@ vi.mock('@/store/gateway', async importActual => ({
 }))
 
 const { getLatestSessionMessages, getOlderSessionMessages, getSession, PROMPT_SUBMIT_REQUEST_TIMEOUT_MS } =
-  await import('@/hermes')
+  await import('@/synapse')
 const { requestGatewayForAgent, requestGatewayForProfile } = await import('@/store/gateway')
 const { confirm } = await import('@/store/confirm')
 
@@ -1586,7 +1586,7 @@ describe('a chat a tile opened or Quick Entry reached alerts on completion while
     setNativeNotifyEnabled(true)
     setNativeNotifyKind('turnDone', true)
     notify.mockClear()
-    window.hermesDesktop = { notify, notifySupported: () => Promise.resolve(true) } as never
+    window.synapseDesktop = { notify, notifySupported: () => Promise.resolve(true) } as never
     // The main chat shows something else, and Desktop is behind another app.
     $activeSessionId.set('rt-main')
     vi.spyOn(document, 'hasFocus').mockReturnValue(false)
@@ -1598,7 +1598,7 @@ describe('a chat a tile opened or Quick Entry reached alerts on completion while
     setSessions([])
     __resetTrackedDesktopChatSessionsForTests()
     $activeSessionId.set(null)
-    delete (window as { hermesDesktop?: unknown }).hermesDesktop
+    delete (window as { synapseDesktop?: unknown }).synapseDesktop
     vi.restoreAllMocks()
   })
 

@@ -9,7 +9,7 @@
 
 import { Codecs, persistentAtom } from '@/lib/persisted'
 
-const KEY = 'hermes.desktop.edgeHoverReveal.v1'
+const KEY = 'synapse.desktop.edgeHoverReveal.v1'
 
 export const $edgeHoverReveal = persistentAtom(KEY, true, Codecs.bool)
 

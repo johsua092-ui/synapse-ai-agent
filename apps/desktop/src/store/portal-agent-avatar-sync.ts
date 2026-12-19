@@ -114,7 +114,7 @@ function requestOnOwner<T>(
 }
 
 function serverBotMeta(row: ProfilesListRow | null | undefined): Record<string, unknown> {
-  const meta = row?.ui_meta?.['hermes-bots']
+  const meta = row?.ui_meta?.['synapse-bots']
 
   return meta && typeof meta === 'object' && !Array.isArray(meta) ? (meta as Record<string, unknown>) : {}
 }
@@ -402,7 +402,7 @@ function buildServerAppearanceFields(
 
 function buildMergedUiMeta(row: ProfilesListRow, fields: Record<string, unknown>): Record<string, unknown> {
   return {
-    'hermes-bots': {
+    'synapse-bots': {
       ...withoutDataUrlFields(serverBotMeta(row)),
       ...fields
     }
@@ -431,7 +431,7 @@ async function configureServerUiMeta(
     }
 
     const revisions = row.ui_meta_revisions
-    const revision = revisions ? Math.max(0, Number(revisions['hermes-bots'] || 0)) : null
+    const revision = revisions ? Math.max(0, Number(revisions['synapse-bots'] || 0)) : null
 
     const params: Record<string, unknown> = {
       name: profile,
@@ -439,7 +439,7 @@ async function configureServerUiMeta(
     }
 
     if (revision !== null && Number.isFinite(revision)) {
-      params.ui_meta_expected_revisions = { 'hermes-bots': revision }
+      params.ui_meta_expected_revisions = { 'synapse-bots': revision }
     }
 
     let result: ProfilesConfigureResult
@@ -495,7 +495,7 @@ async function syncServerAvatarAsset(
 }
 
 /**
- * Merge one appearance edit into the profile's existing `ui_meta['hermes-bots']`
+ * Merge one appearance edit into the profile's existing `ui_meta['synapse-bots']`
  * and its avatar asset. Local stores update immediately; the gateway round-trip
  * preserves every non-appearance key and uses CAS revisions when supported.
  */

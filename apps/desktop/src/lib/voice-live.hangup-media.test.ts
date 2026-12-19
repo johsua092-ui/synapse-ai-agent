@@ -60,7 +60,7 @@ function install() {
           transport: { sdp: 'a', type: 'answer' }
         })
   )
-  Object.defineProperty(window, 'hermesDesktop', { configurable: true, value: { api } })
+  Object.defineProperty(window, 'synapseDesktop', { configurable: true, value: { api } })
 
   return { track }
 }
@@ -72,7 +72,7 @@ afterEach(() => {
   talkOver.io = null
   talkOver.ready = null
   talkOver.tap.close.mockClear()
-  Reflect.deleteProperty(window, 'hermesDesktop')
+  Reflect.deleteProperty(window, 'synapseDesktop')
   Reflect.deleteProperty(globalThis, 'RTCPeerConnection')
   Reflect.deleteProperty(window.navigator, 'mediaDevices')
 })

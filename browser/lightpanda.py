@@ -53,10 +53,10 @@ def _home_candidates() -> list:
     home = Path.home()
     candidates = [home / ".lightpanda" / "lightpanda", home / ".local" / "bin" / "lightpanda"]
     try:
-        from hermes_constants import get_hermes_home
-        candidates.append(Path(get_hermes_home()) / "bin" / "lightpanda")
+        from synapse_constants import get_synapse_home
+        candidates.append(Path(get_synapse_home()) / "bin" / "lightpanda")
     except Exception as e:  # pragma: no cover - defensive
-        logger.debug("hermes home unavailable for lightpanda lookup: %s", e)
+        logger.debug("synapse home unavailable for lightpanda lookup: %s", e)
     return candidates
 
 
@@ -76,7 +76,7 @@ def merge_sane_path(existing_path: str = "") -> str:
 
 def find_lightpanda_binary() -> Optional[str]:
     """Return the lightpanda executable, or None. Order: PATH (plus the standard system dirs), then the
-    installer's locations, then ``$HERMES_HOME/bin``. No Windows build."""
+    installer's locations, then ``$SYNAPSE_HOME/bin``. No Windows build."""
     if os.name == "nt":
         logger.debug("Lightpanda has no Windows build")
         return None
@@ -92,19 +92,19 @@ def _pick_free_loopback_port() -> int:
 
 
 def _state_dir() -> Path:
-    from hermes_constants import get_hermes_home
-    path = Path(get_hermes_home()) / "cache" / "browser-use" / "lightpanda"
+    from synapse_constants import get_synapse_home
+    path = Path(get_synapse_home()) / "cache" / "browser-use" / "lightpanda"
     path.mkdir(parents=True, exist_ok=True)
     return path
 
 
 def _http_cache_dir() -> Path:
-    """Filesystem HTTP cache shared by every Lightpanda this Hermes spawns.
+    """Filesystem HTTP cache shared by every Lightpanda this Synapse spawns.
 
     Shared rather than per-session so a cached asset survives session churn.
     Lightpanda holds it in sqlite (WAL) with a best-effort write path, and
     ``--http-cache-entry-limit`` (upstream default 1000, not passed here)
-    bounds it without Hermes managing eviction.
+    bounds it without Synapse managing eviction.
     """
     path = _state_dir() / "http-cache"
     path.mkdir(parents=True, exist_ok=True)
@@ -143,7 +143,7 @@ def _browser_env() -> dict:
 
 def _cdp_ready(url: str, timeout: float = 0.2) -> bool:
     try:
-        from hermes_cli.browser_connect import is_browser_debug_ready
+        from synapse_cli.browser_connect import is_browser_debug_ready
         return is_browser_debug_ready(url, timeout=timeout)
     except Exception as e:
         logger.debug("CDP readiness probe failed for %s: %s", url, e)
@@ -190,7 +190,7 @@ def _write_record(server: LightpandaServer) -> None:
     record = {"pid": server.proc.pid, "port": server.port, "owner_pid": os.getpid(),
               "start_time": server.start_time, "started_at": time.time()}
     try:
-        # Temp + rename: an orphan sweep (another Hermes, or a cleanup thread) unlinks a record it
+        # Temp + rename: an orphan sweep (another Synapse, or a cleanup thread) unlinks a record it
         # cannot parse, so a torn in-place write would drop a live server's record.
         atomic_json_write(_state_dir() / f"{server.session_name}.json", record, indent=None)
     except OSError as e:
@@ -204,7 +204,7 @@ def launch_lightpanda(session_name: str, *, block_private_networks: bool = False
     if not binary:
         if os.name == "nt":
             return None, ("browser.engine is 'lightpanda' but Lightpanda has no Windows "
-                          "build. Set browser.engine to auto (or run Hermes under WSL2).")
+                          "build. Set browser.engine to auto (or run Synapse under WSL2).")
         return None, ("browser.engine is 'lightpanda' but no lightpanda binary was found on PATH, ~/.lightpanda "
                       f"or ~/.local/bin. {LIGHTPANDA_INSTALL_HINT}, or set browser.engine to auto.")
 
@@ -218,7 +218,7 @@ def launch_lightpanda(session_name: str, *, block_private_networks: bool = False
     try:
         with open(log_path, "wb") as log_file:
             proc = subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                                    # detached-spawn: ok — a crashed owner's server is reaped from its state record by the next Hermes (reap_orphaned_lightpanda); owning it is a follow-up with the launcher's Chromium
+                                    # detached-spawn: ok — a crashed owner's server is reaped from its state record by the next Synapse (reap_orphaned_lightpanda); owning it is a follow-up with the launcher's Chromium
                                     stderr=log_file, env=_browser_env(), start_new_session=True)
     except (OSError, subprocess.SubprocessError) as e:
         return None, f"Failed to launch lightpanda serve ({binary}): {e}"
@@ -304,7 +304,7 @@ def _is_lightpanda_process(pid: int, port, start_time) -> bool:
 
 
 def reap_orphaned_lightpanda() -> int:
-    """Kill ``lightpanda serve`` processes whose owning Hermes is gone; return the count. A live owner is
+    """Kill ``lightpanda serve`` processes whose owning Synapse is gone; return the count. A live owner is
     never touched; a PID is only signalled after psutil confirms it is still ``lightpanda serve`` on the recorded port."""
     try:
         state_dir = _state_dir()
@@ -356,7 +356,7 @@ def lightpanda_engine_status() -> tuple[bool, str]:
 
     ``(False, "")`` when the engine isn't lightpanda; else the reason names the setting shadowing it, in
     session-creation precedence, with config-only gates (no network I/O) for ``/browser status`` and
-    ``hermes doctor``."""
+    ``synapse doctor``."""
     if not using_lightpanda_engine():
         return False, ""
     from browser.session_cdp import get_cdp_override_raw
@@ -376,4 +376,4 @@ def lightpanda_engine_status() -> tuple[bool, str]:
     from tools.browser_use_cli import _read_browser_cfg, is_legacy_browser_use_cloud_config
     if is_legacy_browser_use_cloud_config(_read_browser_cfg()):
         return False, "Browser Use cloud (BROWSER_USE_API_KEY) is selected"
-    return True, "Hermes spawns `lightpanda serve` per browser session"
+    return True, "Synapse spawns `lightpanda serve` per browser session"

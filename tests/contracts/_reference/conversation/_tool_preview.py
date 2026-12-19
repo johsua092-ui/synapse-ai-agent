@@ -20,7 +20,7 @@ from persistence.conversation.messages import (
 )
 from session_rules.turns import tool_call_id_variants, tool_result_id_variants
 
-# The agent-delivery command (``hermes -p <agent> chat -q "Message from ..."``); SQLite matches it with LIKE.
+# The agent-delivery command (``synapse -p <agent> chat -q "Message from ..."``); SQLite matches it with LIKE.
 _DELIVERY_COMMAND_RE = re.compile(r"-p\s+.*chat.*-q\s+.*Message from", re.IGNORECASE | re.DOTALL)
 
 

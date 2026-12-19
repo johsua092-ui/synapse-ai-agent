@@ -4,7 +4,7 @@ import { useLocation, useNavigate } from 'react-router'
 
 import { capabilityScoped } from '@/api/client'
 import { Button } from '@/components/ui/button'
-import type { HermesGateway, ProfileScope } from '@/hermes'
+import type { SynapseGateway, ProfileScope } from '@/synapse'
 import { useI18n } from '@/i18n'
 import { $freeTierStatus } from '@/store/free-tier'
 import { $freeTierSignIn, $openAppWindows } from '@/store/free-tier-sign-in'
@@ -48,7 +48,7 @@ import type { AccountRow, ConnectorCardModel, ConnectorsFilter } from './types'
 const toolsListKey = (card: ConnectorCardModel) => (card.residency === 'local' ? localServerName(card) : card.slug)
 
 export interface ConnectorsTabProps {
-  gateway: HermesGateway | null
+  gateway: SynapseGateway | null
   profile: ProfileScope
   agentControls?: boolean
   /** The agent whose connectors these are, where the page can show more than one agent's. */

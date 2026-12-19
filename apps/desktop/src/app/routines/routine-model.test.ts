@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import type { CronJob, CronRunRow } from '@/hermes'
+import type { CronJob, CronRunRow } from '@/synapse'
 
 import {
   deliveryTargets,

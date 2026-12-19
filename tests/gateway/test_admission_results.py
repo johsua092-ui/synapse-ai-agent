@@ -70,7 +70,7 @@ async def test_a_turn_that_failed_before_running_settles_failed_on_every_surface
     from gateway.session_authority import LiveSession, SessionAuthority
     from gateway.session_contract import SessionActor, SessionRef, Submission
 
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SYNAPSE_HOME', str(tmp_path))
     db = storage_handle(tmp_path)
     seed_session(db, 's', 'telegram')
     gateway = object.__new__(GatewayRunner)
@@ -110,7 +110,7 @@ async def test_a_turn_that_failed_before_running_settles_failed_on_every_surface
 @pytest.mark.parametrize('text,outcome', [('do the work', 'failed'), ('/status', 'completed')],
                          ids=['refused-prompt', 'command-answer'])
 async def test_a_finite_prompt_answered_without_running_settles_failed(tmp_path, monkeypatch, text, outcome):
-    """``hermes chat -q`` exits on the committed outcome. A handler that answers a finite prompt
+    """``synapse chat -q`` exits on the committed outcome. A handler that answers a finite prompt
     with a notice and never runs the turn (drain gate, lease timeout, any stub refusal) did not do
     the asked work, so the admission settles failed and the CLI exits non-zero; a finite slash
     command's reply IS its answer and still completes."""
@@ -121,9 +121,9 @@ async def test_a_finite_prompt_answered_without_running_settles_failed(tmp_path,
     from gateway.session_authority import LiveSession, SessionAuthority
     from gateway.session_contract import SessionActor, SessionRef, Submission
     from gateway.session_results import admission_result
-    from hermes_cli.turn_exit import turn_exit_code
+    from synapse_cli.turn_exit import turn_exit_code
 
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SYNAPSE_HOME', str(tmp_path))
     db = storage_handle(tmp_path)
     seed_session(db, 's', 'cli')
 

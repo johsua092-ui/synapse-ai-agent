@@ -29,7 +29,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(REPO))
 
-os.environ.setdefault("HERMES_HOME", tempfile.mkdtemp(prefix="hermes-bench-home-"))
+os.environ.setdefault("SYNAPSE_HOME", tempfile.mkdtemp(prefix="synapse-bench-home-"))
 
 
 class CollectTransport:
@@ -110,7 +110,7 @@ def main() -> int:
     server_mod: Any = server
     server_mod._emit = lambda *a, **k: False
 
-    home = Path(os.environ["HERMES_HOME"])
+    home = Path(os.environ["SYNAPSE_HOME"])
     home.mkdir(parents=True, exist_ok=True)
 
     content_b64 = base64.b64encode(png_bytes(args.kb)).decode("ascii")

@@ -1,6 +1,6 @@
 /**
- * Wire-shape tests for the Hermes Desktop ⇄ portal OAuth client
- * (`hermes-desktop`). Every literal here is pinned by the locked contract
+ * Wire-shape tests for the Synapse Desktop ⇄ portal OAuth client
+ * (`synapse-desktop`). Every literal here is pinned by the locked contract
  * (specs/desktop-native-cloud-login/contract.md §1, §2, §3, §5); a failure
  * means the desktop drifted from what the portal accepts.
  */
@@ -43,7 +43,7 @@ test('§1 authorize URL carries exactly the contract params (client_id, S256, sc
   expect(`${parsed.origin}${parsed.pathname}`).toBe(`${PORTAL}/oauth/authorize`)
   expect(Object.fromEntries(parsed.searchParams)).toEqual({
     response_type: 'code',
-    client_id: 'hermes-desktop',
+    client_id: 'synapse-desktop',
     redirect_uri: 'http://127.0.0.1:53123/callback',
     state: 'STATE123',
     code_challenge: 'CHALLENGE_b64url',
@@ -77,7 +77,7 @@ test('§2 code → token body is exactly the contract fields, incl. redirect_uri
     authorizationCodeGrant({ code: 'CODE', codeVerifier: 'VERIFIER', redirectUri: 'http://127.0.0.1:53123/callback' })
   ).toEqual({
     grant_type: 'authorization_code',
-    client_id: 'hermes-desktop',
+    client_id: 'synapse-desktop',
     code: 'CODE',
     code_verifier: 'VERIFIER',
     redirect_uri: 'http://127.0.0.1:53123/callback'
@@ -87,7 +87,7 @@ test('§2 code → token body is exactly the contract fields, incl. redirect_uri
 test('§3 refresh body is exactly the contract fields', () => {
   expect(refreshTokenGrant('RT-1')).toEqual({
     grant_type: 'refresh_token',
-    client_id: 'hermes-desktop',
+    client_id: 'synapse-desktop',
     refresh_token: 'RT-1'
   })
 })
@@ -95,7 +95,7 @@ test('§3 refresh body is exactly the contract fields', () => {
 test('§5 token-exchange body is exactly the contract literals', () => {
   expect(agentTokenExchangeGrant({ subjectToken: 'DESKTOP_AT', agentId: 'agt_123' })).toEqual({
     grant_type: 'urn:ietf:params:oauth:grant-type:token-exchange',
-    client_id: 'hermes-desktop',
+    client_id: 'synapse-desktop',
     subject_token: 'DESKTOP_AT',
     subject_token_type: 'urn:ietf:params:oauth:token-type:access_token',
     audience: 'agent:agt_123'
@@ -169,7 +169,7 @@ test('oauthErrorCode reads the RFC 6749 error code off a thrown HTTP error', () 
 })
 
 test('portalTokenOrgId reads org_id from the access token for display only', () => {
-  expect(portalTokenOrgId(jwt({ org_id: 'org_9', client_id: 'hermes-desktop' }))).toBe('org_9')
+  expect(portalTokenOrgId(jwt({ org_id: 'org_9', client_id: 'synapse-desktop' }))).toBe('org_9')
   expect(portalTokenOrgId('not-a-jwt')).toBeNull()
   expect(portalTokenOrgId(jwt({ sub: 'u' }))).toBeNull()
 })

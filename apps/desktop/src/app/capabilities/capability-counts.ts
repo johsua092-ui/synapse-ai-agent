@@ -2,7 +2,7 @@ import { useStore } from '@nanostores/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { $pluginRecords } from '@/contrib/plugins-store'
-import { getMessagingPlatforms, type ProfileScope, profileScopeKey } from '@/hermes'
+import { getMessagingPlatforms, type ProfileScope, profileScopeKey } from '@/synapse'
 import { getServers, serverEnabled } from '@/lib/mcp-servers'
 import {
   $agentPlugins,
@@ -15,7 +15,7 @@ import {
 import { $platformsChangeTick } from '@/store/live-sync'
 import { $gatewayState } from '@/store/session'
 
-import { useHermesConfigRecord } from '../hooks/use-config-record'
+import { useSynapseConfigRecord } from '../hooks/use-config-record'
 import { useSettingsOwner } from '../settings/profile-scope'
 import { useSettingsGatewayRequest } from '../settings/settings-owner-request'
 
@@ -43,7 +43,7 @@ export interface CapabilityCount {
 export function useConnectorsCount(scope: ProfileScope, enabled = true, providerApps = false): CapabilityCount {
   const list = useConnectorsListQuery(scope, enabled)
   const providers = useProviderApps(scope, enabled && providerApps)
-  const config = useHermesConfigRecord(scope ?? undefined, enabled)
+  const config = useSynapseConfigRecord(scope ?? undefined, enabled)
   const pluginServers = usePluginServers(scope, enabled)
 
   const retry = () => {

@@ -22,8 +22,8 @@ def adapter_persistence(adapter, home=None):
     ``_session_db`` override when that is a handle; :func:`close_cached_stores` closes the adapter's. None without a
     store or beside an override that is not a handle."""
     if home is None:
-        from hermes_constants import get_hermes_home
-        home = get_hermes_home()
+        from synapse_constants import get_synapse_home
+        home = get_synapse_home()
     if adapter.gateway_runner is not None:
         from gateway.session_authorities import authority_for_home
         authority = authority_for_home(adapter.gateway_runner, home)
@@ -175,7 +175,7 @@ async def read_session_single_message_response(adapter, request, *, error_respon
     if row is None:
         return error_response("Message not found", 404, code="message_not_found")
     return json_response({
-        "object": "hermes.message",
+        "object": "synapse.message",
         "session_id": resolved_id,
         "data": adapter._message_response(row.as_wire_row()),
     })

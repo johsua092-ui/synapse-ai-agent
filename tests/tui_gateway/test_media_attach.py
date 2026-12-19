@@ -14,7 +14,7 @@ from tui_gateway import server
 
 @pytest.fixture
 def session(tmp_path, monkeypatch):
-    monkeypatch.setattr(server, "_hermes_home", tmp_path)
+    monkeypatch.setattr(server, "_synapse_home", tmp_path)
     workspace = tmp_path / "workspace"
     workspace.mkdir()
     record = {

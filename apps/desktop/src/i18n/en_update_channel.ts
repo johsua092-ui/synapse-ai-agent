@@ -9,7 +9,7 @@ export const enUpdateChannel: UpdateChannelCopy = {
   main: 'Every commit',
   stableConfirmTitle: 'Switch to stable releases?',
   stableConfirmBody:
-    'Hermes will move to the latest published release, which can be older than the code you run now. Data written by newer code may not read correctly, so back it up first.',
+    'Synapse will move to the latest published release, which can be older than the code you run now. Data written by newer code may not read correctly, so back it up first.',
   stableConfirm: 'Switch to stable',
   failed: 'Could not change the update channel',
   detailsLabel: 'Channel',
@@ -18,9 +18,9 @@ export const enUpdateChannel: UpdateChannelCopy = {
   latestRelease: (v: string) => `You’re on the latest stable release (${v}).`,
   rollbackTitle: (v: string) => `Back to release ${v}`,
   rollbackBody: (v: string) =>
-    `This build is newer than release ${v}. Installing it moves Hermes back to that release.`,
+    `This build is newer than release ${v}. Installing it moves Synapse back to that release.`,
   heldBody: (v: string) =>
-    `This build is newer than release ${v}. Your sessions already use a gateway runtime that ${v} cannot open, so Hermes stays on this build until a newer release ships.`,
+    `This build is newer than release ${v}. Your sessions already use a gateway runtime that ${v} cannot open, so Synapse stays on this build until a newer release ships.`,
   rollbackAction: (v: string) => `Roll back to ${v}`,
   allChanges: 'See all changes',
   packagedStableDescription:

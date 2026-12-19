@@ -18,7 +18,7 @@ from typing import Any, Callable, Dict, Iterable, List, Optional, Set
 import psutil
 
 from agent.secret_scope import reset_secret_scope
-from hermes_constants import get_hermes_home
+from synapse_constants import get_synapse_home
 from tools.mcp import elicitation as _sampling
 from tools.mcp import errors as _errors
 from tools.mcp import events as _events
@@ -27,7 +27,7 @@ from tools.mcp import models as _models
 from tools.mcp import runtime as _lifecycle
 from tools.mcp import transport as _mcp_config
 from tools.mcp import transport as _transport
-from tools.mcp.auth import HermesTokenStorage, _oauth_interactive_enabled
+from tools.mcp.auth import SynapseTokenStorage, _oauth_interactive_enabled
 from tools.mcp.auth.flows import contextvar_set
 from tools.mcp.elicitation import ElicitationHandler, SamplingHandler
 from tools.mcp.structured_output import install_lenient_output_validation
@@ -169,7 +169,7 @@ class MCPServerTask:
         self._rpc_lock = asyncio.Lock()
         self._pending_refresh_tasks: set[asyncio.Task] = set()
         # contextvars snapshot inside session.call_tool(): the SDK runs elicitation/create on a
-        # task that does not inherit HERMES_SESSION_PLATFORM, so the callback replays this.
+        # task that does not inherit SYNAPSE_SESSION_PLATFORM, so the callback replays this.
         self._pending_call_context: Optional[contextvars.Context] = None
         self._pending_call_callbacks: tuple = ()
         self._lifecycle_started_at = self._last_tool_call_at = time.monotonic()
@@ -849,7 +849,7 @@ class MCPServerTask:
             if _errors._is_auth_error(root):
                 detail = (
                     f"authentication, parking until credentials change; re-authenticate with "
-                    f"`hermes mcp login {self.name}`"
+                    f"`synapse mcp login {self.name}`"
                 )
             elif isinstance(root, _errors.McpCredentialsRejectedError):
                 detail = "connection: credentials rejected, parking until they change"
@@ -871,7 +871,7 @@ class MCPServerTask:
                 logger.warning(
                     "MCP server '%s' failed initial connection after %d attempts and is marked single_instance; "
                     "another process likely holds its resource, parking quietly "
-                    "(no self-probe; an explicit `hermes mcp` refresh or reconnect revives it): %s: %s",
+                    "(no self-probe; an explicit `synapse mcp` refresh or reconnect revives it): %s: %s",
                     self.name,
                     _models._MAX_INITIAL_CONNECT_RETRIES,
                     type(root).__name__,
@@ -940,7 +940,7 @@ class MCPServerTask:
 
     def _arm_auth_park(self, root: BaseException) -> None:
         if self._auth_type == "oauth" and _errors._is_auth_error(root):
-            storage = HermesTokenStorage(self.name, hermes_home=get_hermes_home())
+            storage = SynapseTokenStorage(self.name, synapse_home=get_synapse_home())
             self._auth_park = (storage, storage.credential_stamp())
 
     def _arm_header_auth_park(self, root: BaseException) -> None:
@@ -1022,11 +1022,11 @@ class MCPServerTask:
         return caps is None or getattr(caps, "tools", None) is not None
 
     def _session_kwargs(self) -> dict:
-        from hermes_cli.version_info import get_version_info  # health: allow PLC0415 -- avoid startup import of CLI version helper
+        from synapse_cli.version_info import get_version_info  # health: allow PLC0415 -- avoid startup import of CLI version helper
         from mcp.types import Implementation  # health: allow PLC0415 -- keep mcp SDK lazy on startup
 
         kwargs: dict = {
-            "client_info": Implementation(name="hermes-agent", version=get_version_info().base_version),
+            "client_info": Implementation(name="synapse-agent", version=get_version_info().base_version),
             "message_handler": self._make_message_handler(),
             "logging_callback": self._make_logging_callback(),
         }
@@ -1066,7 +1066,7 @@ class MCPServerTask:
         offered = LATEST_HANDSHAKE_VERSION
         build_caps = getattr(session, "_build_capabilities", None)
         capabilities = build_caps(offered) if callable(build_caps) else types.ClientCapabilities()
-        client_info = getattr(session, "_client_info", None) or types.Implementation(name="hermes-agent", version="0")
+        client_info = getattr(session, "_client_info", None) or types.Implementation(name="synapse-agent", version="0")
         result = await session.send_request(
             types.InitializeRequest(params=types.InitializeRequestParams.model_validate({
                 "protocolVersion": offered, "capabilities": capabilities, "clientInfo": client_info,
@@ -1251,7 +1251,7 @@ class MCPServerTask:
             command=command, args=args, env=safe_env or None, cwd=stdio_cwd, encoding_error_handler="replace",
         )
         try:
-            from hermes_cli.process_identity import attach_self_to_kill_on_close_job  # health: allow PLC0415 -- Windows-only lazy helper
+            from synapse_cli.process_identity import attach_self_to_kill_on_close_job  # health: allow PLC0415 -- Windows-only lazy helper
             attach_self_to_kill_on_close_job()
         except Exception:
             logger.debug("job-object self-attach failed before stdio spawn", exc_info=True)
@@ -1385,7 +1385,7 @@ async def _preflight_stdio_command(server_name: str, command: str, args: list) -
         raise ValueError(f"MCP server '{server_name}': {malware_error}")
 
     # npx resolves the package and then FORKS, staying resident as the real server's parent for
-    # nothing (~48 MB per server, measured). Hermes already supervises the child (shared death
+    # nothing (~48 MB per server, measured). Synapse already supervises the child (shared death
     # supervisor), so a cached package is spawned directly; a cache miss leaves npx untouched.
     if os.path.basename(command).lower().startswith("npx"):
         # A sealed Windows payload's own npx cannot start its node through cmd.exe.
@@ -1447,11 +1447,11 @@ def _sdk_unavailable_error(server_name: str) -> ImportError:
         return ImportError(
             f"MCP server '{server_name}' requires the 'mcp' Python SDK, but importing it "
             f"failed ({_MCP_SDK_IMPORT_ERROR}). It is retried on the next connect; if this persists, "
-            "run `hermes pm repair`."
+            "run `synapse pm repair`."
         )
     return ImportError(
         f"MCP server '{server_name}' requires the 'mcp' Python SDK, but it is not "
-        "installed. Run `hermes setup` to install MCP support, then retry."
+        "installed. Run `synapse setup` to install MCP support, then retry."
     )
 
 

@@ -140,7 +140,7 @@ def _missing_session_cwd_error(cwd: str, path: str) -> str:
 
 
 def _bundled_rg() -> Optional[str]:
-    """Hermes's pinned ripgrep, forward-slashed for the shell transports, or None."""
+    """Synapse's pinned ripgrep, forward-slashed for the shell transports, or None."""
     try:
         installed = pm.installed_package("ripgrep")
     except (OSError, RuntimeError, ValueError):
@@ -156,7 +156,7 @@ _SEARCH_OUTPUT_RE = re.compile(r'^([A-Za-z]:)?[^\s:][^\n]*?[:\-]\d|^[^\s:][^\s]*
 
 # Prefixed to every STDOUT line of a files_only search (before stderr joins it), so a
 # file name of any shape is told apart from a diagnostic or banner without guessing.
-_FILE_ROW_MARK = "@hermes-file@ "
+_FILE_ROW_MARK = "@synapse-file@ "
 
 
 def _mark_rows(row_mark: str) -> str:
@@ -694,8 +694,8 @@ class Searcher:
         # Record the group at spawn, as LocalEnvironment._run_bash does: rg can exit between the
         # poll and the kill below, and on macOS a not-yet-reaped child has no pgid any more. It is
         # rg's pid by construction (start_new_session), never a getpgid read-back that same race loses.
-        proc._hermes_pgid = proc.pid  # ty: ignore[missing-attribute]  # dynamic pgid metadata read by _kill_process_group_posix
-        proc._hermes_pgid_start = get_process_start_time(proc.pid)  # ty: ignore[missing-attribute]  # dynamic pgid start time read by _kill_process_group_posix
+        proc._synapse_pgid = proc.pid  # ty: ignore[missing-attribute]  # dynamic pgid metadata read by _kill_process_group_posix
+        proc._synapse_pgid_start = get_process_start_time(proc.pid)  # ty: ignore[missing-attribute]  # dynamic pgid start time read by _kill_process_group_posix
 
         # Drain on a thread so a silent rg (huge tree, no hits yet) cannot pin the
         # caller past the deadline or past a /stop; the waiter below owns both.
@@ -847,7 +847,7 @@ class Searcher:
         return f"\\( {terms} \\) -prune"
 
     def _root_under_hidden_dir(self, path: str) -> bool:
-        """True when the search root or any ancestor is dot-named (``~/.hermes/skills``)."""
+        """True when the search root or any ancestor is dot-named (``~/.synapse/skills``)."""
         root = _normalized_filename_search_root(self.shell.env, path or ".", self.shell.init_cwd)
         return any(part.startswith(".") and part not in (".", "..") for part in root.replace("\\", "/").split("/"))
 
@@ -1549,7 +1549,7 @@ class Searcher:
         protected_paths = self._protected_prune_paths(path)
         # grep applies --exclude-dir='.*' to the command-line root too (GNU grep: to
         # every component of it), so a search rooted under a hidden dir such as
-        # ~/.hermes returns nothing (#18473); find's -prune only sees descendants.
+        # ~/.synapse returns nothing (#18473); find's -prune only sees descendants.
         if protected_paths or self._root_under_hidden_dir(path):
             return self._search_with_grep_pruned(
                 pattern, path, file_glob, limit, offset, output_mode, context, protected_paths)

@@ -1,4 +1,4 @@
-import type { CronJob, CronRunRow, SessionInfo } from '@/hermes'
+import type { CronJob, CronRunRow, SessionInfo } from '@/synapse'
 
 import { parseCronDeliveryTargets } from '../cron/cron-job-model'
 import { jobDeliveryFailed, jobLastRunFailed, jobState, jobTitle, nextRunOverdueMs } from '../cron/job-state'

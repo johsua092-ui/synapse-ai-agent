@@ -1,14 +1,14 @@
 name: smriti
 repo: https://github.com/vn-envy/Smriti
 sha: 7735717795f53841c542fd40049a409627035774
-subdir: hermes-plugin
+subdir: synapse-plugin
 description: >-
   Local personal memory with dated facts, scoped corrections, and source records
   you can retrieve from any compatible MCP client.
 maintainer: vn-envy
 tier: community
 category: memory
-requires_hermes: ">=0.23.0"
+requires_synapse: ">=0.23.0"
 version: "0.1.0"
 platforms: [macos]
 capabilities:

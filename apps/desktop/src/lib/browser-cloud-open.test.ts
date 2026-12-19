@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
-import { cloudSignInIpcSentinel, unwrapCloudSignInIpc } from '@hermes/shared'
+import { cloudSignInIpcSentinel, unwrapCloudSignInIpc } from '@synapse/shared'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import { setApiRequestConnection, setApiRequestProfile } from '@/api/client'
-import type { HermesApiRequest } from '@/global'
+import type { SynapseApiRequest } from '@/global'
 import { $notifications, clearNotifications, notifyError } from '@/store/notifications'
 import { $desktopOnboarding, closeManualOnboarding } from '@/store/onboarding'
 
@@ -51,7 +51,7 @@ const refusalBody = (reason = 'insufficient_scope') =>
 // The serving gateway's relay marks its OWN refusals (webapp_relay_proxy.RELAY_REFUSAL_HEADER).
 const refused = (reason = 'insufficient_scope') =>
   new Response(refusalBody(reason), {
-    headers: { 'X-Hermes-Relay-Refusal': 'cloud_signin_required' },
+    headers: { 'X-Synapse-Relay-Refusal': 'cloud_signin_required' },
     status: 409
   })
 
@@ -102,8 +102,8 @@ it('waits out a sleeping Cloud machine’s cold start past the socket’s 15 s b
 it('turns the relay’s refused Nous login into a sign-in on the serving gateway, whichever connection is shown', async () => {
   const { relays } = relaysAnswering(() => Promise.resolve(refused()))
 
-  const api = vi.fn(async (_request: HermesApiRequest) => ({ providers: [] }))
-  vi.stubGlobal('hermesDesktop', { api })
+  const api = vi.fn(async (_request: SynapseApiRequest) => ({ providers: [] }))
+  vi.stubGlobal('synapseDesktop', { api })
   setApiRequestConnection('box')
   setApiRequestProfile('coder')
 
@@ -169,7 +169,7 @@ it('stops the open on this page’s own expired sign-in instead of dialing on', 
     Promise.resolve(new Response(JSON.stringify({ error: 'session_expired', login_url: '/login' }), { status: 401 }))
   )
 
-  window.addEventListener('hermes:browser-reauth-required', event => event.preventDefault(), { once: true })
+  window.addEventListener('synapse:browser-reauth-required', event => event.preventDefault(), { once: true })
   await relays.gateways()
   await expect(reachCloudMachine(relays, 'owl')).rejects.toBeInstanceOf(BrowserReauthRequiredError)
 })
@@ -243,7 +243,7 @@ it('never reads marker text from a remote answer as a Cloud sign-in refusal', as
 
   const body = refusalBody()
   expect(cloudSignInRefusalOf(new Error(body))).toBeNull()
-  expect(cloudSignInRefusalOf(new Error(`Error invoking remote method 'hermes:api': Error: 409: ${body}`))).toBeNull()
+  expect(cloudSignInRefusalOf(new Error(`Error invoking remote method 'synapse:api': Error: 409: ${body}`))).toBeNull()
   expect(cloudSignInRefusalOf(desktopRefusal())).toMatchObject({ connectionId: 'owl' })
 })
 

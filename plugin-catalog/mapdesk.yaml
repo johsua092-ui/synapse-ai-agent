@@ -1,9 +1,9 @@
 name: mapdesk
 title: MapDesk
-repo: https://github.com/mackydubzz/hermes-mapdesk
+repo: https://github.com/mackydubzz/synapse-mapdesk
 sha: eaaea7102e5d6396840850ee968fe46aea025f41
 description: >-
-  A GIS workspace inside Hermes Desktop. Import GeoJSON, CSV, KML/KMZ, GPX,
+  A GIS workspace inside Synapse Desktop. Import GeoJSON, CSV, KML/KMZ, GPX,
   XLSX, zipped shapefiles and bounded public ArcGIS layers; style, query and
   select layers; run geodesic buffer, dissolve, clip, centroid, hull and
   points-in-polygon analysis; export GeoPackage, shapefile, KMZ, GeoJSON, CSV
@@ -19,17 +19,17 @@ description: >-
 maintainer: mackydubzz
 tier: community
 category: desktop
-requires_hermes: ">=0.23.0"
+requires_synapse: ">=0.23.0"
 version: "0.3.0"
-docs_url: https://github.com/mackydubzz/hermes-mapdesk#readme
+docs_url: https://github.com/mackydubzz/synapse-mapdesk#readme
 readme: true
 platforms: []
 screenshots:
-  - https://raw.githubusercontent.com/mackydubzz/hermes-mapdesk/eaaea7102e5d6396840850ee968fe46aea025f41/docs/screenshots/01-overview.jpg
-  - https://raw.githubusercontent.com/mackydubzz/hermes-mapdesk/eaaea7102e5d6396840850ee968fe46aea025f41/docs/screenshots/02-corridor-analysis.jpg
-  - https://raw.githubusercontent.com/mackydubzz/hermes-mapdesk/eaaea7102e5d6396840850ee968fe46aea025f41/docs/screenshots/03-radius-selection.jpg
+  - https://raw.githubusercontent.com/mackydubzz/synapse-mapdesk/eaaea7102e5d6396840850ee968fe46aea025f41/docs/screenshots/01-overview.jpg
+  - https://raw.githubusercontent.com/mackydubzz/synapse-mapdesk/eaaea7102e5d6396840850ee968fe46aea025f41/docs/screenshots/02-corridor-analysis.jpg
+  - https://raw.githubusercontent.com/mackydubzz/synapse-mapdesk/eaaea7102e5d6396840850ee968fe46aea025f41/docs/screenshots/03-radius-selection.jpg
 known_issues:
-  - Requires Hermes Desktop for the map pane; enable the Desktop component after installation.
+  - Requires Synapse Desktop for the map pane; enable the Desktop component after installation.
 capabilities:
   provides_tools:
     - mapdesk_status

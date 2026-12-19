@@ -18,7 +18,7 @@ import { makeSessionInfo } from '@/test/session-info'
 
 import { PortalSidebar } from './portal-sidebar'
 
-vi.mock('@/plugins/hermes-bots/i18n', async original =>
+vi.mock('@/plugins/synapse-bots/i18n', async original =>
   (await import('@/test/bots-screen-mocks')).botsI18nMock(original)
 )
 

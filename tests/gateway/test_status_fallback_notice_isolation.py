@@ -20,7 +20,7 @@ async def test_status_lookup_leaves_another_turns_fallback_notice_untouched(tmp_
     monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-test")
     runner, db = _runner_with_old_usage(tmp_path)
     runner._resolve_route_context = AsyncMock(return_value=None)
-    pending = ("a turn fell back", {"provider": "nous", "model": "hermes-5"})
+    pending = ("a turn fell back", {"provider": "nous", "model": "synapse-5"})
     set_pending_fallback(*pending)
     seen = []
     real_channel_runtime = prepare._resolve_channel_runtime

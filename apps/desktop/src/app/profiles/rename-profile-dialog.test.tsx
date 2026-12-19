@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 
-import { renameProfile } from '@/hermes'
+import { renameProfile } from '@/synapse'
 import { $hiddenSidebarAgents, agentSidebarKey, setSidebarAgentHidden } from '@/store/agent-sidebar-preferences'
 import { gatewayRouteState, requestGatewayForAgent, retireLocalProfileGateways } from '@/store/gateway'
 import {
@@ -32,7 +32,7 @@ afterEach(() => {
   $portalProjectSessions.set({})
 })
 
-vi.mock('@/hermes', () => ({
+vi.mock('@/synapse', () => ({
   renameProfile: vi.fn(async () => ({ name: 'renamed', ok: true, path: '/x' })),
   setApiRequestProfile: vi.fn()
 }))

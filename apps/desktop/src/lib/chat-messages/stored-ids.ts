@@ -1,4 +1,4 @@
-import type { SessionMessage } from '@/types/hermes'
+import type { SessionMessage } from '@/types/synapse'
 
 // Gateway resume names the physical row `row_id`; REST sends a numeric `id`.
 export const storedRowId = (message: SessionMessage) =>

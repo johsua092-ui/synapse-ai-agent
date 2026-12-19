@@ -135,8 +135,8 @@ def test_the_stable_gate_passes_a_reused_job():
 def _darwin_receipt(commit=COMMIT):
     return {"schema": 2, "tag": "v1.0.2", "commit": commit, "releaseEpoch": EPOCH, "archive": CLAIM,
             "packages": [{"platform": "macos", "arch": "arm64", "tag": "v1.0.2", "commit": commit,
-                          "version": "1.0.2", "teamId": "ABCDE12345", "identity": "com.nous.hermes",
-                          "artifact": {"url": f"{BASE}/releases/tag/{CLAIM}/Hermes-arm64.zip",
+                          "version": "1.0.2", "teamId": "ABCDE12345", "identity": "com.nous.synapse",
+                          "artifact": {"url": f"{BASE}/releases/tag/{CLAIM}/Synapse-arm64.zip",
                                        "sha256": "c" * 64}}]}
 
 
@@ -332,7 +332,7 @@ def test_the_sequencer_judges_a_claim_by_its_newest_run():
 
 # --- a retry run and the auto-waive / failure report (scripts/releases/waiver.py) -------------
 
-LEG = "Install and update E2E / windows: installer-script -> hermes-update (v0.22.0 -> HEAD) / e2e"
+LEG = "Install and update E2E / windows: installer-script -> synapse-update (v0.22.0 -> HEAD) / e2e"
 # A Windows leg that passed beside LEG: auto-waive never empties a platform's update coverage.
 PASSED = "Install and update E2E / windows: installer-script -> installer-script (v0.22.0 -> HEAD) / e2e"
 BUILD = "Build signed release candidates (win32-x64) / bundled win32-x64 (sign)"
@@ -369,7 +369,7 @@ def test_a_retry_run_alone_decides_the_claims_state_and_its_auto_waivers():
                                            "steps": [{"name": "Sign", "conclusion": result}]}) + "\n"
                                for name, result in listings[run_id].items())
             return base(argv)
-        (record,) = discover("example/hermes-agent", run, read_log=lambda job_id: "")
+        (record,) = discover("example/synapse-agent", run, read_log=lambda job_id: "")
         return record
 
     assert state([first])["state"] == "burned"
@@ -410,12 +410,12 @@ def test_a_branch_dispatched_lookalike_run_never_decides_the_claim():
                                        "steps": [{"name": "Sign", "conclusion": result}]}) + "\n"
                            for name, result in listings[run_id].items())
         return base(argv)
-    (record,) = discover("example/hermes-agent", run, read_log=lambda job_id: "")
+    (record,) = discover("example/synapse-agent", run, read_log=lambda job_id: "")
     assert (record["state"], record["run_url"]) == ("burned", "https://example/runs/100")
     rows = [{"databaseId": row["id"], "url": row["html_url"], "headBranch": row["head_branch"],
              "headSha": OTHER, "displayTitle": row["display_title"], "status": "completed",
              "event": "workflow_dispatch", "createdAt": row["created_at"]} for row in (real, lookalike)]
-    found = entrypoint._attempt_run(lambda argv: json.dumps(rows), "example/hermes-agent", claim, COMMIT)
+    found = entrypoint._attempt_run(lambda argv: json.dumps(rows), "example/synapse-agent", claim, COMMIT)
     assert found["databaseId"] == 100
 
 
@@ -433,10 +433,10 @@ def test_retry_admission_reads_only_controller_runs_in_job_pages_github_serves()
             return json.dumps([{"workflow_runs": rows}])
         read.append(endpoint)
         return json.dumps([{"jobs": [{"name": "Full CI pipeline / Run tests (1/6)", "conclusion": "success"}]}])
-    earlier, newest = resume.earlier_results({"GITHUB_REPOSITORY": "example/hermes-agent"}, CLAIM, run)
+    earlier, newest = resume.earlier_results({"GITHUB_REPOSITORY": "example/synapse-agent"}, CLAIM, run)
     assert newest == 100 and earlier["ci"] == "success"
     # 100-job pages of a real release run answer HTTP 502 (waiver.JOBS_PAGE_SIZE).
-    assert read == [f"repos/example/hermes-agent/actions/runs/100/jobs?filter=latest&per_page={waiver.JOBS_PAGE_SIZE}"]
+    assert read == [f"repos/example/synapse-agent/actions/runs/100/jobs?filter=latest&per_page={waiver.JOBS_PAGE_SIZE}"]
 
 
 def test_publish_reads_the_newest_run_of_the_claim():
@@ -445,7 +445,7 @@ def test_publish_reads_the_newest_run_of_the_claim():
     rows = [{"databaseId": run_id, "url": f"https://example/runs/{run_id}", "headBranch": "main", "event": "workflow_dispatch",
              "headSha": OTHER, "displayTitle": stable.claim_run_title(CLAIM), "status": "completed"}
             for run_id in (100, 300, 200)]
-    found = entrypoint._attempt_run(lambda argv: json.dumps(rows), "example/hermes-agent", CLAIM, COMMIT)
+    found = entrypoint._attempt_run(lambda argv: json.dumps(rows), "example/synapse-agent", CLAIM, COMMIT)
     assert found["databaseId"] == 300
 
 
@@ -457,7 +457,7 @@ def test_a_retry_gate_reads_reused_jobs_as_passed_and_auto_waives_a_red_leg(tmp_
              "install-e2e": {"result": "failure"}, "candidates-win32-x64": {"result": "skipped"}}
     env = {"RELEASE_NEEDS": json.dumps(needs), "LANES": json.dumps(lane_set.flags(lane_set.DEFAULT)),
            "POLICY": "stable", "GITHUB_STEP_SUMMARY": str(tmp_path / "summary.md"),
-           "GITHUB_REPOSITORY": "example/hermes-agent", "GITHUB_RUN_ID": "200", "RELEASE_COMMIT": COMMIT,
+           "GITHUB_REPOSITORY": "example/synapse-agent", "GITHUB_RUN_ID": "200", "RELEASE_COMMIT": COMMIT,
            "RELEASE_CLAIM_TAG": "rc.1-v0.22.1", "FAILURE_REPORT_DIR": str(tmp_path / "report")}
 
     def run(argv):

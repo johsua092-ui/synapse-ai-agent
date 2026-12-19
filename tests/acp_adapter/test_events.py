@@ -299,7 +299,7 @@ class TestToolCallsAlwaysReachATerminalStatus:
         assert ids == {} and meta == {}
 
     def test_same_name_calls_finishing_in_reverse_order_each_close_their_own_call(self, mock_conn, event_loop_fixture):
-        """Parallel same-name calls can complete in either order: the Hermes call id, not the per-name
+        """Parallel same-name calls can complete in either order: the Synapse call id, not the per-name
         FIFO, picks the ACP call a completion closes."""
         ids, meta = {}, {}
         progress = make_tool_progress_cb(mock_conn, "s", event_loop_fixture, ids, meta)

@@ -3,7 +3,7 @@
 The bridge can surface one human as a LID (``999...@lid``) or a phone JID
 (``1555...@s.whatsapp.net``) within one conversation. Authorisation (:mod:`gateway.run`) and
 session keys (:mod:`gateway.session`) both resolve aliases here so they never drift apart;
-plugins should use :func:`canonical_whatsapp_identifier` to line up with Hermes' session keys.
+plugins should use :func:`canonical_whatsapp_identifier` to line up with Synapse' session keys.
 """
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ import os
 import re
 from pathlib import Path
 
-from hermes_constants import get_hermes_dir, get_hermes_home, get_routing_process_hermes_home
+from synapse_constants import get_synapse_dir, get_synapse_home, get_routing_process_synapse_home
 
 logger = logging.getLogger(__name__)
 
@@ -39,12 +39,12 @@ def _lid_mapping_session_dir(bridge_home: Path | None) -> Path:
     active profile's bridge, else the launch home's, which serves a routed profile with no bridge of its
     own (#135139). Never a union of stores: two stores that disagree about a LID would make both numbers
     aliases of it, and a stale profile-local file could then authorize the wrong number."""
-    homes = (bridge_home,) if bridge_home is not None else (get_hermes_home(), get_routing_process_hermes_home())
+    homes = (bridge_home,) if bridge_home is not None else (get_synapse_home(), get_routing_process_synapse_home())
     for home in homes:
         registered = _BRIDGE_SESSION_DIRS.get(_home_key(home))
         if registered is not None:
             return registered
-    return get_hermes_dir("platforms/whatsapp/session", "whatsapp/session", home=homes[-1])
+    return get_synapse_dir("platforms/whatsapp/session", "whatsapp/session", home=homes[-1])
 
 
 # WhatsApp JIDs are numeric (or plus-prefixed) with ``@``/``.``/``:`` separators.

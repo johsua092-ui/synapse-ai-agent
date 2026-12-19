@@ -34,7 +34,7 @@ _SILENT_BACKGROUND_HINT = (
 # Detector is deliberately narrow: the canonical column-2 awk poller is fine.
 _HOMEBREW_CI_POLLER_HINT = (
     'This looks like a homebrewed CI poller built from `gh pr view --json statusCheckRollup` '
-    'and/or `gh pr checks | jq`. That shape has burned us repeatedly in hermes-agent dev work '
+    'and/or `gh pr checks | jq`. That shape has burned us repeatedly in synapse-agent dev work '
     '(PRs #31329, #31448, #31695, #31709, #31745, #32264, #33131) — stdout buffering kills '
     'output capture, jq null-key edge cases silently exit the loop, conclusion-vs-status field '
     'confusion exits early with bogus all-green verdicts, TTY-only summary banners never '
@@ -42,7 +42,7 @@ _HOMEBREW_CI_POLLER_HINT = (
     'exit-code-driven `gh pr checks $PR >/dev/null` (rc 0 = green, 8 = pending, else fail) for '
     'exit-on-first-fail behavior, or the column-2 awk-on-tabs poller (`awk -F"\\t" '
     '"$2==\\"pending\\""`) for sharded matrices. Load '
-    "skill_view(name='github/hermes-agent-dev', file_path='references/green-ci-policy.md') for "
+    "skill_view(name='github/synapse-agent-dev', file_path='references/green-ci-policy.md') for "
     'the verbatim snippets. If you must roll a custom loop with rich structured output, write '
     "each tick to a known file (`tee -a $TMPDIR/ci.log`) and rely on `process_manage(action='log')` to "
     'read THAT file — do not rely on background-process stdout capture for line-buffered shell '
@@ -51,13 +51,13 @@ _HOMEBREW_CI_POLLER_HINT = (
 
 # A foreground call whose only backgrounding was a trailing `&` is spawned as background=true.
 _AUTO_BACKGROUND_NOTE = (
-    "Ran in the background (the trailing & was converted to background=true; Hermes tracks the "
+    "Ran in the background (the trailing & was converted to background=true; Synapse tracks the "
     "process). Do NOT re-run it. Use process_manage (poll/log/wait/kill, session_id above) to check it."
 )
 
 _ASYNC_UNSUPPORTED_NOTE = (
     'notify_on_complete / watch_patterns are not available in this session — it cannot receive '
-    'an async completion after the turn ends (a one-shot runner such as `hermes -z`, a /bg '
+    'an async completion after the turn ends (a one-shot runner such as `synapse -z`, a /bg '
     'background task, a cron job, a Kanban worker, a hosted agent, or a stateless HTTP endpoint). The process is running in the '
     "background; block on its result with process_manage(action='wait', session_id=..., timeout=120), "
     "repeating the wait while it runs, instead of polling."
@@ -65,21 +65,21 @@ _ASYNC_UNSUPPORTED_NOTE = (
 
 # A finite run's turn waits for its own notify_on_complete processes before it ends.
 _FINITE_DELIVERY_NOTE = (
-    "This is a one-shot run: when you end your turn, Hermes waits for this process and gives you its exit code "
+    "This is a one-shot run: when you end your turn, Synapse waits for this process and gives you its exit code "
     "and output before the run finishes. Do NOT poll it; do other work or end your turn."
 )
 
-# proc_session attribute -> HERMES_SESSION_* env var carrying it.
+# proc_session attribute -> SYNAPSE_SESSION_* env var carrying it.
 _ROUTING_FIELDS = (
-    ("watcher_chat_id", "HERMES_SESSION_CHAT_ID"),
-    ("watcher_user_id", "HERMES_SESSION_USER_ID"),
-    ("watcher_user_name", "HERMES_SESSION_USER_NAME"),
-    ("watcher_thread_id", "HERMES_SESSION_THREAD_ID"),
-    ("watcher_message_id", "HERMES_SESSION_MESSAGE_ID"),
+    ("watcher_chat_id", "SYNAPSE_SESSION_CHAT_ID"),
+    ("watcher_user_id", "SYNAPSE_SESSION_USER_ID"),
+    ("watcher_user_name", "SYNAPSE_SESSION_USER_NAME"),
+    ("watcher_thread_id", "SYNAPSE_SESSION_THREAD_ID"),
+    ("watcher_message_id", "SYNAPSE_SESSION_MESSAGE_ID"),
     # The spawning conversation's session-db id lets the gateway's completion
     # pre-flight drop the notification if the user closed this session (/new)
     # before the process finished, instead of injecting it into the NEW one.
-    ("parent_session_id", "HERMES_SESSION_ID"),
+    ("parent_session_id", "SYNAPSE_SESSION_ID"),
 )
 
 
@@ -93,7 +93,7 @@ def _looks_like_homebrew_ci_poller(command: str) -> bool:
 def _stamp_gateway_routing(proc_session, get_session_env) -> None:
     """Copy the spawning chat's routing metadata onto the process session so
     completion / watch notifications reach the right chat/thread."""
-    platform = get_session_env("HERMES_SESSION_PLATFORM", "")
+    platform = get_session_env("SYNAPSE_SESSION_PLATFORM", "")
     if not platform:
         return
     proc_session.watcher_platform = platform

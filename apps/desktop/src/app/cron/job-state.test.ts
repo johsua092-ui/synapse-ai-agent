@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 
-import type { CronJob } from '@/hermes'
+import type { CronJob } from '@/synapse'
 import { $shellChoice } from '@/store/shell-variant'
 
 import { jobTitle, truncateText } from './job-state'

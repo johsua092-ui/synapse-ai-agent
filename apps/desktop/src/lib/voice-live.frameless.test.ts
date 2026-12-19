@@ -11,7 +11,7 @@ import { type LiveTranscriptFragment, type VoiceLiveHandlers, VoiceLiveSession }
 const FRAMES = {
   delegation: {
     item: {
-      content: [{ text: 'Hey, can you ask Hermes to check what time it is', type: 'input_text' }],
+      content: [{ text: 'Hey, can you ask Synapse to check what time it is', type: 'input_text' }],
       handoff_id: 'handoff_1',
       id: 'item_EuYPXj7G5hQwJJlx3Shdn',
       target: 'client',
@@ -61,7 +61,7 @@ async function connected(protocol: string | undefined, own: Partial<VoiceLiveHan
     configurable: true,
     value: { getUserMedia: async () => ({ getAudioTracks: () => [] }) }
   })
-  Object.defineProperty(window, 'hermesDesktop', {
+  Object.defineProperty(window, 'synapseDesktop', {
     configurable: true,
     value: {
       api: vi.fn(async () => ({
@@ -81,7 +81,7 @@ async function connected(protocol: string | undefined, own: Partial<VoiceLiveHan
 }
 
 afterEach(() => {
-  Reflect.deleteProperty(window, 'hermesDesktop')
+  Reflect.deleteProperty(window, 'synapseDesktop')
   Reflect.deleteProperty(globalThis, 'RTCPeerConnection')
   Reflect.deleteProperty(window.navigator, 'mediaDevices')
 })
@@ -106,7 +106,7 @@ describe('GPT-Live on the ChatGPT sign-in (frameless bidi)', () => {
     receive(FRAMES.user)
     receive(FRAMES.delegation)
     session.speak(FRAMES.delegation.item.id, 'It is 11:42 PM.')
-    session.think(FRAMES.delegation.item.id, 'Hermes is reading the clock.')
+    session.think(FRAMES.delegation.item.id, 'Synapse is reading the clock.')
     receive(FRAMES.user) // a held note goes out when the user talks
     session.instruct('Keep replies short.')
     session.setMuted(true)

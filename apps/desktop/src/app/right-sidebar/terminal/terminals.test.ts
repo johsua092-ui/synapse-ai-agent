@@ -2,7 +2,7 @@
 import { atom } from 'nanostores'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const STORAGE_KEY = 'hermes.desktop.terminals.v1'
+const STORAGE_KEY = 'synapse.desktop.terminals.v1'
 
 async function loadTerminalStore() {
   const $currentCwd = atom('/workspace')
@@ -442,7 +442,7 @@ describe('shared WebGL atlas refresh fan-out', () => {
     // The store subscribes to the main process's powerMonitor broadcast at
     // import time (same pattern as store/power.ts), so the mock must exist
     // before the module loads.
-    window.hermesDesktop = {
+    window.synapseDesktop = {
       onPowerResume: vi.fn((callback: () => void) => {
         powerResumed = callback
 
@@ -471,7 +471,7 @@ describe('shared WebGL atlas refresh fan-out', () => {
       expect(termA.refresh).toHaveBeenCalledTimes(1)
       expect(termB.refresh).toHaveBeenCalledTimes(1)
     } finally {
-      Reflect.deleteProperty(window, 'hermesDesktop')
+      Reflect.deleteProperty(window, 'synapseDesktop')
     }
   })
 })

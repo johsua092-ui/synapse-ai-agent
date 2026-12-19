@@ -15,11 +15,11 @@ from approval.gate import check_dangerous_command, disable_session_yolo, enable_
 
 @pytest.fixture(autouse=True)
 def _clean_yolo_state(monkeypatch):
-    monkeypatch.delenv("HERMES_YOLO_MODE", raising=False)
+    monkeypatch.delenv("SYNAPSE_YOLO_MODE", raising=False)
     disable_session_yolo("agent:main:telegram:dm:chat-a")
     disable_session_yolo("agent:main:telegram:dm:chat-b")
     yield
-    monkeypatch.delenv("HERMES_YOLO_MODE", raising=False)
+    monkeypatch.delenv("SYNAPSE_YOLO_MODE", raising=False)
     disable_session_yolo("agent:main:telegram:dm:chat-a")
     disable_session_yolo("agent:main:telegram:dm:chat-b")
 
@@ -61,16 +61,16 @@ async def test_yolo_command_toggles_only_current_session(monkeypatch):
 
     assert is_session_yolo_enabled(session_a) is True
     assert is_session_yolo_enabled(session_b) is False
-    assert os.environ.get("HERMES_YOLO_MODE") is None
+    assert os.environ.get("SYNAPSE_YOLO_MODE") is None
 
     await runner._handle_yolo_command(event_a)
 
     assert is_session_yolo_enabled(session_a) is False
-    assert os.environ.get("HERMES_YOLO_MODE") is None
+    assert os.environ.get("SYNAPSE_YOLO_MODE") is None
 
 
 def test_launch_yolo_revocation_survives_the_next_turn(monkeypatch):
-    """`hermes chat --yolo` seeds the bypass once; a later `/yolo` off is not re-enabled per turn."""
+    """`synapse chat --yolo` seeds the bypass once; a later `/yolo` off is not re-enabled per turn."""
     from types import SimpleNamespace
     from gateway import session_policy
     from gateway.run_turn_runner import TurnRunner
@@ -137,7 +137,7 @@ async def test_yolo_survives_gateway_restart_and_dies_at_session_boundary(tmp_pa
 
 @pytest.mark.asyncio
 async def test_owner_yolo_off_is_not_revived_by_the_persisted_restore(tmp_path):
-    """The owner's `config.set key=yolo` (TUI/Desktop/`hermes chat` /yolo) writes the route's persisted
+    """The owner's `config.set key=yolo` (TUI/Desktop/`synapse chat` /yolo) writes the route's persisted
     copy too: switching off a persisted /yolo must not be re-armed by the next turn's restore."""
     from types import SimpleNamespace
     from gateway.config import GatewayConfig
@@ -214,7 +214,7 @@ async def test_yolo_command_rechecks_admin_at_side_effect_boundary(secondary_pro
 async def test_yolo_command_cannot_enable_bypass_for_shared_sessions(
     monkeypatch, chat_type, thread_id, group_per_user, thread_per_user
 ):
-    monkeypatch.setenv("HERMES_GATEWAY_SESSION", "1")
+    monkeypatch.setenv("SYNAPSE_GATEWAY_SESSION", "1")
     runner = _make_runner()
     runner.config = SimpleNamespace(
         group_sessions_per_user=group_per_user,
@@ -247,7 +247,7 @@ async def test_yolo_command_cannot_enable_bypass_for_shared_sessions(
         token = set_current_session_key(shared_session)
         try:
             denied = check_dangerous_command(
-                "rm -rf /tmp/hermes-yolo-shared-session",
+                "rm -rf /tmp/synapse-yolo-shared-session",
                 "local",
                 approval_callback=lambda *args: "deny",
             )

@@ -377,8 +377,8 @@ def test_init_fallback_rung_keeps_its_explicit_key_and_own_timeout(tmp_path, mon
     from agent import anthropic_adapter
     from agent.agent_runtime_helpers import restore_primary_runtime
     from agent.credential_pool import CredentialPool
-    from hermes_constants import get_hermes_home
-    (get_hermes_home() / "config.yaml").write_text(
+    from synapse_constants import get_synapse_home
+    (get_synapse_home() / "config.yaml").write_text(
         "providers:\n  openai-codex:\n    request_timeout_seconds: 7\n"
         f"  {rung}:\n    request_timeout_seconds: 300\n", encoding="utf-8")
     monkeypatch.setenv("CODEX_HOME", str(tmp_path / "codex"))
@@ -407,7 +407,7 @@ def test_init_fallback_rung_keeps_its_explicit_key_and_own_timeout(tmp_path, mon
 
 @pytest.mark.parametrize("key, kept, remedy", [
     ("sk-pooled-" + "2" * 24, True, None),
-    ("sk-explicit-" + "3" * 24, False, "hermes auth add anthropic --type api-key"),
+    ("sk-explicit-" + "3" * 24, False, "synapse auth add anthropic --type api-key"),
     (lambda: "sk-minted-" + "4" * 24, False, "per-request token"),
 ])
 def test_bind_init_fallback_runtime_keeps_only_a_pool_that_holds_the_key(caplog, key, kept, remedy):

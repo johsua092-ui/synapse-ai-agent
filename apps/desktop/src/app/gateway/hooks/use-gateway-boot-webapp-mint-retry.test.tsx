@@ -25,11 +25,11 @@ vi.mock(import('@/store/terminal-backend-warning'), () => ({
 }))
 
 type MutableWindow = Window & {
-  __HERMES_AUTH_REQUIRED__?: boolean
-  __HERMES_BASE_PATH__?: string
-  __HERMES_DASHBOARD_PROFILE__?: string
-  __HERMES_UI_SURFACE__?: string
-  hermesDesktop?: Window['hermesDesktop']
+  __SYNAPSE_AUTH_REQUIRED__?: boolean
+  __SYNAPSE_BASE_PATH__?: string
+  __SYNAPSE_DASHBOARD_PROFILE__?: string
+  __SYNAPSE_UI_SURFACE__?: string
+  synapseDesktop?: Window['synapseDesktop']
 }
 
 function Harness() {
@@ -39,7 +39,7 @@ function Harness() {
     handleServerRequest: () => false,
     onConnectionReady: () => undefined,
     onGatewayReady: () => undefined,
-    refreshHermesConfig: async () => undefined,
+    refreshSynapseConfig: async () => undefined,
     refreshSessions: async () => undefined
   })
 
@@ -82,8 +82,8 @@ function resetBootState() {
 
 function enableGatedWebapp() {
   const win = window as MutableWindow
-  win.__HERMES_AUTH_REQUIRED__ = true
-  win.__HERMES_UI_SURFACE__ = 'webapp'
+  win.__SYNAPSE_AUTH_REQUIRED__ = true
+  win.__SYNAPSE_UI_SURFACE__ = 'webapp'
   expect(installBrowserDesktopBridge()).toBe(true)
 }
 
@@ -119,12 +119,12 @@ afterEach(() => {
   vi.restoreAllMocks()
   ;(globalThis as { WebSocket: unknown }).WebSocket = originalWebSocket
   const win = window as MutableWindow
-  Reflect.deleteProperty(win, 'hermesDesktop')
-  delete win.__HERMES_AUTH_REQUIRED__
-  delete win.__HERMES_BASE_PATH__
-  delete win.__HERMES_DASHBOARD_PROFILE__
-  delete win.__HERMES_UI_SURFACE__
-  globalThis.document.documentElement.removeAttribute('data-hermes-desktop-host')
+  Reflect.deleteProperty(win, 'synapseDesktop')
+  delete win.__SYNAPSE_AUTH_REQUIRED__
+  delete win.__SYNAPSE_BASE_PATH__
+  delete win.__SYNAPSE_DASHBOARD_PROFILE__
+  delete win.__SYNAPSE_UI_SURFACE__
+  globalThis.document.documentElement.removeAttribute('data-synapse-desktop-host')
   clearWebappSession()
   window.localStorage.clear()
   window.history.replaceState(null, '', '/#/')
@@ -379,7 +379,7 @@ describe('useGatewayBoot Webapp ticket-mint retries', () => {
   ])('does not retry %s during Webapp ticket mint', async (_label, status, body) => {
     let mintAttempts = 0
     const preventReauth = (event: Event) => event.preventDefault()
-    window.addEventListener('hermes:browser-reauth-required', preventReauth)
+    window.addEventListener('synapse:browser-reauth-required', preventReauth)
 
     vi.stubGlobal(
       'fetch',
@@ -408,7 +408,7 @@ describe('useGatewayBoot Webapp ticket-mint retries', () => {
       await flush(30_000)
       expect(mintAttempts).toBe(1)
     } finally {
-      window.removeEventListener('hermes:browser-reauth-required', preventReauth)
+      window.removeEventListener('synapse:browser-reauth-required', preventReauth)
     }
   })
 
@@ -435,7 +435,7 @@ describe('useGatewayBoot Webapp ticket-mint retries', () => {
     await flush()
 
     expect(mintAttempts).toBe(1)
-    expect($desktopBoot.get().error).toContain('hermes webapp')
+    expect($desktopBoot.get().error).toContain('synapse webapp')
 
     await flush(30_000)
     expect(mintAttempts).toBe(1)
@@ -454,11 +454,11 @@ describe('useGatewayBoot Webapp ticket-mint retries', () => {
       cleanup()
       resetBootState()
       const win = window as MutableWindow
-      Reflect.deleteProperty(win, 'hermesDesktop')
-      globalThis.document.documentElement.removeAttribute('data-hermes-desktop-host')
+      Reflect.deleteProperty(win, 'synapseDesktop')
+      globalThis.document.documentElement.removeAttribute('data-synapse-desktop-host')
       enableGatedWebapp()
 
-      const mintSpy = vi.spyOn(win.hermesDesktop!, 'getGatewayWsUrl').mockRejectedValue(error)
+      const mintSpy = vi.spyOn(win.synapseDesktop!, 'getGatewayWsUrl').mockRejectedValue(error)
 
       render(<Harness />)
       await flush()
@@ -554,7 +554,7 @@ describe('useGatewayBoot Webapp ticket-mint retries', () => {
       sanitizeWorkspaceCwd: vi.fn(async (cwd?: null | string) => ({ cwd: cwd || '', sanitized: false }))
     }
 
-    ;(window as MutableWindow).hermesDesktop = nativeDesktop as unknown as Window['hermesDesktop']
+    ;(window as MutableWindow).synapseDesktop = nativeDesktop as unknown as Window['synapseDesktop']
 
     render(<Harness />)
     await flush()

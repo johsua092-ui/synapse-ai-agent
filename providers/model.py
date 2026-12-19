@@ -108,7 +108,7 @@ class ModelProvider:
         register_provider(profile)
 
     def logins(self) -> "ExternalLogins":
-        """Manage the external CLI's account metadata in the active Hermes profile."""
+        """Manage the external CLI's account metadata in the active Synapse profile."""
         from agent.credential_pool.logins import ExternalLogins
 
         if not isinstance(self.transport, ExternalProcess):

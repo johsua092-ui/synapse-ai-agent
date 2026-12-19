@@ -2,7 +2,7 @@ import { useCallback } from 'react'
 
 import { getToolsets, setToolsetEnabled } from '@/api/toolsets'
 import { type PluginRecord, setPluginEnabled } from '@/contrib/plugins-store'
-import type { ProfileScope } from '@/hermes'
+import type { ProfileScope } from '@/synapse'
 import { useI18n } from '@/i18n'
 import { DESKTOP_PLUGIN_TOOLSETS } from '@/lib/desktop-toolsets'
 import { queryClient } from '@/lib/query-client'

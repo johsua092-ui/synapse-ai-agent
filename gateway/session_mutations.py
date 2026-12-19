@@ -165,7 +165,7 @@ async def _rehome_gone_workspace(authority, actor, ref, owner, params, result):
     """Filing a chat whose working folder is gone in a project also moves it into that project's
     folder. Such a chat refuses every turn, and its refusal names Move to project as the way out,
     but a project assignment is membership metadata only, so the chat stayed bricked after the move
-    (a project folder renamed outside Hermes). A chat whose folder still exists keeps it.
+    (a project folder renamed outside Synapse). A chat whose folder still exists keeps it.
 
     The folder is the chat's CURRENT project's, read from the same row snapshot as the revision the
     move is fenced on, never the request's target: an exact retry of an older assignment (A, after a
@@ -175,7 +175,7 @@ async def _rehome_gone_workspace(authority, actor, ref, owner, params, result):
     or *result* with the post-repair revision when the move committed.
     """
     from gateway.session_policy import restore_policy, workspace_ready
-    from hermes_cli.projects_db import active_project_primary_path
+    from synapse_cli.projects_db import active_project_primary_path
     store = authority_persistence(authority)
     row = await asyncio.to_thread(store.sessions.get, owner.session_id)
     project_id = getattr(row, 'project_id', None)
@@ -269,7 +269,7 @@ async def _mutate_session(authority, actor, ref, params, *, commit_lock=None, ow
             from persistence.authority.runtime import parse_project_membership
             membership = parse_project_membership(payload['project_membership'])
             if membership.state == 'assigned':
-                from hermes_cli.projects_db import is_active_project_id
+                from synapse_cli.projects_db import is_active_project_id
                 if not is_active_project_id(store.scope.profile_dir, membership.project_id):
                     raise AuthorityRefusal('invalid_project', field='project_id',
                                            detail=f'unknown or archived project: {membership.project_id}')

@@ -1,5 +1,5 @@
 """Tests for the memory/skill write-approval gate (approval/write_approval.py)
-and the shared slash-command handlers (hermes_cli/write_approval_commands.py).
+and the shared slash-command handlers (synapse_cli/write_approval_commands.py).
 
 Covers the boolean write_approval gate (off by default = write freely; on =
 require approval) for both subsystems, the foreground-vs-background staging
@@ -15,19 +15,19 @@ import shutil
 import pytest
 
 from approval import write_approval as wa
-from hermes_cli import write_approval_commands as commands
+from synapse_cli import write_approval_commands as commands
 
 @pytest.fixture
-def hermes_home(monkeypatch):
-    d = tempfile.mkdtemp(prefix="hermes_wa_test_")
-    home = os.path.join(d, ".hermes")
+def synapse_home(monkeypatch):
+    d = tempfile.mkdtemp(prefix="synapse_wa_test_")
+    home = os.path.join(d, ".synapse")
     os.makedirs(home)
-    monkeypatch.setenv("HERMES_HOME", home)
+    monkeypatch.setenv("SYNAPSE_HOME", home)
     yield home
     shutil.rmtree(d, ignore_errors=True)
 
 def _set_approval(subsystem, enabled):
-    import hermes_cli.config as cfg
+    import synapse_cli.config as cfg
     c = cfg.load_config()
     c.setdefault(subsystem, {})["write_approval"] = enabled
     cfg.save_config(c)
@@ -36,7 +36,7 @@ def _set_approval(subsystem, enabled):
 # Config resolution
 # ---------------------------------------------------------------------------
 
-def test_list_pending_skips_non_dict_record(hermes_home):
+def test_list_pending_skips_non_dict_record(synapse_home):
     """A parseable-but-non-object pending file must be skipped, not crash the sort."""
     from approval import write_approval as wa
     item = wa.stage_write("memory", {"action": "add", "target": "user", "content": "ok"},
@@ -65,7 +65,7 @@ def test_normalize_enabled_coerces_values():
 # Memory gate
 # ---------------------------------------------------------------------------
 
-def test_memory_gate_off_allows_write(hermes_home):
+def test_memory_gate_off_allows_write(synapse_home):
     # Default (gate off) → write straight through, no staging.
     from tools.memory_tool import memory_tool, MemoryStore
     from approval import write_approval as wa
@@ -75,7 +75,7 @@ def test_memory_gate_off_allows_write(hermes_home):
     assert r["entry_count"] == 1
     assert wa.pending_count("memory") == 0
 
-def test_cli_memory_approve_without_live_agent_uses_fresh_store(hermes_home, capsys):
+def test_cli_memory_approve_without_live_agent_uses_fresh_store(synapse_home, capsys):
     """#46783: ``/memory approve`` from a context with no live agent (e.g. the
     Desktop GUI) passed ``memory_store=None`` into the shared handler, which
     returned "memory store unavailable" and applied nothing. The CLI handler must
@@ -83,7 +83,7 @@ def test_cli_memory_approve_without_live_agent_uses_fresh_store(hermes_home, cap
     import json
     from tools.memory_tool import memory_tool, MemoryStore
     from approval import write_approval as wa
-    from hermes_cli.cli_commands_mixin import CLICommandsMixin
+    from synapse_cli.cli_commands_mixin import CLICommandsMixin
 
     _set_approval("memory", True)
     staging = MemoryStore(); staging.load_from_disk()
@@ -104,13 +104,13 @@ def test_cli_memory_approve_without_live_agent_uses_fresh_store(hermes_home, cap
     reloaded = MemoryStore(); reloaded.load_from_disk()
     assert any("remember the launch date" in e for e in reloaded.memory_entries)
 
-def test_load_on_disk_store_honors_configured_limits_and_permissions(hermes_home, monkeypatch):
+def test_load_on_disk_store_honors_configured_limits_and_permissions(synapse_home, monkeypatch):
     """Fresh approval stores must match the live agent's limits and target gates."""
     from tools.memory_tool import MemoryStore, load_on_disk_store
 
     # Config override path: helper picks up configured limits and store flags.
     monkeypatch.setattr(
-        "hermes_cli.config.load_config",
+        "synapse_cli.config.load_config",
         lambda: {
             "memory": {
                 "memory_char_limit": 999,
@@ -130,7 +130,7 @@ def test_load_on_disk_store_honors_configured_limits_and_permissions(hermes_home
     def _boom():
         raise RuntimeError("no config")
 
-    monkeypatch.setattr("hermes_cli.config.load_config", _boom)
+    monkeypatch.setattr("synapse_cli.config.load_config", _boom)
     fallback = load_on_disk_store()
     defaults = MemoryStore()
     assert fallback.memory_char_limit == defaults.memory_char_limit
@@ -142,8 +142,8 @@ def test_load_on_disk_store_honors_configured_limits_and_permissions(hermes_home
 # Shared command handler
 # ---------------------------------------------------------------------------
 
-def test_handle_approve_all(hermes_home):
-    from hermes_cli.write_approval_commands import handle_pending_subcommand
+def test_handle_approve_all(synapse_home):
+    from synapse_cli.write_approval_commands import handle_pending_subcommand
     from tools.memory_tool import MemoryStore
     from approval import write_approval as wa
     store = MemoryStore(); store.load_from_disk()
@@ -156,11 +156,11 @@ def test_handle_approve_all(hermes_home):
     assert wa.pending_count("memory") == 0
     assert len(store.user_entries) == 2
 
-def test_handle_approve_surfaces_overwritten_entry(hermes_home):
+def test_handle_approve_surfaces_overwritten_entry(synapse_home):
     """#117952: on the /memory approve surface a partial-entry replace must show the
     approver the FULL entry it overwrote — the store's replaced_entries field used to be
     dropped by _apply_one, so the incident path stayed silent."""
-    from hermes_cli.write_approval_commands import handle_pending_subcommand
+    from synapse_cli.write_approval_commands import handle_pending_subcommand
     from tools.memory_tool import MemoryStore
     from approval import write_approval as wa
     store = MemoryStore(); store.load_from_disk()
@@ -175,10 +175,10 @@ def test_handle_approve_surfaces_overwritten_entry(hermes_home):
     assert store.memory_entries == ["RULE B: CI is per-head."]
 
 
-def test_handle_approve_lists_a_patch_as_the_entry_before_the_edit(hermes_home):
+def test_handle_approve_lists_a_patch_as_the_entry_before_the_edit(synapse_home):
     """An approved patch keeps the rest of its entry; the approve output called it an
     overwrite and told the user to re-add text they had deliberately changed."""
-    from hermes_cli.write_approval_commands import handle_pending_subcommand
+    from synapse_cli.write_approval_commands import handle_pending_subcommand
     from tools.memory_tool import MemoryStore
     from approval import write_approval as wa
     store = MemoryStore(); store.load_from_disk()
@@ -218,10 +218,10 @@ def _review_stages_remove(shape):
 
 
 @pytest.mark.parametrize("shape", ["single", "batch"])
-def test_approve_refuses_staged_remove_whose_entry_changed(hermes_home, shape):
+def test_approve_refuses_staged_remove_whose_entry_changed(synapse_home, shape):
     """Approval re-ran the staged old_text search against the file as it is THEN, so it
     deleted the newer entry the live agent had written in place, which the approver never saw."""
-    from hermes_cli.write_approval_commands import handle_pending_subcommand
+    from synapse_cli.write_approval_commands import handle_pending_subcommand
     from tools.memory_tool import load_on_disk_store, memory_tool
     from approval import write_approval as wa
     store, pid = _review_stages_remove(shape)
@@ -238,9 +238,9 @@ def test_approve_refuses_staged_remove_whose_entry_changed(hermes_home, shape):
 
 
 @pytest.mark.parametrize("shape", ["single", "batch"])
-def test_approve_names_the_entry_a_remove_deleted(hermes_home, shape):
+def test_approve_names_the_entry_a_remove_deleted(synapse_home, shape):
     """Approve listed what a replace overwrote but was silent about what a remove deleted."""
-    from hermes_cli.write_approval_commands import handle_pending_subcommand
+    from synapse_cli.write_approval_commands import handle_pending_subcommand
     from tools.memory_tool import load_on_disk_store
     from approval import write_approval as wa
     _store, pid = _review_stages_remove(shape)
@@ -249,10 +249,10 @@ def test_approve_names_the_entry_a_remove_deleted(hermes_home, shape):
     assert _REVIEWED in out
 
 
-def test_approve_refuses_unpinned_legacy_remove(hermes_home):
+def test_approve_refuses_unpinned_legacy_remove(synapse_home):
     """A record staged before removes were pinned to their full entry has no verifiable target,
     so approve refuses it (keeping the record) instead of replaying its old_text search."""
-    from hermes_cli.write_approval_commands import handle_pending_subcommand
+    from synapse_cli.write_approval_commands import handle_pending_subcommand
     from tools.memory_tool import load_on_disk_store
     from approval import write_approval as wa
     _store, pid = _review_stages_remove("single")
@@ -268,8 +268,8 @@ def test_approve_refuses_unpinned_legacy_remove(hermes_home):
     assert _REVIEWED in load_on_disk_store().memory_entries
     assert wa.get_pending(wa.MEMORY, pid) is not None
 
-def test_handle_approval_on(hermes_home):
-    from hermes_cli.write_approval_commands import handle_pending_subcommand
+def test_handle_approval_on(synapse_home):
+    from synapse_cli.write_approval_commands import handle_pending_subcommand
     from approval import write_approval as wa
     captured = {}
     out = handle_pending_subcommand(
@@ -279,8 +279,8 @@ def test_handle_approval_on(hermes_home):
     assert captured["enabled"] is True
     assert "on" in out
 
-def test_handle_approval_off(hermes_home):
-    from hermes_cli.write_approval_commands import handle_pending_subcommand
+def test_handle_approval_off(synapse_home):
+    from synapse_cli.write_approval_commands import handle_pending_subcommand
     from approval import write_approval as wa
     captured = {}
     out = handle_pending_subcommand(
@@ -302,7 +302,7 @@ def approval_callback_cleanup():
     from tools.terminal_tool import set_approval_callback
     set_approval_callback(None)
 
-def test_memory_inline_approve_writes(hermes_home, approval_callback_cleanup):
+def test_memory_inline_approve_writes(synapse_home, approval_callback_cleanup):
     from tools.memory_tool import memory_tool, MemoryStore
     from tools.terminal_tool import set_approval_callback
     from approval import write_approval as wa
@@ -324,7 +324,7 @@ def test_memory_inline_approve_writes(hermes_home, approval_callback_cleanup):
     assert len(calls) == 1
     assert "approved fact" in calls[0][0]
 
-def test_memory_inline_deny_blocks(hermes_home, approval_callback_cleanup):
+def test_memory_inline_deny_blocks(synapse_home, approval_callback_cleanup):
     from tools.memory_tool import memory_tool, MemoryStore
     from tools.terminal_tool import set_approval_callback
     from approval import write_approval as wa
@@ -341,17 +341,17 @@ def test_memory_inline_deny_blocks(hermes_home, approval_callback_cleanup):
 
 @pytest.mark.parametrize("context", ["single_query", "cron", "webhook"])
 def test_headless_memory_write_stages_without_inline_prompt(
-    hermes_home, approval_callback_cleanup, monkeypatch, context
+    synapse_home, approval_callback_cleanup, monkeypatch, context
 ):
-    """`hermes chat -q`, cron and unattended platforms can register the CLI callback but have no human to answer
+    """`synapse chat -q`, cron and unattended platforms can register the CLI callback but have no human to answer
     it: the write stages at once instead of waiting the approval timeout."""
     from tools.memory_tool import memory_tool, MemoryStore
     from tools.terminal_tool import set_approval_callback
     from approval import write_approval as wa
 
     _set_approval("memory", True)
-    monkeypatch.setenv(*{"single_query": ("HERMES_SINGLE_QUERY_SESSION", "1"), "cron": ("HERMES_CRON_SESSION", "1"),
-                         "webhook": ("HERMES_SESSION_PLATFORM", "webhook")}[context])
+    monkeypatch.setenv(*{"single_query": ("SYNAPSE_SINGLE_QUERY_SESSION", "1"), "cron": ("SYNAPSE_CRON_SESSION", "1"),
+                         "webhook": ("SYNAPSE_SESSION_PLATFORM", "webhook")}[context])
 
     calls = []
 
@@ -372,7 +372,7 @@ def test_headless_memory_write_stages_without_inline_prompt(
     assert wa.pending_count("memory") == 1
 
 
-def test_memory_invalid_params_rejected_before_staging(hermes_home):
+def test_memory_invalid_params_rejected_before_staging(synapse_home):
     # Param validation must run BEFORE the gate so a broken write is rejected
     # immediately instead of staged and failing at approve time.
     from tools.memory_tool import memory_tool, MemoryStore
@@ -396,7 +396,7 @@ def _stage_one_memory_write():
     return r
 
 
-def test_staged_hint_names_the_review_command_on_slash_surfaces(hermes_home):
+def test_staged_hint_names_the_review_command_on_slash_surfaces(synapse_home):
     from approval import write_approval as wa
     _set_approval("memory", True)
     r = _stage_one_memory_write()
@@ -405,39 +405,39 @@ def test_staged_hint_names_the_review_command_on_slash_surfaces(hermes_home):
     assert wa.pending_count("memory") == 1
 
 
-def test_staged_hint_names_the_pending_dir_on_headless_surfaces(hermes_home, monkeypatch):
+def test_staged_hint_names_the_pending_dir_on_headless_surfaces(synapse_home, monkeypatch):
     from approval import write_approval as wa
     _set_approval("memory", True)
-    monkeypatch.setenv("HERMES_CRON_SESSION", "1")
+    monkeypatch.setenv("SYNAPSE_CRON_SESSION", "1")
     r = _stage_one_memory_write()
     assert "review with /memory pending" not in r["message"], r["message"]
     assert "pending records live in" in r["message"]
-    assert os.path.join(hermes_home, "pending", wa.MEMORY) in r["message"]
-    monkeypatch.delenv("HERMES_CRON_SESSION")
+    assert os.path.join(synapse_home, "pending", wa.MEMORY) in r["message"]
+    monkeypatch.delenv("SYNAPSE_CRON_SESSION")
 
-    monkeypatch.setenv("HERMES_KANBAN_TASK", "task-7")
+    monkeypatch.setenv("SYNAPSE_KANBAN_TASK", "task-7")
     r = _stage_one_memory_write()
     assert "review with /memory pending" not in r["message"], r["message"]
-    monkeypatch.delenv("HERMES_KANBAN_TASK")
+    monkeypatch.delenv("SYNAPSE_KANBAN_TASK")
 
-    monkeypatch.setenv("HERMES_SESSION_PLATFORM", "api_server")
+    monkeypatch.setenv("SYNAPSE_SESSION_PLATFORM", "api_server")
     r = _stage_one_memory_write()
     assert "review with /memory pending" not in r["message"], r["message"]
     assert "pending records live in" in r["message"]
-    monkeypatch.delenv("HERMES_SESSION_PLATFORM")
+    monkeypatch.delenv("SYNAPSE_SESSION_PLATFORM")
     assert wa.pending_count("memory") == 3
 
 
-def test_staged_hint_keeps_command_for_chat_gateway_platform(hermes_home, monkeypatch):
+def test_staged_hint_keeps_command_for_chat_gateway_platform(synapse_home, monkeypatch):
     _set_approval("memory", True)
-    monkeypatch.setenv("HERMES_SESSION_PLATFORM", "telegram")
+    monkeypatch.setenv("SYNAPSE_SESSION_PLATFORM", "telegram")
     r = _stage_one_memory_write()
     assert "/memory pending" in r["message"], r["message"]
 
 
 @pytest.mark.parametrize("kind", ["skills", "memory"])
 @pytest.mark.parametrize("verb", ["approve", "reject"])
-def test_pending_command_requires_exact_staged_id(hermes_home, monkeypatch, kind, verb):
+def test_pending_command_requires_exact_staged_id(synapse_home, monkeypatch, kind, verb):
     applied = []
 
     def apply_one(subsystem, record, store):
@@ -460,7 +460,7 @@ def test_pending_command_requires_exact_staged_id(hermes_home, monkeypatch, kind
 
 @pytest.mark.parametrize("kind", ["skills", "memory"])
 @pytest.mark.parametrize("verb", ["approve", "reject"])
-def test_pending_record_must_match_filename(hermes_home, kind, verb):
+def test_pending_record_must_match_filename(synapse_home, kind, verb):
     item = wa.stage_write(kind, {}, summary="marker", origin="foreground")
     path = wa._pending_path(kind, item["id"])
     other = "00000000" if item["id"] != "00000000" else "11111111"
@@ -476,6 +476,6 @@ def test_pending_record_must_match_filename(hermes_home, kind, verb):
 
 
 @pytest.mark.parametrize("key", ["", "1234567", "123456789", "ABCDEF12", "abcdef1g", "abcdef12\n"])
-def test_pending_path_requires_eight_lowercase_hex_digits(hermes_home, key):
+def test_pending_path_requires_eight_lowercase_hex_digits(synapse_home, key):
     with pytest.raises(ValueError):
         wa._pending_path(wa.MEMORY, key)

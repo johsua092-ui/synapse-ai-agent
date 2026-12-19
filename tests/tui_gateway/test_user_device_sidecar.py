@@ -177,7 +177,7 @@ def test_a_chat_whose_desktop_declared_the_computer_never_moves_to_a_compute_wor
     from tui_gateway import server
     from tui_gateway.connection_capabilities import apply_client_capabilities
     from tui_gateway.transport import FanoutTransport
-    monkeypatch.delenv("HERMES_COMPUTE_HOST_CHILD", raising=False)
+    monkeypatch.delenv("SYNAPSE_COMPUTE_HOST_CHILD", raising=False)
     cfg = {"turn_isolation": True}
     desktop, viewer = _DesktopSocket(), _DesktopSocket()
     lazy = {"agent": None, "agent_ready": object()}
@@ -257,6 +257,6 @@ def test_a_device_rebuild_inside_a_turn_keeps_the_turns_session_route(monkeypatc
     try:
         server._rebuild_for_user_device(sid, session)
 
-        assert (get_session_env("HERMES_SESSION_KEY"), get_session_env("HERMES_UI_SESSION_ID")) == ("turn-key", sid)
+        assert (get_session_env("SYNAPSE_SESSION_KEY"), get_session_env("SYNAPSE_UI_SESSION_ID")) == ("turn-key", sid)
     finally:
         reset_session_vars()

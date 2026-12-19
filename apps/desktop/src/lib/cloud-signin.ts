@@ -13,8 +13,8 @@ import { $desktopOnboarding, startCloudNousSignIn } from '@/store/onboarding'
 import { isAuxiliaryWindow } from '@/store/windows'
 
 /**
- * The one Hermes Cloud sign-in prompt, for Desktop and the Webapp alike: a Cloud machine whose pass
- * the Hermes that owns Cloud machines (this computer's gateway on Desktop, the serving one in the
+ * The one Synapse Cloud sign-in prompt, for Desktop and the Webapp alike: a Cloud machine whose pass
+ * the Synapse that owns Cloud machines (this computer's gateway on Desktop, the serving one in the
  * Webapp) cannot mint for its Nous login. Both shells deliver that refusal as the one typed error
  * (`CloudSignInRequiredError`, read by `cloudSignInRefusalOf`); a request the user made announces
  * it (`announceCloudSignIn`) and this prompt answers, worded for the portal's reason, with one
@@ -53,7 +53,7 @@ export function cloudSignInAnswered(connectionId: string) {
 /** The Nous sign-in, where it can run: only the main window mounts onboarding, so a pop-out's
  *  button asks the main window for it (electron/cloud-signin-window.ts). */
 export function runCloudNousSignIn() {
-  const request = window.hermesDesktop?.requestCloudSignIn
+  const request = window.synapseDesktop?.requestCloudSignIn
 
   if (isAuxiliaryWindow() && request) {
     request()
@@ -82,7 +82,7 @@ function watchNousSignIns(signedIn: () => void): () => void {
     const success = nousSuccess(state)
 
     if (success && !succeeded) {
-      const done = window.hermesDesktop?.cloudSignInDone
+      const done = window.synapseDesktop?.cloudSignInDone
 
       if (done) {
         done()
@@ -115,7 +115,7 @@ function liftCloudSignInRefusals(): ReadonlySet<string> {
  *  prompts retired; main.tsx passes `redialAfterNousSignIn`). */
 export function listenForCloudSignIn(onSignedIn: (refused: ReadonlySet<string>) => void): () => void {
   const offRefused = onCloudSignInRefused(offerNousSignIn)
-  const desktop = window.hermesDesktop
+  const desktop = window.synapseDesktop
 
   const signedIn = () => onSignedIn(liftCloudSignInRefusals())
 

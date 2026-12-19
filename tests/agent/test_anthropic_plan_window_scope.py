@@ -40,16 +40,16 @@ def _plan_429(claim: str, reset: float, retry_after: float | None = None) -> ant
 
 
 def _isolated_home(tmp_path, monkeypatch):
-    root = tmp_path / "hermes-root"
+    root = tmp_path / "synapse-root"
     root.mkdir()
     (tmp_path / "fakehome").mkdir()
     monkeypatch.setenv("HOME", str(tmp_path / "fakehome"))
     monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "fakehome"))
     for var in ("ANTHROPIC_TOKEN", "ANTHROPIC_API_KEY", "CLAUDE_CODE_OAUTH_TOKEN"):
         monkeypatch.delenv(var, raising=False)
-    monkeypatch.setenv("HERMES_HOME", str(root))
-    import hermes_constants
-    monkeypatch.setattr(hermes_constants, "_default_hermes_root_memo", None, raising=False)
+    monkeypatch.setenv("SYNAPSE_HOME", str(root))
+    import synapse_constants
+    monkeypatch.setattr(synapse_constants, "_default_synapse_root_memo", None, raising=False)
     return root
 
 
@@ -161,8 +161,8 @@ def test_spent_window_holds_env_tokens_and_is_reported_as_a_cooldown(tmp_path, m
     from agent.agent_runtime_helpers import extract_api_error_context
     from agent.anthropic_credentials import resolve_anthropic_token
     from agent.credential_pool import load_pool
-    from hermes_cli.auth import AuthError, is_rate_limited_auth_error
-    from hermes_cli.runtime_provider import _anthropic_token_or_raise
+    from synapse_cli.auth import AuthError, is_rate_limited_auth_error
+    from synapse_cli.runtime_provider import _anthropic_token_or_raise
 
     _isolated_home(tmp_path, monkeypatch)
     monkeypatch.setenv("ANTHROPIC_API_KEY", SPENT)
@@ -187,8 +187,8 @@ def test_spent_window_holds_env_tokens_and_is_reported_as_a_cooldown(tmp_path, m
 @pytest.mark.parametrize("status", [401, 402])
 def test_an_auth_or_billing_bench_is_not_reported_as_a_rate_limit(pool, status):
     """Only a 429 bench is a cooldown; a fully benched pool after a 401/402 keeps the sign-in diagnostic."""
-    from hermes_cli.auth import AuthError, is_rate_limited_auth_error
-    from hermes_cli.runtime_provider import _anthropic_token_or_raise
+    from synapse_cli.auth import AuthError, is_rate_limited_auth_error
+    from synapse_cli.runtime_provider import _anthropic_token_or_raise
 
     for key in (SPENT, SPARE):
         pool.mark_exhausted_and_rotate(status_code=status, api_key_hint=key, model=FABLE)
@@ -221,8 +221,8 @@ def _bench(key: str, claim: str, hours: float, model: str = OPUS) -> None:
 
 @pytest.mark.parametrize("claim, account_wide", [("seven_day", True), ("seven_day_opus", False)])
 def test_a_benched_env_token_beside_an_unusable_row_names_its_own_scope(tmp_path, monkeypatch, claim, account_wide):
-    from hermes_cli.auth import AuthError, is_rate_limited_auth_error
-    from hermes_cli.runtime_provider import _anthropic_token_or_raise
+    from synapse_cli.auth import AuthError, is_rate_limited_auth_error
+    from synapse_cli.runtime_provider import _anthropic_token_or_raise
 
     _env_key_beside_a_401_row(tmp_path, monkeypatch)
     _bench(SPENT, claim, 63)
@@ -235,8 +235,8 @@ def test_a_benched_env_token_beside_an_unusable_row_names_its_own_scope(tmp_path
 
 @pytest.mark.parametrize("account_hours, model_hours", [(1, 2), (2, 1)])
 def test_an_active_account_bench_is_named_whichever_cooldown_ends_last(tmp_path, monkeypatch, account_hours, model_hours):
-    from hermes_cli.auth import AuthError
-    from hermes_cli.runtime_provider import _anthropic_token_or_raise
+    from synapse_cli.auth import AuthError
+    from synapse_cli.runtime_provider import _anthropic_token_or_raise
 
     _env_key_beside_a_401_row(tmp_path, monkeypatch)
     _bench(SPENT, "seven_day_opus", model_hours)
@@ -297,8 +297,8 @@ def test_api_key_aux_chain_moves_past_a_refused_anthropic_client(monkeypatch):
     import agent.auxiliary_client as aux
 
     rows = [("anthropic", SimpleNamespace(auth_type="api_key")), ("next", SimpleNamespace(auth_type="api_key"))]
-    monkeypatch.setattr("hermes_cli.auth_plugin_providers.canonical_registry_rows", lambda: rows)
-    monkeypatch.setattr("hermes_cli.auth.is_provider_explicitly_configured", lambda pid: True)
+    monkeypatch.setattr("synapse_cli.auth_plugin_providers.canonical_registry_rows", lambda: rows)
+    monkeypatch.setattr("synapse_cli.auth.is_provider_explicitly_configured", lambda pid: True)
     monkeypatch.setattr(aux, "_is_provider_unhealthy", lambda pid: False)
     served = MagicMock()
     for anthropic_result, expected in (((served, "claude-haiku"), (served, "claude-haiku")), ((None, None), (None, None))):

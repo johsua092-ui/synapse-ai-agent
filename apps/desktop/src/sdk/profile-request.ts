@@ -11,7 +11,7 @@ export interface PluginProfileRoute {
   primary?: true
   /** Desktop profile used to select the connection route. */
   profile: string
-  /** Backend Hermes profile served by that route. */
+  /** Backend Synapse profile served by that route. */
   targetProfile: string
 }
 
@@ -58,7 +58,7 @@ export async function requestPluginProfile<T>(
       : requestGatewayForAgent<T>(route.connectionId, route.profile, method, params, timeoutMs)
   }
 
-  const getAgentRoster = window.hermesDesktop?.getAgentRoster
+  const getAgentRoster = window.synapseDesktop?.getAgentRoster
 
   if (!getAgentRoster) {
     return dialProfile(route)
@@ -93,7 +93,7 @@ export const pluginRouteGoneMessage = (profile: string) =>
  *  no longer authority to touch that backend, even when its labels still look
  *  identical. */
 export async function pluginRouteStillRegistered(route: PluginProfileRoute): Promise<boolean> {
-  const getProfileRoutes = window.hermesDesktop?.getProfileRoutes
+  const getProfileRoutes = window.synapseDesktop?.getProfileRoutes
 
   if (!getProfileRoutes) {
     return false
@@ -115,11 +115,11 @@ export async function pluginRouteStillRegistered(route: PluginProfileRoute): Pro
 
 /** Credential-free route discovery, optionally limited to one captured connection. */
 export async function pluginProfileRoutes(connectionId?: string) {
-  const desktop = window.hermesDesktop
+  const desktop = window.synapseDesktop
   const getProfileRoutes = desktop?.getProfileRoutes
 
   if (!getProfileRoutes) {
-    throw new Error('Hermes Desktop connection routing unavailable')
+    throw new Error('Synapse Desktop connection routing unavailable')
   }
 
   let profiles = $profiles.get()

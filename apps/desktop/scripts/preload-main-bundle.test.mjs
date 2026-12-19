@@ -120,7 +120,7 @@ test('preloadMainBundle emits matching crossorigin preload tags, skips duplicate
 })
 
 test('real Vite build with preloadMainBundle injects bounded modulepreload and style preload without affecting plain builds', async () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hermes-preload-vite-'))
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'synapse-preload-vite-'))
   try {
     fs.mkdirSync(path.join(root, 'src'), { recursive: true })
     fs.writeFileSync(

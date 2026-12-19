@@ -128,14 +128,14 @@ function createDomComposerPage(html: string, options?: { onCount?: (count: numbe
 
 test('waitForComposerIdle accepts Portal idle composer controls and settles after Stop clears', async (): Promise<void> => {
   const cases = [
-    '<form data-slot="composer-root"><button class="portal-composer-talk" aria-label="Talk to Hermes" type="button"></button></form>',
-    '<form data-slot="composer-root"><button class="portal-composer-talk" aria-label="Hermes に話す" type="button"></button></form>',
-    '<form data-slot="composer-root"><button aria-label="Talk to Hermes" type="button"></button></form>',
-    '<form data-slot="composer-root"><button class="portal-composer-stop" aria-label="Stop" style="display: none" type="button"></button><button class="portal-composer-talk" aria-label="Talk to Hermes" type="button"></button></form>',
+    '<form data-slot="composer-root"><button class="portal-composer-talk" aria-label="Talk to Synapse" type="button"></button></form>',
+    '<form data-slot="composer-root"><button class="portal-composer-talk" aria-label="Synapse に話す" type="button"></button></form>',
+    '<form data-slot="composer-root"><button aria-label="Talk to Synapse" type="button"></button></form>',
+    '<form data-slot="composer-root"><button class="portal-composer-stop" aria-label="Stop" style="display: none" type="button"></button><button class="portal-composer-talk" aria-label="Talk to Synapse" type="button"></button></form>',
     // A Stop elsewhere on the page does not hold the composer open.
-    '<div class="sidebar"><button aria-label="Stop" type="button"></button></div><form data-slot="composer-root"><button class="portal-composer-talk" aria-label="Talk to Hermes" type="button"></button></form>',
+    '<div class="sidebar"><button aria-label="Stop" type="button"></button></div><form data-slot="composer-root"><button class="portal-composer-talk" aria-label="Talk to Synapse" type="button"></button></form>',
     // A hidden idle control ahead of the visible one is skipped, not picked as first().
-    '<form data-slot="composer-root"><button class="portal-composer-talk" aria-label="Talk to Hermes" hidden type="button"></button><button class="portal-composer-talk" aria-label="Talk to Hermes" type="button"></button></form>',
+    '<form data-slot="composer-root"><button class="portal-composer-talk" aria-label="Talk to Synapse" hidden type="button"></button><button class="portal-composer-talk" aria-label="Talk to Synapse" type="button"></button></form>',
   ]
 
   for (const html of cases) {
@@ -156,7 +156,7 @@ test('waitForComposerIdle accepts Portal idle composer controls and settles afte
             const root = document.querySelector('[data-slot="composer-root"]')
 
             if (root) {
-              root.innerHTML = '<button class="portal-composer-talk" aria-label="Talk to Hermes" type="button"></button>'
+              root.innerHTML = '<button class="portal-composer-talk" aria-label="Talk to Synapse" type="button"></button>'
             }
           })
         }
@@ -185,8 +185,8 @@ test('waitForComposerIdle rejects a stuck Stop control inside composer-root', as
   const cases = [
     '<form data-slot="composer-root"><button type="submit" aria-label="Stop"></button><button aria-label="Start voice conversation" type="button"></button></form>',
     '<form data-slot="composer-root"><button class="portal-composer-stop" aria-label="Stop" type="button"></button></form>',
-    '<form data-slot="composer-root"><button class="portal-composer-stop" aria-label="停止" type="button"></button><button class="portal-composer-talk" aria-label="Hermes に話す" type="button"></button></form>',
-    '<form data-slot="composer-root"><button class="portal-composer-stop" aria-label="Stop" type="button"></button><button class="portal-composer-talk" aria-label="Talk to Hermes" type="button"></button></form>',
+    '<form data-slot="composer-root"><button class="portal-composer-stop" aria-label="停止" type="button"></button><button class="portal-composer-talk" aria-label="Synapse に話す" type="button"></button></form>',
+    '<form data-slot="composer-root"><button class="portal-composer-stop" aria-label="Stop" type="button"></button><button class="portal-composer-talk" aria-label="Talk to Synapse" type="button"></button></form>',
   ]
 
   for (const html of cases) {
@@ -196,10 +196,10 @@ test('waitForComposerIdle rejects a stuck Stop control inside composer-root', as
 
 test('waitForComposerIdle ignores matching controls outside composer-root, hidden buttons, and non-submit Send', async (): Promise<void> => {
   const cases = [
-    '<div class="sidebar"><button class="portal-composer-talk" aria-label="Talk to Hermes" type="button"></button><button aria-label="Start voice conversation" type="button"></button><button type="submit" aria-label="Send"></button></div><form data-slot="composer-root"><div contenteditable="true"></div></form>',
-    '<div class="sidebar"><button class="portal-composer-talk" aria-label="Talk to Hermes" type="button"></button><button type="submit" aria-label="Send"></button></div>',
-    '<form data-slot="composer-root"><button class="portal-composer-talk" aria-label="Talk to Hermes" style="display: none" type="button"></button></form>',
-    '<form data-slot="composer-root"><button class="portal-composer-talk" aria-label="Talk to Hermes" hidden type="button"></button></form>',
+    '<div class="sidebar"><button class="portal-composer-talk" aria-label="Talk to Synapse" type="button"></button><button aria-label="Start voice conversation" type="button"></button><button type="submit" aria-label="Send"></button></div><form data-slot="composer-root"><div contenteditable="true"></div></form>',
+    '<div class="sidebar"><button class="portal-composer-talk" aria-label="Talk to Synapse" type="button"></button><button type="submit" aria-label="Send"></button></div>',
+    '<form data-slot="composer-root"><button class="portal-composer-talk" aria-label="Talk to Synapse" style="display: none" type="button"></button></form>',
+    '<form data-slot="composer-root"><button class="portal-composer-talk" aria-label="Talk to Synapse" hidden type="button"></button></form>',
     '<form data-slot="composer-root"><button type="button" aria-label="Send"></button></form>',
   ]
 

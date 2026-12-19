@@ -59,7 +59,7 @@ def summary_committed(summary: Optional[dict[str, Any]]) -> bool:
 
 def parse_compress_args(raw_args: str) -> CompressRequest:
     """One parser for every surface: flags anywhere, then the boundary-aware / focus positional forms."""
-    from hermes_cli.partial_compress import extract_compress_flags, parse_partial_compress_args
+    from synapse_cli.partial_compress import extract_compress_flags, parse_partial_compress_args
     rest, preview, aggressive = extract_compress_flags((raw_args or "").strip())
     partial, keep_last, focus_topic = parse_partial_compress_args(rest)
     return CompressRequest(preview=preview, aggressive=aggressive, partial=partial, keep_last=keep_last,
@@ -104,7 +104,7 @@ def compress_now(
     from agent.context_compressor import _DB_PERSISTED_MARKER, _fresh_compaction_message_copy
     from agent.conversation_compression import finalize_context_engine_compression_notification
     from agent.manual_compression_feedback import summarize_manual_compression
-    from hermes_cli.partial_compress import (
+    from synapse_cli.partial_compress import (
         rejoin_compressed_head_and_tail, split_history_for_partial_compress, summarize_compress_preview)
 
     before = list(history)

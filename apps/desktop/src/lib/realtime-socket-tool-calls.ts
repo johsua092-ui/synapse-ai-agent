@@ -13,9 +13,9 @@ type ToolAction = NonNullable<VoiceLiveDelegationOptions['action']>
 
 /** The shared hand-off tools the gateway's `session.update` declares, by name. */
 export const TOOL_ACTIONS: Readonly<Record<string, { action: ToolAction; argument: null | string; status: string }>> = {
-  ask_hermes: { action: 'ask', argument: 'request', status: 'working' },
-  cancel_hermes: { action: 'cancel', argument: null, status: 'cancelled' },
-  steer_hermes: { action: 'steer', argument: 'message', status: 'steered' }
+  ask_synapse: { action: 'ask', argument: 'request', status: 'working' },
+  cancel_synapse: { action: 'cancel', argument: null, status: 'cancelled' },
+  steer_synapse: { action: 'steer', argument: 'message', status: 'steered' }
 }
 
 export function parseArgs(raw: unknown): Record<string, unknown> {

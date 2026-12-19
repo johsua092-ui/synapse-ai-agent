@@ -19,11 +19,11 @@ pytest.importorskip("mcp.client.auth.oauth2")
 import httpx
 from mcp.shared.auth import OAuthToken
 
-from hermes_cli import mcp_config
+from synapse_cli import mcp_config
 from tools.mcp.auth import storage as storage_module
 from tools.mcp.auth import OAuthNonInteractiveError, force_interactive_oauth, suppress_interactive_oauth
 from tools.mcp.auth.coordinator import MCPOAuthManager, prepare_oauth_config
-from tools.mcp.auth.storage import HermesTokenStorage
+from tools.mcp.auth.storage import SynapseTokenStorage
 
 URL_A = "https://reports-a.example/mcp"
 URL_B = "https://reports-b.example/mcp"
@@ -31,7 +31,7 @@ URL_B = "https://reports-b.example/mcp"
 
 @pytest.fixture
 def home(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     return tmp_path
 
 
@@ -80,9 +80,9 @@ def test_equivalent_urls_reuse_the_grant(home, url):
 
 def test_existing_url_record_normalizes_only_the_origin_and_path_slash(home):
     _sign_in(URL_A, "saved")
-    path = HermesTokenStorage("reports")._tokens_path()
+    path = SynapseTokenStorage("reports")._tokens_path()
     record = json.loads(path.read_text())
-    record["hermes_resource"] = "HTTPS://Reports-A.example:443/mcp/?a=1/"
+    record["synapse_resource"] = "HTTPS://Reports-A.example:443/mcp/?a=1/"
     path.write_text(json.dumps(record))
     same = URL_A + "?a=1/"
     assert _first_request_auth(_provider(same, attended=False), same) == "Bearer saved"
@@ -105,7 +105,7 @@ def test_unattended_start_after_a_url_change_asks_for_a_login(home) -> None:
 
 
 def test_token_file_from_before_the_url_record_adopts_its_first_url(home) -> None:
-    asyncio.run(HermesTokenStorage("reports").set_tokens(
+    asyncio.run(SynapseTokenStorage("reports").set_tokens(
         OAuthToken(access_token="tok-legacy", token_type="Bearer", expires_in=3600)))
 
     assert _first_request_auth(_provider(URL_A), URL_A) == "Bearer tok-legacy"
@@ -115,7 +115,7 @@ def test_token_file_from_before_the_url_record_adopts_its_first_url(home) -> Non
 def test_adopting_an_old_token_file_keeps_its_expiry(home) -> None:
     """Token files from before ``expires_at`` was written date ``expires_in`` from the file's mtime;
     recording the URL on such a file must not restart the token's lifetime."""
-    storage = HermesTokenStorage("reports")
+    storage = SynapseTokenStorage("reports")
     asyncio.run(storage.set_tokens(OAuthToken(access_token="tok-old", token_type="Bearer", expires_in=3600)))
     path = storage._tokens_path()
     data = json.loads(path.read_text())
@@ -130,7 +130,7 @@ def test_adopting_an_old_token_file_keeps_its_expiry(home) -> None:
 
 @pytest.mark.parametrize("remove", [False, True], ids=["replacement", "removal"])
 def test_legacy_adoption_reads_the_current_record_under_lock(home, monkeypatch, remove):
-    writer = HermesTokenStorage("reports")
+    writer = SynapseTokenStorage("reports")
     asyncio.run(writer.set_tokens(OAuthToken(access_token="old", token_type="Bearer")))
     _, reader = prepare_oauth_config("reports", URL_A, {})
     lock = reader._binding_lock
@@ -150,7 +150,7 @@ def test_legacy_adoption_reads_the_current_record_under_lock(home, monkeypatch, 
 
 @pytest.mark.parametrize("remove", [False, True], ids=["sign-in", "removal"])
 def test_legacy_adoption_preserves_concurrent_sign_in_or_removal(home, monkeypatch, remove):
-    asyncio.run(HermesTokenStorage("reports").set_tokens(OAuthToken(access_token="old", token_type="Bearer")))
+    asyncio.run(SynapseTokenStorage("reports").set_tokens(OAuthToken(access_token="old", token_type="Bearer")))
     _, reader = prepare_oauth_config("reports", URL_A, {})
     _, writer = prepare_oauth_config("reports", URL_A, {})
     # With a binding already recorded, removal needs no separate evidence write.

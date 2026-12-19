@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import type { ModelOptionProvider } from '@hermes/shared'
+import type { ModelOptionProvider } from '@synapse/shared'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 import {
@@ -53,17 +53,17 @@ describe('custom models', () => {
   })
 
   it('appends each remembered id under its own provider and keeps the input when nothing applies', () => {
-    const providers = [provider('openrouter', ['openai/gpt-5']), provider('nous', ['hermes-4'])]
+    const providers = [provider('openrouter', ['openai/gpt-5']), provider('nous', ['synapse-4'])]
 
     const customs = [
       { model: 'acme/model-x', provider: 'openrouter' },
-      { model: 'hermes-4', provider: 'nous' },
+      { model: 'synapse-4', provider: 'nous' },
       { model: 'ghost', provider: 'missing' }
     ]
 
     const merged = withCustomModels(providers, customs)
 
-    expect(merged.map(row => row.models)).toEqual([['openai/gpt-5', 'acme/model-x'], ['hermes-4']])
+    expect(merged.map(row => row.models)).toEqual([['openai/gpt-5', 'acme/model-x'], ['synapse-4']])
     expect(merged[1]).toBe(providers[1])
     expect(withCustomModels(providers, [])).toBe(providers)
   })
@@ -114,7 +114,7 @@ describe('resetModelVisibilityKeepingCustoms', () => {
     const visible = effectiveVisibleKeys($visibleModels.get(), catalog)
 
     expect($customModels.get()).toEqual([{ model: 'acme/model-x', provider: 'openrouter' }])
-    expect(window.localStorage.getItem('hermes.desktop.custom-models')).toContain('acme/model-x')
+    expect(window.localStorage.getItem('synapse.desktop.custom-models')).toContain('acme/model-x')
     expect(visible.has(modelVisibilityKey('openrouter', 'acme/model-x'))).toBe(true)
 
     for (const key of defaultVisibleKeys(catalog)) {

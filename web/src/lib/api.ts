@@ -1,8 +1,8 @@
 import {
-  buildHermesWebSocketUrl,
+  buildSynapseWebSocketUrl,
   type ModelOptionProvider,
   type ModelOptionsResult,
-} from "@hermes/shared";
+} from "@synapse/shared";
 import { createDashboardSessionMutations } from "./session-mutations";
 import { createConditionalGet, HTTP_NOT_MODIFIED } from "./api-conditional";
 import {
@@ -82,8 +82,8 @@ import { dashboardServingProfile } from "./profile-bootstrap";
 import { PROFILE_SCOPED_PREFIXES, sameOriginRequestUrl as resolveSameOrigin } from "./api-request-scope";
 import { readBasePath } from "./launch-session";
 
-export const HERMES_BASE_PATH = readBasePath();
-const BASE = HERMES_BASE_PATH;
+export const SYNAPSE_BASE_PATH = readBasePath();
+const BASE = SYNAPSE_BASE_PATH;
 
 import type { DashboardTheme } from "@/themes/types";
 import {
@@ -97,16 +97,16 @@ import type { AutomationBlueprint } from "@/lib/automation-blueprints";
 // (``launch-session.ts``), never part of a served page or fetched via API.
 declare global {
   interface Window {
-    __HERMES_SESSION_TOKEN__?: string;
-    __HERMES_BASE_PATH__?: string;
+    __SYNAPSE_SESSION_TOKEN__?: string;
+    __SYNAPSE_BASE_PATH__?: string;
     /** Server-injected flag: ``true`` when the dashboard's OAuth gate is
      * engaged (public bind, no ``--insecure``). Toggles the SPA's
      * WS-upgrade path from legacy ``?token=`` to single-use ``?ticket=``
      * fetched via :func:`getWsTicket`. */
-    __HERMES_AUTH_REQUIRED__?: boolean;
+    __SYNAPSE_AUTH_REQUIRED__?: boolean;
   }
 }
-const SESSION_HEADER = "X-Hermes-Session-Token";
+const SESSION_HEADER = "X-Synapse-Session-Token";
 
 function setSessionHeader(headers: Headers, token: string): void {
   if (!headers.has(SESSION_HEADER)) {
@@ -167,7 +167,7 @@ export async function fetchJSON<T = unknown>(
   const target = resolveSameOrigin(BASE, url);
   // Inject the session token into all /api/ requests.
   const headers = new Headers(init?.headers);
-  const token = window.__HERMES_SESSION_TOKEN__;
+  const token = window.__SYNAPSE_SESSION_TOKEN__;
   if (token) {
     setSessionHeader(headers, token);
   }
@@ -228,7 +228,7 @@ export async function fetchJSON<T = unknown>(
       // fallback the post-login handler can read.
       try {
         sessionStorage.setItem(
-          "hermes.lastLocation",
+          "synapse.lastLocation",
           window.location.pathname + window.location.search,
         );
       } catch {
@@ -242,7 +242,7 @@ export async function fetchJSON<T = unknown>(
     // so a tab kept open across one holds a stale token and every fetch
     // returns 401. Reload once: the refused credential is dropped and the page
     // asks for a new launch link. Gated mode is handled above and never reloads here.
-    if (!window.__HERMES_AUTH_REQUIRED__ && !options?.allowUnauthorized) {
+    if (!window.__SYNAPSE_AUTH_REQUIRED__ && !options?.allowUnauthorized) {
       if (attemptDashboardTokenReloadOnce()) {
         return new Promise<T>(() => {});
       }
@@ -253,7 +253,7 @@ export async function fetchJSON<T = unknown>(
     // later stale-token 401 may reload again. A page served no token (the
     // gateway's own listener withholds it) must not re-arm: open routes still
     // answer 2xx there, and every later 401 would reload, forever.
-    if (window.__HERMES_SESSION_TOKEN__) {
+    if (window.__SYNAPSE_SESSION_TOKEN__) {
       clearDashboardTokenReloadAttempt();
     }
     options?.onEtag?.(res.headers.get("etag"));
@@ -285,7 +285,7 @@ function pluginPath(name: string): string {
 /**
  * Fetch a single-use ticket for a WebSocket upgrade in gated mode.
  *
- * The dashboard's gated-mode WS auth (``hermes_cli.web_server._ws_auth_ok``)
+ * The dashboard's gated-mode WS auth (``synapse_cli.web_server._ws_auth_ok``)
  * rejects the legacy ``?token=<_SESSION_TOKEN>`` path and only accepts
  * ``?ticket=<minted>`` consumed against the in-memory ticket store. Browsers
  * can't set ``Authorization`` on a WS upgrade, so this round-trip via the
@@ -311,11 +311,11 @@ export async function getWsTicket(): Promise<{ ticket: string; ttl_seconds: numb
  * mode returns the injected session token.
  */
 export async function buildWsAuthParam(): Promise<[string, string]> {
-  if (window.__HERMES_AUTH_REQUIRED__) {
+  if (window.__SYNAPSE_AUTH_REQUIRED__) {
     const { ticket } = await getWsTicket();
     return ["ticket", ticket];
   }
-  const token = window.__HERMES_SESSION_TOKEN__ ?? "";
+  const token = window.__SYNAPSE_SESSION_TOKEN__ ?? "";
   return ["token", token];
 }
 
@@ -326,9 +326,9 @@ export async function buildWsAuthParam(): Promise<[string, string]> {
  * the caller can read ``.blob()`` / ``.formData()`` / stream it.
  *
  * Auth, in both modes, exactly as ``fetchJSON`` does it:
- *  - loopback / ``--insecure``: attach the ``X-Hermes-Session-Token`` header.
+ *  - loopback / ``--insecure``: attach the ``X-Synapse-Session-Token`` header.
  *  - gated OAuth: no token header (it's absent by design); the
- *    ``hermes_session_at`` cookie rides along via ``credentials: 'include'``.
+ *    ``synapse_session_at`` cookie rides along via ``credentials: 'include'``.
  *
  * Unlike ``fetchJSON`` this does NOT parse the body, does NOT throw on
  * non-2xx (the caller decides — a 404 on a download is meaningful), and
@@ -347,7 +347,7 @@ export async function authedFetch(
   url = withManagementProfile(url);
   const target = resolveSameOrigin(BASE, url);
   const headers = new Headers(init?.headers);
-  const token = window.__HERMES_SESSION_TOKEN__;
+  const token = window.__SYNAPSE_SESSION_TOKEN__;
   if (token) {
     setSessionHeader(headers, token);
   }
@@ -364,7 +364,7 @@ export async function authedFetch(
  * with the correct auth query param appended for the active mode (fresh
  * single-use ``ticket`` in gated mode, ``token`` in loopback). Plugins and
  * the SPA should use this instead of hand-assembling a WS URL + reading
- * ``window.__HERMES_SESSION_TOKEN__`` directly, so the gated-mode ticket
+ * ``window.__SYNAPSE_SESSION_TOKEN__`` directly, so the gated-mode ticket
  * path can never be forgotten.
  *
  * ``path`` is the dashboard-relative path (e.g.
@@ -378,7 +378,7 @@ export async function buildWsUrl(
 ): Promise<string> {
   const profile = getManagementProfile(); // a plugin socket names it as its REST calls do (PLG-3)
   if (profile && path.startsWith("/api/plugins/") && !params?.profile) params = { ...params, profile };
-  return buildHermesWebSocketUrl({ authParam: await buildWsAuthParam(), basePath: BASE, params, path });
+  return buildSynapseWebSocketUrl({ authParam: await buildWsAuthParam(), basePath: BASE, params, path });
 }
 
 /** Build a ``?profile=<name>`` query suffix, or "" when unset.
@@ -1031,11 +1031,11 @@ export const api = {
     fetchJSON<GatewayMigratePlan>("/api/gateway/migrate/plan"),
   migrateGatewayToMultiplex: () =>
     fetchJSON<ActionResponse>("/api/gateway/migrate", { method: "POST" }),
-  updateHermes: () =>
-    fetchJSON<ActionResponse>("/api/hermes/update", { method: "POST" }),
-  checkHermesUpdate: (force = false) =>
+  updateSynapse: () =>
+    fetchJSON<ActionResponse>("/api/synapse/update", { method: "POST" }),
+  checkSynapseUpdate: (force = false) =>
     fetchJSON<UpdateCheckResponse>(
-      `/api/hermes/update/check${force ? "?force=true" : ""}`,
+      `/api/synapse/update/check${force ? "?force=true" : ""}`,
     ),
   getActionStatus: (name: string, lines = 200) =>
     fetchJSON<ActionStatusResponse>(
@@ -1442,7 +1442,7 @@ export interface AuthMeResponse {
   expires_at: number;
 }
 
-/** Preflight for `hermes gateway migrate --multiplex` (mirrors the CLI plan JSON). */
+/** Preflight for `synapse gateway migrate --multiplex` (mirrors the CLI plan JSON). */
 export interface GatewayMigratePlan {
   already_multiplexed: boolean;
   blockers: string[];
@@ -1463,7 +1463,7 @@ export interface ActionResponse {
   update_command?: string;
 }
 
-// `hermes debug share --nous`: the bundle went privately to Nous storage; support finds it by
+// `synapse debug share --nous`: the bundle went privately to Nous storage; support finds it by
 // the staff-only view URL or, failing that, the reference id.
 export interface DebugShareResponse {
   ok: boolean;
@@ -1524,7 +1524,7 @@ export interface SkillHubSource {
   label: string;
   /** GitHub only: whether the API is currently rate-limited. */
   rate_limited?: boolean;
-  /** hermes-index only: whether the centralized index loaded. */
+  /** synapse-index only: whether the centralized index loaded. */
   available?: boolean;
 }
 
@@ -1765,7 +1765,7 @@ export interface SystemStats {
   hostname: string;
   python_version: string;
   python_impl: string;
-  hermes_version: string;
+  synapse_version: string;
   cpu_count: number | null;
   psutil: boolean;
   cpu_percent?: number;
@@ -2134,7 +2134,7 @@ export interface CronJob {
   id: string;
   profile?: string | null;
   profile_name?: string | null;
-  hermes_home?: string | null;
+  synapse_home?: string | null;
   is_default_profile?: boolean;
   name?: string | null;
   prompt?: string | null;

@@ -29,7 +29,7 @@ from tests.fakes.fake_llm_provider import MODEL_ID, Error
 # ---------------------------------------------------------------------------
 
 
-def test_fallback_candidate_call_uses_entry_timeout(hermes_home):
+def test_fallback_candidate_call_uses_entry_timeout(synapse_home):
     """The wire call for a configured-chain candidate carries the entry's own
     timeout, not the task-level one the primary just burned."""
     seen = {}
@@ -46,7 +46,7 @@ def test_fallback_candidate_call_uses_entry_timeout(hermes_home):
         chat=SimpleNamespace(completions=_FakeCompletions()),
     )
     chain = [{"provider": "custom", "timeout": 240}]
-    hermes_home.write_config({"auxiliary": {"compression": {"fallback_chain": chain}}})
+    synapse_home.write_config({"auxiliary": {"compression": {"fallback_chain": chain}}})
     resp = _call_fallback_candidate_sync(
         fb_client, "deepseek-v4-flash", "fallback_chain[0](custom)",
         task="compression", messages=[{"role": "user", "content": "hi"}],

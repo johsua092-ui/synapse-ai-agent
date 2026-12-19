@@ -1,4 +1,4 @@
-"""Agent Card signature verification (A2A v1.0 §8.4) — hermes-agent#150793.
+"""Agent Card signature verification (A2A v1.0 §8.4) — synapse-agent#150793.
 
 The control that matters is ``test_forged_signature_under_legit_kid_is_refused``: it fails against
 an unpatched tree (which accepts any card), so it proves the fix rather than passing trivially.

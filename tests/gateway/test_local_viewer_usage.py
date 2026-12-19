@@ -1,4 +1,4 @@
-"""``session.usage`` / ``session.stats``: the session-cumulative counters main's HermesCLI read off its
+"""``session.usage`` / ``session.stats``: the session-cumulative counters main's SynapseCLI read off its
 in-process agent (status bar, /usage, exit summary), published from the gateway (wave A2, CALLMAP W3)."""
 from __future__ import annotations
 
@@ -142,7 +142,7 @@ def test_usage_frame_carries_the_tui_view_the_desktop_status_bar_reads():
     from tui_gateway.contracts.registry import EVENTS
     frame = usage_frame(usage_stats(_agent()))
     EVENTS['session.usage'].payload.model_validate(frame)
-    # The classic CLI / TUI mirror (``hermes_cli.gateway_agent.apply_session_usage``) reads these.
+    # The classic CLI / TUI mirror (``synapse_cli.gateway_agent.apply_session_usage``) reads these.
     assert frame['tokens_per_s'] == 10.0 and frame['context_length'] == 128000
     # The Desktop status bar reads these: context bar, cache-hit rate, throughput.
     usage = frame['usage']
@@ -203,7 +203,7 @@ def test_turn_end_publishes_the_agents_banner_info():
     from gateway.session_local_inventory import publish_settled_info
     published = []
     agent = _agent()
-    agent._cached_system_prompt = 'You are Hermes.' * 10
+    agent._cached_system_prompt = 'You are Synapse.' * 10
     agent.tools = [{'function': {'name': 'terminal'}}]
     turn = _turn(Platform.LOCAL, published, agent)
     turn._approval_owner = (SimpleNamespace(profile_id='p'), 's', 1)
@@ -287,7 +287,7 @@ def test_a_reopened_window_plan_session_reads_the_accounts_cached_gauge(monkeypa
     account snapshot the pickers already cached answers instead, and a passed reset does not."""
     import time
 
-    from hermes_cli import nous_account
+    from synapse_cli import nous_account
     from gateway.session_usage import snapshot_usage
     row = {'input_tokens': 150, 'output_tokens': 40, 'api_call_count': 3, 'model': 'm'}
     record = SimpleNamespace(as_session_row=lambda: row)
@@ -368,7 +368,7 @@ async def test_a_request_going_out_on_the_managed_local_server_moves_every_viewe
     from agent.prompt_cache_lifecycle import start_in_flight_prompt_cache_warming
     from agent.usage_pricing import CanonicalUsage
     from gateway.session_usage import idle_usage_publisher
-    from hermes_cli.local_runtime import growth
+    from synapse_cli.local_runtime import growth
     from tests.gateway.test_surface_admission import _authority
     from tui_gateway.contracts.registry import EVENTS
 

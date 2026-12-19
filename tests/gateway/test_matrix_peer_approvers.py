@@ -6,12 +6,12 @@ mautrix transport is replaced by the existing test fixture.
 
 from unittest.mock import AsyncMock
 
-import hermes_yaml as yaml
+import synapse_yaml as yaml
 import pytest
 
 from gateway.config import PlatformConfig
 from gateway.approval_actor import answerable_request_ids
-from hermes_constants import get_hermes_home
+from synapse_constants import get_synapse_home
 from tests.gateway.test_approval_requester_binding import pending_from, write_approvers
 from tests.gateway.test_matrix_approval_reaction_fail_closed import _make_adapter, _MatrixApprovalPrompt
 
@@ -29,7 +29,7 @@ def _clean_approvals():
 
 def _configure_independent_approvers(approvers=None):
     write_approvers([HUMAN] if approvers is None else approvers)
-    path = get_hermes_home() / "config.yaml"
+    path = get_synapse_home() / "config.yaml"
     config = yaml.safe_load(path.read_text(encoding="utf-8-sig"))
     config["approvals"]["approvers_only"] = True
     path.write_text(yaml.safe_dump(config), encoding="utf-8")

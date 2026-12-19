@@ -38,7 +38,7 @@ async def test_a_stored_conversation_lists_its_checkouts_before_it_is_loaded(tmp
 def test_a_compression_rotation_keeps_the_recorded_checkouts(tmp_path):
     from persistence.conversation.sessions import NewSession
     from persistence_assembly import open_persistence, profile_scope
-    db = open_persistence(profile_scope(home=tmp_path / 'hermes'))
+    db = open_persistence(profile_scope(home=tmp_path / 'synapse'))
     try:
         rows = [{'path': str(tmp_path), 'subagent_id': 'sa-0', 'goal': 'Fix'}]
         db.sessions.create(NewSession('wt-root', 'cli'))

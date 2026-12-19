@@ -46,7 +46,7 @@ def emit_on_tool_start(
 ) -> None:
     """Emit the non-blocking ``on_tool_start`` observer hook after authorization (fail-open)."""
     try:
-        from hermes_cli.lifecycle import has_hook, invoke_hook
+        from synapse_cli.lifecycle import has_hook, invoke_hook
         if not has_hook("on_tool_start"):
             return
         invoke_hook(

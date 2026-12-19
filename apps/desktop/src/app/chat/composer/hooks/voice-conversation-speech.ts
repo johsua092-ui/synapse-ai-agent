@@ -70,7 +70,7 @@ export function feedVoiceConversationSpeech(
 const ASIDE_FOLLOW_UP_WAIT_MS = 5_000
 
 interface SpokenReplySources {
-  /** The tool Hermes is running right now, if any. */
+  /** The tool Synapse is running right now, if any. */
   activeToolLabel?: () => null | string
   /** How many spoken-aside rows (`ChatMessage.voiceAside`) the chat holds. */
   asideRows?: () => number

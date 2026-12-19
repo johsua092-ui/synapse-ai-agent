@@ -73,7 +73,7 @@ async function reloadImageTurn(page: Page, provider: ScriptedProvider) {
 
 test('Webapp resumes a streaming image prompt once', async () => {
   await withWebapp('image', async (sandbox, provider, browser) => {
-    fs.appendFileSync(path.join(sandbox.hermesHome, 'config.yaml'), nativeImages)
+    fs.appendFileSync(path.join(sandbox.synapseHome, 'config.yaml'), nativeImages)
     const page = await browser.newPage()
     await page.goto(webappLaunchLink(sandbox))
     await expect(composer(page)).toBeVisible()
@@ -84,7 +84,7 @@ test('Webapp resumes a streaming image prompt once', async () => {
 test('Desktop resumes a streaming image prompt once', async () => {
   const sandbox = createCoreSandbox('image')
   const provider = await startScriptedProvider()
-  writeProviderHome(sandbox.hermesHome, provider.url, nativeImages)
+  writeProviderHome(sandbox.synapseHome, provider.url, nativeImages)
   const { app, page } = await launchCoreApp(coreAppEnv(sandbox))
   try {
     await waitForInteractive(app, page)

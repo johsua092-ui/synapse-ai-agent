@@ -8,10 +8,10 @@ import json
 from pathlib import Path
 
 import pytest
-import hermes_yaml as yaml
+import synapse_yaml as yaml
 
 from agent.secret_scope import build_profile_secret_scope, reset_secret_scope, set_secret_scope
-from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+from synapse_constants import reset_synapse_home_override, set_synapse_home_override
 
 
 # Whether the main model sees images natively is a models.dev catalog verdict. A fresh home has no
@@ -35,19 +35,19 @@ class _scoped:
         self.home = home
 
     def __enter__(self):
-        self._t1 = set_hermes_home_override(str(self.home))
+        self._t1 = set_synapse_home_override(str(self.home))
         self._t2 = set_secret_scope(build_profile_secret_scope(self.home))
 
     def __exit__(self, *_):
         reset_secret_scope(self._t2)
-        reset_hermes_home_override(self._t1)
+        reset_synapse_home_override(self._t1)
 
 
 @pytest.fixture
 def two_homes(tmp_path, monkeypatch):
     a = _make_home(tmp_path / "A", {})
     b = _make_home(tmp_path / "A" / "profiles" / "B", {})
-    monkeypatch.setenv("HERMES_HOME", str(a))
+    monkeypatch.setenv("SYNAPSE_HOME", str(a))
     return a, b
 
 
@@ -61,7 +61,7 @@ def test_home_keyed_caches_serve_each_profile_its_own_config(tmp_path, monkeypat
     b = _make_home(tmp_path / "A" / "profiles" / "B", {**main,
                                                        "auxiliary": {"vision": {"provider": "openai", "model": "gpt-4o-mini"},
                                                                      "summary": {"max_concurrency": 7}}})
-    monkeypatch.setenv("HERMES_HOME", str(a))
+    monkeypatch.setenv("SYNAPSE_HOME", str(a))
     (a / "cache" / "image_token_costs.json").write_text(json.dumps({"m@gw.example": 1000}), encoding="utf-8")
     (b / "cache" / "image_token_costs.json").write_text(json.dumps({"m@gw.example": 3000}), encoding="utf-8")
 

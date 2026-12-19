@@ -1,13 +1,13 @@
 /**
  * cloud-agent-auth.ts
  *
- * Per-agent bearer lifecycle for Hermes Cloud connections. A cloud agent's
+ * Per-agent bearer lifecycle for Synapse Cloud connections. A cloud agent's
  * dashboard token comes from the portal token exchange (§5) and is stored as
  * that connection's native bearer, so every existing bearer transport (REST,
  * `POST /api/auth/ws-ticket`, downloads, media) is reused unchanged.
  *
  * Trust model: portal `/api/agents` discovery is the only authority for
- * "this URL is a Hermes Cloud agent" and for the exchange audience. Each
+ * "this URL is a Synapse Cloud agent" and for the exchange audience. Each
  * discovery is reconciled into the persisted REGISTRY as an authoritative
  * snapshot (dashboard URL → { agentId, confirmedAt }). A registry row is a
  * routing hint only; an exchange needs a binding confirmed within
@@ -24,10 +24,10 @@ import { CLOUD_AGENT_TOKEN_PROVIDER } from './portal-oauth'
 
 const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '[::1]'])
 
-const CLOUD_SIGNED_OUT_MESSAGE = 'You signed out of Hermes Cloud while connecting. Sign in again to connect.'
+const CLOUD_SIGNED_OUT_MESSAGE = 'You signed out of Synapse Cloud while connecting. Sign in again to connect.'
 
 /**
- * Hermes Cloud dashboards are https. Plain http is allowed only on loopback,
+ * Synapse Cloud dashboards are https. Plain http is allowed only on loopback,
  * for the local portal stand-in used in development and tests.
  */
 export function cloudDashboardUrlAllowed(rawUrl: string): boolean {
@@ -65,7 +65,7 @@ const CLOUD_AGENT_REGISTRY_VERSION = 2
  * dashboardUrl → { agentId, confirmedAt }, persisted. Not a secret (the id is
  * the public audience). Written only from portal discovery snapshots.
  *
- * A row is a ROUTING hint ("this URL is a Hermes Cloud agent, so it renews by
+ * A row is a ROUTING hint ("this URL is a Synapse Cloud agent, so it renews by
  * re-exchange"); it never authorizes an exchange on its own. The exchange
  * audience must come from a binding confirmed by a recent portal discovery
  * (see createCloudAgentAuth().confirmedAgentIdFor).
@@ -260,7 +260,7 @@ export interface DiscoveryTicket {
 }
 
 export const CLOUD_AGENT_NOT_FOUND_MESSAGE =
-  'Could not find this agent in your Hermes Cloud account. Refresh the agent list in Settings → Gateway and pick it again.'
+  'Could not find this agent in your Synapse Cloud account. Refresh the agent list in Settings → Gateway and pick it again.'
 
 export function createCloudAgentAuth(deps: CloudAgentAuthDeps) {
   const log = deps.log ?? (() => undefined)
@@ -479,7 +479,7 @@ export function createCloudAgentAuth(deps: CloudAgentAuthDeps) {
     const previous = deps.registry.orgId()
 
     if (previous !== orgId && (previous !== null || deps.registry.urls().length > 0 || agentTokenUrls().length > 0)) {
-      log("[cloud] Hermes Cloud session is pinned to a different org; dropping the previous org's agents")
+      log("[cloud] Synapse Cloud session is pinned to a different org; dropping the previous org's agents")
       forgetAgents()
     }
 
@@ -495,7 +495,7 @@ export function createCloudAgentAuth(deps: CloudAgentAuthDeps) {
    */
   async function signIn(dashboardUrl: string, agentIdHint?: null | string) {
     if (!cloudDashboardUrlAllowed(dashboardUrl)) {
-      throw new Error('Hermes Cloud agents are only reachable over https.')
+      throw new Error('Synapse Cloud agents are only reachable over https.')
     }
 
     const baseUrl = deps.normalizeBaseUrl(dashboardUrl)
@@ -568,7 +568,7 @@ export function createCloudAgentAuth(deps: CloudAgentAuthDeps) {
   }
 
   /**
-   * Sign out of Hermes Cloud: the portal session and every derived agent
+   * Sign out of Synapse Cloud: the portal session and every derived agent
    * bearer. The registry stays, so saved connections re-exchange after the
    * next sign-in to the same org.
    */

@@ -1,4 +1,4 @@
-import type { PersistedTurn } from '@hermes/shared'
+import type { PersistedTurn } from '@synapse/shared'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { bindStoppedTurnReceipt } from '@/app/session/hooks/use-message-stream/interrupted-reply'
@@ -12,17 +12,17 @@ import { type ChatMessage, chatMessageText, toChatMessages } from '@/lib/chat-me
 import { createClientSessionState } from '@/lib/chat-runtime'
 import { $activeSessionId, $selectedStoredSessionId } from '@/store/session'
 import { $sessionStates, clearAllSessionStates, publishSessionState } from '@/store/session-states'
-import type { SessionMessage } from '@/types/hermes'
+import type { SessionMessage } from '@/types/synapse'
 
 import { reconcileActiveTranscript } from './use-background-sync'
 
-vi.mock('@/hermes', async importOriginal => ({
+vi.mock('@/synapse', async importOriginal => ({
   ...(await importOriginal()),
   getLatestSessionMessages: vi.fn(),
   getOlderSessionMessages: vi.fn()
 }))
 
-const { getLatestSessionMessages } = await import('@/hermes')
+const { getLatestSessionMessages } = await import('@/synapse')
 
 const RUNTIME = 'runtime-stopped'
 const STORED = 'stored-stopped'

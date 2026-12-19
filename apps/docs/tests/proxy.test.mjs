@@ -7,7 +7,7 @@ import { redirects } from '../redirects.mjs';
 import { proxy } from '../src/proxy.ts';
 
 async function assertRedirect(from, to) {
-  const origin = 'https://hermesagent.com';
+  const origin = 'https://synapseagent.com';
   const response = await unstable_getResponseFromNextConfig({ url: `${origin}${from}?q=1`, nextConfig: { redirects } });
   assert.equal(response.status, 301, from);
   assert.equal(response.headers.get('location'), `${origin}${to}?q=1`, from);
@@ -38,18 +38,18 @@ test('retired bundled skills redirect to their replacements in both languages', 
 });
 
 test('legacy articles move hosts, machine files stay put and articles negotiate Markdown', async () => {
-  const legacy = 'hermes-agent.nousresearch.com';
+  const legacy = 'synapse-agent.nousresearch.com';
   const article = '/docs/user-guide/cli';
-  const request = (path, headers = {}) => proxy(new NextRequest(`https://${headers.host ?? 'hermesagent.com'}${path}`, { headers }));
+  const request = (path, headers = {}) => proxy(new NextRequest(`https://${headers.host ?? 'synapseagent.com'}${path}`, { headers }));
   const moved = await request(`${article}?q=1`, { host: legacy });
   assert.equal(moved.status, 301);
-  assert.equal(moved.headers.get('location'), 'https://hermesagent.com/docs/user-guide/cli?q=1');
+  assert.equal(moved.headers.get('location'), 'https://synapseagent.com/docs/user-guide/cli?q=1');
 
   for (const file of ['sitemap.xml', 'zh-Hans/sitemap.xml', 'llms.txt', 'llms-full.txt']) {
     const response = await request(`/docs/${file}`, { host: legacy, accept: 'text/markdown' });
     assert.equal(response.headers.get('x-middleware-next'), '1', file);
   }
   for (const response of [await request(article, { accept: 'text/markdown' }), await request(`${article}.md`)]) {
-    assert.equal(response.headers.get('x-middleware-rewrite'), 'https://hermesagent.com/docs/markdown/user-guide/cli');
+    assert.equal(response.headers.get('x-middleware-rewrite'), 'https://synapseagent.com/docs/markdown/user-guide/cli');
   }
 });

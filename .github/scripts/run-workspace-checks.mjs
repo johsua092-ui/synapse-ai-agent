@@ -46,7 +46,7 @@ const UNIT_COSTS = {
   'apps/desktop :: check:test:desktop:platforms': { seconds: 41 },
   'apps/shared :: check': { seconds: 21 },
   'apps/desktop :: check:test:ui-node': { seconds: 15 },
-  'ui-tui/packages/hermes-ink :: check': { seconds: 13 },
+  'ui-tui/packages/synapse-ink :: check': { seconds: 13 },
   'apps/bootstrap-installer :: check': { seconds: 6 },
 }
 const DEFAULT_COST = { seconds: 30 }

@@ -46,7 +46,7 @@ class _LocalArchives:
 def test_every_target_with_a_pinned_node_can_install_the_js_workspaces():
     """The dashboard, TUI and desktop source builds all install through pnpm on PM's node, so a
     target with a node pin but no pnpm pin cannot build them (Termux: "unavailable on
-    linux-arm64-bionic" from `hermes dashboard`)."""
+    linux-arm64-bionic" from `synapse dashboard`)."""
     package = get_package("pnpm")
     lock = Lockfile(paths.lockfile_path())
     version = lock.version("pnpm")
@@ -63,7 +63,7 @@ def test_drift_skips_the_build_only_pnpm_on_a_sealed_install(tmp_path, monkeypat
     "must rebuild the artifact" remedy cannot fix it (#161394)."""
     from pm import install, registry
 
-    monkeypatch.setenv("HERMES_RUNTIME_DIR", str(tmp_path / "tools"))  # no host store answers for pnpm
+    monkeypatch.setenv("SYNAPSE_RUNTIME_DIR", str(tmp_path / "tools"))  # no host store answers for pnpm
     # A target that requires pnpm up front (Termux's on_demand makes it optional everywhere).
     monkeypatch.setattr(install, "current_target", lambda: "linux-x64")
     monkeypatch.setattr("pm.store.current_target", lambda: "linux-x64")
@@ -83,7 +83,7 @@ def test_drift_skips_the_build_only_pnpm_on_a_sealed_install(tmp_path, monkeypat
     assert registry.tool_roots(["pnpm"]) == ["pnpm"]
 
     # Sealed install (docker/desktop): build-only packages are absent by design, so neither the
-    # startup check nor the tool publish before a venv sync (`hermes pm install --extra`) owes it.
+    # startup check nor the tool publish before a venv sync (`synapse pm install --extra`) owes it.
     monkeypatch.setattr(install, "sealed", lambda: True)
     assert install.drift() == {}
     assert registry.tool_roots(["pnpm"]) == []
@@ -113,7 +113,7 @@ def test_pm_doctor_on_termux_does_not_fail_on_the_pnpm_it_fetches_on_demand(
     lock["packages"] = {name: lock["packages"][name] for name in locked}
     (tmp_path / "lock.json").write_text(json.dumps(lock), encoding="utf-8")
     monkeypatch.setattr(cli, "_lockfile", lambda: Lockfile(tmp_path / "lock.json"))
-    monkeypatch.setenv("HERMES_RUNTIME_DIR", str(tmp_path / "runtime"))
+    monkeypatch.setenv("SYNAPSE_RUNTIME_DIR", str(tmp_path / "runtime"))
     monkeypatch.setattr(cli, "current_target", lambda: "linux-arm64-bionic")
     monkeypatch.setattr(cli, "_doctor_uv_cache", lambda **_: 0)
 
@@ -154,7 +154,7 @@ def test_pnpm_entry_holds_the_executable_and_the_launchers_dist(tmp_path, target
 
 def test_pnpm_dirs_replace_every_case_twin_of_their_names():
     """Windows hands Python upper-cased env names, and a child given both spellings picks one
-    arbitrarily: the Hermes-owned store must be the only spelling left."""
+    arbitrarily: the Synapse-owned store must be the only spelling left."""
     from pm.packages import pnpm_env
 
     env = pnpm_env({"PNPM_CONFIG_STORE_DIR": "/elsewhere/store", "Pnpm_Config_Cache_Dir": "/elsewhere/cache"})

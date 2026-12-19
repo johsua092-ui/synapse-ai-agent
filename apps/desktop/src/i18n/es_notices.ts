@@ -11,7 +11,7 @@ export const esNotices = {
   butterbar: {
     goTo: (index, total) => `Mostrar aviso ${index} de ${total}`,
     legal: {
-      before: 'El uso de Hermes Agent está sujeto a nuestros ',
+      before: 'El uso de Synapse Agent está sujeto a nuestros ',
       terms: 'Términos del servicio',
       between: ' y a nuestra ',
       privacy: 'Política de privacidad',
@@ -33,16 +33,16 @@ export const esNotices = {
     desktopCommands: esDesktopCommands
   },
   keepAwakeOffer: {
-    title: 'Tu equipo entró en suspensión mientras Hermes trabajaba',
+    title: 'Tu equipo entró en suspensión mientras Synapse trabajaba',
     message:
-      'Hermes puede mantener tu equipo activo mientras se ejecuta una tarea. La pantalla se sigue apagando, y con batería el equipo aún puede entrar en suspensión.',
+      'Synapse puede mantener tu equipo activo mientras se ejecuta una tarea. La pantalla se sigue apagando, y con batería el equipo aún puede entrar en suspensión.',
     action: 'Mantener activo mientras trabaja'
   },
   freePlanLimit: {
     title: 'Has agotado tu cuota gratuita',
     body: time =>
       (time ? `Próxima renovación de tu cuota gratuita: ${time}. ` : '') +
-      'Los planes cuestan desde 20 USD al mes e incluyen una cuota que puedes usar con cualquier modelo. Hermes sigue trabajando en la nube aunque apagues el ordenador.',
+      'Los planes cuestan desde 20 USD al mes e incluyen una cuota que puedes usar con cualquier modelo. Synapse sigue trabajando en la nube aunque apagues el ordenador.',
     status: time => (time ? `Cuota gratuita agotada · Próxima renovación: ${time}` : 'Cuota gratuita agotada'),
     viewPlans: 'Ver planes',
     sendWhenResets: 'Enviar cuando se renueve la cuota',

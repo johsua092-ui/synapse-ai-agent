@@ -8,7 +8,7 @@ from __future__ import annotations
 import subprocess
 from pathlib import Path
 
-import hermes_yaml
+import synapse_yaml
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -16,7 +16,7 @@ WORKFLOW = ROOT / ".github" / "workflows" / "install-e2e-macos-bundled.yml"
 
 
 def _bundled_job() -> dict:
-    jobs = hermes_yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["jobs"]
+    jobs = synapse_yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["jobs"]
     (job,) = [job for job in jobs.values()
               if "packaged-app" in str(job.get("if", "")) and "open-app-update" in str(job.get("if", ""))]
     return job
@@ -42,7 +42,7 @@ def test_install_e2e_normalizes_legacy_three_key_matrix_into_macos_gui(tmp_path)
     import json
     import os
 
-    install_wf = hermes_yaml.safe_load((ROOT / ".github" / "workflows" / "install-e2e.yml").read_text(encoding="utf-8"))
+    install_wf = synapse_yaml.safe_load((ROOT / ".github" / "workflows" / "install-e2e.yml").read_text(encoding="utf-8"))
     gen_step = next(s for s in install_wf["jobs"]["generate-matrix"]["steps"] if s.get("id") == "gen")
     legacy_payload = {
         "linux": {"include": [{"name": "linux: a", "install_method": "installer-script"}]},

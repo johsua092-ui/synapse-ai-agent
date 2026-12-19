@@ -21,10 +21,10 @@ def _dispatcher():
 
 
 def test_auto_decompose_tick_reads_launch_profile_secrets_under_multiplex(monkeypatch, tmp_path):
-    import hermes_cli
+    import synapse_cli
 
     (tmp_path / ".env").write_text("ANTHROPIC_API_KEY=launch-profile-key\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     monkeypatch.setattr(kwd, "_board_slugs", lambda kb: ["default"])
 
     seen = {}
@@ -34,8 +34,8 @@ def test_auto_decompose_tick_reads_launch_profile_secrets_under_multiplex(monkey
         return SimpleNamespace(ok=True, fanout=False, child_ids=None, reason=None)
 
     fake = SimpleNamespace(list_triage_ids=lambda: ["t1"], decompose_task=fake_decompose)
-    monkeypatch.setitem(sys.modules, "hermes_cli.kanban_decompose", fake)
-    monkeypatch.setattr(hermes_cli, "kanban_decompose", fake, raising=False)
+    monkeypatch.setitem(sys.modules, "synapse_cli.kanban_decompose", fake)
+    monkeypatch.setattr(synapse_cli, "kanban_decompose", fake, raising=False)
 
     ss.set_multiplex_active(True)
     try:
@@ -54,11 +54,11 @@ def test_auto_decompose_board_pin_stays_inside_the_tick(monkeypatch, tmp_path):
     in the gateway (turns, kanban tools, spawned subprocesses) must keep resolving its own board."""
     import threading
 
-    import hermes_cli
-    from hermes_cli import kanban_db as kb
+    import synapse_cli
+    from synapse_cli import kanban_db as kb
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-    monkeypatch.delenv("HERMES_KANBAN_BOARD", raising=False)
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
+    monkeypatch.delenv("SYNAPSE_KANBAN_BOARD", raising=False)
     kb.create_board("work")
     kb.create_board("clientb")
     kb.set_current_board("work")
@@ -74,8 +74,8 @@ def test_auto_decompose_board_pin_stays_inside_the_tick(monkeypatch, tmp_path):
         return SimpleNamespace(ok=True, fanout=False, child_ids=None, reason=None)
 
     fake = SimpleNamespace(list_triage_ids=lambda: ["t1"], decompose_task=fake_decompose)
-    monkeypatch.setitem(sys.modules, "hermes_cli.kanban_decompose", fake)
-    monkeypatch.setattr(hermes_cli, "kanban_decompose", fake, raising=False)
+    monkeypatch.setitem(sys.modules, "synapse_cli.kanban_decompose", fake)
+    monkeypatch.setattr(synapse_cli, "kanban_decompose", fake, raising=False)
 
     assert asyncio.run(_to_thread_process_service(_dispatcher().auto_decompose_tick, 5)) == 1
     assert seen["tick"] == "clientb"

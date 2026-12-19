@@ -1,7 +1,7 @@
 """skill_view delivery through the real executor: whole skills, and the repeat-view stub.
 
 A skill_view result is exempt from the per-result and per-turn spill budgets, so even a skill over
-both reaches the model whole (as ``hermes -s`` preloads it). The repeat-view stub ("unchanged, refer to
+both reaches the model whole (as ``synapse -s`` preloads it). The repeat-view stub ("unchanged, refer to
 the earlier skill_view result") is only correct because the model really holds that earlier result.
 """
 
@@ -47,9 +47,9 @@ def _response(tool_calls=None):
 
 @pytest.fixture
 def home(tmp_path, monkeypatch):
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".synapse"
     (home / "skills").mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     reset_skill_view_dedup()
     yield home
     reset_skill_view_dedup()
@@ -105,7 +105,7 @@ def _whole(row: str, name: str, chars: int) -> bool:
 
 
 def test_a_skill_over_the_result_budget_loads_whole_and_repeat_views_dedup(home, monkeypatch):
-    # A skill is the rulebook the model acts on: it loads whole like `hermes -s`, never as a
+    # A skill is the rulebook the model acts on: it loads whole like `synapse -s`, never as a
     # 1,500-char spill preview that reads as "I have the skill" with the rules missing.
     _write_skill(home, "big-skill", 150_000)
 

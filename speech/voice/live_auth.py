@@ -90,7 +90,7 @@ class EngineAccess:
     account: str  # the sign-in: "ChatGPT", "your xAI account (SuperGrok / X Premium+)"
     vendor: str  # whose API key: "OpenAI"
     config_key: str  # "voice.gpt_live.auth"
-    sign_in: str  # the CLI sign-in: "hermes auth add openai-codex"
+    sign_in: str  # the CLI sign-in: "synapse auth add openai-codex"
     nous: bool = False  # a Nous tool gateway route serves this engine on the user's Nous credits
 
 
@@ -144,7 +144,7 @@ def access_status(access: EngineAccess, preference: str, subscription: Optional[
         reason = None
     elif preference == AUTH_NOUS:
         reason = (f"{access.engine} is set to use your Nous credits: sign in to a Nous account with paid "
-                  f"access (hermes auth add nous), or set {access.config_key} to auto")
+                  f"access (synapse auth add nous), or set {access.config_key} to auto")
     elif preference == AUTH_SUBSCRIPTION:
         reason = (f"{access.engine} is set to use your {access.account} sign-in: sign in "
                   f"({access.sign_in})" + (f", or set {access.config_key} to api_key to use your {access.vendor} "
@@ -215,7 +215,7 @@ def nous_refusal_message(access: EngineAccess, exc: VendorRefusal) -> str:
                             f"Upgrade your Nous plan, or add an {access.vendor} API key"),
         NOUS_TOO_MANY: ("your Nous account has too many live calls open",
                         "Hang up another live call and try again"),
-        NOUS_LOGIN_REFUSED: ("Nous refused your login", "Sign in again (hermes auth add nous)"),
+        NOUS_LOGIN_REFUSED: ("Nous refused your login", "Sign in again (synapse auth add nous)"),
     }.get(exc.status, ("the Nous tool gateway refused the call", "Try again in a moment"))
     return f"{access.engine}: {what} ({exc.status}: {said}). {way_out}."
 

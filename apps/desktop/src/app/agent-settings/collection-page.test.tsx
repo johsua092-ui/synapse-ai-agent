@@ -237,7 +237,7 @@ describe('PluginsCollection', () => {
 
   it('says when the agent has another version of a package than the app runs, and switches only on request', async () => {
     const adoptDesktopHalf = vi.fn(async () => ({ published: ['/home/u/desktop-plugins/xpanel'], refused: [] }))
-    vi.stubGlobal('hermesDesktop', { ...window.hermesDesktop, adoptDesktopHalf })
+    vi.stubGlobal('synapseDesktop', { ...window.synapseDesktop, adoptDesktopHalf })
     $agentPlugins.set([
       {
         description: '',
@@ -295,7 +295,7 @@ describe('PluginsCollection', () => {
         name: 'Accent Picker',
         status: 'loaded'
       },
-      'hermes-bots': { id: 'hermes-bots', kind: 'bundled', name: 'Bot Mode', status: 'disabled' },
+      'synapse-bots': { id: 'synapse-bots', kind: 'bundled', name: 'Bot Mode', status: 'disabled' },
       kanban: { id: 'kanban', kind: 'bundled', name: 'Kanban', status: 'loaded' }
     })
 

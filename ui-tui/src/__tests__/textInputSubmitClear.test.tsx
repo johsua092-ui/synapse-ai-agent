@@ -1,7 +1,7 @@
 import { EventEmitter } from 'node:events'
 import { PassThrough } from 'node:stream'
 
-import { renderSync } from '@hermes/ink'
+import { renderSync } from '@synapse/ink'
 import React, { useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 

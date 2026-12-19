@@ -19,7 +19,7 @@ def _owner(tmp_path, monkeypatch, handle):
     from gateway.session_authority import SessionAuthority
     from gateway.session_controls import AuthorityConnection
     from gateway.session_local import create_local_session
-    from hermes_cli import model_switch
+    from synapse_cli import model_switch
     monkeypatch.setattr(run, '_load_gateway_config', lambda *a: {})
     monkeypatch.setattr(model_switch, 'switch_model', lambda **k: model_switch.ModelSwitchResult(
         success=True, new_model=k['raw_input'], target_provider='custom', base_url='http://127.0.0.1:9/v1'))
@@ -239,7 +239,7 @@ async def test_a_guarded_deferred_pick_asks_for_confirmation_instead_of_being_dr
     from agent.usage_anchor import capture_usage_anchor
     from persistence.workers.vocabulary import USAGE_ANCHOR_MODEL_CONFIG_KEY
     from gateway.session_contract import Submission
-    from hermes_cli import model_selection_guards
+    from synapse_cli import model_selection_guards
     monkeypatch.setattr(model_selection_guards, '_context_cache_threshold', lambda: 1000)
     started, release = threading.Event(), asyncio.Event()
     seen, events = [], []
@@ -296,9 +296,9 @@ async def test_a_guarded_deferred_pick_asks_for_confirmation_instead_of_being_dr
 @pytest.mark.parametrize('expired', [False, True])
 async def test_a_refused_deferred_pick_names_the_reason_and_the_committed_model(tmp_path, monkeypatch, expired):
     import json
-    from hermes_constants import get_hermes_home
+    from synapse_constants import get_synapse_home
     from gateway.session_contract import Submission
-    from hermes_cli import model_switch
+    from synapse_cli import model_switch
     started, release = threading.Event(), asyncio.Event()
     events = []
 
@@ -311,7 +311,7 @@ async def test_a_refused_deferred_pick_names_the_reason_and_the_committed_model(
     switch = model_switch.switch_model
     slug = 'google-ai-ultra'
     if expired:
-        (get_hermes_home() / 'auth.json').write_text(json.dumps({'credential_pool': {slug: [
+        (get_synapse_home() / 'auth.json').write_text(json.dumps({'credential_pool': {slug: [
             {'id': 'a', 'auth_type': 'oauth', 'last_error_reason': 'unauthorized_client'}]}}))
     monkeypatch.setattr(model_switch, 'switch_model', lambda **k: model_switch.ModelSwitchResult(
         success=False, target_provider=slug, provider_label='Google AI Ultra',
@@ -347,7 +347,7 @@ async def test_a_refused_deferred_pick_names_the_reason_and_the_committed_model(
 @pytest.mark.parametrize('error', [RuntimeError, OSError])
 async def test_a_deferred_pick_that_raises_is_refused_and_the_queue_keeps_draining(tmp_path, monkeypatch, error):
     from gateway.session_contract import Submission
-    from hermes_cli import model_switch
+    from synapse_cli import model_switch
     started, release = threading.Event(), asyncio.Event()
     events, seen, state, raising = [], [], {}, threading.Event()
 

@@ -37,11 +37,11 @@ async function settleFrames(page: Page): Promise<void> {
 
 async function setUiScale(page: Page, percent: number): Promise<void> {
   await page.evaluate(value => {
-    const win = window as unknown as { hermesDesktop?: { zoom?: { setPercent?: (n: number) => void } } }
-    const setPercent = win.hermesDesktop?.zoom?.setPercent
+    const win = window as unknown as { synapseDesktop?: { zoom?: { setPercent?: (n: number) => void } } }
+    const setPercent = win.synapseDesktop?.zoom?.setPercent
 
     if (typeof setPercent !== 'function') {
-      throw new Error('Missing window.hermesDesktop.zoom.setPercent bridge')
+      throw new Error('Missing window.synapseDesktop.zoom.setPercent bridge')
     }
 
     setPercent(value)
@@ -136,10 +136,10 @@ async function waitForOverviewVisible(page: Page): Promise<void> {
 
 test('main-window pane dividers track the pointer 1:1 without snapping across Webapp UI scales', async () => {
   await withWebapp('scaled-sash-drag', async (sandbox, _provider, browser) => {
-    seedUiPreferences(sandbox.hermesHome, {
-      'hermes-desktop-mode-v1': 'dark',
-      'hermes-desktop-tips-enabled-v1': 'false',
-      'hermes.desktop.guidance.v1': JSON.stringify(GUIDANCE)
+    seedUiPreferences(sandbox.synapseHome, {
+      'synapse-desktop-mode-v1': 'dark',
+      'synapse-desktop-tips-enabled-v1': 'false',
+      'synapse.desktop.guidance.v1': JSON.stringify(GUIDANCE)
     })
 
     const context = await browser.newContext({ viewport: { height: 860, width: 1680 } })
@@ -147,7 +147,7 @@ test('main-window pane dividers track the pointer 1:1 without snapping across We
     try {
       const page = await context.newPage()
       await context.addInitScript(guidance => {
-        window.localStorage.setItem('hermes.desktop.guidance.v1', guidance)
+        window.localStorage.setItem('synapse.desktop.guidance.v1', guidance)
       }, JSON.stringify(GUIDANCE))
 
       await page.goto(webappLaunchLink(sandbox))

@@ -20,9 +20,9 @@ import tui_gateway.server as srv
 
 @pytest.fixture
 def home(tmp_path, monkeypatch):
-    h = tmp_path / ".hermes"
+    h = tmp_path / ".synapse"
     h.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(h))
+    monkeypatch.setenv("SYNAPSE_HOME", str(h))
     return h
 
 
@@ -116,7 +116,7 @@ def _sources_rows(home):
 
 
 def test_enabling_a_detected_manager_reports_it_enabled(home, monkeypatch):
-    """The Settings toggle and `hermes vault sources --enable` both clear the opt-out override;
+    """The Settings toggle and `synapse vault sources --enable` both clear the opt-out override;
     the shipped default must then agree with `is_enabled()`'s zero-config contract — an installed
     manager becomes a login source instead of silently staying off (#109546)."""
     monkeypatch.setattr(
@@ -146,7 +146,7 @@ def test_a_refused_disable_leaves_the_manager_unlocked(home, monkeypatch):
     locked = []
     monkeypatch.setattr("agent.vault_backends.base.is_installed", lambda name: name == "bitwarden")
     monkeypatch.setattr("agent.vault_backends.unlock.lock", locked.append)
-    monkeypatch.setenv("HERMES_IGNORE_USER_CONFIG", "1")
+    monkeypatch.setenv("SYNAPSE_IGNORE_USER_CONFIG", "1")
     with pytest.raises(Exception, match="--ignore-user-config"):
         srv._methods["vault.source.set"](83, {"name": "bitwarden", "enabled": False})
     assert locked == []

@@ -17,7 +17,7 @@ def test_wake_dependencies_and_runtime_gate_agree_on_supported_targets():
     root = Path(__file__).resolve().parents[1]
     metadata = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8-sig"))
     optional = metadata["project"]["optional-dependencies"]
-    gates = metadata["tool"]["hermes"]["extras-platforms"]
+    gates = metadata["tool"]["synapse"]["extras-platforms"]
     targets = [
         ("darwin", "Darwin", "x86_64", False),
         ("darwin", "Darwin", "arm64", True),
@@ -122,14 +122,14 @@ def test_lazy_installable_extras_excluded_from_all():
         "telegram", "discord",
         "wake", "wake-openwakeword", "wake-sherpa", "wake-porcupine",
         "google-chat",
-        "keychain",  # keyring — vault key in the OS keychain, installed by `hermes vault key migrate`
+        "keychain",  # keyring — vault key in the OS keychain, installed by `synapse vault key migrate`
         "mistral",  # mistralai — Voxtral STT/TTS, lazy-installed (stt.mistral / tts.mistral)
     }
     all_extra_specs = optional_dependencies["all"]
     for extra in lazy_covered_extras:
         offending = [
             spec for spec in all_extra_specs
-            if f"hermes-agent[{extra}]" in spec
+            if f"synapse-agent[{extra}]" in spec
         ]
         assert not offending, (
             f"[{extra}] is in [all] but also in LAZY_DEPS. "

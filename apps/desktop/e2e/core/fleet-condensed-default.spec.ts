@@ -7,7 +7,7 @@
  * ACTIVE gateway's own, so on the usual setup the local default vanished
  * while the remote one stayed.
  *
- * Real app, real local backend, real second `hermes serve` registered as a
+ * Real app, real local backend, real second `synapse serve` registered as a
  * remote connection; checked from both sides of a switch.
  */
 
@@ -29,10 +29,10 @@ const REMOTE_LABEL = 'Linux host'
 const LOCAL_NAMED = Array.from({ length: 12 }, (_, i) => `local${i + 1}`)
 const REMOTE_NAMED = ['inbox', 'research']
 
-function seedProfiles(hermesHome: string, names: string[]): void {
+function seedProfiles(synapseHome: string, names: string[]): void {
   for (const name of names) {
-    fs.mkdirSync(path.join(hermesHome, 'profiles', name), { recursive: true })
-    fs.writeFileSync(path.join(hermesHome, 'profiles', name, 'config.yaml'), '')
+    fs.mkdirSync(path.join(synapseHome, 'profiles', name), { recursive: true })
+    fs.writeFileSync(path.join(synapseHome, 'profiles', name, 'config.yaml'), '')
   }
 }
 
@@ -63,7 +63,7 @@ function writeConnectionsRegistry(userDataDir: string, url: string, token: strin
 const trigger = (page: Page) => page.locator('[data-slot="profile-rail"] [data-slot="profile-dropdown"]')
 
 /** The canonical `default` profile renders under its friendly name in both shells. */
-const DEFAULT_LABEL = /^(Hermes|default)$/
+const DEFAULT_LABEL = /^(Synapse|default)$/
 
 async function openMenu(page: Page) {
   await expect(trigger(page), 'the fleet rail condensed to its menu').toBeVisible()
@@ -90,15 +90,15 @@ test("the condensed fleet menu lists the active gateway's default on both sides 
   const provider = await startScriptedProvider()
   const clientBox = createCoreSandbox('fleet-default-client')
   const remoteBox = createCoreSandbox('fleet-default-remote')
-  writeProviderHome(clientBox.hermesHome, provider.url)
-  writeProviderHome(remoteBox.hermesHome, provider.url)
-  seedProfiles(clientBox.hermesHome, LOCAL_NAMED)
-  seedProfiles(remoteBox.hermesHome, REMOTE_NAMED)
+  writeProviderHome(clientBox.synapseHome, provider.url)
+  writeProviderHome(remoteBox.synapseHome, provider.url)
+  seedProfiles(clientBox.synapseHome, LOCAL_NAMED)
+  seedProfiles(remoteBox.synapseHome, REMOTE_NAMED)
   const remote = await startRemoteBackend(remoteBox)
   writeConnectionsRegistry(clientBox.userDataDir, remote.url, remote.token)
   // The condensed fleet rail and its dropdown are classic-shell chrome; the Portal shell renders
   // machines and agents instead (no [data-slot="profile-rail"]).
-  seedUiPreferences(clientBox.hermesHome, CLASSIC_SHELL)
+  seedUiPreferences(clientBox.synapseHome, CLASSIC_SHELL)
 
   const { app, page } = await launchCoreApp(coreAppEnv(clientBox))
 

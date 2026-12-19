@@ -1,4 +1,4 @@
-# Stage a Windows MSIX/MSIXBundle update while Hermes stays running.
+# Stage a Windows MSIX/MSIXBundle update while Synapse stays running.
 # Emits line-delimited JSON status records to stdout so the caller can drive
 # progress UI without stopping the bundled backend until the swap is ready.
 # It only stages: the relaunch waiter later registers the installed family at the descriptor's
@@ -61,11 +61,11 @@ try {
   # been seen, only its end clears it: a failed read mid-check is not the check finishing.
   $installedFullName = [string]$current.PackageFullName
   if ((Get-ValidationState $installedFullName) -eq 'pending') {
-    Write-JsonLine @{ event = 'progress'; stage = 'fetch'; percent = $null; message = 'Waiting for Windows to finish checking this version of Hermes.' }
+    Write-JsonLine @{ event = 'progress'; stage = 'fetch'; percent = $null; message = 'Waiting for Windows to finish checking this version of Synapse.' }
     $deadline = (Get-Date).AddMinutes(10)
     while ((Get-ValidationState $installedFullName) -ne 'clear') {
       if ((Get-Date) -gt $deadline) {
-        Write-JsonLine @{ event = 'error'; ok = $false; error = 'Windows is still checking this version of Hermes. Try the update again in a few minutes.' }
+        Write-JsonLine @{ event = 'error'; ok = $false; error = 'Windows is still checking this version of Synapse. Try the update again in a few minutes.' }
         exit 1
       }
       Start-Sleep -Seconds 5
@@ -87,7 +87,7 @@ try {
     stage = 'fetch'
     phase = 'staging'
     percent = $null
-    message = 'Downloading and staging the Hermes update.'
+    message = 'Downloading and staging the Synapse update.'
   }
 
   Add-Type -AssemblyName System.Runtime.WindowsRuntime

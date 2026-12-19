@@ -1,4 +1,4 @@
-import { randomUuid } from '@hermes/shared'
+import { randomUuid } from '@synapse/shared'
 
 // Submission ids minted for a NEW send in this window and not yet submitted. Nothing can be
 // journaled under such an id, so its first submit skips the prepared-submission adoption read: an

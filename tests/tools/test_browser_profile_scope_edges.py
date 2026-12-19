@@ -10,7 +10,7 @@ import pytest
 
 from agent import secret_scope
 from gateway.run import _profile_runtime_scope
-from hermes_constants import get_hermes_home, hermes_home_key
+from synapse_constants import get_synapse_home, synapse_home_key
 from browser import session_cdp as bs_cdp
 from tools import browser_harness_dirs as harness_dirs
 from tools.browser_harness_dirs import claim_private_dir as _REAL_CLAIM  # conftest stubs it per test
@@ -38,7 +38,7 @@ def _in_bare_thread(fn):
 def test_a_bare_thread_on_a_multiplexed_gateway_never_resolves_the_launch_profiles_override(profiles, monkeypatch):
     """No profile scope bound on a multiplexed gateway: the launch profile's live endpoint is NOT the
     answer (``get_secret`` fails closed the same way). A bound scope still sees its own."""
-    launch = get_hermes_home()
+    launch = get_synapse_home()
     with _profile_runtime_scope(launch, hydrate_secrets=False):
         bs_cdp.set_live_cdp_override("http://127.0.0.1:9401")
     monkeypatch.setattr(secret_scope, "_MULTIPLEX_ACTIVE", True)
@@ -51,7 +51,7 @@ def test_a_bare_thread_on_a_multiplexed_gateway_never_resolves_the_launch_profil
 def test_single_profile_bare_thread_keeps_the_process_override(profiles):
     bs_cdp.set_live_cdp_override("http://127.0.0.1:9402")
     assert _in_bare_thread(bs_cdp.live_cdp_override) == "http://127.0.0.1:9402"
-    assert hermes_home_key() in bs_cdp._live_overrides
+    assert synapse_home_key() in bs_cdp._live_overrides
 
 
 # --- macOS AF_UNIX budget for a served profile's harness sockets -------------------------------------
@@ -256,7 +256,7 @@ def test_an_unscoped_shutdown_reload_reaches_the_daemon_with_its_own_tmp_dir(pro
         env = {"HOME": "/home/u"}
         harness_dirs.namespace_harness_dirs(env, bu_cli._served_profile_tag())
     key = harness_dirs.daemon_identity({**env, "BU_NAME": "s1"})
-    monkeypatch.setattr(bu_cli, "_driven_daemons", {key: hermes_home_key(a)})
+    monkeypatch.setattr(bu_cli, "_driven_daemons", {key: synapse_home_key(a)})
     monkeypatch.setattr(bu_cli, "_find_cli", lambda: ["browser-harness"])
     seen = []
     monkeypatch.setattr(bu_cli, "_run_cli_killing_process_group", lambda cmd, code, e, t: seen.append(e))
@@ -450,7 +450,7 @@ def real_profile_launches(tmp_path, monkeypatch):
     from browser import launcher, lightpanda as browser_lightpanda, session as bs
     from browser import session_lifecycle as lifecycle
     from bots.desktop import placement, runtime
-    import hermes_cli.browser_connect as bc
+    import synapse_cli.browser_connect as bc
     for name in ("_active_sessions", "_session_last_activity", "_session_owner_homes", "_cleanup_failures"):
         monkeypatch.setattr(bs, name, {})
     monkeypatch.setattr(lifecycle, "start_cleanup_thread", lambda: None)
@@ -460,7 +460,7 @@ def real_profile_launches(tmp_path, monkeypatch):
     monkeypatch.setattr(browser_lightpanda, "using_lightpanda_engine", lambda: False)
     monkeypatch.setattr(bc, "detect_default_chromium", lambda system=None: "chrome")
     monkeypatch.setattr(bc, "chromium_executable", lambda name, system=None: "/usr/bin/chrome")
-    monkeypatch.setattr(bc, "snapshot_real_profile", lambda name: (str(get_hermes_home() / "rp-copy"), None))
+    monkeypatch.setattr(bc, "snapshot_real_profile", lambda name: (str(get_synapse_home() / "rp-copy"), None))
     stopped = []
     monkeypatch.setattr(launcher, "_terminate", lambda pid, start_time, proc: stopped.append(pid))
 
@@ -469,7 +469,7 @@ def real_profile_launches(tmp_path, monkeypatch):
         browser = launcher.LaunchedBrowser(
             key=key, pid=os.getpid(), start_time=None, cdp_url=f"ws://127.0.0.1:{port}/devtools/browser/{port}",
             http_url=f"http://127.0.0.1:{port}", user_data_dir=kw.get("user_data_dir") or str(tmp_path / key),
-            owned=True, ephemeral=False, home_key=hermes_home_key())
+            owned=True, ephemeral=False, home_key=synapse_home_key())
         launcher._browsers[key] = browser
         return browser, None
     monkeypatch.setattr(launcher, "launch_chromium", launch)

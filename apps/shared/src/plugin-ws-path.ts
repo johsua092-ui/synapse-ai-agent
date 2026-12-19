@@ -42,7 +42,7 @@ export function pluginWsPath(pluginId: unknown, path: unknown): string {
 }
 
 /** `path` (an `/api/plugins/<id>/...` path, query allowed) naming `profile` as its `?profile=`: the
- *  agent selector the server scopes a plugin request by, which `pluginRest` sends through `hermesApi`.
+ *  agent selector the server scopes a plugin request by, which `pluginRest` sends through `synapseApi`.
  *  Every plugin socket URL is built through this, whatever credential it rides on (a native grant, a
  *  Webapp ticket, a token), so a socket goes to the agent its REST twin does. An empty profile drops
  *  the selector, which leaves the request on the backend's launch profile. */

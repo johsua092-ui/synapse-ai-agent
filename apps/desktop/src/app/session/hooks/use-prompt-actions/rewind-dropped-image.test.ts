@@ -3,7 +3,7 @@
 // must stage the image again, never send that Markdown to the model as prompt text.
 import { afterEach, describe, expect, it, type Mock, vi } from 'vitest'
 
-import { hermesApi } from '@/api/client'
+import { synapseApi } from '@/api/client'
 import { type ChatMessage, textPart } from '@/lib/chat-messages'
 import { sentAttachmentRefs } from '@/lib/chat-runtime'
 import { readDesktopFileDataUrl, readDesktopFileDataUrlLocalFirst } from '@/lib/desktop-fs'
@@ -14,7 +14,7 @@ import { planEdit, planReload, planRestore, runRewindSubmit } from './rewind'
 
 vi.mock('@/api/client', async importOriginal => ({
   ...(await importOriginal<Record<string, unknown>>()),
-  hermesApi: vi.fn()
+  synapseApi: vi.fn()
 }))
 
 vi.mock('@/lib/desktop-fs', async importOriginal => ({
@@ -76,7 +76,7 @@ describe('resending a turn with a dropped image', () => {
   it('stages the file the bubble was sent from instead of sending its preview as text', async () => {
     $connection.set({ mode: 'remote', wsUrl: 'wss://host.example/api/ws?native_dial=browser' } as never)
     vi.mocked(readDesktopFileDataUrl).mockResolvedValue('data:image/png;base64,AAAA')
-    vi.mocked(hermesApi).mockResolvedValue({ path: '/profile/images/again.png', mime_type: 'image/png' })
+    vi.mocked(synapseApi).mockResolvedValue({ path: '/profile/images/again.png', mime_type: 'image/png' })
 
     // The submit records the bubble's refs, then rewrites them once the upload staged the image.
     sentAttachmentRefs([dropped('/home/u/Desktop/image_452606.png')])
@@ -96,7 +96,7 @@ describe('resending a turn with a dropped image', () => {
   it('reads a dropped file on this machine when its upload never staged it (remote retry)', async () => {
     $connection.set({ mode: 'remote', wsUrl: 'wss://host.example/api/ws?native_dial=browser' } as never)
     vi.mocked(readDesktopFileDataUrlLocalFirst).mockResolvedValue('data:image/png;base64,AAAA')
-    vi.mocked(hermesApi).mockResolvedValue({ path: '/profile/images/again.png', mime_type: 'image/png' })
+    vi.mocked(synapseApi).mockResolvedValue({ path: '/profile/images/again.png', mime_type: 'image/png' })
 
     // The upload failed: only the dropped file was recorded, never a staged copy.
     const refs = sentAttachmentRefs([dropped('/Users/me/Desktop/image_452606.png')])
@@ -110,7 +110,7 @@ describe('resending a turn with a dropped image', () => {
   it('reads a staged path through the gateway even when another turn dropped a local file at that path', async () => {
     $connection.set({ mode: 'remote', wsUrl: 'wss://host.example/api/ws?native_dial=browser' } as never)
     vi.mocked(readDesktopFileDataUrl).mockResolvedValue('data:image/png;base64,AAAA')
-    vi.mocked(hermesApi).mockResolvedValue({ path: '/profile/images/again.png', mime_type: 'image/png' })
+    vi.mocked(synapseApi).mockResolvedValue({ path: '/profile/images/again.png', mime_type: 'image/png' })
 
     // A failed local drop elsewhere shares the path of this hydrated, gateway-side image ref.
     sentAttachmentRefs([dropped('/srv/shared/chart.png')])

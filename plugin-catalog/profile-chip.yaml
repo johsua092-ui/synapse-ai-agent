@@ -1,9 +1,9 @@
 name: profile-chip
 title: Profile Chip
-repo: https://github.com/digyear/hermes-profile-chip
+repo: https://github.com/digyear/synapse-profile-chip
 sha: 1b67df9fecf5272b4f407d3d6f2404607833e647
 description: >-
-  Draft-aware profile readout for the Hermes Desktop status bar. On a
+  Draft-aware profile readout for the Synapse Desktop status bar. On a
   multi-profile or multi-gateway desktop, a fresh Ctrl+N draft shows no profile
   anywhere until the first message creates the stored session; this chip names
   the owner up front in the left status-bar cluster, using the core profile
@@ -16,13 +16,13 @@ description: >-
 maintainer: digyear
 tier: community
 category: desktop
-requires_hermes: ">=0.23.0"
+requires_synapse: ">=0.23.0"
 version: "1.0.0"
-docs_url: https://github.com/digyear/hermes-profile-chip#readme
+docs_url: https://github.com/digyear/synapse-profile-chip#readme
 readme: true
 platforms: []
 known_issues:
-  - Requires Hermes Desktop; enable the Desktop component after installation.
+  - Requires Synapse Desktop; enable the Desktop component after installation.
   - Plugin items render at the end of the left status-bar cluster; the SDK has no placement API for putting the chip directly after the connection switcher.
   - Draft-aware ownership needs host.state.focusedSessionOwner; older builds degrade to the active gateway's profile.
 capabilities:

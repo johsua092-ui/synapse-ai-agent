@@ -9,7 +9,7 @@ from pm import plugins_state
 
 @pytest.fixture
 def home(tmp_path, monkeypatch):
-    monkeypatch.delenv("HERMES_CONFIG_BACKEND", raising=False)
+    monkeypatch.delenv("SYNAPSE_CONFIG_BACKEND", raising=False)
     monkeypatch.setattr(plugins_state, "_selection_cache_path", lambda: tmp_path / "cache" / "selection.json")
     home = tmp_path / "home"
     home.mkdir()
@@ -18,11 +18,11 @@ def home(tmp_path, monkeypatch):
 
 @pytest.fixture
 def root(tmp_path, monkeypatch):
-    """A real root home (``HERMES_HOME``): the cache lands where every launch looks for it."""
-    monkeypatch.delenv("HERMES_CONFIG_BACKEND", raising=False)
+    """A real root home (``SYNAPSE_HOME``): the cache lands where every launch looks for it."""
+    monkeypatch.delenv("SYNAPSE_CONFIG_BACKEND", raising=False)
     root = tmp_path / "root"
     root.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SYNAPSE_HOME", str(root))
     return root
 
 
@@ -84,7 +84,7 @@ def test_a_corrupt_cache_file_falls_back_to_the_parse(home, tmp_path, parses):
 
 
 def test_a_remote_config_backend_never_uses_the_file_cache(home, parses, monkeypatch):
-    from hermes_cli import config_backend
+    from synapse_cli import config_backend
 
     monkeypatch.setenv(config_backend.BACKEND_ENV, "remote")
     _write(home, "plugins:\n  enabled: [alpha]\n")
@@ -98,7 +98,7 @@ def test_a_remote_config_backend_never_uses_the_file_cache(home, parses, monkeyp
 def dotenv_backend(root, monkeypatch):
     """*root*'s ``.env`` selects the config backend; the process env does not name it, and this
     process has not run the deployment bootstrap yet."""
-    from hermes_cli import config_backend
+    from synapse_cli import config_backend
 
     monkeypatch.setenv(config_backend.BACKEND_ENV, "unset")
     monkeypatch.delenv(config_backend.BACKEND_ENV)  # restored to absent, whatever the bootstrap publishes
@@ -119,11 +119,11 @@ def _seed_cache(root, selection):
 
 
 def test_a_backend_the_dotenv_selects_is_consulted_over_a_warm_file_cache(root, dotenv_backend, monkeypatch):
-    from hermes_cli.config_backend import ConfigBackendUnavailable
+    from synapse_cli.config_backend import ConfigBackendUnavailable
     from plugins.config_backends import remote
 
     dotenv_backend("remote")  # selected but unconfigured: the backend refuses rather than serving the file
-    monkeypatch.delenv("HERMES_CONFIG_INSTANCE_ID", raising=False)
+    monkeypatch.delenv("SYNAPSE_CONFIG_INSTANCE_ID", raising=False)
     cache = _seed_cache(root, {"plugins": {"enabled": ["STALE"]}})
     before = cache.read_bytes()
     remote._reset_for_tests()
@@ -136,7 +136,7 @@ def test_a_backend_the_dotenv_selects_is_consulted_over_a_warm_file_cache(root, 
 
 
 def test_a_backend_the_dotenv_selects_never_lands_in_a_cold_file_cache(root, dotenv_backend, monkeypatch):
-    from hermes_cli import config_backend
+    from synapse_cli import config_backend
 
     class Served(config_backend.FileBackend):
         name = "served"
@@ -154,7 +154,7 @@ def test_a_backend_the_dotenv_selects_never_lands_in_a_cold_file_cache(root, dot
 _OLDER_CONFIG_BACKEND_CHILD = """
 import json, sys
 from pathlib import Path
-from hermes_cli import config_backend
+from synapse_cli import config_backend
 # Older modules lack this name; dropping it keeps the child on that surface if this one gains it.
 vars(config_backend).pop("selected_backend_name", None)
 from pm import plugins_state
@@ -165,17 +165,17 @@ print(json.dumps({"home": plugins_state.read_home_selection(home)["plugins"]["en
 
 
 def test_the_selection_reads_through_a_config_backend_imported_before_this_checkout(root):
-    """``hermes update`` rewrites a source checkout under a long-lived REPL or TUI backend that already
-    holds ``hermes_cli.config_backend``; the plugin selection it reads later imports ``pm.plugins_state``
+    """``synapse update`` rewrites a source checkout under a long-lived REPL or TUI backend that already
+    holds ``synapse_cli.config_backend``; the plugin selection it reads later imports ``pm.plugins_state``
     from the new tree, which must ask the old module only for names it has always had."""
     import os
     import subprocess
     import sys
 
     _write(root, "plugins:\n  enabled: [local-plug]\n")
-    env = {key: value for key, value in os.environ.items() if key != "HERMES_CONFIG_BACKEND"}
+    env = {key: value for key, value in os.environ.items() if key != "SYNAPSE_CONFIG_BACKEND"}
     child = subprocess.run([sys.executable, "-c", _OLDER_CONFIG_BACKEND_CHILD, str(root)],
-                           env={**env, "HERMES_HOME": str(root)}, capture_output=True, text=True,
+                           env={**env, "SYNAPSE_HOME": str(root)}, capture_output=True, text=True,
                            timeout=60, check=False)
     assert child.returncode == 0, child.stderr
     assert json.loads(child.stdout.splitlines()[-1]) == {"home": ["local-plug"], "pass": [str(root / "plugins")]}
@@ -184,7 +184,7 @@ def test_the_selection_reads_through_a_config_backend_imported_before_this_check
 def test_a_rewrite_the_stat_signature_cannot_see_is_still_noticed(home, parses, monkeypatch):
     """A filesystem with whole-second (or coarse-tick) timestamps gives two same-size in-place writes
     one stat signature. The cache outlives the process, so content, not stat, must decide a hit."""
-    from hermes_cli import config_backend
+    from synapse_cli import config_backend
 
     monkeypatch.setattr(config_backend, "config_version", lambda _path: (1, 2, 3, 4))
     _write(home, "plugins:\n  enabled: [alpha]\n")

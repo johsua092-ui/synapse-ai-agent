@@ -441,7 +441,7 @@ describe('watch snapshots', () => {
   let dir = ''
 
   beforeEach(() => {
-    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hermes-watch-snapshot-'))
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'synapse-watch-snapshot-'))
   })
 
   afterEach(() => {

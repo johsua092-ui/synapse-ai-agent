@@ -6,7 +6,7 @@ import { getApiRequestConnection, getApiRequestProfile, profileScopeKey } from '
 import { providerTitle } from '@/components/onboarding/providers'
 import { Button } from '@/components/ui/button'
 import { Tip } from '@/components/ui/tooltip'
-import { listCliLoginAccounts, type ProfileScope, removeCliLoginAccount } from '@/hermes'
+import { listCliLoginAccounts, type ProfileScope, removeCliLoginAccount } from '@/synapse'
 import { useI18n } from '@/i18n'
 import { Loader2, Plus, Trash2 } from '@/lib/icons'
 import { cn } from '@/lib/utils'
@@ -15,7 +15,7 @@ import { $activeConnectionId } from '@/store/connections'
 import { notifyError } from '@/store/notifications'
 import { $desktopOnboarding, startManualProviderOAuth } from '@/store/onboarding'
 import { $activeProfile } from '@/store/profile'
-import type { CliLoginAccount, OAuthProvider } from '@/types/hermes'
+import type { CliLoginAccount, OAuthProvider } from '@/types/synapse'
 
 const STATE_TONE: Record<CliLoginAccount['state'], string> = {
   active: 'bg-primary/10 text-primary',

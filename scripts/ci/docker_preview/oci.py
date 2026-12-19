@@ -22,14 +22,14 @@ from pathlib import Path
 
 from scripts.ci.docker_preview import actions, pr, stamp, tags
 
-SOURCE_URL = "https://github.com/NousResearch/hermes-agent"
+SOURCE_URL = "https://github.com/NousResearch/synapse-agent"
 VARIANTS = ("slim", "desktop")
 LABEL_REVISION = "org.opencontainers.image.revision"
 LABEL_SOURCE = "org.opencontainers.image.source"
 LABEL_VERSION = "org.opencontainers.image.version"
-LABEL_PR = "com.nousresearch.hermes-agent.preview.pr"
-LABEL_VARIANT = "com.nousresearch.hermes-agent.preview.variant"
-LABEL_BASE = "com.nousresearch.hermes-agent.preview.base"
+LABEL_PR = "com.nousresearch.synapse-agent.preview.pr"
+LABEL_VARIANT = "com.nousresearch.synapse-agent.preview.variant"
+LABEL_BASE = "com.nousresearch.synapse-agent.preview.base"
 
 OCI_INDEX = "application/vnd.oci.image.index.v1+json"
 OCI_MANIFEST = "application/vnd.oci.image.manifest.v1+json"

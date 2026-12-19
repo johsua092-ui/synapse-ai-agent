@@ -27,12 +27,12 @@ def _source(user_id: str = "user-1") -> SessionSource:
 
 
 def _make_store(tmp_path, monkeypatch, **config_kwargs) -> SessionStore:
-    # The routing index is pinned to HERMES_HOME's store (#66887 recovery
+    # The routing index is pinned to SYNAPSE_HOME's store (#66887 recovery
     # fix); point it at the test tmp so the ambient and routing stores are
     # the same file, matching the store this harness inspects.
-    import hermes_constants
+    import synapse_constants
 
-    monkeypatch.setattr(hermes_constants, "get_hermes_home", lambda: tmp_path)
+    monkeypatch.setattr(synapse_constants, "get_synapse_home", lambda: tmp_path)
     return SessionStore(
         sessions_dir=tmp_path / "sessions",
         config=GatewayConfig(**config_kwargs),

@@ -190,7 +190,7 @@ function getLinkTitleSession() {
 
   // The hidden window only reads a <title>; its pages never get a permission.
   linkTitleSession = installSessionPermissionPolicy(
-    session.fromPartition('hermes:link-titles', { cache: false }),
+    session.fromPartition('synapse:link-titles', { cache: false }),
     denyAllPermissions
   )
   linkTitleSession.webRequest.onBeforeRequest((details, callback) => {

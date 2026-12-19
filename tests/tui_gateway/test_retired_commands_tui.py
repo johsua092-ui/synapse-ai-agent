@@ -2,7 +2,7 @@
 import threading
 import types
 
-from hermes_cli.commands import retired_command_notice
+from synapse_cli.commands import retired_command_notice
 from tui_gateway import server
 
 

@@ -21,7 +21,7 @@ def managed_nous_tools_enabled(*, force_fresh: bool = False) -> bool:
     pool). Fails closed on unknown/error — never blocks startup. Callers narrow per category
     via ``tool_gateway_entitled_for``; ``force_fresh`` is for flows needing a just-bought grant."""
     try:
-        from hermes_cli.nous_account import get_nous_portal_account_info
+        from synapse_cli.nous_account import get_nous_portal_account_info
         # Branched call, not ``force_fresh=force_fresh``: tests stub the reader with zero-arg lambdas.
         account_info = (get_nous_portal_account_info(force_fresh=True) if force_fresh
                         else get_nous_portal_account_info())
@@ -34,7 +34,7 @@ def nous_tool_gateway_unavailable_message(capability: str = "the Nous Tool Gatew
                                           force_fresh: bool = False) -> str:
     """Return account-aware guidance for an unavailable Nous Tool Gateway path."""
     try:
-        from hermes_cli.nous_account import (
+        from synapse_cli.nous_account import (
             format_nous_portal_entitlement_message, get_nous_portal_account_info)
         message = format_nous_portal_entitlement_message(
             get_nous_portal_account_info(force_fresh=force_fresh), capability=capability,
@@ -43,7 +43,7 @@ def nous_tool_gateway_unavailable_message(capability: str = "the Nous Tool Gatew
             return message
     except Exception:
         pass
-    return (f"{capability} is unavailable. Run `hermes model` to refresh your "
+    return (f"{capability} is unavailable. Run `synapse model` to refresh your "
             "Nous Portal login and billing status.")
 
 
@@ -110,22 +110,22 @@ def _scoped_credential(name: str) -> str:
 
 
 def _dotenv_value(env_var: str) -> str:
-    """``.env`` value via ``hermes_cli.config.get_env_value`` (``""`` when unavailable)."""
+    """``.env`` value via ``synapse_cli.config.get_env_value`` (``""`` when unavailable)."""
     try:
-        from hermes_cli.config import get_env_value
+        from synapse_cli.config import get_env_value
         return str(get_env_value(env_var) or "").strip()
     except Exception:  # pragma: no cover — config is in-repo
         return ""
 
 
 def _env_source_suppressed(provider_id: str, env_var: str) -> bool:
-    """``hermes auth remove <provider>`` records ``env:<VAR>`` in ``suppressed_sources`` and promises
-    the variable is ignored until ``hermes auth add``; a value still living in a long-running
+    """``synapse auth remove <provider>`` records ``env:<VAR>`` in ``suppressed_sources`` and promises
+    the variable is ignored until ``synapse auth add``; a value still living in a long-running
     gateway's process environment (inherited across update restarts) must honor that too."""
     if not provider_id:
         return False
     try:
-        from hermes_cli.auth import is_source_suppressed
+        from synapse_cli.auth import is_source_suppressed
         return is_source_suppressed(provider_id, f"env:{env_var}")
     except Exception:  # pragma: no cover — auth store unreadable: keep prior behavior
         return False
@@ -142,13 +142,13 @@ def resolve_provider_secret(env_var: str, provider_id: str, config_value: str = 
                             env_getter=None) -> str:
     """Resolve a voice-provider API key (single owner for STT/TTS lookup). Order: explicit
     ``config_value`` -> profile secret scope / env -> ``.env`` via ``env_getter`` (or
-    ``hermes_cli.config.get_env_value``) -> credential pool for ``provider_id``. Under an
+    ``synapse_cli.config.get_env_value``) -> credential pool for ``provider_id``. Under an
     active multiplex turn the profile scope is authoritative for env/.env, and the pool is read
     only for a bound scope and only the active profile's own auth.json rows (never the
     global-root fallback another profile owns, #156913). Never raises. The env/.env tier is skipped
     entirely while ``env:<env_var>`` is suppressed for ``provider_id`` (#116155).
 
-    Resolution order (fixes #68003 — keys added via ``hermes auth add <provider>`` were invisible to the
+    Resolution order (fixes #68003 — keys added via ``synapse auth add <provider>`` were invisible to the
     voice tools, which only consulted env/.env):
     """
     key = str(config_value or "").strip()
@@ -164,7 +164,7 @@ def resolve_provider_secret(env_var: str, provider_id: str, config_value: str = 
     if key or not provider_id or (multiplexed and current_secret_scope() is None):
         return key
     try:
-        # health: allow PLC0415 -- credential_pool pulls in hermes_cli.config/auth; tool registration imports this module
+        # health: allow PLC0415 -- credential_pool pulls in synapse_cli.config/auth; tool registration imports this module
         from agent.credential_pool import _load_auth_store, load_pool
         # config.yaml ``providers.<name>`` entries are pooled under ``custom:<name>``. Multiplexed:
         # the chosen row must be one of the ACTIVE profile's own auth.json rows, checked after
@@ -182,7 +182,7 @@ def resolve_provider_secret(env_var: str, provider_id: str, config_value: str = 
             if key:
                 return key
         # The Add-provider screen stores the key under ``providers.<name>.key_env``
-        # (``HERMES_PROVIDER_<NAME>_<HASH>_API_KEY``), never the canonical var (#166980).
+        # (``SYNAPSE_PROVIDER_<NAME>_<HASH>_API_KEY``), never the canonical var (#166980).
         from agent.custom_entry_pool import (  # health: allow PLC0415 -- same lazy credential_pool load as above
             builtin_pool_address,
             named_custom_entry,
@@ -220,7 +220,7 @@ def resolve_openai_audio_api_key() -> str:
     latter). Must go through the secret scope: a raw ``os.environ`` read could bill another
     profile's account under multiplex.
 
-    ``OPENAI_API_KEY`` additionally falls back to the profile's credential pool (``hermes auth add
+    ``OPENAI_API_KEY`` additionally falls back to the profile's credential pool (``synapse auth add
     openai-api``) via ``resolve_provider_secret`` — same #68003 fix as the other voice providers.
     The dedicated voice-tools override remains env/scope-only.
     """
@@ -242,7 +242,7 @@ NOUS_MANAGED_PROVIDER = "nous"
 # Per-capability keys that also count as "this category has been configured".
 _EXTRA_SELECTION_KEYS = {"web": ("search_backend", "extract_backend")}
 _DEFAULT_NAME_KEYS = ("provider", "backend", "cloud_provider")
-# Key(s) carrying each category's provider selection: one entry per `hermes tools` / Tool Gateway
+# Key(s) carrying each category's provider selection: one entry per `synapse tools` / Tool Gateway
 # category read_selection() serves. A leftover ``browser.backend`` (the pre-v52 driver choice) is
 # not the cloud provider — excluded.
 _SELECTION_NAME_KEYS = {
@@ -264,7 +264,7 @@ def selection_config_keys() -> frozenset[str]:
 def _raw_section(section: str) -> dict[str, Any] | None:
     """The RAW (unmerged) config.yaml mapping for ``section``, or None."""
     try:
-        from hermes_cli.config import read_raw_config_readonly
+        from synapse_cli.config import read_raw_config_readonly
         cfg = read_raw_config_readonly() or {}
         raw = cfg.get(section) if isinstance(cfg, dict) else None
         return raw if isinstance(raw, dict) else None
@@ -273,7 +273,7 @@ def _raw_section(section: str) -> dict[str, Any] | None:
 
 
 def read_selection(section: str) -> str | None:
-    """THE single runtime read of the persisted `hermes tools` selection: ``"nous"`` (managed
+    """THE single runtime read of the persisted `synapse tools` selection: ``"nous"`` (managed
     gateway row), a vendor name (direct, own credentials), or ``None`` (never configured ->
     legacy autodetect allowed). Reads the RAW config.yaml so key presence means "actually
     written", not "schema default"; a raw ``local`` is therefore a real user selection.
@@ -318,8 +318,8 @@ def selection_exists(section: str) -> bool:
 
 def selection_error(section: str, selection_name: str, failure: str) -> str:
     """The uniform honest-error contract for a selected-but-broken provider."""
-    return (f"{section} is configured to use {selection_name} (set via hermes "
-            f"tools), but {failure}. Run 'hermes tools' to change it.")
+    return (f"{section} is configured to use {selection_name} (set via synapse "
+            f"tools), but {failure}. Run 'synapse tools' to change it.")
 
 
 def fal_key() -> str:

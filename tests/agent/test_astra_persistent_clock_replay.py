@@ -51,7 +51,7 @@ def _assistant_row(normalized) -> dict:
 
 
 def _first_turn(transport, model):
-    messages = [{"role": "system", "content": "You are Hermes."}, {"role": "user", "content": "Plan the season"}]
+    messages = [{"role": "system", "content": "You are Synapse."}, {"role": "user", "content": "Plan the season"}]
     first = _build(transport, model, messages)
     response = NS(status="completed", output=[
         *_timing_output(),

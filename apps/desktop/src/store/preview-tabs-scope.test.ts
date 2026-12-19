@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Regression: the right rail's tabs were persisted under ONE global key
-// (`hermes.desktop.previewTabs.v2` holding a bare array), so a preview opened in
+// (`synapse.desktop.previewTabs.v2` holding a bare array), so a preview opened in
 // one agent's chat appeared in every other agent's chat — Tess's model showed up
 // in VEXA's rail and vice versa.
 //
@@ -22,7 +22,7 @@ import {
 } from '@/store/preview'
 import { normalizeProfileKey } from '@/store/profile'
 
-const TABS_KEY = 'hermes.desktop.previewTabs.v2'
+const TABS_KEY = 'synapse.desktop.previewTabs.v2'
 
 function fileTarget(path: string): PreviewTarget {
   return {

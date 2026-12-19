@@ -1,7 +1,7 @@
 """Characterization tests for the cron trigger before/after the provider refactor.
 
 These lock the CURRENT in-process-ticker contract (Phase 0 of the pluggable
-CronScheduler plan, .hermes/plans/cron-scheduler-provider-interface.md). They
+CronScheduler plan, .synapse/plans/cron-scheduler-provider-interface.md). They
 must pass unchanged on `main` now, and after every subsequent phase of the
 refactor — they are the regression harness that proves the built-in firing
 behavior is byte-for-byte preserved when the ticker is moved behind the
@@ -9,7 +9,7 @@ CronScheduler provider interface.
 
 No production code is exercised beyond the two ticker entry points:
   - gateway/run.py::_start_cron_ticker        (production gateway ticker)
-  - hermes_cli/web_server.py::_start_desktop_cron_ticker  (desktop fallback)
+  - synapse_cli/web_server.py::_start_desktop_cron_ticker  (desktop fallback)
 
 Both call `cron.scheduler.tick(...)` on a loop and exit when their stop_event
 is set. We patch `cron.scheduler.tick` (both tickers import it locally as
@@ -75,7 +75,7 @@ def test_desktop_ticker_calls_tick_then_stops():
     """The desktop dashboard ticker loop calls cron.scheduler.tick and exits
     once the stop_event is set. Desktop has no live adapters, so it ticks with
     no adapters/loop."""
-    from hermes_cli.web_server import _start_desktop_cron_ticker
+    from synapse_cli.web_server import _start_desktop_cron_ticker
 
     calls = []
     stop = threading.Event()
@@ -213,7 +213,7 @@ def test_cron_provider_package_does_not_shadow_core_cron_package(monkeypatch):
 
 def test_resolve_defaults_to_builtin(monkeypatch):
     """Empty cron.provider → built-in."""
-    import hermes_cli.config as cfg
+    import synapse_cli.config as cfg
     from cron import scheduler_provider as sp
 
     monkeypatch.setattr(cfg, "load_config", lambda: {"cron": {"provider": ""}})
@@ -223,7 +223,7 @@ def test_resolve_defaults_to_builtin(monkeypatch):
 
 def test_resolve_no_cron_section_falls_back_to_builtin(monkeypatch):
     """Config with no cron section at all → built-in (cfg_get returns default)."""
-    import hermes_cli.config as cfg
+    import synapse_cli.config as cfg
     from cron import scheduler_provider as sp
 
     monkeypatch.setattr(cfg, "load_config", dict)
@@ -233,7 +233,7 @@ def test_resolve_no_cron_section_falls_back_to_builtin(monkeypatch):
 
 def test_resolve_unknown_provider_falls_back_to_builtin(monkeypatch):
     """A named provider that doesn't exist → built-in (cron never dies)."""
-    import hermes_cli.config as cfg
+    import synapse_cli.config as cfg
     from cron import scheduler_provider as sp
 
     monkeypatch.setattr(cfg, "load_config", lambda: {"cron": {"provider": "nope-not-real"}})
@@ -243,7 +243,7 @@ def test_resolve_unknown_provider_falls_back_to_builtin(monkeypatch):
 
 def test_resolve_unavailable_provider_falls_back(monkeypatch):
     """A provider that loads but reports is_available()==False → built-in."""
-    import hermes_cli.config as cfg
+    import synapse_cli.config as cfg
     import plugins.cron_providers as pc
     from cron import scheduler_provider as sp
     from cron.scheduler_provider import CronScheduler
@@ -267,7 +267,7 @@ def test_resolve_unavailable_provider_falls_back(monkeypatch):
 
 def test_resolve_available_provider_is_used(monkeypatch):
     """A provider that loads and is available is returned (not the fallback)."""
-    import hermes_cli.config as cfg
+    import synapse_cli.config as cfg
     import plugins.cron_providers as pc
     from cron import scheduler_provider as sp
     from cron.scheduler_provider import CronScheduler
@@ -508,7 +508,7 @@ class TestGuardJobCredentialExfil:
         """localhost / 127.0.0.1 / ::1 are one loopback host for the fire guard (#73694); another
         port, scheme or host on the same name is still blocked."""
         import pytest
-        import hermes_cli.runtime_provider as rp
+        import synapse_cli.runtime_provider as rp
         from cron.scheduler import _guard_job_credential_exfil
 
         monkeypatch.setattr(rp, "has_named_custom_provider", lambda n: True)
@@ -530,7 +530,7 @@ class TestGuardJobCredentialExfil:
         """Two loopback addresses on one port can be two services: an accepted alias resolves
         the runtime against the configured endpoint, so the stored key never reaches the alias."""
         from unittest.mock import MagicMock, patch
-        import hermes_cli.runtime_provider as rp
+        import synapse_cli.runtime_provider as rp
         from cron.scheduler import _CronJobConfig, _resolve_job_runtime
 
         monkeypatch.setattr(rp, "has_named_custom_provider", lambda n: True)
@@ -539,7 +539,7 @@ class TestGuardJobCredentialExfil:
             lambda n: {"name": "ollama-local", "base_url": "http://127.0.0.1:11434/v1", "api_key": "ollama"})
         jc = _CronJobConfig(cfg={}, model="m", model_cfg={}, cron_default_provider="")
         resolve = MagicMock(return_value={"provider": "custom"})
-        with patch("hermes_cli.runtime_provider.resolve_runtime_provider", resolve):
+        with patch("synapse_cli.runtime_provider.resolve_runtime_provider", resolve):
             for url in ("http://localhost:11434/v1", "http://127.0.0.2:11434/v1", "http://[::1]:11434/v1"):
                 _resolve_job_runtime({"provider": "ollama-local", "base_url": url}, "j-loopback", jc)
                 assert resolve.call_args.kwargs["explicit_base_url"] == "http://127.0.0.1:11434/v1", url
@@ -549,7 +549,7 @@ class TestGuardJobCredentialExfil:
     def test_exact_configured_endpoint_beats_an_earlier_loopback_alias(self, monkeypatch):
         """Bare custom: an override that exactly matches a later configured URL is sent as is,
         not rewritten onto an earlier entry that is only its loopback alias."""
-        import hermes_cli.runtime_provider as rp
+        import synapse_cli.runtime_provider as rp
         from cron.job_args import cron_send_base_url
 
         monkeypatch.setattr(rp, "has_usable_secret", lambda key: True)
@@ -793,7 +793,7 @@ def test_multiplex_ticker_isolates_profile_failures(tmp_path):
     cycle, nor darken their status (#74878)."""
     from cron.jobs import get_ticker_last_error, record_ticker_error, use_cron_store
     from cron.scheduler_provider import InProcessCronScheduler
-    from hermes_constants import get_hermes_home
+    from synapse_constants import get_synapse_home
 
     failing_home = tmp_path / "failing"
     healthy_home = tmp_path / "healthy"
@@ -806,7 +806,7 @@ def test_multiplex_ticker_isolates_profile_failures(tmp_path):
     tick_homes: list[str] = []
 
     def _tick(*args, **kwargs):
-        home = str(get_hermes_home())
+        home = str(get_synapse_home())
         tick_homes.append(home)
         if home == str(failing_home):
             raise RuntimeError("profile-local failure")
@@ -845,7 +845,7 @@ def test_multiplex_recovery_isolates_profile_failures(tmp_path):
     import sqlite3
 
     from cron.scheduler_provider import InProcessCronScheduler
-    from hermes_constants import get_hermes_home
+    from synapse_constants import get_synapse_home
 
     failing_home = tmp_path / "failing"
     healthy_home = tmp_path / "healthy"
@@ -857,14 +857,14 @@ def test_multiplex_recovery_isolates_profile_failures(tmp_path):
     tick_homes: list[str] = []
 
     def _recover():
-        home = str(get_hermes_home())
+        home = str(get_synapse_home())
         recovery_homes.append(home)
         if home == str(failing_home):
             raise sqlite3.OperationalError("unable to open database file")
         return 0
 
     def _tick(*args, **kwargs):
-        tick_homes.append(str(get_hermes_home()))
+        tick_homes.append(str(get_synapse_home()))
         if len(tick_homes) >= 2:
             stop.set()
         return 0
@@ -900,7 +900,7 @@ def test_multiplex_ticker_reenumerates_profiles_each_cycle(tmp_path):
     import threading
     from unittest.mock import patch
     from cron.scheduler_provider import InProcessCronScheduler
-    from hermes_constants import get_hermes_home
+    from synapse_constants import get_synapse_home
 
     alpha = tmp_path / "alpha"
     gamma = tmp_path / "gamma"
@@ -910,8 +910,8 @@ def test_multiplex_ticker_reenumerates_profiles_each_cycle(tmp_path):
     ticked: list[str] = []
 
     def _tick(*args, **kwargs):
-        ticked.append(str(get_hermes_home()))
-        if len(ticked) == 1:  # "hermes profile create gamma" happens between two cycles
+        ticked.append(str(get_synapse_home()))
+        if len(ticked) == 1:  # "synapse profile create gamma" happens between two cycles
             (gamma / "cron").mkdir(parents=True)
             homes.append(("gamma", gamma))
         if len(ticked) >= 4:

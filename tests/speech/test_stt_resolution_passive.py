@@ -97,7 +97,7 @@ def test_a_failed_install_reports_its_reason_and_runs_once_per_dictation(monkeyp
 
     def refused(extra):
         installs.append(extra)
-        raise InstallError("venv", f"{extra} installed; restart Hermes to activate it")
+        raise InstallError("venv", f"{extra} installed; restart Synapse to activate it")
 
     monkeypatch.setattr(transcription_tools, "_HAS_FASTER_WHISPER", False)
     monkeypatch.setattr(transcription_tools, "_has_local_command", lambda: False)
@@ -114,7 +114,7 @@ def test_a_failed_install_reports_its_reason_and_runs_once_per_dictation(monkeyp
 
     assert installs == ["stt-whisper"]
     for message in (warmed["error"], result["error"]):
-        assert "restart Hermes" in message
+        assert "restart Synapse" in message
 
 
 def test_an_install_that_succeeded_elsewhere_ends_the_backoff(monkeypatch):

@@ -8,7 +8,7 @@ import { type TranscriptWindowValue, useTranscriptWindow } from '@/components/as
 import type { ChatMessage } from '@/lib/chat-messages'
 import { coalesceToolOnlyAssistants, createToolMergeCache } from '@/lib/chat-runtime'
 import { $transcriptTailBySessionId } from '@/store/transcript-tail'
-import type { SessionMessage } from '@/types/hermes'
+import type { SessionMessage } from '@/types/synapse'
 
 import { PRIMARY_SESSION_VIEW, SessionViewProvider } from './session-view'
 
@@ -36,7 +36,7 @@ const page = (rowId: number) => ({
 
 beforeEach(() => {
   $transcriptTailBySessionId.set({})
-  Object.defineProperty(window, 'hermesDesktop', { configurable: true, value: { api: vi.fn() } })
+  Object.defineProperty(window, 'synapseDesktop', { configurable: true, value: { api: vi.fn() } })
 })
 
 function mount(storedId = 'stored') {
@@ -110,7 +110,7 @@ describe('bounded direct history runtime', () => {
   })
 
   it('reads one around page and selects it without replacing the live store', async () => {
-    const api = vi.spyOn(window.hermesDesktop, 'api').mockResolvedValue(page(40))
+    const api = vi.spyOn(window.synapseDesktop, 'api').mockResolvedValue(page(40))
     const mounted = mount()
     const live = mounted.view.$messages.get()
     let id: string | null = null
@@ -136,7 +136,7 @@ describe('bounded direct history runtime', () => {
   })
 
   it('keeps history static during streaming and restores the newest live tail and capabilities', async () => {
-    vi.spyOn(window.hermesDesktop, 'api').mockResolvedValue(page(40))
+    vi.spyOn(window.synapseDesktop, 'api').mockResolvedValue(page(40))
     const mounted = mount()
     await act(async () => {
       await mounted.window.revealRow(40, new AbortController().signal)
@@ -171,7 +171,7 @@ describe('bounded direct history runtime', () => {
   })
 
   it('keeps the edit composer available after a rail jump selects a history page', async () => {
-    vi.spyOn(window.hermesDesktop, 'api').mockResolvedValue(page(40))
+    vi.spyOn(window.synapseDesktop, 'api').mockResolvedValue(page(40))
     const mounted = mount()
     await act(async () => {
       await mounted.window.revealRow(40, new AbortController().signal)
@@ -205,7 +205,7 @@ describe('bounded direct history runtime', () => {
 
   it('latest request wins even when the bridge ignores cancellation', async () => {
     const resolves: ((value: ReturnType<typeof page>) => void)[] = []
-    vi.spyOn(window.hermesDesktop, 'api').mockImplementation(() => new Promise(resolve => resolves.push(resolve)))
+    vi.spyOn(window.synapseDesktop, 'api').mockImplementation(() => new Promise(resolve => resolves.push(resolve)))
     const mounted = mount()
     let first!: Promise<string | null>
     let second!: Promise<string | null>
@@ -229,7 +229,7 @@ describe('bounded direct history runtime', () => {
 
   it.each(['abort', 'latest', 'session', 'unmount'] as const)('discards pending reads on %s', async action => {
     let resolve!: (value: ReturnType<typeof page>) => void
-    vi.spyOn(window.hermesDesktop, 'api').mockImplementation(
+    vi.spyOn(window.synapseDesktop, 'api').mockImplementation(
       () =>
         new Promise(done => {
           resolve = done
@@ -270,7 +270,7 @@ describe('bounded direct history runtime', () => {
   })
 
   it('rejects oversized, missing-target and failed responses without losing the selected page', async () => {
-    const api = vi.spyOn(window.hermesDesktop, 'api').mockResolvedValue(page(40))
+    const api = vi.spyOn(window.synapseDesktop, 'api').mockResolvedValue(page(40))
     const mounted = mount()
     await act(async () => {
       await mounted.window.revealRow(40, new AbortController().signal)
@@ -305,7 +305,7 @@ const index = (rowIds: number[]) => ({
 describe('paging earlier from an open history window', () => {
   it('keeps earlier messages reachable after a jump to an older mark', async () => {
     const api = vi
-      .spyOn(window.hermesDesktop, 'api')
+      .spyOn(window.synapseDesktop, 'api')
       .mockResolvedValueOnce(page(4000))
       .mockResolvedValueOnce(index([3880, 4000]))
       .mockResolvedValueOnce({ ...page(3880), pagination: { ...page(3880).pagination, has_older: false } })
@@ -343,7 +343,7 @@ describe('paging earlier from an open history window', () => {
   })
 
   it('shows the older page on its own when a turn longer than the page limit separates it from the anchor', async () => {
-    vi.spyOn(window.hermesDesktop, 'api')
+    vi.spyOn(window.synapseDesktop, 'api')
       // 300 display rows precede the anchor; the previous prompt's forward
       // page (offset 40, 120 rows) ends 140 rows short of it.
       .mockResolvedValueOnce({ ...page(4000), pagination: { ...page(4000).pagination, offset: 300 } })
@@ -369,7 +369,7 @@ describe('paging earlier from an open history window', () => {
 
   it('retires the entry point when the complete index lists no prompt before the window', async () => {
     const api = vi
-      .spyOn(window.hermesDesktop, 'api')
+      .spyOn(window.synapseDesktop, 'api')
       // The backend counts rows before this page, but none of them is a prompt mark.
       .mockResolvedValueOnce(page(4000))
       .mockResolvedValueOnce(index([4000]))
@@ -408,7 +408,7 @@ describe('paging earlier from an open history window', () => {
       ]
     })
 
-    vi.spyOn(window.hermesDesktop, 'api')
+    vi.spyOn(window.synapseDesktop, 'api')
       // Page at offset 200 (120 raw rows that fold into 2 ChatMessages).
       .mockResolvedValueOnce(toolHeavyPage(4000, 200))
       .mockResolvedValueOnce(index([3880, 4000]))
@@ -450,7 +450,7 @@ describe('paging newer from an open history window', () => {
     })
 
     const api = vi
-      .spyOn(window.hermesDesktop, 'api')
+      .spyOn(window.synapseDesktop, 'api')
       .mockResolvedValueOnce({ ...page(4000), pagination: { ...page(4000).pagination, offset: 300, has_newer: true } })
       // Each forward read starts on the window's last row, which proves it continues the window.
       .mockResolvedValueOnce(olderStylePage(4119, 419, 120))
@@ -695,7 +695,7 @@ function routeLineage(storedId: string, turns: [number, number][], options: Line
   const lineage = [...ancestors, ...rows]
   const prompts = turns.map(([prompt]) => prompt)
 
-  return vi.spyOn(window.hermesDesktop, 'api').mockImplementation(async ({ path }: { path: string }) => {
+  return vi.spyOn(window.synapseDesktop, 'api').mockImplementation(async ({ path }: { path: string }) => {
     const url = new URL(path, 'http://test')
 
     if (url.pathname.endsWith('/messages/around')) {

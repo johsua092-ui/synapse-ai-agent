@@ -91,7 +91,7 @@ describe('reply / quote-reply (HADESK-838)', () => {
 
     render(<ComposerReplyBar sessionKey="chat-1" />)
 
-    expect(screen.getByText(/Replying to Hermes/u)).toBeTruthy()
+    expect(screen.getByText(/Replying to Synapse/u)).toBeTruthy()
 
     fireEvent.click(await screen.findByRole('button', { name: 'Cancel reply' }))
     expect(replyTargetFor('chat-1')).toBeUndefined()

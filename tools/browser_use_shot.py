@@ -5,7 +5,7 @@ Chrome draws no compositor frame for a hidden tab, and some remotes (Browser Use
 for its full 60 s IPC timeout. Its ``new_tab()`` and its daemon both create tabs with ``background=True``,
 so the tab the agent drives is often hidden. browser_harness is a pinned third-party dependency; this
 module is loaded by file path inside the harness process (``harness_command()``), so it imports nothing
-from Hermes at import time and touches the harness only through the helpers module it is given.
+from Synapse at import time and touches the harness only through the helpers module it is given.
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ from typing import Any, Callable, Optional
 PNG_DEADLINE_S = 10.0
 JPEG_DEADLINE_S = 60.0
 _HARNESS_MODULE = "browser_harness.helpers"
-_log = logging.getLogger("hermes_browser_use_shot")
+_log = logging.getLogger("synapse_browser_use_shot")
 
 
 def _default_shot_path() -> str:
@@ -115,7 +115,7 @@ def _is_harness_helper(fn: Any) -> bool:
 
 # Which browser the tabs may be activated on, decided by browser_exec from the route it resolved.
 ACTIVATE_NEVER = "never"        # local, connected or real-profile Chrome: a human may be looking at it
-ACTIVATE_ALWAYS = "always"      # a cloud provider's session whose CDP endpoint Hermes itself resolved
+ACTIVATE_ALWAYS = "always"      # a cloud provider's session whose CDP endpoint Synapse itself resolved
 ACTIVATE_IF_CLOUD = "if-cloud"  # BU_AUTOSPAWN: the harness picks the browser (a listening local Chrome wins)
 
 
@@ -133,7 +133,7 @@ def _activation_check(mode: str) -> Callable[[], bool]:
     return (lambda: True) if mode == ACTIVATE_ALWAYS else (lambda: False)
 
 
-CREATED_TARGETS_ENV = "HERMES_BROWSER_CREATED_TARGETS_FILE"
+CREATED_TARGETS_ENV = "SYNAPSE_BROWSER_CREATED_TARGETS_FILE"
 
 
 def make_cdp(cdp: Callable[..., Any], log_path: str) -> Callable[..., Any]:
@@ -175,11 +175,11 @@ _HARNESS_MODULE_ARGS = ["-m", "browser_harness.run"]
 def harness_command(cmd: list[str], activate: str, pins: Optional[dict[str, Optional[str]]] = None) -> list[str]:
     """``python -m browser_harness.run`` as a launcher that installs these helpers first. The model's code
     still arrives untouched on stdin (no preamble shifting its traceback line numbers). This file is loaded
-    by path: the harness interpreter has no Hermes checkout on sys.path. ``pins`` (``WorkspaceSnapshot.digests()``)
+    by path: the harness interpreter has no Synapse checkout on sys.path. ``pins`` (``WorkspaceSnapshot.digests()``)
     are the workspace files a person approved: the harness and the daemon it starts then load exactly those bytes
     or do not run (``browser/harness_launcher.py``)."""
     if cmd[1:] != _HARNESS_MODULE_ARGS:
         return cmd
-    # health: allow PLC0415 -- this file also loads inside the harness interpreter, which has no Hermes to import
+    # health: allow PLC0415 -- this file also loads inside the harness interpreter, which has no Synapse to import
     from browser import harness_launcher
     return [cmd[0], "-c", harness_launcher.bootstrap("run", os.path.abspath(__file__), activate, pins)]

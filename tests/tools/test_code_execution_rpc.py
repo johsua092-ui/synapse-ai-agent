@@ -1,4 +1,4 @@
-"""Sandbox RPC authorization: drive the real generated ``hermes_tools._call()``
+"""Sandbox RPC authorization: drive the real generated ``synapse_tools._call()``
 against the UDS server loop and the remote file-RPC poller, and check that only
 the authenticated grant intersection is ever dispatched (#84271)."""
 
@@ -17,7 +17,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from tools.code_execution_tool import _sandbox_tools_for, generate_hermes_tools_module
+from tools.code_execution_tool import _sandbox_tools_for, generate_synapse_tools_module
 
 
 @pytest.mark.parametrize("first", ["tools.code_execution_rpc", "tools.code_kernel", "tools.code_kernel_remote"])
@@ -140,16 +140,16 @@ class TestSandboxRpcAuthorization(unittest.TestCase):
 
             server_thread = threading.Thread(target=run_server, daemon=True)
             server_thread.start()
-            namespace: dict[str, object] = {"__name__": "hermes_tools"}
+            namespace: dict[str, object] = {"__name__": "synapse_tools"}
             try:
                 with patch.dict(
                     os.environ,
                     {
-                        "HERMES_RPC_TOKEN": self._RPC_TOKEN,
+                        "SYNAPSE_RPC_TOKEN": self._RPC_TOKEN,
                     },
                 ):
                     exec(
-                        generate_hermes_tools_module(
+                        generate_synapse_tools_module(
                             list(allowed_tools),
                             transport="uds",
                         ),
@@ -184,7 +184,7 @@ class TestSandboxRpcAuthorization(unittest.TestCase):
         tool_call_counter = [0]
         stop_event = threading.Event()
 
-        with tempfile.TemporaryDirectory(prefix="hermes-rpc-") as temp_dir:
+        with tempfile.TemporaryDirectory(prefix="synapse-rpc-") as temp_dir:
             rpc_dir = os.path.join(temp_dir, "rpc")
             os.mkdir(rpc_dir)
             env = _FakeFileRpcEnvironment(rpc_dir)
@@ -208,17 +208,17 @@ class TestSandboxRpcAuthorization(unittest.TestCase):
 
             poller_thread = threading.Thread(target=run_poller, daemon=True)
             poller_thread.start()
-            namespace = {"__name__": "hermes_tools"}
+            namespace = {"__name__": "synapse_tools"}
             try:
                 with patch.dict(
                     os.environ,
                     {
-                        "HERMES_RPC_DIR": rpc_dir,
-                        "HERMES_RPC_TOKEN": self._RPC_TOKEN,
+                        "SYNAPSE_RPC_DIR": rpc_dir,
+                        "SYNAPSE_RPC_TOKEN": self._RPC_TOKEN,
                     },
                 ):
                     exec(
-                        generate_hermes_tools_module(
+                        generate_synapse_tools_module(
                             list(allowed_tools),
                             transport="file",
                         ),

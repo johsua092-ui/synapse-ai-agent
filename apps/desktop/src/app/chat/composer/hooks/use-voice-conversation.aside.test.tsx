@@ -68,7 +68,7 @@ vi.mock('./use-mic-recorder', async () => ({
   useMicRecorder: () => ({ handle: micHandle, levelStore: { get: () => 0, listen: () => () => undefined } })
 }))
 
-/** A chained turn running Hermes' research ("busy"), with its mid-turn speech monitor armed. */
+/** A chained turn running Synapse' research ("busy"), with its mid-turn speech monitor armed. */
 async function runningTurn(said: string) {
   const heard = ['Find the top three stories on Hacker News.', said]
   const onAside = vi.fn(async (_text: string) => true)
@@ -101,7 +101,7 @@ async function runningTurn(said: string) {
   await waitFor(() => expect(mocks.barge).toHaveLength(1))
   const acks = mocks.playSpeechText.mock.calls.length
 
-  // The user talks while Hermes works.
+  // The user talks while Synapse works.
   await act(async () => {
     mocks.barge[0].onSpeech(false)
     mocks.barge[0].onUtterance(new Blob(['a']))
@@ -214,7 +214,7 @@ describe('chained Voice Chat: speech while a turn runs', () => {
           onSubmit: vi.fn(async () => markBusy()),
           onTranscribeAudio: async () => heard.shift() ?? '',
           pendingResponse: () => null,
-          voicePrompts: { answer, pending: () => pending, speech: p => `Hermes wants to ${p.question}. Say yes or no.` }
+          voicePrompts: { answer, pending: () => pending, speech: p => `Synapse wants to ${p.question}. Say yes or no.` }
         }),
       { initialProps: { busy: false } }
     )
@@ -232,7 +232,7 @@ describe('chained Voice Chat: speech while a turn runs', () => {
 
     pending = prompt
     await waitFor(() =>
-      expect(mocks.playSpeechText.mock.calls.map(([text]) => text)).toContain('Hermes wants to run rm -rf build. Say yes or no.')
+      expect(mocks.playSpeechText.mock.calls.map(([text]) => text)).toContain('Synapse wants to run rm -rf build. Say yes or no.')
     )
     await act(async () => {
       mocks.barge[0].onSpeech(false)

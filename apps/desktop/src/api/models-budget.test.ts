@@ -8,7 +8,7 @@ vi.mock('./client', () => ({
   STARTUP_REQUEST_TIMEOUT_MS: 60000,
   capabilityScoped: (profile?: string) => ({ profile }),
   profileScoped: (profile?: string) => ({ profile }),
-  hermesApi: (request: { timeoutMs: number; profile?: string }) =>
+  synapseApi: (request: { timeoutMs: number; profile?: string }) =>
     new Promise((resolve, reject) => {
       const deadline = setTimeout(() => reject(new Error('client deadline')), request.timeoutMs)
       if (Number.isFinite(transport.responseDelay)) {

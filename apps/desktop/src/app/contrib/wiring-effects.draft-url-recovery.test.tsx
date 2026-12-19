@@ -117,7 +117,7 @@ beforeEach(() => {
     activeConnection.current = 'local'
     activeProfile.current = profile
   })
-  window.document.documentElement.dataset.hermesDesktopHost = 'browser'
+  window.document.documentElement.dataset.synapseDesktopHost = 'browser'
   setSelectedStoredSessionId(null)
   setActiveSessionId(null)
 })
@@ -130,7 +130,7 @@ afterEach(async () => {
   _resetDraftUrlSyncForTests()
   clearProfilePick()
   $gateway.set(null)
-  delete window.document.documentElement.dataset.hermesDesktopHost
+  delete window.document.documentElement.dataset.synapseDesktopHost
   window.history.replaceState(null, '', '/#/')
 })
 

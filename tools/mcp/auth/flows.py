@@ -24,11 +24,11 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Generator
 from urllib.parse import parse_qs, urlparse
 
-from hermes_cli.auth_device_flow import LoopbackHTTPServer
-from hermes_cli.oauth_callback_page import render_oauth_callback_page, send_callback_html
+from synapse_cli.auth_device_flow import LoopbackHTTPServer
+from synapse_cli.oauth_callback_page import render_oauth_callback_page, send_callback_html
 from tools.mcp.auth.storage import (
     _OAUTH_AVAILABLE,
-    HermesTokenStorage,
+    SynapseTokenStorage,
     _cached_client_info,
     _cached_redirect,
     _get_token_dir,
@@ -69,7 +69,7 @@ def exception_message(exc: BaseException) -> str:
 class DashboardOAuthFlow:
     flow_id: str
     server_name: str
-    hermes_home: str
+    synapse_home: str
     redirect_uri: str
     reconnect_live: bool = False
     persist_config: bool = True
@@ -226,7 +226,7 @@ _oauth_interactive_enabled = contextvars.ContextVar("_oauth_interactive_enabled"
 _oauth_interactive_forced = contextvars.ContextVar("_oauth_interactive_forced", default=False)
 
 _SKIP_TOKENS = frozenset({"skip", "cancel", "s", "n", "no", "q", "quit"})
-_USER_SKIPPED_SENTINEL = "__hermes_user_skipped__"
+_USER_SKIPPED_SENTINEL = "__synapse_user_skipped__"
 
 
 _reserved_sockets: dict[int, socket.socket] = {}
@@ -297,13 +297,13 @@ def _is_interactive() -> bool:
 def _raise_if_non_interactive(lead: str) -> None:
     """Raise ``OAuthNonInteractiveError`` unless interactive; *lead* is the boundary-specific first sentence.
 
-    ``lead`` is the boundary-specific first sentence; this helper appends the shared, actionable ``hermes
+    ``lead`` is the boundary-specific first sentence; this helper appends the shared, actionable ``synapse
     mcp login`` next-step so the guidance wording lives in one place across every non-interactive OAuth
     boundary (#57836).
     """
     if not _is_interactive():
         raise OAuthNonInteractiveError(
-            f"{lead} Run `hermes mcp login <server>` interactively to (re)authorize, then restart or reload the gateway."
+            f"{lead} Run `synapse mcp login <server>` interactively to (re)authorize, then restart or reload the gateway."
         )
 
 
@@ -389,20 +389,20 @@ def _make_callback_handler() -> tuple[type[_OAuthCallbackHandler], dict]:
                 status = 404
                 body = render_oauth_callback_page(
                     heading="Not found.",
-                    subtitle="Return to Hermes Agent to continue.",
+                    subtitle="Return to Synapse Agent to continue.",
                     status="error",
                 )
             elif not _claim_result(result, self.result_lock, auth_code=parsed["code"], state=parsed["state"],
                                    error=parsed["error"], iss=parsed["iss"]):
                 body = render_oauth_callback_page(
                     heading="Authorization already received.",
-                    subtitle="You can close this tab and return to Hermes Agent.",
+                    subtitle="You can close this tab and return to Synapse Agent.",
                     status="success",
                 )
             elif parsed["code"]:
                 body = render_oauth_callback_page(
                     heading="Authorization received.",
-                    subtitle="You can close this tab and return to Hermes Agent.",
+                    subtitle="You can close this tab and return to Synapse Agent.",
                     status="success",
                 )
             else:
@@ -411,9 +411,9 @@ def _make_callback_handler() -> tuple[type[_OAuthCallbackHandler], dict]:
                 body = render_oauth_callback_page(
                     heading="Sign-in canceled." if canceled else "Authorization failed.",
                     subtitle=(
-                        "You can close this tab and try again from Hermes Agent."
+                        "You can close this tab and try again from Synapse Agent."
                         if canceled
-                        else f"Error: {err_code}. Return to Hermes Agent to try again."
+                        else f"Error: {err_code}. Return to Synapse Agent to try again."
                     ),
                     status="canceled" if canceled else "error",
                 )
@@ -444,7 +444,7 @@ def _paste_callback_reader(result: dict, lock: threading.Lock | None = None) -> 
         if not _claim_result(result, lock, error=_USER_SKIPPED_SENTINEL):
             return
         print(
-            "  OAuth skipped. Run `hermes mcp login <server>` later to authenticate, "
+            "  OAuth skipped. Run `synapse mcp login <server>` later to authenticate, "
             "or set ``enabled: false`` on that server in config.yaml to disable persistently.",
             file=sys.stderr)
         return
@@ -482,7 +482,7 @@ _SSH_HINT_LOOPBACK = (
     "         ssh -N -L {port}:127.0.0.1:{port} <user>@<this-host>\n"
     "       then open the URL above and let it redirect normally.\n"
     "\n"
-    "  See: https://hermes-agent.nousresearch.com/docs/guides/oauth-over-ssh\n")
+    "  See: https://synapse-agent.nousresearch.com/docs/guides/oauth-over-ssh\n")
 
 
 def _announce_authorization_url(
@@ -558,7 +558,7 @@ def _callback_outcome(result: dict, cimd_url: str | None):
     if result["auth_code"] is None:
         hint = (
             " If the browser showed an invalid-client error instead of an approval prompt, the authorization "
-            f"server rejected Hermes' Client ID Metadata Document ({cimd_url}); set ``cimd: false`` under that "
+            f"server rejected Synapse' Client ID Metadata Document ({cimd_url}); set ``cimd: false`` under that "
             "server's ``oauth:`` block in config.yaml to authorize via dynamic client registration instead."
         ) if cimd_url else ""
         raise OAuthNonInteractiveError(
@@ -646,7 +646,7 @@ def _make_callback_waiter(port: int, cimd_url: str | None = None, timeout: float
 
     return _wait
 
-_CIMD_CLIENT_METADATA_URL = "https://nousresearch.github.io/hermes-agent/docs/oauth/client-metadata.json"
+_CIMD_CLIENT_METADATA_URL = "https://nousresearch.github.io/synapse-agent/docs/oauth/client-metadata.json"
 # Loopback ports/hosts declared in that document (exact match, so no ephemeral port under CIMD);
 # below Linux's 32768 ephemeral floor. tests/tools/mcp/test_mcp_cimd.py keeps them in sync.
 _CIMD_PORTS = (27890, 27891, 27892, 27893, 27894)
@@ -688,9 +688,9 @@ def _pick_cimd_port() -> int | None:
     return _assigned_cimd_ports[0] if _assigned_cimd_ports else None
 
 
-def _server_declined_cimd(storage: HermesTokenStorage | None) -> bool:
+def _server_declined_cimd(storage: SynapseTokenStorage | None) -> bool:
     """True when cached metadata shows this server doesn't advertise CIMD. The SDK decides CIMD vs DCR
-    in its 401 branch — after Hermes must fix the redirect URI — so cached metadata closes the gap;
+    in its 401 branch — after Synapse must fix the redirect URI — so cached metadata closes the gap;
     only a genuinely unknown server pays the optimistic pin."""
     try:
         metadata = storage.load_oauth_metadata() if storage is not None else None
@@ -699,7 +699,7 @@ def _server_declined_cimd(storage: HermesTokenStorage | None) -> bool:
     return metadata is not None and getattr(metadata, "client_id_metadata_document_supported", None) is not True
 
 
-def _maybe_use_cimd(cfg: dict, storage: HermesTokenStorage | None = None) -> tuple[str, int] | None:
+def _maybe_use_cimd(cfg: dict, storage: SynapseTokenStorage | None = None) -> tuple[str, int] | None:
     """``(client_id URL, pinned callback port)``, or None to use DCR. Each ineligibility case means the
     redirect URI is not one the document declares, the client identity is already settled, or the
     server is known not to want a document — a metadata URL would be rejected."""
@@ -735,7 +735,7 @@ def token_request_user_agent(cfg: dict) -> str | None:
 
 
 def login_connect_timeout(config: dict) -> float:
-    """Connect bound for an interactive OAuth login probe (CLI ``hermes mcp login``, dashboard and
+    """Connect bound for an interactive OAuth login probe (CLI ``synapse mcp login``, dashboard and
     Desktop re-auth): the server's ``connect_timeout`` or its ``oauth.timeout`` callback window
     (default 300 s) plus 15 s headroom for the token exchange, whichever is longer. A fixed 315 s
     floor here made raising ``oauth.timeout`` alone a no-op — the probe timed out first (#116278)."""
@@ -749,7 +749,7 @@ def login_connect_timeout(config: dict) -> float:
                _seconds(oauth_cfg.get("timeout"), 300.0) + 15.0)
 
 
-def _configure_callback_port(cfg: dict, storage: HermesTokenStorage | None = None) -> int:
+def _configure_callback_port(cfg: dict, storage: SynapseTokenStorage | None = None) -> int:
     """Resolve the callback port into ``cfg['_resolved_port']`` (0 = non-loopback URI). Precedence:
     dashboard flow / cached https redirect URI → CIMD pinned port (sets ``cfg['_cimd_url']``) →
     ``oauth.redirect_port`` → cached registration port → fresh ephemeral port (the only parked one).
@@ -828,7 +828,7 @@ def _build_client_metadata(cfg: dict) -> OAuthClientMetadata:
         raise RuntimeError("pydantic.AnyUrl is required to build OAuthClientMetadata")
     auth_method = cfg.get("token_endpoint_auth_method") or ("client_secret_post" if cfg.get("client_secret") else "none")
     metadata_kwargs: dict[str, Any] = {
-        "client_name": cfg.get("client_name", "Hermes Agent"),
+        "client_name": cfg.get("client_name", "Synapse Agent"),
         "redirect_uris": [AnyUrl(_resolve_redirect_uri(cfg, port))],
         "grant_types": ["authorization_code", "refresh_token"],
         "response_types": ["code"],
@@ -846,7 +846,7 @@ def _build_client_metadata(cfg: dict) -> OAuthClientMetadata:
 
 
 def _invalidate_tokens_on_client_change(
-    storage: HermesTokenStorage, new_client_id: str, new_client_secret: str | None) -> None:
+    storage: SynapseTokenStorage, new_client_id: str, new_client_secret: str | None) -> None:
     """Drop cached tokens when the configured client identity changes: tokens minted under the old
     ``client_id`` fail refresh with ``invalid_client``, and pre-registered clients are exempt from
     auto-poison, so stale tokens would wedge every request until a manual wipe. Compares on-disk
@@ -873,11 +873,11 @@ def _invalidate_tokens_on_client_change(
     if removed:
         logger.warning(
             "MCP OAuth '%s': configured OAuth client changed (client_id %r -> %r); discarded tokens minted under "
-            "the previous client. Re-authorize with: hermes mcp login %s",
+            "the previous client. Re-authorize with: synapse mcp login %s",
             storage._server_name, old_client_id, new_client_id, storage._server_name)
 
 
-def _maybe_preregister_client(storage: HermesTokenStorage, cfg: dict, client_metadata: OAuthClientMetadata) -> None:
+def _maybe_preregister_client(storage: SynapseTokenStorage, cfg: dict, client_metadata: OAuthClientMetadata) -> None:
     """If cfg has a pre-registered client_id, persist it to storage, stamped with the issuer it is
     bound to. The SDK presents stored client credentials only to their recorded issuer (SEP-2352); when
     the server now names another authorization server it registers a new client there instead, and
@@ -911,7 +911,7 @@ def humanize_oauth_registration_error(
     server_name: str, exc: BaseException | str, *, server_url: str | None = None) -> str | None:
     """Turn a DCR 403/Forbidden or 404 into a useful next step; None for anything else so the caller keeps the
     original text. Figma gates DCR on exact ``client_name`` (auto-set to ``Claude Code``), so this fires
-    when the user overrode it or an older Hermes is running."""
+    when the user overrode it or an older Synapse is running."""
     msg = str(exc)
     lowered = msg.lower()
     from tools.mcp.auth.coordinator import _DISCOVERY_CONTEXT_LEAD
@@ -925,7 +925,7 @@ def humanize_oauth_registration_error(
             f"'{server_name}' does not support automatic client registration — the registration request returned "
             "404 (typical for Google's hosted Gmail/Drive MCP servers and other providers without RFC 7591 dynamic "
             "client registration). Create an OAuth client for this provider and add it under config.yaml as "
-            f"`oauth: {{client_id: ..., client_secret: ...}}`, then re-run:\n  hermes mcp login {server_name}")
+            f"`oauth: {{client_id: ..., client_secret: ...}}`, then re-run:\n  synapse mcp login {server_name}")
     looks_like_registration = ("403" in msg or "forbidden" in lowered) and (
         any(k in lowered for k in ("regist", "dcr", "dynamic client"))
         or lowered.strip() in {"forbidden", "403 forbidden", "http 403: forbidden"}
@@ -935,9 +935,9 @@ def humanize_oauth_registration_error(
     if _is_figma_remote_mcp(server_name, server_url):
         return (
             f"'{server_name}' is Figma's remote MCP — DCR is allowlisted by exact client_name "
-            f"(\"{_FIGMA_DCR_CLIENT_NAME}\" and \"Codex\" work; most other names 403). Hermes defaults to "
+            f"(\"{_FIGMA_DCR_CLIENT_NAME}\" and \"Codex\" work; most other names 403). Synapse defaults to "
             f"client_name: {_FIGMA_DCR_CLIENT_NAME!r} automatically. If you set oauth.client_name yourself, "
-            f"change it to one of those, or clear it and re-run:\n  hermes mcp login {server_name}")
+            f"change it to one of those, or clear it and re-run:\n  synapse mcp login {server_name}")
     return (
         f"'{server_name}' only allows pre-approved OAuth clients — it rejected client registration (403), so no "
         "browser flow can start. Options: set oauth.client_name to a name the provider allowlists, add a "
@@ -1010,7 +1010,7 @@ async def _discover(client, provider):
             continue
         context.auth_server_url = auth_server_url
         context.oauth_metadata = metadata
-        provider._hermes_metadata_label()
+        provider._synapse_metadata_label()
         return
     if len(failures) == 1:
         raise failures[0][1]
@@ -1067,7 +1067,7 @@ async def _register(client, provider, cfg):
     metadata = context.client_metadata.model_dump(mode="json", exclude_none=True)
     metadata.update(grant_types=[DEVICE_GRANT, "refresh_token"], response_types=[])
     # A configured client bound to another authorization server keeps its secret: register here instead.
-    client_id, storage, advertised = cfg.get("client_id"), context.storage, provider._hermes_discovered_issuer()
+    client_id, storage, advertised = cfg.get("client_id"), context.storage, provider._synapse_discovered_issuer()
     if client_id:
         storage.record_configured_client_evidence()
     bound = configured_client_owner_elsewhere(storage, client_id, advertised) if client_id else None
@@ -1076,7 +1076,7 @@ async def _register(client, provider, cfg):
         if cfg.get("client_secret"):
             data["client_secret"] = cfg["client_secret"]
     else:
-        provider._hermes_configured_client_refused = True
+        provider._synapse_configured_client_refused = True
         endpoint = context.oauth_metadata.registration_endpoint
         if not endpoint:
             raise RuntimeError(
@@ -1172,11 +1172,11 @@ async def _authorize(client, provider, cfg):
 
 
 async def login_device(name, server_url, oauth_config):
-    from tools.mcp.auth.coordinator import HermesMCPOAuthProvider, bind_configured_client, bind_issuer_from_context, get_manager, prepare_oauth_config  # health: allow PLC0415 -- keep mcp SDK lazy on startup
+    from tools.mcp.auth.coordinator import SynapseMCPOAuthProvider, bind_configured_client, bind_issuer_from_context, get_manager, prepare_oauth_config  # health: allow PLC0415 -- keep mcp SDK lazy on startup
     from tools.mcp.connection import sdk_httpx  # health: allow PLC0415 -- keep mcp SDK lazy on startup
     cfg, storage = prepare_oauth_config(name, server_url, oauth_config)
     cfg["_resolved_port"] = cfg.get("redirect_port", 8420)
-    provider = HermesMCPOAuthProvider(
+    provider = SynapseMCPOAuthProvider(
         server_url=server_url,
         server_name=name,
         storage=storage,
@@ -1198,12 +1198,12 @@ async def login_device(name, server_url, oauth_config):
         if provider.context.client_info is not None:
             await storage.set_client_info(provider.context.client_info)
         if provider.context.oauth_metadata is not None:
-            known, server = provider._hermes_metadata_label()
+            known, server = provider._synapse_metadata_label()
             storage.save_oauth_metadata(provider.context.oauth_metadata, server=server, known=known)
         bind_issuer_from_context(provider.context)  # as the browser flow does: a refresh checks the issuer first
         await storage.set_tokens(tokens)
-        if not provider._hermes_configured_client_refused:
-            bind_configured_client(provider.context, cfg.get("client_id"), provider._hermes_discovered_issuer(),
+        if not provider._synapse_configured_client_refused:
+            bind_configured_client(provider.context, cfg.get("client_id"), provider._synapse_discovered_issuer(),
                                    secret=cfg.get("client_secret"))
     except OSError:
         storage.restore(previous)

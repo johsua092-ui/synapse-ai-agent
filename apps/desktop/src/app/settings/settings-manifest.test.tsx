@@ -292,16 +292,16 @@ describe('classic compatibility and live shell switching', () => {
 })
 
 describe('gateway autostart search availability', () => {
-  const originalDesktop = window.hermesDesktop
+  const originalDesktop = window.synapseDesktop
   const searchIds = (portal: boolean) => settingSearchTargets(TRANSLATIONS.en, portal, 'en').map(target => target.id)
 
   afterEach(() => {
-    window.hermesDesktop = originalDesktop
+    window.synapseDesktop = originalDesktop
     $connection.set(null)
   })
 
   it('offers the startup hit only to a native window on the local gateway', () => {
-    window.hermesDesktop = {
+    window.synapseDesktop = {
       ...originalDesktop,
       gatewayService: { get: vi.fn(), set: vi.fn(), onChanged: vi.fn(() => () => undefined) }
     }

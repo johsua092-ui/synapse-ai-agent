@@ -1,4 +1,4 @@
-import { PLUGIN_CATEGORIES } from '@hermes/shared'
+import { PLUGIN_CATEGORIES } from '@synapse/shared'
 import { useCallback, useLayoutEffect, useState } from 'react'
 
 import { PageBreadcrumb } from '@/app/redesign/page-breadcrumb'
@@ -8,7 +8,7 @@ import { type CatalogEntry, type CatalogKind, catalogLabel } from './catalog-dat
 import type { CatalogFacets, CatalogSortChoice } from './catalog-query'
 import { categoryKey, categoryLabel, type SkillCategoryGrouping } from './skills-category-groups'
 
-const MARKET_TITLE = 'Hermes Market'
+const MARKET_TITLE = 'Synapse Market'
 
 export interface CatalogDrilldown {
   category: string
@@ -162,7 +162,7 @@ export function useCatalogDrilldown({
   return { active, back, closed, drill, reset }
 }
 
-/** The drilled category's own page head (HADESK-387): Hermes Market › <Category>, H1 at 48, and
+/** The drilled category's own page head (HADESK-387): Synapse Market › <Category>, H1 at 48, and
  *  the category's description over the row count. */
 export function CatalogDrilldownHead({
   active,

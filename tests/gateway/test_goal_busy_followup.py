@@ -15,11 +15,11 @@ async def _telegram_gateway(tmp_path, monkeypatch, instance_id):
     from gateway.platforms.base import SendResult
     from gateway.session_authority import initialize_session_authority
     from gateway.session_ingress_context import register_transport_home
-    from hermes_cli.goals import manager as goals
+    from synapse_cli.goals import manager as goals
     from persistence_assembly import open_persistence
     from plugins.platforms.telegram.adapter import TelegramAdapter
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     monkeypatch.setenv("TELEGRAM_ALLOWED_USERS", "42")
     monkeypatch.setattr(gr, "_resolve_runtime_agent_kwargs", lambda: {"api_key": "fake"})
     runner = gr.GatewayRunner(GatewayConfig(sessions_dir=tmp_path / "sessions"))
@@ -50,7 +50,7 @@ async def test_durable_continuation_never_starts_for_a_goal_that_is_gone(tmp_pat
     """Goal A's continuation is committed to the durable FIFO (a delegation result started the judged
     turn); before it runs, the real /goal handlers change the goal. Only a continuation of the goal
     still standing reaches the agent."""
-    from hermes_cli.goals import manager as goals
+    from synapse_cli.goals import manager as goals
     from tests.waiting import async_wait_until
 
     runner, authority, adapter, db, _sent = await _telegram_gateway(tmp_path, monkeypatch, "goal-identity")

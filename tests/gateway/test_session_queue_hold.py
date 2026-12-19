@@ -80,7 +80,7 @@ async def test_an_interrupt_without_hold_keeps_the_queue_flowing(tmp_path, monke
 @pytest.mark.parametrize(('params', 'expected'), [({}, 'active'), ({'hold_queue': False}, 'paused'),
                                                 ({'hold_queue': True}, 'paused')])
 async def test_only_a_persons_stop_of_a_running_generation_pauses_the_goal(tmp_path, monkeypatch, params, expected):
-    from hermes_cli.goals import GoalState
+    from synapse_cli.goals import GoalState
 
     db, authority = _authority(tmp_path, monkeypatch)
     with db:

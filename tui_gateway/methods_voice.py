@@ -16,7 +16,7 @@ method = _registry.method
 _profile_scoped = _registry.profile_scoped
 
 
-# ── Voice state: HERMES_VOICE / HERMES_VOICE_TTS are runtime-only env flags (never config.yaml)
+# ── Voice state: SYNAPSE_VOICE / SYNAPSE_VOICE_TTS are runtime-only env flags (never config.yaml)
 # so a prior session can't auto-start REC.
 
 _voice_sid_lock = threading.Lock()
@@ -61,7 +61,7 @@ def _resume_voice_wake() -> None:
 
 
 def _voice_mode_enabled() -> bool:
-    return os.environ.get("HERMES_VOICE", "").strip() == "1"
+    return os.environ.get("SYNAPSE_VOICE", "").strip() == "1"
 
 
 def _session_voice_enabled(session_id) -> bool:
@@ -93,14 +93,14 @@ def _stop_session_voice_capture(session_id) -> None:
             return
         _voice_capture_gen += 1
     with contextlib.suppress(Exception):
-        from hermes_cli.voice import stop_continuous
+        from synapse_cli.voice import stop_continuous
         stop_continuous()
     _resume_voice_wake()
 
 
 def _capture_live() -> bool:
     try:
-        from hermes_cli.voice import is_continuous_active
+        from synapse_cli.voice import is_continuous_active
     except ImportError:  # an older voice wrapper without the probe
         return False
     return bool(is_continuous_active())
@@ -120,15 +120,15 @@ def _voice_capture_callback(fn):
 
 
 def _voice_tts_enabled() -> bool:
-    return os.environ.get("HERMES_VOICE_TTS", "").strip() == "1"
+    return os.environ.get("SYNAPSE_VOICE_TTS", "").strip() == "1"
 
 
 def _end_voice_chat(*, stop_loop: bool, stop_tts: bool) -> None:
     """Flip voice + TTS off; optionally halt the continuous loop / cut live TTS (best-effort)."""
-    os.environ["HERMES_VOICE"] = os.environ["HERMES_VOICE_TTS"] = "0"
+    os.environ["SYNAPSE_VOICE"] = os.environ["SYNAPSE_VOICE_TTS"] = "0"
     if stop_loop:
         with contextlib.suppress(Exception):
-            from hermes_cli.voice import stop_continuous
+            from synapse_cli.voice import stop_continuous
             stop_continuous()
     if stop_tts:
         with contextlib.suppress(Exception):
@@ -253,7 +253,7 @@ def _voice_status_payload(**extra) -> dict:
     return {"enabled": _voice_mode_enabled(), "record_key": record_key, "tts": _voice_tts_enabled(), **extra}
 
 
-# ── Wake word ("Hey Hermes"): process-global detector (one mic). The first eligible transport
+# ── Wake word ("Hey Synapse"): process-global detector (one mic). The first eligible transport
 # to call wake.start owns it until stop, disconnect, or stream failure; on detection we emit
 # wake.detected and the client opens a session + its own capture. The detector yields the mic
 # to voice.record (pause/resume) and to the desktop's browser mic (wake.pause/resume RPCs).
@@ -331,10 +331,10 @@ def _persist_wake_enabled(enabled: bool) -> str:
     """Write ``wake_word.enabled``; only for explicit gestures (ear toggle, /wake on|off).
     ``""`` on success, else why the write failed (the caller reports it to the user)."""
     try:
-        from hermes_cli.config_backend import finish_interactive_config_save, write_config_key
-        from hermes_constants import get_hermes_home, mkdir_under_hermes_home
-        path = get_hermes_home() / "config.yaml"
-        mkdir_under_hermes_home(path.parent)
+        from synapse_cli.config_backend import finish_interactive_config_save, write_config_key
+        from synapse_constants import get_synapse_home, mkdir_under_synapse_home
+        path = get_synapse_home() / "config.yaml"
+        mkdir_under_synapse_home(path.parent)
         write_config_key(path, "wake_word.enabled", enabled)
         finish_interactive_config_save(path)
         return ""
@@ -345,9 +345,9 @@ def _persist_wake_enabled(enabled: bool) -> str:
 
 def _saved_wake_enabled() -> object:
     """``wake_word.enabled`` as this profile's own config file has it right now (``None``: unset)."""
-    from hermes_cli.config import read_user_config_raw
-    from hermes_constants import get_hermes_home
-    section = (read_user_config_raw(get_hermes_home() / "config.yaml") or {}).get("wake_word")
+    from synapse_cli.config import read_user_config_raw
+    from synapse_constants import get_synapse_home
+    section = (read_user_config_raw(get_synapse_home() / "config.yaml") or {}).get("wake_word")
     return section.get("enabled") if isinstance(section, dict) else None
 
 
@@ -427,7 +427,7 @@ def _(rid, params: dict) -> dict:
     module, never config: a believed-but-absent capability is worse. ``resumed_handshake`` is read
     from the CONNECTION's own transport — the authority answers ``client.hello``, so a socket
     without one says False rather than advertising a fold that would answer -32601."""
-    from hermes_cli.active_sessions import PER_SESSION_EXCLUSIVE_SUBMIT
+    from synapse_cli.active_sessions import PER_SESSION_EXCLUSIVE_SUBMIT
     return _ok(rid, {"per_session_exclusive_submit": bool(PER_SESSION_EXCLUSIVE_SUBMIT),
                      "resumed_handshake": bool(getattr(_caller_transport(), "has_session_authority", False))})
 
@@ -665,7 +665,7 @@ def _voice_toggle_status(rid, params: dict) -> dict:
 
 def _voice_toggle_mode(rid, params: dict) -> dict:
     enabled = params.get("action") == "on"
-    os.environ["HERMES_VOICE"] = "1" if enabled else "0"
+    os.environ["SYNAPSE_VOICE"] = "1" if enabled else "0"
     stop_hint = ""
     if enabled:
         # Spoken-stop hint for the client; sourced from voice.stop_phrases, empty when disabled.
@@ -681,7 +681,7 @@ def _voice_toggle_mode(rid, params: dict) -> dict:
     else:
         # The continuous loop holds the microphone; tear it down with the mode.
         try:
-            from hermes_cli.voice import stop_continuous
+            from synapse_cli.voice import stop_continuous
             stop_continuous()
         except ImportError:
             pass
@@ -693,7 +693,7 @@ def _voice_toggle_mode(rid, params: dict) -> dict:
 
 def _set_voice_tts(on: bool) -> None:
     """Flip TTS; off silences live speech. The lease pre-loads the engine (on) / releases it (off)."""
-    os.environ["HERMES_VOICE_TTS"] = "1" if on else "0"
+    os.environ["SYNAPSE_VOICE_TTS"] = "1" if on else "0"
     if not on:
         _tts_stream_stop(user_barge=False)
     _tts_lease_async("tui:voice-tts", on)
@@ -772,7 +772,7 @@ def _(rid, params: dict) -> dict:
             _voice_event_sid = sid or _voice_event_sid
             _voice_event_transport = transport
         if action == "stop":
-            from hermes_cli.voice import stop_continuous
+            from synapse_cli.voice import stop_continuous
             stop_continuous(force_transcribe=True)
             _resume_voice_wake()
             return _ok(rid, {"status": "stopped"})
@@ -781,11 +781,11 @@ def _(rid, params: dict) -> dict:
         # user_barge=True also marks the speech interrupted for the next turn's
         # model note, and stop_playback() releases the file player.
         _tts_stream_stop(user_barge=True)
-        from hermes_cli.voice import start_continuous
+        from synapse_cli.voice import start_continuous
         # Busy probe holds the no-speech counter during long agent turns; safe to re-register every
         # start (older wrappers lack the setter).
         with contextlib.suppress(Exception):
-            from hermes_cli.voice import set_voice_busy_probe
+            from synapse_cli.voice import set_voice_busy_probe
             set_voice_busy_probe(_any_session_running)
         # Shape-safe: malformed voice YAML falls back to documented defaults; an explicit numeric
         # max_recording_seconds <= 0 disables the cap (0.0).
@@ -835,7 +835,7 @@ def _(rid, params: dict) -> dict:
     if not text:
         return _err(rid, 4020, "text required")
     try:
-        import hermes_cli.voice
+        import synapse_cli.voice
     except Exception as e:
         return _err(rid, 5026, "voice module not available" if isinstance(e, ImportError) else str(e))
     from agent.memory_provider import spawn_context_thread

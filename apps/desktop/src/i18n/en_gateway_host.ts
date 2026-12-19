@@ -3,10 +3,10 @@ import type { GatewayHostTranslations } from './types_gateway_host'
 // Settings → Gateways copy where the connection cannot change, spread into en.ts.
 export const enGatewayHost: GatewayHostTranslations = {
   unavailableTitle: 'Gateway settings unavailable',
-  unavailableDesc: 'Connection settings can only be changed from the Hermes Desktop app on the computer running it.',
-  webappHostTitle: 'Hermes host',
+  unavailableDesc: 'Connection settings can only be changed from the Synapse Desktop app on the computer running it.',
+  webappHostTitle: 'Synapse host',
   webappHostDesc:
-    'The Webapp always runs on the Hermes host that serves it. The saved connections below are this machine\'s list, shared with the Hermes Desktop app; other gateways are reached through this host.',
+    'The Webapp always runs on the Synapse host that serves it. The saved connections below are this machine\'s list, shared with the Synapse Desktop app; other gateways are reached through this host.',
   webappOauthPaste: {
     title: 'Finish signing in',
     description:
@@ -18,7 +18,7 @@ export const enGatewayHost: GatewayHostTranslations = {
   webAccess: {
     title: 'Web access',
     intro:
-      'Open Hermes on this computer from your phone or another computer, signed in with your Nous account. Whoever signs in can run commands on this computer.',
+      'Open Synapse on this computer from your phone or another computer, signed in with your Nous account. Whoever signs in can run commands on this computer.',
     failed: "Couldn't change web access",
     running: 'Running',
     stopped: 'Stopped',
@@ -26,7 +26,7 @@ export const enGatewayHost: GatewayHostTranslations = {
     stopping: 'Stopping',
     restartNeeded: 'Restart needed',
     unavailable: 'Unavailable',
-    notRunningDetail: 'Start it to open Hermes from another device.',
+    notRunningDetail: 'Start it to open Synapse from another device.',
     needsNous: 'Sign in to your Nous account under Providers first.',
     runningLan: 'Open this address on a device on the same network.',
     runningPublic: 'Served through your URL.',
@@ -57,8 +57,8 @@ export const enGatewayHost: GatewayHostTranslations = {
     modePublicDetail: port =>
       `An HTTPS address you already run, such as Tailscale Serve or a tunnel, forwarding to http://127.0.0.1:${port}.`,
     multiAccount: providers =>
-      `Sign-in through ${providers} can let in more than one account. Everyone who signs in acts as you, with the same chats, memory, agent and terminal. Give each person their own profile or Hermes instance.`,
-    multiAccountDocs: 'One owner per Hermes'
+      `Sign-in through ${providers} can let in more than one account. Everyone who signs in acts as you, with the same chats, memory, agent and terminal. Give each person their own profile or Synapse instance.`,
+    multiAccountDocs: 'One owner per Synapse'
   },
   userDevice: {
     section: 'This computer',
@@ -68,10 +68,10 @@ export const enGatewayHost: GatewayHostTranslations = {
     overviewDescription: 'Run commands, edit files and use apps on this computer',
     status: (os, shell) => `${os} · ${shell}`,
     noGitBash:
-      'Git for Windows is needed to run commands here. Install it from git-scm.com, then restart Hermes.',
+      'Git for Windows is needed to run commands here. Install it from git-scm.com, then restart Synapse.',
     computerUseOn: 'Computer use available',
     computerUseOff: 'Computer use unavailable',
     failed: 'Could not change this setting',
-    notAsked: 'Not asked yet: Hermes asks the first time this agent reaches for this computer.'
+    notAsked: 'Not asked yet: Synapse asks the first time this agent reaches for this computer.'
   }
 }

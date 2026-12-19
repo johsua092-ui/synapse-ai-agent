@@ -8,7 +8,7 @@ import {
   preserveLocalPendingTurnMessages,
   reconcileDurableHistory
 } from '@/app/session/hooks/use-session-actions/utils'
-import { getOlderSessionMessages } from '@/hermes'
+import { getOlderSessionMessages } from '@/synapse'
 import { type ChatMessage, chatMessageText, toChatMessages, toolCallOwnerMessageId, upsertToolPart } from '@/lib/chat-messages'
 import {
   mergeInFlightMessages,
@@ -18,9 +18,9 @@ import {
   recoverInFlightTurnJournal,
   resetInFlightTurnJournalStateForTests
 } from '@/lib/inflight-turn-journal'
-import type { SessionMessage } from '@/types/hermes'
+import type { SessionMessage } from '@/types/synapse'
 
-vi.mock('@/hermes', async original => ({
+vi.mock('@/synapse', async original => ({
   ...(await original<Record<string, unknown>>()),
   getOlderSessionMessages: vi.fn(),
   getSessionMessages: vi.fn()
@@ -117,7 +117,7 @@ describe('long running turns whose persisted prompt fell off the newest 120-row 
     })
 
     it('preserves and settles a running parallel tool from the stored assistant batch without duplicating it', () => {
-      // Stock Hermes persists assistant(tool_calls=[A, B]) before running tools
+      // Stock Synapse persists assistant(tool_calls=[A, B]) before running tools
       // and writes role="tool" results after the batch finishes.
       const storedMidBatch: SessionMessage[] = [
         ...storedToolRound(40, 'call-40'),

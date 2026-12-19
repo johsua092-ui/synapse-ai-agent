@@ -43,7 +43,7 @@ def main(base):
     assert ops._native_read_enabled(), 'requires the native local read path'
     paths = [p for p in (base / 'agent').rglob('*.py') if p.stat().st_size > 10000]
     paths.sort(key=lambda p: hashlib.sha256(p.relative_to(base).as_posix().encode()).digest())
-    assert len(paths) >= 80, 'expected a Hermes source checkout'
+    assert len(paths) >= 80, 'expected a Synapse source checkout'
     for scenario in ('first', 'middle', 'whole'):
         print(json.dumps(measure(ops, paths[:80], scenario)))
 

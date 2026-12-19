@@ -1,13 +1,13 @@
 """Jobs that launch the installed MSIX exe stay off Blacksmith Windows runners.
 
 A Blacksmith Windows runner can deny CreateProcess on
-C:\\Program Files\\WindowsApps\\...\\Hermes Agent.exe ("Access is denied."), so the x64 MSIX
+C:\\Program Files\\WindowsApps\\...\\Synapse Agent.exe ("Access is denied."), so the x64 MSIX
 smoke and the x64 packaged-bundle leg (the Windows signed-package acceptance) fail before the
 app runs. Neither may be waived, so the runner class alone could block a release.
 """
 from pathlib import Path
 
-import hermes_yaml
+import synapse_yaml
 import pytest
 
 from tests.ci import _gha_expr as gha
@@ -25,7 +25,7 @@ MSIX_LAUNCH_JOBS = [
 
 def _runner(workflow: str, job: str, inputs: dict) -> str:
     text = (ROOT / ".github/workflows" / workflow).read_text(encoding="utf-8-sig")
-    runs_on = hermes_yaml.safe_load(text)["jobs"][job]["runs-on"]
+    runs_on = synapse_yaml.safe_load(text)["jobs"][job]["runs-on"]
     return str(gha.render(runs_on, {"inputs": inputs})).strip()
 
 

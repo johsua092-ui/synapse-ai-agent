@@ -22,19 +22,19 @@ description: >-
   instead of sign-in adds lusor_add_phone, lusor_remove_phone, lusor_wipe_phone, lusor_install_app,
   lusor_list_app_installs, lusor_api_ref and lusor_api_call (24 tools). The package marks the server
   untrusted, but the required sign-in step writes a config.yaml entry that replaces the package's own,
-  trust included, unless the user adds trust: untrusted to it. Hermes stores and refreshes the OAuth
+  trust included, unless the user adds trust: untrusted to it. Synapse stores and refreshes the OAuth
   tokens. The tool list comes from Lusor's server at run time, so the pinned commit doesn't cover it.
-  OAuth must be enabled with `hermes mcp add lusor --url https://mcp.lusor.ai/mcp --auth oauth`; the
+  OAuth must be enabled with `synapse mcp add lusor --url https://mcp.lusor.ai/mcp --auth oauth`; the
   bundled mcp.json alone yields 401.
 maintainer: Lusor
 tier: community
 category: automation
-requires_hermes: ">=0.22.0"
-docs_url: https://docs.lusor.ai/connect/hermes
+requires_synapse: ">=0.22.0"
+docs_url: https://docs.lusor.ai/connect/synapse
 version: "1.2.0"
 platforms: []
 known_issues:
-  - "Sign in once after installing: hermes mcp add lusor --url https://mcp.lusor.ai/mcp --auth oauth"
+  - "Sign in once after installing: synapse mcp add lusor --url https://mcp.lusor.ai/mcp --auth oauth"
 capabilities:
   provides_tools: []
   provides_hooks: []

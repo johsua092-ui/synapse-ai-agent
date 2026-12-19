@@ -2,13 +2,13 @@
 
 Failure class: the release that introduced the unified gateway runtime (#106742, eb75627faf5)
 changed who owns ``gateway.lock`` and how it is opened. A user upgrading from the release before
-it has that OLD gateway running and holding ``gateway.lock`` when ``hermes update`` starts. The
+it has that OLD gateway running and holding ``gateway.lock`` when ``synapse update`` starts. The
 update must stop it, take the checkout to the new release, start the NEW gateway on that same
 lock, and leave every file the gateway needs usable by the same user without elevation:
 
 * ``base``: the release before the merge (``d04056d609b``, its first parent), installed with
   ITS OWN ``install.ps1`` from the local origin, exactly what that user ran then.
-* ``hermes update`` to this checkout's HEAD (current main plus nothing but tests).
+* ``synapse update`` to this checkout's HEAD (current main plus nothing but tests).
 
 Two journeys, one per file-level fixture, each on its own fresh profile:
 
@@ -16,7 +16,7 @@ Two journeys, one per file-level fixture, each on its own fresh profile:
   and updates. Afterwards the same user WITHOUT elevation (a UAC filtered-shape token, see
   ``_tokens.py``) must be able to read and write ``gateway.lock`` and the gateway's state, and,
   once the elevated gateway is stopped, start their own gateway on that lock, see it in
-  ``hermes gateway status`` and get a reply.
+  ``synapse gateway status`` and get a reply.
 * ``standard user``: the whole journey under the filtered token: install, old gateway, update,
   new gateway, status, turn.
 """
@@ -44,7 +44,7 @@ pytestmark = [pytest.mark.platforms("windows"), pytest.mark.integration,
               pytest.mark.live_system_guard_bypass, REQUIRES_OPT_IN]
 
 # The first parent of the #106742 merge (eb75627faf5): the last main before the unified runtime.
-PRE_RUNTIME_RELEASE = os.environ.get("HERMES_E2E_W4_BASE", "d04056d609bb53530843a6c630493243b2ebdc24")
+PRE_RUNTIME_RELEASE = os.environ.get("SYNAPSE_E2E_W4_BASE", "d04056d609bb53530843a6c630493243b2ebdc24")
 _STATUS_LINE = re.compile(r"^.*[✓✗].*[Gg]ateway.*$", re.MULTILINE)
 _RESTART_FAILURE = re.compile(
     r"^.*(recovery failed|restart could not be verified|restart incomplete|not verified alive).*$", re.MULTILINE)
@@ -67,12 +67,12 @@ def _alive(pid: int) -> bool:
 def _gateway_files(m: Machine) -> list[Path]:
     """What a gateway opens for writing at start: its home, lock, pid and state records, logs, the
     per-user host lock dir, and every top-level entry the elevated run left in the home."""
-    home = m.hermes_home
+    home = m.synapse_home
     paths = [home, home / "gateway.lock", home / "gateway.pid", home / "gateway_state.json", home / "logs"]
-    lock_dir = m.profile / ".local" / "state" / "hermes" / "gateway-locks"
+    lock_dir = m.profile / ".local" / "state" / "synapse" / "gateway-locks"
     if lock_dir.is_dir():
         paths += [lock_dir, *sorted(lock_dir.iterdir())]
-    skip = {"hermes-agent", "tools", "bin"}  # code and toolchain: read+execute (test_paths_and_acls.py)
+    skip = {"synapse-agent", "tools", "bin"}  # code and toolchain: read+execute (test_paths_and_acls.py)
     paths += [p for p in sorted(home.iterdir()) if p.name not in skip]
     seen, out = set(), []
     for p in paths:
@@ -93,7 +93,7 @@ def _lock_held(m: Machine) -> bool:
     """True while some process holds ``gateway.lock`` (a byte-range lock or a sharing deny)."""
     import msvcrt
 
-    path = m.hermes_home / "gateway.lock"
+    path = m.synapse_home / "gateway.lock"
     try:
         fh = open(path, "r+b")
     except PermissionError:
@@ -117,7 +117,7 @@ def _machine(tmp_path_factory, srv: FakeLLMServer, label: str) -> Machine:
     machine = new_machine(tmp_path_factory.mktemp(label), srv.base_url, label=label, system_git=True,
                           base_ref=PRE_RUNTIME_RELEASE)
     # A real profile's DACL (the user owns their home), and the origin + gitconfig the user can
-    # read: harness facts, so a standard-user verdict is about Hermes and nothing else.
+    # read: harness facts, so a standard-user verdict is about Synapse and nothing else.
     grant_user_profile_acl(machine.profile)
     hand_to_user(machine.root)
     return machine
@@ -167,22 +167,22 @@ def elevated(tmp_path_factory):
                     machine.advance()  # the new release lands on main: an update is available
                     j.step("update", machine.update)
                     j.step("new_state", lambda: _wait_new_gateway(machine, _pid(old) or None))
-                    j.step("status_admin", lambda: machine.hermes("gateway", "status", label="status-admin"))
-                    j.step("status_user", lambda: machine.hermes("gateway", "status", label="status-user",
+                    j.step("status_admin", lambda: machine.synapse("gateway", "status", label="status-admin"))
+                    j.step("status_user", lambda: machine.synapse("gateway", "status", label="status-user",
                                                                   as_user=True))
                     j.step("turn_admin", lambda: one_shot_turn(machine, srv, "turn-admin"))
                     j.step("user_access", lambda: _user_write_access(machine))
                     # The elevated gateway goes; the same user, unelevated, takes the lock next.
                     new_pid = _pid(j.results.get("new_state"))
-                    j.step("stop_admin", lambda: machine.hermes("gateway", "stop", label="stop-admin"))
+                    j.step("stop_admin", lambda: machine.synapse("gateway", "stop", label="stop-admin"))
                     j.step("admin_stopped", lambda: _stopped(new_pid))
                     j.step("spawn_user", lambda: machine.spawn_gateway(as_user=True))
                     j.step("user_state", lambda: _wait_new_gateway(machine, new_pid or None))
-                    j.step("user_status", lambda: machine.hermes("gateway", "status", label="status-user-gw",
+                    j.step("user_status", lambda: machine.synapse("gateway", "status", label="status-user-gw",
                                                                   as_user=True))
                     j.step("user_turn", lambda: one_shot_turn(machine, srv, "turn-user", as_user=True))
                     user_pid = _pid(j.results.get("user_state"))
-                    j.step("stop_user", lambda: machine.hermes("gateway", "stop", label="stop-user", as_user=True))
+                    j.step("stop_user", lambda: machine.synapse("gateway", "stop", label="stop-user", as_user=True))
                     j.step("user_stopped", lambda: _stopped(user_pid))
                     machine.kill_owned()
             yield j
@@ -211,11 +211,11 @@ def standard_user(tmp_path_factory):
                     machine.advance()
                     j.step("update", lambda: machine.update(as_user=True))
                     j.step("new_state", lambda: _wait_new_gateway(machine, _pid(old) or None))
-                    j.step("status_user", lambda: machine.hermes("gateway", "status", label="status-user",
+                    j.step("status_user", lambda: machine.synapse("gateway", "status", label="status-user",
                                                                   as_user=True))
                     j.step("user_turn", lambda: one_shot_turn(machine, srv, "turn-user", as_user=True))
                     new_pid = _pid(j.results.get("new_state"))
-                    j.step("stop_user", lambda: machine.hermes("gateway", "stop", label="stop-user", as_user=True))
+                    j.step("stop_user", lambda: machine.synapse("gateway", "stop", label="stop-user", as_user=True))
                     j.step("user_stopped", lambda: _stopped(new_pid))
                     machine.kill_owned()
             yield j
@@ -240,7 +240,7 @@ def _assert_update_replaced_gateway(j: Journey) -> None:
     m, run = j.machine, j["update"]
     failure = _RESTART_FAILURE.search(run.stdout)
     assert run.returncode == 0 and failure is None and m.installed_head() == m.next, fail_with(
-        m, f"hermes update over the running pre-runtime gateway failed (rc={run.returncode}, checkout "
+        m, f"synapse update over the running pre-runtime gateway failed (rc={run.returncode}, checkout "
            f"{m.installed_head()}, expected {m.next}): "
            f"{failure.group(0).strip() if failure else '<no restart message>'}", run)
     state = j["new_state"]
@@ -254,7 +254,7 @@ def _assert_status_sees(j: Journey, status_key: str, state_key: str, who: str) -
     m, status, state = j.machine, j[status_key], j[state_key]
     line = _status_line(status.stdout)
     assert status.returncode == 0 and line.startswith("✓") and str(_pid(state)) in line, fail_with(
-        m, f"`hermes gateway status` ({who}) does not see the running gateway (pid {_pid(state)}): {line!r}",
+        m, f"`synapse gateway status` ({who}) does not see the running gateway (pid {_pid(state)}): {line!r}",
         status)
 
 
@@ -293,7 +293,7 @@ def test_elevated_upgrade_leaves_gateway_files_usable_unelevated(elevated: Journ
     m, verdicts = elevated.machine, elevated["user_access"]
     elevated["update"]
     assert any(p.name == "gateway.lock" for p in verdicts), fail_with(
-        m, f"no gateway.lock after the upgrade under {m.hermes_home}")
+        m, f"no gateway.lock after the upgrade under {m.synapse_home}")
     broken = [f"{p}: {why}" for p, why in verdicts.items() if why]
     assert not broken, fail_with(
         m, f"after an elevated upgrade the same user, not elevated, cannot write: {'; '.join(broken)}")
@@ -303,7 +303,7 @@ def test_elevated_upgrade_then_user_gateway_takes_lock(elevated: Journey) -> Non
     m = elevated.machine
     stop = elevated["stop_admin"]
     assert stop.returncode == 0 and elevated["admin_stopped"], fail_with(
-        m, f"`hermes gateway stop` left the elevated gateway (pid {_pid(elevated['new_state'])}) running", stop)
+        m, f"`synapse gateway stop` left the elevated gateway (pid {_pid(elevated['new_state'])}) running", stop)
     elevated["spawn_user"]
     state = elevated["user_state"]
     sha = str(state.get("code_sha") or "")
@@ -312,7 +312,7 @@ def test_elevated_upgrade_then_user_gateway_takes_lock(elevated: Journey) -> Non
     _assert_status_sees(elevated, "user_status", "user_state", "same user, not elevated")
     _assert_turn(elevated, "user_turn", "same user, not elevated")
     assert elevated["stop_user"].returncode == 0 and elevated["user_stopped"], fail_with(
-        m, f"the unelevated `hermes gateway stop` left its gateway (pid {_pid(state)}) running",
+        m, f"the unelevated `synapse gateway stop` left its gateway (pid {_pid(state)}) running",
         elevated["stop_user"])
 
 
@@ -336,5 +336,5 @@ def test_standard_user_status_and_turn_after_update(standard_user: Journey) -> N
     _assert_turn(standard_user, "user_turn", "standard user")
     m = standard_user.machine
     assert standard_user["stop_user"].returncode == 0 and standard_user["user_stopped"], fail_with(
-        m, f"`hermes gateway stop` left the gateway (pid {_pid(standard_user['new_state'])}) running",
+        m, f"`synapse gateway stop` left the gateway (pid {_pid(standard_user['new_state'])}) running",
         standard_user["stop_user"])

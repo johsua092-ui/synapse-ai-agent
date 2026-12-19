@@ -18,11 +18,11 @@ description: >-
   only: no network, no credentials, no subprocess (never runs git or a package
   manager), no third-party dependencies, no self-update.
   Disclosure: reads the local lockfile paths you pass it (read-only), only
-  regular files, and honours Hermes' core read denylist.
+  regular files, and honours Synapse' core read denylist.
 maintainer: rodricksz4h5
 tier: community
 category: tools
-requires_hermes: ">=0.22.0"
+requires_synapse: ">=0.22.0"
 docs_url: https://github.com/rodricksz4h5/locksift/tree/1f09443979e5625cd6fed3cbebce6feb73ef91c6
 capabilities:
   provides_tools:

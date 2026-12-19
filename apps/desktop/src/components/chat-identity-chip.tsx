@@ -13,7 +13,7 @@ import { useChatHeaderIdentity } from '@/components/chat-header-identity-slot'
 import { usePaneGroup, usePaneVisible } from '@/components/pane-shell/pane-visibility'
 import { useCompactChatTabs } from '@/components/pane-shell/tree/renderer/compact-chat-tabs'
 import { AgentOrb } from '@/components/ui/agent-orb'
-import { HERMES_CONTEXT_MENU_TRIGGER_ATTR } from '@/components/ui/context-menu'
+import { SYNAPSE_CONTEXT_MENU_TRIGGER_ATTR } from '@/components/ui/context-menu'
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover'
 import { Tip } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
@@ -130,7 +130,7 @@ function ChatIdentityChipMenu({ identity, inBand }: ChipMenuProps) {
       >
         <Tip label={compact && !menuOpen ? identity.title : undefined}>
           <button
-            {...{ [HERMES_CONTEXT_MENU_TRIGGER_ATTR]: '' }}
+            {...{ [SYNAPSE_CONTEXT_MENU_TRIGGER_ATTR]: '' }}
             aria-expanded={menuOpen}
             aria-haspopup="menu"
             aria-label={compact ? identity.title : undefined}

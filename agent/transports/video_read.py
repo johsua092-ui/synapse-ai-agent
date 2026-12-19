@@ -4,7 +4,7 @@ On api.openai.com the Responses converter replaces each labelled video group of 
 (``agent.media_input.prepare_video``: label text, sampled frames, optional soundtrack) with one
 ``input_video_reference`` and declares ``{"type": "video_read", "execution": "client"}``. The model
 then asks for metadata (``video_metadata_call``) or a segment (``video_read_call``: time range,
-fps, frame size, optional crop, modalities). Those items become Hermes tool calls under the
+fps, frame size, optional crop, modalities). Those items become Synapse tool calls under the
 reserved name :data:`VIDEO_READ_TOOL`, served here from the local file with ffmpeg; the converter
 turns each call + result back into the original item + ``*_call_output`` on every replay.
 
@@ -141,7 +141,7 @@ def conversation_videos(messages: Any) -> dict[str, str]:
     return found
 
 
-# ── Wire items <-> Hermes tool calls ───────────────────────────────────────
+# ── Wire items <-> Synapse tool calls ───────────────────────────────────────
 
 
 def tool_call_from_item(item: Any) -> tuple[str, str]:
@@ -212,7 +212,7 @@ def _read_output(text: str, parts: list) -> Any:
 
 
 def _tool(name: str) -> Optional[str]:
-    from hermes_platform.resolver import locate_command
+    from synapse_platform.resolver import locate_command
 
     cmd = locate_command(name).command
     return cmd[0] if cmd else None
@@ -368,7 +368,7 @@ def _serve_read(path: str, args: dict) -> Any:
     parts: list[dict[str, Any]] = []
     record: dict[str, Any] = {"video_id": args.get("video_id"), "start": start, "end": end}
     notes: list[str] = []
-    with tempfile.TemporaryDirectory(prefix="hermes_video_read_") as tmp:
+    with tempfile.TemporaryDirectory(prefix="synapse_video_read_") as tmp:
         td = Path(tmp)
         if "frames" in modalities:
             stamps, urls, note = _frames(

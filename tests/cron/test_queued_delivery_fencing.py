@@ -3,11 +3,11 @@ receipt and settlement rules as a direct send."""
 import pytest
 
 from cron import delivery_outcome, delivery_queue, executions, jobs, scheduler
-from hermes_cli.cron import cron_runs
+from synapse_cli.cron import cron_runs
 
 
 def test_claim_stolen_after_the_ownership_sample_queues_no_ghost_send(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     monkeypatch.setattr(scheduler, "run_job", lambda job, **kw: (True, "raw", "the result", None))
     job = jobs.create_job(prompt="p", schedule="every 1h", deliver="telegram:fixture")
     fire = jobs.claim_job_for_fire(job["id"], return_job=True, force=True)
@@ -31,7 +31,7 @@ def test_claim_stolen_after_the_ownership_sample_queues_no_ghost_send(tmp_path, 
 
 @pytest.mark.parametrize("keep", [0, 1000])
 def test_dead_drain_owner_settles_the_run_it_fenced_unknown(tmp_path, monkeypatch, capsys, keep):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     monkeypatch.setattr(delivery_queue, "MAX_TERMINAL_DELIVERIES", keep)
     monkeypatch.setattr(scheduler, "run_job", lambda job, **kw: (True, "raw", "the result", None))
     job = jobs.create_job(prompt="p", schedule="every 1h", deliver="telegram:fixture", context_from="self")
@@ -65,7 +65,7 @@ def test_dead_drain_owner_settles_the_run_it_fenced_unknown(tmp_path, monkeypatc
 
 
 def test_unreadable_queue_leaves_a_refusal_unverified_not_unknown(tmp_path, monkeypatch, capsys, caplog):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     job = jobs.create_job(prompt="p", schedule="every 1h", deliver="telegram:fixture", context_from="self")
     refused = executions.create_execution(job["id"], source="builtin")
     executions.finish_execution(refused["id"], success=True, delivery_outcome="failed")
@@ -86,7 +86,7 @@ def test_unreadable_queue_leaves_a_refusal_unverified_not_unknown(tmp_path, monk
 
 
 def test_origin_with_no_resolvable_target_is_not_configured_never_delivered(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     monkeypatch.setattr(scheduler, "run_job", lambda job, **kw: (True, "raw", "the result", None))
     job = jobs.create_job(prompt="p", schedule="every 1h", deliver="origin")
     scheduler.run_one_job(job)

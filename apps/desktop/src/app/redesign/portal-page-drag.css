@@ -1,4 +1,4 @@
-/* Window drag on the redesign's pages (Agents, Connections, Hermes Market, Library, Routines,
+/* Window drag on the redesign's pages (Agents, Connections, Synapse Market, Library, Routines,
    Settings, …). A chat zone's 48px band moves the window; a page has no band, so without this only
    the 6px canvas strip above the frame did. Each page that sits at the window's top edge gets the
    same 48px of its own top as a drag strip: the full-page overlay card, and a workspace page zone

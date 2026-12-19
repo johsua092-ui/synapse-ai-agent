@@ -27,10 +27,10 @@ def _git_repo_files(root: str):
 
     :func:`noninteractive_git_env` (GHSA-7x36-8jrh-v4pw): runs on a keystroke in the session cwd,
     and ``ls-files`` reads the index, which executes a repo-configured ``core.fsmonitor``."""
-    from hermes_platform.resolver.git import resolve_usable_git
+    from synapse_platform.resolver.git import resolve_usable_git
     if resolve_usable_git() is None:
         return
-    from hermes_cli._subprocess_compat import noninteractive_git_env, windows_hide_flags
+    from synapse_cli._subprocess_compat import noninteractive_git_env, windows_hide_flags
     run_kw = dict(capture_output=True, timeout=2.0, check=False, stdin=subprocess.DEVNULL,
                   creationflags=windows_hide_flags(), env=noninteractive_git_env())
     try:
@@ -133,7 +133,7 @@ def _abs_completion_prefix_exists(path_part: str) -> bool:
 
 def _model_picker_context(agent):
     """Keep the legacy one-argument helper and its launch-model fallback."""
-    from hermes_cli.inventory import session_picker_context
+    from synapse_cli.inventory import session_picker_context
     return session_picker_context(agent, fallback_model=None if getattr(agent, "model", None) else _resolve_model())
 
 

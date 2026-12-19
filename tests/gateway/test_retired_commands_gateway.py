@@ -4,7 +4,7 @@ from unittest.mock import AsyncMock
 import pytest
 
 from gateway.session import build_session_key
-from hermes_cli.commands import RETIRED_COMMANDS, retired_command_notice
+from synapse_cli.commands import RETIRED_COMMANDS, retired_command_notice
 from tests.gateway.test_unknown_command import _make_event, _make_runner, _make_source
 
 
@@ -74,7 +74,7 @@ async def test_owner_slash_exec_stops_an_alias_chain_at_a_retired_name(tmp_path,
         "go": {"type": "alias", "target": "/snapshot"},
         "snapshot": {"type": "alias", "target": "/snapshot list"} if typed == "snapshot"
         else {"type": "alias", "target": "/status"}}}), encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     connection = types.SimpleNamespace(authority=_Authority(tmp_path), actor=None, subscriptions=set())
     result = await execute_command(connection, types.SimpleNamespace(session_id="s"), {"command": f"/{typed}"})
     assert result == {"type": "exec", "output": retired_command_notice("snapshot")}

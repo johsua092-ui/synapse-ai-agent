@@ -9,7 +9,7 @@
  * Nothing in this module fetches, polls, or opens a connection of its own.
  */
 
-import type { FreeTierNotice as WireFreeTierNotice } from '@hermes/shared'
+import type { FreeTierNotice as WireFreeTierNotice } from '@synapse/shared'
 import { atom, computed, type ReadableAtom } from 'nanostores'
 
 import { evaluateExperiments } from '@/lib/experiments'
@@ -527,7 +527,7 @@ function scheduleExpiryTick() {
 
 $freeTierNotices.listen(scheduleExpiryTick)
 
-const DISMISSED_KEY = 'hermes.desktop.freeTierNotices.dismissed.v2'
+const DISMISSED_KEY = 'synapse.desktop.freeTierNotices.dismissed.v2'
 const DISMISSED_KEPT = 50
 
 /** Notice keys the person put away, newest last. Persisted per browser like the tray's own clears. */

@@ -111,7 +111,7 @@ def _surface(layer: str, code: str, retryable: bool, provider: str = "", model: 
 def _api_key_env(provider: str) -> str:
     """The env var holding ``provider``'s API key, so the client can open that row."""
     try:
-        from hermes_cli.provider_catalog import provider_catalog_by_slug
+        from synapse_cli.provider_catalog import provider_catalog_by_slug
 
         descriptor = provider_catalog_by_slug().get(provider.strip().lower())
         return descriptor.api_key_env_vars[0] if descriptor and descriptor.api_key_env_vars else ""
@@ -121,7 +121,7 @@ def _api_key_env(provider: str) -> str:
 
 def _provider_label(provider: str) -> str:
     try:
-        from hermes_cli.models import provider_label
+        from synapse_cli.models import provider_label
 
         return provider_label(provider)
     except Exception:  # pragma: no cover — advisory only
@@ -131,7 +131,7 @@ def _provider_label(provider: str) -> str:
 def _agent_signed_in(agent: Any, slug: str) -> bool:
     """True when ``agent`` sent ``slug``'s request with a sign-in grant rather than an API key.
 
-    Anthropic is on the API-keys tab yet is often reached through a Claude Code or Hermes login
+    Anthropic is on the API-keys tab yet is often reached through a Claude Code or Synapse login
     (or an ``sk-ant-oat`` token in ``ANTHROPIC_TOKEN``, which the pool stores as an ``api_key``
     row): the adapter's own OAuth verdict is the authority there (#158828)."""
     if agent is None or str(getattr(agent, "provider", "") or "").strip().lower() != slug:
@@ -150,7 +150,7 @@ def auth_kind(provider: Optional[str], agent: Any = None) -> str:
     if _agent_signed_in(agent, (provider or "").strip().lower()):
         return "oauth"
     try:
-        from hermes_cli.provider_catalog import provider_catalog_by_slug
+        from synapse_cli.provider_catalog import provider_catalog_by_slug
 
         descriptor = provider_catalog_by_slug().get((provider or "").strip().lower())
         return "oauth" if descriptor is not None and descriptor.tab == "accounts" else "api_key"
@@ -259,7 +259,7 @@ def build_error_surface_from_result(result: Any, provider: str = "", model: str 
 def _auth_error_in_chain(exc: BaseException) -> Optional[Any]:
     """Return the first ``AuthError`` in ``exc``'s cause/context chain, or None."""
     try:
-        from hermes_cli.auth_constants import AuthError
+        from synapse_cli.auth_constants import AuthError
     except ImportError:  # pragma: no cover — advisory only
         return None
     seen: set[int] = set()
@@ -273,7 +273,7 @@ def _auth_error_in_chain(exc: BaseException) -> Optional[Any]:
 
 
 def _auth_error_surface(auth_err: Any, message: str, provider: str, model: str) -> dict:
-    from hermes_cli.auth import is_rate_limited_auth_error
+    from synapse_cli.auth import is_rate_limited_auth_error
 
     auth_code = str(getattr(auth_err, "code", "") or "").strip()
     if auth_code == "invalid_provider":

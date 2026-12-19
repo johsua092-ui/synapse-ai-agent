@@ -24,12 +24,12 @@ vi.mock('node:child_process', async importOriginal => {
   } }
 })
 
-const python = process.env.HERMES_TEST_PYTHON || 'python3'
+const python = process.env.SYNAPSE_TEST_PYTHON || 'python3'
 const root = path.resolve(import.meta.dirname, '../../..')
 const cwd = root
-// HERMES_HOME must be irrelevant to the bridge key: a stale value here would have keyed one
+// SYNAPSE_HOME must be irrelevant to the bridge key: a stale value here would have keyed one
 // helper per profile before the fix and must not be consulted by the helper now.
-const backend = { command: python, env: { PYTHONPATH: root, HERMES_HOME: '/must-not-win' } }
+const backend = { command: python, env: { PYTHONPATH: root, SYNAPSE_HOME: '/must-not-win' } }
 
 type Home = { home: string; server: net.Server }
 

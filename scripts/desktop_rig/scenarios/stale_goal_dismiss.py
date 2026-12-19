@@ -19,7 +19,7 @@ MENU_ITEMS = """[...document.querySelectorAll('[role="menuitem"]')].map(e => e.i
 
 
 def _goal_rows(leg) -> list[tuple[str, dict]]:
-    db = leg.out_dir.parent / "legs" / leg.name / "home" / ".hermes" / "state.db"
+    db = leg.out_dir.parent / "legs" / leg.name / "home" / ".synapse" / "state.db"
     with sqlite3.connect(db, timeout=10) as conn:
         rows = conn.execute("select key, value from state_meta where key like 'goal:%'").fetchall()
     return [(key, json.loads(value)) for key, value in rows]
@@ -31,7 +31,7 @@ def _session_key(leg) -> str:
 
 def _age_goal(leg, seconds: float) -> None:
     """Backdate only this chat's goal: earlier shoots leave other goals in the leg's home."""
-    db = leg.out_dir.parent / "legs" / leg.name / "home" / ".hermes" / "state.db"
+    db = leg.out_dir.parent / "legs" / leg.name / "home" / ".synapse" / "state.db"
     key = _session_key(leg)
     state = dict(_goal_rows(leg))[key]
     state["last_turn_at"] = time.time() - seconds

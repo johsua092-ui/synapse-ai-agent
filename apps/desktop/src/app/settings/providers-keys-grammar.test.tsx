@@ -3,7 +3,7 @@ import { atom } from 'nanostores'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { $shellChoice } from '@/store/shell-variant'
-import type { EnvVarInfo, OAuthProvider } from '@/types/hermes'
+import type { EnvVarInfo, OAuthProvider } from '@/types/synapse'
 
 // The Providers & Keys row grammar (HADESK-446). The three screenshots that opened this work all
 // came from this page: a configured key expanded to a sharp-cornered box inside the rounded card,
@@ -21,7 +21,7 @@ vi.mock(import('@/store/profile'), async importOriginal => ({
   refreshProfiles: async () => []
 }))
 
-vi.mock(import('@/hermes'), async importOriginal => ({
+vi.mock(import('@/synapse'), async importOriginal => ({
   ...(await importOriginal()),
   deleteEnvVar: vi.fn(),
   disconnectOAuthProvider: vi.fn(),
@@ -47,7 +47,7 @@ vi.mock('./local-models-settings', () => ({ LocalModelsSettings: () => <div /> }
 const { ProvidersSettings } = await import('./providers-settings')
 
 const provider: OAuthProvider = {
-  cli_command: 'hermes auth add nous',
+  cli_command: 'synapse auth add nous',
   disconnectable: true,
   docs_url: '',
   flow: 'device_code',

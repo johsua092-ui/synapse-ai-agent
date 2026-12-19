@@ -2,11 +2,11 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 
-import { resolveDesktopHermesHome } from './data-paths'
+import { resolveDesktopSynapseHome } from './data-paths'
 
 // macOS apps launched from Finder/Dock inherit only /usr/bin:/bin:/usr/sbin:/sbin,
 // which misses Homebrew and user-installed CLI tools (codex, git credential
-// helpers). Hermes' own managed tools need no PATH help — the backend composes
+// helpers). Synapse' own managed tools need no PATH help — the backend composes
 // their environment in-process via pm — but user tools on PATH do.
 const POSIX_SANE_PATH_ENTRIES = Object.freeze([
   '/opt/homebrew/bin',
@@ -59,10 +59,10 @@ function appendUniquePathEntries(entries, { delimiter = path.delimiter } = {}) {
   return ordered.join(delimiter)
 }
 
-function resolveHermesHomePath(hermesHome, { pathModule, homedir = os.homedir() }: any) {
+function resolveSynapseHomePath(synapseHome, { pathModule, homedir = os.homedir() }: any) {
   // fish (and any shell when the value is quoted) hands a literal `~` through; path.resolve()
-  // would pin it under cwd and the Python backend inherits that absolute path via HERMES_HOME.
-  let raw = String(hermesHome)
+  // would pin it under cwd and the Python backend inherits that absolute path via SYNAPSE_HOME.
+  let raw = String(synapseHome)
 
   if (raw === '~' || raw.startsWith('~/') || (pathModule === path.win32 && raw.startsWith('~\\'))) {
     raw = pathModule.join(homedir, raw.slice(1))
@@ -75,26 +75,26 @@ function isProfileHome(resolved, pathModule) {
   return pathModule.basename(pathModule.dirname(resolved)).toLowerCase() === 'profiles'
 }
 
-function normalizeHermesHomeRoot(
-  hermesHome,
+function normalizeSynapseHomeRoot(
+  synapseHome,
   { pathModule = pathModuleForPlatform(process.platform), homedir = os.homedir() }: any = {}
 ) {
-  if (!hermesHome) {
-    return hermesHome
+  if (!synapseHome) {
+    return synapseHome
   }
 
-  const resolved = resolveHermesHomePath(hermesHome, { pathModule, homedir })
+  const resolved = resolveSynapseHomePath(synapseHome, { pathModule, homedir })
 
   return isProfileHome(resolved, pathModule) ? pathModule.dirname(pathModule.dirname(resolved)) : resolved
 }
 
 // OS/interpreter names a dotenv may redeclare that no child can run without, plus the launch-only
-// Hermes keys (hermes_constants.LAUNCH_ONLY_ENV_KEYS): the loader never takes those from a .env.
+// Synapse keys (synapse_constants.LAUNCH_ONLY_ENV_KEYS): the loader never takes those from a .env.
 const PROCESS_ENV_NAMES = new Set([
   'APPDATA',
   'COMSPEC',
-  'HERMES_HOME',
-  'HERMES_MANAGED_DIR',
+  'SYNAPSE_HOME',
+  'SYNAPSE_MANAGED_DIR',
   'HOME',
   'LANG',
   'LC_ALL',
@@ -130,9 +130,9 @@ function readTextOrEmpty(fsModule, file) {
 }
 
 /**
- * Parent env for a local `hermes serve` child of `profile` (#68367).
+ * Parent env for a local `synapse serve` child of `profile` (#68367).
  *
- * `hermes desktop` loads its launch profile's `.env`/`.op.env` into os.environ
+ * `synapse desktop` loads its launch profile's `.env`/`.op.env` into os.environ
  * before exec'ing Electron, so `process.env` carries that profile's platform
  * credentials. A child for ANOTHER profile would inherit them ahead of its own
  * dotenv (`.op.env` is even skipped once OP_SERVICE_ACCOUNT_TOKEN is set) and,
@@ -143,10 +143,10 @@ function readTextOrEmpty(fsModule, file) {
  * declared pass through everywhere.
  *
  * `profile` null/empty means no `--profile` flag: the child follows the sticky
- * `active_profile` like a bare `hermes serve` (`_apply_profile_override`).
+ * `active_profile` like a bare `synapse serve` (`_apply_profile_override`).
  */
 function profileBackendParentEnv({
-  hermesHome,
+  synapseHome,
   profile,
   currentEnv = process.env,
   platform = process.platform,
@@ -155,15 +155,15 @@ function profileBackendParentEnv({
 }: any = {}) {
   const env = { ...(currentEnv || {}) }
 
-  if (!hermesHome) {
+  if (!synapseHome) {
     return env
   }
 
   const fold = platform === 'win32' ? (value: string) => value.toUpperCase() : (value: string) => value
-  const inheritedHome = currentEnv?.HERMES_HOME ? resolveHermesHomePath(currentEnv.HERMES_HOME, { pathModule }) : null
-  const launchHome = inheritedHome && isProfileHome(inheritedHome, pathModule) ? inheritedHome : hermesHome
-  const name = profile || readTextOrEmpty(fsModule, pathModule.join(hermesHome, 'active_profile')).trim()
-  const targetHome = !name || name === 'default' ? hermesHome : pathModule.join(hermesHome, 'profiles', name)
+  const inheritedHome = currentEnv?.SYNAPSE_HOME ? resolveSynapseHomePath(currentEnv.SYNAPSE_HOME, { pathModule }) : null
+  const launchHome = inheritedHome && isProfileHome(inheritedHome, pathModule) ? inheritedHome : synapseHome
+  const name = profile || readTextOrEmpty(fsModule, pathModule.join(synapseHome, 'active_profile')).trim()
+  const targetHome = !name || name === 'default' ? synapseHome : pathModule.join(synapseHome, 'profiles', name)
 
   if (fold(pathModule.resolve(launchHome)) === fold(pathModule.resolve(targetHome))) {
     return env
@@ -186,12 +186,12 @@ function profileBackendParentEnv({
 }
 
 /**
- * PATH with the entries under the PM store (HERMES_RUNTIME_DIR, else
- * <hermes home>/tools, as pm.environments.store_root resolves it) moved to the
- * front, every other entry kept in order. Hermes's own children must run the
+ * PATH with the entries under the PM store (SYNAPSE_RUNTIME_DIR, else
+ * <synapse home>/tools, as pm.environments.store_root resolves it) moved to the
+ * front, every other entry kept in order. Synapse's own children must run the
  * store's uv/node/npm, but shell-path.ts puts the user's login-shell entries
  * (nvm, Homebrew, ~/.local/bin) ahead of the inherited PATH, which is where
- * `hermes desktop` put the store dirs.
+ * `synapse desktop` put the store dirs.
  */
 function storeFirstPath(
   pathValue: string,
@@ -199,8 +199,8 @@ function storeFirstPath(
 ) {
   const pathModule = pathModuleForPlatform(platform)
   const delimiter = delimiterForPlatform(platform)
-  const hermesHome = resolveDesktopHermesHome({ home: homedir, env: currentEnv, platform })
-  const roots = [currentEnv?.HERMES_RUNTIME_DIR, pathModule.join(hermesHome, 'tools')].filter(Boolean)
+  const synapseHome = resolveDesktopSynapseHome({ home: homedir, env: currentEnv, platform })
+  const roots = [currentEnv?.SYNAPSE_RUNTIME_DIR, pathModule.join(synapseHome, 'tools')].filter(Boolean)
 
   const owned = (entry: string) =>
     roots.some(root => {
@@ -237,7 +237,7 @@ function buildDesktopBackendEnv({
     PYTHONHOME: '',
     // Force PEP 540 UTF-8 mode in the spawned Python backend so its stdio and
     // subprocess defaults are UTF-8 even on non-UTF-8 Windows locales (GBK,
-    // cp1252, ...). hermes_bootstrap sets this inside the child too, but only
+    // cp1252, ...). synapse_bootstrap sets this inside the child too, but only
     // after import — anything emitted earlier (interpreter startup errors,
     // pre-bootstrap tracebacks) still decodes with the locale default without
     // this. User's explicit setting wins. Re-port of PR #56499 (echoriver89).
@@ -250,7 +250,7 @@ export {
   appendUniquePathEntries,
   buildDesktopBackendEnv,
   delimiterForPlatform,
-  normalizeHermesHomeRoot,
+  normalizeSynapseHomeRoot,
   pathEnvKey,
   POSIX_SANE_PATH_ENTRIES,
   profileBackendParentEnv,

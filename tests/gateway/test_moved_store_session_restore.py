@@ -3,7 +3,7 @@
 A ``state.db`` that moved with its profile (another machine, a moved home) keeps receipts whose
 ``profile_id`` names the old path. Restoring one is that store's own row, but an API receipt's
 stored origin still places the turn's runtime scope, so one naming another profile is refused. A
-``hermes profile rename`` moves the store AND changes the name, so its identity migration must move
+``synapse profile rename`` moves the store AND changes the name, so its identity migration must move
 the receipts' origin and route namespace too, API and local receipts alike (#150651, #149384).
 """
 import contextlib
@@ -62,7 +62,7 @@ async def _serving(root, homes, home):
 def _rename_alpha(root, homes):
     """What ``rename_profile`` does with no live multiplexer: move ``alpha``'s home to ``gamma``,
     then migrate its identity. Returns the renamed homes and gamma's home."""
-    from hermes_cli.profile_identity import _migrate_profile_identity
+    from synapse_cli.profile_identity import _migrate_profile_identity
     renamed = root / 'profiles' / 'gamma'
     homes[1][1].rename(renamed)
     assert _migrate_profile_identity('alpha', 'gamma', False)

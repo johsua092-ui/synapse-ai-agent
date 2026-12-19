@@ -46,7 +46,7 @@ test.beforeAll(async () => {
   })
   await server.listen()
   url = `${server.resolvedUrls!.local[0]}portal-page-drag-test`
-  browser = await chromium.launch({ executablePath: process.env.HERMES_E2E_CHROMIUM || undefined })
+  browser = await chromium.launch({ executablePath: process.env.SYNAPSE_E2E_CHROMIUM || undefined })
 })
 
 test.afterAll(async () => {

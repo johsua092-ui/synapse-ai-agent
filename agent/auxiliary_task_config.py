@@ -60,7 +60,7 @@ def _task_config(task: str, _seen: frozenset) -> dict[str, Any]:
     aux = _SESSION_AUXILIARY.get()
     if aux is None:
         try:
-            from hermes_cli.config import load_config_readonly
+            from synapse_cli.config import load_config_readonly
             config = load_config_readonly()
         except ImportError:
             return {}
@@ -69,7 +69,7 @@ def _task_config(task: str, _seen: frozenset) -> dict[str, Any]:
     if not isinstance(task_config, dict):
         task_config = {}
     try:
-        from hermes_cli.plugins import get_plugin_auxiliary_tasks
+        from synapse_cli.plugins import get_plugin_auxiliary_tasks
         entries = {e.get("key"): e for e in get_plugin_auxiliary_tasks()}
         _entry = entries.get(task)
         if _entry is not None:

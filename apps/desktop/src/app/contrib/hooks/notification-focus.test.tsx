@@ -28,7 +28,7 @@ import { $portalPreferred, setPortalPreferred } from '@/store/shell-variant'
 
 import { useDesktopIntegrations } from './use-desktop-integrations'
 
-const originalBridge = window.hermesDesktop
+const originalBridge = window.synapseDesktop
 
 beforeAll(() => {
   const dispose = registry.register({
@@ -68,19 +68,19 @@ afterEach(() => {
   }
 
   $selectedStoredSessionId.set(null)
-  window.hermesDesktop = originalBridge
+  window.synapseDesktop = originalBridge
   syncWorkspaceRoute('/')
 })
 
 it('a native click reveals the existing remote Bot tab without changing its owner or duplicating main', () => {
   let fire!: (id: string) => void
-  window.hermesDesktop = {
+  window.synapseDesktop = {
     onFocusSession: callback => {
       fire = callback
 
       return () => undefined
     }
-  } as Window['hermesDesktop']
+  } as Window['synapseDesktop']
   const navigate = vi.fn()
   renderHook(() =>
     useDesktopIntegrations({
@@ -125,7 +125,7 @@ it.each([true, false])(
   async portal => {
     let fire!: (id: string, owner?: { connectionId?: null | string; profile?: null | string }) => void
     const openSessionWindow = vi.fn().mockResolvedValue({ ok: true })
-    const bridge: Partial<Window['hermesDesktop']> = {
+    const bridge: Partial<Window['synapseDesktop']> = {
       onFocusSession: callback => {
         fire = callback
 
@@ -133,7 +133,7 @@ it.each([true, false])(
       },
       openSessionWindow
     }
-    window.hermesDesktop = bridge as Window['hermesDesktop']
+    window.synapseDesktop = bridge as Window['synapseDesktop']
     const navigate = vi.fn()
     const prevPortal = $portalPreferred.get()
     setPortalPreferred(portal)
@@ -194,7 +194,7 @@ it.each([true, false])(
 it('uses runtimeSessionOwner on an ownerless tile before falling back to ambient $connection', async () => {
   let fire!: (id: string, owner?: { connectionId?: null | string; profile?: null | string }) => void
   const openSessionWindow = vi.fn().mockResolvedValue({ ok: true })
-  const bridge: Partial<Window['hermesDesktop']> = {
+  const bridge: Partial<Window['synapseDesktop']> = {
     onFocusSession: callback => {
       fire = callback
 
@@ -202,7 +202,7 @@ it('uses runtimeSessionOwner on an ownerless tile before falling back to ambient
     },
     openSessionWindow
   }
-  window.hermesDesktop = bridge as Window['hermesDesktop']
+  window.synapseDesktop = bridge as Window['synapseDesktop']
   $connection.set({ connectionId: 'local', mode: 'remote', profile: 'default' } as never)
 
   try {
@@ -251,7 +251,7 @@ it('uses runtimeSessionOwner on an ownerless tile before falling back to ambient
 it('detects a colliding Hub tile via compression lineage aliases so Mini notifications pop out separately', async () => {
   let fire!: (id: string, owner?: { connectionId?: null | string; profile?: null | string }) => void
   const openSessionWindow = vi.fn().mockResolvedValue({ ok: true })
-  const bridge: Partial<Window['hermesDesktop']> = {
+  const bridge: Partial<Window['synapseDesktop']> = {
     onFocusSession: callback => {
       fire = callback
 
@@ -259,7 +259,7 @@ it('detects a colliding Hub tile via compression lineage aliases so Mini notific
     },
     openSessionWindow
   }
-  window.hermesDesktop = bridge as Window['hermesDesktop']
+  window.synapseDesktop = bridge as Window['synapseDesktop']
   setSessions([
     {
       _lineage_ids: ['hub-old-tip', 'shared-tip'],
@@ -315,7 +315,7 @@ it('detects a colliding Hub tile via compression lineage aliases so Mini notific
 it('pops out Mini when an earlier Hub tile becomes the first lineage alias match ahead of an open Mini tile', async () => {
   let fire!: (id: string, owner?: { connectionId?: null | string; profile?: null | string }) => void
   const openSessionWindow = vi.fn().mockResolvedValue({ ok: true })
-  const bridge: Partial<Window['hermesDesktop']> = {
+  const bridge: Partial<Window['synapseDesktop']> = {
     onFocusSession: callback => {
       fire = callback
 
@@ -323,7 +323,7 @@ it('pops out Mini when an earlier Hub tile becomes the first lineage alias match
     },
     openSessionWindow
   }
-  window.hermesDesktop = bridge as Window['hermesDesktop']
+  window.synapseDesktop = bridge as Window['synapseDesktop']
 
   try {
     renderHook(() =>
@@ -383,13 +383,13 @@ it('pops out Mini when an earlier Hub tile becomes the first lineage alias match
 
 it('queues requestSessionResume with the captured notification owner when opening into a blank main draft', () => {
   let fire!: (id: string, owner?: { connectionId?: null | string; profile?: null | string }) => void
-  window.hermesDesktop = {
+  window.synapseDesktop = {
     onFocusSession: callback => {
       fire = callback
 
       return () => undefined
     }
-  } as Window['hermesDesktop']
+  } as Window['synapseDesktop']
   const navigate = vi.fn()
   $selectedStoredSessionId.set(null)
   $activeSessionId.set(null)

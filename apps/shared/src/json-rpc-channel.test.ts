@@ -283,7 +283,7 @@ describe('JsonRpcRequestChannel', () => {
   })
 
   it('announces which client it is in a call of its own after server_requests, once per connection', async () => {
-    const client = { kind: 'desktop', name: 'hermes-desktop', version: '2.1.0' }
+    const client = { kind: 'desktop', name: 'synapse-desktop', version: '2.1.0' }
     const errors: unknown[] = []
 
     const channel = new JsonRpcRequestChannel({
@@ -341,7 +341,7 @@ describe('JsonRpcRequestChannel', () => {
   })
 
   it('allows announceClient to retry on a later gateway.ready after a failed client.capabilities call', async () => {
-    const client = { kind: 'desktop', name: 'hermes-desktop', version: '2.1.0' }
+    const client = { kind: 'desktop', name: 'synapse-desktop', version: '2.1.0' }
     const channel = new JsonRpcRequestChannel({ clientIdentity: () => client, requestIdPrefix: 'r' })
     const ready = JSON.stringify({ jsonrpc: '2.0', method: 'event', params: { payload: {}, type: 'gateway.ready' } })
     const { sent, transport } = spyTransport()

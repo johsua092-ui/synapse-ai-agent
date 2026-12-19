@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import type { DesktopConnectionsRegistry } from '@/global'
 import { $connectionsRegistry } from '@/store/connection-registry-state'
 
-import { hermesApi, setConnectionAnswering } from './client'
+import { synapseApi, setConnectionAnswering } from './client'
 
 const REGISTRY = {
   connections: [
@@ -18,18 +18,18 @@ const REGISTRY = {
   version: 2
 } as unknown as DesktopConnectionsRegistry
 
-const originalDesktop = window.hermesDesktop
+const originalDesktop = window.synapseDesktop
 
 afterEach(() => {
   setConnectionAnswering('owl', false)
   $connectionsRegistry.set(null)
-  Object.defineProperty(window, 'hermesDesktop', { configurable: true, value: originalDesktop, writable: true })
+  Object.defineProperty(window, 'synapseDesktop', { configurable: true, value: originalDesktop, writable: true })
   vi.unstubAllGlobals()
 })
 
 function transport() {
   const api = vi.fn(async (_request: unknown) => ({}))
-  Object.defineProperty(window, 'hermesDesktop', { configurable: true, value: { api }, writable: true })
+  Object.defineProperty(window, 'synapseDesktop', { configurable: true, value: { api }, writable: true })
   $connectionsRegistry.set(REGISTRY)
 
   return api
@@ -46,15 +46,15 @@ it('sends a Cloud machine’s automatic requests as background contact, and only
 
   // After a gateway restart, nobody clicked: the session reload must not wake the machine.
   userActing(false)
-  await hermesApi({ connectionId: 'owl', path: '/api/sessions/s1' })
+  await synapseApi({ connectionId: 'owl', path: '/api/sessions/s1' })
   // This device's own requests, and a machine whose socket is open (it is answering), go as before.
-  await hermesApi({ connectionId: 'local', path: '/api/sessions/s1' })
+  await synapseApi({ connectionId: 'local', path: '/api/sessions/s1' })
   setConnectionAnswering('owl', true)
-  await hermesApi({ connectionId: 'owl', path: '/api/sessions/s1/messages' })
+  await synapseApi({ connectionId: 'owl', path: '/api/sessions/s1/messages' })
   setConnectionAnswering('owl', false)
   // The user's own click or key press: it may wake the machine.
   userActing(true)
-  await hermesApi({ connectionId: 'owl', path: '/api/sessions/s2' })
+  await synapseApi({ connectionId: 'owl', path: '/api/sessions/s2' })
 
   expect(sent(api)).toEqual([true, false, false, false])
 })

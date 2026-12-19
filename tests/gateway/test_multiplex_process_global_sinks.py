@@ -6,30 +6,30 @@ from __future__ import annotations
 import os
 
 from agent.secret_scope import reset_secret_scope, set_multiplex_active, set_secret_scope
-from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+from synapse_constants import reset_synapse_home_override, set_synapse_home_override
 
 
 def _under_secondary(home, fn):
     set_multiplex_active(True)
-    home_token = set_hermes_home_override(str(home))
+    home_token = set_synapse_home_override(str(home))
     secret_token = set_secret_scope({})
     try:
         return fn()
     finally:
         reset_secret_scope(secret_token)
-        reset_hermes_home_override(home_token)
+        reset_synapse_home_override(home_token)
         set_multiplex_active(False)
 
 
 def test_env_passthrough_allowlist_follows_the_active_profile(tmp_path, monkeypatch):
     import terminal_backends.env_passthrough as ep
 
-    default_home = tmp_path / "hermes"
+    default_home = tmp_path / "synapse"
     secondary = default_home / "profiles" / "b2"
     secondary.mkdir(parents=True)
     (default_home / "config.yaml").write_text("terminal:\n  env_passthrough: [FOO_DEFAULT]\n")
     (secondary / "config.yaml").write_text("terminal:\n  env_passthrough: [FOO_B2]\n")
-    monkeypatch.setenv("HERMES_HOME", str(default_home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(default_home))
     ep._config_passthrough.clear()
 
     assert ep._load_config_passthrough() == {"FOO_DEFAULT"}

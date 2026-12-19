@@ -89,7 +89,7 @@ def _live_adapter(platform, chat_id=None, thread_id=None, *, lookup_failed_warni
     ``runner.adapters`` hit — that map holds the default profile's bots, so a secondary profile's turn
     would post/react with the default bot's identity. A profile with no adapter for the platform
     yields ``None`` (fail closed → the caller's scoped standalone sender or an error), never the
-    default bot. Same resolver shape as ``hermes_cli/platform_actions.py::_resolve_adapter``.
+    default bot. Same resolver shape as ``synapse_cli/platform_actions.py::_resolve_adapter``.
 
     A shared-bot satellite's map borrows the primary's bots unscoped, so the borrowed bot is only
     handed out for a (*chat_id*, *thread_id*) a default-bot route maps to that profile
@@ -105,7 +105,7 @@ def _live_adapter(platform, chat_id=None, thread_id=None, *, lookup_failed_warni
         resolve = getattr(runner, "_authorization_adapter", None)
         if not callable(resolve):  # bare runner stubs without the authz mixin
             return runner, runner.adapters.get(platform)
-        from hermes_cli.profiles import get_active_profile_name
+        from synapse_cli.profiles import get_active_profile_name
         profile = get_active_profile_name()
         adapter = resolve(platform, profile)
         allowed = adapter is None or runner._shared_bot_target_allowed(platform, profile, chat_id, thread_id)
@@ -126,7 +126,7 @@ def _plugin_standalone_sender(platform_name, *, label=None, discover=True):
     ``discover`` runs the idempotent plugin scan first."""
     from gateway.platform_registry import platform_registry
     if discover:
-        from hermes_cli.plugins import discover_plugins
+        from synapse_cli.plugins import discover_plugins
         discover_plugins()
     entry = platform_registry.get(platform_name)
     if entry is None or entry.standalone_sender_fn is None:

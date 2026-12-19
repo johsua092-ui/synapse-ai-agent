@@ -13,21 +13,21 @@ test('falls back to the first prose paragraph after frontmatter, imports, headin
     'export const version = 2',
     '',
     '<head>',
-    '  <title>Install Hermes Agent: Official Guide | Nous Research</title>',
-    '  <meta property="og:title" content="Install Hermes Agent: Official Guide | Nous Research" />',
+    '  <title>Install Synapse Agent: Official Guide | Nous Research</title>',
+    '  <meta property="og:title" content="Install Synapse Agent: Official Guide | Nous Research" />',
     '</head>',
     '',
     '# Setup',
     '',
     '```bash',
-    'hermes setup --quick',
+    'synapse setup --quick',
     '```',
     '',
-    'Install Hermes with **one command** and a [config file](./config.md) in `~/.hermes`.',
+    'Install Synapse with **one command** and a [config file](./config.md) in `~/.synapse`.',
     '',
     'This second paragraph must not become the description.',
   ].join('\n');
-  assert.equal(documentDescription(doc), 'Install Hermes with one command and a config file in ~/.hermes.');
+  assert.equal(documentDescription(doc), 'Install Synapse with one command and a config file in ~/.synapse.');
 });
 
 test('tables and struck text are parsed as Markdown, not description markup', () => {
@@ -67,8 +67,8 @@ test('admonitions are not lead prose, CJK soft breaks stay seamless, and prose-f
     ':::',
     '',
     '使用一行安装命令，',
-    '两分钟内即可启动并运行 Hermes Agent。',
+    '两分钟内即可启动并运行 Synapse Agent。',
   ].join('\n');
-  assert.equal(documentDescription(zh), '使用一行安装命令，两分钟内即可启动并运行 Hermes Agent。');
+  assert.equal(documentDescription(zh), '使用一行安装命令，两分钟内即可启动并运行 Synapse Agent。');
   assert.equal(documentDescription('---\ntitle: Empty\n---\n\n# Empty\n\n```js\nonly code\n```\n'), undefined);
 });

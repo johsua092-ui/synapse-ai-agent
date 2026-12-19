@@ -11,20 +11,20 @@ from concurrent.futures import Future
 from typing import Any, Dict, List, Optional, Union
 
 
-import hermes_constants
+import synapse_constants
 from terminal_backends.credential_files import to_agent_visible_cache_path
 
 logger = logging.getLogger(__name__)
 
 # Heartbeat cadence keeping the caller's inactivity watchdog at bay while a manual
-# `cronjob(action="run")` executes in-process (comfortably below HERMES_AGENT_TIMEOUT).
+# `cronjob(action="run")` executes in-process (comfortably below SYNAPSE_AGENT_TIMEOUT).
 # Mirrors the 10s cadence of terminal_backends/environment.py::touch_activity_if_due (delegate_task's heartbeat
-# uses 30s) — comfortably below the 1800s default HERMES_AGENT_TIMEOUT. See #76502.
+# uses 30s) — comfortably below the 1800s default SYNAPSE_AGENT_TIMEOUT. See #76502.
 _CRON_RUN_HEARTBEAT_INTERVAL = 10.0
-# Hard ceiling: with HERMES_CRON_TIMEOUT=0 a truly hung run would otherwise mask the
+# Hard ceiling: with SYNAPSE_CRON_TIMEOUT=0 a truly hung run would otherwise mask the
 # gateway watchdog forever; past this the heartbeat stops and the watchdog regains authority.
-# The child cron run has its own inactivity watchdog (HERMES_CRON_TIMEOUT, default 600s) that bounds a
-# wedged job, but with HERMES_CRON_TIMEOUT=0 (explicit "unlimited") a truly hung run_one_job would otherwise
+# The child cron run has its own inactivity watchdog (SYNAPSE_CRON_TIMEOUT, default 600s) that bounds a
+# wedged job, but with SYNAPSE_CRON_TIMEOUT=0 (explicit "unlimited") a truly hung run_one_job would otherwise
 # mask the gateway watchdog forever — pre-#76502 the parent was at least reaped at ~1800s.
 _CRON_RUN_HEARTBEAT_CEILING = 6 * 3600.0
 
@@ -115,7 +115,7 @@ def _api_server_base_url() -> str:
     except ValueError:
         port = 8642
     try:
-        from hermes_cli.config import cfg_get, load_config_readonly
+        from synapse_cli.config import cfg_get, load_config_readonly
         host = str(cfg_get(load_config_readonly(), "platforms", "api_server", "extra", "host", default="") or "").strip()
     except Exception:
         host = ""
@@ -192,14 +192,14 @@ def _hand_off_primary_routed_run(job: dict[str, Any], extra_prompt: Optional[str
     routed = _primary_routed_delivery_platforms(job)
     if not routed:
         return None
-    from hermes_cli.cron import _builtin_gateway_liveness
+    from synapse_cli.cron import _builtin_gateway_liveness
     alive = _builtin_gateway_liveness()
     if alive is not True:
         # None = the probe could not tell; a run queued for a ticker that may not exist is worse
         # than an honest refusal (nothing would ever pick it up).
         cause = ("Start the gateway — its ticker will deliver the job on schedule." if alive is False
                  else "Could not determine whether a gateway serves this profile; check "
-                      "`hermes cron status` and re-run.")
+                      "`synapse cron status` and re-run.")
         return _dumps({
             "success": False,
             "error": (
@@ -337,7 +337,7 @@ def _manual_run_adapters(runner: Any) -> Any:
     """Resolve live adapters for a manual run inside the gateway process.
 
     ``runner.adapters`` is the launch profile's map; under multiplex the run executes with
-    ``HERMES_HOME`` bound to the owning profile, so delegate to ``profile_delivery_adapters``
+    ``SYNAPSE_HOME`` bound to the owning profile, so delegate to ``profile_delivery_adapters``
     (matching the ticker and ``gateway/cron_fire.py``) when the runner exposes
     ``_profile_adapters``, keeping the ``_adapters_for_profile`` path for lightweight stubs.
     Resolution errors propagate so the run fails closed instead of using the default bot (#124248).
@@ -345,7 +345,7 @@ def _manual_run_adapters(runner: Any) -> Any:
     if runner is None:
         return None
     if hasattr(runner, "_profile_adapters"):
-        profile = hermes_constants.profile_name_for_home(hermes_constants.get_hermes_home())
+        profile = synapse_constants.profile_name_for_home(synapse_constants.get_synapse_home())
         return scheduler_provider.profile_delivery_adapters(
             profile,
             adapters=getattr(runner, "adapters", None) or None,
@@ -354,7 +354,7 @@ def _manual_run_adapters(runner: Any) -> Any:
             profile_bot_platforms=getattr(runner, "_profile_bot_platforms", None),
         )
     if hasattr(runner, "_adapters_for_profile"):
-        profile = hermes_constants.profile_name_for_home(hermes_constants.get_hermes_home())
+        profile = synapse_constants.profile_name_for_home(synapse_constants.get_synapse_home())
         adapters = runner._adapters_for_profile(profile)
         if getattr(runner, "_is_shared_bot_satellite", lambda _p: False)(profile):
             adapters = scheduler_preflight.shared_route_adapters_for_current_home(adapters)
@@ -501,12 +501,12 @@ def _latest_job_output_excerpt(job_id: str, max_chars: int = 2000, *, execution_
 
 def _reap_stale_executions(job_name: str) -> None:
     """Reap execution rows left 'claimed'/'running' by a provably-dead owner (e.g. a prior
-    one-shot `hermes cron run` that died mid-run). The ticker does this at startup; one-shot
+    one-shot `synapse cron run` that died mid-run). The ticker does this at startup; one-shot
     invocations have no such moment, so a stale claim would block every later manual run.
     Best-effort self-heal: must not block dispatch."""
     try:
         # Reap any execution row this job (or any job) left stranded 'claimed'/ 'running' by a dead owner
-        # process -- e.g. a PRIOR one-shot `hermes cron run` invocation whose dispatched runner died with
+        # process -- e.g. a PRIOR one-shot `synapse cron run` invocation whose dispatched runner died with
         # the exiting process before writing a terminal status (issue #86721). Safe and cheap: provably-dead
         # owners (PID gone, or PID reused by a different process per its start time) are reaped, as is a
         # live owner whose claim is older than the derived stale bound (the process itself is not killed).
@@ -539,13 +539,13 @@ def _run_session_usage(job_id: str, execution_id: Optional[str]) -> dict[str, An
     compression chain), or ``{}`` when no run session exists (no_agent job, refused fire)."""
     if not execution_id:
         return {}
-    from hermes_constants import get_hermes_home
+    from synapse_constants import get_synapse_home
     from persistence.conversation.sessions import SessionWindow
     from persistence.core.errors import PersistenceError
     from persistence_assembly import open_persistence_reader
     # A missing or locked state.db costs the notice its usage line, never the completion.
     try:
-        with open_persistence_reader(get_hermes_home()) as reader:
+        with open_persistence_reader(get_synapse_home()) as reader:
             run = next((r for r in reader.sessions.list_cron_job_runs(job_id, SessionWindow(limit=50))
                         if r.cron_execution_id == execution_id), None)
             if run is None:
@@ -605,7 +605,7 @@ def _try_dispatch_background_run(
     ``{"claimed": True, "dispatched": False, ...}`` when the pool was full and it ran inline."""
     job_id = job["id"]
     job_name = str(job.get("name") or job_id)
-    # Reap BEFORE the async/sync branch: the one-shot `hermes cron run` path returns early
+    # Reap BEFORE the async/sync branch: the one-shot `synapse cron run` path returns early
     # below, and this is the only moment it heals a stale claim left by a killed prior run (#113923).
     _reap_stale_executions(job_name)
 
@@ -618,7 +618,7 @@ def _try_dispatch_background_run(
         pass
 
     # Routing capture BEFORE the claim: no routable session = no durable consumer for a detached
-    # completion, so don't claim-and-dispatch (direct callers like `hermes cron run` exit right after).
+    # completion, so don't claim-and-dispatch (direct callers like `synapse cron run` exit right after).
     session_key = _background_session_key(session_id)
     # CLI path: the approval contextvar is only bound during gateway/TUI turns. The CLI drain filters
     # completions by the durable agent session id (#64240), so stamp it as the key — an empty key would fail
@@ -645,7 +645,7 @@ def _try_dispatch_background_run(
     origin_ui_session_id = ""
     try:
         from gateway.session_context import get_session_env
-        origin_ui_session_id = get_session_env("HERMES_UI_SESSION_ID", "") or ""
+        origin_ui_session_id = get_session_env("SYNAPSE_UI_SESSION_ID", "") or ""
     except Exception:
         pass
 
@@ -1194,7 +1194,7 @@ CRONJOB_SCHEMA: dict[str, Any] = {
     "name": "cronjob_manage",
     "description": """Schedule recurring or one-off agent tasks (cron jobs): create, list, edit, run. action='create' schedules a job from a prompt and/or skills; 'list' inspects jobs; 'update'/'pause'/'resume'/'remove' manage one by job_id (always list first — never guess job IDs); 'run' fires a job immediately in the BACKGROUND (returns a handle at once, outcome re-enters the conversation when done — do not wait or poll; optional 'prompt' adds transient context for that fire only); 'cancel' stops a job's LIVE run without touching its schedule (a no-op when nothing is in flight).
 
-Jobs run in a fresh session with no current-chat context, so prompts must be self-contained, and the agent's FINAL RESPONSE is what gets delivered — cron runs are autonomous and cannot ask questions. Jobs run on the main agent model (whatever `hermes model` is set to when they fire) unless the user pins one. Prefer updating an existing job over creating near-duplicates.""",
+Jobs run in a fresh session with no current-chat context, so prompts must be self-contained, and the agent's FINAL RESPONSE is what gets delivered — cron runs are autonomous and cannot ask questions. Jobs run on the main agent model (whatever `synapse model` is set to when they fire) unless the user pins one. Prefer updating an existing job over creating near-duplicates.""",
     "parameters": {
         "type": "object",
         "properties": {
@@ -1210,7 +1210,7 @@ Jobs run in a fresh session with no current-chat context, so prompts must be sel
             },
             "pinned": {
                 "type": "boolean",
-                "description": "For create/update. ONLY set when the user explicitly asks to pin (or unpin) a job's model. pinned=true locks the CURRENT main agent model (and its provider) onto the job so later `hermes model` / `/model` changes never touch it; pinned=false releases the lock so the job follows the main agent model again. Never set it on your own initiative: by default jobs follow the main model."
+                "description": "For create/update. ONLY set when the user explicitly asks to pin (or unpin) a job's model. pinned=true locks the CURRENT main agent model (and its provider) onto the job so later `synapse model` / `/model` changes never touch it; pinned=false releases the lock so the job follows the main agent model again. Never set it on your own initiative: by default jobs follow the main model."
             },
             "prompt": {
                 "type": "string",
@@ -1253,7 +1253,7 @@ Jobs run in a fresh session with no current-chat context, so prompts must be sel
             },
             "script": {
                 "type": "string",
-                "description": _script_description("the profile HERMES_HOME")
+                "description": _script_description("the profile SYNAPSE_HOME")
             },
             "monitor": {
                 "type": "string",
@@ -1308,15 +1308,15 @@ def check_cronjob_requirements() -> bool:
     from gateway.session_context import get_session_env
     from utils import env_var_enabled, is_truthy_value
     return (
-        env_var_enabled("HERMES_INTERACTIVE")
-        or env_var_enabled("HERMES_GATEWAY_SESSION")
-        or env_var_enabled("HERMES_EXEC_ASK")
-        or is_truthy_value(get_session_env("HERMES_CRON_SESSION", ""))
+        env_var_enabled("SYNAPSE_INTERACTIVE")
+        or env_var_enabled("SYNAPSE_GATEWAY_SESSION")
+        or env_var_enabled("SYNAPSE_EXEC_ASK")
+        or is_truthy_value(get_session_env("SYNAPSE_CRON_SESSION", ""))
     )
 
 
 # Agent-facing arguments forwarded verbatim to cronjob(). model / provider / base_url are
-# intentionally NOT here: per-job inference pins are user-owned (dashboard, `hermes cron
+# intentionally NOT here: per-job inference pins are user-owned (dashboard, `synapse cron
 # create/edit --model`, hand-edited jobs) — the agent must not point unattended spend at a
 # different model. Programmatic callers of cronjob() itself retain the parameters.
 _HANDLER_FORWARDED_ARGS = (

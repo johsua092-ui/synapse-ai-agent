@@ -69,7 +69,7 @@ async def admit_heartbeat(runner, adapter, source, session_id, route) -> bool:
     admission commits the provenance every later tick borrows."""
     import json
     from gateway.platforms.event import MessageEvent
-    from hermes_cli.heartbeat import HeartbeatManager
+    from synapse_cli.heartbeat import HeartbeatManager
     from persistence.core.errors import StoreUnavailable
 
     from gateway.session_authorities import active_authority

@@ -11,8 +11,8 @@ from agent.redact import mask_secret, redact_sensitive_text, RedactingFormatter
 
 @pytest.fixture(autouse=True)
 def _ensure_redaction_enabled(monkeypatch):
-    """Ensure HERMES_REDACT_SECRETS is not disabled by prior test imports."""
-    monkeypatch.delenv("HERMES_REDACT_SECRETS", raising=False)
+    """Ensure SYNAPSE_REDACT_SECRETS is not disabled by prior test imports."""
+    monkeypatch.delenv("SYNAPSE_REDACT_SECRETS", raising=False)
     # Also patch the module-level snapshot so it reflects the cleared env var
     monkeypatch.setattr("agent.redact._REDACT_ENABLED", True)
 
@@ -1217,7 +1217,7 @@ class TestTerminalOutputRedaction:
         assert _command_reads_secret_file("cat -n .env")
         assert _command_reads_secret_file("cat -A .env")
         # With paths
-        assert _command_reads_secret_file("cat ~/.hermes/.env")
+        assert _command_reads_secret_file("cat ~/.synapse/.env")
         assert _command_reads_secret_file("cat /home/user/project/.env")
         assert _command_reads_secret_file("cat ./config/.env.local")
         # In a pipeline / sequence
@@ -1311,9 +1311,9 @@ class TestTerminalOutputRedaction:
     @pytest.mark.parametrize(
         ("command", "output", "secret"),
         [
-            ("cat ~/.hermes/config.yaml", "api_key: hermesConfigSecret123", "hermesConfigSecret123"),
+            ("cat ~/.synapse/config.yaml", "api_key: synapseConfigSecret123", "synapseConfigSecret123"),
             (
-                "head ~/.hermes/profiles/work/config.yaml",
+                "head ~/.synapse/profiles/work/config.yaml",
                 "provider.token=profileConfigSecret456",
                 "profileConfigSecret456",
             ),
@@ -1326,17 +1326,17 @@ class TestTerminalOutputRedaction:
             ),
             ("sed -n '1,20p' ~/.zprofile", "api_key: zprofileSecret789", "zprofileSecret789"),
             (
-                'cat "$HERMES_HOME/config.yaml"',
+                'cat "$SYNAPSE_HOME/config.yaml"',
                 "SERVICE_TOKEN=variablePathSecret123456789",
                 "variablePathSecret123456789",
             ),
             (
-                'cat "${HERMES_HOME}/config.yaml"',
+                'cat "${SYNAPSE_HOME}/config.yaml"',
                 "SERVICE_TOKEN=variablePathSecret123456789",
                 "variablePathSecret123456789",
             ),
             (
-                "cat $HOME/.hermes/config.yaml",
+                "cat $HOME/.synapse/config.yaml",
                 "SERVICE_TOKEN=homeVariablePathSecret123456",
                 "homeVariablePathSecret123456",
             ),
@@ -1346,7 +1346,7 @@ class TestTerminalOutputRedaction:
                 "awkQuotedSecret123",
             ),
             (
-                "grep 'foo|bar' ~/.hermes/config.yaml",
+                "grep 'foo|bar' ~/.synapse/config.yaml",
                 "SERVICE_TOKEN=grepQuotedSecret456",
                 "grepQuotedSecret456",
             ),
@@ -1362,8 +1362,8 @@ class TestTerminalOutputRedaction:
         [
             "cat config.yaml",
             "cat /project/config.yaml",
-            "cat ~/.hermes/config.example.yaml",
-            "cat ~/.hermes/config.template.yaml",
+            "cat ~/.synapse/config.example.yaml",
+            "cat ~/.synapse/config.template.yaml",
             "cat ~/.bashrc.example",
             'cat "$OTHER/config.yaml"',
             "grep TOKEN app.py",
@@ -1529,18 +1529,18 @@ class TestSecretFileAssignmentRedaction:
         assert time.perf_counter() - started < 1.0
 
 
-class TestHermesHomePathClassification:
-    """``_is_secret_file_arg`` must see the RESOLVED Hermes home: a managed Windows home
-    (``%LOCALAPPDATA%\\hermes``) has no ``.hermes`` segment and a resolved path never spells
-    ``$HERMES_HOME``, so the literal test alone classified its ``config.yaml`` as ordinary YAML."""
+class TestSynapseHomePathClassification:
+    """``_is_secret_file_arg`` must see the RESOLVED Synapse home: a managed Windows home
+    (``%LOCALAPPDATA%\\synapse``) has no ``.synapse`` segment and a resolved path never spells
+    ``$SYNAPSE_HOME``, so the literal test alone classified its ``config.yaml`` as ordinary YAML."""
 
     def test_resolved_home_config_is_secret_bearing_but_project_config_is_not(self, tmp_path, monkeypatch):
         from agent import file_safety
         from agent.redact import _is_secret_file_arg
 
-        home = tmp_path / "hermes"  # no ".hermes" segment
-        monkeypatch.setattr(file_safety, "_hermes_home_path", lambda: home)
-        monkeypatch.setattr(file_safety, "_hermes_root_path", lambda: home)
+        home = tmp_path / "synapse"  # no ".synapse" segment
+        monkeypatch.setattr(file_safety, "_synapse_home_path", lambda: home)
+        monkeypatch.setattr(file_safety, "_synapse_root_path", lambda: home)
         assert _is_secret_file_arg(str(home / "config.yaml"))
         assert _is_secret_file_arg(str(home / "profiles" / "coder" / "config.yaml"))
         assert _is_secret_file_arg(str(home / "backups" / "config" / "config.yaml.good.20260914-184559"))
@@ -1723,10 +1723,10 @@ class TestRedactForEgress:
 
 
 class TestWebappLaunchLinks:
-    """``hermes webapp`` prints a link that signs a browser in as the user: one with the gateway's
-    browser credential after ``#hermes-session=`` (what older gateways printed on macOS), or a one-use
-    launch ticket after ``/webapp/launch#ticket=``. Either opens the user's Hermes until it is spent or
-    replaced, so when Hermes runs the command through its terminal tool neither reaches the transcript.
+    """``synapse webapp`` prints a link that signs a browser in as the user: one with the gateway's
+    browser credential after ``#synapse-session=`` (what older gateways printed on macOS), or a one-use
+    launch ticket after ``/webapp/launch#ticket=``. Either opens the user's Synapse until it is spent or
+    replaced, so when Synapse runs the command through its terminal tool neither reaches the transcript.
     The rest of the link stays readable."""
 
     CREDENTIAL = "Zq7_" + "k3Lm" * 9 + "x9-"  # the shape secrets.token_urlsafe(32) prints: 43 characters
@@ -1734,22 +1734,22 @@ class TestWebappLaunchLinks:
     def test_the_browser_credential_in_a_link_is_masked(self):
         from agent.redact import redact_terminal_output
 
-        link = "http://127.0.0.1:9120/?profile=work#hermes-session=" + self.CREDENTIAL
-        out = redact_terminal_output(f"Open this link in your browser:\n  {link}\n", "hermes webapp")
+        link = "http://127.0.0.1:9120/?profile=work#synapse-session=" + self.CREDENTIAL
+        out = redact_terminal_output(f"Open this link in your browser:\n  {link}\n", "synapse webapp")
         assert self.CREDENTIAL not in out
-        assert "http://127.0.0.1:9120/?profile=work#hermes-session=" in out
+        assert "http://127.0.0.1:9120/?profile=work#synapse-session=" in out
 
     def test_a_launch_ticket_is_masked(self):
         from agent.redact import redact_terminal_output
 
         link = "http://127.0.0.1:9120/webapp/launch#ticket=" + self.CREDENTIAL + "&query=%3Fprofile%3Dwork"
-        out = redact_terminal_output(f"Open this one-use link:\n  {link}\n", "hermes webapp --no-open")
+        out = redact_terminal_output(f"Open this one-use link:\n  {link}\n", "synapse webapp --no-open")
         assert self.CREDENTIAL not in out
         assert "http://127.0.0.1:9120/webapp/launch#ticket=" in out and "&query=%3Fprofile%3Dwork" in out
         assert self.CREDENTIAL not in redact_sensitive_text(link)
 
     def test_code_that_builds_such_a_link_is_left_alone(self):
-        source = "target.hash = `hermes-session=${token}`\nconst FRAGMENT_KEY = 'hermes-session'\n"
+        source = "target.hash = `synapse-session=${token}`\nconst FRAGMENT_KEY = 'synapse-session'\n"
         assert redact_sensitive_text(source, code_file=True) == source
 
 
@@ -1830,7 +1830,7 @@ class TestFlagAndKeyShapedCredentials:
         "      --secret stringArray      Secret file to expose to the build",
         "mysql [options] --password db_name",
         "--password[=password], -p[password]: use --password= or -p",
-        "hermes auth add openrouter --api-key sk-or-v1-xxx   # Add API key",
+        "synapse auth add openrouter --api-key sk-or-v1-xxx   # Add API key",
         "For auth use `redis://:<password>@host:6379` or `redis://:${REDIS_PASSWORD}@host`.",
         "this.primaryKey = model.idField;\ndt.PrimaryKey = new DataColumn[] { dt.Columns[0] };",
         "var creds = new Creds { AccountKey = settings.StorageAccountKey };",

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 8
 title: "MCP 配置参考"
-description: "Hermes Agent MCP 配置键、过滤语义及工具策略参考"
+description: "Synapse Agent MCP 配置键、过滤语义及工具策略参考"
 ---
 
 # MCP 配置参考
@@ -10,7 +10,7 @@ description: "Hermes Agent MCP 配置键、过滤语义及工具策略参考"
 
 概念说明请参阅：
 - [MCP（Model Context Protocol）](../user-guide/features/mcp.md)
-- [在 Hermes 中使用 MCP](../guides/use-mcp-with-hermes.md)
+- [在 Synapse 中使用 MCP](../guides/use-mcp-with-synapse.md)
 
 ## 根配置结构
 
@@ -99,7 +99,7 @@ tools:
 
 ## 工具策略
 
-Hermes 可为每个 MCP 服务器注册以下工具包装器：
+Synapse 可为每个 MCP 服务器注册以下工具包装器：
 
 Resources（资源）：
 - `list_resources`
@@ -125,7 +125,7 @@ tools:
 
 ### 能力感知注册
 
-即使设置了 `resources: true` 或 `prompts: true`，Hermes 也只在 MCP 会话实际暴露对应能力时才注册相应工具。
+即使设置了 `resources: true` 或 `prompts: true`，Synapse 也只在 MCP 会话实际暴露对应能力时才注册相应工具。
 
 因此以下情况属于正常现象：
 - 你启用了 prompts
@@ -149,7 +149,7 @@ mcp_servers:
 
 ## 空结果行为
 
-若过滤后服务器原生工具全部被移除，且没有工具被注册，Hermes 不会为该服务器创建空的 MCP 运行时工具集。
+若过滤后服务器原生工具全部被移除，且没有工具被注册，Synapse 不会为该服务器创建空的 MCP 运行时工具集。
 
 ## 配置示例
 
@@ -243,16 +243,16 @@ mcp_servers:
 ```
 
 行为：
-- Hermes 使用 MCP SDK 的 OAuth 2.1 PKCE 流程（元数据发现、动态客户端注册、token 交换及刷新）
+- Synapse 使用 MCP SDK 的 OAuth 2.1 PKCE 流程（元数据发现、动态客户端注册、token 交换及刷新）
 - 首次连接时，浏览器窗口将打开以完成授权
-- OAuth 状态持久化至当前 profile 的 `$HERMES_HOME/mcp-tokens/`，跨会话复用（命名 profile 通常使用 `~/.hermes/profiles/<name>/mcp-tokens/`）
+- OAuth 状态持久化至当前 profile 的 `$SYNAPSE_HOME/mcp-tokens/`，跨会话复用（命名 profile 通常使用 `~/.synapse/profiles/<name>/mcp-tokens/`）
 - 可用的授权会自动复用并刷新；授权无法继续使用时需要重新授权
 - 仅适用于 HTTP/StreamableHTTP 传输（基于 `url` 的服务器）
 
 ### OAuth 状态持久化
 
-OAuth 的 JSON 状态存储在当前 profile 的 `$HERMES_HOME/mcp-tokens/` 目录中（默认 profile 为 `~/.hermes/mcp-tokens/`）：`<server>.json` 保存 token，`<server>.client.json` 保存客户端注册信息，`<server>.meta.json` 保存已发现的授权服务器元数据，包括 token 端点。配置了 `oauth.client_id` 的服务器还会有 `<server>.client-binding.json`，记录该客户端首次登录时使用的授权服务器，确保其密钥不会被发送给其他授权服务器。这里的 `<server>` 指用于文件名的规范化服务器名称。文件按需创建，目录中还可能包含内部锁文件、标记文件或备份文件。
+OAuth 的 JSON 状态存储在当前 profile 的 `$SYNAPSE_HOME/mcp-tokens/` 目录中（默认 profile 为 `~/.synapse/mcp-tokens/`）：`<server>.json` 保存 token，`<server>.client.json` 保存客户端注册信息，`<server>.meta.json` 保存已发现的授权服务器元数据，包括 token 端点。配置了 `oauth.client_id` 的服务器还会有 `<server>.client-binding.json`，记录该客户端首次登录时使用的授权服务器，确保其密钥不会被发送给其他授权服务器。这里的 `<server>` 指用于文件名的规范化服务器名称。文件按需创建，目录中还可能包含内部锁文件、标记文件或备份文件。
 
-Hermes 在启动时恢复缓存的元数据。如果已有 token 但缺少元数据，Hermes 会在刷新前尝试重新发现元数据；保留元数据文件可避免这一步，并保留已发现的 token 端点。仅缺少元数据并不意味着必须重新登录，但发现或刷新失败时仍可能需要重新授权。
+Synapse 在启动时恢复缓存的元数据。如果已有 token 但缺少元数据，Synapse 会在刷新前尝试重新发现元数据；保留元数据文件可避免这一步，并保留已发现的 token 端点。仅缺少元数据并不意味着必须重新登录，但发现或刷新失败时仍可能需要重新授权。
 
-在另一台机器上预置状态前，请先停止源机器上使用该服务器的 Hermes 进程，再将上述 JSON 文件（包括 `<server>.client-binding.json`）中实际存在的文件复制到目标 profile 的 `mcp-tokens/` 目录。保持相同的服务器配置，并仅允许 Hermes 服务账户访问这些文件；在 Unix 上使用 `0600` 权限。不要在同时运行的多台机器之间共享刷新 token。
+在另一台机器上预置状态前，请先停止源机器上使用该服务器的 Synapse 进程，再将上述 JSON 文件（包括 `<server>.client-binding.json`）中实际存在的文件复制到目标 profile 的 `mcp-tokens/` 目录。保持相同的服务器配置，并仅允许 Synapse 服务账户访问这些文件；在 Unix 上使用 `0600` 权限。不要在同时运行的多台机器之间共享刷新 token。

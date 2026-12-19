@@ -91,7 +91,7 @@ def _zero_event_then_completed_client(seen_inputs: list):
 
 
 def _oversized_codex_kwargs(size: int) -> dict:
-    return {"model": "gpt-5-codex", "instructions": "You are Hermes.", "store": False, "tools": None,
+    return {"model": "gpt-5-codex", "instructions": "You are Synapse.", "store": False, "tools": None,
             "input": [{"role": "user", "content": "look"},
                       {"type": "function_call", "call_id": "call_browser", "name": "browser_exec", "arguments": "{}"},
                       {"type": "function_call_output", "call_id": "call_browser", "output": "x" * size},
@@ -104,8 +104,8 @@ def test_zero_event_retry_prunes_oversized_tool_output_and_logs_size_delta(monke
     from tests.agent.test_run_agent_codex_responses import _build_agent
     from tools.results import PERSISTED_OUTPUT_TAG
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-    monkeypatch.setattr("hermes_constants.get_hermes_home", lambda: tmp_path, raising=False)
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
+    monkeypatch.setattr("synapse_constants.get_synapse_home", lambda: tmp_path, raising=False)
     agent = _build_agent(monkeypatch)
     seen: list = []
     agent.client = _zero_event_then_completed_client(seen)
@@ -144,13 +144,13 @@ def test_zero_event_retry_without_prunable_output_logs_unchanged_resend(monkeypa
 
 
 def test_zero_event_retry_keeps_a_skill_whole_and_spills_the_oversized_sibling(monkeypatch, tmp_path):
-    """A skill_view output loads whole like ``hermes -s``, on a zero-event retry too; the ordinary
+    """A skill_view output loads whole like ``synapse -s``, on a zero-event retry too; the ordinary
     oversized output beside it is still spilled."""
     from tests.agent.test_run_agent_codex_responses import _build_agent
     from tools.results import PERSISTED_OUTPUT_TAG
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-    monkeypatch.setattr("hermes_constants.get_hermes_home", lambda: tmp_path, raising=False)
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
+    monkeypatch.setattr("synapse_constants.get_synapse_home", lambda: tmp_path, raising=False)
     agent = _build_agent(monkeypatch)
     seen: list = []
     agent.client = _zero_event_then_completed_client(seen)

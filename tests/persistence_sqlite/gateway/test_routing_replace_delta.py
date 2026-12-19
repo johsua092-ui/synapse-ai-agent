@@ -23,7 +23,7 @@ from persistence.sqlite.gateway._routes import ROUTE_FENCE_PREFIX, ROUTE_RETIRED
 
 NOW = 1_800_000_000.0
 OLD = 1_700_000_000.0
-SCOPE, OTHER = "/home/u/.hermes/sessions", ""
+SCOPE, OTHER = "/home/u/.synapse/sessions", ""
 
 
 @pytest.fixture(autouse=True)
@@ -35,7 +35,7 @@ def clock(monkeypatch):
 def open_store(tmp_path):
     """Open a fresh, empty store per call (each test leg gets its own state.db)."""
     scopes = [ProfileScope(profile_dir=tmp_path / f"p{i}", name=f"p{i}") for i in range(4)]
-    backend = SQLiteBackend({s.hermes_home_key: tmp_path / f"p{i}.db" for i, s in enumerate(scopes)})
+    backend = SQLiteBackend({s.synapse_home_key: tmp_path / f"p{i}.db" for i, s in enumerate(scopes)})
     pending = iter(scopes)
     try:
         yield lambda: backend.open(next(pending))

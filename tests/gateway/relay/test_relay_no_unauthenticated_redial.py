@@ -41,7 +41,7 @@ def _relay_env(monkeypatch):
         monkeypatch.delenv(k, raising=False)
     monkeypatch.setenv("GATEWAY_RELAY_PLATFORMS", "slack")
     monkeypatch.setattr("gateway.run._load_gateway_config", dict, raising=False)
-    monkeypatch.setattr("hermes_cli.auth.resolve_nous_access_token", lambda: TOKEN)
+    monkeypatch.setattr("synapse_cli.auth.resolve_nous_access_token", lambda: TOKEN)
     monkeypatch.setattr(ws_transport, "_CREDENTIALS_REQUIRED_URLS", set(), raising=False)
     monkeypatch.setattr(relay, "_last_provision_problem", None, raising=False)
     platform_registry.unregister("relay")

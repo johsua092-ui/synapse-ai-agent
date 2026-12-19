@@ -34,7 +34,7 @@ const STUDIO_AGENT: SimplifiedAgent = {
   connectionId: 'studio',
   gateway: 'Studio',
   id: JSON.stringify(['studio', 'default']),
-  label: 'Hermes',
+  label: 'Synapse',
   profile: 'default'
 }
 
@@ -210,7 +210,7 @@ describe('collapsed sidebar containers roll up live work (HADESK-284)', () => {
     expect(rollup).not.toBeNull()
     expect(rollup.dataset.state).toBe('needs-input')
     expect(rollup.textContent).toBe('1 needs you · 1 working')
-    expect(within(heading).getByRole('button', { name: 'Hermes, 1 needs you, 1 working' })).toBeTruthy()
+    expect(within(heading).getByRole('button', { name: 'Synapse, 1 needs you, 1 working' })).toBeTruthy()
     collapsed.unmount()
 
     const expanded = mountGroups(true, [running, waiting])

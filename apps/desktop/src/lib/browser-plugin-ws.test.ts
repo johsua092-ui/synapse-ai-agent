@@ -2,16 +2,16 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { pluginSocket } from '@/api/plugins'
-import { setApiRequestConnection, setApiRequestProfile } from '@/hermes'
+import { setApiRequestConnection, setApiRequestProfile } from '@/synapse'
 import { clearWebappSession, seedWebappSession } from '@/test/webapp-session'
 
 import { installBrowserDesktopBridge } from './browser-desktop-bridge'
 
 type MutableWindow = Window & {
-  __HERMES_AUTH_REQUIRED__?: boolean
-  __HERMES_BASE_PATH__?: string
-  __HERMES_UI_SURFACE__?: string
-  hermesDesktop?: Window['hermesDesktop']
+  __SYNAPSE_AUTH_REQUIRED__?: boolean
+  __SYNAPSE_BASE_PATH__?: string
+  __SYNAPSE_UI_SURFACE__?: string
+  synapseDesktop?: Window['synapseDesktop']
 }
 
 const mutableWindow = () => window as unknown as MutableWindow
@@ -37,12 +37,12 @@ class FakeWebSocket {
 afterEach(() => {
   FakeWebSocket.all = []
   const win = mutableWindow()
-  delete win.__HERMES_AUTH_REQUIRED__
-  delete win.__HERMES_BASE_PATH__
-  delete win.__HERMES_UI_SURFACE__
+  delete win.__SYNAPSE_AUTH_REQUIRED__
+  delete win.__SYNAPSE_BASE_PATH__
+  delete win.__SYNAPSE_UI_SURFACE__
   clearWebappSession()
-  Reflect.deleteProperty(win, 'hermesDesktop')
-  document.documentElement.removeAttribute('data-hermes-desktop-host')
+  Reflect.deleteProperty(win, 'synapseDesktop')
+  document.documentElement.removeAttribute('data-synapse-desktop-host')
   setApiRequestConnection(null)
   setApiRequestProfile(null)
   vi.unstubAllGlobals()
@@ -56,8 +56,8 @@ describe('browser-hosted Desktop plugin WebSockets (HADESK-149)', () => {
     vi.stubGlobal('WebSocket', FakeWebSocket)
     const token = 's'.repeat(43)
     const win = mutableWindow()
-    win.__HERMES_UI_SURFACE__ = 'webapp'
-    win.__HERMES_BASE_PATH__ = '/hermes'
+    win.__SYNAPSE_UI_SURFACE__ = 'webapp'
+    win.__SYNAPSE_BASE_PATH__ = '/synapse'
     seedWebappSession(token)
 
     let mintCount = 0
@@ -65,7 +65,7 @@ describe('browser-hosted Desktop plugin WebSockets (HADESK-149)', () => {
     const fetchMock = vi.fn(async (input: RequestInfo | URL, _init?: RequestInit) => {
       const url = new URL(String(input))
 
-      if (url.pathname === '/hermes/api/webapp/socket-ticket') {
+      if (url.pathname === '/synapse/api/webapp/socket-ticket') {
         mintCount += 1
 
         return new Response(JSON.stringify({ ticket: `plg-ticket-${mintCount}`, ttl_seconds: 30 }), {
@@ -86,23 +86,23 @@ describe('browser-hosted Desktop plugin WebSockets (HADESK-149)', () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(1)
     const [mintUrl, mintInit] = fetchMock.mock.calls[0] as [URL, RequestInit]
-    expect(mintUrl.pathname).toBe('/hermes/api/webapp/socket-ticket')
+    expect(mintUrl.pathname).toBe('/synapse/api/webapp/socket-ticket')
     expect(mintUrl.searchParams.get('socket')).toBe('plugin')
     expect(mintUrl.searchParams.get('plugin')).toBe('kanban')
     expect(mintInit.method).toBe('POST')
-    expect(new Headers(mintInit.headers).get('X-Hermes-Session-Token')).toBe(token)
+    expect(new Headers(mintInit.headers).get('X-Synapse-Session-Token')).toBe(token)
 
     expect(FakeWebSocket.all).toHaveLength(1)
     const socket = FakeWebSocket.all[0]
     const dialed = new URL(socket.url)
-    expect(dialed.pathname).toBe('/hermes/api/plugins/kanban/events')
+    expect(dialed.pathname).toBe('/synapse/api/plugins/kanban/events')
     expect(dialed.searchParams.get('board')).toBe('main')
     expect(dialed.searchParams.get('since')).toBe('7')
     expect(dialed.searchParams.has('token')).toBe(false)
     expect(dialed.searchParams.has('ticket')).toBe(false)
     expect(socket.url).not.toContain(token)
     expect(socket.url).not.toContain('plg-ticket-1')
-    expect(socket.protocols).toEqual(['hermes-plugin-v1', 'hermes-plugin-ticket.plg-ticket-1'])
+    expect(socket.protocols).toEqual(['synapse-plugin-v1', 'synapse-plugin-ticket.plg-ticket-1'])
 
     socket.onopen?.()
     socket.onmessage?.({ data: '{"events":[{"kind":"task_updated"}],"cursor":8}' })
@@ -112,7 +112,7 @@ describe('browser-hosted Desktop plugin WebSockets (HADESK-149)', () => {
     socket.onclose?.()
     await vi.advanceTimersByTimeAsync(31_000)
     expect(FakeWebSocket.all).toHaveLength(2)
-    expect(FakeWebSocket.all[1].protocols).toEqual(['hermes-plugin-v1', 'hermes-plugin-ticket.plg-ticket-2'])
+    expect(FakeWebSocket.all[1].protocols).toEqual(['synapse-plugin-v1', 'synapse-plugin-ticket.plg-ticket-2'])
     dispose()
   })
 
@@ -120,8 +120,8 @@ describe('browser-hosted Desktop plugin WebSockets (HADESK-149)', () => {
     vi.useFakeTimers()
     vi.stubGlobal('WebSocket', FakeWebSocket)
     const win = mutableWindow()
-    win.__HERMES_AUTH_REQUIRED__ = true
-    win.__HERMES_UI_SURFACE__ = 'webapp'
+    win.__SYNAPSE_AUTH_REQUIRED__ = true
+    win.__SYNAPSE_UI_SURFACE__ = 'webapp'
 
     const fetchMock = vi.fn(
       async (_input: RequestInfo | URL, _init?: RequestInit) =>
@@ -145,7 +145,7 @@ describe('browser-hosted Desktop plugin WebSockets (HADESK-149)', () => {
     expect(mintUrl.searchParams.get('plugin')).toBe('kanban')
     expect(mintUrl.searchParams.get('profile')).toBe('worker-b')
     expect(mintInit.credentials).toBe('same-origin')
-    expect(new Headers(mintInit.headers).has('X-Hermes-Session-Token')).toBe(false)
+    expect(new Headers(mintInit.headers).has('X-Synapse-Session-Token')).toBe(false)
 
     expect(FakeWebSocket.all).toHaveLength(1)
     const dialed = new URL(FakeWebSocket.all[0].url)
@@ -154,7 +154,7 @@ describe('browser-hosted Desktop plugin WebSockets (HADESK-149)', () => {
     expect(dialed.searchParams.get('profile')).toBe('worker-b')
     expect(dialed.searchParams.has('token')).toBe(false)
     expect(dialed.searchParams.has('ticket')).toBe(false)
-    expect(FakeWebSocket.all[0].protocols).toEqual(['hermes-plugin-v1', 'hermes-plugin-ticket.gated-ticket'])
+    expect(FakeWebSocket.all[0].protocols).toEqual(['synapse-plugin-v1', 'synapse-plugin-ticket.gated-ticket'])
 
     FakeWebSocket.all[0].onopen?.()
     FakeWebSocket.all[0].onmessage?.({ data: '{"ok":true}' })
@@ -166,14 +166,14 @@ describe('browser-hosted Desktop plugin WebSockets (HADESK-149)', () => {
     vi.useFakeTimers()
     vi.stubGlobal('WebSocket', FakeWebSocket)
     const win = mutableWindow()
-    win.__HERMES_AUTH_REQUIRED__ = true
-    win.__HERMES_UI_SURFACE__ = 'webapp'
-    win.__HERMES_BASE_PATH__ = '/hermes'
+    win.__SYNAPSE_AUTH_REQUIRED__ = true
+    win.__SYNAPSE_UI_SURFACE__ = 'webapp'
+    win.__SYNAPSE_BASE_PATH__ = '/synapse'
 
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       const url = new URL(String(input))
 
-      if (url.pathname === '/hermes/api/gateway-connections') {
+      if (url.pathname === '/synapse/api/gateway-connections') {
         return new Response(
           JSON.stringify({
             connections: [
@@ -188,7 +188,7 @@ describe('browser-hosted Desktop plugin WebSockets (HADESK-149)', () => {
         )
       }
 
-      if (url.pathname === '/hermes/api/webapp/socket-ticket') {
+      if (url.pathname === '/synapse/api/webapp/socket-ticket') {
         return new Response(
           JSON.stringify({ connection_id: 'mini', plugin: 'kanban', ticket: 'relay-plg-ticket', ttl_seconds: 30 }),
           {
@@ -203,7 +203,7 @@ describe('browser-hosted Desktop plugin WebSockets (HADESK-149)', () => {
 
     vi.stubGlobal('fetch', fetchMock)
     expect(installBrowserDesktopBridge()).toBe(true)
-    await window.hermesDesktop.connections!.list()
+    await window.synapseDesktop.connections!.list()
     setApiRequestConnection('mini')
     setApiRequestProfile('research')
 
@@ -221,13 +221,13 @@ describe('browser-hosted Desktop plugin WebSockets (HADESK-149)', () => {
 
     expect(FakeWebSocket.all).toHaveLength(1)
     const dialed = new URL(FakeWebSocket.all[0].url)
-    expect(dialed.pathname).toBe('/hermes/api/relay/mini/api/plugins/kanban/events')
+    expect(dialed.pathname).toBe('/synapse/api/relay/mini/api/plugins/kanban/events')
     expect(dialed.searchParams.get('board')).toBe('main')
     expect(dialed.searchParams.get('profile')).toBe('research')
     expect(dialed.searchParams.has('relay_ticket')).toBe(false)
     expect(dialed.searchParams.has('token')).toBe(false)
     expect(dialed.searchParams.has('ticket')).toBe(false)
-    expect(FakeWebSocket.all[0].protocols).toEqual(['hermes-plugin-v1', 'hermes-plugin-ticket.relay-plg-ticket'])
+    expect(FakeWebSocket.all[0].protocols).toEqual(['synapse-plugin-v1', 'synapse-plugin-ticket.relay-plg-ticket'])
     dispose()
   })
 
@@ -239,8 +239,8 @@ describe('browser-hosted Desktop plugin WebSockets (HADESK-149)', () => {
     vi.useFakeTimers()
     vi.stubGlobal('WebSocket', FakeWebSocket)
     const win = mutableWindow()
-    win.__HERMES_AUTH_REQUIRED__ = true
-    win.__HERMES_UI_SURFACE__ = 'webapp'
+    win.__SYNAPSE_AUTH_REQUIRED__ = true
+    win.__SYNAPSE_UI_SURFACE__ = 'webapp'
 
     const fetchMock = vi.fn(async () => new Response(JSON.stringify({ detail: body }), { status }))
     vi.stubGlobal('fetch', fetchMock)
@@ -262,8 +262,8 @@ describe('browser-hosted Desktop plugin WebSockets (HADESK-149)', () => {
     vi.useFakeTimers()
     vi.stubGlobal('WebSocket', FakeWebSocket)
     const win = mutableWindow()
-    win.__HERMES_AUTH_REQUIRED__ = false
-    win.__HERMES_UI_SURFACE__ = 'webapp'
+    win.__SYNAPSE_AUTH_REQUIRED__ = false
+    win.__SYNAPSE_UI_SURFACE__ = 'webapp'
     seedWebappSession('r'.repeat(43))
 
     const fetchMock = vi.fn(async () => new Response(JSON.stringify({ detail: 'Unauthorized' }), { status: 401 }))
@@ -286,8 +286,8 @@ describe('browser-hosted Desktop plugin WebSockets (HADESK-149)', () => {
     vi.useFakeTimers()
     vi.stubGlobal('WebSocket', FakeWebSocket)
     const win = mutableWindow()
-    win.__HERMES_AUTH_REQUIRED__ = true
-    win.__HERMES_UI_SURFACE__ = 'webapp'
+    win.__SYNAPSE_AUTH_REQUIRED__ = true
+    win.__SYNAPSE_UI_SURFACE__ = 'webapp'
 
     const fetchMock = vi.fn(async () => new Response(JSON.stringify({ detail: 'Forbidden' }), { status: 403 }))
     vi.stubGlobal('fetch', fetchMock)
@@ -303,20 +303,20 @@ describe('browser-hosted Desktop plugin WebSockets (HADESK-149)', () => {
 
   it('rejects path traversal and encoded dot segments before minting any ticket', async () => {
     const win = mutableWindow()
-    win.__HERMES_AUTH_REQUIRED__ = true
-    win.__HERMES_UI_SURFACE__ = 'webapp'
+    win.__SYNAPSE_AUTH_REQUIRED__ = true
+    win.__SYNAPSE_UI_SURFACE__ = 'webapp'
 
     const fetchMock = vi.fn()
     vi.stubGlobal('fetch', fetchMock)
     expect(installBrowserDesktopBridge()).toBe(true)
 
     for (const bad of ['/%2e%2e/other/events', '/a%2fb', '/%5c..%5cother', '/./events']) {
-      await expect(window.hermesDesktop.getPluginWsUrl!({ path: bad, pluginId: 'kanban' })).rejects.toThrow(
+      await expect(window.synapseDesktop.getPluginWsUrl!({ path: bad, pluginId: 'kanban' })).rejects.toThrow(
         'Invalid plugin socket path'
       )
     }
 
-    await expect(window.hermesDesktop.getPluginWsUrl!({ path: '/events', pluginId: '../ws' })).rejects.toThrow(
+    await expect(window.synapseDesktop.getPluginWsUrl!({ path: '/events', pluginId: '../ws' })).rejects.toThrow(
       'Invalid plugin id'
     )
     expect(fetchMock).not.toHaveBeenCalled()
@@ -324,9 +324,9 @@ describe('browser-hosted Desktop plugin WebSockets (HADESK-149)', () => {
 
   it('strips caller-supplied URL credential and conflicting profile params via endpointUrl', async () => {
     const win = mutableWindow()
-    win.__HERMES_AUTH_REQUIRED__ = true
-    win.__HERMES_UI_SURFACE__ = 'webapp'
-    win.__HERMES_BASE_PATH__ = '/hermes'
+    win.__SYNAPSE_AUTH_REQUIRED__ = true
+    win.__SYNAPSE_UI_SURFACE__ = 'webapp'
+    win.__SYNAPSE_BASE_PATH__ = '/synapse'
 
     const fetchMock = vi.fn(
       async () =>
@@ -339,17 +339,17 @@ describe('browser-hosted Desktop plugin WebSockets (HADESK-149)', () => {
     vi.stubGlobal('fetch', fetchMock)
     expect(installBrowserDesktopBridge()).toBe(true)
 
-    const reply = await window.hermesDesktop.getPluginWsUrl!({
+    const reply = await window.synapseDesktop.getPluginWsUrl!({
       path: '/events?board=main&profile=stale&token=leak1&ticket=leak2&relay_ticket=leak3',
       pluginId: 'kanban',
       profile: 'worker-b'
     })
 
     expect(reply).not.toBeNull()
-    expect(reply).toMatchObject({ protocols: ['hermes-plugin-v1', 'hermes-plugin-ticket.clean-ticket'] })
+    expect(reply).toMatchObject({ protocols: ['synapse-plugin-v1', 'synapse-plugin-ticket.clean-ticket'] })
     const dialed = new URL((reply as { url: string }).url)
     expect(dialed.protocol).toBe('ws:')
-    expect(dialed.pathname).toBe('/hermes/api/plugins/kanban/events')
+    expect(dialed.pathname).toBe('/synapse/api/plugins/kanban/events')
     expect(dialed.searchParams.get('board')).toBe('main')
     expect(dialed.searchParams.getAll('profile')).toEqual(['worker-b'])
     expect(dialed.searchParams.has('token')).toBe(false)
@@ -357,7 +357,7 @@ describe('browser-hosted Desktop plugin WebSockets (HADESK-149)', () => {
     expect(dialed.searchParams.has('relay_ticket')).toBe(false)
 
     // Launch-profile mint (no payload.profile) must strip any caller-supplied ?profile= too.
-    const launchReply = await window.hermesDesktop.getPluginWsUrl!({
+    const launchReply = await window.synapseDesktop.getPluginWsUrl!({
       path: '/events?board=main&profile=stale',
       pluginId: 'kanban'
     })
@@ -370,8 +370,8 @@ describe('browser-hosted Desktop plugin WebSockets (HADESK-149)', () => {
     vi.useFakeTimers()
     vi.stubGlobal('WebSocket', FakeWebSocket)
     const win = mutableWindow()
-    win.__HERMES_AUTH_REQUIRED__ = true
-    win.__HERMES_UI_SURFACE__ = 'webapp'
+    win.__SYNAPSE_AUTH_REQUIRED__ = true
+    win.__SYNAPSE_UI_SURFACE__ = 'webapp'
 
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       const url = new URL(String(input))
@@ -404,7 +404,7 @@ describe('browser-hosted Desktop plugin WebSockets (HADESK-149)', () => {
 
     vi.stubGlobal('fetch', fetchMock)
     expect(installBrowserDesktopBridge()).toBe(true)
-    await window.hermesDesktop.connections!.list()
+    await window.synapseDesktop.connections!.list()
     setApiRequestConnection('mini')
 
     const dispose = pluginSocket('kanban', '/events', () => undefined)
@@ -426,8 +426,8 @@ describe('browser-hosted Desktop plugin WebSockets (HADESK-149)', () => {
     vi.useFakeTimers()
     vi.stubGlobal('WebSocket', FakeWebSocket)
     const win = mutableWindow()
-    win.__HERMES_AUTH_REQUIRED__ = true
-    win.__HERMES_UI_SURFACE__ = 'webapp'
+    win.__SYNAPSE_AUTH_REQUIRED__ = true
+    win.__SYNAPSE_UI_SURFACE__ = 'webapp'
 
     let calls = 0
 
@@ -448,7 +448,7 @@ describe('browser-hosted Desktop plugin WebSockets (HADESK-149)', () => {
 
     expect(calls).toBe(3)
     expect(FakeWebSocket.all).toHaveLength(1)
-    expect(FakeWebSocket.all[0].protocols).toEqual(['hermes-plugin-v1', 'hermes-plugin-ticket.recovered-ticket'])
+    expect(FakeWebSocket.all[0].protocols).toEqual(['synapse-plugin-v1', 'synapse-plugin-ticket.recovered-ticket'])
     FakeWebSocket.all[0].onopen?.()
     FakeWebSocket.all[0].onmessage?.({ data: '{"recovered":true}' })
     expect(frames).toEqual([{ recovered: true }])
@@ -459,8 +459,8 @@ describe('browser-hosted Desktop plugin WebSockets (HADESK-149)', () => {
     vi.useFakeTimers()
     vi.stubGlobal('WebSocket', FakeWebSocket)
     const win = mutableWindow()
-    win.__HERMES_AUTH_REQUIRED__ = true
-    // Standalone dashboard (no __HERMES_UI_SURFACE__ = 'webapp'): relayed connections stay on polling.
+    win.__SYNAPSE_AUTH_REQUIRED__ = true
+    // Standalone dashboard (no __SYNAPSE_UI_SURFACE__ = 'webapp'): relayed connections stay on polling.
     let counter = 0
 
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
@@ -479,7 +479,7 @@ describe('browser-hosted Desktop plugin WebSockets (HADESK-149)', () => {
     expect(installBrowserDesktopBridge()).toBe(true)
 
     await expect(
-      window.hermesDesktop.getPluginWsUrl!({ connectionId: 'mini', path: '/events', pluginId: 'kanban' })
+      window.synapseDesktop.getPluginWsUrl!({ connectionId: 'mini', path: '/events', pluginId: 'kanban' })
     ).resolves.toBeNull()
     expect(fetchMock).not.toHaveBeenCalled()
 
@@ -496,7 +496,7 @@ describe('browser-hosted Desktop plugin WebSockets (HADESK-149)', () => {
     expect(FakeWebSocket.all[0].closed).toBe(true)
     expect(FakeWebSocket.all).toHaveLength(2)
     expect(new URL(FakeWebSocket.all[1].url).searchParams.get('profile')).toBe('beta')
-    expect(FakeWebSocket.all[1].protocols).toEqual(['hermes-plugin-v1', 'hermes-plugin-ticket.t-2'])
+    expect(FakeWebSocket.all[1].protocols).toEqual(['synapse-plugin-v1', 'synapse-plugin-ticket.t-2'])
     dispose()
   })
 })

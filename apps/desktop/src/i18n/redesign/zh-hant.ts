@@ -12,10 +12,10 @@ export const zhHantRedesign: RedesignOverlay = {
     collectedMilestones: '設定：完成了哪些步驟、提供方連線、技能、外掛和例行任務的數量',
     collectedUsage: '智慧體品質：未成功的編輯、損壞的工具呼叫、卡住的迴圈、每個任務的成本',
     sending:
-      '如果你選擇分享，Hermes 每天傳送一次統計資料給 Nous，並附帶此智慧體的隨機 ID。除了一則 Hermes 已安裝的一次性記錄之外，你同意之前的統計資料永遠不會被傳送。你可以隨時在設定中變更。',
+      '如果你選擇分享，Synapse 每天傳送一次統計資料給 Nous，並附帶此智慧體的隨機 ID。除了一則 Synapse 已安裝的一次性記錄之外，你同意之前的統計資料永遠不會被傳送。你可以隨時在設定中變更。',
     sendDesc: '僅限計數，每天傳送一次，並附帶此智慧體的隨機 ID。絕不包含你的訊息、檔案、路徑或錯誤文字。',
     consentBody:
-      'Hermes 可以統計你的使用方式：對話長度、執行了哪些模型和工具，以及何時發生失敗。它絕不記錄你的訊息、檔案、路徑或錯誤文字。',
+      'Synapse 可以統計你的使用方式：對話長度、執行了哪些模型和工具，以及何時發生失敗。它絕不記錄你的訊息、檔案、路徑或錯誤文字。',
     collectedActivity: '對話：長度、結果、錯誤類型、每日活躍時間'
   },
   common: {
@@ -32,7 +32,7 @@ export const zhHantRedesign: RedesignOverlay = {
       gatewaySignInRequired: '需要機器登入'
     },
     failure: {
-      description: 'Hermes 的背景服務未啟動。請嘗試下面的復原步驟。這裡的操作不會刪除您的對話或設定。',
+      description: 'Synapse 的背景服務未啟動。請嘗試下面的復原步驟。這裡的操作不會刪除您的對話或設定。',
       remoteTitle: '需要重新登入遠端機器',
       remoteDescription: '您的遠端機器工作階段已過期。請重新登入以重新連線。這裡的操作不會刪除您的對話或設定。',
       useLocalGateway: '使用本機',
@@ -50,7 +50,7 @@ export const zhHantRedesign: RedesignOverlay = {
   notifications: {
     errors: {
       gatewayAuthFailed:
-        '此 Hermes 不再接受你儲存的登入資訊。請開啟「機器」並重新登入（或貼上新的存取權杖），然後重試。'
+        '此 Synapse 不再接受你儲存的登入資訊。請開啟「機器」並重新登入（或貼上新的存取權杖），然後重試。'
     },
     voice: {
       couldNotStartSession: '無法啟動語音對話'
@@ -65,15 +65,15 @@ export const zhHantRedesign: RedesignOverlay = {
       agentsEmpty: '此對話中沒有作用中的子智慧體或背景程序。',
       subagentsHeader: (count: string) => `子智慧體（${count}）：`,
       subagentFallback: '子智慧體',
-      configFooter: '請在「設定」中變更，或在連線的機器上用 `hermes config edit` 編輯 config.yaml。',
+      configFooter: '請在「設定」中變更，或在連線的機器上用 `synapse config edit` 編輯 config.yaml。',
       saveLegacyRefused:
-        '未儲存：此機器無法匯出遮蔽、指定檔名或非 JSON 的副本。請更新 Hermes，或不帶選項執行 /save，在連線的機器上寫入原始 JSON。',
+        '未儲存：此機器無法匯出遮蔽、指定檔名或非 JSON 的副本。請更新 Synapse，或不帶選項執行 /save，在連線的機器上寫入原始 JSON。',
       savedOnHost: (path: string) => `已儲存到連線的機器：${path}`,
       exportRemote:
-        '/export 會從連線的機器打包智慧體，而連線的機器不是這台電腦。請在該機器上執行 `hermes profile export`。',
+        '/export 會從連線的機器打包智慧體，而連線的機器不是這台電腦。請在該機器上執行 `synapse profile export`。',
       importRemote:
-        '/import 會在連線的機器上安裝智慧體，而連線的機器不是這台電腦。請在該機器上執行 `hermes profile import <archive>`。',
-      historyHermes: '智慧體',
+        '/import 會在連線的機器上安裝智慧體，而連線的機器不是這台電腦。請在該機器上執行 `synapse profile import <archive>`。',
+      historySynapse: '智慧體',
       checkpointsDisabled: '此對話未啟用檢查點（在 config.yaml 中設定 checkpoints.enabled）。',
       backupUsage: '用法：/backup export [agent] | /backup import — /backup snapshot 需在終端機中執行'
     },
@@ -87,7 +87,7 @@ export const zhHantRedesign: RedesignOverlay = {
   },
   sendDiagnostics: {
     privacyNotice:
-      '這會將偵錯套件上傳到 Nous 內部儲存空間（並非公開貼上板）。內容包括系統資訊（作業系統、版本、服務商、已設定的 API 金鑰種類 — 絕不包含金鑰本身）以及完整的智慧體、Hermes 服務與桌面端日誌（每個最多 512 KB，很可能包含對話內容、工具輸出與檔案路徑）。上傳前會先遮罩機密資訊。僅 Nous 員工與獲准的 Discord 版主可檢視，14 天後自動刪除。'
+      '這會將偵錯套件上傳到 Nous 內部儲存空間（並非公開貼上板）。內容包括系統資訊（作業系統、版本、服務商、已設定的 API 金鑰種類 — 絕不包含金鑰本身）以及完整的智慧體、Synapse 服務與桌面端日誌（每個最多 512 KB，很可能包含對話內容、工具輸出與檔案路徑）。上傳前會先遮罩機密資訊。僅 Nous 員工與獲准的 Discord 版主可檢視，14 天後自動刪除。'
   },
   settings: {
     subpages: {
@@ -168,18 +168,18 @@ export const zhHantRedesign: RedesignOverlay = {
     uninstallSection: {
       options: {
         gui: {
-          description: '移除此桌面應用程式。Hermes 智慧體、你的設定和對話都會保留。',
+          description: '移除此桌面應用程式。Synapse 智慧體、你的設定和對話都會保留。',
           title: '僅解除安裝對話 GUI',
           consequence: '桌面對話 GUI（此應用程式及其資料）'
         },
         lite: {
           title: '解除安裝 GUI 與智慧體，保留資料',
-          description: '移除應用程式和 Hermes 智慧體，但保留設定、對話和機密，以便日後重新安裝。',
-          consequence: '對話 GUI 和 Hermes 智慧體（設定、對話和機密會保留）'
+          description: '移除應用程式和 Synapse 智慧體，但保留設定、對話和機密，以便日後重新安裝。',
+          consequence: '對話 GUI 和 Synapse 智慧體（設定、對話和機密會保留）'
         },
         full: {
           description: '移除應用程式、智慧體和所有使用者資料——設定、對話、例行任務、機密和日誌。',
-          consequence: '全部內容——對話 GUI、Hermes 智慧體，以及你的所有設定、對話、機密和日誌'
+          consequence: '全部內容——對話 GUI、Synapse 智慧體，以及你的所有設定、對話、機密和日誌'
         }
       }
     },
@@ -187,7 +187,7 @@ export const zhHantRedesign: RedesignOverlay = {
       channel: {
         backendTitle: '機器更新頻道',
         heldBody: (v: string) =>
-          `此版本比版本 ${v} 更新，且你的對話已在使用 ${v} 無法開啟的 Hermes 執行環境。在更新的版本發布前，Hermes 會維持目前版本。`
+          `此版本比版本 ${v} 更新，且你的對話已在使用 ${v} 無法開啟的 Synapse 執行環境。在更新的版本發布前，Synapse 會維持目前版本。`
       }
     },
     gateway: {
@@ -195,30 +195,30 @@ export const zhHantRedesign: RedesignOverlay = {
       unavailableTitle: '機器設定不可用',
       unavailableDesc: '桌面 IPC 橋接器未公開機器設定。',
       webappHostDesc:
-        'Webapp 一律在提供它的機器上執行。下方已儲存的連線是這台機器的清單，與 Hermes Desktop 應用程式共用；其他機器透過這台機器連線。',
+        'Webapp 一律在提供它的機器上執行。下方已儲存的連線是這台機器的清單，與 Synapse Desktop 應用程式共用；其他機器透過這台機器連線。',
       webappOauthPaste: {
         description: '如果登入分頁停在無法開啟的位址（此瀏覽器不在連線的機器上），請將該位址貼到這裡。'
       },
       webAccess: {
-        pendingOn: '已儲存。Hermes 重新啟動後將提供網頁應用程式。',
-        pendingOff: '已關閉，但 Hermes 在重新啟動前仍會繼續提供網頁應用程式。',
-        unavailableDetail: reason => `Hermes 無法提供網頁應用程式：${reason}`,
-        restartBusy: '已儲存。有對話正在進行，因此 Hermes 沒有重新啟動。對話結束後請選擇「重新啟動 Hermes」。',
-        restartFailed: '已儲存，但 Hermes 無法重新啟動。請選擇「重新啟動 Hermes」重試。',
-        restartFailedBecause: reason => `Hermes 無法重新啟動：${reason}`,
-        startTimedOut: 'Hermes 未能在 90 秒內提供網頁應用程式。',
-        stopTimedOut: 'Hermes 未能在 90 秒內停止提供網頁應用程式。',
+        pendingOn: '已儲存。Synapse 重新啟動後將提供網頁應用程式。',
+        pendingOff: '已關閉，但 Synapse 在重新啟動前仍會繼續提供網頁應用程式。',
+        unavailableDetail: reason => `Synapse 無法提供網頁應用程式：${reason}`,
+        restartBusy: '已儲存。有對話正在進行，因此 Synapse 沒有重新啟動。對話結束後請選擇「重新啟動 Synapse」。',
+        restartFailed: '已儲存，但 Synapse 無法重新啟動。請選擇「重新啟動 Synapse」重試。',
+        restartFailedBecause: reason => `Synapse 無法重新啟動：${reason}`,
+        startTimedOut: 'Synapse 未能在 90 秒內提供網頁應用程式。',
+        stopTimedOut: 'Synapse 未能在 90 秒內停止提供網頁應用程式。',
         startStages: {
-          restarting: '正在重新啟動 Hermes 以提供網頁應用程式。'
+          restarting: '正在重新啟動 Synapse 以提供網頁應用程式。'
         },
-        restartGateway: '重新啟動 Hermes'
+        restartGateway: '重新啟動 Synapse'
       },
       title: '機器連線',
-      intro: '預設使用本機。若此應用程式應在其他地方執行 Hermes，請使用遠端。連線一台機器即可探索其智慧體。',
+      intro: '預設使用本機。若此應用程式應在其他地方執行 Synapse，請使用遠端。連線一台機器即可探索其智慧體。',
       localTitle: '本機',
-      localDesc: '在這台電腦上執行的 Hermes。',
+      localDesc: '在這台電腦上執行的 Synapse。',
       cloudDesc: '為您代管，無需安裝。',
-      remoteDesc: '在您自己伺服器上執行的 Hermes。',
+      remoteDesc: '在您自己伺服器上執行的 Synapse。',
       sshDesc: '透過 SSH 連線到一台機器。',
       remoteTitle: '遠端機器',
       probing: '正在檢查此機器的驗證方式…',
@@ -230,7 +230,7 @@ export const zhHantRedesign: RedesignOverlay = {
       plainTextConfirmTitle: '以純文字儲存存取 Token？',
       keychainEncryptionDesc:
         '預設關閉。開啟後，存取 Token 與登入憑證將使用系統鑰匙圈（Keychain Access、GNOME Keyring 或 Windows DPAPI）加密——系統可能會要求授權或密碼。關閉時，它們以僅目前使用者可讀的一般檔案形式儲存。',
-      diagnosticsDesc: '在檔案管理員中顯示 desktop.log，Hermes 啟動失敗時很有用。',
+      diagnosticsDesc: '在檔案管理員中顯示 desktop.log，Synapse 啟動失敗時很有用。',
       incompleteTitle: '遠端機器設定不完整',
       restartingTitle: '正在重新連線機器',
       savedTitle: '機器設定已儲存',
@@ -240,8 +240,8 @@ export const zhHantRedesign: RedesignOverlay = {
       testFailed: '遠端機器測試失敗',
       applyFailed: '無法套用機器設定',
       saveFailed: '無法儲存機器設定',
-      webappHostTitle: 'Hermes 機器',
-      envOverrideTitle: '此連線由 Hermes 的啟動方式固定。',
+      webappHostTitle: 'Synapse 機器',
+      envOverrideTitle: '此連線由 Synapse 的啟動方式固定。',
       plainTextConfirmDesc:
         '在此機器上找不到作業系統的金鑰環服務，因此 Token 將以未加密的純文字儲存在應用程式的連線設定檔中，以該使用者身分執行的任何處理程序皆可讀取。請安裝或啟用系統鑰匙圈（Linux 上為 GNOME Keyring 或 KWallet）以進行加密儲存。',
       plainTextStoredDesc:
@@ -297,10 +297,10 @@ export const zhHantRedesign: RedesignOverlay = {
           pluginDisabled: 'Advanced Delegation 已安裝，但此智慧體尚未啟用它。',
           modeFailed: '無法變更子智慧體路由',
           loadFailed: '無法載入子智慧體路由',
-          blockedDetail: '此模式已儲存，因此 Hermes 會拒絕每個子智慧體，而不是悄悄改用預設。',
+          blockedDetail: '此模式已儲存，因此 Synapse 會拒絕每個子智慧體，而不是悄悄改用預設。',
           blockedMissing: '安裝 Advanced Delegation 之前，子智慧體不會啟動。',
           blockedDisabled: '為此智慧體開啟 Advanced Delegation 之前，子智慧體不會啟動。',
-          blockedNotLoaded: 'Hermes 載入 Advanced Delegation 之前，子智慧體不會啟動。重新啟動 Hermes 以完成。',
+          blockedNotLoaded: 'Synapse 載入 Advanced Delegation 之前，子智慧體不會啟動。重新啟動 Synapse 以完成。',
           blockedUnavailable: label => `${label} 能在此處執行之前，子智慧體不會啟動。其外掛回報無法執行。`,
           blockedUnregistered: name => `安裝並開啟提供「${name}」的外掛之前，子智慧體不會啟動。`,
           modelRoutesEmpty: '尚無路由。新增路由之前，子智慧體會使用主智慧體的模型。',
@@ -329,7 +329,7 @@ export const zhHantRedesign: RedesignOverlay = {
           message: '你的工作階段已登出。請從「設定 → 機器」重新登入。'
         },
         transport: {
-          message: '帳單請求在到達 Hermes 前失敗。'
+          message: '帳單請求在到達 Synapse 前失敗。'
         }
       }
     },
@@ -362,7 +362,7 @@ export const zhHantRedesign: RedesignOverlay = {
     },
     fieldDescriptions: {
       'browser.useRealProfile':
-        '本機瀏覽會使用你的真實登入狀態。Hermes 會將預設瀏覽器的設定（Cookie、登入資訊與偏好）複製成受管理的快照，再以內建的 Chromium 驅動它——不會直接開啟你正在使用的設定檔，且每次執行都會從目前的設定檔重新整理副本。設定雲端瀏覽器後端時，也允許智慧體視需要開啟本機真實設定檔工作階段。僅支援 Chromium 系瀏覽器（Chrome、Edge、Brave、Brave Origin、Chromium）；若預設瀏覽器並非 Chromium 系，會顯示明確錯誤。預設關閉。',
+        '本機瀏覽會使用你的真實登入狀態。Synapse 會將預設瀏覽器的設定（Cookie、登入資訊與偏好）複製成受管理的快照，再以內建的 Chromium 驅動它——不會直接開啟你正在使用的設定檔，且每次執行都會從目前的設定檔重新整理副本。設定雲端瀏覽器後端時，也允許智慧體視需要開啟本機真實設定檔工作階段。僅支援 Chromium 系瀏覽器（Chrome、Edge、Brave、Brave Origin、Chromium）；若預設瀏覽器並非 Chromium 系，會顯示明確錯誤。預設關閉。',
       model: '除非你在輸入框選擇其他模型，否則新對話會使用此模型。',
       'display.personality': '新對話的預設助手風格。',
       'memory.memoryEnabled': '儲存有助於未來對話的持久記憶。',
@@ -394,7 +394,7 @@ export const zhHantRedesign: RedesignOverlay = {
       halfAgentIn: (profile: string) => `智慧體 ${profile}`,
       pageBlurb: '外掛可以擴充本應用程式、智慧體，或兩者 — 每一部分都有自己的開關。',
       autoUpdateTip: (hours: number) =>
-        `Hermes 檢查時（每 ${hours} 小時）自動套用外掛更新。更新後的程式碼會在新對話中載入。`
+        `Synapse 檢查時（每 ${hours} 小時）自動套用外掛更新。更新後的程式碼會在新對話中載入。`
     },
     remotePluginHint: '在此智慧體所屬的機器上開啟它以管理外掛。外掛安裝使用已連線的機器。',
     openAgentSettings: '智慧體設定',
@@ -428,11 +428,11 @@ export const zhHantRedesign: RedesignOverlay = {
     },
     gatewayRunning: '訊息服務執行中',
     gatewayStopped: '訊息服務已停止',
-    restartGateway: '重新啟動 Hermes',
-    gatewayRestartFailed: 'Hermes 重新啟動失敗。',
-    sharedGatewayRestartTitle: '為所有智慧體重新啟動 Hermes？',
+    restartGateway: '重新啟動 Synapse',
+    gatewayRestartFailed: 'Synapse 重新啟動失敗。',
+    sharedGatewayRestartTitle: '為所有智慧體重新啟動 Synapse？',
     sharedGatewayRestartDescription: bots => `此裝置上的所有智慧體都會重新連線：${bots}`,
-    sharedGatewayRestarted: count => `共用 Hermes 已重新啟動（${count} 個智慧體）`,
+    sharedGatewayRestarted: count => `共用 Synapse 已重新啟動（${count} 個智慧體）`,
     searchPlaceholder: '搜尋對話、檢視和動作',
     goToSession: '前往對話',
     archivedChats: '已封存對話',
@@ -454,34 +454,34 @@ export const zhHantRedesign: RedesignOverlay = {
     exportSession: '匯出對話',
     deleteSession: '刪除對話',
     noSessions: '尚無對話。',
-    hermesActiveSessions: (version, count) => `Hermes ${version} · 活躍對話 ${count}`,
+    synapseActiveSessions: (version, count) => `Synapse ${version} · 活躍對話 ${count}`,
     statSessions: '對話'
   },
   messaging: {
     states: {
       gateway_stopped: '訊息服務已停止'
     },
-    hintPendingRestart: '在狀態列重新啟動 Hermes 以套用此變更。',
-    sharedListenerUrl: '透過共享 Hermes 監聽器提供，位址為',
-    hintGatewayStopped: '在狀態列啟動 Hermes 以建立連線。',
+    hintPendingRestart: '在狀態列重新啟動 Synapse 以套用此變更。',
+    sharedListenerUrl: '透過共享 Synapse 監聽器提供，位址為',
+    hintGatewayStopped: '在狀態列啟動 Synapse 以建立連線。',
     gatewayStopped: '訊息服務已停止',
-    restartToApply: '此變更將在 Hermes 重新啟動後生效。',
-    restartToReconnect: '新憑證將在 Hermes 重新啟動後生效。',
-    appliedLive: '已套用到執行中的 Hermes。',
-    connectingLive: '執行中的 Hermes 正在使用新憑證連線。',
-    restartNeeded: '已儲存。請重新啟動 Hermes 以套用新設定。',
-    restartFailedManual: 'Hermes 重新啟動失敗 — 請手動重新啟動並檢查 Hermes 日誌。',
+    restartToApply: '此變更將在 Synapse 重新啟動後生效。',
+    restartToReconnect: '新憑證將在 Synapse 重新啟動後生效。',
+    appliedLive: '已套用到執行中的 Synapse。',
+    connectingLive: '執行中的 Synapse 正在使用新憑證連線。',
+    restartNeeded: '已儲存。請重新啟動 Synapse 以套用新設定。',
+    restartFailedManual: 'Synapse 重新啟動失敗 — 請手動重新啟動並檢查 Synapse 日誌。',
     relayLink: {
       intro: (platform: string) =>
-        `${platform} 透過共用的 Hermes 機器人連到這個智慧體。連結你的 ${platform} 帳號，再傳訊息給機器人就能和智慧體對話。`,
+        `${platform} 透過共用的 Synapse 機器人連到這個智慧體。連結你的 ${platform} 帳號，再傳訊息給機器人就能和智慧體對話。`,
       linked: (platform: string) => `${platform} 帳號已連結。傳訊息給機器人就能和智慧體對話。`,
       managedNote: (platform: string) =>
-        `此執行個體的訊息由 Team Gateway 承載，因此 Hermes 每次啟動都會關閉 ${platform} 的直接連線。若要與中繼同時使用，請在 Hermes 環境中設定 GATEWAY_RELAY_ALLOW_DIRECT_PLATFORMS=true（直接連線會使執行個體無法縮減到零，並可能重複傳遞訊息）。`,
+        `此執行個體的訊息由 Team Gateway 承載，因此 Synapse 每次啟動都會關閉 ${platform} 的直接連線。若要與中繼同時使用，請在 Synapse 環境中設定 GATEWAY_RELAY_ALLOW_DIRECT_PLATFORMS=true（直接連線會使執行個體無法縮減到零，並可能重複傳遞訊息）。`,
       managedIntro: '此智慧體的帳號在 Nous Portal 中連結。'
     },
     telegramQr: {
-      savedRestarting: 'Telegram 已儲存；Hermes 正在重新啟動…',
-      savedRestartFailed: detail => `Telegram 已儲存；Hermes 重新啟動失敗${detail}`
+      savedRestarting: 'Telegram 已儲存；Synapse 正在重新啟動…',
+      savedRestartFailed: detail => `Telegram 已儲存；Synapse 重新啟動失敗${detail}`
     },
     fieldCopy: {
       DISCORD_HOME_CHANNEL: {
@@ -505,12 +505,12 @@ export const zhHantRedesign: RedesignOverlay = {
     exported: '智慧體已匯出',
     failedImport: '匯入智慧體失敗',
     failedExport: '匯出智慧體失敗',
-    exportNeedsHost: name => `瀏覽器無法儲存智慧體封存檔。請在執行 Hermes 的機器上執行：hermes profile export ${name}`,
+    exportNeedsHost: name => `瀏覽器無法儲存智慧體封存檔。請在執行 Synapse 的機器上執行：synapse profile export ${name}`,
     allProfiles: '全部智慧體',
     showAllProfiles: '顯示全部智慧體',
     manageProfiles: '管理智慧體…',
     remoteOverride: {
-      description: '此智慧體的對話將在你指定的遠端 Hermes 上執行，而不是這台電腦。',
+      description: '此智慧體的對話將在你指定的遠端 Synapse 上執行，而不是這台電腦。',
       collisionWarning: (label: string) => `設定中已存在名為「${label}」的機器。此智慧體的連線是獨立的，不會變更它。`,
       confirmTitle: '將此智慧體連線至遠端機器？',
       savedTitle: '智慧體已連線',
@@ -521,7 +521,7 @@ export const zhHantRedesign: RedesignOverlay = {
       authFailedTitle: '遠端機器拒絕了已儲存的權杖'
     },
     defaultProfile: '預設智慧體',
-    defaultDescription: '用於 Hermes 啟動和新建對話。現有對話仍保留在各自的智慧體中。',
+    defaultDescription: '用於 Synapse 啟動和新建對話。現有對話仍保留在各自的智慧體中。',
     failedSetDefault: '無法設定預設智慧體',
     noProfiles: '尚無智慧體。',
     selectPrompt: '選擇一個智慧體以檢視其詳細資訊。',
@@ -544,8 +544,8 @@ export const zhHantRedesign: RedesignOverlay = {
     failedCreate: '建立智慧體失敗',
     failedRename: '重新命名智慧體失敗',
     fleet: {
-      localDevice: '此裝置（本機後端——若未安裝 Hermes 則會安裝，否則開啟新的對話）',
-      installDeviceDesc: '這會在本機安裝 Hermes，然後在這台電腦上開啟新的對話。確認之前不會開始安裝。'
+      localDevice: '此裝置（本機後端——若未安裝 Synapse 則會安裝，否則開啟新的對話）',
+      installDeviceDesc: '這會在本機安裝 Synapse，然後在這台電腦上開啟新的對話。確認之前不會開始安裝。'
     },
     created: '智慧體已建立',
     renamed: '智慧體已重新命名',
@@ -664,7 +664,7 @@ export const zhHantRedesign: RedesignOverlay = {
       '/learn': '從你描述的任何內容（目錄、URL、此對話、筆記）學習可重用的技能',
       '/model': '切換此對話的模型'
     },
-    queueLostDiscardTip: 'Hermes 在該回合進行中重新啟動，無法完成。捨棄後其後的排隊回合將繼續執行。',
+    queueLostDiscardTip: 'Synapse 在該回合進行中重新啟動，無法完成。捨棄後其後的排隊回合將繼續執行。',
     newSessionPlaceholders: [
       '我們要建立什麼？',
       '給智慧體一個任務',
@@ -695,19 +695,19 @@ export const zhHantRedesign: RedesignOverlay = {
   },
   updates: {
     bundleOutOfSyncDesc:
-      'Hermes 執行環境已更新,但桌面應用程式本身仍是舊建置——在應用程式更新之前,新的介面功能(如智慧體模式)不會顯示。請執行下方的更新以重新建置應用程式。如果此警告仍未消除,請從最新的桌面安裝程式重新安裝。',
-    bundleSwapPendingDesc: '更新後的應用程式已安裝完成，只需重新啟動 Hermes 即可載入新版本。對話和設定不會受到影響。',
+      'Synapse 執行環境已更新,但桌面應用程式本身仍是舊建置——在應用程式更新之前,新的介面功能(如智慧體模式)不會顯示。請執行下方的更新以重新建置應用程式。如果此警告仍未消除,請從最新的桌面安裝程式重新安裝。',
+    bundleSwapPendingDesc: '更新後的應用程式已安裝完成，只需重新啟動 Synapse 即可載入新版本。對話和設定不會受到影響。',
     applyStatus: {
-      noReturn: '後端未恢復連線。更新可能未完成——請檢查執行 Hermes 的機器。'
+      noReturn: '後端未恢復連線。更新可能未完成——請檢查執行 Synapse 的機器。'
     }
   },
   install: {
-    setupChoiceDesc: '將此應用程式連線至已執行 Hermes 的機器，或在這台電腦上本機安裝 Hermes。',
-    remoteSetupDesc: '輸入機器 URL。Hermes Desktop 會偵測需要權杖還是瀏覽器登入。',
+    setupChoiceDesc: '將此應用程式連線至已執行 Synapse 的機器，或在這台電腦上本機安裝 Synapse。',
+    remoteSetupDesc: '輸入機器 URL。Synapse Desktop 會偵測需要權杖還是瀏覽器登入。',
     remoteUrlTitle: '機器 URL',
-    remoteUrlDesc: '使用 Hermes 機器的基礎 URL；遠端位址請包含 https://。',
+    remoteUrlDesc: '使用 Synapse 機器的基礎 URL；遠端位址請包含 https://。',
     probing: '正在偵測機器驗證方式...',
-    probeError: '無法連線到該 Hermes 機器。',
+    probeError: '無法連線到該 Synapse 機器。',
     authNeedsOauth: provider => `測試此機器前請先使用 ${provider} 登入。`,
     enterUrlFirst: '請先輸入機器 URL。',
     tokenDesc: '貼上遠端機器 .env 檔案中的工作階段權杖。',
@@ -720,7 +720,7 @@ export const zhHantRedesign: RedesignOverlay = {
       gateway: '機器',
       reconnectGateway: '重新連線機器',
       machineSettings: '機器',
-      restartTitle: '在這台機器上重新啟動 Hermes？',
+      restartTitle: '在這台機器上重新啟動 Synapse？',
       switchToMachine: '切換到這台機器',
       restartBody: '這台機器上正在執行的回覆會停止。幾秒後它會恢復並自動重新連線。'
     },
@@ -750,7 +750,7 @@ export const zhHantRedesign: RedesignOverlay = {
     terminalGatewayRemovedBody: '此終端機所在的機器已被移除，無法重新開啟。請關閉此分頁。',
     terminalGatewayNoShellBody: '此機器不提供 Shell 存取，此終端機無法重新開啟。請關閉此分頁。',
     terminalGatewayTooOldBody:
-      '此機器上的 Hermes 版本太舊，不支援遠端終端機。請在那裡更新 Hermes，然後開啟新的終端機。',
+      '此機器上的 Synapse 版本太舊，不支援遠端終端機。請在那裡更新 Synapse，然後開啟新的終端機。',
     terminalGatewayUnresolvedBody: 'Desktop 無法載入已儲存的機器，此終端機暫時無法開啟。載入完成後會自動開啟。',
     addToChat: '新增至對話'
   },
@@ -795,7 +795,7 @@ export const zhHantRedesign: RedesignOverlay = {
         },
         session_read_only: {
           title: '此對話為唯讀',
-          body: '它是 Hermes 只能顯示、無法繼續的已儲存歷史記錄，因此你的訊息未被執行。請開始新的對話後再傳送。'
+          body: '它是 Synapse 只能顯示、無法繼續的已儲存歷史記錄，因此你的訊息未被執行。請開始新的對話後再傳送。'
         },
         workspace_unavailable: {
           title: '此對話的資料夾已不存在',
@@ -807,11 +807,11 @@ export const zhHantRedesign: RedesignOverlay = {
         },
         agent_init_failed: {
           title: '無法開始此對話',
-          body: provider => `Hermes 無法為此對話連線到 ${provider}。請重試；若持續失敗，請在設定中檢查服務商。`
+          body: provider => `Synapse 無法為此對話連線到 ${provider}。請重試；若持續失敗，請在設定中檢查服務商。`
         },
         SESSION_NOT_OWNED: {
           title: '對話已在別處開啟',
-          body: '此對話已在另一個 Hermes 視窗或終端機中開啟。請在這裡開始新的對話，或先在那裡關閉它。'
+          body: '此對話已在另一個 Synapse 視窗或終端機中開啟。請在這裡開始新的對話，或先在那裡關閉它。'
         },
         free_tier_disabled: {
           title: '登入以繼續對話',
@@ -837,15 +837,15 @@ export const zhHantRedesign: RedesignOverlay = {
     },
     approval: {
       access: {
-        alwaysDescription: '此資料夾將加入此智慧體的沙箱。Hermes 在任何對話中都不會再詢問。'
+        alwaysDescription: '此資料夾將加入此智慧體的沙箱。Synapse 在任何對話中都不會再詢問。'
       },
       network: {
-        alwaysDescription: '此網站將加入此智慧體的允許網站。Hermes 在任何對話中都不會再詢問。'
+        alwaysDescription: '此網站將加入此智慧體的允許網站。Synapse 在任何對話中都不會再詢問。'
       },
       gatewayDisconnected: '機器未連線',
       allowSession: '允許本對話',
       alwaysDescription: pattern =>
-        `這會將「${pattern}」模式加入永久允許清單（~/.hermes/config.yaml）。智慧體對類似指令將不再詢問，包括目前對話和未來對話。`
+        `這會將「${pattern}」模式加入永久允許清單（~/.synapse/config.yaml）。智慧體對類似指令將不再詢問，包括目前對話和未來對話。`
     },
     clarify: {
       gatewayDisconnected: '機器未連線',
@@ -892,11 +892,11 @@ export const zhHantRedesign: RedesignOverlay = {
     noProfileNamed: (target, available) => `沒有名為「${target}」的智慧體。可用的：${available}`,
     newChatsProfile: name => `新對話將使用智慧體 ${name}。`,
     setProfileFailed: '無法切換智慧體',
-    resumeStrandedBody: '與此對話的連線失敗，自動重試已停止。請確認 Hermes 正在該機器上執行，然後重試。',
+    resumeStrandedBody: '與此對話的連線失敗，自動重試已停止。請確認 Synapse 正在該機器上執行，然後重試。',
     poolSlotTimeoutBody:
       '同時執行的智慧體過多，已達此電腦的上限。請在「設定」→「進階」中提高上限，或等待其中一個完成後重試。',
     handoff: {
-      timedOut: '等待 Hermes 逾時。`hermes gateway` 是否正在執行？'
+      timedOut: '等待 Synapse 逾時。`synapse gateway` 是否正在執行？'
     },
     sessionUnavailable: '對話不可用',
     createSessionFailed: '無法建立新對話',
@@ -946,7 +946,7 @@ export const zhHantRedesign: RedesignOverlay = {
   firstRun: {
     guide: {
       upgradeRequired:
-        '此機器上的 Hermes 需要更新才能進行無對話設定。請在該機器上執行 hermes update，重新啟動 Hermes，然後重試。你的對話保持不變。',
+        '此機器上的 Synapse 需要更新才能進行無對話設定。請在該機器上執行 synapse update，重新啟動 Synapse，然後重試。你的對話保持不變。',
       intro: '完成幾項可選的偏好設定後，即可開始正常對話。設定過程不會建立對話。'
     },
     intro: {
@@ -964,7 +964,7 @@ export const zhHantRedesign: RedesignOverlay = {
     emptyHelp: '此機器上的 Claude Code 和 Codex 對話將顯示在這裡。',
     searchHelp: '嘗試其他標題或資料夾，或載入更多對話。',
     more: '載入更多對話',
-    chooseHelp: '選擇對話，在匯入 Hermes 前查看歷程記錄。'
+    chooseHelp: '選擇對話，在匯入 Synapse 前查看歷程記錄。'
   },
   titlebar: {
     searchTitle: '搜尋對話、檢視和動作',

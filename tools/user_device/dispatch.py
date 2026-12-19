@@ -29,11 +29,11 @@ from tools.user_device.machines import list_agent_machines, ssh_machine_override
 from tools.user_device.routes import CallGrant, DeviceRequestError, current_call
 
 NOT_CONNECTED_ERROR = (
-    "The user's computer is not connected right now: the Hermes Desktop app with \"Execution on this "
+    "The user's computer is not connected right now: the Synapse Desktop app with \"Execution on this "
     "computer\" turned on must be open and connected to this chat. Ask the user to open it, or use "
     "device=\"agent\".")
 WITHDRAWN_ERROR = (
-    "The user turned off \"Execution on this computer\" for you in the Hermes Desktop app, so nothing can run on "
+    "The user turned off \"Execution on this computer\" for you in the Synapse Desktop app, so nothing can run on "
     "their computer right now. Tell them they can turn it back on with the This computer switch on your "
     "agent's page in the app, or use device=\"agent\".")
 _AUTHORIZE_TIMEOUT_S = 600  # an older app's Ask-every-time card waits for the person
@@ -111,7 +111,7 @@ def _authorize(route, name: str, args: dict, tool_call_id, cancelled=is_interrup
     grant = answer.get("grant") if isinstance(answer, dict) else None
     if not grant or answer.get("denied"):
         reason = (answer or {}).get("reason") if isinstance(answer, dict) else None
-        why = (" because \"Execution on this computer\" is turned off for you in the Hermes Desktop app" if reason == "off"
+        why = (" because \"Execution on this computer\" is turned off for you in the Synapse Desktop app" if reason == "off"
                else f" ({reason})" if reason else "")
         raise _Refused(
             f"The user declined to let you {summary[:1].lower()}{summary[1:]} on their computer{why}. "

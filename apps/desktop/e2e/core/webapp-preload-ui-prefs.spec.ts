@@ -7,8 +7,8 @@ import { DISCOVERY_SPLASHES_SEEN } from '../ui-preferences-seed'
 
 import { composer, DESKTOP_ROOT, webappLaunchLink, withWebapp } from './harness'
 
-const SKIN_KEY = 'hermes-desktop-theme-v2'
-const FAVORITES_KEY = 'hermes.desktop.favorite-models'
+const SKIN_KEY = 'synapse-desktop-theme-v2'
+const FAVORITES_KEY = 'synapse.desktop.favorite-models'
 const UI_PREFS_DELAY_MS = 1000
 
 interface ManifestEntry {
@@ -78,7 +78,7 @@ function readMainManifestAssets(): { lazyHighlighterFiles: string[]; mainCss: st
 test('Webapp preloads main bundle during ui-preferences boot, downloads assets once, hydrates before eval, and sends one GET /api/ui-preferences', async () => {
   await withWebapp('preload-ui-prefs', async (sandbox, _provider, browser) => {
     fs.writeFileSync(
-      path.join(sandbox.hermesHome, 'ui-preferences.json'),
+      path.join(sandbox.synapseHome, 'ui-preferences.json'),
       JSON.stringify({
         generation: 'e2e-preload-gen',
         revision: 3,
@@ -124,7 +124,7 @@ test('Webapp preloads main bundle during ui-preferences boot, downloads assets o
 
         let desktopBridge: unknown = undefined
 
-        Object.defineProperty(window, 'hermesDesktop', {
+        Object.defineProperty(window, 'synapseDesktop', {
           configurable: true,
           get() {
             return desktopBridge
@@ -140,8 +140,8 @@ test('Webapp preloads main bundle during ui-preferences boot, downloads assets o
 
         const observer = new MutationObserver(records => {
           for (const record of records) {
-            if (record.attributeName === 'data-hermes-theme' && record.target === document.documentElement) {
-              const value = document.documentElement.dataset.hermesTheme
+            if (record.attributeName === 'data-synapse-theme' && record.target === document.documentElement) {
+              const value = document.documentElement.dataset.synapseTheme
 
               if (value) {
                 probe.observedThemes.push(value)
@@ -151,7 +151,7 @@ test('Webapp preloads main bundle during ui-preferences boot, downloads assets o
         })
 
         observer.observe(document, {
-          attributeFilter: ['data-hermes-theme'],
+          attributeFilter: ['data-synapse-theme'],
           attributes: true,
           subtree: true
         })
@@ -209,14 +209,14 @@ test('Webapp preloads main bundle during ui-preferences boot, downloads assets o
 
     const probe = await page.evaluate(
       ({ favoritesKey }) => ({
-        currentTheme: document.documentElement.dataset.hermesTheme ?? null,
+        currentTheme: document.documentElement.dataset.synapseTheme ?? null,
         favorites: window.localStorage.getItem(favoritesKey),
         probe: (window as unknown as Record<string, unknown>).__e2ePreloadProbe as {
           bridgeInstalledAt: null | number
           hydratedAt: null | number
           observedThemes: string[]
         },
-        snapshot: (window as unknown as { hermesDesktop?: { uiPreferences?: { snapshot?: unknown } } }).hermesDesktop
+        snapshot: (window as unknown as { synapseDesktop?: { uiPreferences?: { snapshot?: unknown } } }).synapseDesktop
           ?.uiPreferences?.snapshot
       }),
       { favoritesKey: FAVORITES_KEY }

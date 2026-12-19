@@ -120,8 +120,8 @@ def make_startup_runner(tmp_path):
 
 
 def patch_startup_side_effects(monkeypatch, tmp_path):
-    monkeypatch.setattr(gateway_run, "_hermes_home", tmp_path)
-    monkeypatch.setattr("hermes_cli.plugins.discover_plugins", lambda: None)
+    monkeypatch.setattr(gateway_run, "_synapse_home", tmp_path)
+    monkeypatch.setattr("synapse_cli.plugins.discover_plugins", lambda: None)
     monkeypatch.setattr("agent.shell_hooks.register_from_config", lambda *args, **kwargs: None)
     monkeypatch.setattr("terminal_backends.process_registry.process_registry.recover_from_checkpoint", lambda: 0)
 
@@ -172,13 +172,13 @@ def _patch_aborted_startup(monkeypatch, runner_cls):
     monkeypatch.setattr("gateway.status.remove_pid_file", lambda: None)
     monkeypatch.setattr("gateway.status.release_gateway_runtime_lock", lambda: None)
     monkeypatch.setattr("tools.skills_sync.sync_skills", lambda quiet=True: None)
-    monkeypatch.setattr("hermes_logging.setup_logging", lambda hermes_home, mode: None)
+    monkeypatch.setattr("synapse_logging.setup_logging", lambda synapse_home, mode: None)
     monkeypatch.setattr("gateway.run.GatewayRunner", runner_cls)
 
 
 @pytest.mark.asyncio
 async def test_start_gateway_does_not_start_cron_after_aborted_startup(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     cron_started = False
     export_shutdown_calls = 0
 
@@ -190,8 +190,8 @@ async def test_start_gateway_does_not_start_cron_after_aborted_startup(tmp_path,
     class AbortedStartupRunner:
         def __init__(self, config):
             from gateway.session import SessionStore
-            from hermes_constants import get_hermes_home
-            self.session_store = SessionStore(get_hermes_home() / 'sessions', config)
+            from synapse_constants import get_synapse_home
+            self.session_store = SessionStore(get_synapse_home() / 'sessions', config)
             self.persistence = self.session_store.persistence
             self._session_db = self.persistence
             self._draining = False
@@ -236,14 +236,14 @@ async def test_start_gateway_preserves_service_restart_fallback_after_aborted_st
     tmp_path, monkeypatch
 ):
     """A legacy service restart without an explicit exit code still exits with EX_TEMPFAIL."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     cron_started = False
 
     class AbortedStartupRunner:
         def __init__(self, config):
             from gateway.session import SessionStore
-            from hermes_constants import get_hermes_home
-            self.session_store = SessionStore(get_hermes_home() / 'sessions', config)
+            from synapse_constants import get_synapse_home
+            self.session_store = SessionStore(get_synapse_home() / 'sessions', config)
             self.persistence = self.session_store.persistence
             self._session_db = self.persistence
             self._draining = False
@@ -295,15 +295,15 @@ async def test_start_gateway_classifies_startup_signal_exit(
     tmp_path, monkeypatch, unexpected_signal, expected_success
 ):
     """A startup SIGTERM is restartable unless a planned-stop marker classified it as intentional."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     signal_state = None
     cron_started = False
 
     class AbortedStartupRunner:
         def __init__(self, config):
             from gateway.session import SessionStore
-            from hermes_constants import get_hermes_home
-            self.session_store = SessionStore(get_hermes_home() / 'sessions', config)
+            from synapse_constants import get_synapse_home
+            self.session_store = SessionStore(get_synapse_home() / 'sessions', config)
             self.persistence = self.session_store.persistence
             self._session_db = self.persistence
             self._draining = False
@@ -382,7 +382,7 @@ async def test_failure_exit_still_stops_cron_housekeeping_and_mcp(monkeypatch, s
 
     monkeypatch.setattr(gateway_run, "_await_thread_exit", observe_drain)
     monkeypatch.setattr(gateway_run, "_stop_cron_provider", stopped.append)
-    monkeypatch.setattr("hermes_cli.nous_auth_keepalive.stop_nous_auth_keepalive", lambda: None)
+    monkeypatch.setattr("synapse_cli.nous_auth_keepalive.stop_nous_auth_keepalive", lambda: None)
     boot = object()
     live_provider, live_thread = (object(), threading.Thread()) if swapped else (boot, threads[0])
     runner = MagicMock(should_exit_with_failure=True, exit_reason="boom", exit_code=None,

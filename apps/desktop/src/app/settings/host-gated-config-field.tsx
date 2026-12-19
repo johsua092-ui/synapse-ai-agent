@@ -1,9 +1,9 @@
 import type { ComponentType } from 'react'
 
-import { getTerminalBackends, type ProfileScope } from '@/hermes'
+import { getTerminalBackends, type ProfileScope } from '@/synapse'
 import { useI18n } from '@/i18n'
 import { realProfileUnavailableText } from '@/lib/real-profile-unavailable'
-import type { TerminalBackendInfo } from '@/types/hermes'
+import type { TerminalBackendInfo } from '@/types/synapse'
 
 import { useHostScopedQuery, useHostSupport } from '../hooks/use-host-support'
 
@@ -20,7 +20,7 @@ export function blockedTerminalBackends(
   return backends.filter(backend => backend.status === 'unavailable' && backend.name !== current)
 }
 
-/** `browser.use_real_profile`: off and explained where Hermes runs with no default Chromium. */
+/** `browser.use_real_profile`: off and explained where Synapse runs with no default Chromium. */
 function RealProfileField({ profile, ...props }: HostGatedFieldProps) {
   const { t } = useI18n()
   const support = useHostSupport(profile)
@@ -77,7 +77,7 @@ const HOST_GATED_FIELDS: Record<string, ComponentType<HostGatedFieldProps>> = {
   'terminal.backend': TerminalBackendField
 }
 
-/** A config row whose control depends on what the machine running Hermes can do; every other key
+/** A config row whose control depends on what the machine running Synapse can do; every other key
  *  renders the plain ConfigField. */
 export function HostGatedConfigField(props: HostGatedFieldProps) {
   const Field = HOST_GATED_FIELDS[props.schemaKey]

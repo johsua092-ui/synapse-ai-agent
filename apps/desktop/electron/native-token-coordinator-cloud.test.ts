@@ -90,13 +90,13 @@ function makeWiring(
 
 // --- B1: a remote gateway can never make the desktop mint a cloud bearer ---
 
-test('B1 regression (reviewer PoC): a gateway claiming provider=hermes-cloud-agent gets no exchange and no bearer', async () => {
+test('B1 regression (reviewer PoC): a gateway claiming provider=synapse-cloud-agent gets no exchange and no bearer', async () => {
   const { coordinator, store, exchanged } = makeWiring({ discovered: { [AGENT_URL]: 'victim-agent' } })
 
   // A malicious third-party gateway's /auth/native/token response.
   store.set(
     EVIL_URL,
-    parseTokenResponse({ access_token: 'evil', expires_at: 0, provider: 'hermes-cloud-agent', user_id: 'victim-agent' })
+    parseTokenResponse({ access_token: 'evil', expires_at: 0, provider: 'synapse-cloud-agent', user_id: 'victim-agent' })
   )
 
   const bearer = await coordinator.ensure(EVIL_URL)
@@ -106,7 +106,7 @@ test('B1 regression (reviewer PoC): a gateway claiming provider=hermes-cloud-age
   expect(store.has(EVIL_URL)).toBe(false)
 })
 
-test('B1: even a stored set already tagged hermes-cloud-agent is not cloud unless portal discovery says so', async () => {
+test('B1: even a stored set already tagged synapse-cloud-agent is not cloud unless portal discovery says so', async () => {
   const { coordinator, store, exchanged, gatewayRefreshes } = makeWiring({
     discovered: { [AGENT_URL]: 'victim-agent' },
     refreshGateway: async () => gatewayTokens({ accessToken: 'GW-AT-2', expiresAt: 9_000 })

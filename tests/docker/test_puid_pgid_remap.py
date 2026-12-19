@@ -2,8 +2,8 @@
 
 Build the real image and verify the actual runtime behavior:
 
-  1. PUID/PGID env vars remap the hermes user UID/GID at boot
-  2. HERMES_UID/HERMES_GID take precedence over PUID/PGID aliases
+  1. PUID/PGID env vars remap the synapse user UID/GID at boot
+  2. SYNAPSE_UID/SYNAPSE_GID take precedence over PUID/PGID aliases
   3. NAS-style low UIDs (99:100) are accepted and remapped
   4. Invalid UIDs are rejected
   5. The remapped user can write to the data volume
@@ -14,28 +14,28 @@ import secrets
 
 from tests.docker.conftest import docker_exec, docker_exec_sh, poll_container, start_container
 
-def test_puid_pgid_remaps_hermes_user(
+def test_puid_pgid_remaps_synapse_user(
     built_image: str, container_name: str,
 ) -> None:
-    """PUID=1000 PGID=1000 must remap the hermes user to UID 1000."""
+    """PUID=1000 PGID=1000 must remap the synapse user to UID 1000."""
     start_container(built_image, container_name, "PUID=1000", "PGID=1000")
 
     r = docker_exec_sh(
         container_name,
-        "id -u hermes",
+        "id -u synapse",
         timeout=10,
     )
     assert r.stdout.strip() == "1000", (
-        f"expected hermes UID 1000 after PUID remap, got: {r.stdout.strip()}"
+        f"expected synapse UID 1000 after PUID remap, got: {r.stdout.strip()}"
     )
 
     r = docker_exec_sh(
         container_name,
-        "id -g hermes",
+        "id -g synapse",
         timeout=10,
     )
     assert r.stdout.strip() == "1000", (
-        f"expected hermes GID 1000 after PGID remap, got: {r.stdout.strip()}"
+        f"expected synapse GID 1000 after PGID remap, got: {r.stdout.strip()}"
     )
 
     # The remapped user must still be able to write to the data volume.
@@ -45,7 +45,7 @@ def test_puid_pgid_remaps_hermes_user(
         timeout=10,
     )
     assert "WRITE_OK" in r.stdout, (
-        f"hermes user cannot write to /opt/data after remap: {r.stdout}"
+        f"synapse user cannot write to /opt/data after remap: {r.stdout}"
     )
 
 def test_nas_low_uid_accepted(
@@ -54,20 +54,20 @@ def test_nas_low_uid_accepted(
     """NAS-style low UIDs (99:100, common on Unraid) must be accepted."""
     start_container(built_image, container_name, "PUID=99", "PGID=100")
 
-    r = docker_exec_sh(container_name, "id -u hermes", timeout=10)
+    r = docker_exec_sh(container_name, "id -u synapse", timeout=10)
     assert r.stdout.strip() == "99", (
-        f"expected hermes UID 99, got: {r.stdout.strip()}"
+        f"expected synapse UID 99, got: {r.stdout.strip()}"
     )
 
-    r = docker_exec_sh(container_name, "id -g hermes", timeout=10)
+    r = docker_exec_sh(container_name, "id -g synapse", timeout=10)
     assert r.stdout.strip() == "100", (
-        f"expected hermes GID 100, got: {r.stdout.strip()}"
+        f"expected synapse GID 100, got: {r.stdout.strip()}"
     )
 
 
 def test_root_registered_gateway_after_uid_remap(built_image: str, container_name: str) -> None:
     """A root-created slot must start its gateway and logger as the remapped account."""
-    start_container(built_image, container_name, "HERMES_UID=1000", "HERMES_GID=1000")
+    start_container(built_image, container_name, "SYNAPSE_UID=1000", "SYNAPSE_GID=1000")
     key = secrets.token_hex(32)
     setup = docker_exec(container_name, "python3", "-c", (
         "from pathlib import Path; "
@@ -78,12 +78,12 @@ def test_root_registered_gateway_after_uid_remap(built_image: str, container_nam
     ))
     assert setup.returncode == 0, setup.stderr
     registered = docker_exec(container_name, "python3", "-c", (
-        "import os; from hermes_cli.service_manager import S6ServiceManager; "
+        "import os; from synapse_cli.service_manager import S6ServiceManager; "
         "assert os.geteuid() == 0; os.umask(0o077); "
         "S6ServiceManager().register_profile_gateway('remapped')"
-    ), user="root", extra_docker_args=("-e", "HERMES_DOCKER_EXEC_AS_ROOT=1"))
+    ), user="root", extra_docker_args=("-e", "SYNAPSE_DOCKER_EXEC_AS_ROOT=1"))
     assert registered.returncode == 0, registered.stderr
-    slot = "/run/hermes-service/gateway-remapped"
+    slot = "/run/synapse-service/gateway-remapped"
     ok, state = poll_container(container_name, (
         f"test \"$(/command/s6-svstat -o up {slot})\" = true && "
         f"test \"$(/command/s6-svstat -o up {slot}/log)\" = true && "

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Read RSS / Atom / JSON Feed sources and discover feeds behind a page URL.
 
-Standard library only, so it runs in any Hermes environment without an install
+Standard library only, so it runs in any Synapse environment without an install
 step. Output is JSON (``--json``) or a compact text listing.
 
     python3 feed.py read https://example.com/feed.xml [--limit N] [--since 2026-09-01]
@@ -23,12 +23,12 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timezone, UTC
 from email.utils import parsedate_to_datetime
 
-try:  # hardened parser wherever defusedxml is installed (every Hermes environment)
+try:  # hardened parser wherever defusedxml is installed (every Synapse environment)
     from defusedxml.ElementTree import fromstring as _xml_fromstring
 except ImportError:  # a bare Python: stdlib, which never fetches external entities
     from xml.etree.ElementTree import fromstring as _xml_fromstring
 
-USER_AGENT = "hermes-agent/1.0 (rss-feeds skill; +https://github.com/NousResearch/hermes-agent)"
+USER_AGENT = "synapse-agent/1.0 (rss-feeds skill; +https://github.com/NousResearch/synapse-agent)"
 TIMEOUT = 20
 NS = {
     "atom": "http://www.w3.org/2005/Atom",

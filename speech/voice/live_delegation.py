@@ -1,9 +1,9 @@
-"""Hand-offs from a live voice to Hermes, for surfaces that run the voice in Python.
+"""Hand-offs from a live voice to Synapse, for surfaces that run the voice in Python.
 
 The live voice (``speech.voice.grok_live_client``) calls the shared hand-off tools
-(``speech.voice.live_policy.LIVE_TOOLS``: ``ask_hermes`` / ``steer_hermes`` / ``cancel_hermes``);
-this controller turns each call into Hermes turns through a surface-supplied ``TurnRunner`` (the
-CLI input queue, the Discord gateway pipeline) and speaks Hermes' answer back word for word, as
+(``speech.voice.live_policy.LIVE_TOOLS``: ``ask_synapse`` / ``steer_synapse`` / ``cancel_synapse``);
+this controller turns each call into Synapse turns through a surface-supplied ``TurnRunner`` (the
+CLI input queue, the Discord gateway pipeline) and speaks Synapse' answer back word for word, as
 the engine's persona promises. It is the Python twin of the Desktop renderer's delegation loop
 (``apps/desktop/src/lib/voice-live.ts``): the same tool vocabulary, the same rules.
 
@@ -65,7 +65,7 @@ class TurnRunner(Protocol):
 
 
 def spoken_reply(text: str) -> str:
-    """Hermes' reply as the voice says it: markdown removed by the spoken-text cleaner, and past
+    """Synapse' reply as the voice says it: markdown removed by the spoken-text cleaner, and past
     ``SPOKEN_WORD_CAP`` words cut to its opening sentences plus a pointer to the chat, still
     ending on the question the reply asks the user."""
     # Markdown and non-spoken blocks only: the identifier pass of ``prepare_spoken_text`` drops
@@ -178,7 +178,7 @@ class LiveDelegationController:
             self._session.send_function_output(call_id, {
                 "status": "busy",
                 "note": "The task already running was NOT replaced and this request was NOT started. "
-                        "If it changes the running task call steer_hermes; otherwise wait for it to finish.",
+                        "If it changes the running task call steer_synapse; otherwise wait for it to finish.",
             })
             return
         # Tracked before the submit: the surface may start the turn (and ask owns_turn) at once.
@@ -199,7 +199,7 @@ class LiveDelegationController:
             return
         task = self._task if self.consult_active else None
         if task is None:
-            self._session.send_function_output(call_id, {"error": "No task is running; call ask_hermes to start one."})
+            self._session.send_function_output(call_id, {"error": "No task is running; call ask_synapse to start one."})
             return
         self._emit("steer", message)
         task.texts.append(message)

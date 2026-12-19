@@ -7,7 +7,7 @@ export const esUpdateChannel = {
   main: 'Cada commit',
   stableConfirmTitle: '¿Cambiar a versiones estables?',
   stableConfirmBody:
-    'Hermes pasará a la última versión publicada, que puede ser más antigua que el código que usas ahora. Los datos escritos por código más nuevo podrían no leerse bien, así que haz una copia antes.',
+    'Synapse pasará a la última versión publicada, que puede ser más antigua que el código que usas ahora. Los datos escritos por código más nuevo podrían no leerse bien, así que haz una copia antes.',
   stableConfirm: 'Cambiar a estable',
   failed: 'No se pudo cambiar el canal de actualizaciones',
   detailsLabel: 'Canal',
@@ -16,9 +16,9 @@ export const esUpdateChannel = {
   latestRelease: (v: string) => `Tienes la última versión estable (${v}).`,
   rollbackTitle: (v: string) => `Volver a la versión ${v}`,
   rollbackBody: (v: string) =>
-    `Esta compilación es más reciente que la versión ${v}. Al instalarla, Hermes vuelve a esa versión.`,
+    `Esta compilación es más reciente que la versión ${v}. Al instalarla, Synapse vuelve a esa versión.`,
   heldBody: (v: string) =>
-    `Esta versión es más reciente que la versión ${v}, y tus sesiones ya usan su entorno de gateway, que ${v} no puede abrir. Hermes se queda en esta versión hasta que salga una versión más reciente.`,
+    `Esta versión es más reciente que la versión ${v}, y tus sesiones ya usan su entorno de gateway, que ${v} no puede abrir. Synapse se queda en esta versión hasta que salga una versión más reciente.`,
   rollbackAction: (v: string) => `Volver a ${v}`,
   allChanges: 'Ver todos los cambios',
   packagedStableDescription:

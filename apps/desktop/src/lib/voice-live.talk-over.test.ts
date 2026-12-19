@@ -100,7 +100,7 @@ function rig() {
   vi.stubGlobal('MediaStream', class {})
   vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined)
   Object.defineProperty(window.navigator, 'mediaDevices', { configurable: true, value: { getUserMedia } })
-  Object.defineProperty(window, 'hermesDesktop', {
+  Object.defineProperty(window, 'synapseDesktop', {
     configurable: true,
     value: { api: async () => ({ ok: true, session: { id: 's1' }, transport: { sdp: 'answer', type: 'answer' } }) }
   })
@@ -144,7 +144,7 @@ afterEach(() => {
   vi.useRealTimers()
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
-  Reflect.deleteProperty(window, 'hermesDesktop')
+  Reflect.deleteProperty(window, 'synapseDesktop')
   Reflect.deleteProperty(window.navigator, 'mediaDevices')
 })
 

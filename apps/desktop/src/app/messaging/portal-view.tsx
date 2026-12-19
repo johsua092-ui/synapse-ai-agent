@@ -12,7 +12,7 @@ import {
   type ProfileScope,
   profileScopeKey,
   type TelegramOnboardingApplyResponse
-} from '@/hermes'
+} from '@/synapse'
 
 import { type CatalogInstallHandlers, catalogRowId } from './catalog-platforms'
 import { hasChanges, platformChanges } from './live-apply'

@@ -1,4 +1,4 @@
-// Recent responses remembered as reading out Hermes' text.
+// Recent responses remembered as reading out Synapse' text.
 const RELAYED_KEPT = 16
 // A response we asked for that the server never acknowledges (dropped) must not hold the slot.
 const RESPONSE_ACK_MS = 2_500
@@ -7,7 +7,7 @@ const USER_TURN_SETTLE_MS = 1_500
 
 /**
  * What a turn we ask the model for is: a `progress` line (a hand-off's restatement too), the
- * `close` of a long answer (restates Hermes' text), or a `nudge` to answer the user now.
+ * `close` of a long answer (restates Synapse' text), or a `nudge` to answer the user now.
  */
 export type TurnKind = 'close' | 'nudge' | 'progress'
 
@@ -27,7 +27,7 @@ export interface ResponseTurnsIO {
 
 /**
  * Who may speak next on a Realtime socket. The server runs one response at a time (xAI refuses a
- * second), the user's own answer goes first, and the rest (Hermes' sentences, progress lines, a
+ * second), the user's own answer goes first, and the rest (Synapse' sentences, progress lines, a
  * hand-off's restatement) waits its turn here.
  */
 export class ResponseTurns {
@@ -40,7 +40,7 @@ export class ResponseTurns {
   private activeResponseId = ''
   private ackTimer: number | undefined = undefined
   private readonly speechQueue: Array<{ relayed: boolean; text: string }> = []
-  /** The response being asked for reads out text Hermes handed over, and the responses that did. */
+  /** The response being asked for reads out text Synapse handed over, and the responses that did. */
   private requestingRelayed = false
   private readonly relayedResponses = new Set<string>()
   /** Turns started one at a time, in order, once the slot is free and the user is not talking. */
@@ -72,7 +72,7 @@ export class ResponseTurns {
     this.responseTranscript += delta
   }
 
-  /** Whether response `responseId` (else the one in progress) reads out text Hermes handed over. */
+  /** Whether response `responseId` (else the one in progress) reads out text Synapse handed over. */
   relayed(responseId?: string): boolean {
     return this.relayedResponses.has(responseId || this.activeResponseId)
   }
@@ -146,7 +146,7 @@ export class ResponseTurns {
 
   /** The reply's next sentence in the voice. A new one would cut off the one still being spoken,
    *  and a second response is refused while one runs, so each waits for the last. `relayed`: the
-   *  text is Hermes' (its answer), not a line of the voice's own (the greeting). */
+   *  text is Synapse' (its answer), not a line of the voice's own (the greeting). */
   speak(text: string, relayed = false): void {
     const trimmed = text.trim()
 
@@ -154,7 +154,7 @@ export class ResponseTurns {
       return
     }
 
-    // Hermes' answer is here: a progress line (or a hand-off's restatement) still waiting would be
+    // Synapse' answer is here: a progress line (or a hand-off's restatement) still waiting would be
     // said after it, as if the task were still running, and restate the answer from its notes. A
     // long answer's close and a nudge to answer the user are not stale: they still run.
     if (relayed) {

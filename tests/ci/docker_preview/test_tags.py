@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli.update_channel import STABLE_TAG_RE, is_canary_tag, is_commit_tag, release_version, tag_kind
+from synapse_cli.update_channel import STABLE_TAG_RE, is_canary_tag, is_commit_tag, release_version, tag_kind
 from scripts.ci.docker_preview import tags
 from scripts.releases.docker import DockerReleaseError, require_release_image_tag
 from scripts.releases.versioning import parse_attempt_ref, parse_marker_ref, version_from_tag

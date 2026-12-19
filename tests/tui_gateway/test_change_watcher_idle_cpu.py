@@ -27,7 +27,7 @@ def isolated_watcher(tmp_path, monkeypatch):
     (home / "skills").mkdir(parents=True)
     (home / "config.yaml").write_text("display: {}\n", encoding="utf-8")
 
-    monkeypatch.setattr(server, "_hermes_home", str(home))
+    monkeypatch.setattr(server, "_synapse_home", str(home))
     monkeypatch.setattr(server, "_served_profile_homes", set())
     monkeypatch.setattr(server, "_cfg_cache", None)
     monkeypatch.setattr(server, "_change_sigs", {})
@@ -145,7 +145,7 @@ def test_publishing_a_new_scope_without_skill_changes_does_not_broadcast_skills_
     """Opening a session in a new repo publishes its scope; without a real skill change on disk,
     that scope addition must not broadcast ``skills.changed`` to every connected client."""
     home, events = isolated_watcher
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     monkeypatch.setattr(st, "SKILLS_DIR", home / "skills")
     monkeypatch.setattr(sc, "_skill_commands_by_key", {})
     monkeypatch.setattr(sc, "_skill_commands_sig_by_key", {})
@@ -154,7 +154,7 @@ def test_publishing_a_new_scope_without_skill_changes_does_not_broadcast_skills_
 
     repo_b = tmp_path / "repo-b"
     (repo_b / ".git").mkdir(parents=True)
-    (repo_b / ".hermes" / "skills").mkdir(parents=True)
+    (repo_b / ".synapse" / "skills").mkdir(parents=True)
     (home / "config.yaml").write_text(
         f"skills:\n  trusted_project_dirs:\n    - {repo_b}\n", encoding="utf-8"
     )
@@ -168,7 +168,7 @@ def test_publishing_a_new_scope_without_skill_changes_does_not_broadcast_skills_
     assert events == []
 
     # Installing a real skill in repo_b after its scope was seeded DOES broadcast.
-    new_skill = repo_b / ".hermes" / "skills" / "fresh-skill"
+    new_skill = repo_b / ".synapse" / "skills" / "fresh-skill"
     new_skill.mkdir()
     (new_skill / "SKILL.md").write_text("---\nname: fresh-skill\ndescription: d\n---\nbody\n", encoding="utf-8")
     server._broadcast_watched_changes(now=20.0)
@@ -211,7 +211,7 @@ def _publish_repo_scope(home, repo, monkeypatch):
 @pytest.fixture()
 def repo_b_scope(isolated_watcher, monkeypatch, tmp_path):
     home, events = isolated_watcher
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     monkeypatch.setattr(st, "SKILLS_DIR", home / "skills")
     monkeypatch.setattr(sc, "_skill_commands_by_key", {})
     monkeypatch.setattr(sc, "_skill_commands_sig_by_key", {})
@@ -220,7 +220,7 @@ def repo_b_scope(isolated_watcher, monkeypatch, tmp_path):
     repo_a, repo_b = tmp_path / "repo-a", tmp_path / "repo-b"
     for repo in (repo_a, repo_b):
         (repo / ".git").mkdir(parents=True)
-        (repo / ".hermes" / "skills").mkdir(parents=True)
+        (repo / ".synapse" / "skills").mkdir(parents=True)
     (home / "config.yaml").write_text(
         f"skills:\n  trusted_project_dirs:\n    - {repo_a}\n    - {repo_b}\n", encoding="utf-8"
     )
@@ -237,7 +237,7 @@ def test_skill_installed_before_a_new_scope_is_first_watched_still_broadcasts(re
     assert events == []
 
     assert "/late-skill" not in _publish_repo_scope(home, repo_b, monkeypatch)
-    late = repo_b / ".hermes" / "skills" / "late-skill"
+    late = repo_b / ".synapse" / "skills" / "late-skill"
     late.mkdir()
     (late / "SKILL.md").write_text("---\nname: late-skill\ndescription: d\n---\nbody\n", encoding="utf-8")
 

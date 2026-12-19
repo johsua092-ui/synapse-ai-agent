@@ -1,4 +1,4 @@
-import type { ConfigFullResponse, ConfigGetValueResponse, SlashExecResponse } from '@hermes/shared/gateway-types'
+import type { ConfigFullResponse, ConfigGetValueResponse, SlashExecResponse } from '@synapse/shared/gateway-types'
 
 import { t } from '../../i18n/runtime.js'
 import { formatVoiceRecordKey, parseVoiceRecordKey } from '../../lib/platform.js'

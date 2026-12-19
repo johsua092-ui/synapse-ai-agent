@@ -47,7 +47,7 @@ def _created_objects_owned_by_administrators():
 
 @pytest.mark.platforms("windows")
 def test_installed_entry_stays_usable_by_a_standard_user_token(pm_env):
-    from hermes_dir_acl import grant_user_access, process_is_elevated
+    from synapse_dir_acl import grant_user_access, process_is_elevated
     from pm.install import ensure
     from tests.e2e.core.windows_update.test_paths_and_acls import standard_user_access
 
@@ -55,7 +55,7 @@ def test_installed_entry_stays_usable_by_a_standard_user_token(pm_env):
         pytest.skip("an elevated publisher is the failure; this session is not elevated")
     _, runtime, *_ = pm_env
     runtime.mkdir(parents=True)
-    # %LOCALAPPDATA%\hermes\tools grants the user by inheritance; pytest's private basetemp does not.
+    # %LOCALAPPDATA%\synapse\tools grants the user by inheritance; pytest's private basetemp does not.
     assert grant_user_access(runtime, elevated=True)
     assert standard_user_access([runtime]) == {runtime: ""}
 
@@ -77,7 +77,7 @@ def test_a_store_root_granting_this_folder_only_still_yields_usable_entries(pm_e
 
     import win32api
     import win32security
-    from hermes_dir_acl import process_is_elevated
+    from synapse_dir_acl import process_is_elevated
     from pm.install import ensure
     from tests.e2e.core.windows_update.test_paths_and_acls import standard_user_access
 
@@ -131,7 +131,7 @@ def test_staged_entries_get_the_root_users_access_level_and_reach_every_file(pm_
     on the tree), and a grant that reaches folders but no file still leaves the tools runnable."""
     import win32api
     import win32security
-    from hermes_dir_acl import process_is_elevated
+    from synapse_dir_acl import process_is_elevated
     from pm.install import ensure
     from tests.e2e.core.windows_update.test_paths_and_acls import standard_user_access
 
@@ -203,7 +203,7 @@ def test_an_entry_an_elevated_install_left_admin_only_names_the_command_that_giv
     import subprocess
 
     import win32security
-    from hermes_dir_acl import grant_user_access, process_is_elevated
+    from synapse_dir_acl import grant_user_access, process_is_elevated
     from pm.install import ensure
     from pm.package import InstallError
 
@@ -213,7 +213,7 @@ def test_an_entry_an_elevated_install_left_admin_only_names_the_command_that_giv
     # PowerShell expands `$x` and the backtick inside double quotes, and ends a single-quoted
     # literal at either apostrophe: a real profile folder can be named O’Neil.
     runtime = runtime.parent / "tools $x `y O'Neil O\u2019Neil"
-    monkeypatch.setenv("HERMES_RUNTIME_DIR", str(runtime))
+    monkeypatch.setenv("SYNAPSE_RUNTIME_DIR", str(runtime))
     runtime.mkdir(parents=True)
     assert grant_user_access(runtime, elevated=True)
     ensure("faketool", base_env={})

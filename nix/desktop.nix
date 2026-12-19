@@ -1,9 +1,9 @@
-# nix/desktop.nix — Hermes Desktop (Electron) app build + wrapper
+# nix/desktop.nix — Synapse Desktop (Electron) app build + wrapper
 #
-# `hermesAgent` is the fully-built `.#default` package — it ships the
-# `hermes` binary with the venv, runtime PATH, bundled skills/plugins, etc.
+# `synapseAgent` is the fully-built `.#default` package — it ships the
+# `synapse` binary with the venv, runtime PATH, bundled skills/plugins, etc.
 # already wired up.  We point the desktop at it via the existing
-# `HERMES_DESKTOP_HERMES` override env var, so the desktop's resolver
+# `SYNAPSE_DESKTOP_SYNAPSE` override env var, so the desktop's resolver
 # uses our fully wrapped binary before the mutable managed install.
 # No reimplementation of the agent resolution in this wrapper.
 {
@@ -11,16 +11,16 @@
   lib,
   stdenv,
   makeWrapper,
-  hermesNpmLib,
+  synapseNpmLib,
   electron,
-  hermesAgent,
+  synapseAgent,
   installStampFile,
   generatedIcons,
   python3,
   # Environment to bake into the launcher. A GUI launcher reads none of the
   # shell profile, so a variable that an interactive shell exports does not
   # reach an app that the desktop menu starts. The Home Manager module passes
-  # HERMES_HOME and HERMES_MANAGED here, which gives the app the same state
+  # SYNAPSE_HOME and SYNAPSE_MANAGED here, which gives the app the same state
   # directory as the services.
   extraEnv ? { },
   # Shell lines to run before the app starts. A secret belongs here and never
@@ -32,9 +32,9 @@
 }:
 let
   wrapperEnv = {
-    # set HERMES_DESKTOP_HERMES to the absolute path of the nix-built `hermes`
-    # binary so the deployment override selects our fully wrapped hermes install.
-    HERMES_DESKTOP_HERMES = lib.getExe hermesAgent;
+    # set SYNAPSE_DESKTOP_SYNAPSE to the absolute path of the nix-built `synapse`
+    # binary so the deployment override selects our fully wrapped synapse install.
+    SYNAPSE_DESKTOP_SYNAPSE = lib.getExe synapseAgent;
     ELECTRON_IS_DEV = "0";
   }
   # extraEnv overrides the defaults
@@ -44,7 +44,7 @@ let
     "--add-flags"
     "--enable-features=WaylandWindowDecorations"
     "--add-flags"
-    "${placeholder "out"}/share/hermes-desktop"
+    "${placeholder "out"}/share/synapse-desktop"
   ]
   ++ lib.concatLists (
     lib.mapAttrsToList (name: value: [
@@ -67,7 +67,7 @@ let
     else if stdenv.hostPlatform.isLinux then
       "linux"
     else
-      throw "hermes-desktop: unsupported host platform for node-pty staging";
+      throw "synapse-desktop: unsupported host platform for node-pty staging";
 
   targetArch =
     if stdenv.hostPlatform.isAarch64 then
@@ -75,10 +75,10 @@ let
     else if stdenv.hostPlatform.isx86_64 then
       "x64"
     else
-      throw "hermes-desktop: unsupported host arch for node-pty staging";
+      throw "synapse-desktop: unsupported host arch for node-pty staging";
 
   # Build the renderer (dist/ + electron/ + package.json).
-  renderer = hermesNpmLib.buildPnpmPackage {
+  renderer = synapseNpmLib.buildPnpmPackage {
     dirs = [
       "apps/desktop"
       "apps/shared"
@@ -90,7 +90,7 @@ let
       "scripts/msix-shared.mjs"
       "scripts/release-content-types.json"
     ];
-    pname = "hermes-desktop-renderer";
+    pname = "synapse-desktop-renderer";
 
     # node-gyp's build interpreter.
     nativeBuildInputs = [ python3 ];
@@ -110,7 +110,7 @@ let
       # (node-gyp's --disturl path can't run in the sandbox), and is already
       # the --nodedir layout. Same pattern as signal-desktop / github-desktop /
       # session-desktop / rstudio in nixpkgs.
-      ${lib.getExe hermesNpmLib.node-gyp} rebuild \
+      ${lib.getExe synapseNpmLib.node-gyp} rebuild \
         --directory=apps/desktop/node_modules/node-pty \
         --build-from-source \
         --runtime=electron \
@@ -169,7 +169,7 @@ in
 
 # Electron wrapper: nixpkgs' electron binary pointed at the renderer dir.
 stdenv.mkDerivation {
-  pname = "hermes-desktop";
+  pname = "synapse-desktop";
   inherit (renderer) version;
 
   dontUnpack = true;
@@ -183,8 +183,8 @@ stdenv.mkDerivation {
   installPhase = ''
     runHook preInstall
 
-    mkdir -p $out/share/hermes-desktop $out/bin
-    cp -r ${renderer}/* $out/share/hermes-desktop/
+    mkdir -p $out/share/synapse-desktop $out/bin
+    cp -r ${renderer}/* $out/share/synapse-desktop/
 
     # Standard nixpkgs pattern for electron-builder apps: patch process.resourcesPath
     # to point to the app's directory. In Nix, unpackaged electron defaults this
@@ -193,30 +193,30 @@ stdenv.mkDerivation {
     # entry stub into dist/electron-chunk-*.mjs, so patch every matching bundle and
     # fail closed if none contain it.
     patched=0
-    for f in "$out"/share/hermes-desktop/dist/electron-*.mjs; do
+    for f in "$out"/share/synapse-desktop/dist/electron-*.mjs; do
       if [ -f "$f" ] && grep -Fq "process.resourcesPath" "$f"; then
         substituteInPlace "$f" \
-          --replace-fail "process.resourcesPath" "'$out/share/hermes-desktop'"
+          --replace-fail "process.resourcesPath" "'$out/share/synapse-desktop'"
         patched=$((patched + 1))
       fi
     done
     if [ "$patched" -eq 0 ]; then
-      echo "ERROR: process.resourcesPath not found in any $out/share/hermes-desktop/dist/electron-*.mjs file" >&2
+      echo "ERROR: process.resourcesPath not found in any $out/share/synapse-desktop/dist/electron-*.mjs file" >&2
       exit 1
     fi
 
     # Wrap the nixpkgs electron binary to launch our app.
-    makeWrapper ${lib.getExe electron} $out/bin/hermes-desktop \
+    makeWrapper ${lib.getExe electron} $out/bin/synapse-desktop \
       ${lib.escapeShellArgs wrapperArgs}
 
     # XDG launcher entry
     mkdir -p $out/share/applications $out/share/icons/hicolor/1024x1024/apps
     install -m 0644 ${generatedIcons}/apps/desktop/assets/icon.png \
-      $out/share/icons/hicolor/1024x1024/apps/hermes.png
+      $out/share/icons/hicolor/1024x1024/apps/synapse.png
     export PYTHONPATH=$(mktemp -d)
-    cp ${../hermes_cli/linux_desktop_entry.py} "$PYTHONPATH/linux_desktop_entry.py"
-    export DESKTOP_EXEC="$out/bin/hermes-desktop"
-    export DESKTOP_ICON="$out/share/icons/hicolor/1024x1024/apps/hermes.png"
+    cp ${../synapse_cli/linux_desktop_entry.py} "$PYTHONPATH/linux_desktop_entry.py"
+    export DESKTOP_EXEC="$out/bin/synapse-desktop"
+    export DESKTOP_ICON="$out/share/icons/hicolor/1024x1024/apps/synapse.png"
     entry_name=$(python3 -c 'from linux_desktop_entry import DESKTOP_ENTRY_NAME; print(DESKTOP_ENTRY_NAME)')
     python3 -c 'import os; from linux_desktop_entry import render_desktop_entry; print(render_desktop_entry(os.environ["DESKTOP_EXEC"], os.environ["DESKTOP_ICON"]))' > "$out/share/applications/$entry_name"
     runHook postInstall
@@ -227,10 +227,10 @@ stdenv.mkDerivation {
   };
 
   meta = with lib; {
-    description = "Native Electron desktop shell for Hermes Agent";
-    homepage = "https://github.com/NousResearch/hermes-agent";
+    description = "Native Electron desktop shell for Synapse Agent";
+    homepage = "https://github.com/NousResearch/synapse-agent";
     license = licenses.mit;
     platforms = platforms.unix;
-    mainProgram = "hermes-desktop";
+    mainProgram = "synapse-desktop";
   };
 }

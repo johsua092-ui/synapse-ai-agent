@@ -7,7 +7,7 @@ description: "Find open-source GitHub projects by what they do, see which reposi
 maintainer: GitHub.Locker
 tier: community
 category: web
-requires_hermes: ">=0.21.6"
+requires_synapse: ">=0.21.6"
 docs_url: https://github.com/zer0person/github-locker-mcp#readme
 readme: true
 platforms: []

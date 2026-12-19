@@ -8,9 +8,9 @@ import { $apiRequestScope, setApiRequestConnection, setApiRequestProfile } from 
 // request names. Every scope listener (the version poller among them) must only
 // ever observe pairs that exist, never the new gateway with the old profile.
 
-vi.mock(import('@/hermes'), async importOriginal => ({
+vi.mock(import('@/synapse'), async importOriginal => ({
   ...(await importOriginal()),
-  HermesGateway: class {
+  SynapseGateway: class {
     connectionState = 'closed'
     connect = async (): Promise<void> => {
       this.connectionState = 'open'
@@ -38,7 +38,7 @@ const {
 } = await import('./gateway')
 
 function installDesktop(): void {
-  ;(window as unknown as { hermesDesktop: unknown }).hermesDesktop = {
+  ;(window as unknown as { synapseDesktop: unknown }).synapseDesktop = {
     getConnectionFor: vi.fn(async ({ connectionId, profile }: { connectionId: string; profile: string }) => ({
       authMode: 'token',
       connectionId,
@@ -80,7 +80,7 @@ afterEach(() => {
   closeSecondaryGateways()
   setApiRequestConnection(null)
   setApiRequestProfile(null)
-  delete (window as unknown as { hermesDesktop?: unknown }).hermesDesktop
+  delete (window as unknown as { synapseDesktop?: unknown }).synapseDesktop
 })
 
 describe('ambient request scope across a gateway switch', () => {

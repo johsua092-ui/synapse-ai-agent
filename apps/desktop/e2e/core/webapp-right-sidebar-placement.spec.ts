@@ -75,10 +75,10 @@ test('Portal right sidebar stays right of chat after applying Quad layout preset
     const context = await browser.newContext({ colorScheme: 'dark', viewport: { width: 1280, height: 860 } })
     await context.addInitScript(() => {
       localStorage.setItem(
-        'hermes.desktop.guidance.v1',
+        'synapse.desktop.guidance.v1',
         JSON.stringify({ firstTimeSplash: 'seen', renameSplash: 'not_applicable' })
       )
-      localStorage.setItem('hermes:update-toast-snooze-until', String(Date.now() + 86_400_000))
+      localStorage.setItem('synapse:update-toast-snooze-until', String(Date.now() + 86_400_000))
     })
 
     const page = await context.newPage()
@@ -112,10 +112,10 @@ test('Portal right sidebar self-heals a persisted tree whose tools were trapped 
     const context = await browser.newContext({ colorScheme: 'dark', viewport: { width: 1280, height: 860 } })
     await context.addInitScript(() => {
       localStorage.setItem(
-        'hermes.desktop.guidance.v1',
+        'synapse.desktop.guidance.v1',
         JSON.stringify({ firstTimeSplash: 'seen', renameSplash: 'not_applicable' })
       )
-      localStorage.setItem('hermes:update-toast-snooze-until', String(Date.now() + 86_400_000))
+      localStorage.setItem('synapse:update-toast-snooze-until', String(Date.now() + 86_400_000))
     })
 
     const page = await context.newPage()

@@ -158,7 +158,7 @@ it('leaves the empty toolbar centre draggable and carries only its page controls
 })
 
 it('leaves Back and Forward to the browser when the app is hosted in one', () => {
-  document.documentElement.dataset.hermesDesktopHost = 'browser'
+  document.documentElement.dataset.synapseDesktopHost = 'browser'
 
   try {
     render(<PageToolbar onBack={vi.fn()} />)
@@ -166,6 +166,6 @@ it('leaves Back and Forward to the browser when the app is hosted in one', () =>
     expect(screen.queryByRole('button', { name: 'Back' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Forward' })).toBeNull()
   } finally {
-    delete document.documentElement.dataset.hermesDesktopHost
+    delete document.documentElement.dataset.synapseDesktopHost
   }
 })

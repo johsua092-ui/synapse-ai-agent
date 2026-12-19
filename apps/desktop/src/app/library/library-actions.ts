@@ -45,7 +45,7 @@ export async function downloadItem(item: ArtifactRecord, chat: IndexedChat | und
   }
 
   try {
-    await window.hermesDesktop?.saveImageFromUrl?.(item.href)
+    await window.synapseDesktop?.saveImageFromUrl?.(item.href)
   } catch (error) {
     notifyError(error, translateNow('fileMenu.downloadFailed'))
   }

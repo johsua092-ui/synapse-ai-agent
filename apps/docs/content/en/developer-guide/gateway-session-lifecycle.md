@@ -383,7 +383,7 @@ A turn already in the ledger is redelivered by the ledger sweep, which also clea
 
 ### Stuck-Loop Detection (`_suspend_stuck_loop_sessions`)
 
-Counts consecutive restarts via a JSON file (`{HERMES_HOME}/restart_counts.json`). If a
+Counts consecutive restarts via a JSON file (`{SYNAPSE_HOME}/restart_counts.json`). If a
 session has been active across 3+ consecutive restarts, it's auto-suspended so the user
 gets a clean slate.
 
@@ -441,7 +441,7 @@ Written at the end of a graceful shutdown. On next startup:
   were already drained, so no sessions are stuck.
 - Then delete the marker.
 
-This prevents unwanted auto-resets after `hermes update`, `hermes gateway restart`,
+This prevents unwanted auto-resets after `synapse update`, `synapse gateway restart`,
 or `/restart`.
 
 ---
@@ -607,7 +607,7 @@ memory against `memory_high_mb` — the cgroup's own `memory.stat` `anon` when t
 under a cgroup limit (the scope the budget is charged against, so same-unit children such as
 `execute_code` kernels count; #110549 — while a foreground `terminal` command counts only when
 it runs unwrapped, because a systemd gateway with a user session gives it its own
-`hermes-fg-*` scope), otherwise the process's own anonymous RSS; over budget, it evicts LRU agents
+`synapse-fg-*` scope), otherwise the process's own anonymous RSS; over budget, it evicts LRU agents
 through the same soft path the cap enforcer uses (`_commit_then_release_soft`), then
 runs `malloc_trim` so the freed arenas actually return to the OS. Evicted sessions
 rebuild their transcript from the persisted session on the next turn.

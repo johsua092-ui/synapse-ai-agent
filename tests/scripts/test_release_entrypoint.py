@@ -74,7 +74,7 @@ def _release(repo, commit, **overrides):
 
     # Fixtures pin their own published head so they do not track the production seed.
     arguments = {"bump": "patch", "repo": repo, "remote": "origin",
-                 "repository": "example/hermes-agent", "execute": lambda _command: None,
+                 "repository": "example/synapse-agent", "execute": lambda _command: None,
                  "published": ("0.21.4", None)}
     return release(commit, **{**arguments, **overrides})
 
@@ -92,11 +92,11 @@ def test_release_claims_the_first_attempt_creates_a_draft_and_dispatches(source)
     def execute(command):
         calls.append(command)
         if command[:3] == ["gh", "run", "list"]:
-            return json.dumps([{"databaseId": 7, "url": "https://github.com/example/hermes-agent/actions/runs/7",
+            return json.dumps([{"databaseId": 7, "url": "https://github.com/example/synapse-agent/actions/runs/7",
                                 "headBranch": "main", "event": "workflow_dispatch", "displayTitle": "Stable release rc.1-v0.21.5",
                                 "status": "queued"}])
         if command[:3] == ["gh", "release", "create"]:
-            return "https://github.com/example/hermes-agent/releases/tag/untagged-0123abcd\n"
+            return "https://github.com/example/synapse-agent/releases/tag/untagged-0123abcd\n"
         return ""
 
     result = _release(source, commit, execute=execute, autopublish=True,
@@ -106,8 +106,8 @@ def test_release_claims_the_first_attempt_creates_a_draft_and_dispatches(source)
     assert result["tag"] == "rc.1-v0.21.5"
     assert result["commit"] == commit
     # A draft lives at the page gh reports, never at releases/tag/<claim>.
-    assert result["url"] == "https://github.com/example/hermes-agent/releases/tag/untagged-0123abcd"
-    assert result["final_url"] == "https://github.com/example/hermes-agent/releases/tag/v0.21.5"
+    assert result["url"] == "https://github.com/example/synapse-agent/releases/tag/untagged-0123abcd"
+    assert result["final_url"] == "https://github.com/example/synapse-agent/releases/tag/v0.21.5"
     assert git(source, "rev-parse", "rc.1-v0.21.5^{commit}") == commit
     claim = tag_record(git(source, "tag", "-l", "rc.1-v0.21.5", "--format=%(contents)"))
     assert isinstance(claim.pop("claimEpoch"), int)
@@ -127,15 +127,15 @@ def test_release_claims_the_first_attempt_creates_a_draft_and_dispatches(source)
     assert "--verify-tag" in create and "--draft" in create
     assert "--generate-notes" not in create
     assert "--notes-file" in create
-    assert create[-2:] == ["--title", "Hermes Agent v0.21.5"]
+    assert create[-2:] == ["--title", "Synapse Agent v0.21.5"]
     assert calls[1:] == [
         # Stable dispatches the default-branch workflow. The tag is an input.
         ["gh", "workflow", "run", "stable-release.yml", "--ref", "main",
-         "--repo", "example/hermes-agent", "--raw-field", "tag=rc.1-v0.21.5"],
-        ["gh", "run", "list", "--repo", "example/hermes-agent", "--workflow", "stable-release.yml",
+         "--repo", "example/synapse-agent", "--raw-field", "tag=rc.1-v0.21.5"],
+        ["gh", "run", "list", "--repo", "example/synapse-agent", "--workflow", "stable-release.yml",
          "--limit", "100", "--json", "databaseId,url,headBranch,headSha,displayTitle,status,event,createdAt"],
     ]
-    assert result["run_url"] == "https://github.com/example/hermes-agent/actions/runs/7"
+    assert result["run_url"] == "https://github.com/example/synapse-agent/actions/runs/7"
     # The claim push names the claim ref and nothing else.
     pushed = git(source, "ls-remote", "origin", "refs/tags/*")
     assert pushed.splitlines() == [
@@ -172,9 +172,9 @@ def test_release_output_names_the_ci_run_and_the_publish_step():
     from scripts.releases.entrypoint import next_steps
 
     result = {"version": "0.21.5", "tag": "rc.1-v0.21.5", "autopublish": False,
-              "lanes": lane_set.DEFAULT, "repository": "example/hermes-agent",
-              "run_url": "https://github.com/example/hermes-agent/actions/runs/7",
-              "url": "https://github.com/example/hermes-agent/releases/tag/untagged-0123abcd"}
+              "lanes": lane_set.DEFAULT, "repository": "example/synapse-agent",
+              "run_url": "https://github.com/example/synapse-agent/actions/runs/7",
+              "url": "https://github.com/example/synapse-agent/releases/tag/untagged-0123abcd"}
     text = next_steps(result)
     assert "Attempting release rc.1-v0.21.5 for v0.21.5." in text
     assert "Release CI: " + result["run_url"] in text
@@ -204,18 +204,18 @@ def test_an_unlisted_run_points_at_the_workflow_page():
 
     text = next_steps({"version": "0.21.5", "tag": "rc.1-v0.21.5", "autopublish": False,
                        "lanes": lane_set.DEFAULT,
-                       "repository": "example/hermes-agent", "run_url": "",
-                       "url": "https://github.com/example/hermes-agent/releases/tag/untagged-0123abcd"})
+                       "repository": "example/synapse-agent", "run_url": "",
+                       "url": "https://github.com/example/synapse-agent/releases/tag/untagged-0123abcd"})
     assert "the run is not listed yet" in text
-    assert "https://github.com/example/hermes-agent/actions/workflows/stable-release.yml" in text
+    assert "https://github.com/example/synapse-agent/actions/workflows/stable-release.yml" in text
 
 
 @pytest.mark.parametrize(("lists_on", "wait", "run_url", "naps"), [
-    (3, 30, "https://github.com/example/hermes-agent/actions/runs/7", 2),
+    (3, 30, "https://github.com/example/synapse-agent/actions/runs/7", 2),
     (None, 4, "", 2),
 ])
 def test_release_looks_for_the_dispatched_run_only_within_its_wait(source, lists_on, wait, run_url, naps):
-    listed = json.dumps([{"databaseId": 7, "url": "https://github.com/example/hermes-agent/actions/runs/7",
+    listed = json.dumps([{"databaseId": 7, "url": "https://github.com/example/synapse-agent/actions/runs/7",
                           "headBranch": "main", "event": "workflow_dispatch", "displayTitle": "Stable release rc.1-v0.21.5",
                                 "status": "queued"}])
     lists, slept = [], []
@@ -407,15 +407,15 @@ def test_refusal_names_the_run_and_both_ways_out(source, capsys):
     _claim(source, "0.21.5", blocked)
 
     def execute(command):
-        assert command == ["gh", "run", "list", "--repo", "example/hermes-agent", "--workflow",
+        assert command == ["gh", "run", "list", "--repo", "example/synapse-agent", "--workflow",
                            "stable-release.yml", "--limit", "100",
                            "--json", "databaseId,url,headBranch,headSha,displayTitle,status,event,createdAt"]
         # Newest first. Run 98 belongs to another claim, so it must not be named.
         return json.dumps([
-            {"databaseId": 99, "url": "https://github.com/example/hermes-agent/actions/runs/99",
+            {"databaseId": 99, "url": "https://github.com/example/synapse-agent/actions/runs/99",
              "headBranch": "main", "event": "workflow_dispatch", "headSha": "f" * 40,
              "displayTitle": "Stable release rc.1-v0.21.5", "status": "completed"},
-            {"databaseId": 98, "url": "https://github.com/example/hermes-agent/actions/runs/98",
+            {"databaseId": 98, "url": "https://github.com/example/synapse-agent/actions/runs/98",
              "headBranch": "main", "event": "workflow_dispatch", "headSha": "f" * 40,
              "displayTitle": "Stable release rc.1-v0.21.4", "status": "completed"},
         ])
@@ -423,11 +423,11 @@ def test_refusal_names_the_run_and_both_ways_out(source, capsys):
     with pytest.raises(ReleaseRefused):
         _release(source, _advance(source, "later"), bump="minor", execute=execute)
     text = capsys.readouterr().err
-    assert "https://github.com/example/hermes-agent/actions/runs/99" in text
+    assert "https://github.com/example/synapse-agent/actions/runs/99" in text
     assert "runs/98" not in text
     # The abandon command names the outstanding attempt's version, not the derived 0.22.0.
     assert "python scripts/release.py abandon --version 0.21.5 --remote origin" in text
-    assert "gh run rerun 99 --failed --repo example/hermes-agent" in text
+    assert "gh run rerun 99 --failed --repo example/synapse-agent" in text
 
 
 def test_refusal_for_an_attempt_that_never_started_offers_only_abandon(source, capsys):
@@ -482,13 +482,13 @@ def test_release_draft_lists_the_commits_since_the_stable_base(source, published
     seen = {}
 
     def execute(command):
-        assert command[:3] != ["gh", "api", "repos/example/hermes-agent/releases/generate-notes"]
+        assert command[:3] != ["gh", "api", "repos/example/synapse-agent/releases/generate-notes"]
         if command[:3] == ["gh", "release", "create"]:
             notes_path = command[command.index("--notes-file") + 1]
             with open(notes_path, encoding="utf-8") as file:
                 seen["body"] = file.read()
         if command[:3] == ["gh", "run", "list"]:
-            return json.dumps([{"databaseId": 7, "url": "https://github.com/example/hermes-agent/actions/runs/7",
+            return json.dumps([{"databaseId": 7, "url": "https://github.com/example/synapse-agent/actions/runs/7",
                                 "headBranch": "main", "event": "workflow_dispatch", "displayTitle": "Stable release rc.1-v0.21.5",
                                 "status": "queued"}])
         return ""
@@ -501,11 +501,11 @@ def test_release_draft_lists_the_commits_since_the_stable_base(source, published
     # The notes are this repository's commits from the stable base to the cut
     # commit, not GitHub's merged-PR list, which a fork leaves empty.
     assert "New in this release" in body
-    assert "https://github.com/example/hermes-agent/pull/123" in body
+    assert "https://github.com/example/synapse-agent/pull/123" in body
     assert "hipped in the published release" not in body
     assert "compare/v0.21.4...rc.1-v0.21.5" in body
     # The stable workflow renders the download tables into this marker.
-    assert "<!-- HERMES_BUILDS_TABLE -->" in body
+    assert "<!-- SYNAPSE_BUILDS_TABLE -->" in body
     assert "python scripts/release.py publish --version 0.21.5" in body
     assert "python scripts/release.py abandon --version 0.21.5" in body
 
@@ -570,7 +570,7 @@ def test_no_changelog_releases_what_the_full_changelog_could_not(source, tmp_pat
 
     assert result["tag"] == "rc.1-v0.21.5"
     assert len(seen["body"]) <= GITHUB_BODY_LIMIT
-    assert "<!-- HERMES_BUILDS_TABLE -->" in seen["body"]
+    assert "<!-- SYNAPSE_BUILDS_TABLE -->" in seen["body"]
 
 
 def test_changelog_prints_the_notes_a_draft_would_carry_and_claims_nothing(source, monkeypatch, capsys):
@@ -581,7 +581,7 @@ def test_changelog_prints_the_notes_a_draft_would_carry_and_claims_nothing(sourc
     git(source, "tag", "-a", "v0.21.4", shipped, "-m", "published")
     commit = _advance(source, "feat: new in this release (#123)")
     monkeypatch.setattr(release_script, "REPO_ROOT", source)
-    monkeypatch.setattr(release_script, "remote_github_repo", lambda _remote: "example/hermes-agent")
+    monkeypatch.setattr(release_script, "remote_github_repo", lambda _remote: "example/synapse-agent")
     monkeypatch.setattr("scripts.releases.versioning.published_stable_identity",
                         lambda _repository: ("0.21.4", shipped))
     monkeypatch.setattr(release_script.sys, "argv",
@@ -590,7 +590,7 @@ def test_changelog_prints_the_notes_a_draft_would_carry_and_claims_nothing(sourc
     release_script.main()
 
     out = capsys.readouterr().out
-    assert out.startswith("# Hermes Agent v0.21.5 (rc.1-v0.21.5)")
+    assert out.startswith("# Synapse Agent v0.21.5 (rc.1-v0.21.5)")
     assert "New in this release" in out
     assert "hipped in the published release" not in out
     assert git(source, "ls-remote", "origin", "refs/tags/*") == ""
@@ -620,10 +620,10 @@ def test_release_command_accepts_no_changelog(argv, monkeypatch):
 def test_publish_and_abandon_output_name_the_result():
     from scripts.releases.entrypoint import abandon_steps, publish_steps
 
-    published = publish_steps({"version": "0.21.5", "repository": "example/hermes-agent",
-                               "run_url": "https://github.com/example/hermes-agent/actions/runs/9"})
+    published = publish_steps({"version": "0.21.5", "repository": "example/synapse-agent",
+                               "run_url": "https://github.com/example/synapse-agent/actions/runs/9"})
     assert "Requested publication of v0.21.5." in published
-    assert "Workflow: https://github.com/example/hermes-agent/actions/runs/9" in published
+    assert "Workflow: https://github.com/example/synapse-agent/actions/runs/9" in published
     assert "moves the stable channel" in published
 
     abandoned = abandon_steps([{"version": "0.21.5", "tag": "rc.1-v0.21.5",
@@ -638,18 +638,18 @@ def test_publish_dispatches_the_sequencer():
     from scripts.releases.entrypoint import ReleaseRefused, publish
 
     calls = []
-    published = publish("0.21.5", repository="example/hermes-agent", dispatch=calls.append)
+    published = publish("0.21.5", repository="example/synapse-agent", dispatch=calls.append)
     assert published["requested"] == "v0.21.5"
     assert published["version"] == "0.21.5"
-    assert published["repository"] == "example/hermes-agent"
+    assert published["repository"] == "example/synapse-agent"
     assert calls == [
         ["gh", "workflow", "run", "stable-release-publication.yml",
-         "--repo", "example/hermes-agent", "--raw-field", "version=0.21.5"],
+         "--repo", "example/synapse-agent", "--raw-field", "version=0.21.5"],
     ]
 
     with pytest.raises(ReleaseRefused, match="burned or superseded by 0\\.21\\.6"):
         publish(
-            "0.21.5", repository="example/hermes-agent",
+            "0.21.5", repository="example/synapse-agent",
             dispatch=lambda _command: pytest.fail("superseded publish must not dispatch"),
             inspect=lambda _command: pytest.fail("superseded publish must not inspect drafts"),
             head_version=lambda: "0.21.6",
@@ -668,7 +668,7 @@ def test_publish_preflight_finds_the_draft_on_the_outstanding_attempt(source):
             raise ReleaseRefused("release not found")
         return json.dumps({"tagName": tag, "isDraft": True, "isPrerelease": False})
 
-    publish("0.21.5", repository="example/hermes-agent", dispatch=calls.append,
+    publish("0.21.5", repository="example/synapse-agent", dispatch=calls.append,
             inspect=inspect, head_version=lambda: None,
             repo=source, remote="origin")
     assert calls[-1][-1] == "version=0.21.5"
@@ -681,7 +681,7 @@ def test_publish_preflight_finds_the_draft_on_the_outstanding_attempt(source):
         return json.dumps({"tagName": tag, "isDraft": True, "isPrerelease": False})
 
     with pytest.raises(ReleaseRefused, match="burned or has no release draft"):
-        publish("0.21.5", repository="example/hermes-agent",
+        publish("0.21.5", repository="example/synapse-agent",
                 dispatch=lambda _command: pytest.fail("must not dispatch"),
                 inspect=old_shape, head_version=lambda: None,
                 repo=source, remote="origin")
@@ -701,7 +701,7 @@ def _abandon(repo, version, *, drafts=None, runs=None, calls=None, execute=None)
             raise ReleaseRefused("release not found")
         return json.dumps(draft)
 
-    return abandon(version, repo=repo, remote="origin", repository="example/hermes-agent",
+    return abandon(version, repo=repo, remote="origin", repository="example/synapse-agent",
                    execute=execute or (calls if calls is not None else []).append, inspect=inspect)
 
 
@@ -716,9 +716,9 @@ def test_abandon_of_a_draft_deletes_it_writes_the_marker_and_frees_the_version(s
     results = _abandon(source, "0.21.5", calls=calls, drafts={"rc.1-v0.21.5": _draft("rc.1-v0.21.5")})
 
     assert results == [{"version": "0.21.5", "tag": "rc.1-v0.21.5",
-                        "marker": "abandoned-rc.1-v0.21.5", "repository": "example/hermes-agent",
+                        "marker": "abandoned-rc.1-v0.21.5", "repository": "example/synapse-agent",
                         "cancelled": []}]
-    assert calls == [["gh", "release", "delete", "rc.1-v0.21.5", "--repo", "example/hermes-agent", "--yes"]]
+    assert calls == [["gh", "release", "delete", "rc.1-v0.21.5", "--repo", "example/synapse-agent", "--yes"]]
     remote = git(source, "ls-remote", "origin", "refs/tags/*")
     assert "refs/tags/abandoned-rc.1-v0.21.5" in remote
     assert "refs/tags/rc.1-v0.21.5" in remote
@@ -740,9 +740,9 @@ def test_abandon_force_cancels_in_progress_runs_before_the_draft_and_the_marker(
                        drafts={"rc.1-v0.21.5": _draft("rc.1-v0.21.5")})
 
     assert calls == [
-        ["gh", "run", "cancel", "11", "--repo", "example/hermes-agent", "--force"],
-        ["gh", "run", "cancel", "13", "--repo", "example/hermes-agent", "--force"],
-        ["gh", "release", "delete", "rc.1-v0.21.5", "--repo", "example/hermes-agent", "--yes"],
+        ["gh", "run", "cancel", "11", "--repo", "example/synapse-agent", "--force"],
+        ["gh", "run", "cancel", "13", "--repo", "example/synapse-agent", "--force"],
+        ["gh", "release", "delete", "rc.1-v0.21.5", "--repo", "example/synapse-agent", "--yes"],
     ]
     assert results[0]["cancelled"] == ["https://example.test/runs/11", "https://example.test/runs/13"]
     assert "abandoned-rc.1-v0.21.5" in git(source, "ls-remote", "origin", "refs/tags/*")
@@ -759,7 +759,7 @@ def test_abandon_that_cannot_cancel_a_run_writes_no_marker_so_it_can_be_retried(
         raise ReleaseRefused("HTTP 403")
 
     with pytest.raises(ReleaseRefused, match="HTTP 403"):
-        abandon("0.21.5", repo=source, remote="origin", repository="example/hermes-agent",
+        abandon("0.21.5", repo=source, remote="origin", repository="example/synapse-agent",
                 execute=refuse, inspect=lambda command: json.dumps([run]) if command[1] == "run"
                 else (_ for _ in ()).throw(ReleaseRefused("release not found")))
     assert "abandoned-rc" not in git(source, "ls-remote", "origin", "refs/tags/*")
@@ -837,8 +837,8 @@ def test_abandon_stops_at_a_failed_attempt_and_a_rerun_clears_only_the_rest(sour
 
     # Attempt one was cleaned up with its own run and draft; attempt two got no marker.
     assert calls == [
-        ["gh", "run", "cancel", "11", "--repo", "example/hermes-agent", "--force"],
-        ["gh", "release", "delete", "rc.1-v0.21.5", "--repo", "example/hermes-agent", "--yes"],
+        ["gh", "run", "cancel", "11", "--repo", "example/synapse-agent", "--force"],
+        ["gh", "release", "delete", "rc.1-v0.21.5", "--repo", "example/synapse-agent", "--yes"],
     ]
     remote = git(source, "ls-remote", "origin", "refs/tags/*")
     assert "refs/tags/abandoned-rc.1-v0.21.5" in remote
@@ -852,8 +852,8 @@ def test_abandon_stops_at_a_failed_attempt_and_a_rerun_clears_only_the_rest(sour
     assert [r["marker"] for r in results] == ["abandoned-rc.2-v0.21.5"]
     assert results[0]["cancelled"] == ["https://example.test/runs/21"]
     assert calls == [
-        ["gh", "run", "cancel", "21", "--repo", "example/hermes-agent", "--force"],
-        ["gh", "release", "delete", "rc.2-v0.21.5", "--repo", "example/hermes-agent", "--yes"],
+        ["gh", "run", "cancel", "21", "--repo", "example/synapse-agent", "--force"],
+        ["gh", "release", "delete", "rc.2-v0.21.5", "--repo", "example/synapse-agent", "--yes"],
     ]
     assert "refs/tags/abandoned-rc.2-v0.21.5" in git(source, "ls-remote", "origin", "refs/tags/*")
 
@@ -1022,7 +1022,7 @@ def test_abandon_cleans_up_a_claim_pushed_between_its_fetch_and_its_claim_list(
     # before the draft was deleted: the marker is what clears the attempt.
     assert pushed
     assert [r["marker"] for r in results] == ["abandoned-rc.1-v0.21.5"]
-    assert calls == [["gh", "release", "delete", "rc.1-v0.21.5", "--repo", "example/hermes-agent", "--yes"]]
+    assert calls == [["gh", "release", "delete", "rc.1-v0.21.5", "--repo", "example/synapse-agent", "--yes"]]
     assert "refs/tags/abandoned-rc.1-v0.21.5" in git(source, "ls-remote", "origin", "refs/tags/*")
 
 

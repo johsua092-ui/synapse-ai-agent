@@ -205,7 +205,7 @@ test("a window plan's limit line is no toast, but still an OS notification", () 
   expect(noticeToToast(limit)).toBeNull()
   showAgentNotice(limit)
   expect($notifications.get()).toHaveLength(0)
-  expect(nativeNoticeInput(limit, 'Hermes credits')?.body).toBe(limit.text)
+  expect(nativeNoticeInput(limit, 'Synapse credits')?.body).toBe(limit.text)
 })
 
 // ── a window plan's 90% heads-up (credits.window.<id>) ───────────────────────
@@ -225,5 +225,5 @@ test('the 90% heads-up is an orange ttl toast, replaced in place per allowance',
   expect(toast?.message).toBe('91% of your weekly limit used')
   expect(toast?.id).toBe('credits.window.week')
   // A heads-up, not an alarm: no OS notification.
-  expect(nativeNoticeInput(headsUp, 'Hermes credits')).toBeNull()
+  expect(nativeNoticeInput(headsUp, 'Synapse credits')).toBeNull()
 })

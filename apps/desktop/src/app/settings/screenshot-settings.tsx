@@ -15,7 +15,7 @@ type SettingsError = 'loadFailed' | 'saveFailed' | 'permissionFailed'
 export function ScreenshotSettings() {
   const { t } = useI18n()
   const s = t.settings.screenshot
-  const api = window.hermesDesktop?.screenshot
+  const api = window.synapseDesktop?.screenshot
   const [status, setStatus] = useState<ScreenshotStatus | null>(null)
   const [busy, setBusy] = useState(true)
   const [error, setError] = useState<SettingsError | null>(null)
@@ -53,7 +53,7 @@ export function ScreenshotSettings() {
     [api]
   )
 
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- IPC request/status generations, not atom mirrors.
+  // eslint-disable-next-line synapse-desktop/no-atom-mirrored-ref -- IPC request/status generations, not atom mirrors.
   useEffect(() => {
     if (!api) {
       return

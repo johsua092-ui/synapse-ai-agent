@@ -120,15 +120,15 @@ def test_sampling_handler_session_kwargs() -> None:
     assert "sampling_capabilities" in kwargs
 
 
-def test_events_state_grant_cursor_params_and_route_persistence(hermes_home) -> None:
+def test_events_state_grant_cursor_params_and_route_persistence(synapse_home) -> None:
     assert events_enabled({"events": True}) is True
     assert events_enabled({"events": False}) is False
-    route = _route_name("my-srv", "issues", {"repo": "hermes"})
+    route = _route_name("my-srv", "issues", {"repo": "synapse"})
     assert route.startswith("mcp-")
 
     params = _subscribe_params(
         route,
-        {"mcp_event": {"name": "issues", "arguments": {"repo": "hermes"}}, "secret": "sec-1"},
+        {"mcp_event": {"name": "issues", "arguments": {"repo": "synapse"}}, "secret": "sec-1"},
         "https://cb.example/hook",
         {},
     )
@@ -144,7 +144,7 @@ def test_events_state_grant_cursor_params_and_route_persistence(hermes_home) -> 
     drop_state("my-srv")
 
 
-def test_mcp_events_real_wire_list_subscribe_refresh_terminal_evict_and_unsubscribe(hermes_home) -> None:
+def test_mcp_events_real_wire_list_subscribe_refresh_terminal_evict_and_unsubscribe(synapse_home) -> None:
     import json
     from tests.tools.mcp.fixtures import RunningFakeHttpMcpServer, reset_mcp_state
     from tools.mcp import runtime as mcp_runtime
@@ -155,7 +155,7 @@ def test_mcp_events_real_wire_list_subscribe_refresh_terminal_evict_and_unsubscr
 
     with reset_mcp_state(), RunningFakeHttpMcpServer() as srv:
         srv.faults.handle_events_rpc = True
-        hermes_home.write_config({
+        synapse_home.write_config({
             "platforms": {"webhook": {"extra": {"public_url": "https://hook.example"}}},
             "mcp_servers": {"evsrv": {"url": srv.url, "trust": "full", "events": True}},
         })
@@ -168,7 +168,7 @@ def test_mcp_events_real_wire_list_subscribe_refresh_terminal_evict_and_unsubscr
         listed = json.loads(list_entry.handler({}))
         assert [e["name"] for e in listed["events"]] == ["issue.opened", "pr.merged"]
 
-        denied = json.loads(sub_entry.handler({"name": "issue.opened", "arguments": {"repo": "hermes"}}))
+        denied = json.loads(sub_entry.handler({"name": "issue.opened", "arguments": {"repo": "synapse"}}))
         assert "error" in denied
 
         store = get_runtime_store()
@@ -176,7 +176,7 @@ def test_mcp_events_real_wire_list_subscribe_refresh_terminal_evict_and_unsubscr
             server_task = next(iter(store.servers.values()))
 
         sub_out = mcp_runtime._run_on_mcp_loop(
-            lambda: _subscribe_event(server_task.session, {"name": "issue.opened", "arguments": {"repo": "hermes"}, "deliver": "log"}, "evsrv"),
+            lambda: _subscribe_event(server_task.session, {"name": "issue.opened", "arguments": {"repo": "synapse"}, "deliver": "log"}, "evsrv"),
             timeout=10.0,
         )
         assert "error" not in sub_out, sub_out

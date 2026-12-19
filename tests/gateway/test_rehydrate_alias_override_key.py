@@ -13,7 +13,7 @@ OPENROUTER = "https://openrouter.ai/api/v1"
 
 def _rehydrate(tmp_path, monkeypatch, config, persisted):
     from gateway.run_agent_cache import GatewayAgentCacheMixin
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     (tmp_path / "config.yaml").write_text(json.dumps(config), encoding="utf-8")
     conversation = SimpleNamespace(model_override=None)
 

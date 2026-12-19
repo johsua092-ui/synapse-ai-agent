@@ -3,8 +3,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { PassThrough } from 'node:stream'
 
-import { renderSync, Text } from '@hermes/ink'
-import { canonicalEvent } from '@hermes/shared/gateway-canonical'
+import { renderSync, Text } from '@synapse/ink'
+import { canonicalEvent } from '@synapse/shared/gateway-canonical'
 import { useStore } from '@nanostores/react'
 import React from 'react'
 import { expect, it, vi } from 'vitest'
@@ -16,9 +16,9 @@ import { useSubmission } from '../app/useSubmission.js'
 import { useQueue } from '../hooks/useQueue.js'
 import { t } from '../i18n/runtime.js'
 
-// C22: an explicit HERMES_TUI_GATEWAY_URL owner on another home/machine answers receipts naming ITS
+// C22: an explicit SYNAPSE_TUI_GATEWAY_URL owner on another home/machine answers receipts naming ITS
 // profile_id; Ink validates them against the owner identity from the snapshot, not its local
-// HERMES_HOME, and still rejects a wrong-session receipt.
+// SYNAPSE_HOME, and still rejects a wrong-session receipt.
 const row = (admission_id: string, input_id: string, text: string, status = 'queued') => ({
   admission_id, input_id, text, status, sequence: 1, outcome: null, authority_epoch: 1, execution_generation: null,
   ref: { profile_id: '/tmp/profile', session_id: 'stored-owner' }
@@ -26,14 +26,14 @@ const row = (admission_id: string, input_id: string, text: string, status = 'que
 
 function mount(receiptHome: string, receiptSession = 'stored-owner', busyInputMode: 'queue' | 'interrupt' | 'steer' = 'queue', cancel: () => Promise<unknown> = () => Promise.resolve({ status: 'terminal', outcome: 'cancelled' })) {
   // macOS: tmpdir() is /var/..., a symlink to /private/var; captureDestination() realpaths
-  // HERMES_HOME, so receipts must carry the canonical home or target_profile_home never matches.
+  // SYNAPSE_HOME, so receipts must carry the canonical home or target_profile_home never matches.
   const home = realpathSync(mkdtempSync(join(tmpdir(), 'ink-busy-admit-')))
-  vi.stubEnv('HERMES_HOME', home)
+  vi.stubEnv('SYNAPSE_HOME', home)
   resetUiState()
 
-  vi.stubEnv('HERMES_TUI_GATEWAY_URL', 'ws://remote.test/api/ws')
+  vi.stubEnv('SYNAPSE_TUI_GATEWAY_URL', 'ws://remote.test/api/ws')
 
-  const info = { model: 'test', skills: {}, tools: {}, profile_name: 'default', profile_id: '/srv/remote-owner/.hermes',
+  const info = { model: 'test', skills: {}, tools: {}, profile_name: 'default', profile_id: '/srv/remote-owner/.synapse',
     stored_session_id: 'stored-owner', execution_epoch: '1', execution_generation: 1, running: true }
 
   patchUiState({ sid: 'owner', info, busy: true, status: 'running…', busyInputMode })
@@ -103,8 +103,8 @@ function mount(receiptHome: string, receiptSession = 'stored-owner', busyInputMo
 }
 
 it.each([
-  ['the remote owner home', '/srv/remote-owner/.hermes', 'stored-owner', false],
-  ['a wrong session', '/srv/remote-owner/.hermes', 'someone-else', true]
+  ['the remote owner home', '/srv/remote-owner/.synapse', 'stored-owner', false],
+  ['a wrong session', '/srv/remote-owner/.synapse', 'someone-else', true]
 ] as const)('a remote gateway receipt naming %s is confirmed only for the owner destination', async (_label, receiptHome, receiptSession, refused) => {
   const h = mount(receiptHome, receiptSession)
 

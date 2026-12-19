@@ -30,7 +30,7 @@ function config(overrides: Partial<DesktopConnectionConfig> = {}): DesktopConnec
     sshUser: '',
     sshPort: null,
     sshKeyPath: '',
-    sshRemoteHermesPath: '',
+    sshRemoteSynapsePath: '',
     sshRemoteProfile: '',
     ...overrides
   }
@@ -110,9 +110,9 @@ describe('isRemoteReauthFailure', () => {
         'Timed out minting the gateway WebSocket URL',
         // What the IPC bridge hands the renderer for a ticket-mint transport
         // fault (electron/connection-config.ts gatewayTicketTransportMessage).
-        "Error invoking remote method 'hermes:connection': Error: Could not reach the remote Hermes gateway " +
+        "Error invoking remote method 'synapse:connection': Error: Could not reach the remote Synapse gateway " +
           'while refreshing its WebSocket ticket. Try reconnecting.',
-        'Hermes backend did not become ready: timeout'
+        'Synapse backend did not become ready: timeout'
       ]) {
         expect(isRemoteReauthFailure(config({ mode }), error), error).toBe(false)
       }
@@ -124,7 +124,7 @@ describe('isRemoteReauthFailure', () => {
     mode => {
       for (const error of [
         makeUnsignedOauthError().message,
-        `Error invoking remote method 'hermes:connection': Error: ${makeUnsignedOauthError().message}`,
+        `Error invoking remote method 'synapse:connection': Error: ${makeUnsignedOauthError().message}`,
         makeReauthRequiredError().message
       ]) {
         expect(isRemoteReauthFailure(config({ mode }), error), error).toBe(true)
@@ -141,7 +141,7 @@ describe('isRemoteReauthError', () => {
   })
 
   it('ignores non-auth boot errors and nullish', () => {
-    expect(isRemoteReauthError('Hermes background process exited during startup.')).toBe(false)
+    expect(isRemoteReauthError('Synapse background process exited during startup.')).toBe(false)
     expect(isRemoteReauthError(null)).toBe(false)
   })
 })
@@ -151,7 +151,7 @@ describe('shouldApplyPostBootProgressError', () => {
     expect(shouldApplyPostBootProgressError('Your remote gateway session has expired.')).toBe(true)
     expect(
       shouldApplyPostBootProgressError(
-        'Could not reach the remote Hermes gateway while refreshing its WebSocket ticket. Try reconnecting.'
+        'Could not reach the remote Synapse gateway while refreshing its WebSocket ticket. Try reconnecting.'
       )
     ).toBe(false)
     expect(shouldApplyPostBootProgressError('Lost connection to the gateway')).toBe(false)

@@ -14,14 +14,14 @@ from agent import auxiliary_client as aux
 def _seed(tmp_path, monkeypatch):
     monkeypatch.setattr(ac.Path, "home", lambda: tmp_path)
     monkeypatch.setattr(ac, "_first_env", lambda *names: "")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     borrowed = tmp_path / ".claude" / ".credentials.json"
     borrowed.parent.mkdir()
     borrowed.write_text(json.dumps({"claudeAiOauth": {
         "accessToken": "borrowed-token", "refreshToken": "borrowed-refresh", "expiresAt": 1,
     }}))
     (tmp_path / "auth.json").write_text(json.dumps({"credential_pool": {"anthropic": [{
-        "id": "owned", "source": "manual:hermes_pkce", "auth_type": "oauth",
+        "id": "owned", "source": "manual:synapse_pkce", "auth_type": "oauth",
         "access_token": "owned-token", "refresh_token": "owned-refresh",
         "expires_at": int(time.time()*1000)+3600000, "priority": 0,
     }]}}))

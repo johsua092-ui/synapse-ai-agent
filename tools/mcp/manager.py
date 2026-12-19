@@ -16,7 +16,7 @@ from typing import Any, Dict, Generator, List, Mapping, Optional, Set, Tuple
 from agent import secret_scope
 from agent.i18n import t
 from agent.runtime_scope import bind_profile_scope
-from hermes_constants import get_hermes_home, hermes_home_key
+from synapse_constants import get_synapse_home, synapse_home_key
 from tools.mcp import connection as _conn
 from tools.mcp import errors as _errors
 from tools.mcp import handlers as _registration
@@ -40,7 +40,7 @@ from tools.mcp.models import (
 )
 from tools.mcp.policy import _check_circuit_breaker
 from tools.mcp.schema import MCP_TOOL_NAME_PREFIX
-from hermes_cli.profile_env import is_process_home
+from synapse_cli.profile_env import is_process_home
 
 logger = logging.getLogger("tools.mcp.client")
 _store = get_runtime_store()
@@ -53,7 +53,7 @@ def _discovery_connect_concurrency() -> int:
     """``mcp.discovery_concurrency`` from config (0 = unlimited); a non-integer or negative value
     warns and falls back to the default rather than silently running unbounded."""
     try:
-        from hermes_cli.config import load_config
+        from synapse_cli.config import load_config
         raw = (load_config().get("mcp") or {}).get("discovery_concurrency", _DISCOVERY_CONNECT_CONCURRENCY)
     except Exception:
         return _DISCOVERY_CONNECT_CONCURRENCY
@@ -130,9 +130,9 @@ def _owner_secret_mapping(home: Path) -> dict[str, str]:
     header literal ``${VAR}`` and parked a server that worked. A served profile gets its own ``.env``
     + external sources only. A source that did not fully hydrate is retried at most once per
     interval per home: every retry is a helper subprocess, and connect/reconnect loops are tight."""
-    from hermes_cli import env_loader
-    from hermes_constants import hermes_home_key
-    key = hermes_home_key(home)
+    from synapse_cli import env_loader
+    from synapse_constants import synapse_home_key
+    key = synapse_home_key(home)
     if time.monotonic() >= _hydrate_retry_after.get(key, 0.0):
         env_loader.hydrate_profile_secret_sources(home)
         if key not in env_loader._APPLIED_HOMES:
@@ -627,7 +627,7 @@ def discover_mcp_tools(allowed_mcp_names: Optional[list[str]] = None) -> list[st
 
     ``allowed_mcp_names``: spawn only the MCP servers named in it (built-in toolset names in the
     list simply don't match); ``None`` spawns every configured server. Used by
-    ``hermes -z -t <toolsets>`` to skip cold-starting servers the caller doesn't need (10-60s
+    ``synapse -z -t <toolsets>`` to skip cold-starting servers the caller doesn't need (10-60s
     each); it only affects which servers start, not which names ``-t`` validation can see."""
     from agent.safe_worker_policy import safe_worker_enabled
     if safe_worker_enabled():
@@ -889,7 +889,7 @@ def _parked_tool_refusal(server_name: str, server: _conn.MCPServerTask) -> Optio
     if isinstance(getattr(server, "_auth_park", None), tuple):
         return (
             f"MCP server '{server_name}' is disconnected and requires re-authentication. "
-            f"Run `hermes mcp login {server_name}` to re-authenticate. "
+            f"Run `synapse mcp login {server_name}` to re-authenticate. "
             f"Do NOT retry this tool — ask the user to re-authenticate."
         )
     if isinstance(getattr(server, "_header_auth_park", None), str):
@@ -1125,12 +1125,12 @@ class MCPManager:
 
     def __init__(self, home: Path) -> None:
         self.home: Path = home.expanduser().resolve(strict=False)
-        self.scope_key: str = hermes_home_key(self.home)
+        self.scope_key: str = synapse_home_key(self.home)
         self.store: MCPRuntimeStore = _store
 
     @contextmanager
     def _bound_home(self) -> Generator[None, None, None]:
-        if hermes_home_key(get_hermes_home()) == self.scope_key:
+        if synapse_home_key(get_synapse_home()) == self.scope_key:
             yield
             return
         with bind_profile_scope(self.home):
@@ -1189,8 +1189,8 @@ class MCPManager:
 
 def get_mcp_manager(home: str | Path | None = None) -> MCPManager:
     """Return the cached ``MCPManager`` for ``home`` (defaulting to the active profile home)."""
-    resolved = (Path(home) if home is not None else get_hermes_home()).expanduser().resolve(strict=False)
-    key = hermes_home_key(resolved)
+    resolved = (Path(home) if home is not None else get_synapse_home()).expanduser().resolve(strict=False)
+    key = synapse_home_key(resolved)
     with _managers_lock:
         mgr = _managers.get(key)
         if mgr is None:

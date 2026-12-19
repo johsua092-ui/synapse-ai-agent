@@ -1,4 +1,4 @@
-import { JsonRpcGatewayError } from '@hermes/shared'
+import { JsonRpcGatewayError } from '@synapse/shared'
 import { describe, expect, it } from 'vitest'
 
 import { isSessionGoneForBackgroundPolling, isSessionNotFoundError } from './session-gone-latch'
@@ -25,7 +25,7 @@ describe('isSessionNotFoundError', () => {
   it('keeps the legacy "session not found" text across REST and IPC-wrapped errors', () => {
     expect(isSessionNotFoundError(new Error('Session not found'))).toBe(true)
     expect(isSessionNotFoundError(new Error('404: {"detail":"Session not found"}'))).toBe(true)
-    expect(isSessionNotFoundError(new Error("Error invoking remote method 'hermes:rpc': Error: session not found"))).toBe(
+    expect(isSessionNotFoundError(new Error("Error invoking remote method 'synapse:rpc': Error: session not found"))).toBe(
       true
     )
     expect(isSessionNotFoundError('session not found')).toBe(true)

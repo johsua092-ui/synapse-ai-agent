@@ -26,7 +26,7 @@ beforeEach(() => {
   root = document.createElement('div')
   root.id = 'root'
   document.body.append(root)
-  document.documentElement.dataset.hermesDesktopHost = 'browser'
+  document.documentElement.dataset.synapseDesktopHost = 'browser'
   viewport = Object.assign(new EventTarget(), { height: 800, offsetTop: 0, scale: 1 })
   frames = new Map()
   nextFrame = 0
@@ -46,7 +46,7 @@ afterEach(() => {
   dispose?.()
   dispose = undefined
   root.remove()
-  document.documentElement.removeAttribute('data-hermes-desktop-host')
+  document.documentElement.removeAttribute('data-synapse-desktop-host')
   document.documentElement.removeAttribute('data-virtual-keyboard')
   document.documentElement.removeAttribute('data-viewport-short')
   document.documentElement.style.removeProperty('zoom')
@@ -118,13 +118,13 @@ describe('browser visible viewport', () => {
   })
 
   it('leaves native/missing-API hosts alone and releases coalesced listeners and layout on teardown', () => {
-    document.documentElement.removeAttribute('data-hermes-desktop-host')
+    document.documentElement.removeAttribute('data-synapse-desktop-host')
     installBrowserViewport()()
     resize(400)
     expect(root.hasAttribute('data-browser-viewport')).toBe(false)
     expect(frames.size).toBe(0)
 
-    document.documentElement.dataset.hermesDesktopHost = 'browser'
+    document.documentElement.dataset.synapseDesktopHost = 'browser'
     vi.stubGlobal('visualViewport', null)
     installBrowserViewport()()
     expect(root.hasAttribute('data-browser-viewport')).toBe(false)

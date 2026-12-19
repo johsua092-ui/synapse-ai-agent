@@ -12,7 +12,7 @@ from tui_gateway.transport import bind_transport, reset_transport
 
 
 class _DeafToJose:
-    """An armed engine that dropped Hermes's "hey josé": the model has no piece for É."""
+    """An armed engine that dropped Synapse's "hey josé": the model has no piece for É."""
 
     frame_length = 1280
     last_match = None
@@ -136,9 +136,9 @@ def _click(monkeypatch, *, surface: str, engine, start=None, persist_if=None) ->
 def test_a_gesture_that_does_not_arm_writes_nothing(monkeypatch, existing, name, surface, engine, start):
     # Nothing is persisted before the listener runs, so a refusal or failure leaves the file
     # byte-identical, and a profile with no config file still has none.
-    from hermes_constants import get_hermes_home
+    from synapse_constants import get_synapse_home
 
-    config_path = get_hermes_home() / "config.yaml"
+    config_path = get_synapse_home() / "config.yaml"
     config_path.unlink(missing_ok=True)
     if existing is not None:
         config_path.write_text(existing, encoding="utf-8")
@@ -156,10 +156,10 @@ def test_a_gesture_that_does_not_arm_writes_nothing(monkeypatch, existing, name,
 
 def test_an_enabled_value_another_surface_writes_meanwhile_survives_a_failed_gesture(monkeypatch):
     # /wake on from the TUI lands while the GUI click's engine is still building.
-    from hermes_cli.config import read_user_config_raw
-    from hermes_constants import get_hermes_home
+    from synapse_cli.config import read_user_config_raw
+    from synapse_constants import get_synapse_home
 
-    config_path = get_hermes_home() / "config.yaml"
+    config_path = get_synapse_home() / "config.yaml"
     config_path.write_text("wake_word:\n  phrase: hey worker\n", encoding="utf-8")
 
     def deaf_after_tui_turned_it_on(cfg):
@@ -173,10 +173,10 @@ def test_an_enabled_value_another_surface_writes_meanwhile_survives_a_failed_ges
 
 
 def test_a_gesture_that_arms_persists_enabled(monkeypatch):
-    from hermes_cli.config import read_user_config_raw
-    from hermes_constants import get_hermes_home
+    from synapse_cli.config import read_user_config_raw
+    from synapse_constants import get_synapse_home
 
-    config_path = get_hermes_home() / "config.yaml"
+    config_path = get_synapse_home() / "config.yaml"
     config_path.write_text("wake_word:\n  phrase: hey worker\n", encoding="utf-8")
 
     result = _click(monkeypatch, surface="auto", engine=lambda _cfg: _DeafToJose())["result"]
@@ -188,10 +188,10 @@ def test_a_gesture_that_arms_persists_enabled(monkeypatch):
 def test_an_off_written_elsewhere_while_arming_wins_and_stops_the_listener(monkeypatch):
     # /wake off from the TUI lands while the GUI click's engine builds: the later intent (off)
     # wins. The post-start write must not overwrite it, and the listener it armed must stop.
-    from hermes_cli.config import read_user_config_raw
-    from hermes_constants import get_hermes_home
+    from synapse_cli.config import read_user_config_raw
+    from synapse_constants import get_synapse_home
 
-    config_path = get_hermes_home() / "config.yaml"
+    config_path = get_synapse_home() / "config.yaml"
     config_path.write_text("wake_word:\n  phrase: hey worker\n", encoding="utf-8")
 
     def engine_while_tui_turns_it_off(_cfg):
@@ -209,11 +209,11 @@ def test_an_off_written_elsewhere_while_arming_wins_and_stops_the_listener(monke
 def test_a_listener_that_started_but_could_not_save_says_why(monkeypatch):
     # Not the same as "already enabled": the reply carries the write error so the switch can say
     # it is on for now only.
-    import hermes_cli.config_backend as backend
-    from hermes_cli.config import read_user_config_raw
-    from hermes_constants import get_hermes_home
+    import synapse_cli.config_backend as backend
+    from synapse_cli.config import read_user_config_raw
+    from synapse_constants import get_synapse_home
 
-    config_path = get_hermes_home() / "config.yaml"
+    config_path = get_synapse_home() / "config.yaml"
     config_path.write_text("wake_word:\n  phrase: hey worker\n", encoding="utf-8")
 
     def read_only(*_args, **_kwargs):
@@ -233,9 +233,9 @@ def test_a_listener_that_started_but_could_not_save_says_why(monkeypatch):
 def test_a_retried_save_only_writes_over_the_state_it_was_refused_on(monkeypatch):
     # The first enable could not be saved over an unset key ("null"). Meanwhile another surface
     # wrote enabled: false. The retry must neither arm nor write: that off is the latest choice.
-    from hermes_constants import get_hermes_home
+    from synapse_constants import get_synapse_home
 
-    config_path = get_hermes_home() / "config.yaml"
+    config_path = get_synapse_home() / "config.yaml"
     config_path.write_text("wake_word:\n  enabled: false\n", encoding="utf-8")
 
     result = _click(monkeypatch, surface="auto", engine=lambda _cfg: _DeafToJose(), persist_if="null")["result"]
@@ -253,9 +253,9 @@ def test_a_retried_save_only_writes_over_the_state_it_was_refused_on(monkeypatch
 def test_an_unreadable_config_after_start_keeps_the_listener_and_says_so(monkeypatch):
     # The re-read for the compare-and-set fails after the detector already runs: the reply must
     # still be a start (with persist_error), never an error that leaves the listener orphaned.
-    from hermes_constants import get_hermes_home
+    from synapse_constants import get_synapse_home
 
-    (get_hermes_home() / "config.yaml").write_text("wake_word:\n  phrase: hey worker\n", encoding="utf-8")
+    (get_synapse_home() / "config.yaml").write_text("wake_word:\n  phrase: hey worker\n", encoding="utf-8")
     reads = iter([None])
 
     def saved_then_unreadable():

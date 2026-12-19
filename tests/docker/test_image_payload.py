@@ -12,17 +12,17 @@ from pm.lock import Facts
 from pm.registry import get_package
 from pm.store import current_target
 
-store = Path('/opt/hermes/tools')
+store = Path('/opt/synapse/tools')
 assert not list(store.glob('fetch-*')), 'completed download archives must not ship'
 fact = Facts(store / 'facts.json').get('python')
 expected = get_package('python').binary(store / fact['entry'], current_target())
 assert Path(sys._base_executable).resolve() == expected.resolve()
-import hermes_yaml as yaml
-print('PM interpreter and application dependencies load as hermes')
+import synapse_yaml as yaml
+print('PM interpreter and application dependencies load as synapse')
 """
     result = subprocess.run(
-        ["docker", "run", "--rm", "--network", "none", "--user", "hermes",
-         "--entrypoint", "/opt/hermes/.venv/bin/python", built_image, "-c", probe],
+        ["docker", "run", "--rm", "--network", "none", "--user", "synapse",
+         "--entrypoint", "/opt/synapse/.venv/bin/python", built_image, "-c", probe],
         capture_output=True, text=True, timeout=60,
         check=False,
     )
@@ -34,16 +34,16 @@ def test_dashboard_ships_generated_icon_without_build_environment(built_image: s
 from pathlib import Path
 from PIL import Image
 
-with Image.open('/opt/hermes/hermes_cli/web_dist/favicon.ico') as image:
+with Image.open('/opt/synapse/synapse_cli/web_dist/favicon.ico') as image:
     image.load()
     assert image.width > 0 and image.height > 0
-assert not Path('/opt/hermes/node_modules/vite').exists()
-assert not Path('/opt/hermes/node_modules/esbuild').exists()
-assert Path('/opt/hermes/node_modules/typescript/bin/tsc').is_file()
+assert not Path('/opt/synapse/node_modules/vite').exists()
+assert not Path('/opt/synapse/node_modules/esbuild').exists()
+assert Path('/opt/synapse/node_modules/typescript/bin/tsc').is_file()
 """
     result = subprocess.run(
-        ["docker", "run", "--rm", "--network", "none", "--user", "hermes",
-         "--entrypoint", "/opt/hermes/.venv/bin/python", built_image, "-c", probe],
+        ["docker", "run", "--rm", "--network", "none", "--user", "synapse",
+         "--entrypoint", "/opt/synapse/.venv/bin/python", built_image, "-c", probe],
         capture_output=True, text=True, timeout=60,
         check=False,
     )

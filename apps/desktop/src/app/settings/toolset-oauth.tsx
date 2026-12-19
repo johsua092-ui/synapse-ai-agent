@@ -2,10 +2,10 @@ import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { CopyButton } from '@/components/ui/copy-button'
-import { cancelOAuthSession, pollOAuthSession, type ProfileScope, startOAuthLogin } from '@/hermes'
+import { cancelOAuthSession, pollOAuthSession, type ProfileScope, startOAuthLogin } from '@/synapse'
 import { Loader2 } from '@/lib/icons'
 import { notify } from '@/store/notifications'
-import type { ToolProviderStatus } from '@/types/hermes'
+import type { ToolProviderStatus } from '@/types/synapse'
 
 /** Credential-bootstrap post_setup keys handled in-app via device-code OAuth
  *  instead of spawning an interactive CLI prompt with stdin=DEVNULL. */
@@ -32,9 +32,9 @@ export interface ToolsetOAuthCopy {
 }
 
 async function openOAuthUrl(url: string): Promise<void> {
-  if (window.hermesDesktop?.openExternal) {
+  if (window.synapseDesktop?.openExternal) {
     try {
-      await window.hermesDesktop.openExternal(url)
+      await window.synapseDesktop.openExternal(url)
       return
     } catch {
       // Fall through to browser open.
@@ -125,7 +125,7 @@ export function useToolsetOAuth({
   const activeOAuthRef = useRef<{ generation: number; profile?: ProfileScope; sessionId?: string } | null>(null)
   const oauthGenRef = useRef(0)
 
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- cleanup ref for an async OAuth poll loop, not an atom mirror
+  // eslint-disable-next-line synapse-desktop/no-atom-mirrored-ref -- cleanup ref for an async OAuth poll loop, not an atom mirror
   useEffect(() => {
     return () => {
       oauthGenRef.current += 1

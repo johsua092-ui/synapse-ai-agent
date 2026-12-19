@@ -1,5 +1,5 @@
 """Cron scheduler provider discovery: bundled ``plugins/cron_providers/<name>/`` then user
-``$HERMES_HOME/plugins/<name>/`` (bundled wins on collision). The built-in InProcessCronScheduler
+``$SYNAPSE_HOME/plugins/<name>/`` (bundled wins on collision). The built-in InProcessCronScheduler
 is core, not discovered here, so the fallback can't be removed; one provider is active
 (``cron.provider`` in config.yaml, empty = built-in)."""
 
@@ -16,7 +16,7 @@ logger = logging.getLogger(__name__)
 _CRON_PLUGINS_DIR = Path(__file__).parent
 # Synthetic parent package for user-installed providers (keeps them out of the bundled namespace);
 # each user provider dir gets its own subpackage, so profiles' same-named providers never share a module.
-_USER_NAMESPACE = "_hermes_user_cron"
+_USER_NAMESPACE = "_synapse_user_cron"
 # The ``cron.provider`` values that keep the built-in ticker and load no plugin (the check in
 # ``cron.scheduler_provider.resolve_cron_scheduler``).
 _BUILTIN_PROVIDER_NAMES = frozenset({"", "builtin", "in-process", "inprocess"})
@@ -35,7 +35,7 @@ def _is_cron_provider_dir(path: Path) -> bool:
 
 
 def _user_provider_dirs() -> list[Path]:
-    """User-installed ``$HERMES_HOME/plugins/<name>/`` dirs that look like cron providers."""
+    """User-installed ``$SYNAPSE_HOME/plugins/<name>/`` dirs that look like cron providers."""
     user_dir = _loader.user_plugins_dir()
     return [c for c in _loader.iter_plugin_dirs(user_dir) if _is_cron_provider_dir(c)] if user_dir else []
 
@@ -93,7 +93,7 @@ def _load_provider_from_dir(provider_dir: Path) -> Optional[CronScheduler]:
     is_bundled = _is_bundled(provider_dir)
     namespace = None if is_bundled else _loader.user_namespace(_USER_NAMESPACE, provider_dir)
     module_name = f"{__package__}.{name}" if namespace is None else f"{namespace}.{name}"
-    from hermes_cli.plugin_isolation import user_plugin_host
+    from synapse_cli.plugin_isolation import user_plugin_host
     host = None if is_bundled else user_plugin_host()
     if host is not None:
         return host.load_instance(provider_dir, module_name=module_name, capture="register_cron_scheduler",

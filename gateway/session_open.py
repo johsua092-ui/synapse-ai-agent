@@ -63,13 +63,13 @@ class _Open:
         self.started, self.ahead = True, None  # a session reopened nonstop never chains finished deliveries
         while self.unsettled:
             await asyncio.wait(set(self.unsettled))
-        from hermes_cli.lifecycle import hook_known_unused
-        from hermes_constants import reset_hermes_home_override, set_hermes_home_override
-        token = set_hermes_home_override(self.ref.profile_id)
+        from synapse_cli.lifecycle import hook_known_unused
+        from synapse_constants import reset_synapse_home_override, set_synapse_home_override
+        token = set_synapse_home_override(self.ref.profile_id)
         try:  # the owning profile's loaded plugins, read without discovery or config: no consumer, no thread
             unused = hook_known_unused('on_session_open')
         finally:
-            reset_hermes_home_override(token)
+            reset_synapse_home_override(token)
         if self.opened is not None and not unused:
             from gateway.session_commands import _on_own_thread
             await _on_own_thread(lambda: self._deliver(*self.opened))
@@ -78,8 +78,8 @@ class _Open:
         from gateway.run import _profile_runtime_scope
         from gateway.session_context import scoped_session_key
         from gateway.session_policy import SURFACES
-        from hermes_cli.lifecycle import has_hook, invoke_hook
-        from hermes_cli.plugins import _resolve_hook_callback_timeout
+        from synapse_cli.lifecycle import has_hook, invoke_hook
+        from synapse_cli.plugins import _resolve_hook_callback_timeout
         sid = self.ref.session_id
         try:
             with _profile_runtime_scope(Path(self.ref.profile_id)), scoped_session_key(route):

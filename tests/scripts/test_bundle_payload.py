@@ -34,8 +34,8 @@ def test_sealed_snapshot_excludes_contributors_tree(tmp_path):
     subprocess.run(["git", "init", "-q", str(repo)], check=True)
     (repo / "contributors/emails").mkdir(parents=True)
     (repo / "contributors/emails/someone@example.test").write_text("someone\n", encoding="utf-8")
-    (repo / "hermes_cli").mkdir()
-    (repo / "hermes_cli/main.py").write_text("VALUE = 1\n", encoding="utf-8")
+    (repo / "synapse_cli").mkdir()
+    (repo / "synapse_cli/main.py").write_text("VALUE = 1\n", encoding="utf-8")
     (repo / "scripts/whatsapp-bridge").mkdir(parents=True)
     (repo / "scripts/whatsapp-bridge/bridge.js").write_text("// bridge\n", encoding="utf-8")
     subprocess.run([*git, "add", "."], cwd=repo, check=True, capture_output=True)
@@ -45,7 +45,7 @@ def test_sealed_snapshot_excludes_contributors_tree(tmp_path):
     snapshot(repo, "HEAD", destination, exclude=INERT_SNAPSHOT_DIRS)
 
     assert not (destination / "contributors").exists()
-    assert (destination / "hermes_cli/main.py").is_file()
+    assert (destination / "synapse_cli/main.py").is_file()
     assert (destination / "scripts/whatsapp-bridge/bridge.js").is_file()
     # Source checkout is never mutated by snapshotting.
     assert (repo / "contributors/emails/someone@example.test").is_file()
@@ -85,9 +85,9 @@ def test_wrapper_rejects_unresolved_template_fields(tmp_path, monkeypatch):
     from scripts.build import launchers
 
     template = tmp_path / "launcher_wrapper.py"
-    template.write_text('entry = "__HERMES_ENTRY_MODULE__"\nmissing = "__HERMES_NEW__"\n', encoding="utf-8")
+    template.write_text('entry = "__SYNAPSE_ENTRY_MODULE__"\nmissing = "__SYNAPSE_NEW__"\n', encoding="utf-8")
     monkeypatch.setattr(launchers, "__file__", str(tmp_path / "payload.py"))
-    with pytest.raises(ValueError, match="__HERMES_NEW__"):
+    with pytest.raises(ValueError, match="__SYNAPSE_NEW__"):
         launchers.render_wrapper("entry:run", "../app", "../venv/Lib/site-packages")
 
 
@@ -120,11 +120,11 @@ def test_both_launchers_keep_active_home_and_call_declared_function(tmp_path, ta
     (root / "bin").mkdir(parents=True)
     (root / "app").mkdir()
     (root / "python").symlink_to(sys.executable)
-    (root / "app/entry.py").write_text("import json,os,sys\ndef run():\n print(json.dumps([os.environ['HERMES_HOME'],sys.argv[1:]])); return 7\n", encoding="utf-8")
+    (root / "app/entry.py").write_text("import json,os,sys\ndef run():\n print(json.dumps([os.environ['SYNAPSE_HOME'],sys.argv[1:]])); return 7\n", encoding="utf-8")
     launcher = root / "bin/custom"
     launcher.write_text(posix_launcher("custom", "entry:run", python="python", repo="app", site="deps", target=target), encoding="utf-8")
     result = subprocess.run(["sh", str(launcher), "two words", "$(nope)", ""], cwd=tmp_path,
-                            env={**os.environ, "HERMES_HOME": str(tmp_path / "custom/profiles/memory")}, capture_output=True, text=True, check=False)
+                            env={**os.environ, "SYNAPSE_HOME": str(tmp_path / "custom/profiles/memory")}, capture_output=True, text=True, check=False)
     assert result.returncode == 7, result.stderr
     assert json.loads(result.stdout) == [str(tmp_path / "custom/profiles/memory"), ["two words", "$(nope)", ""]]
 

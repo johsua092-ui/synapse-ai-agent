@@ -28,7 +28,7 @@ AVAILABLE = frozenset({"published", "existing"})
 JOB_RESULTS = frozenset({"success", "failure", "cancelled", "skipped"})
 DECISIONS = frozenset({"proceed", "busy", "unavailable"})
 GREEN = frozenset({"published", "already-published"})
-RUN_URL = "https://github.com/NousResearch/hermes-agent/actions/runs/"
+RUN_URL = "https://github.com/NousResearch/synapse-agent/actions/runs/"
 RESULT_NAME = "preview-result.json"
 _ID = re.compile(r"[1-9][0-9]{0,15}")
 _DETAIL = re.compile(r"[A-Za-z0-9 .,:;/#()'_+=-]{1,300}")

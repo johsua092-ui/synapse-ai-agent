@@ -1,13 +1,13 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import type { GatewayServiceStatus, HermesConnection } from '@/global'
+import type { GatewayServiceStatus, SynapseConnection } from '@/global'
 import { en } from '@/i18n/en'
 import { resetGatewayAutostartOffer } from '@/store/gateway-autostart'
 import { $desktopOnboarding, type DesktopOnboardingState, type OnboardingContext } from '@/store/onboarding'
 import { $connection } from '@/store/session'
 import { makeOAuthProvider } from '@/test/oauth-provider'
-import type { OAuthProvider } from '@/types/hermes'
+import type { OAuthProvider } from '@/types/synapse'
 
 import { ApiKeyForm, FreeTierReadyPanel, Picker } from '.'
 
@@ -93,7 +93,7 @@ describe('onboarding Picker', () => {
     fireEvent.click(skip)
 
     expect($desktopOnboarding.get().firstRunSkipped).toBe(true)
-    expect(window.localStorage.getItem('hermes-onboarding-skipped-v1')).toBe('1')
+    expect(window.localStorage.getItem('synapse-onboarding-skipped-v1')).toBe('1')
   })
 
   it('keeps Nous Portal on top of the key form when the provider list failed to load', () => {
@@ -178,7 +178,7 @@ describe('ApiKeyForm manual local-model fallback', () => {
 })
 
 describe('FreeTierReadyPanel gateway autostart', () => {
-  const originalDesktop = window.hermesDesktop
+  const originalDesktop = window.synapseDesktop
   const baseStatus: GatewayServiceStatus = {
     available: true,
     backend: 'launchd',
@@ -190,13 +190,13 @@ describe('FreeTierReadyPanel gateway autostart', () => {
   }
 
   afterEach(() => {
-    window.hermesDesktop = originalDesktop
+    window.synapseDesktop = originalDesktop
     $connection.set(null)
     resetGatewayAutostartOffer()
   })
 
   it('installs nothing when Begin is clicked before the offer renders, even after the slow read resolves', async () => {
-    $connection.set({ connectionId: 'local', mode: 'local' } as HermesConnection)
+    $connection.set({ connectionId: 'local', mode: 'local' } as SynapseConnection)
     let settleRead!: (status: GatewayServiceStatus) => void
     const api = {
       get: vi.fn(() => new Promise<GatewayServiceStatus>(resolve => (settleRead = resolve))),
@@ -208,7 +208,7 @@ describe('FreeTierReadyPanel gateway autostart', () => {
       })),
       onChanged: vi.fn(() => () => undefined)
     }
-    window.hermesDesktop = { ...originalDesktop, gatewayService: api }
+    window.synapseDesktop = { ...originalDesktop, gatewayService: api }
 
     const onDismiss = vi.fn(async (after?: () => void) => {
       after?.()
@@ -226,7 +226,7 @@ describe('FreeTierReadyPanel gateway autostart', () => {
   })
 
   it('offers the pre-checked autostart checkbox on local gateways and applies it on Begin', async () => {
-    $connection.set({ connectionId: 'local', mode: 'local' } as HermesConnection)
+    $connection.set({ connectionId: 'local', mode: 'local' } as SynapseConnection)
     const api = {
       get: vi.fn(async () => baseStatus),
       set: vi.fn(async (enabled: boolean) => ({
@@ -237,7 +237,7 @@ describe('FreeTierReadyPanel gateway autostart', () => {
       })),
       onChanged: vi.fn(() => () => undefined)
     }
-    window.hermesDesktop = { ...originalDesktop, gatewayService: api }
+    window.synapseDesktop = { ...originalDesktop, gatewayService: api }
 
     const onDismiss = vi.fn(async (after?: () => void) => {
       after?.()

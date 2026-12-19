@@ -48,7 +48,7 @@ _PORTAL = "https://portal.example.test"
 
 
 def test_billing_upgrade_reports_a_portal_outage_not_a_logout():
-    from hermes_cli.nous_billing import BillingLookupFailure
+    from synapse_cli.nous_billing import BillingLookupFailure
 
     outage = _upgrade_reply(SubscriptionState(logged_in=False, error="HTTP 503", failure=BillingLookupFailure.RETRYABLE))
     logged_out = _upgrade_reply(SubscriptionState(logged_in=False))

@@ -11,12 +11,12 @@ import threading
 from dataclasses import dataclass
 from typing import Optional
 
-from hermes_constants import display_hermes_home, get_default_hermes_root, get_hermes_home, profile_cli_selector
+from synapse_constants import display_synapse_home, get_default_synapse_root, get_synapse_home, profile_cli_selector
 from sqlite_support import _WAL_INCOMPAT_MARKERS
 from storage_errors import classify_persistence_error, is_disk_full_error
 from storage_space import no_space_at
 
-STORAGE_RECOVERY_DOCS_URL = "https://hermes-agent.nousresearch.com/docs/user-guide/session-storage-recovery"
+STORAGE_RECOVERY_DOCS_URL = "https://synapse-agent.nousresearch.com/docs/user-guide/session-storage-recovery"
 
 
 @dataclass(frozen=True)
@@ -27,15 +27,15 @@ class StorageFailure:
     action: str     # what to do, one sentence naming the exact command
 
 
-_DOCTOR = "Run `hermes {profile_arg}doctor --fix` to diagnose and repair."
+_DOCTOR = "Run `synapse {profile_arg}doctor --fix` to diagnose and repair."
 
 # cause -> (code, gloss, action). "disk" and "unknown" are split by out_of_space at lookup time.
 _STORAGE_FAILURES: dict[str, tuple[str, str, str]] = {
     "locked": (
         "storage_locked",
-        "the session database is locked by another Hermes process",
-        "Wait a moment and try again; if it persists, stop the other Hermes process "
-        "(`hermes {profile_arg}gateway stop`).",
+        "the session database is locked by another Synapse process",
+        "Wait a moment and try again; if it persists, stop the other Synapse process "
+        "(`synapse {profile_arg}gateway stop`).",
     ),
     "disk_full": (
         "disk_full",
@@ -50,32 +50,32 @@ _STORAGE_FAILURES: dict[str, tuple[str, str, str]] = {
     "corrupt": (
         "storage_corrupt",
         "the session database file is damaged",
-        _DOCTOR + " Recovery: `hermes {profile_arg}sessions recover --source <state.db> --inspect-only`.",
+        _DOCTOR + " Recovery: `synapse {profile_arg}sessions recover --source <state.db> --inspect-only`.",
     ),
     "session_row_missing": (
         "storage_session_missing",
         "this session's database row was deleted while the chat was still open and could not be recreated",
-        "Try again; if it persists, run `hermes {profile_arg}doctor`.",
+        "Try again; if it persists, run `synapse {profile_arg}doctor`.",
     ),
     "fts_index": (
         "storage_index_corrupt",
         "the session search index is damaged (the messages themselves are intact)",
-        "Run `hermes {profile_arg}doctor --fix` (or `hermes {profile_arg}sessions repair`) to rebuild it.",
+        "Run `synapse {profile_arg}doctor --fix` (or `synapse {profile_arg}sessions repair`) to rebuild it.",
     ),
     "replaced": (
         "storage_replaced",
-        "the session database file was replaced while Hermes was running",
-        "Stop Hermes (`hermes {profile_arg}gateway stop`), run `hermes {profile_arg}doctor`, then start it again.",
+        "the session database file was replaced while Synapse was running",
+        "Stop Synapse (`synapse {profile_arg}gateway stop`), run `synapse {profile_arg}doctor`, then start it again.",
     ),
     # Code stays `storage_replaced` (GUI clients key on it); the copy names the real remedy: every writer
     # on the profile must stop, doctor names the ones still holding the retired log.
     "deleted_wal": (
         "storage_replaced",
-        "another Hermes process still holds an old copy of the session database's write-ahead log, "
-        "so Hermes stopped writing to keep the file safe",
-        "Nothing is lost. Quit every Hermes process on this profile (Desktop app, "
-        "`hermes {profile_arg}gateway stop`, dashboard, cron), run `hermes {profile_arg}doctor` — it names "
-        "any process still holding the log — then start Hermes again. Do not run `doctor --fix` or delete "
+        "another Synapse process still holds an old copy of the session database's write-ahead log, "
+        "so Synapse stopped writing to keep the file safe",
+        "Nothing is lost. Quit every Synapse process on this profile (Desktop app, "
+        "`synapse {profile_arg}gateway stop`, dashboard, cron), run `synapse {profile_arg}doctor` — it names "
+        "any process still holding the log — then start Synapse again. Do not run `doctor --fix` or delete "
         "any state.db files while they run. Guide: " + STORAGE_RECOVERY_DOCS_URL,
     ),
     "compression": (
@@ -90,7 +90,7 @@ _STORAGE_FAILURES: dict[str, tuple[str, str, str]] = {
     ),
     "turn_lease": (
         "storage_busy",
-        "another Hermes process took over this session",
+        "another Synapse process took over this session",
         "Wait for it to finish, then send your message again.",
     ),
     "unknown": (
@@ -117,15 +117,15 @@ def error_type_name(exc: BaseException) -> str:
     return type(exc).__name__
 
 
-_RESERVE_RELEASED = "Hermes deleted its emergency reserve so it can keep working for now."
-_RESERVE_FREED_NOTHING = ("Hermes deleted its emergency reserve, but the disk is still full: a filesystem snapshot "
+_RESERVE_RELEASED = "Synapse deleted its emergency reserve so it can keep working for now."
+_RESERVE_FREED_NOTHING = ("Synapse deleted its emergency reserve, but the disk is still full: a filesystem snapshot "
                           "(Time Machine, btrfs, ZFS) may still hold its space.")
 
 
 def reserve_release_notice() -> str:
     """What to say after the reserve was deleted. Asks the disk again: on a snapshotting filesystem the
-    delete frees nothing, and saying Hermes can keep working would then be false."""
-    return disk_full_notice(_RESERVE_FREED_NOTHING if no_space_at(get_default_hermes_root()) else _RESERVE_RELEASED)
+    delete frees nothing, and saying Synapse can keep working would then be false."""
+    return disk_full_notice(_RESERVE_FREED_NOTHING if no_space_at(get_default_synapse_root()) else _RESERVE_RELEASED)
 
 
 def says_disk_full(error) -> bool:
@@ -135,19 +135,19 @@ def says_disk_full(error) -> bool:
     data = getattr(error, "data", None)
     data = data if isinstance(data, dict) else {}
     return (data.get("cause") == "disk_full" or is_disk_full_error(error)
-            or (data.get("reason") == "storage_unavailable" and no_space_at(get_hermes_home())))
+            or (data.get("reason") == "storage_unavailable" and no_space_at(get_synapse_home())))
 
 
 def out_of_space(error=None) -> bool:
-    """``says_disk_full``, or the Hermes home refuses a new file for lack of space right now. For a
+    """``says_disk_full``, or the Synapse home refuses a new file for lack of space right now. For a
     failure that is known to have sent or stored nothing."""
-    return says_disk_full(error) or no_space_at(get_hermes_home())
+    return says_disk_full(error) or no_space_at(get_synapse_home())
 
 
 def disk_full_notice(consequence: str, *, path=None) -> str:
     """The sentence a command prints when the disk is full. *path* is the file a failed write named."""
-    return (f"The disk holding {path or display_hermes_home()} is full. {consequence} Free some disk space: "
-            f"`hermes {profile_cli_selector()}worktree prune --emergency` reclaims what old Hermes worktrees hold.")
+    return (f"The disk holding {path or display_synapse_home()} is full. {consequence} Free some disk space: "
+            f"`synapse {profile_cli_selector()}worktree prune --emergency` reclaims what old Synapse worktrees hold.")
 
 
 def unsaved_reply_notice(cause: str) -> str:
@@ -155,16 +155,16 @@ def unsaved_reply_notice(cause: str) -> str:
     Its rows stay pending in the running session, so the next message that saves carries them."""
     lost = "This reply was not saved, so resuming this session later would not bring it back."
     if cause == "disk":  # the bucket also holds read-only and permission refusals
-        home = display_hermes_home()
+        home = display_synapse_home()
         return (f"{lost} The disk holding {home} is probably full: free some space "
-                f"(`hermes {profile_cli_selector()}worktree prune --emergency` reclaims what old Hermes worktrees hold) "
+                f"(`synapse {profile_cli_selector()}worktree prune --emergency` reclaims what old Synapse worktrees hold) "
                 f"or fix the permissions on {home}/state.db.")
-    return f"{lost} Hermes could not write to the session history ({cause}). Run `hermes {profile_cli_selector()}doctor`."
+    return f"{lost} Synapse could not write to the session history ({cause}). Run `synapse {profile_cli_selector()}doctor`."
 
 
 def unsaved_exit_notice(cause: str) -> str:
     """The exit summary's line in place of the resume command when the last reply was not saved."""
-    why, fix = ("the disk was full", "") if cause == "disk" else (cause, f" Run `hermes {profile_cli_selector()}doctor`.")
+    why, fix = ("the disk was full", "") if cause == "disk" else (cause, f" Run `synapse {profile_cli_selector()}doctor`.")
     return f"No resume command this time: a reply in this session was not saved ({why}), so resuming would come back without it.{fix}"
 
 
@@ -191,7 +191,7 @@ _SESSION_DB_CONSEQUENCE = "Sessions will not be saved until this is fixed."
 _NETWORK_DRIVE_HINT = " If the database lives on a network drive, move it to a local disk."
 _NETWORK_DRIVE_GLOSS = "the session database could not be opened; it may be on a network or unsupported drive"
 _NETWORK_DRIVE_ACTION = (
-    "Move it to a local disk (`hermes {profile_arg}doctor` shows where it is), then start Hermes again."
+    "Move it to a local disk (`synapse {profile_arg}doctor` shows where it is), then start Synapse again."
 )
 
 
@@ -214,7 +214,7 @@ def get_last_init_error() -> Optional[str]:
 
 
 def format_session_db_unavailable(
-    prefix: str = "Hermes can't open its session history right now",
+    prefix: str = "Synapse can't open its session history right now",
     *,
     details: bool = False,
 ) -> str:
@@ -224,13 +224,13 @@ def format_session_db_unavailable(
     and TUI agree. Chat surfaces (gateway, TUI) get the one-liner; ``details=True`` (the CLI
     banner) appends a ``Details: <raw cause>`` line for the raw SQLite text. Network filesystems
     (NFS/SMB/FUSE/ZFS) cannot host SQLite's write-ahead log: when the raw cause carries one of
-    those markers the message names the network-drive suspicion, because ``hermes doctor --fix``
+    those markers the message names the network-drive suspicion, because ``synapse doctor --fix``
     cannot repair a mount — only moving the file can."""
     profile_arg = profile_cli_selector()
     cause = get_last_init_error()
     if not cause:
         return (
-            f"{prefix}. {_SESSION_DB_CONSEQUENCE} Run `hermes {profile_arg}doctor` to check the "
+            f"{prefix}. {_SESSION_DB_CONSEQUENCE} Run `synapse {profile_arg}doctor` to check the "
             "storage location."
         )
     failure = describe_storage_failure(cause)

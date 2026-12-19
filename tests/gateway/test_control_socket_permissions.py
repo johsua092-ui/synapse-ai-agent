@@ -15,7 +15,7 @@ from gateway.control_socket import (
     identify_gateway,
     resolve_client_socket_path,
 )
-from hermes_cli.gateway_runtime_discovery import (
+from synapse_cli.gateway_runtime_discovery import (
     DiscoveryError,
     resolve_private_socket_path,
     query_identify,
@@ -107,7 +107,7 @@ def test_unprivate_direct_socket_does_not_bypass_pointer_checks(short_root, untr
     home = short_root / "home"
     home.mkdir(mode=0o700)
     pointer_home = short_root / "other" if untrusted == "profile" else home
-    directory = short_root / f"hermes-gw-{_home_hash(pointer_home)}"
+    directory = short_root / f"synapse-gw-{_home_hash(pointer_home)}"
     directory.mkdir(mode=0o700)
     target = directory / "control.sock"
     pointer = home / "gateway.sock.path"

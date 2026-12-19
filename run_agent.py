@@ -6,19 +6,19 @@
     response = agent.run_conversation("Tell me about the latest Python updates")
 """
 
-# hermes_bootstrap must be the very first import (UTF-8 stdio on Windows; no-op on POSIX).
+# synapse_bootstrap must be the very first import (UTF-8 stdio on Windows; no-op on POSIX).
 try:
-    import hermes_bootstrap
-except ModuleNotFoundError as exc:  # partial `hermes update` left the bootstrap unregistered
-    if exc.name != "hermes_bootstrap" and not "hermes_bootstrap".startswith(f"{exc.name}."):
+    import synapse_bootstrap
+except ModuleNotFoundError as exc:  # partial `synapse update` left the bootstrap unregistered
+    if exc.name != "synapse_bootstrap" and not "synapse_bootstrap".startswith(f"{exc.name}."):
         raise  # the bootstrap exists but cannot load: skipping it would skip PM activation
 
 import sys
 
-# `hermes-agent` runs this module without hermes_cli.main, which repairs a `hermes update` killed
+# `synapse-agent` runs this module without synapse_cli.main, which repairs a `synapse update` killed
 # while git wrote the new tree; do it here, before importing anything else from the checkout.
-if "hermes_cli.main" not in sys.modules:
-    from hermes_cli import _early_recovery
+if "synapse_cli.main" not in sys.modules:
+    from synapse_cli import _early_recovery
 
     if _early_recovery.restore_interrupted_pull():
         _early_recovery.relaunch_after_restore()
@@ -37,12 +37,12 @@ from datetime import datetime
 from pathlib import Path
 
 from agent.session_source import CLI_FAMILY_SOURCES, session_source_for
-from hermes_constants import get_hermes_home
-from hermes_cli._startup_fast import project_root_str
+from synapse_constants import get_synapse_home
+from synapse_cli._startup_fast import project_root_str
 
 
 def _launch_cwd_for_session(source: str) -> Optional[str]:
-    """cwd to stamp on a new session row (``hermes -c`` / ``--resume``), or None.
+    """cwd to stamp on a new session row (``synapse -c`` / ``--resume``), or None.
 
     Only local CLI sessions record one: gateway/cron/remote backends (non-"local" ``TERMINAL_ENV``) have no
     stable host cwd for the agent's tools.
@@ -75,7 +75,7 @@ def _gateway_origin_json(agent: "AIAgent") -> Optional[str]:
     profile = getattr(agent, "_profile_name", None)
     if not profile:
         try:
-            from hermes_cli.profiles import get_active_profile_name
+            from synapse_cli.profiles import get_active_profile_name
             profile = get_active_profile_name()
         except Exception:
             profile = None
@@ -90,11 +90,11 @@ def _gateway_origin_json(agent: "AIAgent") -> Optional[str]:
 
 
 from agent.iteration_budget import IterationBudget
-from hermes_cli.env_loader import load_hermes_dotenv
-from hermes_cli.timeouts import get_provider_request_timeout, get_provider_stale_timeout
+from synapse_cli.env_loader import load_synapse_dotenv
+from synapse_cli.timeouts import get_provider_request_timeout, get_provider_stale_timeout
 
-_hermes_home = get_hermes_home()  # read by agent_init via _ra()._hermes_home
-_loaded_env_paths = load_hermes_dotenv(hermes_home=_hermes_home, project_env=Path(project_root_str()) / '.env')
+_synapse_home = get_synapse_home()  # read by agent_init via _ra()._synapse_home
+_loaded_env_paths = load_synapse_dotenv(synapse_home=_synapse_home, project_env=Path(project_root_str()) / '.env')
 for _env_path in _loaded_env_paths:
     logger.info("Loaded environment variables from %s", _env_path)
 if not _loaded_env_paths:
@@ -137,7 +137,7 @@ from agent.codex_responses_adapter import (
 )
 from agent.tool_guardrails import (
     ToolGuardrailDecision, append_tool_result_note, append_toolguard_guidance, toolguard_synthetic_result)
-from hermes_cli.observability.shared_metrics_harness import record_guardrail_decision, record_guardrail_warnings
+from synapse_cli.observability.shared_metrics_harness import record_guardrail_decision, record_guardrail_warnings
 from utils import base_url_host_matches, base_url_hostname, env_float
 
 
@@ -221,7 +221,7 @@ class AIAgent(
     """AI Agent with tool calling capabilities."""
 
     _TOOL_CALL_ARGUMENTS_CORRUPTION_MARKER = (
-        "[hermes-agent: tool call arguments were corrupted in this session and "
+        "[synapse-agent: tool call arguments were corrupted in this session and "
         "have been dropped to keep the conversation alive. See issue #15236.]"
     )
 
@@ -290,7 +290,7 @@ class AIAgent(
             warnings.warn("tool_delay is deprecated and ignored; sequential tool calls "
                           "no longer sleep between executions.", DeprecationWarning, stacklevel=2)
         from agent.agent_init import init_agent
-        from hermes_cli.profiles_run_elsewhere import require_home_runs_here
+        from synapse_cli.profiles_run_elsewhere import require_home_runs_here
         require_home_runs_here()  # no agent on this host for a profile a plugin runs elsewhere
         init_agent(self, **init_kwargs)
 
@@ -317,7 +317,7 @@ class AIAgent(
 
     def _session_row_model_config(self) -> Any:
         """``model_config`` for the lazily created session row: the init config plus a live /yolo toggled
-        before the first turn (``hermes --resume`` restores it)."""
+        before the first turn (``synapse --resume`` restores it)."""
         from approval.yolo import with_session_yolo
         return with_session_yolo(self._session_init_model_config, self.session_id)
 
@@ -330,7 +330,7 @@ class AIAgent(
             # Persist the profile name explicitly, including "default": profile-keyed consumers treat NULL
             # as unowned.
             try:
-                from hermes_cli.profiles import get_active_profile_name
+                from synapse_cli.profiles import get_active_profile_name
                 profile_for_session = get_active_profile_name()
             except Exception:
                 # Persist the profile name EXPLICITLY, including "default". NULL used to stand in for the
@@ -490,7 +490,7 @@ class AIAgent(
         if (getattr(self, "lmstudio_load_mode", "explicit") or "explicit").strip().lower() == "jit":
             logger.debug("LM Studio explicit preload skipped: lmstudio_load_mode=jit")
             return None
-        from hermes_cli.models_local import ensure_lmstudio_model_loaded
+        from synapse_cli.models_local import ensure_lmstudio_model_loaded
 
         if config_context_length is None:
             config_context_length = getattr(self, "_config_context_length", None)
@@ -568,13 +568,13 @@ class AIAgent(
 
     def _resolved_api_call_timeout(self) -> float:
         """Per-call request timeout: per-model ``timeout_seconds`` > provider ``request_timeout_seconds`` >
-        ``HERMES_API_TIMEOUT`` > 1800s."""
+        ``SYNAPSE_API_TIMEOUT`` > 1800s."""
         cfg = get_provider_request_timeout(self.provider, self.model)
-        return cfg if cfg is not None else env_float("HERMES_API_TIMEOUT", 1800.0)
+        return cfg if cfg is not None else env_float("SYNAPSE_API_TIMEOUT", 1800.0)
 
     def _resolved_api_call_stale_timeout_base(self) -> tuple[float, bool]:
         """Base non-stream stale timeout: per-model ``stale_timeout_seconds`` > provider-wide >
-        ``HERMES_API_CALL_STALE_TIMEOUT`` > reasoning floor > 90s.
+        ``SYNAPSE_API_CALL_STALE_TIMEOUT`` > reasoning floor > 90s.
 
         Returns ``(seconds, uses_implicit_default)``; the implicit flag lets callers auto-disable the detector
         for local endpoints only when the user configured nothing.
@@ -582,7 +582,7 @@ class AIAgent(
         cfg = get_provider_stale_timeout(self.provider, self.model)
         if cfg is not None:
             return cfg, False
-        env_timeout = os.getenv("HERMES_API_CALL_STALE_TIMEOUT")
+        env_timeout = os.getenv("SYNAPSE_API_CALL_STALE_TIMEOUT")
         if env_timeout is not None:
             return float(env_timeout), False
         # Reasoning-model floor (cloud gateways idle-kill mid-think); not "implicit" so the local-endpoint
@@ -624,7 +624,7 @@ class AIAgent(
         """True when the user explicitly configured the stale timeout (config or env var); implicit values
         (reasoning floors, the 90s default) yield to the run-budget cap, explicit ones never do."""
         return (get_provider_stale_timeout(self.provider, self.model) is not None
-                or os.getenv("HERMES_API_CALL_STALE_TIMEOUT") is not None)
+                or os.getenv("SYNAPSE_API_CALL_STALE_TIMEOUT") is not None)
 
     def _codex_silent_hang_hint(self, model: Optional[str] = None) -> Optional[str]:
         """Actionable hint when the request matches a known Codex silent-reject shape (currently the ``gpt-5.5``
@@ -645,9 +645,9 @@ class AIAgent(
             "This is a known backend-side pattern that has affected ChatGPT "
             "Plus accounts intermittently. "
             "gpt-5.5 is also retired from Codex with ChatGPT sign-in: switch to `gpt-6.1-sol` "
-            "(`gpt-6-luna` on Free/Go plans) with `hermes model`, "
+            "(`gpt-6-luna` on Free/Go plans) with `synapse model`, "
             "or to a different model/provider in your fallback chain. "
-            "See hermes-agent#21444 for symptom history."
+            "See synapse-agent#21444 for symptom history."
         )
 
     def _is_openrouter_url(self) -> bool:
@@ -672,7 +672,7 @@ class AIAgent(
     @staticmethod
     def _provider_model_requires_responses_api(model: str, *, provider: Optional[str] = None) -> bool:
         """Return True when this provider/model pair should use Responses API."""
-        from hermes_cli.providers import is_actual_route
+        from synapse_cli.providers import is_actual_route
         normalized_provider = (provider or "").strip().lower()
         # Nous serves GPT-5.x via chat completions (its /v1/responses returns 404); generic custom endpoints
         # may relay GPT-5 without full Responses semantics — only direct OpenAI/xAI URLs auto-upgrade.
@@ -682,7 +682,7 @@ class AIAgent(
         # family and have no ``responses`` attribute, so neither primary routing nor GPT-5
         # fallback activation may upgrade them. Keyed on the profile's auth_type: every
         # external-process provider, not one vendor's names.
-        from hermes_cli.runtime_provider_backends import _is_external_process_provider
+        from synapse_cli.runtime_provider_backends import _is_external_process_provider
         if _is_external_process_provider(normalized_provider):
             return False
         # A provider serving several wires behind one endpoint decides per model (pure, no I/O).
@@ -1071,7 +1071,7 @@ class AIAgent(
     @staticmethod
     def _trim_process_memory() -> None:
         """Return freed pages to the OS; no full GC here (it would freeze every other session), the idle one runs."""
-        from hermes_cli.mem_trim import note_agent_closed, trim_memory
+        from synapse_cli.mem_trim import note_agent_closed, trim_memory
         note_agent_closed()
         trim_memory(force=True, reason="agent close", collect=False)
 
@@ -1403,7 +1403,7 @@ class AIAgent(
             # would pin those frames via its traceback, so that path leaves the flag for the
             # next completed batch (agent/tool_executor.py, #70684).
             self._trim_after_tool_batch = False
-            from hermes_cli.mem_trim import trim_memory
+            from synapse_cli.mem_trim import trim_memory
             trim_memory(reason="large tool result")
 
     def _dispatch_delegate_task(self, function_args: dict) -> str:
@@ -1590,7 +1590,7 @@ def main(
 
     # One TLS authority: trust the OS store before any outbound call (bare
     # requests/urllib included) resolves a CA bundle — see agent/ssl_verify.py.
-    # The `hermes` CLI does this in hermes_cli.main; this console script
+    # The `synapse` CLI does this in synapse_cli.main; this console script
     # bypasses it. Never raises.
     from agent.ssl_verify import install_truststore
 

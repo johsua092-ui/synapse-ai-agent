@@ -23,7 +23,7 @@ def test_an_unreadable_stored_hold_warns_and_holds_nothing(backend, scope_a, cap
     store.admissions.admit(epoch=epoch, principal_id="p", session_id=SESSION, request_id="r1", payload={"text": "r1"})
     raw_holder(store)._execute_write(lambda conn: conn.execute(
         "INSERT INTO state_meta(key,value) VALUES(?,?)", (QUEUE_HOLD_PREFIX + SESSION, stored)))
-    with caplog.at_level(logging.WARNING, logger="hermes_state"):
+    with caplog.at_level(logging.WARNING, logger="synapse_state"):
         assert store.admissions.queue_hold(session_id=SESSION) == frozenset()
     assert any(SESSION in record.getMessage() and "unreadable" in record.getMessage() for record in caplog.records)
     assert store.admissions.hold_queue(epoch=epoch, session_id=SESSION, request_ids=["r1"]) == frozenset({"r1"})

@@ -32,7 +32,7 @@ export const ja: ConnectionsCopy = {
     },
     'model-providers': {
       name: 'モデルプロバイダー',
-      subtitle: 'AI サブスクリプションにサインインして、そのモデルを Hermes で使います。'
+      subtitle: 'AI サブスクリプションにサインインして、そのモデルを Synapse で使います。'
     },
     'customers-growth': {
       name: '顧客と成長',
@@ -77,7 +77,7 @@ export const ja: ConnectionsCopy = {
     unavailable: app => `${app} のアカウントを読み込めなかったため、何も切断していません。`,
     confirm: '切断',
     keeps: name =>
-      `切断しても Hermes 内のものは削除されません。${name} を使ったチャットやファイルは、あなたが削除するまで残ります。${name} に Hermes が表示されなくなったかは、${name} アカウントのセキュリティ設定で確認してください。`,
+      `切断しても Synapse 内のものは削除されません。${name} を使ったチャットやファイルは、あなたが削除するまで残ります。${name} に Synapse が表示されなくなったかは、${name} アカウントのセキュリティ設定で確認してください。`,
     title: name => `${name} を切断しますか？`
   },
   errors: {
@@ -123,7 +123,7 @@ export const ja: ConnectionsCopy = {
   },
   page: {
     appsTab: 'アプリ',
-    subtitle: 'Hermes があなたの代わりに使えるアプリとツール。',
+    subtitle: 'Synapse があなたの代わりに使えるアプリとツール。',
     title: '接続'
   },
   provider: {
@@ -185,7 +185,7 @@ export const ja: ConnectionsCopy = {
     reopenSignIn: 'サインインページを再度開く',
     reviewAll: count => `すべて確認（${count}）`,
     reviewTools: 'すべてのツールを確認',
-    signInBody: app => `${app} をブラウザで開きます。Hermes がパスワードを見ることはありません。`,
+    signInBody: app => `${app} をブラウザで開きます。Synapse がパスワードを見ることはありません。`,
     signInWith: app => `${app} でサインイン`,
     startsOff: '最初からオフ',
     startsOn: '最初からオン',
@@ -304,7 +304,7 @@ export const zh: ConnectionsCopy = {
     },
     'model-providers': {
       name: '模型提供商',
-      subtitle: '登录 AI 订阅，在 Hermes 中使用它的模型。'
+      subtitle: '登录 AI 订阅，在 Synapse 中使用它的模型。'
     },
     'customers-growth': {
       name: '客户与增长',
@@ -349,7 +349,7 @@ export const zh: ConnectionsCopy = {
     unavailable: app => `无法加载 ${app} 账户，因此未断开任何连接。`,
     confirm: '断开连接',
     keeps: name =>
-      `断开连接不会删除 Hermes 中的任何内容：已使用 ${name} 的对话和文件会保留，直到你删除它们。要确认 ${name} 不再列出 Hermes，请查看你的 ${name} 账户的安全设置。`,
+      `断开连接不会删除 Synapse 中的任何内容：已使用 ${name} 的对话和文件会保留，直到你删除它们。要确认 ${name} 不再列出 Synapse，请查看你的 ${name} 账户的安全设置。`,
     title: name => `断开 ${name}？`
   },
   errors: {
@@ -395,7 +395,7 @@ export const zh: ConnectionsCopy = {
   },
   page: {
     appsTab: '应用',
-    subtitle: 'Hermes 可以为你使用的应用和工具。',
+    subtitle: 'Synapse 可以为你使用的应用和工具。',
     title: '连接'
   },
   provider: {
@@ -455,7 +455,7 @@ export const zh: ConnectionsCopy = {
     reopenSignIn: '重新打开登录页面',
     reviewAll: count => `查看全部 ${count} 个`,
     reviewTools: '查看所有工具',
-    signInBody: app => `在浏览器中打开 ${app}。Hermes 永远不会看到你的密码。`,
+    signInBody: app => `在浏览器中打开 ${app}。Synapse 永远不会看到你的密码。`,
     signInWith: app => `使用 ${app} 登录`,
     startsOff: '默认关闭',
     startsOn: '默认开启',
@@ -574,7 +574,7 @@ export const zhHant: ConnectionsCopy = {
     },
     'model-providers': {
       name: '模型供應商',
-      subtitle: '登入 AI 訂閱，在 Hermes 中使用它的模型。'
+      subtitle: '登入 AI 訂閱，在 Synapse 中使用它的模型。'
     },
     'customers-growth': {
       name: '客戶與成長',
@@ -619,7 +619,7 @@ export const zhHant: ConnectionsCopy = {
     unavailable: app => `無法載入 ${app} 帳戶，因此沒有中斷任何連線。`,
     confirm: '中斷連線',
     keeps: name =>
-      `中斷連線不會刪除 Hermes 中的任何內容：已使用 ${name} 的對話和檔案會保留，直到你刪除它們。要確認 ${name} 不再列出 Hermes，請查看你的 ${name} 帳戶的安全性設定。`,
+      `中斷連線不會刪除 Synapse 中的任何內容：已使用 ${name} 的對話和檔案會保留，直到你刪除它們。要確認 ${name} 不再列出 Synapse，請查看你的 ${name} 帳戶的安全性設定。`,
     title: name => `中斷 ${name} 的連線？`
   },
   errors: {
@@ -665,7 +665,7 @@ export const zhHant: ConnectionsCopy = {
   },
   page: {
     appsTab: '應用程式',
-    subtitle: 'Hermes 可以為你使用的應用程式與工具。',
+    subtitle: 'Synapse 可以為你使用的應用程式與工具。',
     title: '連線'
   },
   provider: {
@@ -725,7 +725,7 @@ export const zhHant: ConnectionsCopy = {
     reopenSignIn: '重新開啟登入頁面',
     reviewAll: count => `檢視全部 ${count} 個`,
     reviewTools: '檢視所有工具',
-    signInBody: app => `在瀏覽器中開啟 ${app}。Hermes 永遠不會看到你的密碼。`,
+    signInBody: app => `在瀏覽器中開啟 ${app}。Synapse 永遠不會看到你的密碼。`,
     signInWith: app => `使用 ${app} 登入`,
     startsOff: '預設關閉',
     startsOn: '預設開啟',
@@ -861,7 +861,7 @@ export const ru: ConnectionsCopy = {
     },
     'model-providers': {
       name: 'Поставщики моделей',
-      subtitle: 'Войдите в подписку на ИИ и используйте её модели в Hermes.'
+      subtitle: 'Войдите в подписку на ИИ и используйте её модели в Synapse.'
     },
     'customers-growth': {
       name: 'Клиенты и рост',
@@ -906,7 +906,7 @@ export const ru: ConnectionsCopy = {
     unavailable: app => `Не удалось загрузить аккаунты ${app}, поэтому ничего не отключено.`,
     confirm: 'Отключить',
     keeps: name =>
-      `Отключение ничего не удаляет в Hermes: чаты и файлы, где уже использовался ${name}, остаются, пока вы их не удалите. Чтобы убедиться, что ${name} больше не показывает Hermes, проверьте настройки безопасности своего аккаунта ${name}.`,
+      `Отключение ничего не удаляет в Synapse: чаты и файлы, где уже использовался ${name}, остаются, пока вы их не удалите. Чтобы убедиться, что ${name} больше не показывает Synapse, проверьте настройки безопасности своего аккаунта ${name}.`,
     title: name => `Отключить ${name}?`
   },
   errors: {
@@ -954,7 +954,7 @@ export const ru: ConnectionsCopy = {
   },
   page: {
     appsTab: 'Приложения',
-    subtitle: 'Приложения и инструменты, которые Hermes может использовать за вас.',
+    subtitle: 'Приложения и инструменты, которые Synapse может использовать за вас.',
     title: 'Подключения'
   },
   provider: {
@@ -1015,7 +1015,7 @@ export const ru: ConnectionsCopy = {
     reopenSignIn: 'Снова открыть страницу входа',
     reviewAll: count => `Проверить все (${count})`,
     reviewTools: 'Проверить все инструменты',
-    signInBody: app => `Откроет ${app} в браузере. Hermes никогда не видит ваш пароль.`,
+    signInBody: app => `Откроет ${app} в браузере. Synapse никогда не видит ваш пароль.`,
     signInWith: app => `Войти через ${app}`,
     startsOff: 'Выключено изначально',
     startsOn: 'Включено изначально',
@@ -1135,7 +1135,7 @@ export const ar: ConnectionsCopy = {
     },
     'model-providers': {
       name: 'مزوّدو النماذج',
-      subtitle: 'سجّل الدخول إلى اشتراك ذكاء اصطناعي واستخدم نماذجه في Hermes.'
+      subtitle: 'سجّل الدخول إلى اشتراك ذكاء اصطناعي واستخدم نماذجه في Synapse.'
     },
     'customers-growth': {
       name: 'العملاء والنمو',
@@ -1180,7 +1180,7 @@ export const ar: ConnectionsCopy = {
     unavailable: app => `تعذّر تحميل حسابات ${app}، لذا لم يُقطع أي اتصال.`,
     confirm: 'قطع الاتصال',
     keeps: name =>
-      `قطع الاتصال لا يحذف شيئًا في Hermes: تبقى المحادثات والملفات التي استخدمت ${name} حتى تحذفها. للتأكد من أن ${name} لم يعد يعرض Hermes، راجع إعدادات الأمان في حسابك على ${name}.`,
+      `قطع الاتصال لا يحذف شيئًا في Synapse: تبقى المحادثات والملفات التي استخدمت ${name} حتى تحذفها. للتأكد من أن ${name} لم يعد يعرض Synapse، راجع إعدادات الأمان في حسابك على ${name}.`,
     title: name => `قطع اتصال ${name}؟`
   },
   errors: {
@@ -1226,7 +1226,7 @@ export const ar: ConnectionsCopy = {
   },
   page: {
     appsTab: 'التطبيقات',
-    subtitle: 'التطبيقات والأدوات التي يمكن لـ Hermes استخدامها نيابةً عنك.',
+    subtitle: 'التطبيقات والأدوات التي يمكن لـ Synapse استخدامها نيابةً عنك.',
     title: 'الاتصالات'
   },
   provider: {
@@ -1287,7 +1287,7 @@ export const ar: ConnectionsCopy = {
     reopenSignIn: 'إعادة فتح صفحة تسجيل الدخول',
     reviewAll: count => `مراجعة الكل (${count})`,
     reviewTools: 'مراجعة كل الأدوات',
-    signInBody: app => `يفتح ${app} في متصفحك. لا يرى Hermes كلمة مرورك أبدًا.`,
+    signInBody: app => `يفتح ${app} في متصفحك. لا يرى Synapse كلمة مرورك أبدًا.`,
     signInWith: app => `تسجيل الدخول باستخدام ${app}`,
     startsOff: 'يبدأ متوقفًا',
     startsOn: 'يبدأ مفعّلًا',

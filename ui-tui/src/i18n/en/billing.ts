@@ -25,7 +25,7 @@ export const billingEn = {
       needsBillingPermissions:
         'Billing actions need someone with billing permissions (owner, admin, or finance admin).',
       remoteSpendingOff:
-        "Remote spending is off for this org — a billing admin can turn it on from the portal's Hermes Agent page.",
+        "Remote spending is off for this org — a billing admin can turn it on from the portal's Synapse Agent page.",
       addFunds: 'Add funds',
       autoReload: 'Auto-reload',
       monthlyLimit: 'Monthly limit',
@@ -64,14 +64,14 @@ export const billingEn = {
     keepGoing: {
       title: 'Keep going on credits?',
       body: 'Use your credits when included usage runs out.',
-      offNote: 'Off: Hermes waits for the reset.',
+      offNote: 'Off: Synapse waits for the reset.',
       turnOn: 'Turn on',
       rowTurnOn: 'Keep going on credits: turn on',
       rowTurnOff: 'Keep going on credits: turn off',
       onLine: 'Keep going on credits: on (uses your credits when included usage runs out)',
-      offLine: 'Keep going on credits: off (Hermes waits for the reset)',
+      offLine: 'Keep going on credits: off (Synapse waits for the reset)',
       turnedOn: '✅ Keep going on credits: on. Uses your credits when included usage runs out.',
-      turnedOff: '✅ Keep going on credits: off. Hermes waits for the reset.'
+      turnedOff: '✅ Keep going on credits: off. Synapse waits for the reset.'
     },
     stepUp: {
       openingBrowser: 'Opening your browser to allow Remote Spending…',

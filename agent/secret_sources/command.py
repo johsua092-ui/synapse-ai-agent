@@ -3,13 +3,13 @@
 The helper (``keepassxc-cli``, ``secret-tool``, a script that cats a tmpfs env
 file, ...) comes from ``secrets.command`` in ``config.yaml`` — NEVER from
 ``.env``, which holds only secret values. Its stdout is parsed as a KEY=VALUE
-map through :func:`hermes_cli.dotenv_parser.parse_dotenv_bindings_text`
+map through :func:`synapse_cli.dotenv_parser.parse_dotenv_bindings_text`
 (standard ``python-dotenv`` quoting, double-quoted escapes, and ``#`` comments,
 with ``${VAR}`` values left literal and unparseable lines skipped silently).
 
 Security model: the command string is the USER'S OWN configuration, so it runs
 via ``/bin/sh -c``; the requested key reaches the child ONLY via
-``HERMES_SECRET_KEY`` (never interpolated, so a hostile key name is inert); hard
+``SYNAPSE_SECRET_KEY`` (never interpolated, so a hostile key name is inert); hard
 timeout (default 3s) + 1 MiB output cap, every failure degrades to "no value";
 failure logs carry ONLY structured fields (exit code / signal / errno), never
 the command, the helper's stderr (captured and DISCARDED) or any value; startup
@@ -54,7 +54,7 @@ def _log(message: str) -> None:
 def _run_helper(command: str, secret_key: str, timeout_seconds: float, max_output_bytes: int) -> Optional[str]:
     """Run the helper via ``/bin/sh -c`` and return its stdout, or None.
 
-    The key travels as DATA in ``HERMES_SECRET_KEY``. stdout/stderr are piped
+    The key travels as DATA in ``SYNAPSE_SECRET_KEY``. stdout/stderr are piped
     (never inherited); stderr is discarded. Any failure logs structured fields
     only and returns None — never raises.
     """
@@ -65,7 +65,7 @@ def _run_helper(command: str, secret_key: str, timeout_seconds: float, max_outpu
     # The helper legitimately gets the user's shell env (it may need any
     # credential to resolve the secret) — but a multiplex profile only its own.
     env = source_child_env()
-    env["HERMES_SECRET_KEY"] = secret_key
+    env["SYNAPSE_SECRET_KEY"] = secret_key
 
     try:
         proc = subprocess.Popen(
@@ -114,7 +114,7 @@ def _run_helper(command: str, secret_key: str, timeout_seconds: float, max_outpu
 
 def _parse_dotenv_map(stdout: str) -> dict[str, str]:
     """Parse a KEY=VALUE blob via ``dotenv_parser``; comments and non-env lines are skipped silently."""
-    from hermes_cli.dotenv_parser import parse_dotenv_bindings_text
+    from synapse_cli.dotenv_parser import parse_dotenv_bindings_text
 
     out: dict[str, str] = {}
     for binding in parse_dotenv_bindings_text(stdout):
@@ -138,7 +138,7 @@ class CommandSource(SecretSource):
         secrets:
           command:
             enabled: true
-            command: "cat /run/user/1000/hermes-secrets.env"
+            command: "cat /run/user/1000/synapse-secrets.env"
     """
 
     name = "command"
@@ -148,7 +148,7 @@ class CommandSource(SecretSource):
         ErrorKind.NOT_CONFIGURED: "Set secrets.command.command in config.yaml to a fast, "
                                   "non-interactive helper that prints KEY=VALUE lines.",
         ErrorKind.INTERNAL: "Run the helper manually in a shell to see its real error — "
-                            "Hermes discards helper stderr so diagnostics can't leak "
+                            "Synapse discards helper stderr so diagnostics can't leak "
                             "secret material.",
     }
 

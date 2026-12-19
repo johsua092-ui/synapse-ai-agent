@@ -11,14 +11,14 @@ description: "外部记忆提供者插件 — Honcho、OpenViking、Mem0、Hinds
 ## 快速开始
 
 ```bash
-hermes memory setup      # 交互式选择器 + 配置
-hermes memory status     # 查看当前激活状态
-hermes memory off        # 禁用外部提供者
+synapse memory setup      # 交互式选择器 + 配置
+synapse memory status     # 查看当前激活状态
+synapse memory off        # 禁用外部提供者
 ```
 
-也可以通过 `hermes plugins` → Provider Plugins → Memory Provider 选择激活的记忆提供者。
+也可以通过 `synapse plugins` → Provider Plugins → Memory Provider 选择激活的记忆提供者。
 
-或在 `~/.hermes/config.yaml` 中手动设置：
+或在 `~/.synapse/config.yaml` 中手动设置：
 
 ```yaml
 memory:
@@ -27,7 +27,7 @@ memory:
 
 ## 工作原理
 
-当记忆提供者激活时，Hermes 会自动：
+当记忆提供者激活时，Synapse 会自动：
 
 1. **注入提供者上下文**到系统 prompt（提示词）中（提供者已知的内容）
 2. **在每轮对话前预取相关记忆**（后台非阻塞）
@@ -43,7 +43,7 @@ memory:
 ### Honcho
 
 :::info[插件目录]
-Honcho 由 [Plastic Labs](https://github.com/plastic-labs/honcho/tree/main/hermes-plugin-honcho) 维护，从[插件目录](./plugins.md)安装，不再随 Hermes 内置。它就是之前内置的同一个提供者：工具、配置文件和 `hermes honcho` 命令都没有变化。
+Honcho 由 [Plastic Labs](https://github.com/plastic-labs/honcho/tree/main/synapse-plugin-honcho) 维护，从[插件目录](./plugins.md)安装，不再随 Synapse 内置。它就是之前内置的同一个提供者：工具、配置文件和 `synapse honcho` 命令都没有变化。
 :::
 
 AI 原生的跨会话用户建模，具备辩证推理、会话范围上下文注入、语义搜索和持久化结论。基础上下文现在包含会话摘要以及用户表示和 peer card，使 Agent 能感知已讨论的内容。
@@ -51,7 +51,7 @@ AI 原生的跨会话用户建模，具备辩证推理、会话范围上下文�
 | | |
 |---|---|
 | **适合场景** | 具有跨会话上下文的多 Agent 系统、用户-Agent 对齐 |
-| **依赖** | `hermes plugins install honcho`（同时安装 `honcho-ai` SDK）；[API key](https://app.honcho.dev) 或自托管实例 |
+| **依赖** | `synapse plugins install honcho`（同时安装 `honcho-ai` SDK）；[API key](https://app.honcho.dev) 或自托管实例 |
 | **数据存储** | Honcho Cloud 或自托管 |
 | **费用** | Honcho 定价（云端）/ 免费（自托管） |
 
@@ -67,12 +67,12 @@ AI 原生的跨会话用户建模，具备辩证推理、会话范围上下文�
 
 **安装向导：**
 ```bash
-hermes memory setup        # 选择 "honcho" — 运行 Honcho 专属的安装后配置
+synapse memory setup        # 选择 "honcho" — 运行 Honcho 专属的安装后配置
 ```
 
-旧版 `hermes honcho setup` 命令仍然有效（现在会重定向到 `hermes memory setup`），但只有在 Honcho 被选为激活记忆提供者后才会注册。
+旧版 `synapse honcho setup` 命令仍然有效（现在会重定向到 `synapse memory setup`），但只有在 Honcho 被选为激活记忆提供者后才会注册。
 
-**配置：** `$HERMES_HOME/honcho.json`（智能体本地）或 `~/.honcho/config.json`（全局）。解析顺序：`$HERMES_HOME/honcho.json` > `~/.hermes/honcho.json` > `~/.honcho/config.json`。参见[插件 README](https://github.com/plastic-labs/honcho/tree/main/hermes-plugin-honcho)和 [Honcho 集成指南](https://docs.honcho.dev/v3/guides/integrations/hermes)。
+**配置：** `$SYNAPSE_HOME/honcho.json`（智能体本地）或 `~/.honcho/config.json`（全局）。解析顺序：`$SYNAPSE_HOME/honcho.json` > `~/.synapse/honcho.json` > `~/.honcho/config.json`。参见[插件 README](https://github.com/plastic-labs/honcho/tree/main/synapse-plugin-honcho)和 [Honcho 集成指南](https://docs.honcho.dev/v3/guides/integrations/synapse)。
 
 <details>
 <summary>完整配置参考</summary>
@@ -109,11 +109,11 @@ hermes memory setup        # 选择 "honcho" — 运行 Honcho 专属的安装�
 {
   "apiKey": "your-key-from-app.honcho.dev",
   "hosts": {
-    "hermes": {
+    "synapse": {
       "enabled": true,
-      "aiPeer": "hermes",
+      "aiPeer": "synapse",
       "peerName": "your-name",
-      "workspace": "hermes"
+      "workspace": "synapse"
     }
   }
 }
@@ -128,11 +128,11 @@ hermes memory setup        # 选择 "honcho" — 运行 Honcho 专属的安装�
 {
   "baseUrl": "http://localhost:8000",
   "hosts": {
-    "hermes": {
+    "synapse": {
       "enabled": true,
-      "aiPeer": "hermes",
+      "aiPeer": "synapse",
       "peerName": "your-name",
-      "workspace": "hermes"
+      "workspace": "synapse"
     }
   }
 }
@@ -140,45 +140,45 @@ hermes memory setup        # 选择 "honcho" — 运行 Honcho 专属的安装�
 
 </details>
 
-:::tip[从 `hermes honcho` 迁移]
-如果你之前使用过 `hermes honcho setup`，你的配置和所有服务端数据均完好无损。只需通过安装向导重新启用，或手动设置 `memory.provider: honcho`，即可通过新系统重新激活。
+:::tip[从 `synapse honcho` 迁移]
+如果你之前使用过 `synapse honcho setup`，你的配置和所有服务端数据均完好无损。只需通过安装向导重新启用，或手动设置 `memory.provider: honcho`，即可通过新系统重新激活。
 :::
 
 **多 peer 配置：**
 
-Honcho 将对话建模为 peer 之间的消息交换——每个 Hermes 智能体对应一个用户 peer 加一个 AI peer，共享同一个 workspace。workspace 是共享环境：用户 peer 在各智能体间全局共享，每个 AI peer 拥有独立身份。每个 AI peer 从自身的观察中独立构建表示/card，因此 `coder` 智能体保持代码导向，而 `writer` 智能体针对同一用户保持编辑导向。
+Honcho 将对话建模为 peer 之间的消息交换——每个 Synapse 智能体对应一个用户 peer 加一个 AI peer，共享同一个 workspace。workspace 是共享环境：用户 peer 在各智能体间全局共享，每个 AI peer 拥有独立身份。每个 AI peer 从自身的观察中独立构建表示/card，因此 `coder` 智能体保持代码导向，而 `writer` 智能体针对同一用户保持编辑导向。
 
 映射关系：
 
 | 概念 | 含义 |
 |---------|-----------|
-| **Workspace** | 共享环境。同一 workspace 下的所有 Hermes 智能体共享同一用户身份。 |
+| **Workspace** | 共享环境。同一 workspace 下的所有 Synapse 智能体共享同一用户身份。 |
 | **用户 peer**（`peerName`） | 人类用户。在 workspace 内跨智能体共享。 |
-| **AI peer**（`aiPeer`） | 每个 Hermes 智能体一个。host key `hermes` → 默认；其他智能体使用 `hermes.<profile>`。 |
+| **AI peer**（`aiPeer`） | 每个 Synapse 智能体一个。host key `synapse` → 默认；其他智能体使用 `synapse.<profile>`。 |
 | **Observation** | 每个 peer 的开关，控制 Honcho 从哪些消息中建模。`directional`（默认，全部开启）或 `unified`（单一观察者池）。 |
 
 ### 新建智能体，创建新 Honcho peer [#新建-profile创建新-honcho-peer]
 
 ```bash
-hermes profile create coder --clone
+synapse profile create coder --clone
 ```
 
-`--clone` 在 `honcho.json` 中创建一个 `hermes.coder` host 块，包含 `aiPeer: "coder"`、共享的 `workspace`、继承的 `peerName`、`recallMode`、`writeFrequency`、`observation` 等。AI peer 会在 Honcho 中提前创建，确保在第一条消息之前就已存在。
+`--clone` 在 `honcho.json` 中创建一个 `synapse.coder` host 块，包含 `aiPeer: "coder"`、共享的 `workspace`、继承的 `peerName`、`recallMode`、`writeFrequency`、`observation` 等。AI peer 会在 Honcho 中提前创建，确保在第一条消息之前就已存在。
 
 ### 为现有智能体补充 Honcho peer [#为现有-profile-补充-honcho-peer]
 
 ```bash
-hermes honcho sync
+synapse honcho sync
 ```
 
-扫描所有 Hermes 智能体，为没有 host 块的智能体创建 host 块，从默认 `hermes` 块继承设置，并提前创建新的 AI peer。幂等操作——跳过已有 host 块的智能体。
+扫描所有 Synapse 智能体，为没有 host 块的智能体创建 host 块，从默认 `synapse` 块继承设置，并提前创建新的 AI peer。幂等操作——跳过已有 host 块的智能体。
 
 ### 每个智能体的 observation 配置 [#每个-profile-的-observation-配置]
 
 每个 host 块可以独立覆盖 observation 配置。示例：一个以代码为中心的智能体，AI peer 观察用户但不自我建模：
 
 ```json
-"hermes.coder": {
+"synapse.coder": {
   "aiPeer": "coder",
   "observation": {
     "user": { "observeMe": true, "observeOthers": true },
@@ -209,13 +209,13 @@ hermes honcho sync
 ```json
 {
   "apiKey": "your-key",
-  "workspace": "hermes",
+  "workspace": "synapse",
   "peerName": "eri",
   "hosts": {
-    "hermes": {
+    "synapse": {
       "enabled": true,
-      "aiPeer": "hermes",
-      "workspace": "hermes",
+      "aiPeer": "synapse",
+      "workspace": "synapse",
       "peerName": "eri",
       "recallMode": "hybrid",
       "writeFrequency": "async",
@@ -233,10 +233,10 @@ hermes honcho sync
       "messageMaxChars": 25000,
       "saveMessages": true
     },
-    "hermes.coder": {
+    "synapse.coder": {
       "enabled": true,
       "aiPeer": "coder",
-      "workspace": "hermes",
+      "workspace": "synapse",
       "peerName": "eri",
       "recallMode": "tools",
       "observation": {
@@ -244,10 +244,10 @@ hermes honcho sync
         "ai": { "observeMe": true, "observeOthers": true }
       }
     },
-    "hermes.writer": {
+    "synapse.writer": {
       "enabled": true,
       "aiPeer": "writer",
-      "workspace": "hermes",
+      "workspace": "synapse",
       "peerName": "eri"
     }
   },
@@ -259,11 +259,11 @@ hermes honcho sync
 
 </details>
 
-参见[插件 README](https://github.com/plastic-labs/honcho/tree/main/hermes-plugin-honcho)和 [Honcho 集成指南](https://docs.honcho.dev/v3/guides/integrations/hermes)。
+参见[插件 README](https://github.com/plastic-labs/honcho/tree/main/synapse-plugin-honcho)和 [Honcho 集成指南](https://docs.honcho.dev/v3/guides/integrations/synapse)。
 
 #### 从内置 Honcho 升级
 
-早期 Hermes 版本内置了 Honcho。如果某个智能体仍配置 `memory.provider: honcho`，Hermes 会在下次启动或运行 `hermes update` 时自动安装插件目录中的插件——你的 `~/.honcho/config.json`（或 `$HERMES_HOME/honcho.json`）、host 块、peer 和会话映射都按原样读取，记忆不会丢失。如需手动安装，或启动时机器无法联网，请运行 `hermes plugins install honcho`。
+早期 Synapse 版本内置了 Honcho。如果某个智能体仍配置 `memory.provider: honcho`，Synapse 会在下次启动或运行 `synapse update` 时自动安装插件目录中的插件——你的 `~/.honcho/config.json`（或 `$SYNAPSE_HOME/honcho.json`）、host 块、peer 和会话映射都按原样读取，记忆不会丢失。如需手动安装，或启动时机器无法联网，请运行 `synapse plugins install honcho`。
 
 
 ---
@@ -275,7 +275,7 @@ hermes honcho sync
 | | |
 |---|---|
 | **适合场景** | 具有结构化浏览功能的自托管知识管理 |
-| **依赖** | 独立部署的 OpenViking 服务器；通过 `hermes memory setup` 准备 Hermes 端依赖 |
+| **依赖** | 独立部署的 OpenViking 服务器；通过 `synapse memory setup` 准备 Synapse 端依赖 |
 | **数据存储** | 自托管（本地或云端） |
 | **费用** | 免费（开源，AGPL-3.0） |
 
@@ -283,19 +283,19 @@ hermes honcho sync
 
 **安装：**
 ```bash
-# 使用独立部署的 OpenViking 服务器，不要安装到 Hermes 的依赖环境
+# 使用独立部署的 OpenViking 服务器，不要安装到 Synapse 的依赖环境
 openviking-server init
 openviking-server doctor
 openviking-server
 
-# 然后配置 Hermes
-hermes memory setup    # 选择 "openviking"
+# 然后配置 Synapse
+synapse memory setup    # 选择 "openviking"
 # 或手动配置：
-hermes config set memory.provider openviking
-echo "OPENVIKING_ENDPOINT=http://localhost:1933" >> ~/.hermes/.env
+synapse config set memory.provider openviking
+echo "OPENVIKING_ENDPOINT=http://localhost:1933" >> ~/.synapse/.env
 ```
 
-当端点为本地地址且没有进程在监听时，Hermes 会在后台启动 `openviking-server`。该服务器会获得你的模型提供商密钥（供其嵌入和 VLM 模型使用）、你的 `HOME` 与 `OPENVIKING_CONFIG_FILE`，但绝不会获得机器人、网关或中继令牌，也不会获得 Hermes 的 `PYTHONPATH`。服务器需要的其他设置请写入 `ov.conf`。
+当端点为本地地址且没有进程在监听时，Synapse 会在后台启动 `openviking-server`。该服务器会获得你的模型提供商密钥（供其嵌入和 VLM 模型使用）、你的 `HOME` 与 `OPENVIKING_CONFIG_FILE`，但绝不会获得机器人、网关或中继令牌，也不会获得 Synapse 的 `PYTHONPATH`。服务器需要的其他设置请写入 `ov.conf`。
 
 **主要特性：**
 - 分层上下文加载：L0（约 100 tokens）→ L1（约 2k）→ L2（完整）
@@ -311,7 +311,7 @@ echo "OPENVIKING_ENDPOINT=http://localhost:1933" >> ~/.hermes/.env
 | | |
 |---|---|
 | **适合场景** | 免维护的记忆管理——Mem0 自动处理提取 |
-| **依赖** | `hermes memory setup` 通过 PM 准备 Mem0 SDK；API key 或自托管/OSS 服务配置 |
+| **依赖** | `synapse memory setup` 通过 PM 准备 Mem0 SDK；API key 或自托管/OSS 服务配置 |
 | **数据存储** | Mem0 Cloud |
 | **费用** | Mem0 定价 |
 
@@ -319,18 +319,18 @@ echo "OPENVIKING_ENDPOINT=http://localhost:1933" >> ~/.hermes/.env
 
 **安装：**
 ```bash
-hermes memory setup    # 选择 "mem0"
+synapse memory setup    # 选择 "mem0"
 # 或手动配置：
-hermes config set memory.provider mem0
-echo "MEM0_API_KEY=your-key" >> ~/.hermes/.env
+synapse config set memory.provider mem0
+echo "MEM0_API_KEY=your-key" >> ~/.synapse/.env
 ```
 
-**配置：** `$HERMES_HOME/mem0.json`
+**配置：** `$SYNAPSE_HOME/mem0.json`
 
 | 键 | 默认值 | 描述 |
 |-----|---------|-------------|
-| `user_id` | `hermes-user` | 用户标识符 |
-| `agent_id` | `hermes` | Agent 标识符 |
+| `user_id` | `synapse-user` | 用户标识符 |
+| `agent_id` | `synapse` | Agent 标识符 |
 
 ---
 
@@ -349,35 +349,35 @@ echo "MEM0_API_KEY=your-key" >> ~/.hermes/.env
 
 **安装：**
 ```bash
-hermes memory setup    # 选择 "hindsight"
+synapse memory setup    # 选择 "hindsight"
 # 或手动配置：
-hermes config set memory.provider hindsight
-echo "HINDSIGHT_API_KEY=your-key" >> ~/.hermes/.env
+synapse config set memory.provider hindsight
+echo "HINDSIGHT_API_KEY=your-key" >> ~/.synapse/.env
 ```
 
 安装向导会自动安装依赖，并仅安装所选模式所需的内容（云端用 `hindsight-client`，本地用 `hindsight-all`）。需要 `hindsight-client >= 0.4.22`（会话启动时若版本过旧则自动升级）。
 
-**本地模式 UI：** `hindsight-embed -p hermes ui start`
+**本地模式 UI：** `hindsight-embed -p synapse ui start`
 
-**配置：** `$HERMES_HOME/hindsight/config.json`
+**配置：** `$SYNAPSE_HOME/hindsight/config.json`
 
 | 键 | 默认值 | 描述 |
 |-----|---------|-------------|
 | `mode` | `cloud` | `cloud`、`local_embedded` 或 `local_external` |
-| `bank_id` | `hermes` | 记忆库标识符 |
+| `bank_id` | `synapse` | 记忆库标识符 |
 | `recall_budget` | `mid` | 召回彻底程度：`low` / `mid` / `high` |
 | `memory_mode` | `hybrid` | `hybrid`（上下文 + 工具）、`context`（仅自动注入）、`tools`（仅工具） |
 | `auto_retain` | `true` | 自动保留对话轮次 |
 | `auto_recall` | `true` | 每轮对话前自动召回记忆 |
 | `retain_async` | `true` | 在服务器上异步处理保留操作 |
-| `retain_context` | `conversation between Hermes Agent and the User` | 保留记忆的上下文标签 |
+| `retain_context` | `conversation between Synapse Agent and the User` | 保留记忆的上下文标签 |
 | `retain_tags` | — | 应用于保留记忆的默认标签；与每次工具调用的标签合并 |
 | `retain_source` | — | 附加到保留记忆的可选 `metadata.source` |
 | `retain_user_prefix` | `User` | 自动保留的对话记录中用户轮次前的标签 |
 | `retain_assistant_prefix` | `Assistant` | 自动保留的对话记录中助手轮次前的标签 |
 | `recall_tags` | — | 召回时用于过滤的标签 |
 
-完整配置参考参见[插件 README](https://github.com/NousResearch/hermes-agent/blob/main/plugins/memory/hindsight/README.md)。
+完整配置参考参见[插件 README](https://github.com/NousResearch/synapse-agent/blob/main/plugins/memory/hindsight/README.md)。
 
 ---
 
@@ -396,16 +396,16 @@ echo "HINDSIGHT_API_KEY=your-key" >> ~/.hermes/.env
 
 **安装：**
 ```bash
-hermes memory setup    # 选择 "holographic"
+synapse memory setup    # 选择 "holographic"
 # 或手动配置：
-hermes config set memory.provider holographic
+synapse config set memory.provider holographic
 ```
 
-**配置：** `plugins.hermes-memory-store` 下的 `config.yaml`
+**配置：** `plugins.synapse-memory-store` 下的 `config.yaml`
 
 | 键 | 默认值 | 描述 |
 |-----|---------|-------------|
-| `db_path` | `$HERMES_HOME/memory_store.db` | SQLite 数据库路径 |
+| `db_path` | `$SYNAPSE_HOME/memory_store.db` | SQLite 数据库路径 |
 | `auto_extract` | `false` | 会话结束时自动提取事实 |
 | `default_trust` | `0.5` | 默认信任评分（0.0–1.0） |
 
@@ -417,26 +417,26 @@ hermes config set memory.provider holographic
 
 ---
 
-### ByteRover 与 RetainDB（Hermes Labs）
+### ByteRover 与 RetainDB（Synapse Labs）
 
-:::caution[Hermes Labs 插件：不提供支持]
-ByteRover 和 RetainDB 曾内置于 Hermes，现在作为 [Hermes Labs](https://github.com/NousResearch/hermes-labs-plugins) 插件从插件目录安装：由 Nous Research 构建，**不提供支持**，今后很可能不再维护，欢迎社区修复。已配置 `memory.provider: byterover` 或 `retaindb` 的智能体会自动安装该插件，并收到一次性提示。
+:::caution[Synapse Labs 插件：不提供支持]
+ByteRover 和 RetainDB 曾内置于 Synapse，现在作为 [Synapse Labs](https://github.com/NousResearch/synapse-labs-plugins) 插件从插件目录安装：由 Nous Research 构建，**不提供支持**，今后很可能不再维护，欢迎社区修复。已配置 `memory.provider: byterover` 或 `retaindb` 的智能体会自动安装该插件，并收到一次性提示。
 :::
 
 **ByteRover**：通过外部 `brv` CLI 实现持久化记忆（分层知识树 + 分层检索），本地优先，可选云端同步（`BRV_API_KEY`）。工具：`brv_query`、`brv_curate`、`brv_status`。
 
 ```bash
 npm install -g byterover-cli          # brv CLI（需单独安装）
-hermes plugins install byterover
-hermes config set memory.provider byterover
+synapse plugins install byterover
+synapse config set memory.provider byterover
 ```
 
 **RetainDB**：云端记忆 API（付费 RetainDB 账号，`RETAINDB_API_KEY`；自托管实例用 `RETAINDB_BASE_URL`），混合搜索覆盖 7 种记忆类型。
 
 ```bash
-hermes plugins install retaindb
-hermes config set memory.provider retaindb
-echo "RETAINDB_API_KEY=your-key" >> ~/.hermes/.env
+synapse plugins install retaindb
+synapse config set memory.provider retaindb
+echo "RETAINDB_API_KEY=your-key" >> ~/.synapse/.env
 ```
 
 ---
@@ -448,7 +448,7 @@ echo "RETAINDB_API_KEY=your-key" >> ~/.hermes/.env
 | | |
 |---|---|
 | **适合场景** | 带用户 profile 和会话级图谱构建的语义召回 |
-| **依赖** | `hermes memory setup` 通过 PM 准备 Supermemory SDK；[云端 API key](http://app.supermemory.ai/integrations?connect=hermes)，或[自托管服务器](https://supermemory.ai/docs/self-hosting/overview) |
+| **依赖** | `synapse memory setup` 通过 PM 准备 Supermemory SDK；[云端 API key](http://app.supermemory.ai/integrations?connect=synapse)，或[自托管服务器](https://supermemory.ai/docs/self-hosting/overview) |
 | **数据存储** | Supermemory 云端或自托管 |
 | **费用** | 云端按 Supermemory 定价 / 自托管免费 |
 
@@ -456,10 +456,10 @@ echo "RETAINDB_API_KEY=your-key" >> ~/.hermes/.env
 
 **安装：**
 ```bash
-hermes memory setup    # 选择 "supermemory"
+synapse memory setup    # 选择 "supermemory"
 # 或手动配置：
-hermes config set memory.provider supermemory
-echo 'SUPERMEMORY_API_KEY=***' >> ~/.hermes/.env
+synapse config set memory.provider supermemory
+echo 'SUPERMEMORY_API_KEY=***' >> ~/.synapse/.env
 ```
 
 自托管安装：
@@ -468,8 +468,8 @@ echo 'SUPERMEMORY_API_KEY=***' >> ~/.hermes/.env
 npx supermemory local
 ```
 
-在运行 `hermes memory setup` **之前**，先在
-`$HERMES_HOME/supermemory.json` 中设置 `base_url`：
+在运行 `synapse memory setup` **之前**，先在
+`$SYNAPSE_HOME/supermemory.json` 中设置 `base_url`：
 
 ```json
 {
@@ -477,14 +477,14 @@ npx supermemory local
 }
 ```
 
-然后运行 `hermes memory setup` 并输入本地服务器打印的 API key。先配置端点可确保安装连接探测也只访问本地服务器。
+然后运行 `synapse memory setup` 并输入本地服务器打印的 API key。先配置端点可确保安装连接探测也只访问本地服务器。
 
-**配置：** `$HERMES_HOME/supermemory.json`
+**配置：** `$SYNAPSE_HOME/supermemory.json`
 
 | 键 | 默认值 | 描述 |
 |-----|---------|-------------|
 | `base_url` | `https://api.supermemory.ai` | 托管或自托管 Supermemory 的 API 端点。优先级高于 `SUPERMEMORY_BASE_URL`。 |
-| `container_tag` | `hermes` | 用于搜索和写入的容器标签。支持 `{identity}` 模板用于智能体范围隔离。 |
+| `container_tag` | `synapse` | 用于搜索和写入的容器标签。支持 `{identity}` 模板用于智能体范围隔离。 |
 | `auto_recall` | `true` | 在每轮对话前注入相关记忆上下文 |
 | `auto_capture` | `true` | 每次响应后存储清理过的用户-助手轮次 |
 | `max_recall_results` | `10` | 格式化为上下文的最大召回条目数 |
@@ -503,7 +503,7 @@ Base URL 优先级为 `supermemory.json` → `SUPERMEMORY_BASE_URL` → `https:/
 - 失败的轮次写入会重试（至少一次语义）：下一轮、会话结束、`/reset` 或关闭时
 - 端到端自托管路由——SDK 和探测请求使用同一配置端点
 - 在第一轮及可配置间隔注入 profile 事实
-- **智能体范围容器**——在 `container_tag` 中使用 `{identity}`（例如 `hermes-{identity}` → `hermes-coder`），按 Hermes 智能体隔离记忆
+- **智能体范围容器**——在 `container_tag` 中使用 `{identity}`（例如 `synapse-{identity}` → `synapse-coder`），按 Synapse 智能体隔离记忆
 - **多容器模式**——启用 `enable_custom_container_tags` 并配置 `custom_containers` 列表，让 Agent 跨命名容器读写。自动操作（同步、预取）保持在主容器上。
 
 <details>
@@ -511,7 +511,7 @@ Base URL 优先级为 `supermemory.json` → `SUPERMEMORY_BASE_URL` → `https:/
 
 ```json
 {
-  "container_tag": "hermes",
+  "container_tag": "synapse",
   "enable_custom_container_tags": true,
   "custom_containers": ["project-alpha", "shared-knowledge"],
   "custom_container_instructions": "Use project-alpha for coding context."
@@ -534,19 +534,19 @@ Base URL 优先级为 `supermemory.json` → `SUPERMEMORY_BASE_URL` → `https:/
 | **Hindsight** | 云端/本地 | 免费/付费 | 3 | `hindsight-client` | 知识图谱 + reflect 合成 |
 | **Holographic** | 本地 | 免费 | 2 | 无 | HRR 代数 + 信任评分 |
 | **Supermemory** | 云端/自托管 | 免费/付费 | 4 | `supermemory` | 上下文隔离 + 会话图谱导入 + 多容器 |
-| **ByteRover**（Hermes Labs，不提供支持） | 本地/云端 | 免费/付费 | 3 | `hermes plugins install byterover` + `brv` CLI | 预压缩提取 |
-| **RetainDB**（Hermes Labs，不提供支持） | 云端 | 付费 | 10 | `hermes plugins install retaindb` | 增量压缩 |
+| **ByteRover**（Synapse Labs，不提供支持） | 本地/云端 | 免费/付费 | 3 | `synapse plugins install byterover` + `brv` CLI | 预压缩提取 |
+| **RetainDB**（Synapse Labs，不提供支持） | 云端 | 付费 | 10 | `synapse plugins install retaindb` | 增量压缩 |
 
 ## 智能体隔离 [#profile-隔离]
 
 每个提供者的数据按 [智能体](../profiles.md) 隔离：
 
-- **本地存储提供者**（Holographic、ByteRover）使用 `$HERMES_HOME/` 路径，各智能体路径不同
-- **配置文件提供者**（Honcho、Mem0、Hindsight、Supermemory）将配置存储在 `$HERMES_HOME/` 中，每个智能体拥有独立凭证
+- **本地存储提供者**（Holographic、ByteRover）使用 `$SYNAPSE_HOME/` 路径，各智能体路径不同
+- **配置文件提供者**（Honcho、Mem0、Hindsight、Supermemory）将配置存储在 `$SYNAPSE_HOME/` 中，每个智能体拥有独立凭证
 - **云端提供者**（RetainDB）自动派生智能体范围的项目名称
 - **环境变量提供者**（OpenViking）通过每个智能体的 `.env` 文件配置
 
-ByteRover 和 RetainDB 没有找到维护者，因此移入 [Hermes Labs](https://github.com/NousResearch/hermes-labs-plugins) 仓库（由 Nous Research 构建，不提供支持）。`hermes update` 或下一次 Agent 启动会为配置了它们的智能体安装插件目录中的插件，并提示一次它现在是不受支持的 Hermes Labs 插件。你的配置、数据目录和密钥保持不变。
+ByteRover 和 RetainDB 没有找到维护者，因此移入 [Synapse Labs](https://github.com/NousResearch/synapse-labs-plugins) 仓库（由 Nous Research 构建，不提供支持）。`synapse update` 或下一次 Agent 启动会为配置了它们的智能体安装插件目录中的插件，并提示一次它现在是不受支持的 Synapse Labs 插件。你的配置、数据目录和密钥保持不变。
 
 ## 构建记忆提供者
 

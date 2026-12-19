@@ -5,7 +5,7 @@ import { migrateQueuedPrompts } from '@/store/composer-queue'
 import { migrateReplyTarget } from '@/store/reply-target'
 import { shouldMigrateComposerScope } from '@/store/session'
 import { $sessionStates } from '@/store/session-states'
-import type { SessionInfo } from '@/types/hermes'
+import type { SessionInfo } from '@/types/synapse'
 
 /**
  * Move a draft, its queued prompts and a pending quote onto the durable lineage
@@ -38,7 +38,7 @@ export function useComposerScopeMigration(
   const effectiveKey = queueSessionKey ?? runtimeSessionId ?? null
   const previousKeyRef = useRef(effectiveKey)
 
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- tracks the PREVIOUS render's scope key so a real key change can be re-homed; it is not an atom mirror
+  // eslint-disable-next-line synapse-desktop/no-atom-mirrored-ref -- tracks the PREVIOUS render's scope key so a real key change can be re-homed; it is not an atom mirror
   useEffect(() => {
     const previousKey = previousKeyRef.current
 

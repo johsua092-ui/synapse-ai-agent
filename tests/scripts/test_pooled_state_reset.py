@@ -17,13 +17,13 @@ from tests._fixtures.pooled_state_reset import (
 
 def test_importorskip_skips_when_sys_modules_only_holds_test_stub(monkeypatch):
     install_importorskip_stub_guard()
-    monkeypatch.setitem(sys.modules, "_hermes_fake_sdk_for_test", MagicMock())
-    monkeypatch.setitem(sys.modules, "_hermes_fake_ns_for_test", types.SimpleNamespace())
+    monkeypatch.setitem(sys.modules, "_synapse_fake_sdk_for_test", MagicMock())
+    monkeypatch.setitem(sys.modules, "_synapse_fake_ns_for_test", types.SimpleNamespace())
 
     with pytest.raises(pytest.skip.Exception):
-        pytest.importorskip("_hermes_fake_sdk_for_test")
+        pytest.importorskip("_synapse_fake_sdk_for_test")
     with pytest.raises(pytest.skip.Exception):
-        pytest.importorskip("_hermes_fake_ns_for_test")
+        pytest.importorskip("_synapse_fake_ns_for_test")
 
 
 def test_gateway_mock_installer_preserves_installed_but_unimported_sdk(monkeypatch):
@@ -41,27 +41,27 @@ def test_gateway_mock_installer_preserves_installed_but_unimported_sdk(monkeypat
 
 
 def test_cross_file_teardown_resets_leaked_singletons_and_contextvars(tmp_path, monkeypatch):
-    import hermes_scope
-    from hermes_cli import backend_retirement, config_backend, update_receipt
+    import synapse_scope
+    from synapse_cli import backend_retirement, config_backend, update_receipt
 
-    fake_item = types.SimpleNamespace(path=Path("tests/hermes_cli/test_a.py"))
-    same_file = types.SimpleNamespace(path=Path("tests/hermes_cli/test_a.py"))
-    next_file = types.SimpleNamespace(path=Path("tests/hermes_cli/test_b.py"))
+    fake_item = types.SimpleNamespace(path=Path("tests/synapse_cli/test_a.py"))
+    same_file = types.SimpleNamespace(path=Path("tests/synapse_cli/test_a.py"))
+    next_file = types.SimpleNamespace(path=Path("tests/synapse_cli/test_b.py"))
     leaked_home = str(tmp_path / "leaked-home")
 
-    hermes_scope.push_state(home=leaked_home)
+    synapse_scope.push_state(home=leaked_home)
     config_backend._BOOTSTRAPPED = True
     update_receipt._FINALIZED["leaked-id"] = {"outcome": "success"}
     backend_retirement.retirement._committed = True
 
     # Within the same file, cross-file-only singletons stay untouched.
     reset_test_state_after_teardown(fake_item, same_file)
-    assert hermes_scope.current_state().home == leaked_home
+    assert synapse_scope.current_state().home == leaked_home
     assert backend_retirement.retirement._committed is True
 
     # Crossing to another file clears all leaked process singletons and contextvars.
     reset_test_state_after_teardown(fake_item, next_file)
-    assert hermes_scope.current_state().home is None
+    assert synapse_scope.current_state().home is None
     assert config_backend._BOOTSTRAPPED is False
     assert "leaked-id" not in update_receipt._FINALIZED
     assert backend_retirement.retirement._committed is False
@@ -70,19 +70,19 @@ def test_cross_file_teardown_resets_leaked_singletons_and_contextvars(tmp_path, 
 def test_cross_file_teardown_forgets_a_previous_files_session_gateway_and_status(monkeypatch):
     """What one file's gateway turn, stopped gateway or /api/status read leaves behind must not
     answer for the next file: cleared session vars masked its env, a draining runner made its API
-    server answer 503, a cached topology came from another HERMES_HOME."""
+    server answer 503, a cached topology came from another SYNAPSE_HOME."""
     import weakref
 
     from gateway import run as gateway_run
     from gateway import session_context
-    from hermes_cli import web_server_gateway
+    from synapse_cli import web_server_gateway
 
     this_file = types.SimpleNamespace(path=Path("tests/gateway/test_a.py"))
     next_file = types.SimpleNamespace(path=Path("tests/gateway/test_b.py"))
 
     session_context.clear_session_vars(session_context.set_session_vars(platform="telegram"))
-    monkeypatch.setenv("HERMES_SESSION_PLATFORM", "api_server")
-    assert session_context.get_session_env("HERMES_SESSION_PLATFORM") == ""
+    monkeypatch.setenv("SYNAPSE_SESSION_PLATFORM", "api_server")
+    assert session_context.get_session_env("SYNAPSE_SESSION_PLATFORM") == ""
     class _StoppedRunner:
         _draining = True
 
@@ -92,7 +92,7 @@ def test_cross_file_teardown_forgets_a_previous_files_session_gateway_and_status
 
     reset_test_state_after_teardown(this_file, next_file)
 
-    assert session_context.get_session_env("HERMES_SESSION_PLATFORM") == "api_server"
+    assert session_context.get_session_env("SYNAPSE_SESSION_PLATFORM") == "api_server"
     assert session_context.session_context_engaged() is False
     assert gateway_run._gateway_runner_ref() is None
     assert web_server_gateway._TOPOLOGY_CACHE["data"] is None
@@ -102,7 +102,7 @@ def test_cross_file_teardown_restores_uvicorn_logging(monkeypatch):
     import io
     import logging
 
-    from hermes_cli.web_server_lifecycle import _uvicorn_console_logging
+    from synapse_cli.web_server_lifecycle import _uvicorn_console_logging
 
     here = types.SimpleNamespace(path=Path("tests/test_first.py"))
     there = types.SimpleNamespace(path=Path("tests/test_next.py"))
@@ -132,9 +132,9 @@ def test_cross_file_teardown_restores_uvicorn_logging(monkeypatch):
 def test_teardown_ends_an_update_attempt_left_past_its_commit_point():
     """An in-process ``cmd_update`` that armed its commit point must not make the next test's
     fleet restart read as past it (the stale system-unit check is skipped there)."""
-    from hermes_cli import update_cmd_commit
+    from synapse_cli import update_cmd_commit
 
-    this_test = types.SimpleNamespace(path=Path("tests/hermes_cli/test_a.py"))
+    this_test = types.SimpleNamespace(path=Path("tests/synapse_cli/test_a.py"))
     update_cmd_commit._armed_snapshot = {}  # what arm_commit_obligations leaves behind
     assert update_cmd_commit.past_commit_point()
 
@@ -212,14 +212,14 @@ def test_cross_file_teardown_forgets_a_previous_files_failed_catalog_fetch(monke
     catalog read as unreachable for the rest of the 60 s failure window."""
     import time
 
-    from hermes_cli import plugin_catalog
+    from synapse_cli import plugin_catalog
 
     # An hour out, so only the reset (not the window running out on a stalled runner) can clear it.
     monkeypatch.setattr(plugin_catalog, "_live_fetch_failed_until", time.time() + 3600)
     assert plugin_catalog.live_fetch_recently_failed()
 
-    reset_test_state_after_teardown(types.SimpleNamespace(path=Path("tests/hermes_cli/test_a.py")),
-                                    types.SimpleNamespace(path=Path("tests/hermes_cli/test_b.py")))
+    reset_test_state_after_teardown(types.SimpleNamespace(path=Path("tests/synapse_cli/test_a.py")),
+                                    types.SimpleNamespace(path=Path("tests/synapse_cli/test_b.py")))
     assert not plugin_catalog.live_fetch_recently_failed()
 
 
@@ -254,13 +254,13 @@ def test_cross_file_teardown_forgets_a_blackholed_endpoint():
 
 
 def test_cross_file_teardown_repoints_a_reexport_bound_to_a_test_double(monkeypatch):
-    """A file that first imported ``hermes_cli.setup`` while ``config.get_env_value`` was patched
+    """A file that first imported ``synapse_cli.setup`` while ``config.get_env_value`` was patched
     leaves setup's re-export on the double after undo; the next file's setup reads env through it."""
-    from hermes_cli import config, gateway, setup
+    from synapse_cli import config, gateway, setup
 
     real = config.get_env_value
     monkeypatch.setattr(config, "get_env_value", lambda key, default=None: "n")
-    # What ``from hermes_cli.config import get_env_value`` binds on a first import under the patch.
+    # What ``from synapse_cli.config import get_env_value`` binds on a first import under the patch.
     leaked = config.get_env_value
     setup.get_env_value = gateway.get_env_value = leaked
     try:
@@ -279,7 +279,7 @@ def test_cross_file_teardown_forgets_a_previous_files_process_sessions():
     """A previous file's killed or hand-injected sessions must not reach the next file's dock."""
     import time
 
-    from hermes_cli.cli_process_dock import process_rows
+    from synapse_cli.cli_process_dock import process_rows
     from terminal_backends.process_registry import ProcessSession, process_registry
 
     now = time.time()
@@ -291,8 +291,8 @@ def test_cross_file_teardown_forgets_a_previous_files_process_sessions():
     process_registry._running[alive.id] = alive
     assert {r["id"] for r in process_rows(now)} >= {done.id, alive.id}
 
-    reset_test_state_after_teardown(types.SimpleNamespace(path=Path("tests/hermes_cli/test_a.py")),
-                                    types.SimpleNamespace(path=Path("tests/hermes_cli/test_b.py")))
+    reset_test_state_after_teardown(types.SimpleNamespace(path=Path("tests/synapse_cli/test_a.py")),
+                                    types.SimpleNamespace(path=Path("tests/synapse_cli/test_b.py")))
     assert process_rows(now) == []
 
 
@@ -302,7 +302,7 @@ def test_cross_file_teardown_outlasts_a_killed_process_reader_still_draining():
     import threading
     import time
 
-    from hermes_cli.cli_process_dock import process_rows
+    from synapse_cli.cli_process_dock import process_rows
     from terminal_backends.process_registry import ProcessSession, process_registry
 
     now = time.time()
@@ -315,7 +315,7 @@ def test_cross_file_teardown_outlasts_a_killed_process_reader_still_draining():
     process_registry._finished[killed.id] = killed
     threading.Timer(0.2, drained.set).start()
 
-    reset_test_state_after_teardown(types.SimpleNamespace(path=Path("tests/hermes_cli/test_a.py")),
-                                    types.SimpleNamespace(path=Path("tests/hermes_cli/test_b.py")))
+    reset_test_state_after_teardown(types.SimpleNamespace(path=Path("tests/synapse_cli/test_a.py")),
+                                    types.SimpleNamespace(path=Path("tests/synapse_cli/test_b.py")))
     killed._reader_thread.join(5)
     assert process_rows(now) == []

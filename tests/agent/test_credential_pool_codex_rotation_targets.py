@@ -16,8 +16,8 @@ import time
 
 import pytest
 
-import hermes_cli.auth as auth_mod
-from hermes_cli import auth_codex
+import synapse_cli.auth as auth_mod
+from synapse_cli import auth_codex
 from tests.waiting import wait_until
 
 
@@ -44,10 +44,10 @@ def load(tmp_path, monkeypatch):
     monkeypatch.setattr(auth_codex, "_codex_http_client", offline)
 
     def _load(rows: list[dict]):
-        home = tmp_path / "hermes"
+        home = tmp_path / "synapse"
         home.mkdir(exist_ok=True)
         (home / "auth.json").write_text(json.dumps({"version": 1, "credential_pool": {"openai-codex": rows}}), encoding="utf-8")
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        monkeypatch.setenv("SYNAPSE_HOME", str(home))
         from agent.credential_pool import load_pool
         return load_pool("openai-codex")
 
@@ -119,13 +119,13 @@ def test_a_429_rotation_onto_an_expired_anthropic_login_never_holds_the_pool_loc
     """Only Codex/xAI refresh POSTs release the pool lock; an Anthropic one in a rotation stalled every session."""
     from agent import anthropic_credentials
 
-    home = tmp_path / "hermes"
+    home = tmp_path / "synapse"
     home.mkdir()
     rows = [{"id": rid, "label": rid, "auth_type": "oauth", "priority": prio, "source": "manual:dashboard_pkce",
              "access_token": f"sk-ant-oat01-{rid}", "refresh_token": f"rt-{rid}",
              "expires_at_ms": int((time.time() + exp) * 1000)} for rid, exp, prio in (("ok", 3600, 0), ("old", -60, 1))]
     (home / "auth.json").write_text(json.dumps({"version": 1, "credential_pool": {"anthropic": rows}}), encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     from agent.credential_pool import load_pool
     pool, lock_free = load_pool("anthropic"), []
 
@@ -152,7 +152,7 @@ def test_a_429_rotation_onto_an_expired_anthropic_login_never_holds_the_pool_loc
 
 def test_rotation_never_returns_a_row_removed_during_its_refresh(load, monkeypatch):
     def remove_while_refreshing(access_token, refresh_token, **_kw):
-        if refresh_token == "rt-0":  # `hermes auth remove` from another thread lands mid-refresh
+        if refresh_token == "rt-0":  # `synapse auth remove` from another thread lands mid-refresh
             with pool._lock:
                 pool._entries = [e for e in pool._entries if e.id != "codex-0"]
         return {"access_token": _jwt("same", 7200), "refresh_token": refresh_token + "-next"}

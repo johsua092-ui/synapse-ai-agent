@@ -15,7 +15,7 @@ import time
 from websockets.asyncio.client import connect
 from tests.gateway.test_normal_runtime_boot import control
 from tests.waiting import async_wait_until
-from tests.fixtures.child_env import hermes_child_env
+from tests.fixtures.child_env import synapse_child_env
 
 
 class Model(BaseHTTPRequestHandler):
@@ -53,7 +53,7 @@ CHILD_ENV_KEYS = ('PATH', 'LANG', 'TZ', 'SYSTEMROOT', 'SYSTEMDRIVE', 'WINDIR', '
 
 
 def child_env():
-    return hermes_child_env(CHILD_ENV_KEYS)
+    return synapse_child_env(CHILD_ENV_KEYS)
 
 
 
@@ -74,11 +74,11 @@ def websocket(home, desc, **kw):
     # server's close frame, and close() sits out its 10 s close_timeout.
     kw.setdefault('max_queue', None)
     return connect(desc['api_origin'].replace('http:', 'ws:') + '/api/ws',
-                   subprotocols=['hermes-gateway-v1', 'hermes-gateway-ticket.' + grant['ticket']], **kw)
+                   subprotocols=['synapse-gateway-v1', 'synapse-gateway-ticket.' + grant['ticket']], **kw)
 
 
 def seed_offline_models_dev(home):
-    """A fresh HERMES_HOME has no models.dev cache, so the daemon's first session.create (tool
+    """A fresh SYNAPSE_HOME has no models.dev cache, so the daemon's first session.create (tool
     availability -> vision check -> provider lookup) downloads the public registry in the foreground,
     and a slow network outlasts rpc()'s deadline. A fresh on-disk cache is served without a request.
     One unknown provider keeps lookups as empty as an unreachable registry; a test's own seed wins.
@@ -86,12 +86,12 @@ def seed_offline_models_dev(home):
     home = Path(home)
     for cache in [home / 'models_dev_cache.json', *(p / 'models_dev_cache.json' for p in home.glob('profiles/*') if p.is_dir())]:
         if not cache.exists():
-            cache.write_text(json.dumps({'hermes-test-offline': {'id': 'hermes-test-offline', 'env': [], 'models': {}}}))
+            cache.write_text(json.dumps({'synapse-test-offline': {'id': 'synapse-test-offline', 'env': [], 'models': {}}}))
 
 
 @contextmanager
 def daemon(root, home, env, *, barrier, fixture='local_recovery_daemon.py'):
-    seed_offline_models_dev(env.get('HERMES_HOME', home))
+    seed_offline_models_dev(env.get('SYNAPSE_HOME', home))
     command = [sys.executable, str(root / 'tests/gateway/fixtures' / fixture)] if barrier else [sys.executable, '-m', 'gateway.run']
     with (home / ('first.log' if barrier else 'restart.log')).open('w+') as log:
         proc = subprocess.Popen(command, cwd=root, env=env, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
@@ -131,7 +131,7 @@ def probe(tmp_path):
            'auxiliary': {'title_generation': {'enabled': False}}, 'platform_toolsets': {'cli': []}}
     (home / 'config.yaml').write_text(json.dumps(cfg), encoding='utf-8')
     env = child_env()
-    env.update(HOME=str(user), USERPROFILE=str(user), HERMES_HOME=str(home), PYTHONPATH=str(root),
+    env.update(HOME=str(user), USERPROFILE=str(user), SYNAPSE_HOME=str(home), PYTHONPATH=str(root),
                OPENAI_API_KEY='loopback-only', OPENAI_BASE_URL=url, PYTHONUNBUFFERED='1')
     sessions, params, pids, epochs = {}, {}, [], []
     def rows():

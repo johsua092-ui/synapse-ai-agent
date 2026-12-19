@@ -1,4 +1,4 @@
-"""Vault page operations on the Hermes Desktop in-app browser (the preview ``<webview>``).
+"""Vault page operations on the Synapse Desktop in-app browser (the preview ``<webview>``).
 
 The vault code in ``tools.browser_vault_tool`` owns classification, origin/nonce checks, secret
 resolution and redaction registration. This module only carries its scripts to ONE page the Desktop
@@ -29,7 +29,7 @@ from agent.browser_page_backend import PageValue
 PreviewCallback = Callable[[dict], Any]
 
 _UNAVAILABLE = ("The in-app browser page could not complete the secure vault operation. Keep this chat and its "
-                "login page open in an updated Hermes Desktop, then retry.")
+                "login page open in an updated Synapse Desktop, then retry.")
 
 
 def _unavailable() -> dict:

@@ -48,13 +48,13 @@ test('read-only dependency preparation reuses complete receipts but refuses miss
   expect(() => prepareNodeDependencies({ ...options, install: false })).toThrow(/disabled/)
   expect(existsSync(join(source, 'node_modules'))).toBe(false)
   prepareNodeDependencies(options)
-  const receipt = readFileSync(join(source, 'node_modules/.hermes-node-deps'))
+  const receipt = readFileSync(join(source, 'node_modules/.synapse-node-deps'))
   prepareNodeDependencies({ ...options, install: false })
   prepareNodeDependencies(options)
   expect(installs(source)).toBe(1)
   rmSync(webOnly(source), { recursive: true })
   expect(() => prepareNodeDependencies({ ...options, install: false })).toThrow(/disabled/)
-  expect(readFileSync(join(source, 'node_modules/.hermes-node-deps'))).toEqual(receipt)
+  expect(readFileSync(join(source, 'node_modules/.synapse-node-deps'))).toEqual(receipt)
   prepareNodeDependencies(options)
   rmSync(join(source, 'web/node_modules/web-only'))
   expect(() => prepareNodeDependencies({ ...options, install: false })).toThrow(/disabled/)
@@ -228,7 +228,7 @@ test('a failed install restores the previously installed trees', () => {
   const { env, source } = fixture()
   const options = { env, reuse: true, source, workspaces: ['ui-tui', 'web'] }
   prepareNodeDependencies(options)
-  const receipt = readFileSync(join(source, 'node_modules/.hermes-node-deps'))
+  const receipt = readFileSync(join(source, 'node_modules/.synapse-node-deps'))
   const lock = readFileSync(join(source, 'pnpm-lock.yaml'), 'utf8')
   const manifest = readFileSync(join(source, 'web/package.json'))
   json(join(source, 'web/package.json'), {
@@ -257,7 +257,7 @@ test('a failed install restores the previously installed trees', () => {
   }
 
   expect(createRequire(join(source, 'package.json'))('root-only')).toBe('root-only')
-  expect(readFileSync(join(source, 'node_modules/.hermes-node-deps'))).toEqual(receipt)
+  expect(readFileSync(join(source, 'node_modules/.synapse-node-deps'))).toEqual(receipt)
   expect(() => prepareNodeDependencies({ ...options, env: dead, install: false })).toThrow(/disabled/)
   expect(existsSync(join(source, '.cache/node-deps-previous'))).toBe(false)
   writeFileSync(join(source, 'pnpm-lock.yaml'), lock)

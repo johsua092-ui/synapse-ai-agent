@@ -41,7 +41,7 @@ vi.mock('@/store/profile', () => ({
 }))
 
 it('reports single profile changes to main and never pushes its whole map', async () => {
-  localStorage.setItem('hermes.desktop.lastProfileByConnection', JSON.stringify({ homelab: 'work', 'work-vps': 'ops' }))
+  localStorage.setItem('synapse.desktop.lastProfileByConnection', JSON.stringify({ homelab: 'work', 'work-vps': 'ops' }))
 
   const profile = {
     importConnections: vi.fn(async () => undefined),
@@ -50,7 +50,7 @@ it('reports single profile changes to main and never pushes its whole map', asyn
     rememberConnections: vi.fn(async () => undefined)
   }
 
-  ;(window as { hermesDesktop?: unknown }).hermesDesktop = { profile }
+  ;(window as { synapseDesktop?: unknown }).synapseDesktop = { profile }
 
   const { _resetConnectionsForTests, initializeConnectionsRegistry } = await import('./connections')
 
@@ -72,5 +72,5 @@ it('reports single profile changes to main and never pushes its whole map', asyn
   expect(profile.rememberConnection).toHaveBeenCalledTimes(1)
   expect(profile.rememberConnections).not.toHaveBeenCalled()
 
-  delete (window as { hermesDesktop?: unknown }).hermesDesktop
+  delete (window as { synapseDesktop?: unknown }).synapseDesktop
 })

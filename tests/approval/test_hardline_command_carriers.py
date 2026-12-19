@@ -93,9 +93,9 @@ def test_wrapped_verb_is_blocked_end_to_end_under_yolo(command, monkeypatch):
     from approval.gate import check_all_command_guards, disable_session_yolo
     from approval.context import reset_current_session_key, set_current_session_key
 
-    for name in ("HERMES_INTERACTIVE", "HERMES_GATEWAY_SESSION", "HERMES_CRON_SESSION", "HERMES_EXEC_ASK"):
+    for name in ("SYNAPSE_INTERACTIVE", "SYNAPSE_GATEWAY_SESSION", "SYNAPSE_CRON_SESSION", "SYNAPSE_EXEC_ASK"):
         monkeypatch.delenv(name, raising=False)
-    monkeypatch.setenv("HERMES_YOLO_MODE", "1")
+    monkeypatch.setenv("SYNAPSE_YOLO_MODE", "1")
     token = set_current_session_key("hardline_carrier_test")
     try:
         result = check_all_command_guards(command, "local")

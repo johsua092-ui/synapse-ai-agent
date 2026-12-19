@@ -29,7 +29,7 @@ pytestmark = pytest.mark.platforms("linux")
 class _FakeProc:
     """Minimal Popen stand-in: bookkeeping attributes only, no reader thread."""
 
-    _hermes_scope_unit: str | None = None
+    _synapse_scope_unit: str | None = None
 
     def __init__(self, pid: int = 4242):
         self.pid = pid
@@ -89,7 +89,7 @@ def test_gateway_command_is_wrapped_recorded_and_given_the_bus_env(monkeypatch, 
     argv, kwargs = seen["argv"], seen["kwargs"]
     if case not in ("scoped", "private_bus"):
         assert argv == ["/bin/bash", "-c", "true"]
-        assert getattr(proc, "_hermes_scope_unit", None) is None
+        assert getattr(proc, "_synapse_scope_unit", None) is None
         assert kwargs["env"] == local_env._make_run_env(env.env)
         assert local_env._foreground_scope_issued is False  # nothing for the host-exit sweep
         # No systemd unit: the free INVOCATION_ID check decides before the gateway probe
@@ -107,14 +107,14 @@ def test_gateway_command_is_wrapped_recorded_and_given_the_bus_env(monkeypatch, 
     # Own cgroup, but no background-worker cap: a big foreground build must not be OOM-killed.
     assert not any(p.startswith("MemoryMax=") for p in properties)
     # `--unit` takes the bare name; the recorded unit is what a kill path stops.
-    assert proc._hermes_scope_unit == f"{argv[argv.index('--unit') + 1]}.scope"
+    assert proc._synapse_scope_unit == f"{argv[argv.index('--unit') + 1]}.scope"
     # The availability probe derives the user-bus variables, so the spawn must carry them
     # too or a system-level unit would fail where the probe succeeded.
     assert kwargs["env"]["DBUS_SESSION_BUS_ADDRESS"] == "unix:path=/run/user/1/bus"
     assert "share the gateway cgroup" not in caplog.text
     assert local_env._foreground_scope_issued is True  # arms the host-exit sweep
     # A scope left over from an earlier gateway with the same PID must not collide.
-    assert env._run_bash("true")._hermes_scope_unit != proc._hermes_scope_unit
+    assert env._run_bash("true")._synapse_scope_unit != proc._synapse_scope_unit
 
 
 def test_scope_is_stopped_even_when_the_group_kill_raises_and_survives_adoption(monkeypatch, tmp_path):
@@ -131,13 +131,13 @@ def test_scope_is_stopped_even_when_the_group_kill_raises_and_survives_adoption(
     monkeypatch.setattr(local_env.LocalEnvironment, "init_session", lambda self: None)
     env = local_env.LocalEnvironment()
     proc = _FakeProc(pid=4244)
-    proc._hermes_scope_unit = "hermes-fg-4244-1.scope"
+    proc._synapse_scope_unit = "synapse-fg-4244-1.scope"
     proc.kill = lambda: stopped.append("parent")  # type: ignore[method-assign]
 
     with pytest.raises(RuntimeError):
         env._kill_process(proc)
     # The parent is signalled before the cgroup is torn down (tools/AGENTS.md order).
-    assert stopped == ["parent", "hermes-fg-4244-1.scope"]
+    assert stopped == ["parent", "synapse-fg-4244-1.scope"]
 
     # Hard exit (no wait allowed): the scope is SIGKILLed without blocking on systemctl.
     spawned: list[list[str]] = []
@@ -147,14 +147,14 @@ def test_scope_is_stopped_even_when_the_group_kill_raises_and_survives_adoption(
     monkeypatch.setattr(local_env.subprocess, "Popen", lambda args, **kw: spawned.append(list(args)))
     env._force_kill_process(proc)
     assert spawned == [["/usr/bin/systemctl", "--user", "--no-block", "kill", "--signal=SIGKILL",
-                        "hermes-fg-4244-1.scope"]]
+                        "synapse-fg-4244-1.scope"]]
 
     monkeypatch.setattr(process_registry, "_checkpoint_path", lambda: tmp_path / "processes.json")
     monkeypatch.setattr(process_registry.ProcessRegistry, "_track_started", lambda self, *a, **k: None)
     monkeypatch.setattr(process_registry.ProcessRegistry, "_safe_host_start_time", lambda self, pid: 0.0)
     session = process_registry.ProcessRegistry().adopt_local(
         cast("subprocess.Popen", proc), command="build", cwd=str(tmp_path))
-    assert session.systemd_unit == "hermes-fg-4244-1.scope"
+    assert session.systemd_unit == "synapse-fg-4244-1.scope"
 
     # A command that exited normally can leave a daemonized descendant holding its scope,
     # outside the gateway cgroup: the host-exit funnel must stop this process's scopes.
@@ -166,8 +166,8 @@ def test_scope_is_stopped_even_when_the_group_kill_raises_and_survives_adoption(
     terminal_tool_lifecycle.cleanup_all_environments()
     assert len(exit_stops) == 1
     glob, kw = exit_stops[0]
-    assert fnmatch.fnmatchcase(f"hermes-fg-{os.getpid()}-0123abcd.scope", glob)
-    assert not fnmatch.fnmatchcase("hermes-fg-1-0123abcd.scope", glob)  # another gateway's
+    assert fnmatch.fnmatchcase(f"synapse-fg-{os.getpid()}-0123abcd.scope", glob)
+    assert not fnmatch.fnmatchcase("synapse-fg-1-0123abcd.scope", glob)  # another gateway's
     assert kw == {"no_block": True}  # enqueued: shutdown never waits out the stop job
 
 
@@ -214,8 +214,8 @@ def test_real_systemd_foreground_command_has_its_own_cgroup(real_systemd_gateway
 
     assert result["returncode"] == 7, result
     assert f"cwd={tmp_path}" in result["output"], result
-    unit = getattr(spawned[0], "_hermes_scope_unit", None)
-    assert unit and unit.startswith(f"hermes-fg-{os.getpid()}-"), result
+    unit = getattr(spawned[0], "_synapse_scope_unit", None)
+    assert unit and unit.startswith(f"synapse-fg-{os.getpid()}-"), result
     cgroups = [line.split(":", 2)[2] for line in result["output"].splitlines()
                if line.count(":") >= 2 and line.split(":", 1)[0].isdigit()]
     assert any(path.endswith("/" + unit) for path in cgroups), result
@@ -231,7 +231,7 @@ def test_real_systemd_scope_keeps_the_secret_handoff(real_systemd_gateway):
     result = env.execute('echo "[$CAROL_CLIENT_SECRET][$KEEP_ME]"', timeout=15)
 
     assert result["output"].strip() == "[SYNTH-a b][ordinary]", result
-    assert spawned and all(getattr(proc, "_hermes_scope_unit", None) for proc in spawned)
+    assert spawned and all(getattr(proc, "_synapse_scope_unit", None) for proc in spawned)
     snapshot = "".join(Path(path).read_text(encoding="utf-8-sig")
                        for path in glob.glob(env._snapshot_path[:-3] + "*.sh"))
     assert 'KEEP_ME="ordinary"' in snapshot

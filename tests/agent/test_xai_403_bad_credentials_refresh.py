@@ -47,7 +47,7 @@ def _run_turn(monkeypatch, *, first_error: str, singleton_token: str):
     agent._persist_session = lambda messages, history=None: None
     agent._save_trajectory = lambda messages, user_message, completed: None
     store = {"api_key": singleton_token, "base_url": "https://api.x.ai/v1"}
-    monkeypatch.setattr("hermes_cli.auth.resolve_xai_oauth_runtime_credentials", lambda **kw: dict(store))
+    monkeypatch.setattr("synapse_cli.auth.resolve_xai_oauth_runtime_credentials", lambda **kw: dict(store))
     sent = []
 
     def _api_call(api_kwargs):

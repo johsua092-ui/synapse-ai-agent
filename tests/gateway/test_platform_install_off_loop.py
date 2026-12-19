@@ -18,13 +18,13 @@ from gateway.platform_registry import PlatformEntry, platform_registry
 from gateway.platforms.base import BasePlatformAdapter
 from gateway.run import GatewayRunner
 from tests.waiting import async_wait_until
-from hermes_constants import get_hermes_home
+from synapse_constants import get_synapse_home
 
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("install_ok", [True, False])
 async def test_install_runs_off_loop_and_is_not_retried_on_it(tmp_path, monkeypatch, install_ok):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     loop = asyncio.get_running_loop()
     loop_answered = threading.Event()
     installs = []
@@ -76,7 +76,7 @@ class _Adapter(BasePlatformAdapter):
 
 def _boot_with_slow_install(tmp_path, monkeypatch, extra=()):
     """A gateway booting ``slowdeps`` (its install blocks until ``release``) and ``healthydeps``."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     release, installed, installs = threading.Event(), threading.Event(), []
 
     def ensure_deps():
@@ -250,8 +250,8 @@ def _secondary_profile(runner, tmp_path, monkeypatch, slow, name="profile-b"):
     cfg = GatewayConfig(multiplex_profiles=True, platforms={slow: PlatformConfig(enabled=True, token="t")})
     monkeypatch.setattr(runner, "_load_secondary_profile_config", AsyncMock(return_value=cfg))
     monkeypatch.setattr("gateway.config.load_gateway_config", lambda: cfg)
-    monkeypatch.setattr("hermes_cli.profiles.get_profile_dir", lambda _name: home)
-    monkeypatch.setattr("hermes_cli.env_loader.hydrate_profile_secret_sources", lambda _home: None)
+    monkeypatch.setattr("synapse_cli.profiles.get_profile_dir", lambda _name: home)
+    monkeypatch.setattr("synapse_cli.env_loader.hydrate_profile_secret_sources", lambda _home: None)
     return home
 
 
@@ -282,7 +282,7 @@ async def test_secondary_profile_install_does_not_hold_the_boot_batch(tmp_path, 
     connect = _Adapter.connect
 
     async def observed(self, *, is_reconnect=False):
-        connects.append((get_hermes_home().name, is_reconnect, self._platform_lock_takeover_allowed))
+        connects.append((get_synapse_home().name, is_reconnect, self._platform_lock_takeover_allowed))
         return await connect(self, is_reconnect=is_reconnect)
 
     monkeypatch.setattr(_Adapter, "connect", observed)
@@ -360,7 +360,7 @@ async def test_deferred_secondary_install_stays_serialized_and_exclusive(tmp_pat
     connect = _Adapter.connect
 
     async def held_primary(self, *, is_reconnect=False):
-        if not getattr(self, "_hermes_profile_name", None):  # the launch profile's connect waits mid-flight
+        if not getattr(self, "_synapse_profile_name", None):  # the launch profile's connect waits mid-flight
             primary_connecting.set()
             await gate.wait()
         return await connect(self, is_reconnect=is_reconnect)

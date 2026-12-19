@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import pytest
 
 from agent.tool_executor import _unwrap_tool_search_call
-from hermes_cli import plugins
+from synapse_cli import plugins
 from tests.tools.mcp.fixtures import (
     RunningFakeHttpMcpServer,
     force_park_http_server,
@@ -219,17 +219,17 @@ def test_parked_tool_scope_matches_custom_toolset_enable_and_disable_rules(monke
         )
         monkeypatch.setitem(
             ts_mod.TOOLSETS,
-            "hermes-custom-nested",
+            "synapse-custom-nested",
             {"description": "test", "tools": [], "includes": ["custom_mcp_bundle"]},
         )
         monkeypatch.setitem(
             ts_mod.TOOLSETS,
-            "hermes-custom-direct",
+            "synapse-custom-direct",
             {"description": "test", "tools": [], "includes": ["mcp-custom_ts"]},
         )
         monkeypatch.setitem(
             ts_mod.TOOLSETS,
-            "hermes-custom-wildcard",
+            "synapse-custom-wildcard",
             {"description": "test", "tools": [], "includes": ["all"]},
         )
 
@@ -284,7 +284,7 @@ def test_parked_tool_scope_matches_custom_toolset_enable_and_disable_rules(monke
                 "tool_call",
                 {"calls": [{"name": "mcp__custom_ts__read_item", "arguments": {"item_id": "denied-1lvl"}}]},
                 enabled_toolsets=["mcp-custom_ts"],
-                disabled_toolsets=["hermes-custom-direct"],
+                disabled_toolsets=["synapse-custom-direct"],
             )
         )
         assert "not available in this session" in denied_direct_bundle["error"]
@@ -295,7 +295,7 @@ def test_parked_tool_scope_matches_custom_toolset_enable_and_disable_rules(monke
                 "tool_call",
                 {"calls": [{"name": "mcp__custom_ts__read_item", "arguments": {"item_id": "allowed-2lvl"}}]},
                 enabled_toolsets=["mcp-custom_ts"],
-                disabled_toolsets=["hermes-custom-nested"],
+                disabled_toolsets=["synapse-custom-nested"],
             )
         )
         assert json.loads(allowed_nested_bundle["result"])["item_id"] == "allowed-2lvl"
@@ -308,7 +308,7 @@ def test_parked_tool_scope_matches_custom_toolset_enable_and_disable_rules(monke
                 "tool_call",
                 {"calls": [{"name": "mcp__custom_ts__read_item", "arguments": {"item_id": "allowed-wild"}}]},
                 enabled_toolsets=["mcp-custom_ts"],
-                disabled_toolsets=["hermes-custom-wildcard"],
+                disabled_toolsets=["synapse-custom-wildcard"],
             )
         )
         assert json.loads(allowed_wildcard_bundle["result"])["item_id"] == "allowed-wild"

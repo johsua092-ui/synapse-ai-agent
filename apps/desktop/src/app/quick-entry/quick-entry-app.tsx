@@ -80,7 +80,7 @@ function QuickComposer() {
     const { send, state: next } = quickComposerReducer(current, event)
     stateRef.current = next
     setState(next)
-    const api = window.hermesDesktop?.quickEntry
+    const api = window.synapseDesktop?.quickEntry
 
     if (send) {
       const submitId = submitIdRef.current
@@ -108,7 +108,7 @@ function QuickComposer() {
       return
     }
 
-    return () => void window.hermesDesktop?.quickEntry?.releaseWindow(windowId)
+    return () => void window.synapseDesktop?.quickEntry?.releaseWindow(windowId)
   }, [windowId])
 
   useEffect(() => {
@@ -121,7 +121,7 @@ function QuickComposer() {
   // and take the keyboard back for a fresh capture. Also adopt gateway-state
   // pushes (connection + recent sessions) relayed from the primary renderer.
   useEffect(() => {
-    const api = window.hermesDesktop?.quickEntry
+    const api = window.synapseDesktop?.quickEntry
 
     const blur = () => {
       setPicking(false)
@@ -347,7 +347,7 @@ function QuickComposer() {
                 ×
               </button>
             </span>
-          ) : window.hermesDesktop?.quickEntry?.listWindows ? (
+          ) : window.synapseDesktop?.quickEntry?.listWindows ? (
             <button
               disabled={!state.connected || state.submitting || state.unknownSubmitId !== null}
               onClick={() => setPicking(true)}

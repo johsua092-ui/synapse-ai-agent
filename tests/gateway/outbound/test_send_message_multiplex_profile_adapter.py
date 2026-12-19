@@ -16,11 +16,11 @@ from gateway.outbound.senders import _live_adapter
 
 @pytest.fixture
 def mux_runner(tmp_path, monkeypatch):
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".synapse"
     (home / "profiles" / "sec").mkdir(parents=True)
     (home / "profiles" / "nobot").mkdir(parents=True)
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     default_slack, sec_slack = object(), object()
     runner = object.__new__(GatewayRunner)
     runner.adapters = {Platform.SLACK: default_slack}

@@ -9,23 +9,23 @@ if ($env:GITHUB_ACTIONS -ne 'true' -or $env:OS -ne 'Windows_NT') { throw 'Dispos
 $Repo = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
 $Assets = Join-Path $PSScriptRoot 'e2e-assets'
 if (-not $ManifestUrl) { throw 'ManifestUrl is required for ordinary package updates' }
-$Work = Join-Path $env:RUNNER_TEMP 'hermes-bundled-update'
+$Work = Join-Path $env:RUNNER_TEMP 'synapse-bundled-update'
 if (Test-Path $Work) { throw "Refusing to reuse $Work" }
 $Proof = Join-Path $Work 'proof'
 $LegStart = Get-Date
 New-Item -ItemType Directory -Path $Proof -Force | Out-Null
-$env:HERMES_HOME = Join-Path $Work 'home'
-New-Item -ItemType Directory -Path $env:HERMES_HOME | Out-Null
-$env:HERMES_DESKTOP_USER_DATA_DIR = Join-Path $Work 'electron-user-data'
+$env:SYNAPSE_HOME = Join-Path $Work 'home'
+New-Item -ItemType Directory -Path $env:SYNAPSE_HOME | Out-Null
+$env:SYNAPSE_DESKTOP_USER_DATA_DIR = Join-Path $Work 'electron-user-data'
 $env:HOME = Join-Path $Work 'os-home'
 New-Item -ItemType Directory -Path $env:HOME | Out-Null
 . (Join-Path $Assets 'desktop-smoke-windows.ps1')
-$Node = if ($env:HERMES_E2E_NODE) { $env:HERMES_E2E_NODE } else { (Get-Command node.exe).Source }
+$Node = if ($env:SYNAPSE_E2E_NODE) { $env:SYNAPSE_E2E_NODE } else { (Get-Command node.exe).Source }
 function Run-Node([string[]]$Argv) {
     & $Node @Argv
     if ($LASTEXITCODE -ne 0) { throw "Node failed: $($Argv[0])" }
 }
-# v1.0.3's own waiter dies with its package, so NEW installs but nothing reopens Hermes
+# v1.0.3's own waiter dies with its package, so NEW installs but nothing reopens Synapse
 # (tests/install/KNOWN_FAILURES.md). Only that exact release, this method pair, this assertion and
 # this attempt's evidence classify it: the waiter log was rotated before the click, the AppX events
 # start at the click, and the waiter must name the OLD process this leg drove as its parent.
@@ -47,7 +47,7 @@ function Get-KnownRelaunchFailure([string]$Message, $OldSide, $NewSide, [int]$Ol
 # So the sandbox goes to HKCU\Environment before the update is triggered; the raw prior values
 # and kinds are restored in finally. Each .NET write broadcasts WM_SETTINGCHANGE "Environment"
 # (1 s per-window timeout), which refreshes Explorer's copy.
-$SandboxEnvNames = @('HERMES_HOME', 'HERMES_DESKTOP_USER_DATA_DIR', 'HOME')
+$SandboxEnvNames = @('SYNAPSE_HOME', 'SYNAPSE_DESKTOP_USER_DATA_DIR', 'HOME')
 $PriorUserEnv = $null
 function Publish-SandboxEnv {
     $key = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Environment')
@@ -72,13 +72,13 @@ function Restore-UserEnv {
         }
     } finally { $key.Dispose() }
     # One broadcast for the raw writes above: deleting a throwaway name makes .NET notify Explorer.
-    [Environment]::SetEnvironmentVariable('HERMES_E2E_ENV_RESTORED', $null, 'User')
+    [Environment]::SetEnvironmentVariable('SYNAPSE_E2E_ENV_RESTORED', $null, 'User')
 }
-# What a user does when Hermes did not come back after an update: open it from Start. Explorer
+# What a user does when Synapse did not come back after an update: open it from Start. Explorer
 # resolves the package's AppsFolder entry (AUMID = family!applicationId) as the Start menu does.
 function Open-FromStart($Side, $Installed) {
     $aumid = "$($Installed.package.PackageFamilyName)!$($Side.applicationId)"
-    Write-Host "  [start] opening Hermes from its Start entry: shell:AppsFolder\$aumid"
+    Write-Host "  [start] opening Synapse from its Start entry: shell:AppsFolder\$aumid"
     Start-Process -FilePath (Join-Path $env:WINDIR 'explorer.exe') -ArgumentList "shell:AppsFolder\$aumid"
     $deadline = (Get-Date).AddMinutes(3)
     do {
@@ -86,7 +86,7 @@ function Open-FromStart($Side, $Installed) {
         if ($rows.Count -eq 1) { return ,$rows }
         Start-Sleep -Seconds 2
     } while ((Get-Date) -lt $deadline)
-    throw "Hermes did not start from its Start entry ($aumid) after the update"
+    throw "Synapse did not start from its Start entry ($aumid) after the update"
 }
 $Helper = Join-Path $Assets 'windows-bundled-helpers.mjs'
 # Pin the manifest only. OLD is the published bundle: App Installer streams just this
@@ -203,14 +203,14 @@ try {
     $oldInstallLocation = [string]$old.package.InstallLocation
     # Pin a real OS-registered update source before launching the application.
     $old.package | Select-Object Name, Version, Publisher, Architecture, InstallLocation | ConvertTo-Json | Set-Content (Join-Path $Proof 'old-package.json')
-    $marker = Join-Path $env:HERMES_HOME 'bundle-state-marker'
+    $marker = Join-Path $env:SYNAPSE_HOME 'bundle-state-marker'
     $witness = [Guid]::NewGuid().ToString()
     Set-Content -LiteralPath $marker -Value $witness
     $python = (Get-Command python.exe).Source
     $verifier = Join-Path $Assets 'verify-plugin-preservation.py'
-    & $python $verifier seed --home $env:HERMES_HOME --external (Join-Path $Work 'external-plugin')
+    & $python $verifier seed --home $env:SYNAPSE_HOME --external (Join-Path $Work 'external-plugin')
     if ($LASTEXITCODE -ne 0) { throw 'Plugin seed failed' }
-    & $python $verifier snapshot --home $env:HERMES_HOME --out (Join-Path $Work 'plugins-before.json')
+    & $python $verifier snapshot --home $env:SYNAPSE_HOME --out (Join-Path $Work 'plugins-before.json')
     if ($LASTEXITCODE -ne 0) { throw 'Plugin snapshot failed' }
     if ($EarlyStart) {
         # OLD is installed and seeded; everything from here needs NEW. Launching OLD only now keeps
@@ -227,10 +227,10 @@ try {
         # NEW downloads now, while OLD launches and chats; it is published after that chat (below).
         $newDownload = Start-Download 'new'
     }
-    $mock = Start-DesktopJourneyMock $Node $Assets $Work $env:HERMES_HOME $Proof
+    $mock = Start-DesktopJourneyMock $Node $Assets $Work $env:SYNAPSE_HOME $Proof
     # OLD launches against a feed that still names OLD. Windows asks App Installer to check the
     # feed on a package's first launch (the install does not count as a check), and App Installer
-    # 1.30 answers an update it finds there with its own blocking "Update Hermes Agent?" prompt,
+    # 1.30 answers an update it finds there with its own blocking "Update Synapse Agent?" prompt,
     # so OLD's window never opened (release A/B, x64 runner). NEW is published after OLD's chat,
     # as a user with the app open meets a release; the UIA driver presses About's "Check for
     # updates", then the app's own update action.
@@ -262,7 +262,7 @@ try {
     Wait-Download $newDownload $m.new 30
     Descriptor $m.new @('--bundle', 'new.msixbundle')
     # Fresh evidence only: an earlier attempt's waiter log must not classify this one.
-    $waiterLog = Join-Path $env:TEMP 'hermes-relaunch-waiter.log'
+    $waiterLog = Join-Path $env:TEMP 'synapse-relaunch-waiter.log'
     if (Test-Path -LiteralPath $waiterLog) { Move-Item -LiteralPath $waiterLog -Destination "$waiterLog.before-update" -Force }
     Remove-Item -LiteralPath (Join-Path $Work 'known-failure.json'), (Join-Path $Work 'known-failure-state.json') -Force -ErrorAction SilentlyContinue
     Publish-SandboxEnv
@@ -287,7 +287,7 @@ try {
     $knownFailure = $null
     if (-not $new -or $newRows.Count -ne 1) {
         $relaunchFailure = 'Native update did not automatically relaunch the new package'
-        # Classified only when NEW is the installed package and no Hermes runs at all.
+        # Classified only when NEW is the installed package and no Synapse runs at all.
         if (-not $new -or $newRows.Count -ne 0) { throw $relaunchFailure }
         $knownFailure = Get-KnownRelaunchFailure $relaunchFailure $m.old $m.new $oldProcess.ProcessId $clickStart $oldInstallLocation
         if (-not $knownFailure) { throw $relaunchFailure }
@@ -317,9 +317,9 @@ try {
     # NEW must run on this leg's sandbox, not the runner user's default home (a Start launch drops
     # this process's environment). Positive proof only: NEW's Desktop rewrites its sandbox marker in
     # userData on every Windows boot, and the gateway that answered health logs its own pid to
-    # logs/gateway-exit-diag.log under the HERMES_HOME it resolved when it starts.
-    $userDataMarker = Join-Path $env:HERMES_DESKTOP_USER_DATA_DIR 'windows-sandbox-fallback.json'
-    $gatewayDiag = Join-Path $env:HERMES_HOME 'logs\gateway-exit-diag.log'
+    # logs/gateway-exit-diag.log under the SYNAPSE_HOME it resolved when it starts.
+    $userDataMarker = Join-Path $env:SYNAPSE_DESKTOP_USER_DATA_DIR 'windows-sandbox-fallback.json'
+    $gatewayDiag = Join-Path $env:SYNAPSE_HOME 'logs\gateway-exit-diag.log'
     $markerFresh = $false; $gatewayStart = $null
     $deadline = (Get-Date).AddSeconds(60)
     do {
@@ -330,9 +330,9 @@ try {
         Start-Sleep -Seconds 2
     } while ((Get-Date) -lt $deadline)
     if (-not $markerFresh) { throw "NEW Desktop (pid $($newProcess.ProcessId)) did not boot on the sandbox user data: $userDataMarker was not written after $($newProcess.CreationDate.ToString('o'))" }
-    if (-not $gatewayStart) { throw "Healthy backend pid $healthyPid did not resolve the sandbox HERMES_HOME: no gateway.start record for it in $gatewayDiag" }
+    if (-not $gatewayStart) { throw "Healthy backend pid $healthyPid did not resolve the sandbox SYNAPSE_HOME: no gateway.start record for it in $gatewayDiag" }
     Write-Host "  [sandbox] NEW resolved the sandbox: $userDataMarker written $((Get-Item -LiteralPath $userDataMarker).LastWriteTime.ToString('o')); healthy backend pid $healthyPid started at $($gatewayStart.ts) per $gatewayDiag"
-    & $python $verifier verify --home $env:HERMES_HOME --snapshot (Join-Path $Work 'plugins-before.json') --report (Join-Path $Proof 'plugin-preservation.json')
+    & $python $verifier verify --home $env:SYNAPSE_HOME --snapshot (Join-Path $Work 'plugins-before.json') --report (Join-Path $Proof 'plugin-preservation.json')
     if ($LASTEXITCODE -ne 0) { throw 'Plugin preservation failed' }
     if ((Get-Content -Raw $marker).Trim() -cne $witness) { throw 'User-state witness changed' }
     # Record automatic relaunch before ANY driver-owned NEW launch.
@@ -344,15 +344,15 @@ try {
     @{ phase='new'; launch='post-update-launch'; automaticRelaunchProof='relaunch-proof.json' } |
         ConvertTo-Json | Set-Content (Join-Path $Proof 'desktop-chat-new-launch.json')
     Run-Node @((Join-Path $Assets 'desktop-smoke.ts'), '--exe', $new.exe, '--root', $payloadRoot, '--origin', 'bundled',
-        '--home', $env:HERMES_HOME, '--user-data', $env:HERMES_DESKTOP_USER_DATA_DIR, '--out', $Proof,
-        '--phase', 'new', '--expect-commit', $m.new.commit, '--mock-url', $env:HERMES_E2E_MOCK_URL)
+        '--home', $env:SYNAPSE_HOME, '--user-data', $env:SYNAPSE_DESKTOP_USER_DATA_DIR, '--out', $Proof,
+        '--phase', 'new', '--expect-commit', $m.new.commit, '--mock-url', $env:SYNAPSE_E2E_MOCK_URL)
     @{ ok=$true; oldVersion=$m.old.version; newVersion=$m.new.version; oldPid=$oldProcess.ProcessId; oldBirth=$oldProcess.CreationDate; newPid=$newProcess.ProcessId; newBirth=$newProcess.CreationDate; newPath=$newProcess.ExecutablePath; stamp=$new.stamp; automaticRelaunch=$automaticRelaunch; knownFailure=$knownId } | ConvertTo-Json -Depth 8 | Set-Content (Join-Path $Proof 'acceptance.json')
     if ($knownFailure) {
         # A known leg passes only after every check above ran on the user-opened NEW. It is
         # reported as `known [n]`, never a plain pass: the receipt goes to the job's output (the
         # workflow uploads it as install-e2e-known-<id>--<leg>) and the job summary.
         Copy-Item -LiteralPath (Join-Path $Work 'known-failure.json') -Destination (Join-Path $Proof 'known-failure.json') -Force
-        Write-Host "::notice title=Known historical failure::$($knownFailure.title). Hermes was opened from Start; NEW $($m.new.version) started, chatted and kept the user's data."
+        Write-Host "::notice title=Known historical failure::$($knownFailure.title). Synapse was opened from Start; NEW $($m.new.version) started, chatted and kept the user's data."
         if ($env:GITHUB_OUTPUT) { Add-Content -LiteralPath $env:GITHUB_OUTPUT -Value "known_failure=$($knownFailure.id)" -Encoding UTF8 }
         if ($env:GITHUB_STEP_SUMMARY) {
             Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Encoding UTF8 -Value @(

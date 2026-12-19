@@ -19,7 +19,7 @@ class StuckSocket extends EventTarget {
   }
 }
 
-const connectErrorMessage = 'Could not connect to Hermes gateway'
+const connectErrorMessage = 'Could not connect to Synapse gateway'
 
 const rejection = (pending: Promise<void>): Promise<Error> =>
   pending.then(
@@ -97,7 +97,7 @@ describe('SessionRelay close codes (4513 / 4514)', () => {
     })
 
     const client = new JsonRpcGatewayClient({
-      closedErrorMessage: 'Hermes gateway connection closed',
+      closedErrorMessage: 'Synapse gateway connection closed',
       connectTimeoutMs: 1000,
       heartbeatDeadlineMs: 0,
       heartbeatIntervalMs: 0,
@@ -114,7 +114,7 @@ describe('SessionRelay close codes (4513 / 4514)', () => {
     socket.readyState = 3
     socket.dispatchEvent(new CloseEvent('close', { code, reason }))
 
-    await expect(inFlight).rejects.toThrow(`Hermes gateway connection closed (code ${code}: ${reason})`)
+    await expect(inFlight).rejects.toThrow(`Synapse gateway connection closed (code ${code}: ${reason})`)
     expect(closedEvents).toEqual([{ code, reason }])
     expect(client.lastSocketClose).toEqual({ code, reason })
     expect(client.connectionState).toBe('closed')

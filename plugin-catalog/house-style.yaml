@@ -8,8 +8,8 @@ description: >-
   multi-file V4A patch and every occurrence of a replace_all edit); later the plugin
   checks whether you kept it, rewrote it or took it out again, and /house-style learn
   distils a bounded batch of those before/after pairs into short numbered rules, which
-  /house-style learn confirm writes into the project context file Hermes already reads —
-  .hermes.md/HERMES.md, else AGENTS.md, else CLAUDE.md, else .cursorrules, else a new
+  /house-style learn confirm writes into the project context file Synapse already reads —
+  .synapse.md/SYNAPSE.md, else AGENTS.md, else CLAUDE.md, else .cursorrules, else a new
   AGENTS.md — inside a marked block you own, so the rules reach the model through normal
   context loading and Claude Code reads the same file. /house-style status shows the
   capture state, the context file in use, counts and the newest edited pairs; scan
@@ -26,13 +26,13 @@ description: >-
   confirm, and never through a symlinked context file; calls your configured model once per /house-style learn and nothing else; on a
   remote backend asks that task's terminal tool for `pwd` once per task; no telemetry, no
   subprocesses, no network beyond that model call. Needs ctx.redact_text()
-  (NousResearch/hermes-agent#150220); on a build without it the plugin records nothing and
+  (NousResearch/synapse-agent#150220); on a build without it the plugin records nothing and
   says so in /house-style status. On a chat platform the commands act on the profile's
   terminal.cwd.
 maintainer: Sahil-SS9
 tier: community
 category: tools
-requires_hermes: ">=0.23.2"
+requires_synapse: ">=0.23.2"
 docs_url: https://github.com/Sahil-SS9/house-style#readme
 platforms: []
 capabilities:

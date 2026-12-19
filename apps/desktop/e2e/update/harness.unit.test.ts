@@ -8,20 +8,20 @@ import { expect, test } from 'vitest'
 import { desktopMainProcesses, type InstallFacts, installProcesses, releaseDir } from './harness'
 
 // Electron 44 zeroes its processes' /proc/<pid>/environ, so the installed app shows no
-// HERMES_HOME. A copy of node under the install's release dir, started with an empty
+// SYNAPSE_HOME. A copy of node under the install's release dir, started with an empty
 // environment, is that process.
 test.skipIf(process.platform !== 'linux')(
-  'the install census still sees the packaged app when its environment names no HERMES_HOME',
+  'the install census still sees the packaged app when its environment names no SYNAPSE_HOME',
   async () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'update census '))
 
     const facts = {
-      hermesHome: path.join(root, 'home', '.hermes'),
+      synapseHome: path.join(root, 'home', '.synapse'),
       checkout: path.join(root, 'checkout')
     } as InstallFacts
 
     fs.mkdirSync(releaseDir(facts), { recursive: true })
-    const exe = path.join(releaseDir(facts), 'Hermes')
+    const exe = path.join(releaseDir(facts), 'Synapse')
     fs.copyFileSync(process.execPath, exe)
     const app = spawn(exe, ['-e', 'setTimeout(() => {}, 60_000)'], { env: {}, stdio: 'ignore' })
 
@@ -44,11 +44,11 @@ test.skipIf(process.platform !== 'linux')(
   async () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'update census '))
     const facts = {
-      hermesHome: path.join(root, 'home', '.hermes'),
+      synapseHome: path.join(root, 'home', '.synapse'),
       checkout: path.join(root, 'checkout')
     } as InstallFacts
     fs.mkdirSync(releaseDir(facts), { recursive: true })
-    const exe = path.join(releaseDir(facts), 'Hermes')
+    const exe = path.join(releaseDir(facts), 'Synapse')
     const handlerExe = path.join(releaseDir(facts), 'chrome_crashpad_handler')
     fs.copyFileSync(process.execPath, exe)
     fs.copyFileSync(process.execPath, handlerExe)

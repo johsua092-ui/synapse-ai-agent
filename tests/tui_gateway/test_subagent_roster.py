@@ -167,7 +167,7 @@ def test_register_child_requires_explicit_ownership_and_survives_derivation_erro
     """Unbound children without a store, session profile_home or explicit override stamp ``None`` and
     are omitted fail-closed; a broken child store falls through to the parent store without failing
     registration; an explicit context override supplies ownership when no store is attached."""
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from synapse_constants import reset_synapse_home_override, set_synapse_home_override
 
     register, call, db, home = roster
 
@@ -185,11 +185,11 @@ def test_register_child_requires_explicit_ownership_and_survives_derivation_erro
     )
     assert recovered["owner_profile_home"] is not None
 
-    token = set_hermes_home_override(str(home))
+    token = set_synapse_home_override(str(home))
     try:
         scoped = register("scoped", parent="parent-a", goal="Scoped task", child_db=None, started_at=6.0)
     finally:
-        reset_hermes_home_override(token)
+        reset_synapse_home_override(token)
     assert scoped["owner_profile_home"] == recovered["owner_profile_home"]
 
     entry = call()["parent-a"]

@@ -4,8 +4,8 @@
  * Shared by macOS upgrade-in-place, Linux AppImage upgrade/downgrade guards,
  * CLI link downgrade protection, and source-to-bundle migration.
  *
- * Channel isolation invariant: Canary (`hermes-canary`), commit builds
- * (`hermes-<short-sha>`), custom channel builds, Light, bootstrap/source,
+ * Channel isolation invariant: Canary (`synapse-canary`), commit builds
+ * (`synapse-<short-sha>`), custom channel builds, Light, bootstrap/source,
  * Nix, Docker, APT, dev, and automated/CI launches NEVER qualify.
  */
 import fs from 'node:fs'
@@ -29,8 +29,8 @@ export function isAutomatedDesktopLaunch(env: NodeJS.ProcessEnv, argv: readonly 
   if (
     isTruthyEnv(env.CI) ||
     isTruthyEnv(env.GITHUB_ACTIONS) ||
-    isTruthyEnv(env.HERMES_DESKTOP_SKIP_QUIT_CONFIRM) ||
-    Boolean(env.HERMES_DESKTOP_USER_DATA_DIR?.trim())
+    isTruthyEnv(env.SYNAPSE_DESKTOP_SKIP_QUIT_CONFIRM) ||
+    Boolean(env.SYNAPSE_DESKTOP_USER_DATA_DIR?.trim())
   ) {
     return true
   }
@@ -52,14 +52,14 @@ const EXCLUDED_STAMP_SOURCES = new Set<NonNullable<InstallStamp['source']>>([
   'fallback'
 ])
 
-const STABLE_CLI_NAME_RE = /^hermes(?:\.exe)?$/i
+const STABLE_CLI_NAME_RE = /^synapse(?:\.exe)?$/i
 const STABLE_RELEASE_TAG_RE = /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/
 
 function cliNameIsStable(
   stamp: Readonly<Partial<Pick<InstallStamp, 'runtime'>>> | null | undefined,
   explicitCliName?: string
 ): boolean {
-  const candidate = explicitCliName ?? (stamp?.runtime?.commands?.hermes ? path.basename(stamp.runtime.commands.hermes) : null)
+  const candidate = explicitCliName ?? (stamp?.runtime?.commands?.synapse ? path.basename(stamp.runtime.commands.synapse) : null)
 
   return candidate === null ? true : STABLE_CLI_NAME_RE.test(candidate)
 }
@@ -181,7 +181,7 @@ export function readPayloadInstallStamp(
   readFile: (file: string, encoding: BufferEncoding) => string = (file, encoding) => fs.readFileSync(file, encoding)
 ): Readonly<InstallStamp> | null {
   const candidates = [
-    path.join(payloadRoot, 'hermes-agent', 'install-stamp.json'),
+    path.join(payloadRoot, 'synapse-agent', 'install-stamp.json'),
     path.join(payloadRoot, 'repo', 'install-stamp.json'),
     path.join(path.dirname(payloadRoot), 'install-stamp.json')
   ]

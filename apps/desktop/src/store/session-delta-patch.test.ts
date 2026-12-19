@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { SessionInfo } from '@/hermes'
+import type { SessionInfo } from '@/synapse'
 import { agentSidebarKey } from '@/store/agent-sidebar-preferences'
 import { nextDeltaFenceTick, recordDeltaRefreshCommit } from '@/store/delta-refresh-watermarks'
 import { resetLiveSync } from '@/store/live-sync'
@@ -20,7 +20,7 @@ import { $archivedSessions } from '@/store/sidebar-archive'
 
 const getSessionMock = vi.fn()
 
-vi.mock('@/hermes', async importOriginal => {
+vi.mock('@/synapse', async importOriginal => {
   const actual = await importOriginal<Record<string, unknown>>()
 
   return {

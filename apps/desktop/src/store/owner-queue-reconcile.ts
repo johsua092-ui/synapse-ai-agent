@@ -4,7 +4,7 @@ import { singleFlightSessionResume } from '@/app/session/hooks/use-prompt-action
 import { primaryResumeParams } from '@/app/session/hooks/use-session-actions/resume-owner'
 import { mapPool } from '@/lib/pool'
 import { stableArray } from '@/lib/stable-array'
-import type { SessionResumeResult } from '@/types/hermes'
+import type { SessionResumeResult } from '@/types/synapse'
 
 import { $queuedPromptsBySession, isLostQueueEntry, serverOwnsComposerQueue } from './composer-queue'
 import { journaledPendingSessions, reconcileRuntimeInfoPending } from './pending-submissions'

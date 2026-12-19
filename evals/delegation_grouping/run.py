@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Battery runner + readout for the delegation result-grouping A/B.
 
-    DG_BASE_TREE=<checkout of the base SHA> DG_CAND_TREE=<checkout of the candidate SHA> DG_PYTHON=<hermes env python> \\
+    DG_BASE_TREE=<checkout of the base SHA> DG_CAND_TREE=<checkout of the candidate SHA> DG_PYTHON=<synapse env python> \\
     DG_CHILD_MODEL=<cheap model> python3 run.py <parent_model> <reps> [--parallel=N] [--only=task1,task2] [--arms=base,cand]
     python3 run.py --report
     python3 run.py --schema <tree> <on|off>      # the delegate_task definition a tree builds, as OpenAI tool JSON
 
 Inference: DG_INFERENCE_URL + DG_INFERENCE_KEY, or (default) the Nous Portal agent key read fresh from
-$HERMES_HOME/auth.json for every cell. Read-only: the harness never refreshes or copies the OAuth grant.
+$SYNAPSE_HOME/auth.json for every cell. Read-only: the harness never refreshes or copies the OAuth grant.
 Resume-safe per (model, task, arm, rep). A cell that errors or times out scores 0 and stays in the denominator; a
 cell with no model turn (worker exit 3) is infra and is rerun, never scored.
 """
@@ -20,7 +20,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 sys.path.append(str(Path(__file__).resolve().parents[2]))  # this checkout's tests.fixtures
-from tests.fixtures.child_env import hermes_child_env
+from tests.fixtures.child_env import synapse_child_env
 
 HERE = Path(__file__).resolve().parent
 RESULTS = Path(os.environ.get("DG_RESULTS") or HERE / "results")
@@ -31,7 +31,7 @@ KINDS = {"all": "answer after all (1 unit expected)", "each": "act on each (3 un
 def _inference_env():
     env = dict(os.environ)
     if not env.get("DG_INFERENCE_KEY"):
-        home = Path(os.environ.get("HERMES_HOME") or Path.home() / ".hermes")
+        home = Path(os.environ.get("SYNAPSE_HOME") or Path.home() / ".synapse")
         nous = json.loads((home / "auth.json").read_text())["providers"]["nous"]
         env["DG_INFERENCE_URL"], env["DG_INFERENCE_KEY"] = nous["inference_base_url"], nous["agent_key"]
     return env
@@ -132,7 +132,7 @@ def schema(tree, mode):
     with tempfile.TemporaryDirectory(prefix="dg-schema-") as home:
         Path(home, "config.yaml").write_text(
             "delegation:\n  independent_completions: %s\n" % ("true" if mode == "on" else "false"), encoding="utf-8")
-        env = hermes_child_env(("PATH",), HOME=home, HERMES_HOME=home, HERMES_PLATFORM="cli")
+        env = synapse_child_env(("PATH",), HOME=home, SYNAPSE_HOME=home, SYNAPSE_PLATFORM="cli")
         out = subprocess.run([os.environ.get("DG_PYTHON") or sys.executable, "-c", code, tree], capture_output=True,
                              text=True, env=env, cwd=home, check=True, timeout=120).stdout
     print(out.strip().splitlines()[-1])

@@ -21,13 +21,13 @@ from gateway.session import SessionEntry, SessionSource, build_session_key
 
 
 @pytest.fixture()
-def hermes_home(tmp_path, monkeypatch):
-    home = tmp_path / ".hermes"
+def synapse_home(tmp_path, monkeypatch):
+    home = tmp_path / ".synapse"
     home.mkdir()
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
 
-    from hermes_cli.goals import manager as goals
+    from synapse_cli.goals import manager as goals
     goals._DB_CACHE.clear()
     # Pre-warm the SessionDB cache from this SYNC context. The tests call
     # GoalManager.set() on the event-loop thread, where _get_session_db()
@@ -83,7 +83,7 @@ def _make_runner_with_adapter(session_id: str | None = None):
     src = _make_source()
     # Default to a unique session_id so parallel runs
     # don't see each other's GoalManager state (DEFAULT_DB_PATH gets frozen at
-    # module-import time, defeating per-test HERMES_HOME monkeypatches).
+    # module-import time, defeating per-test SYNAPSE_HOME monkeypatches).
     session_entry = SessionEntry(
         session_key=build_session_key(src),
         session_id=session_id or f"goal-sess-{uuid.uuid4().hex[:8]}",
@@ -116,11 +116,11 @@ async def _drain_until(condition, timeout=5.0):
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("fresh", [False, True])
-async def test_only_human_admissions_after_the_blocker_can_answer_it(hermes_home, fresh):
+async def test_only_human_admissions_after_the_blocker_can_answer_it(synapse_home, fresh):
     from gateway.session_authority import LiveSession, SessionAuthority, admission_row
     from gateway.session_contract import SessionRef
     from gateway.session_queue_batch import claim_ready, claimed_goal_reply, compile_claim
-    from hermes_cli.goals import manager as goals
+    from synapse_cli.goals import manager as goals
     from tests.fixtures.storage_seed import seed_session
 
     runner, _, entry, src = _make_runner_with_adapter("s")
@@ -148,7 +148,7 @@ async def test_only_human_admissions_after_the_blocker_can_answer_it(hermes_home
     batch = rows if fresh else []
     row = await claim_ready(authority, store, ref, live, compile_claim(rows[0], batch), batch)
     assert "yes" in row["payload"]["text"]  # model still gets the entire turn
-    with patch("hermes_cli.goals.manager.judge_goal", return_value=("continue", "wait", False, None, False)) as judge:
+    with patch("synapse_cli.goals.manager.judge_goal", return_value=("continue", "wait", False, None, False)) as judge:
         await runner._post_turn_goal_continuation(
             session_entry=entry, source=None, final_response="OK",
             user_message=claimed_goal_reply(row))
@@ -156,19 +156,19 @@ async def test_only_human_admissions_after_the_blocker_can_answer_it(hermes_home
 
 
 @pytest.mark.asyncio
-async def test_goal_verdict_continue_enqueues_continuation(hermes_home):
+async def test_goal_verdict_continue_enqueues_continuation(synapse_home):
     """When the judge says continue, both the 'continuing' status and the
     continuation-prompt event must be delivered. The continuation prompt is
     routed through the adapter's pending-messages FIFO so the goal loop
     proceeds on the next turn."""
     runner, adapter, session_entry, src = _make_runner_with_adapter()
 
-    from hermes_cli.goals import GoalManager
+    from synapse_cli.goals import GoalManager
 
     mgr = GoalManager(session_entry.session_id)
     mgr.set("polish the docs")
 
-    with patch("hermes_cli.goals.manager.judge_goal", return_value=("continue", "still needs work", False, None, False)):
+    with patch("synapse_cli.goals.manager.judge_goal", return_value=("continue", "still needs work", False, None, False)):
         await runner._post_turn_goal_continuation(
             session_entry=session_entry,
             source=src,
@@ -184,19 +184,19 @@ async def test_goal_verdict_continue_enqueues_continuation(hermes_home):
 
 
 @pytest.mark.asyncio
-async def test_goal_verdict_budget_exhausted_sends_pause(hermes_home):
+async def test_goal_verdict_budget_exhausted_sends_pause(synapse_home):
     """When the budget is exhausted, a '⏸ Goal paused' message must be sent
     and no further continuation enqueued."""
     runner, adapter, session_entry, src = _make_runner_with_adapter()
 
-    from hermes_cli.goals import GoalManager, save_goal
+    from synapse_cli.goals import GoalManager, save_goal
 
     mgr = GoalManager(session_entry.session_id, default_max_turns=2)
     state = mgr.set("tiny goal", max_turns=2)
     state.turns_used = 2
     save_goal(session_entry.session_id, state)
 
-    with patch("hermes_cli.goals.manager.judge_goal", return_value=("continue", "keep going", False, None, False)):
+    with patch("synapse_cli.goals.manager.judge_goal", return_value=("continue", "keep going", False, None, False)):
         await runner._post_turn_goal_continuation(
             session_entry=session_entry,
             source=src,

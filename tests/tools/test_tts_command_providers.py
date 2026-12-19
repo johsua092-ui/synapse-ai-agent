@@ -99,7 +99,7 @@ class TestResolveCommandProviderConfig:
 
 class TestCommandTtsEnv:
     def test_command_provider_uses_sanitized_child_env(self, monkeypatch):
-        """Salvage of #56332: command TTS must not inherit Hermes secrets."""
+        """Salvage of #56332: command TTS must not inherit Synapse secrets."""
         monkeypatch.setenv("AUXILIARY_VISION_API_KEY", "sk-vision")
         monkeypatch.setenv("GATEWAY_RELAY_SECRET", "relay-secret")
         monkeypatch.setenv("OPENAI_API_KEY", "sk-openai")
@@ -431,7 +431,7 @@ class TestGenerateCommandTts:
     def test_model_chosen_output_path_never_reaches_the_shell(self, tmp_path, template):
         """A template that re-parses its placeholders (``sh -c '...'``) cannot be protected by
         quoting, so the caller's ``output_path`` is never put in the command: the command writes
-        a Hermes-named file that is moved to the requested path afterwards."""
+        a Synapse-named file that is moved to the requested path afterwards."""
         marker = tmp_path / "pwned"
         out = tmp_path / f"x$(touch {marker}).mp3"
         result = _generate_command_tts("hello world", str(out), "nested-sh", {"command": template}, {})
@@ -600,8 +600,8 @@ class TestCommandTtsEnvPassthrough:
         assert _command_provider_env_passthrough({}) == []
         assert _command_provider_env_passthrough({"env_passthrough": "A_KEY"}) == []
 
-    def test_allowlist_refuses_hermes_provider_credentials(self):
-        """Provider config cannot smuggle Hermes-managed credentials back into the
+    def test_allowlist_refuses_synapse_provider_credentials(self):
+        """Provider config cannot smuggle Synapse-managed credentials back into the
         scrubbed command child env (#138361, GHSA-rhgp-j443-p4rf policy)."""
         from speech.command_provider import command_env_passthrough as _command_provider_env_passthrough
 
@@ -653,7 +653,7 @@ class TestCommandProviderSpawnGroupKwargs:
 
         monkeypatch.setattr("speech.command_provider.subprocess.Popen", fake_popen)
         # A fake process has no handle to bind into the owned-children job or resume.
-        monkeypatch.setattr("hermes_cli.process_identity._bind_owned_child", lambda proc: None)
+        monkeypatch.setattr("synapse_cli.process_identity._bind_owned_child", lambda proc: None)
 
         result = _run_command_tts("echo hi", timeout=1)
 

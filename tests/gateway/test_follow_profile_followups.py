@@ -29,10 +29,10 @@ def _profile(home, model, port, key, **extra):
 @pytest.fixture
 def home(monkeypatch):
     from gateway import run
-    from hermes_constants import get_hermes_home
-    home = get_hermes_home()
+    from synapse_constants import get_synapse_home
+    home = get_synapse_home()
     home.mkdir(parents=True, exist_ok=True)
-    monkeypatch.setattr(run, '_hermes_home', home)
+    monkeypatch.setattr(run, '_synapse_home', home)
     return home
 
 
@@ -212,7 +212,7 @@ async def test_a_later_reasoning_command_replaces_the_pick_after_a_restart(home,
 
 @pytest.mark.asyncio
 async def test_follow_session_runs_the_profiles_current_toolsets_and_a_frozen_one_does_not(home):
-    """C03 (main #124211): ``hermes tools disable`` reaches a following Bot Chat's next turn."""
+    """C03 (main #124211): ``synapse tools disable`` reaches a following Bot Chat's next turn."""
     from gateway.session_policy import active_policy, policy_for_source, policy_scope
     _profile(home, 'old', 1, 'k')
     store, runner, authority, owner = _owner(home)
@@ -341,7 +341,7 @@ async def test_follow_session_drops_removed_mcp_servers_and_cached_secrets_on_em
     must drop the server and never recover its cached private value, while unreadable/missing configs
     still degrade gracefully."""
     from gateway.session_policy import active_policy, policy_for_source, policy_scope
-    from hermes_cli import config_effective
+    from synapse_cli import config_effective
 
     only_srv = {'url': 'http://127.0.0.1:8/mcp', 'headers': {'Authorization': 'Bearer retired-secret'}}
     (home / 'config.yaml').write_text(json.dumps({'mcp_servers': {'only_srv': only_srv}}))
@@ -383,7 +383,7 @@ async def test_follow_session_keeps_cached_mcp_secrets_when_the_profile_is_missi
     import shutil
     from gateway.session_managed_worker import _worker_config
     from gateway.session_policy import policy_for_source, policy_scope
-    from hermes_cli import config_effective
+    from synapse_cli import config_effective
 
     srv = {'url': 'http://127.0.0.1:8/mcp', 'headers': {'Authorization': 'Bearer cached-tok'}}
     _profile(home, 'm', 1, 'k', mcp_servers={'srv': srv})

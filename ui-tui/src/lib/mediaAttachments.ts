@@ -64,8 +64,8 @@ const MEDIA_MIME: Record<string, string> = {
 export async function stageMediaPath(
   raw: string, gw: GatewayClient, destination: SubmissionDestination
 ): Promise<AttachedMediaResult & { mime: string; path: string }> {
-  const remote = Boolean(process.env.HERMES_TUI_GATEWAY_URL?.trim())
-  const base = (remote ? process.env.HERMES_CWD : sessionCwd()) || process.cwd()
+  const remote = Boolean(process.env.SYNAPSE_TUI_GATEWAY_URL?.trim())
+  const base = (remote ? process.env.SYNAPSE_CWD : sessionCwd()) || process.cwd()
   const source = await resolveImagePath(raw, base, MAX_MEDIA_BYTES)
   const ext = extname(source.path).slice(1).toLowerCase()
   const kind = mediaKindOfDrop(source.path)

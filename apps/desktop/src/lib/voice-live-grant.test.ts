@@ -10,7 +10,7 @@ import { clearLiveGrants, GRANT_TTL_MS, noteLiveGrantConfig, prewarmLiveGrant, t
 function installApi() {
   let n = 0
   const api = vi.fn(async (_request: Record<string, unknown>) => ({ ok: true, token: `tok-${n++}` }))
-  Object.defineProperty(window, 'hermesDesktop', { configurable: true, value: { api } })
+  Object.defineProperty(window, 'synapseDesktop', { configurable: true, value: { api } })
 
   return api
 }
@@ -25,7 +25,7 @@ beforeEach(clearLiveGrants)
 
 afterEach(() => {
   vi.useRealTimers()
-  Reflect.deleteProperty(window, 'hermesDesktop')
+  Reflect.deleteProperty(window, 'synapseDesktop')
 })
 
 describe('live session grants', () => {

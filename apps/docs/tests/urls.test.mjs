@@ -13,16 +13,16 @@ test('public files and canonical URLs carry exactly one docs mount', () => {
   assert.equal(publicHref('/api/model-catalog.json'), '/docs/api/model-catalog.json');
   assert.equal(publicHref('/docs/api/model-catalog.json'), '/docs/api/model-catalog.json');
   assert.equal(publicHref('/'), '/docs/');
-  assert.equal(canonicalUrl('/zh-Hans/user-guide/cli'), 'https://hermesagent.com/docs/zh-Hans/user-guide/cli');
-  assert.equal(canonicalUrl('/docs/zh-Hans/user-guide/cli/'), 'https://hermesagent.com/docs/zh-Hans/user-guide/cli');
+  assert.equal(canonicalUrl('/zh-Hans/user-guide/cli'), 'https://synapseagent.com/docs/zh-Hans/user-guide/cli');
+  assert.equal(canonicalUrl('/docs/zh-Hans/user-guide/cli/'), 'https://synapseagent.com/docs/zh-Hans/user-guide/cli');
   // Production serves the slashless form; /x/ answers 308 -> /x at the edge.
-  assert.equal(canonicalUrl('/'), 'https://hermesagent.com/docs');
-  assert.equal(canonicalUrl('/zh-Hans'), 'https://hermesagent.com/docs/zh-Hans');
-  assert.equal(canonicalUrl('/plugins?view=all#install'), 'https://hermesagent.com/docs/plugins?view=all#install');
+  assert.equal(canonicalUrl('/'), 'https://synapseagent.com/docs');
+  assert.equal(canonicalUrl('/zh-Hans'), 'https://synapseagent.com/docs/zh-Hans');
+  assert.equal(canonicalUrl('/plugins?view=all#install'), 'https://synapseagent.com/docs/plugins?view=all#install');
 });
 
 test('outside URLs and document-local fragments are not localized', () => {
-  for (const href of ['https://example.com/path', 'mailto:hello@example.com', 'hermes://plugin/install?name=sample', '#setup']) {
+  for (const href of ['https://example.com/path', 'mailto:hello@example.com', 'synapse://plugin/install?name=sample', '#setup']) {
     assert.equal(localizedHref(href, 'zh-Hans'), href);
     assert.equal(publicHref(href), href);
   }
@@ -36,6 +36,6 @@ test('locale parsing respects path segments, queries and the base path', () => {
 
 test('the skills and plugins catalogs live on the marketplace, not under /docs', () => {
   // Production 308s /docs/skills and /docs/plugins to these URLs at the edge.
-  assert.equal(MARKETPLACE_URL.skills, 'https://hermesagent.com/marketplace?kind=skills');
-  assert.equal(MARKETPLACE_URL.plugins, 'https://hermesagent.com/marketplace?kind=plugins');
+  assert.equal(MARKETPLACE_URL.skills, 'https://synapseagent.com/marketplace?kind=skills');
+  assert.equal(MARKETPLACE_URL.plugins, 'https://synapseagent.com/marketplace?kind=plugins');
 });

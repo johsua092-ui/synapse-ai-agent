@@ -1,4 +1,4 @@
-import type { HermesApiRequest } from '@/global'
+import type { SynapseApiRequest } from '@/global'
 
 import type { UiPreferencesBridge, UiPreferencesSnapshot } from './ui-preferences/sync'
 
@@ -25,7 +25,7 @@ function takeBootSnapshot(): null | UiPreferencesSnapshot {
  * when the tab regains focus.
  */
 export function createBrowserUiPreferences(
-  api: <T>(request: HermesApiRequest) => Promise<T>,
+  api: <T>(request: SynapseApiRequest) => Promise<T>,
   initialSnapshot: null | UiPreferencesSnapshot = takeBootSnapshot()
 ): UiPreferencesBridge {
   const read = () => api<UiPreferencesSnapshot>({ path: PATH, timeoutMs: 10_000 })

@@ -1,6 +1,6 @@
 """Desktop/TUI sessions must adopt a ``fallback_providers`` chain added after the chat was opened.
 
-Regression for #95066: ``_make_agent`` read the chain once, so a session born before ``hermes fallback
+Regression for #95066: ``_make_agent`` read the chain once, so a session born before ``synapse fallback
 add`` kept an empty ``_fallback_chain`` forever and a Codex ``usage_limit_reached`` 429 ended in a
 provider error instead of switching to the configured fallback.
 
@@ -14,7 +14,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from hermes_time import deadline_clock
+from synapse_time import deadline_clock
 from approval import context as approval_context
 from tui_gateway import server
 

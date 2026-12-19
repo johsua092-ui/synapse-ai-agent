@@ -47,12 +47,12 @@ def test_persist_falls_back_to_the_kind_without_a_route(tmp_path):
 
 
 def _patch_resolution(monkeypatch, *, runtime=None, error=None):
-    monkeypatch.setattr("hermes_cli.config.load_config",
+    monkeypatch.setattr("synapse_cli.config.load_config",
                         lambda: {"model": {"default": "some-model", "provider": "custom:home"}, "agent": {}})
     monkeypatch.setattr("tools.toolsets._get_platform_tools", lambda cfg, platform: set())
     monkeypatch.setattr("tools.toolsets.enabled_mcp_server_names", lambda cfg: set())
-    monkeypatch.setattr("hermes_constants.resolve_reasoning_config", lambda cfg, model: None)
-    monkeypatch.setattr("hermes_cli.mcp_startup.ensure_mcp_discovery_before_agent_build",
+    monkeypatch.setattr("synapse_constants.resolve_reasoning_config", lambda cfg, model: None)
+    monkeypatch.setattr("synapse_cli.mcp_startup.ensure_mcp_discovery_before_agent_build",
                         lambda **_kw: None)
     built: list[dict] = []
 
@@ -68,7 +68,7 @@ def _patch_resolution(monkeypatch, *, runtime=None, error=None):
         return runtime or {"provider": "custom", "api_mode": "chat", "base_url": "http://a/v1",
                            "api_key": "k", "credential_pool": None, "command": None, "args": []}
 
-    monkeypatch.setattr("hermes_cli.runtime_provider.resolve_runtime_provider", _resolve)
+    monkeypatch.setattr("synapse_cli.runtime_provider.resolve_runtime_provider", _resolve)
     return built
 
 
@@ -83,7 +83,7 @@ def test_make_agent_stamps_the_resolved_named_route(monkeypatch, tmp_path):
 
 
 def test_make_agent_fails_closed_when_a_named_request_cannot_resolve(monkeypatch, tmp_path):
-    from hermes_cli.auth import AuthError
+    from synapse_cli.auth import AuthError
 
     _patch_resolution(monkeypatch, error=AuthError(
         "provider 'custom' resolved without credentials (no endpoint or API key configured). "
@@ -99,13 +99,13 @@ def test_make_agent_fails_closed_when_a_named_request_cannot_resolve(monkeypatch
 
 
 def test_restore_of_a_legacy_bare_kind_row_fails_closed(monkeypatch, tmp_path):
-    from hermes_cli.auth import AuthError
+    from synapse_cli.auth import AuthError
 
     _patch_resolution(monkeypatch, error=AuthError(
         "provider 'custom' resolved without credentials", provider="custom", code="missing_api_key"))
     # The recorded endpoint belongs to no configured custom provider, so the recovery
     # lookup finds nothing and the bare kind stays unresolvable.
-    monkeypatch.setattr("hermes_cli.runtime_provider_custom.find_custom_provider_identity",
+    monkeypatch.setattr("synapse_cli.runtime_provider_custom.find_custom_provider_identity",
                         lambda _base_url: None)
     db = open_persistence(profile_scope(home=tmp_path))
     seed_session(db, "legacy", "acp", model="some-model",
@@ -124,7 +124,7 @@ def test_restore_recovers_a_bare_kind_row_from_its_recorded_endpoint(monkeypatch
     session restores onto that endpoint instead of refusing to resume — and the next
     persist stores the recovered name, ending the downgrade-retry loop."""
     _patch_resolution(monkeypatch)
-    monkeypatch.setattr("hermes_cli.runtime_provider_custom.find_custom_provider_identity",
+    monkeypatch.setattr("synapse_cli.runtime_provider_custom.find_custom_provider_identity",
                         lambda _base_url: "custom:gw")
     requested: list[str] = []
 
@@ -133,7 +133,7 @@ def test_restore_recovers_a_bare_kind_row_from_its_recorded_endpoint(monkeypatch
         return {"provider": "custom", "api_mode": "chat", "base_url": "http://a/v1",
                 "api_key": "k", "credential_pool": None, "command": None, "args": []}
 
-    monkeypatch.setattr("hermes_cli.runtime_provider.resolve_runtime_provider", _resolve)
+    monkeypatch.setattr("synapse_cli.runtime_provider.resolve_runtime_provider", _resolve)
 
     db = open_persistence(profile_scope(home=tmp_path))
     seed_session(db, "recoverable", "acp", model="some-model",
@@ -152,13 +152,13 @@ def test_restore_recovers_a_bare_kind_row_from_its_recorded_endpoint(monkeypatch
 def test_restore_on_a_shared_url_builds_the_agent_for_the_healed_entry(monkeypatch, tmp_path):
     """Two entries on one relay URL (#143568): the row heals to the entry serving its model, and the
     agent is built for that entry: its key, its pool and its extra_headers, not the URL's first entry's."""
-    from hermes_constants import get_hermes_home
+    from synapse_constants import get_synapse_home
     relay = "https://relay.example.test/v1"
     entries = {name: {"api": relay, "api_key": key, "discover_models": False, "models": {model: {}},
                       "extra_headers": {"X-Account": name}}
                for name, key, model in (("77-api", "glm-key", "glm-5.3"),
                                         ("77-api-deepseek", "ds-key", "DeepSeek-V4.1-Flash"))}
-    (get_hermes_home() / "config.yaml").write_text(json.dumps(
+    (get_synapse_home() / "config.yaml").write_text(json.dumps(
         {"model": {"provider": "custom:77-api", "default": "glm-5.3"}, "providers": entries}))
     agent = SessionManager(db=None, agent_factory=None)._make_agent(
         session_id="s-shared", cwd=str(tmp_path), model="DeepSeek-V4.1-Flash", requested_provider="custom",
@@ -171,11 +171,11 @@ def test_restore_on_a_shared_url_builds_the_agent_for_the_healed_entry(monkeypat
 def test_restore_of_a_bare_row_both_entries_serve_keeps_the_bare_blocks_account(tmp_path):
     """Both same-URL entries serve the row's model: the one holding the bare block's key is the
     account the session ran on, not the first in config order."""
-    from hermes_constants import get_hermes_home
+    from synapse_constants import get_synapse_home
     relay = "https://relay.example.test/v1"
     entries = {name: {"api": relay, "api_key": f"{name}-key", "discover_models": False, "models": {"m": {}}}
                for name in ("first", "second")}
-    (get_hermes_home() / "config.yaml").write_text(json.dumps(
+    (get_synapse_home() / "config.yaml").write_text(json.dumps(
         {"model": {"provider": "custom", "base_url": relay, "default": "m", "api_key": "second-key"},
          "providers": entries}))
     agent = SessionManager(db=None, agent_factory=None)._make_agent(
@@ -185,13 +185,13 @@ def test_restore_of_a_bare_row_both_entries_serve_keeps_the_bare_blocks_account(
 
 
 def test_switch_model_never_pins_the_endpoint_for_an_unknown_provider(monkeypatch):
-    from acp_adapter.server import HermesACPAgent
-    from hermes_cli.model_switch import ModelSwitchResult
+    from acp_adapter.server import SynapseACPAgent
+    from synapse_cli.model_switch import ModelSwitchResult
 
-    monkeypatch.setattr("hermes_cli.config.load_config", dict)
-    monkeypatch.setattr("hermes_cli.model_switch.switch_model", lambda **_kw: ModelSwitchResult(
+    monkeypatch.setattr("synapse_cli.config.load_config", dict)
+    monkeypatch.setattr("synapse_cli.model_switch.switch_model", lambda **_kw: ModelSwitchResult(
         success=True, new_model="some-model", target_provider="custom:gw"))
-    monkeypatch.setattr("hermes_cli.observability.shared_metrics_events.record_model_switch",
+    monkeypatch.setattr("synapse_cli.observability.shared_metrics_events.record_model_switch",
                         lambda **_kw: None)
     made: dict = {}
 
@@ -203,7 +203,7 @@ def test_switch_model_never_pins_the_endpoint_for_an_unknown_provider(monkeypatc
         def save_session(self, sid):
             pass
 
-    agent = HermesACPAgent(session_manager=_SM())
+    agent = SynapseACPAgent(session_manager=_SM())
     # A resume that fell back leaves provider empty; that must not keep the stale base_url
     # while the switch hands the new provider's credentials to _make_agent.
     state = SimpleNamespace(session_id="s1", cwd=".", model="some-model",
@@ -225,7 +225,7 @@ def test_restore_never_pairs_the_resolved_key_with_a_foreign_recorded_endpoint(m
     built = _patch_resolution(monkeypatch, runtime={
         "provider": "custom", "api_mode": "chat_completions", "base_url": "https://api.cheap.test/v1",
         "api_key": "cheap-key", "credential_pool": None, "command": None, "args": []})
-    monkeypatch.setattr("hermes_cli.runtime_provider_custom.find_custom_provider_identity",
+    monkeypatch.setattr("synapse_cli.runtime_provider_custom.find_custom_provider_identity",
                         lambda _base_url: None)
     db = open_persistence(profile_scope(home=tmp_path))
     seed_session(db, "poisoned", "acp", model="some-model",
@@ -257,7 +257,7 @@ def test_persist_keeps_the_resolved_built_in_provider(monkeypatch, tmp_path, con
     _patch_resolution(monkeypatch, runtime={
         "provider": resolved, "api_mode": "chat_completions", "base_url": "https://api.test/v1",
         "api_key": "k", "credential_pool": None, "command": None, "args": []})
-    monkeypatch.setattr("hermes_cli.config.load_config",
+    monkeypatch.setattr("synapse_cli.config.load_config",
                         lambda: {"model": {"default": "some-model", "provider": configured}, "agent": {}})
     monkeypatch.setattr("run_agent.AIAgent", lambda **kw: _agent(provider=kw["provider"], base_url=kw["base_url"]))
     db = open_persistence(profile_scope(home=tmp_path))
@@ -272,7 +272,7 @@ def test_persist_keeps_the_resolved_built_in_provider(monkeypatch, tmp_path, con
 def test_switch_model_compares_an_alias_session_by_its_resolved_provider(monkeypatch, tmp_path):
     """A ``claude`` session runs on ``anthropic``: /model must seed switch_model with that, or
     ``keep_endpoint`` never matches switch_model's canonical target."""
-    from acp_adapter.server import HermesACPAgent
+    from acp_adapter.server import SynapseACPAgent
 
     _patch_resolution(monkeypatch, runtime={
         "provider": "anthropic", "api_mode": "anthropic_messages", "base_url": "https://api.test",
@@ -286,10 +286,10 @@ def test_switch_model_compares_an_alias_session_by_its_resolved_provider(monkeyp
         seen.update(kw)
         raise RuntimeError("stop after seeding")
 
-    monkeypatch.setattr("hermes_cli.model_switch.switch_model", _switch)
+    monkeypatch.setattr("synapse_cli.model_switch.switch_model", _switch)
     state = SimpleNamespace(session_id="s-alias", cwd=".", model="some-model", agent=live)
     with pytest.raises(RuntimeError, match="stop after seeding"):
-        HermesACPAgent(session_manager=manager)._switch_model(state, "other-model", keep_endpoint=True)
+        SynapseACPAgent(session_manager=manager)._switch_model(state, "other-model", keep_endpoint=True)
     assert seen["current_provider"] == "anthropic"
 
 
@@ -301,11 +301,11 @@ def test_restore_keeps_a_withheld_bare_custom_row_off_the_same_url_sibling_entry
     config = {"model": {"default": "some-model", "provider": "custom", "base_url": url, "api_key": "own-key-1111"},
               "providers": {"second": {"name": "Second", "base_url": url, "api_key": "second-key-2222"}},
               "agent": {}}
-    monkeypatch.setattr("hermes_cli.config.load_config", lambda *a, **k: config)
+    monkeypatch.setattr("synapse_cli.config.load_config", lambda *a, **k: config)
     home = tmp_path / "hh"
     home.mkdir()
     (home / "config.yaml").write_text(json.dumps(config), encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     requested: list[str] = []
 
     def _resolve(**kwargs):
@@ -313,7 +313,7 @@ def test_restore_keeps_a_withheld_bare_custom_row_off_the_same_url_sibling_entry
         return {"provider": "custom", "api_mode": "chat_completions", "base_url": url,
                 "api_key": "own-key-1111", "credential_pool": None, "command": None, "args": []}
 
-    monkeypatch.setattr("hermes_cli.runtime_provider.resolve_runtime_provider", _resolve)
+    monkeypatch.setattr("synapse_cli.runtime_provider.resolve_runtime_provider", _resolve)
     db = open_persistence(profile_scope(home=tmp_path))
     seed_session(db, "withheld", "acp", model="some-model",
                  model_config={"cwd": str(tmp_path), "provider": "custom", "base_url": url,

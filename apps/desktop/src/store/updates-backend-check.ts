@@ -1,5 +1,5 @@
 import type { DesktopUpdateStatus } from '@/global'
-import type { BackendUpdateCheckResponse } from '@/types/hermes'
+import type { BackendUpdateCheckResponse } from '@/types/synapse'
 
 export function mapBackendCheck(res: BackendUpdateCheckResponse): DesktopUpdateStatus {
   // The producer's contract (web_routers/actions.py): behind is 0 = up to

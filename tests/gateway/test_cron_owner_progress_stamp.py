@@ -24,7 +24,7 @@ def test_owner_progress_reaches_the_firers_ledger_row(tmp_path, monkeypatch):
     from gateway.session_contract import SessionRef
     from gateway.session_local_recovery import local_adapter_map
 
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SYNAPSE_HOME', str(tmp_path))
     monkeypatch.setattr(executions_mod, 'EXECUTIONS_FILE', tmp_path / 'cron' / 'executions.db')
     monkeypatch.setattr(jobs, 'get_job', lambda jid: {'id': jid, 'prompt': 'p', 'model': 'm'})
     monkeypatch.setattr(run, '_load_gateway_config', lambda: {'model': {}, 'platform_toolsets': {'cli': []}})
@@ -89,9 +89,9 @@ def test_owner_cron_run_binds_its_claim_fence(tmp_path, monkeypatch):
     from gateway.session_authority import SessionAuthority, admission_row
     from gateway.session_contract import SessionRef
     from gateway.session_local_recovery import local_adapter_map
-    from hermes_scope import Fence, TurnScope, current_scope
+    from synapse_scope import Fence, TurnScope, current_scope
 
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SYNAPSE_HOME', str(tmp_path))
     monkeypatch.setattr(executions_mod, 'EXECUTIONS_FILE', tmp_path / 'cron' / 'executions.db')
     monkeypatch.setattr(jobs, 'get_job', lambda jid: {'id': jid, 'prompt': 'p', 'model': 'm'})
     monkeypatch.setattr(run, '_load_gateway_config', lambda: {'model': {}, 'platform_toolsets': {'cli': []}})

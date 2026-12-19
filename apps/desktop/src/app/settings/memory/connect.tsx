@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
-import { getMemoryProviderOAuthStatus, startMemoryProviderOAuth } from '@/hermes'
+import { getMemoryProviderOAuthStatus, startMemoryProviderOAuth } from '@/synapse'
 import { Check, ExternalLink, Loader2 } from '@/lib/icons'
 import { refreshMemoryStatus } from '@/store/memory-status'
 import { notifyError } from '@/store/notifications'
-import type { MemoryProviderOAuthStatus } from '@/types/hermes'
+import type { MemoryProviderOAuthStatus } from '@/types/synapse'
 
 import { useSettingsRequestScope } from '../profile-scope'
 

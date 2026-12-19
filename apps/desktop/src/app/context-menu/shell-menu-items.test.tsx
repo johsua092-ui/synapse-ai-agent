@@ -26,27 +26,27 @@ afterEach(() => {
 })
 
 describe('ShellMenuItems update row (#165407)', () => {
-  it('keeps the window menu to actions for what was clicked: no Update Hermes row', () => {
+  it('keeps the window menu to actions for what was clicked: no Update Synapse row', () => {
     mountShellMenu()
 
     expect(screen.getByText('New session')).toBeTruthy()
     expect(screen.getByText('Settings')).toBeTruthy()
-    expect(screen.queryByText('Update Hermes')).toBeNull()
+    expect(screen.queryByText('Update Synapse')).toBeNull()
   })
 
-  it('does not add an Update Hermes row when an update is actually waiting', () => {
+  it('does not add an Update Synapse row when an update is actually waiting', () => {
     $updateStatus.set({ supported: true, updateAvailable: true, behind: 3 })
 
     mountShellMenu()
 
-    expect(screen.queryByText('Update Hermes')).toBeNull()
+    expect(screen.queryByText('Update Synapse')).toBeNull()
   })
 
-  it('does not add an Update Hermes row to the compact (primary-only) shell menu', () => {
+  it('does not add an Update Synapse row to the compact (primary-only) shell menu', () => {
     mountShellMenu(true)
 
     expect(screen.getByText('New session')).toBeTruthy()
     expect(screen.getByText('Settings')).toBeTruthy()
-    expect(screen.queryByText('Update Hermes')).toBeNull()
+    expect(screen.queryByText('Update Synapse')).toBeNull()
   })
 })

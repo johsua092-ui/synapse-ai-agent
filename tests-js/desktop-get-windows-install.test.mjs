@@ -76,7 +76,7 @@ test.each([
 }, 30000)
 
 // A get-windows that keeps its manifest but lost its macOS helper passes the reuse receipt (it checks
-// receipt (it checks manifests), so the repair the staging error names, `hermes desktop --force-build`,
+// receipt (it checks manifests), so the repair the staging error names, `synapse desktop --force-build`,
 // passes --reinstall to install over it.
 test('a reinstall restores a get-windows helper that the reuse receipt cannot see', () => {
   const { source, env } = fixture('darwin')

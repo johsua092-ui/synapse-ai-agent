@@ -1,5 +1,5 @@
 name: tmewai
-repo: https://github.com/tonidan369-maker/hermes-tmewai
+repo: https://github.com/tonidan369-maker/synapse-tmewai
 sha: b5bc2e9090fcdb216ec3a05895c4fda3f8cb47c2
 subdir: tmewai
 description: >-
@@ -19,7 +19,7 @@ description: >-
   events, 4000 characters) with a metadata-only consent row that cannot carry
   excerpt text. Imports are idempotent by content fingerprint. Python standard
   library only, no network access, no API key, no environment variable; the
-  database lives under $HERMES_HOME/plugin-data/tmewai/ and TMEWAI_DB_PATH
+  database lives under $SYNAPSE_HOME/plugin-data/tmewai/ and TMEWAI_DB_PATH
   overrides it. Disclosure — the plugin reads a personal social export the user
   points it at and stores it unencrypted in that local SQLite file; it never
   sends archive content anywhere, and archive_evidence only returns its capped
@@ -27,7 +27,7 @@ description: >-
 maintainer: tonidan369-maker
 tier: community
 category: memory
-docs_url: https://github.com/tonidan369-maker/hermes-tmewai#readme
+docs_url: https://github.com/tonidan369-maker/synapse-tmewai#readme
 version: "1.0.1"
 platforms: []
 readme: true

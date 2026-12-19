@@ -1,7 +1,7 @@
 """agent/plan_limits.py: the one rule (what a full allowance blocks), the suggestions after a usage-window
 refusal (the plan's recommended models that still work), and the copy for surfaces without buttons.
 
-Hermes never switches model on its own; these only describe the limit and what to offer.
+Synapse never switches model on its own; these only describe the limit and what to offer.
 """
 
 from __future__ import annotations
@@ -240,7 +240,7 @@ class TestNextSteps:
 def test_free_picks_come_from_this_profiles_own_portal_entry(monkeypatch):
     """One process holds several profiles' recommended lists side by side: a limit card offers only the
     calling profile's own Portal picks, else its own disk copy; another profile's entry never answers."""
-    from hermes_cli import models as m
+    from synapse_cli import models as m
     portal = "https://portal.example.test"
     monkeypatch.setattr(m, "_resolve_nous_portal_url", lambda: portal)
     other = {"freeRecommendedModels": [{"modelName": "other/profile:free"}]}

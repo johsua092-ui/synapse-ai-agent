@@ -5,7 +5,7 @@ import { useLocation } from 'react-router'
 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import type { DesktopRosterAgent } from '@/global'
-import { getProfiles, type ProfileScope, profileScopeKey } from '@/hermes'
+import { getProfiles, type ProfileScope, profileScopeKey } from '@/synapse'
 import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { activeGatewayConnectionId } from '@/store/gateway'
@@ -104,8 +104,8 @@ export function useCapabilityScope({
   // one gateway is registered. Only then is the (heavier) union agent roster
   // fetched to feed the selector — single-connection setups keep the exact
   // legacy profiles list. Both feature-detected for older Electron mains.
-  const registryBridge = window.hermesDesktop?.connections
-  const rosterBridge = window.hermesDesktop?.getAgentRoster
+  const registryBridge = window.synapseDesktop?.connections
+  const rosterBridge = window.synapseDesktop?.getAgentRoster
 
   const registryEnabled = !fixedProfile && Boolean(registryBridge) && Boolean(rosterBridge)
 
@@ -158,7 +158,7 @@ export function useCapabilityScope({
 
     return (profilesData?.profiles ?? []).map(p => ({
       key: p.name,
-      label: p.is_default ? 'Hermes (default)' : p.name,
+      label: p.is_default ? 'Synapse (default)' : p.name,
       value: p.name
     }))
   }, [multiConnection, profilesData, rosterData])

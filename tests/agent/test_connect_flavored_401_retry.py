@@ -3,15 +3,15 @@ credential 401 must still fail fast.
 
 Cron fires (board-harness-watch, disposition-closer, plan-adherence, daily-briefing) died on
 ``HTTP 401: Authentication Error, All connection attempts failed`` — the LiteLLM proxy's relay
-of an unreachable vLLM deployment. Hermes read the 401 status as an auth refusal
+of an unreachable vLLM deployment. Synapse read the 401 status as an auth refusal
 (``_V_AUTH_ROTATE``, ``retryable=False``), so one blip burned the whole fire and bumped
 ``failure_streak``. The proxy's genuine bad-credential refusal is worded differently
 (``Invalid proxy server token passed`` / ``type: token_not_found_in_db``), so the two bodies
 must land on opposite verdicts on the same route.
 
-Module-level ``import run_agent`` pulls ``agent.conversation_loop`` (and its ``hermes_bootstrap``
+Module-level ``import run_agent`` pulls ``agent.conversation_loop`` (and its ``synapse_bootstrap``
 install-state read) in at COLLECTION time, before the ``home_io_guard`` autouse fixture arms.
-Lazy-importing it from inside a test instead reads the real ``~/.hermes/manifest.json`` under the
+Lazy-importing it from inside a test instead reads the real ``~/.synapse/manifest.json`` under the
 guard; this is the idiom the other main-loop tests (test_auth_provider_failover,
 test_api_max_retries_config, ...) use for exactly this reason.
 """

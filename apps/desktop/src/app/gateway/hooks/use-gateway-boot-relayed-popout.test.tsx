@@ -6,7 +6,7 @@ import { runInNewContext } from 'node:vm'
 import { act, cleanup, render } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-import { $apiRequestScope, hermesApi } from '@/api/client'
+import { $apiRequestScope, synapseApi } from '@/api/client'
 import type { DesktopConnectionsRegistry, DesktopRegistryConnection } from '@/global'
 import { installBrowserDesktopBridge } from '@/lib/browser-desktop-bridge'
 import { WEBAPP_LAUNCH_REQUIRED } from '@/lib/browser-launch-session'
@@ -32,10 +32,10 @@ vi.mock(import('@/store/terminal-backend-warning'), () => ({
 }))
 
 type WebappWindow = Window & {
-  __HERMES_AUTH_REQUIRED__?: boolean
-  __HERMES_BASE_PATH__?: string
-  __HERMES_DASHBOARD_PROFILE__?: string
-  __HERMES_UI_SURFACE__?: string
+  __SYNAPSE_AUTH_REQUIRED__?: boolean
+  __SYNAPSE_BASE_PATH__?: string
+  __SYNAPSE_DASHBOARD_PROFILE__?: string
+  __SYNAPSE_UI_SURFACE__?: string
 }
 
 const win = window as unknown as WebappWindow
@@ -77,7 +77,7 @@ function Harness() {
     handleServerRequest: () => false,
     onConnectionReady: () => undefined,
     onGatewayReady: () => undefined,
-    refreshHermesConfig: async () => undefined,
+    refreshSynapseConfig: async () => undefined,
     refreshSessions: async () => undefined
   })
 
@@ -111,10 +111,10 @@ async function bootTab(
     surface = 'webapp'
   }: { authRequired?: boolean; launchToken?: boolean; surface?: string } = {}
 ) {
-  win.__HERMES_AUTH_REQUIRED__ = authRequired
-  win.__HERMES_BASE_PATH__ = '/hermes'
-  win.__HERMES_DASHBOARD_PROFILE__ = 'default'
-  win.__HERMES_UI_SURFACE__ = surface
+  win.__SYNAPSE_AUTH_REQUIRED__ = authRequired
+  win.__SYNAPSE_BASE_PATH__ = '/synapse'
+  win.__SYNAPSE_DASHBOARD_PROFILE__ = 'default'
+  win.__SYNAPSE_UI_SURFACE__ = surface
   window.history.replaceState(null, '', url)
 
   if (!authRequired && launchToken) {
@@ -150,24 +150,24 @@ beforeEach(() => {
 
       if (gated401) {
         return new Response(
-          JSON.stringify({ detail: 'Sign in required', error: 'session_expired', login_url: '/hermes/login?next=%2F' }),
+          JSON.stringify({ detail: 'Sign in required', error: 'session_expired', login_url: '/synapse/login?next=%2F' }),
           { headers: { 'content-type': 'application/json' }, status: 401 }
         )
       }
 
-      if (url.pathname === '/hermes/api/gateway-connections') {
+      if (url.pathname === '/synapse/api/gateway-connections') {
         return new Response(JSON.stringify(registry(savedGateways)), { status: 200 })
       }
 
-      if (url.pathname === '/hermes/api/webapp/socket-ticket') {
+      if (url.pathname === '/synapse/api/webapp/socket-ticket') {
         return new Response(JSON.stringify({ ticket: `ticket-${url.searchParams.get('socket')}` }), { status: 200 })
       }
 
-      if (url.pathname === '/hermes/api/relay/mini/api/sessions/m1') {
+      if (url.pathname === '/synapse/api/relay/mini/api/sessions/m1') {
         return new Response(JSON.stringify({ id: 'm1', profile: 'research', title: 'On Mini' }), { status: 200 })
       }
 
-      if (url.pathname === '/hermes/api/profiles') {
+      if (url.pathname === '/synapse/api/profiles') {
         return new Response(JSON.stringify({ profiles: [{ name: 'default' }] }), { status: 200 })
       }
 
@@ -198,19 +198,19 @@ afterEach(() => {
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
   ;(globalThis as { WebSocket: unknown }).WebSocket = originalWebSocket
-  Reflect.deleteProperty(window, 'hermesDesktop')
-  delete win.__HERMES_AUTH_REQUIRED__
-  delete win.__HERMES_BASE_PATH__
-  delete win.__HERMES_DASHBOARD_PROFILE__
-  delete win.__HERMES_UI_SURFACE__
-  window.document.documentElement.removeAttribute('data-hermes-desktop-host')
+  Reflect.deleteProperty(window, 'synapseDesktop')
+  delete win.__SYNAPSE_AUTH_REQUIRED__
+  delete win.__SYNAPSE_BASE_PATH__
+  delete win.__SYNAPSE_DASHBOARD_PROFILE__
+  delete win.__SYNAPSE_UI_SURFACE__
+  window.document.documentElement.removeAttribute('data-synapse-desktop-host')
   clearWebappSession()
   window.localStorage.clear()
   window.history.replaceState(null, '', '/#/')
 })
 
 it('boots a relayed secondary pop-out on its saved connection and profile without dialing local', async () => {
-  await bootTab('/hermes/?win=secondary&connectionId=mini&profile=research#/m1')
+  await bootTab('/synapse/?win=secondary&connectionId=mini&profile=research#/m1')
 
   expect($desktopBoot.get().running).toBe(false)
   expect($desktopBoot.get().error).toBeNull()
@@ -225,22 +225,22 @@ it('boots a relayed secondary pop-out on its saved connection and profile withou
 
   expect(FakeWebSocket.instances).toHaveLength(1)
   const wsUrl = new URL(FakeWebSocket.instances[0]!.url)
-  expect(wsUrl.pathname).toBe('/hermes/api/relay/mini/api/ws')
+  expect(wsUrl.pathname).toBe('/synapse/api/relay/mini/api/ws')
   expect(wsUrl.searchParams.get('profile')).toBe('research')
   expect(wsUrl.searchParams.get('relay_ticket')).toBe('ticket-relay')
 
   // Never probes hub's local /api/profiles or local /api/ws for the relayed profile.
-  expect(requests.some(url => url.pathname === '/hermes/api/profiles')).toBe(false)
-  expect(requests.some(url => url.pathname === '/hermes/api/gateway-connections')).toBe(true)
+  expect(requests.some(url => url.pathname === '/synapse/api/profiles')).toBe(false)
+  expect(requests.some(url => url.pathname === '/synapse/api/gateway-connections')).toBe(true)
 
-  const session = await hermesApi<{ connection_id?: string; id: string }>({ path: '/api/sessions/m1' })
+  const session = await synapseApi<{ connection_id?: string; id: string }>({ path: '/api/sessions/m1' })
   expect(session).toMatchObject({ connection_id: 'mini', id: 'm1' })
-  expect(requests.at(-1)?.pathname).toBe('/hermes/api/relay/mini/api/sessions/m1')
+  expect(requests.at(-1)?.pathname).toBe('/synapse/api/relay/mini/api/sessions/m1')
 })
 
 it('fails boot cleanly without falling back to local when the saved connection was deleted before the tab loads', async () => {
   savedGateways = []
-  await bootTab('/hermes/?win=secondary&connectionId=mini&profile=research#/m1')
+  await bootTab('/synapse/?win=secondary&connectionId=mini&profile=research#/m1')
 
   expect($desktopBoot.get().running).toBe(false)
   expect($desktopBoot.get().error).toContain('No connection with id "mini"')
@@ -249,7 +249,7 @@ it('fails boot cleanly without falling back to local when the saved connection w
 })
 
 it('refuses a relayed secondary URL on a standalone dashboard without saved connections', async () => {
-  await bootTab('/hermes/?win=secondary&connectionId=mini&profile=research#/m1', { surface: 'dashboard' })
+  await bootTab('/synapse/?win=secondary&connectionId=mini&profile=research#/m1', { surface: 'dashboard' })
 
   expect($desktopBoot.get().running).toBe(false)
   expect($desktopBoot.get().error).toContain('No connection with id "mini"')
@@ -258,7 +258,7 @@ it('refuses a relayed secondary URL on a standalone dashboard without saved conn
 })
 
 it('fails boot with launch-required when a privateSession relayed pop-out opens without a launch token', async () => {
-  await bootTab('/hermes/?win=secondary&connectionId=mini&profile=research#/m1', {
+  await bootTab('/synapse/?win=secondary&connectionId=mini&profile=research#/m1', {
     authRequired: false,
     launchToken: false
   })
@@ -272,7 +272,7 @@ it('surfaces reauth and never falls back to local when a gated sign-in cookie ex
   gated401 = true
   let reauthLoginUrl = ''
   window.addEventListener(
-    'hermes:browser-reauth-required',
+    'synapse:browser-reauth-required',
     event => {
       event.preventDefault()
       reauthLoginUrl = String((event as CustomEvent<{ loginUrl?: string }>).detail.loginUrl || '')
@@ -280,11 +280,11 @@ it('surfaces reauth and never falls back to local when a gated sign-in cookie ex
     { once: true }
   )
 
-  await bootTab('/hermes/?win=secondary&connectionId=mini&profile=research#/m1', { authRequired: true })
+  await bootTab('/synapse/?win=secondary&connectionId=mini&profile=research#/m1', { authRequired: true })
 
   expect($desktopBoot.get().running).toBe(false)
   expect($desktopBoot.get().error).toContain('session_expired')
-  expect(new URL(reauthLoginUrl).pathname).toBe('/hermes/login')
+  expect(new URL(reauthLoginUrl).pathname).toBe('/synapse/login')
   expect(FakeWebSocket.instances).toHaveLength(0)
 })
 
@@ -302,7 +302,7 @@ it('boots the URL opened by notification-worker.js for a cold relayed click onto
         return null
       }
     },
-    registration: { scope: 'https://hub.example/hermes/' },
+    registration: { scope: 'https://hub.example/synapse/' },
     skipWaiting: () => Promise.resolve(),
     URL,
     URLSearchParams
@@ -336,13 +336,13 @@ it('boots the URL opened by notification-worker.js for a cold relayed click onto
   })
   expect(FakeWebSocket.instances).toHaveLength(1)
   const wsUrl = new URL(FakeWebSocket.instances[0]!.url)
-  expect(wsUrl.pathname).toBe('/hermes/api/relay/mini/api/ws')
+  expect(wsUrl.pathname).toBe('/synapse/api/relay/mini/api/ws')
   expect(wsUrl.searchParams.get('profile')).toBe('research')
-  expect(requests.some(url => url.pathname === '/hermes/api/profiles')).toBe(false)
+  expect(requests.some(url => url.pathname === '/synapse/api/profiles')).toBe(false)
 })
 
 it('boots a full-chrome relayed agent peer window onto the relayed gateway', async () => {
-  await bootTab('/hermes/?peer=1&profileWindow=1&connectionId=mini&profile=research#/')
+  await bootTab('/synapse/?peer=1&profileWindow=1&connectionId=mini&profile=research#/')
 
   expect(secondaryWindowOwnerRoute()).toBeNull()
   expect($desktopBoot.get().running).toBe(false)
@@ -355,14 +355,14 @@ it('boots a full-chrome relayed agent peer window onto the relayed gateway', asy
   })
   expect(FakeWebSocket.instances).toHaveLength(1)
   const wsUrl = new URL(FakeWebSocket.instances[0]!.url)
-  expect(wsUrl.pathname).toBe('/hermes/api/relay/mini/api/ws')
+  expect(wsUrl.pathname).toBe('/synapse/api/relay/mini/api/ws')
   expect(wsUrl.searchParams.get('profile')).toBe('research')
-  expect(requests.some(url => url.pathname === '/hermes/api/profiles')).toBe(false)
+  expect(requests.some(url => url.pathname === '/synapse/api/profiles')).toBe(false)
 })
 
 it('fails closed on a relayed agent peer window when the saved connection was removed', async () => {
   savedGateways = []
-  await bootTab('/hermes/?peer=1&profileWindow=1&connectionId=mini&profile=research#/')
+  await bootTab('/synapse/?peer=1&profileWindow=1&connectionId=mini&profile=research#/')
 
   expect($desktopBoot.get().running).toBe(false)
   expect($desktopBoot.get().error).toContain('No connection with id "mini"')

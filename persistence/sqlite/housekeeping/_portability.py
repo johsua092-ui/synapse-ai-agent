@@ -15,7 +15,7 @@ import time
 from pathlib import Path
 from typing import Any, Mapping, Optional, Sequence
 
-from hermes_cli.projects_db import is_active_project_id
+from synapse_cli.projects_db import is_active_project_id
 from persistence import Conflict, SessionId
 from persistence.housekeeping.maintenance import (
     IMPORT_MAX_MESSAGES_PER_SESSION, IMPORT_MAX_SESSION_BYTES, IMPORT_MAX_SESSIONS, IMPORT_MAX_TOTAL_BYTES,

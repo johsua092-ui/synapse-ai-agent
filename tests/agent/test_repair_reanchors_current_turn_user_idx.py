@@ -6,7 +6,7 @@ iteration prep must hand back a re-anchored index and mirror it into the persist
 
 
 def _agent(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     from run_agent import AIAgent
     from persistence_assembly import open_persistence, profile_scope
 

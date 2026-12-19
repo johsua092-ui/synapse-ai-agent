@@ -25,7 +25,7 @@ _SYNCHRONIZE, _PROCESS_QUERY_LIMITED_INFORMATION, _WAIT_OBJECT_0 = 0x100000, 0x1
 def taskkill_tree(pid: int) -> None:
     """Force-kill *pid* and its descendants; raise ``OSError`` unless the held target signals."""
     # Hide flags: a bare taskkill spawn from windowless pythonw.exe would flash a conhost window.
-    from hermes_cli._subprocess_compat import windows_hide_flags
+    from synapse_cli._subprocess_compat import windows_hide_flags
 
     kernel32 = ctypes.windll.kernel32  # ty: ignore[missing-attribute] -- Windows-only caller
     kernel32.OpenProcess.restype = ctypes.c_void_p

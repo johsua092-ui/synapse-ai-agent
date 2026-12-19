@@ -266,12 +266,12 @@ def _dump_subagent_timeout_diagnostic(
     worker_thread: Optional[threading.Thread], goal: str,
 ) -> Optional[str]:
     """Structured diagnostic for a subagent that timed out before any API call (otherwise "timed out with no
-    response", 0 API calls, nothing to inspect): ``~/.hermes/logs/subagent-timeout-<sid>-<ts>.log`` with the
+    response", 0 API calls, nothing to inspect): ``~/.synapse/logs/subagent-timeout-<sid>-<ts>.log`` with the
     child's config, prompt/schema sizes, activity snapshot and worker stack. Path, or None on failure."""
     try:
-        from hermes_constants import get_hermes_home
+        from synapse_constants import get_synapse_home
         import datetime as _dt
-        logs_dir = get_hermes_home() / "logs"
+        logs_dir = get_synapse_home() / "logs"
         try:
             logs_dir.mkdir(parents=True, exist_ok=True)
         except Exception:
@@ -464,9 +464,9 @@ def _preview_goal(raw: Any, max_chars: int = _ROSTER_GOAL_MAX) -> str:
 
 
 def _derive_owner_profile_home(child: Any, parent_agent: Any, owner_session_record: Any) -> Optional[str]:
-    """Explicit, owner-bound ``hermes_home_key`` for ``subagent.roster`` isolation, or None if unprovable.
-    Never falls back to ambient ``get_hermes_home()`` (an unbound context would falsely claim the launch home)."""
-    from hermes_constants import get_hermes_home_override, hermes_home_key
+    """Explicit, owner-bound ``synapse_home_key`` for ``subagent.roster`` isolation, or None if unprovable.
+    Never falls back to ambient ``get_synapse_home()`` (an unbound context would falsely claim the launch home)."""
+    from synapse_constants import get_synapse_home_override, synapse_home_key
     from persistence_assembly import store_home_key
 
     for store in (
@@ -485,11 +485,11 @@ def _derive_owner_profile_home(child: Any, parent_agent: Any, owner_session_reco
         profile_home = owner_session_record.get("profile_home")
         if isinstance(profile_home, str) and profile_home.strip():
             with _quiet("subagent: session profile_home derivation failed: %s"):
-                return hermes_home_key(profile_home)
+                return synapse_home_key(profile_home)
     with _quiet("subagent: override profile home derivation failed: %s"):
-        override = get_hermes_home_override()
+        override = get_synapse_home_override()
         if override:
-            return hermes_home_key(override)
+            return synapse_home_key(override)
     return None
 
 
@@ -505,7 +505,7 @@ def _register_child(
     if owner_session_id is None:
         with _quiet(None):
             from gateway.session_context import get_session_env
-            owner_session_id = get_session_env("HERMES_UI_SESSION_ID", "") or None
+            owner_session_id = get_session_env("SYNAPSE_UI_SESSION_ID", "") or None
     if owner_session_id and (owner_transport is None or owner_session_record is None):
         owner_transport, owner_session_record = _capture_gateway_steer_authority(owner_session_id)
     _raw_depth = getattr(child, "_delegate_depth", 1)
@@ -656,7 +656,7 @@ def _validate_child_output_schema(
     _history = result.get("messages") if isinstance(result.get("messages"), list) else None
     try:
         # Same identity as the main child turn: this runs on the parent worker's thread, and an
-        # unmarked turn is misread as the dispatcher-owned worker by every HERMES_KANBAN_* gate.
+        # unmarked turn is misread as the dispatcher-owned worker by every SYNAPSE_KANBAN_* gate.
         from agent.delegation_context import delegated_child_context
         from agent.subagents.routes import child_profile_scope
         with child_profile_scope(child), delegated_child_context(
@@ -887,7 +887,7 @@ def _build_child_goal_message(goal: str, images: list[str], child) -> Any:
         from agent.image_routing import build_native_content_parts, decide_image_input_mode
         cfg = None
         with _quiet(None):
-            from hermes_cli.config import load_config_readonly
+            from synapse_cli.config import load_config_readonly
             cfg = load_config_readonly()
         mode = decide_image_input_mode(
             str(getattr(child, "provider", "") or ""), str(getattr(child, "model", "") or ""), cfg,

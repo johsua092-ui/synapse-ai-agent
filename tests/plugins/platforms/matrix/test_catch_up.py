@@ -7,7 +7,7 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 
 from gateway.config import PlatformConfig
-from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+from synapse_constants import reset_synapse_home_override, set_synapse_home_override
 from plugins.platforms.matrix import adapter as matrix
 from plugins.platforms.matrix import adapter_catch_up
 from tests.gateway.test_matrix import _make_fake_mautrix
@@ -49,7 +49,7 @@ def harness(tmp_path, monkeypatch):
         adapter._refresh_dm_cache = AsyncMock()
         adapter._sync_loop = AsyncMock()
         adapter._handle_text_message = AsyncMock()
-        if inbound:  # the gateway wires its handler before connect(); cron/`hermes send` adapters have none
+        if inbound:  # the gateway wires its handler before connect(); cron/`synapse send` adapters have none
             adapter.set_message_handler(AsyncMock())
         original_init = Client.__init__
 
@@ -73,11 +73,11 @@ def harness(tmp_path, monkeypatch):
                     for raw in info.get("timeline", {}).get("events", [])]
 
         monkeypatch.setattr(__import__("mautrix.client", fromlist=["Client"]), "Client", TestClient)
-        scope = set_hermes_home_override(str(home or tmp_path))
+        scope = set_synapse_home_override(str(home or tmp_path))
         try:
             store = adapter._resolve_store_dir()
         finally:
-            reset_hermes_home_override(scope)
+            reset_synapse_home_override(scope)
         # connect resolves in this same profile scope; do not replace the path resolver.
         return adapter, store, home or tmp_path
 
@@ -85,11 +85,11 @@ def harness(tmp_path, monkeypatch):
 
 
 async def connect(adapter, home):
-    scope = set_hermes_home_override(str(home))
+    scope = set_synapse_home_override(str(home))
     try:
         assert await adapter.connect()
     finally:
-        reset_hermes_home_override(scope)
+        reset_synapse_home_override(scope)
     await adapter.disconnect()
 
 
@@ -123,7 +123,7 @@ async def test_catch_up_window_answers_offline_messages_once(harness):
 
 @pytest.mark.asyncio
 async def test_send_only_connect_leaves_the_offline_backlog_to_the_gateway(harness):
-    """A send-only adapter (cron delivery or `hermes send` while the gateway is stopped) neither syncs from nor
+    """A send-only adapter (cron delivery or `synapse send` while the gateway is stopped) neither syncs from nor
     advances the gateway's saved cursor, so the gateway's next start still answers the offline message."""
     make, clients = harness
     sender, store, home = make(3600, [batch([event(0)])], check_checkpoint=False, inbound=False)
@@ -164,12 +164,12 @@ async def test_rate_limited_catch_up_keeps_the_cursor(harness, monkeypatch):
     throttled, store, home = make(3600, [RateLimited() for _ in range(4)])
     seed(store)
     checkpoint = (store / "sync_token.json").read_text(encoding="utf-8-sig")
-    scope = set_hermes_home_override(str(home))
+    scope = set_synapse_home_override(str(home))
     try:
         with pytest.raises(Exception, match="rate-limited"):
             await throttled.connect()
     finally:
-        reset_hermes_home_override(scope)
+        reset_synapse_home_override(scope)
     await throttled.disconnect()
     assert waits == [2, 4, 8]
     assert [call.kwargs.get("since") for call in clients[-1].sync.await_args_list] == ["s0"] * 4

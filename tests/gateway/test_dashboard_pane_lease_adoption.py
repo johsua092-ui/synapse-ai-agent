@@ -1,6 +1,6 @@
 """An idle Desktop pane on a dashboard backend no longer fences opening its chat elsewhere (#148450).
 
-A ``hermes dashboard`` backend keeps a chat's active-session lease for as long as its pane stays
+A ``synapse dashboard`` backend keeps a chat's active-session lease for as long as its pane stays
 mounted, and its pid stays alive for days. The chat itself is idle: no turn holds the durable turn
 lease. Opening that chat through the gateway (Desktop on the Webapp URL, ``/handoff``) adopts the
 row; that must not be refused just because the pane is still mounted. A pane that is mid-turn, and
@@ -23,10 +23,10 @@ def owner(tmp_path, monkeypatch):
     from gateway.session import SessionStore
     from gateway.session_authority import initialize_session_authority
     from gateway.session_controls import AuthorityConnection
-    from hermes_cli.active_sessions import release_active_session
+    from synapse_cli.active_sessions import release_active_session
     from tests.fixtures.storage_seed import seed_messages, seed_session
 
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SYNAPSE_HOME', str(tmp_path))
     monkeypatch.setattr(run, '_load_gateway_config', lambda: {'platform_toolsets': {'cli': []}})
     store = SessionStore(tmp_path / 'sessions', GatewayConfig())
     db = store.persistence

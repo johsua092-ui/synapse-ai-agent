@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import type { HermesConfigRecord } from '@/hermes'
+import type { SynapseConfigRecord } from '@/synapse'
 import { type I18nConfigClient, I18nProvider, registerAppLocale } from '@/i18n'
 import { stubMenuDomApis, stubResizeObserver } from '@/test/jsdom'
 
@@ -21,7 +21,7 @@ describe('LanguageSwitcher', () => {
 
   it('persists language changes through display.language config', async () => {
     const saveConfig = vi.fn().mockResolvedValue({ ok: true })
-    const latestConfig: HermesConfigRecord = { display: { language: 'en', skin: 'slate' } }
+    const latestConfig: SynapseConfigRecord = { display: { language: 'en', skin: 'slate' } }
 
     const configClient: I18nConfigClient = {
       getConfig: vi.fn().mockResolvedValue(latestConfig),
@@ -49,11 +49,11 @@ describe('LanguageSwitcher', () => {
     const dispose = registerAppLocale(
       'pl',
       { endonym: 'Polski', translations: { language: { switchTo: 'Zmień język' } } },
-      'plugin:hermes-lang-pl'
+      'plugin:synapse-lang-pl'
     )
 
     const saveConfig = vi.fn().mockResolvedValue({ ok: true })
-    const latestConfig: HermesConfigRecord = { display: { language: 'en' } }
+    const latestConfig: SynapseConfigRecord = { display: { language: 'en' } }
 
     const configClient: I18nConfigClient = {
       getConfig: vi.fn().mockResolvedValue(latestConfig),

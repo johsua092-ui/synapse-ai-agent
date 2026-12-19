@@ -67,7 +67,7 @@ export function RemoteFolderPicker() {
   // The open pick's resolver, so a newer pick can settle (empty) the one it replaces.
   const pendingResolve = useRef<((paths: string[]) => void) | null>(null)
 
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- holds the open pick's resolver; no reactive state is copied.
+  // eslint-disable-next-line synapse-desktop/no-atom-mirrored-ref -- holds the open pick's resolver; no reactive state is copied.
   useEffect(() => {
     setDesktopFsRemotePicker({
       selectPaths: (options, scope) =>

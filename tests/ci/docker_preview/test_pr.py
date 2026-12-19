@@ -11,10 +11,10 @@ from scripts.ci.docker_preview import github, pr
 from tests.ci.docker_preview.fakes import Canned, read_outputs
 
 HEAD = "1a2b3c4" + "d" * 33
-PATH = ("GET", "/repos/NousResearch/hermes-agent/pulls/1234")
+PATH = ("GET", "/repos/NousResearch/synapse-agent/pulls/1234")
 PULL = {"number": 1234, "state": "open", "merged": False, "title": "TITLE-MUST-NOT-LEAK", "body": "BODY-MUST-NOT-LEAK",
-        "base": {"repo": {"full_name": "NousResearch/hermes-agent"}, "ref": "main"},
-        "head": {"sha": HEAD, "ref": "branch-MUST-NOT-LEAK", "repo": {"full_name": "someone/hermes-agent"}}}
+        "base": {"repo": {"full_name": "NousResearch/synapse-agent"}, "ref": "main"},
+        "head": {"sha": HEAD, "ref": "branch-MUST-NOT-LEAK", "repo": {"full_name": "someone/synapse-agent"}}}
 
 
 def pull(**changes):
@@ -51,7 +51,7 @@ def test_an_open_fork_pr_resolves_to_its_head(tmp_path, api, capsys):
     code, outputs = run(tmp_path)
 
     assert code == 0
-    assert outputs == {"head-sha": HEAD, "head-repo": "someone/hermes-agent"}
+    assert outputs == {"head-sha": HEAD, "head-repo": "someone/synapse-agent"}
     assert api["built"] == [("https://api.github.com", "gh-token")]
     assert [(m, p) for m, p, _ in api["fetch"].calls] == [PATH]
     out = capsys.readouterr().out
@@ -59,9 +59,9 @@ def test_an_open_fork_pr_resolves_to_its_head(tmp_path, api, capsys):
 
 
 def test_a_same_repository_pr_resolves_too():
-    resolved = pr.resolve_pr(Canned({PATH: (200, pull(head__repo={"full_name": "NousResearch/hermes-agent"}))}), 1234)
+    resolved = pr.resolve_pr(Canned({PATH: (200, pull(head__repo={"full_name": "NousResearch/synapse-agent"}))}), 1234)
 
-    assert resolved == pr.Resolved(head_sha=HEAD, head_repo="NousResearch/hermes-agent")
+    assert resolved == pr.Resolved(head_sha=HEAD, head_repo="NousResearch/synapse-agent")
 
 
 REFUSALS = {
@@ -69,13 +69,13 @@ REFUSALS = {
     "number-string": (200, pull(number="1234")),
     "closed": (200, pull(state="closed")),
     "merged": (200, pull(state="closed", merged=True)),
-    "base-fork": (200, pull(base__repo={"full_name": "someone/hermes-agent"})),
+    "base-fork": (200, pull(base__repo={"full_name": "someone/synapse-agent"})),
     "base-missing": (200, pull(base=None)),
     "sha-short": (200, pull(head__sha=HEAD[:39])),
     "sha-upper": (200, pull(head__sha=HEAD.upper())),
     "sha-newline": (200, pull(head__sha=HEAD + "\n")),
     "head-repo-null": (200, pull(head__repo=None)),
-    "head-repo-name-newline": (200, pull(head__repo={"full_name": "someone/hermes\nhead-sha=0"})),
+    "head-repo-name-newline": (200, pull(head__repo={"full_name": "someone/synapse\nhead-sha=0"})),
     "head-repo-name-shape": (200, pull(head__repo={"full_name": "someone"})),
     "not-object": (200, []),
     "404": (404, None),
@@ -156,13 +156,13 @@ def test_a_commit_that_is_not_a_full_lowercase_sha_refuses_before_any_request(tm
 
 def test_a_short_prefix_of_the_head_never_binds():
     with pytest.raises(pr.Unbound) as unbound:
-        pr.bind(pr.Resolved(head_sha=HEAD, head_repo="someone/hermes-agent"), HEAD[:7])
+        pr.bind(pr.Resolved(head_sha=HEAD, head_repo="someone/synapse-agent"), HEAD[:7])
 
     assert unbound.value.kind == "malformed" and unbound.value.head == HEAD
 
 
 def test_bind_compares_case_sensitively_and_returns_the_named_commit():
-    resolved = pr.Resolved(head_sha=HEAD, head_repo="someone/hermes-agent")
+    resolved = pr.Resolved(head_sha=HEAD, head_repo="someone/synapse-agent")
 
     assert pr.bind(resolved, HEAD) == resolved
     with pytest.raises(pr.Unbound):

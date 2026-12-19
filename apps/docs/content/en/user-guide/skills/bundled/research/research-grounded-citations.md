@@ -17,7 +17,7 @@ Ground answers and documents in cited, verifiable sources.
 | Source | Bundled (installed by default) |
 | Path | `skills/research/grounded-citations` |
 | Version | `1.3.0` |
-| Author | Hermes Agent + Teknium |
+| Author | Synapse Agent + Teknium |
 | License | MIT |
 | Platforms | linux, macos, windows |
 | Tags | `Research`, `Citations`, `Grounding`, `Sources`, `Web`, `Reports` |
@@ -26,7 +26,7 @@ Ground answers and documents in cited, verifiable sources.
 ## Reference: full SKILL.md
 
 :::info
-The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
+The following is the complete skill definition that Synapse loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 :::
 
 # Grounded Citations
@@ -70,15 +70,15 @@ verification), `scripts/citation_reports.py` (report scope and publishing) and
 Retrieval comes from whatever is configured: `web_search`, `web_extract`,
 `browser_exec`, or `terminal` (curl, CLIs).
 
-Ledger location: `$HERMES_HOME/cache/citations/ledger.json` (profile-aware).
-Override per task with `--ledger <path>` or `HERMES_CITATION_LEDGER`. A report
+Ledger location: `$SYNAPSE_HOME/cache/citations/ledger.json` (profile-aware).
+Override per task with `--ledger <path>` or `SYNAPSE_CITATION_LEDGER`. A report
 written to disk gets its own ledger with `--report <dir>` (stored privately in
 `<dir>/.citations/`), so concurrent reports never share or reset each other's ids.
 
 ## How to Run
 
 ```bash
-S=~/.hermes/skills/research/grounded-citations/scripts/sources.py
+S=~/.synapse/skills/research/grounded-citations/scripts/sources.py
 
 python "$S" reset                                  # start a clean ledger
 python "$S" add https://example.com/a --title "A"  # prints: [1]
@@ -172,8 +172,8 @@ with every claim attributed to the platform it came from:
 | X/Twitter | `xurl` (needs API access) | announcements, developer chatter |
 
 The `reddit-reading` and `rss-feeds` skills are optional. If absent, install with
-`hermes skills install official/social-media/reddit-reading` or
-`hermes skills install official/research/rss-feeds` before using them.
+`synapse skills install official/social-media/reddit-reading` or
+`synapse skills install official/research/rss-feeds` before using them.
 
 Register every URL from every route in the ledger as it arrives (step ②). Keep
 opinion and measurement apart: a Reddit thread is evidence that users *report*

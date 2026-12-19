@@ -149,7 +149,7 @@ def test_a_successful_turn_completes_without_a_surface():
 
 _FALLBACK_SIGNED_OUT = {'failure_reason': 'auth', 'failure_retryable': False, 'error': 'HTTP 401: Not logged in',
                         'primary_auth_failure': {'provider': 'nous', 'error': 'No access token found for Nous Portal login.',
-                                                 'relogin': 'hermes portal'}}
+                                                 'relogin': 'synapse portal'}}
 _DIRECTSDK = {'provider': 'claude-subscription-directsdk-experimental', 'model': 'claude-opus-5-5'}
 
 
@@ -240,14 +240,14 @@ def test_signed_out_oauth_resolution_failure_marks_oauth_sign_in_surface(
     instead of API keys."""
     from pathlib import Path
 
-    from hermes_cli.models import provider_label
-    from hermes_cli.runtime_provider import resolve_runtime_provider
+    from synapse_cli.models import provider_label
+    from synapse_cli.runtime_provider import resolve_runtime_provider
 
-    home = tmp_path / 'hermes_home'
+    home = tmp_path / 'synapse_home'
     home.mkdir()
     monkeypatch.setattr(Path, 'home', lambda: tmp_path)
     monkeypatch.setenv('HOME', str(tmp_path))
-    monkeypatch.setenv('HERMES_HOME', str(home))
+    monkeypatch.setenv('SYNAPSE_HOME', str(home))
     for var in ('NOUS_API_KEY', 'OPENAI_API_KEY', 'XAI_API_KEY', 'MINIMAX_API_KEY'):
         monkeypatch.delenv(var, raising=False)
     policy = _stub_policy(provider, model)
@@ -270,13 +270,13 @@ def test_missing_api_key_resolution_failure_keeps_api_key_action_and_env(tmp_pat
     """Control: an API-key provider failing resolution still directs Desktop to that provider's API key."""
     from pathlib import Path
 
-    from hermes_cli.runtime_provider import resolve_runtime_provider
+    from synapse_cli.runtime_provider import resolve_runtime_provider
 
-    home = tmp_path / 'hermes_home'
+    home = tmp_path / 'synapse_home'
     home.mkdir()
     monkeypatch.setattr(Path, 'home', lambda: tmp_path)
     monkeypatch.setenv('HOME', str(tmp_path))
-    monkeypatch.setenv('HERMES_HOME', str(home))
+    monkeypatch.setenv('SYNAPSE_HOME', str(home))
     for var in ('ANTHROPIC_API_KEY', 'ANTHROPIC_TOKEN', 'CLAUDE_CODE_OAUTH_TOKEN'):
         monkeypatch.delenv(var, raising=False)
     policy = _stub_policy('anthropic', 'claude-sonnet-4-6')
@@ -293,7 +293,7 @@ def test_missing_api_key_resolution_failure_keeps_api_key_action_and_env(tmp_pat
 
 def test_unconfigured_profile_resolution_failure_invents_no_provider():
     """An unconfigured profile (no_provider_configured) must not stamp a bogus provider or auth_kind."""
-    from hermes_cli.auth import AuthError
+    from synapse_cli.auth import AuthError
 
     def _raise_unconfigured(**_kwargs):
         raise AuthError("No LLM provider configured", code="no_provider_configured")
@@ -325,8 +325,8 @@ def test_oauth_auth_kind_override_survives_authority_and_managed_worker():
 
 def test_rate_limited_auth_error_resolution_failure_stays_retryable_rate_limit(monkeypatch):
     """Cooling credentials after 429 are still valid; resolution must surface rate_limit, not auth_permanent."""
-    from hermes_cli.auth import AuthError
-    from hermes_cli.auth_constants import MODEL_RATE_LIMITED_CODE
+    from synapse_cli.auth import AuthError
+    from synapse_cli.auth_constants import MODEL_RATE_LIMITED_CODE
 
     policy = _stub_policy('anthropic', 'claude-sonnet-4-6')
 
@@ -354,7 +354,7 @@ def test_rate_limited_auth_error_resolution_failure_stays_retryable_rate_limit(m
 def test_transient_nous_refresh_auth_error_stays_retryable_provider_surface(monkeypatch, code, expected_code):
     """Nous 503 outage / edge challenge during token refresh keeps credentials valid and never
     tells Desktop to sign in again; non-local messaging platforms get the user-safe provider reply."""
-    from hermes_cli.auth import AuthError
+    from synapse_cli.auth import AuthError
 
     policy = _stub_policy('nous', 'google/gemini-4-neon')
 
@@ -395,7 +395,7 @@ def test_no_policy_resolution_failure_does_not_misattribute_to_stored_override()
     """Without a session policy, a provider-less failure on the default route must not be blamed
     on a retained /model override, while an AuthError carrying provider still identifies itself."""
     from gateway.run_turn_runner import _resolution_failure_identity
-    from hermes_cli.auth import AuthError
+    from synapse_cli.auth import AuthError
 
     runner = SimpleNamespace(_session_model_override=lambda _key: {'provider': 'nous', 'model': 'google/gemini-4-neon'})
     assert _resolution_failure_identity(AuthError('Missing Azure API key'), None, runner) == {}

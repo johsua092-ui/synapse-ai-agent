@@ -16,13 +16,13 @@ import pytest
 
 @pytest.fixture(autouse=True)
 def _clear_env(monkeypatch):
-    monkeypatch.delenv("HERMES_GATEWAY_HTTPX_KEEPALIVE_EXPIRY", raising=False)
-    monkeypatch.delenv("HERMES_GATEWAY_HTTPX_MAX_KEEPALIVE", raising=False)
+    monkeypatch.delenv("SYNAPSE_GATEWAY_HTTPX_KEEPALIVE_EXPIRY", raising=False)
+    monkeypatch.delenv("SYNAPSE_GATEWAY_HTTPX_MAX_KEEPALIVE", raising=False)
 
 def test_env_override_rejects_garbage(monkeypatch):
     """Malformed env values fall back to defaults rather than raising."""
-    monkeypatch.setenv("HERMES_GATEWAY_HTTPX_KEEPALIVE_EXPIRY", "not-a-number")
-    monkeypatch.setenv("HERMES_GATEWAY_HTTPX_MAX_KEEPALIVE", "-3")
+    monkeypatch.setenv("SYNAPSE_GATEWAY_HTTPX_KEEPALIVE_EXPIRY", "not-a-number")
+    monkeypatch.setenv("SYNAPSE_GATEWAY_HTTPX_MAX_KEEPALIVE", "-3")
     from gateway.platforms._http_client_limits import platform_httpx_limits
     limits = platform_httpx_limits()
     # Non-positive / non-numeric → fell back to defaults (not the override values)
@@ -57,8 +57,8 @@ async def test_platform_http_client_is_ssrf_guarded_with_shared_limits():
 
 def test_max_keepalive_zero_disables_keepalive(monkeypatch):
     """``0`` is httpx's "keep no idle connections" and must survive the parse; the expiry knob stays > 0."""
-    monkeypatch.setenv("HERMES_GATEWAY_HTTPX_MAX_KEEPALIVE", "0")
-    monkeypatch.setenv("HERMES_GATEWAY_HTTPX_KEEPALIVE_EXPIRY", "0")
+    monkeypatch.setenv("SYNAPSE_GATEWAY_HTTPX_MAX_KEEPALIVE", "0")
+    monkeypatch.setenv("SYNAPSE_GATEWAY_HTTPX_KEEPALIVE_EXPIRY", "0")
     from gateway.platforms._http_client_limits import platform_httpx_limits
     limits = platform_httpx_limits()
     assert limits.max_keepalive_connections == 0

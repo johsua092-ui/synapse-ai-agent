@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any, Iterator
 
 from agent.secret_scope import is_multiplex_active, set_multiplex_active
-from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+from synapse_constants import reset_synapse_home_override, set_synapse_home_override
 from tests.waiting import wait_until
 from tools.mcp import models as mcp_models
 from tools.mcp.auth.coordinator import reset_manager_for_tests
@@ -91,11 +91,11 @@ def get_server_entry(server_name: str) -> tuple[Any, Any]:
 
 @contextmanager
 def scoped_home(home: Path) -> Iterator[None]:
-    tok = set_hermes_home_override(home)
+    tok = set_synapse_home_override(home)
     try:
         yield
     finally:
-        reset_hermes_home_override(tok)
+        reset_synapse_home_override(tok)
 
 
 @contextmanager

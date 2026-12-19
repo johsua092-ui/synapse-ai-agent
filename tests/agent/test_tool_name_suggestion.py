@@ -19,7 +19,7 @@ from tools.registry import registry
 
 @pytest.fixture(autouse=True)
 def _no_metrics(monkeypatch):
-    import hermes_cli.observability.shared_metrics_model as metrics
+    import synapse_cli.observability.shared_metrics_model as metrics
 
     monkeypatch.setattr(metrics, "record_tool_call_quality", lambda *a, **k: None)
 
@@ -48,12 +48,12 @@ def _validate(agent, tool_calls, messages):
 
 
 @pytest.mark.parametrize("offered, emitted, expected", [
-    # Not a Hermes tool at all: the hint names the one close available tool.
+    # Not a Synapse tool at all: the hint names the one close available tool.
     ({"probe"}, "probes", "does not exist. Did you mean `probe`?"),
     ({"web_search", "search_files"}, "search_web", "does not exist. Did you mean `web_search`?"),
     # Two names equally close: no hint, since naming either would be an arbitrary pick.
     ({"probe_a", "probe_b"}, "probe", "does not exist. Available tools:"),
-    # A real Hermes tool this session does not offer: never steered to the sibling (an inverse,
+    # A real Synapse tool this session does not offer: never steered to the sibling (an inverse,
     # another medium, a shell) that a 0.7 similarity guess used to run.
     ({"kanban_unblock"}, "kanban_block", "does not exist in this session. Available tools:"),
     ({"video_generate"}, "image_generate", "does not exist in this session. Available tools:"),

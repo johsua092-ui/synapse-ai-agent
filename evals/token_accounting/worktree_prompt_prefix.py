@@ -1,12 +1,12 @@
 """Offline real-worktree prompt prefix probe (no provider requests).
 
 Run with the checkout's Python and PROBE_OUT pointing at a new empty directory.
-The subprocesses use isolated HOME/HERMES_HOME and a localhost dummy provider.
+The subprocesses use isolated HOME/SYNAPSE_HOME and a localhost dummy provider.
 """
 
 import os, sys, json, subprocess, pathlib, hashlib, dataclasses
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[2]))  # this checkout's tests.fixtures
-from tests.fixtures.child_env import hermes_child_env
+from tests.fixtures.child_env import synapse_child_env
 
 BASE = pathlib.Path(os.environ["PROBE_OUT"])
 SRC = pathlib.Path(__file__).resolve().parents[2]
@@ -32,7 +32,7 @@ if len(sys.argv) == 1:
     BASE.mkdir(parents=True, exist_ok=True)
     home = BASE / "home"
     home.mkdir(exist_ok=True)
-    hh = home / "hermes"
+    hh = home / "synapse"
     hh.mkdir(exist_ok=True)
     (hh / "config.yaml").write_text(
         "context_file_max_chars: 100000\nagent:\n  coding_context: auto\n  environment_probe: false\n"
@@ -61,10 +61,10 @@ if len(sys.argv) == 1:
     )
     for name in ("worktree-a", "worktree-b"):
         git("worktree", "add", "-b", name, str(BASE / name), cwd=fixture)
-    env = hermes_child_env(
+    env = synapse_child_env(
         ("PATH",),
         HOME=str(home),
-        HERMES_HOME=str(hh),
+        SYNAPSE_HOME=str(hh),
         PYTHONDONTWRITEBYTECODE="1",
         PYTHONPATH=str(SRC),
         PYTHONHASHSEED="0",

@@ -18,9 +18,9 @@ from typing import Callable
 
 from agent.runtime_scope import bind_profile_scope
 from agent.secret_scope import is_multiplex_active
-from hermes_cli.config_backend import ConfigBackendUnavailable  # a SystemExit: a config-plane outage
-from hermes_constants import get_hermes_home
-from hermes_scope import current_scope
+from synapse_cli.config_backend import ConfigBackendUnavailable  # a SystemExit: a config-plane outage
+from synapse_constants import get_synapse_home
+from synapse_scope import current_scope
 from terminal_backends.hosted_scope import hosted_scope
 
 logger = logging.getLogger(__name__)
@@ -63,7 +63,7 @@ def profile_home_scope(home, *, teardown: bool = False):
         yield False
         return
     if home is None or hosted_scope() is not None or (
-            Path(home) == get_hermes_home() and not _bind_launch_home_here()):
+            Path(home) == get_synapse_home() and not _bind_launch_home_here()):
         yield True
         return
     with contextlib.ExitStack() as bound:
@@ -73,7 +73,7 @@ def profile_home_scope(home, *, teardown: bool = False):
             unavailable = True
             if teardown:
                 logger.warning("Config for profile %s is unavailable; running its teardown in %s instead",
-                               home, get_hermes_home(), exc_info=True)
+                               home, get_synapse_home(), exc_info=True)
             else:
                 logger.debug("Config for profile %s is unavailable", home, exc_info=True)
         else:
@@ -112,7 +112,7 @@ def owner_scope(env):
     backends) resolve the launch profile's home instead. The body counts as a teardown for
     :func:`teardown_in_progress`, marked before any profile state is built.
     """
-    with teardown_in_progress(), profile_home_scope(getattr(env, "_owner_hermes_home", None), teardown=True):
+    with teardown_in_progress(), profile_home_scope(getattr(env, "_owner_synapse_home", None), teardown=True):
         yield
 
 
@@ -123,8 +123,8 @@ def finalizer_must_hand_off(env) -> bool:
     (binding it would build that profile's state from an arbitrary allocation site)."""
     if getattr(_TEARDOWN_STATE, "depth", 0) > 0 or asyncio._get_running_loop() is not None:
         return True
-    owner = getattr(env, "_owner_hermes_home", None)
-    return owner is not None and Path(owner) != get_hermes_home()
+    owner = getattr(env, "_owner_synapse_home", None)
+    return owner is not None and Path(owner) != get_synapse_home()
 
 
 def start_finalizer_worker(run: Callable[[], None], *, name: str, owner_home) -> None:
@@ -138,7 +138,7 @@ def start_finalizer_worker(run: Callable[[], None], *, name: str, owner_home) ->
     thread's scope belongs to whichever turn happened to allocate.
     """
     global _finalizers_pending
-    same_profile = owner_home is None or Path(owner_home) == get_hermes_home()
+    same_profile = owner_home is None or Path(owner_home) == get_synapse_home()
     context = contextvars.copy_context() if same_profile else contextvars.Context()
     def main() -> None:
         _TEARDOWN_STATE.cross_profile_worker = not same_profile

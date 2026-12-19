@@ -79,7 +79,7 @@ def test_desktop_route_turn_images_sends_native_parts_for_opus(tmp_path):
     ):
         agent = SimpleNamespace(provider=provider, model=model, requested_provider="", api_mode="anthropic_messages")
         with patch("agent.models_dev.fetch_models_dev", return_value={}), \
-             patch("hermes_cli.config.load_config", return_value={}):
+             patch("synapse_cli.config.load_config", return_value={}):
             routed = _route_turn_images(agent, "what does this say", [str(png)])
         assert isinstance(routed, list), f"{provider}/{model} fell back to text: {routed!r}"
         assert any(isinstance(p, dict) and p.get("type") == "image_url" for p in routed)

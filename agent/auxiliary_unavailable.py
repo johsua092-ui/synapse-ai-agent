@@ -4,7 +4,7 @@
 ladder can still fall back (stored token, fallback_chain). Swallowing it at DEBUG left the goal
 loop reporting ``judge error: RuntimeError`` while the real cause was an ``invalid_grant`` refresh
 (#42177). This module remembers the latest failure so the ladder's raise and the goal judge can
-name it, and logs each distinct message once per level: DEBUG when Hermes was never logged into
+name it, and logs each distinct message once per level: DEBUG when Synapse was never logged into
 Nous, WARNING otherwise.
 """
 
@@ -16,8 +16,8 @@ from datetime import datetime
 from typing import Any, Optional
 
 from agent.i18n import t
-from hermes_constants import display_hermes_home, get_hermes_home, profile_name_for_home
-from hermes_time import safe_strftime
+from synapse_constants import display_synapse_home, get_synapse_home, profile_name_for_home
+from synapse_time import safe_strftime
 
 logger = logging.getLogger(__name__)
 
@@ -33,7 +33,7 @@ _logged_nous_details: set[tuple[str, int]] = set()
 
 def _nous_auth_state() -> Optional[dict]:
     """Persisted Nous auth state (``{}`` when there is none), or None when the store could not be read."""
-    from hermes_cli.auth import get_provider_auth_state
+    from synapse_cli.auth import get_provider_auth_state
 
     try:
         return get_provider_auth_state("nous") or {}
@@ -50,8 +50,8 @@ def _quarantined_nous_error(exc: BaseException, state: Optional[dict]) -> BaseEx
     carries the message and code the user needs (#42177). ``format_auth_error`` appends the
     remediation sentence with a space, so an unterminated message reads "Invalid refresh token Run …".
     """
-    from hermes_cli.auth import AuthError
-    from hermes_cli.auth_nous import _terminal_quarantine_marker
+    from synapse_cli.auth import AuthError
+    from synapse_cli.auth_nous import _terminal_quarantine_marker
 
     with contextlib.suppress(Exception):
         marker = _terminal_quarantine_marker(state or {})
@@ -78,14 +78,14 @@ def pool_cooldown_message(provider_id: str, *, rate_limited_only: bool = False) 
 
     ``resolve_provider_client()`` returns ``None`` both when no credential exists and when every
     pool entry sits in a 429/quota cooldown, so the raise sites could only say "no credentials
-    were found. Run hermes auth add …" — wrong on both counts for a valid OAuth grant that is
+    were found. Run synapse auth add …" — wrong on both counts for a valid OAuth grant that is
     merely rate-limited (#56810). Read the persisted pool state (no seeding, no writes) and name
     the cooldown and its reset time instead; ``None`` when the pool is empty or a credential is
     usable (the caller keeps the missing-credential diagnostic). *rate_limited_only*: also ``None``
     unless every live bench is a 429, so an auth or billing bench keeps its own remedy.
     """
     from agent.credential_pool import STATUS_DEAD, PooledCredential, _exhausted_until
-    from hermes_cli.auth import read_credential_pool
+    from synapse_cli.auth import read_credential_pool
 
     entries = []
     with contextlib.suppress(Exception):
@@ -105,8 +105,8 @@ def pool_cooldown_message(provider_id: str, *, rate_limited_only: bool = False) 
              else f"all {len(live)} credentials are")
     return (f"Provider '{provider_id}' is set in config.yaml but {which} cooling down after a "
             f"rate limit / quota error (429); the next one resets at {when}. Wait for the reset, "
-            f"add another credential with `hermes auth add {provider_id}`, or switch to a "
-            "different provider with `hermes model`.")
+            f"add another credential with `synapse auth add {provider_id}`, or switch to a "
+            "different provider with `synapse model`.")
 
 
 class ProviderCredentialsExhaustedError(RuntimeError):
@@ -160,7 +160,7 @@ def pool_billing_message(
         if pool is not None:
             entries = list(pool.entries())
         else:
-            from hermes_cli.auth import read_credential_pool
+            from synapse_cli.auth import read_credential_pool
 
             entries = [PooledCredential.from_dict(provider_id, e)
                        for e in read_credential_pool(provider_id) if isinstance(e, dict)]
@@ -192,7 +192,7 @@ def pool_billing_message(
     return (
         f"Provider '{provider_id}'{scope} is out of usable credentials: {which} exhausted"
         f"{code_text}. Add credits or update billing with that provider, then retry, or switch "
-        f"to a different provider with `hermes model`."
+        f"to a different provider with `synapse model`."
     )
 
 
@@ -214,10 +214,10 @@ def no_provider_message_for_profile() -> Optional[str]:
     provider is not: #39398), so a bare named profile fails while the root works. The line names
     the profile and both fixes, pinned with ``-p`` so it never lands on a sticky profile (#88609).
     """
-    name = profile_name_for_home(get_hermes_home())
+    name = profile_name_for_home(get_synapse_home())
     if not name or name == "default":
         return None
-    return t("shared.no_provider_for_profile", profile=name, config_path=f"{display_hermes_home()}/config.yaml")
+    return t("shared.no_provider_for_profile", profile=name, config_path=f"{display_synapse_home()}/config.yaml")
 
 
 def missing_provider_credentials_message(provider_id: str) -> str:
@@ -234,11 +234,11 @@ def missing_provider_credentials_message(provider_id: str) -> str:
         return cooldown
     pconfig = None
     with contextlib.suppress(Exception):
-        from hermes_cli.auth import PROVIDER_REGISTRY
+        from synapse_cli.auth import PROVIDER_REGISTRY
         pconfig = PROVIDER_REGISTRY.get(provider_id)
     env_vars = tuple(getattr(pconfig, "api_key_env_vars", None) or ())
     problem, remedy = "no API key was found", ""
-    from hermes_cli.local_runtime.endpoint import LLAMACPP_ALIASES
+    from synapse_cli.local_runtime.endpoint import LLAMACPP_ALIASES
     if provider_id in LLAMACPP_ALIASES:
         problem, remedy = "no local llama.cpp server is running", "Start it in Settings → Providers → Local models"
     elif env_vars:
@@ -246,21 +246,21 @@ def missing_provider_credentials_message(provider_id: str) -> str:
     elif pconfig is None:
         remedy = f"Set the {provider_id.upper().replace('-', '_')}_API_KEY environment variable"
     elif str(pconfig.auth_type).startswith("oauth"):
-        problem, remedy = "no credentials were found", f"Run `hermes auth add {provider_id}` to sign in"
+        problem, remedy = "no credentials were found", f"Run `synapse auth add {provider_id}` to sign in"
     else:
         problem = "no credentials were found"
-    switch = "switch to a different provider with `hermes model`."
+    switch = "switch to a different provider with `synapse model`."
     return (f"Provider '{provider_id}' is set in config.yaml but {problem}. "
             + (f"{remedy}, or {switch}" if remedy else switch.capitalize()))
 
 
 def _nous_credential_present(exc: BaseException, state: Optional[dict]) -> bool:
-    """True unless Hermes was simply never logged into Nous: no persisted state and an uncoded or
+    """True unless Synapse was simply never logged into Nous: no persisted state and an uncoded or
     missing-login error (``nous_auth_missing*``, which the resolver raises before any refresh). That
     is the normal condition for users who never chose Nous, and the auto-route walk hits it on every
     discovery pass. An unreadable store (*state* None) counts as present, so it still warns.
     """
-    from hermes_cli.auth import _NOUS_AUTH_MISSING_CODES
+    from synapse_cli.auth import _NOUS_AUTH_MISSING_CODES
 
     code = getattr(exc, "code", None)
     if code and str(code) not in _NOUS_AUTH_MISSING_CODES:
@@ -271,11 +271,11 @@ def _nous_credential_present(exc: BaseException, state: Optional[dict]) -> bool:
 def record_nous_credential_failure(exc: BaseException) -> str:
     """Remember *exc* as the latest Nous credential failure.
 
-    Logged once per distinct message and level: DEBUG when Hermes was never logged into Nous,
+    Logged once per distinct message and level: DEBUG when Synapse was never logged into Nous,
     WARNING otherwise (including an unreadable auth store). Keying on the level too means an earlier
     DEBUG for the same text never hides a later WARNING.
     """
-    from hermes_cli.auth import format_auth_error
+    from synapse_cli.auth import format_auth_error
 
     state = _nous_auth_state()
     exc = _quarantined_nous_error(exc, state)

@@ -7,21 +7,21 @@ import { composer, webappLaunchLink, withWebapp, writeProviderHome } from './har
 
 test('HADESK-257: agent Pin to top reorders the Portal sidebar immediately and persists across reload', async () => {
   await withWebapp('agent-pin-order', async (sandbox, provider, browser) => {
-    const analystHome = path.join(sandbox.hermesHome, 'profiles', 'analyst')
-    const writerHome = path.join(sandbox.hermesHome, 'profiles', 'writer')
+    const analystHome = path.join(sandbox.synapseHome, 'profiles', 'analyst')
+    const writerHome = path.join(sandbox.synapseHome, 'profiles', 'writer')
     writeProviderHome(analystHome, provider.url)
     writeProviderHome(writerHome, provider.url)
-    fs.writeFileSync(path.join(sandbox.hermesHome, 'SOUL.md'), 'General helper for routine tasks.\n')
+    fs.writeFileSync(path.join(sandbox.synapseHome, 'SOUL.md'), 'General helper for routine tasks.\n')
     fs.writeFileSync(path.join(analystHome, 'SOUL.md'), 'Focused analyst profile for release audits.\n')
     fs.writeFileSync(path.join(writerHome, 'SOUL.md'), 'Drafting profile for release notes.\n')
 
     const context = await browser.newContext({ colorScheme: 'dark', viewport: { width: 1280, height: 860 } })
     await context.addInitScript(() => {
       localStorage.setItem(
-        'hermes.desktop.guidance.v1',
+        'synapse.desktop.guidance.v1',
         JSON.stringify({ firstTimeSplash: 'seen', renameSplash: 'not_applicable' })
       )
-      localStorage.setItem('hermes:update-toast-snooze-until', String(Date.now() + 86_400_000))
+      localStorage.setItem('synapse:update-toast-snooze-until', String(Date.now() + 86_400_000))
     })
 
     try {
@@ -30,8 +30,8 @@ test('HADESK-257: agent Pin to top reorders the Portal sidebar immediately and p
       await expect(composer(page)).toBeVisible({ timeout: 120_000 })
 
       const agentNames = page.locator('[data-slot="agent-group"] .portal-agent-name')
-      const initialOrder = ['analyst', 'Hermes', 'writer']
-      const pinnedOrder = ['writer', 'analyst', 'Hermes']
+      const initialOrder = ['analyst', 'Synapse', 'writer']
+      const pinnedOrder = ['writer', 'analyst', 'Synapse']
 
       await expect(agentNames).toHaveText(initialOrder, { timeout: 60_000 })
 

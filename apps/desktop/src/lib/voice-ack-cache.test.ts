@@ -12,7 +12,7 @@ const tts = vi.hoisted(() => ({
   synthesize: vi.fn(async (_tts: unknown, text: string) => new TextEncoder().encode(text).buffer)
 }))
 
-vi.mock('@/hermes', () => ({
+vi.mock('@/synapse', () => ({
   getApiRequestConnection: () => null,
   getApiRequestProfile: () => null,
   speakText: vi.fn(async () => {

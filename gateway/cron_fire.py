@@ -84,8 +84,8 @@ def _answer(http_status: int, **body: Any) -> dict:
 def _served_profile(runner: Any, home: Optional[str]) -> tuple[bool, Optional[str]]:
     """``(served, profile name)`` for a fire aimed at *home*: name None for this gateway's own home
     (or no home given), served False when this gateway does not serve *home*."""
-    from hermes_constants import get_routing_process_hermes_home, hermes_home_key
-    if not home or hermes_home_key(Path(home)) == hermes_home_key(get_routing_process_hermes_home()):
+    from synapse_constants import get_routing_process_synapse_home, synapse_home_key
+    if not home or synapse_home_key(Path(home)) == synapse_home_key(get_routing_process_synapse_home()):
         return True, None
     name = runner._served_profile_for_home(Path(home))
     return name is not None, name
@@ -156,7 +156,7 @@ def _admit(runner: Any, loop: Any, params: dict, profile: Optional[str], receive
             return _answer(400, error="missing job_id")
         from agent.estop import check_paused
         if check_paused("cron-webhook", logger):
-            return _answer(503, error="hermes is paused (ESTOP)", job_id=job_id)
+            return _answer(503, error="synapse is paused (ESTOP)", job_id=job_id)
         # Parity with the built-in ticker: E2EE / relay-fronted platforms need the LIVE adapters.
         run_kwargs = {"adapters": _delivery_adapters(runner, profile), "loop": loop}
         if not provider_supports_split_fire(provider):
@@ -204,7 +204,7 @@ def cron_fire_verb(runner: Any, loop: Any) -> Callable[[dict], dict]:
 
 def _run_now(runner: Any, loop: Any, params: dict, profile: Optional[str], received_at: float) -> dict:
     """The dashboard's Run now, claimed with the in-process path's own keywords
-    (``hermes_cli.web_server_cron._fire_cron_job_for_profile``) and run detached like a fire."""
+    (``synapse_cli.web_server_cron._fire_cron_job_for_profile``) and run detached like a fire."""
     from cron.scheduler_provider import (provider_fire_due_accepts, provider_supports_force_fire,
                                          provider_supports_split_fire)
     job_id, force = params.get("job_id"), params.get("force") is True

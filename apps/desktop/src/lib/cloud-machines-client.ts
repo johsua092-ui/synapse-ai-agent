@@ -1,4 +1,4 @@
-import type { HermesApiRequest } from '@/global'
+import type { SynapseApiRequest } from '@/global'
 
 import type {
   CloudAccount,
@@ -9,7 +9,7 @@ import type {
   CloudMachinesSnapshot
 } from '../../electron/cloud-machines-types'
 
-type Api = <T>(request: HermesApiRequest) => Promise<T>
+type Api = <T>(request: SynapseApiRequest) => Promise<T>
 
 interface CloudMachinesClientOptions {
   api: Api
@@ -163,7 +163,7 @@ export function trimSnapshot(raw: unknown): CloudMachinesSnapshot {
 
 /**
  * The one CloudMachinesBridge, over the attached gateway's `/api/cloud/*` routes. Native Desktop
- * calls its local gateway through `window.hermesDesktop.api` (pinned to `local`); the Webapp
+ * calls its local gateway through `window.synapseDesktop.api` (pinned to `local`); the Webapp
  * calls the gateway serving it. The gateway holds the account and saves the machines, so this
  * only reads, asks, and tells subscribers when a snapshot it read differs from the last one.
  */
@@ -178,7 +178,7 @@ export function createCloudMachinesClient(options: CloudMachinesClientOptions): 
   let publishedSeq = 0
   let latest: CloudMachinesSnapshot | null = null
 
-  const call = async <T>(request: HermesApiRequest): Promise<T> => {
+  const call = async <T>(request: SynapseApiRequest): Promise<T> => {
     try {
       return await options.api<T>(options.connectionId ? { ...request, connectionId: options.connectionId } : request)
     } catch (error) {
@@ -205,7 +205,7 @@ export function createCloudMachinesClient(options: CloudMachinesClientOptions): 
     return snapshot
   }
 
-  const read = async (request: HermesApiRequest) => {
+  const read = async (request: SynapseApiRequest) => {
     const seq = ++issued
 
     return publish(seq, trimSnapshot(await call(request)))

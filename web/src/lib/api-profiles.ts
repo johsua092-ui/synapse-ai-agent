@@ -12,7 +12,7 @@ export interface ProfileCreateResponse {
   hub_installs?: Array<{ identifier: string; pid: number | null }>;
 }
 
-/** A profile whose delete did not finish: its files remain, so `hermes profile list` shows it as delete incomplete. */
+/** A profile whose delete did not finish: its files remain, so `synapse profile list` shows it as delete incomplete. */
 export interface UnfinishedProfileDelete {
   /** How to finish the delete or keep the profile (CLI commands). */
   message: string;

@@ -1,5 +1,5 @@
 /**
- * #121148 with REAL rotated session rows: one Electron app + one `hermes serve`,
+ * #121148 with REAL rotated session rows: one Electron app + one `synapse serve`,
  * only the LLM is faked. `compression.in_place: false` + a low
  * `threshold_tokens` make the backend's own auto-compaction rotate the live
  * conversation mid-turn (parent sealed with end_reason='compression', a
@@ -147,7 +147,7 @@ test('lineage: a real compression rotation is one sidebar row per conversation (
   const provider = await startScriptedProvider()
   const sandbox = createCoreSandbox('rotation')
   writeProviderHome(
-    sandbox.hermesHome,
+    sandbox.synapseHome,
     provider.url,
     'compression:\n  in_place: false\n  protect_first_n: 1\n  protect_last_n: 1\n  threshold_tokens: 24000\n'
   )

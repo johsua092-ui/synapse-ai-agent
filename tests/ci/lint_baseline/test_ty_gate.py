@@ -344,8 +344,8 @@ def test_forwarding_shim_move_preserves_ty_baseline(tmp_path):
     ruff_bin, _ = _make_fake_tools(tmp_path)
 
     repo, _ = _init_repo(tmp_path / "shim")
-    (repo / "hermes_agent/compat").mkdir(parents=True)
-    (repo / "hermes_agent/compat/moves.py").write_text("MOVES: dict[str, str] = {}\n", encoding="utf-8")
+    (repo / "synapse_agent/compat").mkdir(parents=True)
+    (repo / "synapse_agent/compat/moves.py").write_text("MOVES: dict[str, str] = {}\n", encoding="utf-8")
     (repo / "pkg/old_mod.py").write_text(
         "OLD_BAD: int = 'preexisting'\ndef ok() -> int:\n    return 1\n", encoding="utf-8"
     )
@@ -367,7 +367,7 @@ def test_forwarding_shim_move_preserves_ty_baseline(tmp_path):
     (repo / "pkg/old_mod.py").write_text(
         "from pkg.new_mod import *  # noqa: F403\n", encoding="utf-8"
     )
-    (repo / "hermes_agent/compat/moves.py").write_text(
+    (repo / "synapse_agent/compat/moves.py").write_text(
         'MOVES: dict[str, str] = {"pkg.old_mod": "pkg.new_mod"}\n', encoding="utf-8"
     )
     (repo / ".gitattributes").write_text(

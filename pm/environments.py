@@ -1,7 +1,7 @@
 """Dependency-environment layout: where a project's venv generations live, which one
 is selected, and the interpreter inside any venv. Shared by PM and pre-import launchers.
 
-Only stdlib and hermes_constants: environment selection must work before
+Only stdlib and synapse_constants: environment selection must work before
 any dependency from that environment has been imported.
 """
 from __future__ import annotations
@@ -15,7 +15,7 @@ import re
 import shlex
 from pathlib import Path
 
-from hermes_constants import get_default_hermes_root, project_venv_dir
+from synapse_constants import get_default_synapse_root, project_venv_dir
 
 
 def install_key(project_root: Path) -> str:
@@ -25,10 +25,10 @@ def install_key(project_root: Path) -> str:
 
 def dependency_home_root() -> Path:
     """Scope dependency state like a process launched in the active home."""
-    from hermes_constants import get_default_hermes_root, get_hermes_home_override
+    from synapse_constants import get_default_synapse_root, get_synapse_home_override
 
-    override = get_hermes_home_override()
-    return get_default_hermes_root(home=override) if override else get_default_hermes_root()
+    override = get_synapse_home_override()
+    return get_default_synapse_root(home=override) if override else get_default_synapse_root()
 
 
 def installs_root() -> Path:
@@ -36,9 +36,9 @@ def installs_root() -> Path:
 
 
 def named_install_state_dir() -> Path | None:
-    """The state folder a launcher named for this process (``HERMES_INSTALL_STATE_DIR``), else ``None``.
+    """The state folder a launcher named for this process (``SYNAPSE_INSTALL_STATE_DIR``), else ``None``.
 
-    A launcher names one when it starts Hermes on an interpreter it prepared, where the install's own
+    A launcher names one when it starts Synapse on an interpreter it prepared, where the install's own
     state cannot be used: a sandbox that may read the selected environment and nothing else of
     ``installs/<key>`` still sees that folder, cannot read or lock it, and would end at start on it.
     Such a process and its children keep their locks and markers in the named folder. Start-up reads
@@ -48,7 +48,7 @@ def named_install_state_dir() -> Path | None:
     absolute path names nothing; no ``.env`` or secret source can set it (``LAUNCH_ONLY_ENV_KEYS``).
     """
     # health: allow HX002 -- a launcher's fact about one process tree, read at start before any config loads
-    value = os.environ.get("HERMES_INSTALL_STATE_DIR", "").strip()
+    value = os.environ.get("SYNAPSE_INSTALL_STATE_DIR", "").strip()
     return Path(value) if value and Path(value).is_absolute() else None
 
 
@@ -58,7 +58,7 @@ def install_state_dir(project_root: Path) -> Path:
 
 # Present while a dependency generation is being built. A build a kill interrupts (SIGKILL, a
 # container stop) keeps it, and the collector reclaims that generation on its next run instead
-# of after the one-day grace a finished one gets (hermes_cli.runtime_state.collect_generations).
+# of after the one-day grace a finished one gets (synapse_cli.runtime_state.collect_generations).
 INCOMPLETE_GENERATION_MARKER = ".build-incomplete"
 
 
@@ -83,9 +83,9 @@ def refuse_dependency_change() -> None:
 
     raise InstallError(
         "venv",
-        "this Hermes runs on the Python environment its launcher chose (HERMES_INSTALL_STATE_DIR is set), "
+        "this Synapse runs on the Python environment its launcher chose (SYNAPSE_INSTALL_STATE_DIR is set), "
         "and an environment built from here would never be used",
-        "run the command from Hermes started outside that launcher",
+        "run the command from Synapse started outside that launcher",
     )
 
 
@@ -94,23 +94,23 @@ def owning_home_root(project_root: Path) -> Path | None:
 
     Dependency state is scoped per data root (``<root>/installs/<install_key>``), but a source
     checkout -- its launchers, product builds and install stamp -- exists once. A launch under
-    another root (a test's temporary ``HERMES_HOME``, a per-task home, a CI service home) borrows
+    another root (a test's temporary ``SYNAPSE_HOME``, a per-task home, a CI service home) borrows
     it: the root that installed it already holds committed state for it, under the root the
-    checkout sits in (``<root>/hermes-agent``) or else the platform default root. ``None`` when
+    checkout sits in (``<root>/synapse-agent``) or else the platform default root. ``None`` when
     the active root's state is that state (the owner itself, or one of its profiles), and when no
     such root has state for this checkout -- a fresh install, or a custom root that owns its own
     tree -- so those keep today's behaviour (#123238).
 
     A borrowing launch's own sync leaves ``facts.json`` under the borrower too, so state alone
-    cannot name the owner. The checkout's ``hermes`` launcher can: only the owner publishes it,
+    cannot name the owner. The checkout's ``synapse`` launcher can: only the owner publishes it,
     and it execs the owner's store Python. With no live launcher to ask, the root the checkout
     sits in outranks the platform default.
     """
-    from hermes_constants import _get_platform_default_hermes_home
+    from synapse_constants import _get_platform_default_synapse_home
 
     root = Path(project_root).resolve()
     key = install_key(root)
-    candidates = [candidate for candidate in dict.fromkeys((root.parent, _get_platform_default_hermes_home()))
+    candidates = [candidate for candidate in dict.fromkeys((root.parent, _get_platform_default_synapse_home()))
                   if (candidate / "installs" / key / "facts.json").is_file()]
     if not candidates:
         return None
@@ -125,10 +125,10 @@ def owning_home_root(project_root: Path) -> Path | None:
 
 def _launcher_bound_root(project_root: Path, candidates: list[Path]) -> Path | None:
     """The candidate whose ``tools/`` holds the live interpreter the checkout's launcher execs."""
-    from hermes_cli._launchers import _launcher_python
+    from synapse_cli._launchers import _launcher_python
 
-    local = project_root / ".hermes" / "bin"
-    for name in (("hermes.exe", "hermes.cmd") if os.name == "nt" else ("hermes",)):
+    local = project_root / ".synapse" / "bin"
+    for name in (("synapse.exe", "synapse.cmd") if os.name == "nt" else ("synapse",)):
         python = _launcher_python(local / name)
         if python is None or not python.is_file():
             continue
@@ -157,13 +157,13 @@ def runtime_facts_path(project_root: Path) -> Path:
     return install_state_dir(project_root) / "facts.json"
 
 
-# The files that decide the dependency set. `scripts/run-in-hermes-env` re-syncs
+# The files that decide the dependency set. `scripts/run-in-synapse-env` re-syncs
 # when any of them differs in mtime from its stamp under activation_inputs_dir.
 ACTIVATION_INPUTS = ("uv.lock", "pyproject.toml", "setup.py", "pm/lock.json")
 
 
 def activation_inputs_dir(project_root: Path) -> Path:
-    """Beside facts.json, so the runner finds it from ``$__HERMES_ACTIVATED``."""
+    """Beside facts.json, so the runner finds it from ``$__SYNAPSE_ACTIVATED``."""
     return install_state_dir(project_root) / "inputs"
 
 
@@ -218,7 +218,7 @@ def _payload_manifest(root: Path) -> tuple[dict, Path] | None:
         runtime = manifest.get("runtime", {})
         commands = runtime.get("commands", {}) if isinstance(runtime, dict) else None
         well_formed = (isinstance(commands, dict)
-                       and isinstance(commands.get("hermes", ""), str)
+                       and isinstance(commands.get("synapse", ""), str)
                        and all(isinstance(manifest.get(key, ""), str) for key in ("venv", "store")))
         if well_formed and (path.parent / manifest["repo"]).resolve() == root:
             return manifest, path.parent
@@ -250,17 +250,17 @@ def payload_venv(project_root: Path) -> Path | None:
     return _payload_path(payload[1], venv, "environment") if venv else None
 
 
-def _payload_hermes_command(root: Path) -> Path | None:
+def _payload_synapse_command(root: Path) -> Path | None:
     payload = _payload_manifest(root)
     if not payload:
         return None
-    command = payload[0].get("runtime", {}).get("commands", {}).get("hermes")
+    command = payload[0].get("runtime", {}).get("commands", {}).get("synapse")
     return _payload_path(payload[1], command, "launcher") if command else None
 
 
 def payload_command_dir(project_root: Path) -> Path | None:
     """The directory holding a sealed payload's own launchers (``<payload>/bin``), or ``None``."""
-    command = _payload_hermes_command(Path(project_root).resolve())
+    command = _payload_synapse_command(Path(project_root).resolve())
     return command.parent if command else None
 
 
@@ -268,31 +268,31 @@ def cli_command_name(project_root: Path) -> str:
     """The name a person types to run this install's CLI.
 
     A desktop channel build publishes its launcher under a qualified name
-    (``hermes-canary``) so it never shadows another install's ``hermes``.
+    (``synapse-canary``) so it never shadows another install's ``synapse``.
     """
-    command = _payload_hermes_command(Path(project_root).resolve())
-    return command.name.removesuffix(".exe") if command else "hermes"
+    command = _payload_synapse_command(Path(project_root).resolve())
+    return command.name.removesuffix(".exe") if command else "synapse"
 
 
 def own_cli_command_name() -> str:
-    """``cli_command_name`` of the install this process runs from, and ``hermes`` when its manifest
+    """``cli_command_name`` of the install this process runs from, and ``synapse`` when its manifest
     names a launcher that cannot be resolved: status, discovery and ensure read it, and must keep
     matching the stable names whatever the manifest holds."""
-    from hermes_cli._startup_fast import project_root_str
+    from synapse_cli._startup_fast import project_root_str
 
     try:
         return cli_command_name(Path(project_root_str()))
     except (RuntimeError, ValueError, OSError):
-        return "hermes"
+        return "synapse"
 
 
 @functools.cache
 def cli_launcher_names() -> frozenset[str]:
-    """Lowercased file names that start THIS install's CLI: ``hermes``/``hermes.exe``, and a desktop
-    channel build's qualified launcher (``hermes-canary.exe``), which a Microsoft Store install's
+    """Lowercased file names that start THIS install's CLI: ``synapse``/``synapse.exe``, and a desktop
+    channel build's qualified launcher (``synapse-canary.exe``), which a Microsoft Store install's
     sign-in launcher runs through its app execution alias (#154335). Read once per process."""
     name = own_cli_command_name().lower()
-    return frozenset({"hermes", "hermes.exe", name, f"{name}.exe"})
+    return frozenset({"synapse", "synapse.exe", name, f"{name}.exe"})
 
 
 def base_venv(project_root: Path) -> Path:
@@ -302,14 +302,14 @@ def base_venv(project_root: Path) -> Path:
 def store_root(project_root: Path, *, honor_runtime_override: bool = True) -> Path:
     """Resolve a payload-relative or stamped store before PM imports.
 
-    ``HERMES_RUNTIME_DIR`` exists so a running process can point PM at a
+    ``SYNAPSE_RUNTIME_DIR`` exists so a running process can point PM at a
     non-default runtime location. Publication paths must pass
     ``honor_runtime_override=False``: a persisted artifact (an installed
     launcher) has to bind the store of the tree it serves, never a runtime
     directory inherited through the environment.
     """
     if honor_runtime_override:
-        override = os.environ.get("HERMES_RUNTIME_DIR")
+        override = os.environ.get("SYNAPSE_RUNTIME_DIR")
         if override:
             return Path(override).resolve()
     root = Path(project_root).resolve()
@@ -329,7 +329,7 @@ def store_root(project_root: Path, *, honor_runtime_override: bool = True) -> Pa
                 return _unstamped_store(root)
             value = data.get("runtimeDir") if isinstance(data, dict) else None
             return Path(value).resolve() if value else _unstamped_store(root)
-    return get_default_hermes_root() / "tools"
+    return get_default_synapse_root() / "tools"
 
 
 def _unstamped_store(project_root: Path) -> Path:
@@ -340,7 +340,7 @@ def _unstamped_store(project_root: Path) -> Path:
     with the home. The checkout's own launchers exec the owner's interpreter, so a borrowing
     launch resolves the same one (#123238).
     """
-    return (owning_home_root(project_root) or get_default_hermes_root()) / "tools"
+    return (owning_home_root(project_root) or get_default_synapse_root()) / "tools"
 
 
 def flush_before_selecting() -> None:
@@ -400,7 +400,7 @@ def own_state_committed_venv(project_root: Path) -> Path | None:
     """``committed_venv`` as a process WITHOUT a named state folder would see it.
 
     A definition published for a supervisor (a gateway service) never carries the publisher's
-    ``HERMES_INSTALL_STATE_DIR``, so its launcher selects from ``installs/<key>`` whatever folder
+    ``SYNAPSE_INSTALL_STATE_DIR``, so its launcher selects from ``installs/<key>`` whatever folder
     the publishing process was named. Raises ``RuntimeError`` like ``committed_venv``.
     """
     if named_install_state_dir() is None:
@@ -414,13 +414,13 @@ def own_install_state_dir(project_root: Path) -> Path:
 
 
 def committed_venv_under(project_root: Path, home: Path) -> Path | None:
-    """``own_state_committed_venv`` as a process started with ``HERMES_HOME=home`` would see it.
+    """``own_state_committed_venv`` as a process started with ``SYNAPSE_HOME=home`` would see it.
 
     A client that starts a daemon for a home asks this before it picks the daemon's interpreter:
     the daemon selects from that home's root, whatever home the client runs under. Raises
     ``RuntimeError`` like ``committed_venv``.
     """
-    state = get_default_hermes_root(home=home) / "installs" / install_key(project_root)
+    state = get_default_synapse_root(home=home) / "installs" / install_key(project_root)
     return _read_recorded_venv(state) or payload_venv(project_root)
 
 
@@ -544,7 +544,7 @@ def site_packages(venv: Path) -> Path:
 def site_import_paths(site_dir: Path) -> list[str]:
     """*site_dir* plus the paths its ``.pth`` files add, read as ``site.addsitedir`` reads them.
 
-    A Windows payload packs pure-Python SDKs into ``<pkg>.hpkg`` archives that ``_hermes_hpkg.pth``
+    A Windows payload packs pure-Python SDKs into ``<pkg>.hpkg`` archives that ``_synapse_hpkg.pth``
     puts on ``sys.path``, so their metadata is found only there. ``import`` lines never run here.
     """
     paths = [str(site_dir)]
@@ -661,7 +661,7 @@ def _skip_foreign_environment(project_root: Path, environment: Path, built: tupl
     import logging
 
     logging.getLogger(__name__).warning(
-        "%s; keeping this interpreter's own packages (start Hermes on Python %d.%d to use them)",
+        "%s; keeping this interpreter's own packages (start Synapse on Python %d.%d to use them)",
         mismatch, *built)
 
 
@@ -677,7 +677,7 @@ def _warn_publication_recovery_failure(project_root: Path, exc: RuntimeError) ->
     import logging
 
     logging.getLogger(__name__).warning(
-        "%s; continuing on the last committed dependency environment (run `hermes pm repair` to resolve)",
+        "%s; continuing on the last committed dependency environment (run `synapse pm repair` to resolve)",
         exc)
 
 
@@ -712,7 +712,7 @@ def activate_dependencies(project_root: Path) -> None:
     state = install_state_dir(project_root)
     # A folder a launcher named holds no selection of this process: nothing in it is read or replayed.
     if named_install_state_dir() is None and state.is_dir():
-        from hermes_cli.runtime_state import runtime_lock, recover_publication, lease_generation
+        from synapse_cli.runtime_state import runtime_lock, recover_publication, lease_generation
         # The lock's holder may be another profile's backend running a full dependency rebuild;
         # this process only reads the committed selection, so it proceeds without waiting rather
         # than leaving the backend unbound (see runtime_lock).
@@ -764,11 +764,11 @@ def activate_dependencies(project_root: Path) -> None:
                    *[entry for entry in sys.path if Path(entry).resolve() != selected.resolve()]]
     os.environ["PYTHONPATH"] = os.pathsep.join([str(project_root.resolve()), str(selected)])
     os.environ.pop("VIRTUAL_ENV", None)
-    # The venv's own `hermes`/`hermes-acp` console scripts are editable installs bound to
+    # The venv's own `synapse`/`synapse-acp` console scripts are editable installs bound to
     # the build-time source snapshot, not this checkout (#124627): a child that resolves
-    # `hermes` off PATH must hit the checkout's own launcher first, never the venv's copy.
+    # `synapse` off PATH must hit the checkout's own launcher first, never the venv's copy.
     # A sealed payload's launchers live in <payload>/bin instead.
-    directories = [payload_command_dir(project_root) or project_root.resolve() / ".hermes" / "bin"]
+    directories = [payload_command_dir(project_root) or project_root.resolve() / ".synapse" / "bin"]
     # A sealed payload's Windows venv redirectors never go on PATH: a shipped venv's still
     # names the build machine, and a generation built since names PM's writable Python copy,
     # which cannot start the package's executables (see venv_command).
@@ -781,8 +781,8 @@ def activate_dependencies(project_root: Path) -> None:
 
 
 # PATH as this process inherited it, kept before the first startup step that writes PATH: this
-# module's activate_dependencies() (Hermes's own command dirs), pm.install.activate() (tool dirs) or
-# a PATH line in a Hermes .env file (hermes_cli.env_loader).
+# module's activate_dependencies() (Synapse's own command dirs), pm.install.activate() (tool dirs) or
+# a PATH line in a Synapse .env file (synapse_cli.env_loader).
 _inherited_path: str | None = None
 
 
@@ -794,7 +794,7 @@ def remember_inherited_path() -> None:
 
 
 def inherited_path() -> str:
-    """PATH as this process inherited it, before startup put Hermes's own directories first: the
+    """PATH as this process inherited it, before startup put Synapse's own directories first: the
     PATH a new terminal starts from. PATH itself when startup never changed it."""
     return os.environ.get("PATH", "") if _inherited_path is None else _inherited_path
 
@@ -808,7 +808,7 @@ def activation_environment(project_root: Path) -> dict[str, str]:
     environment = committed_venv(project_root)
     env.pop("PYTHONHOME", None)
     env.pop("VIRTUAL_ENV", None)
-    # Nothing committed: the child's own hermes_bootstrap decides (a bare store Python refuses),
+    # Nothing committed: the child's own synapse_bootstrap decides (a bare store Python refuses),
     # rather than inheriting the pre-PM in-tree venv from here.
     env["PYTHONPATH"] = os.pathsep.join([str(project_root.resolve()),
                                          *([str(site_packages(environment))] if environment else [])])
@@ -817,14 +817,14 @@ def activation_environment(project_root: Path) -> dict[str, str]:
     # an activated shell and which checkout/profile that shell came from. Its
     # directory also holds activation_inputs_dir, the input-mtime stamps
     # `scripts/_activation.sh` compares against to decide staleness.
-    env["__HERMES_ACTIVATED"] = str(runtime_facts_path(project_root))
+    env["__SYNAPSE_ACTIVATED"] = str(runtime_facts_path(project_root))
     # The suite's interpreter (pm.testenv): an isolated side environment, so it
     # never appears on PYTHONPATH/PATH above. scripts/run_tests.sh reads it.
     from pm.testenv import testenv_python
 
     test_python = testenv_python(project_root)
     if test_python is not None:
-        env["__HERMES_TEST_PYTHON"] = str(test_python)
+        env["__SYNAPSE_TEST_PYTHON"] = str(test_python)
     return env
 
 

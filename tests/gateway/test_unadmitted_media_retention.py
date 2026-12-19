@@ -17,7 +17,7 @@ from tests.gateway.fixtures.storage_handles import storage_handle
 
 @pytest.fixture
 def home(tmp_path, monkeypatch):
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SYNAPSE_HOME', str(tmp_path))
     monkeypatch.setattr(media_module, '_last_sweep', {})
     monkeypatch.setattr(media_module, '_holds', {})
     return tmp_path

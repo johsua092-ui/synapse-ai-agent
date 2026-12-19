@@ -1,10 +1,10 @@
 /**
  * Desktop slash-command name resolution. The matching rule itself (case-insensitive, `_` and `-`
- * one character, exact registered spelling first) is `@hermes/shared/slash`'s, shared with the TUI;
+ * one character, exact registered spelling first) is `@synapse/shared/slash`'s, shared with the TUI;
  * this module layers the desktop's local alias table over it.
  */
 
-import { hyphenatedSlashName, lookupSlashName } from '@hermes/shared/slash'
+import { hyphenatedSlashName, lookupSlashName } from '@synapse/shared/slash'
 
 /** The leading command token of a typed line, lower-cased, with its slash: `/Goal x` -> `/goal`. */
 export function normalizeSlashCommand(command: string): string {

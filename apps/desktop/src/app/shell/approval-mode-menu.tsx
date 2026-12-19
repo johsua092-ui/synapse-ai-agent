@@ -105,7 +105,7 @@ export function useApprovalModeStatusbarItem(
   )
 
   // The shell (and this chip) mount before the gateway socket opens at boot, and a sync issued
-  // that early rejects with "Hermes gateway unavailable", leaving the chip on its optimistic
+  // that early rejects with "Synapse gateway unavailable", leaving the chip on its optimistic
   // 'smart' default until some later session event reconciles it. Gate on the open socket and
   // re-run when it opens (or a reconnect lands), the same way useStatusSnapshot does.
   const ownerOpen = useApprovalOwnerSync(owner, gatewayState === 'open', routeIdentity)

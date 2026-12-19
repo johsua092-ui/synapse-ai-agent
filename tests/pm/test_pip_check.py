@@ -103,13 +103,13 @@ def test_overrides_round_trip_as_requirement_lines(lock):
 
 
 def test_stdlib_fallback_reads_the_real_lock_like_tomllib(monkeypatch):
-    """The bootstrap runner may lack tomllib; its parser must agree on Hermes's own lock."""
+    """The bootstrap runner may lack tomllib; its parser must agree on Synapse's own lock."""
     with_tomllib = overridden_versions(REPO_LOCK)
     requirements = override_requirements(REPO_LOCK)
     monkeypatch.setitem(sys.modules, "tomllib", None)
     assert overridden_versions(REPO_LOCK) == with_tomllib
     assert override_requirements(REPO_LOCK) == requirements
-    assert with_tomllib, "Hermes's lock declares overrides; an empty read means the parser missed them"
+    assert with_tomllib, "Synapse's lock declares overrides; an empty read means the parser missed them"
 
 
 @pytest.fixture(scope="module")
@@ -123,7 +123,7 @@ def _shared_tool_store(_module_tool_store, monkeypatch):
     store, which each test's isolated home would otherwise download and unpack again; the
     module's first build still provisions it cold. Set before any project env is copied from
     ``os.environ``, so build children resolve the same store."""
-    monkeypatch.setenv("HERMES_RUNTIME_DIR", str(_module_tool_store))
+    monkeypatch.setenv("SYNAPSE_RUNTIME_DIR", str(_module_tool_store))
 
 
 @pytest.fixture
@@ -157,7 +157,7 @@ def _overridden_project(tmp_path, overridden, extra_wheels=(), extra_dependencie
     home.mkdir()
     env = {key: value for key, value in os.environ.items()
            if not key.startswith(("UV_", "PYTHON")) and key != "VIRTUAL_ENV"}
-    env.update(HOME=str(home), USERPROFILE=str(home), HERMES_HOME=str(home / ".hermes"),
+    env.update(HOME=str(home), USERPROFILE=str(home), SYNAPSE_HOME=str(home / ".synapse"),
                UV_CACHE_DIR=str(tmp_path / "cache"), UV_PYTHON=sys.executable, UV_OFFLINE="1")
     _run([uv, "lock", "--python", sys.executable], cwd=source, env=env)
     return source, env

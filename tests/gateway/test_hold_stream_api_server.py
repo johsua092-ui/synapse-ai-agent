@@ -28,9 +28,9 @@ def _sse(body):
 
 @pytest.mark.asyncio
 async def test_held_api_streams_carry_only_the_rewrite():
-    from hermes_cli import plugins
+    from synapse_cli import plugins
 
-    home = Path(os.environ["HERMES_HOME"])
+    home = Path(os.environ["SYNAPSE_HOME"])
     with FakeLLMServer(redactor_turn() + redactor_turn()) as srv:
         redactor_home(home, srv.base_url, hold=True)
         plugins._reset_plugin_managers_for_tests()

@@ -184,7 +184,7 @@
   display: none;
 }
 
-/* Hermes Market's profile scope (HADESK-624) rides the H1 row, governing every tab below it. The
+/* Synapse Market's profile scope (HADESK-624) rides the H1 row, governing every tab below it. The
    pane, not the window, decides when it stacks: past a narrow column the scope drops under the
    description, left-aligned, so the title and its copy keep full width. */
 @container portal-header (max-width: 680px) {

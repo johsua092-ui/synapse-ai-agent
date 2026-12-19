@@ -1,4 +1,4 @@
-import { REASONING_EFFORTS, type ReasoningEffort } from '@hermes/shared'
+import { REASONING_EFFORTS, type ReasoningEffort } from '@synapse/shared'
 
 import {
   DropdownMenuItem,
@@ -15,7 +15,7 @@ import { useI18n } from '@/i18n'
 import { contextBudgetLabel } from '@/lib/context-variant'
 import { isThinkingEnabled, reasoningEffortClamp, resolveReasoningEffort } from '@/lib/reasoning-effort'
 
-// Hermes' real reasoning levels live in lib/reasoning-effort; `none` is owned
+// Synapse' real reasoning levels live in lib/reasoning-effort; `none` is owned
 // by the Thinking toggle, not the radio.
 
 /** The radio's levels: only the model's declared ones when it declares any

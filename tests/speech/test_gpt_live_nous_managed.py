@@ -14,8 +14,8 @@ import urllib.error
 
 import pytest
 
-from hermes_cli import nous_account
-from hermes_cli.nous_account import NousPortalAccountInfo
+from synapse_cli import nous_account
+from synapse_cli.nous_account import NousPortalAccountInfo
 from speech.voice import live, live_auth, live_engines, live_policy
 from speech.voice.live_engines import (LiveSessionRequest, create_live_session, release_live_session,
                                        resolve_voice_live_status)
@@ -57,8 +57,8 @@ class _SdpAnswer(_Resp):
 def creds(monkeypatch):
     """Which GPT-Live credentials the profile holds: the ChatGPT sign-in, an OpenAI key, and a Nous
     account (``paid``: entitled to the tool gateway; ``free``: signed in without paid access)."""
-    from hermes_cli import auth_codex
-    from hermes_cli.auth_constants import AuthError
+    from synapse_cli import auth_codex
+    from synapse_cli.auth_constants import AuthError
     from tools import tool_backend_helpers
 
     state = type("Creds", (), {"api_key": "", "signed_in": False, "nous": None})()
@@ -235,12 +235,12 @@ def test_release_never_reaches_the_gateway_for_a_session_it_did_not_open(creds, 
 def test_another_profile_cannot_release_the_session(creds, gateway, monkeypatch, tmp_path):
     creds.nous = "paid"
     _use_config(monkeypatch, {"voice_chat_mode": "gpt-live"})
-    monkeypatch.setattr(live, "get_hermes_home", lambda: tmp_path / "a")
+    monkeypatch.setattr(live, "get_synapse_home", lambda: tmp_path / "a")
     release_id = create_live_session(LiveSessionRequest(engine="gpt-live", sdp="v=0 offer"))["release_id"]
 
-    monkeypatch.setattr(live, "get_hermes_home", lambda: tmp_path / "b")
+    monkeypatch.setattr(live, "get_synapse_home", lambda: tmp_path / "b")
     assert release_live_session("gpt-live", release_id) == {"outcome": "unknown", "usage": None}
-    monkeypatch.setattr(live, "get_hermes_home", lambda: tmp_path / "a")
+    monkeypatch.setattr(live, "get_synapse_home", lambda: tmp_path / "a")
     assert release_live_session("gpt-live", release_id)["outcome"] == "confirmed"
     assert [r["url"] for r in gateway.seen if r["url"].endswith("/close")] == [
         f"{GATEWAY}/v1/live/sessions/olg_123/close"]
@@ -483,7 +483,7 @@ def _expired_refreshable_login(monkeypatch, *, paid=True, refresh_token="rt-1"):
     token = f"{part({'alg': 'none'})}.{part({'sub': 'u1', 'paid_access': paid, 'exp': int(_time.time()) - 600})}.sig"
     state = {"access_token": token, "expires_at": "2020-01-01T00:00:00+00:00", "portal_base_url": "https://portal.test",
              **({"refresh_token": refresh_token} if refresh_token else {})}
-    monkeypatch.setattr("hermes_cli.auth.get_provider_auth_state", lambda _provider: state)
+    monkeypatch.setattr("synapse_cli.auth.get_provider_auth_state", lambda _provider: state)
     monkeypatch.setattr(nous_account, "local_nous_portal_account_info", _LOCAL_ACCOUNT)
     nous_account.reset_nous_portal_account_info_cache()
 
@@ -560,8 +560,8 @@ def test_one_login_reads_the_same_for_managed_stt_and_gpt_live(creds, monkeypatc
     def offline(*_a, **_kw):
         raise RuntimeError("the portal is unreachable")
 
-    monkeypatch.setattr("hermes_cli.auth.get_provider_auth_state", lambda _provider: state)
-    monkeypatch.setattr("hermes_cli.auth.resolve_nous_access_token", offline)
+    monkeypatch.setattr("synapse_cli.auth.get_provider_auth_state", lambda _provider: state)
+    monkeypatch.setattr("synapse_cli.auth.resolve_nous_access_token", offline)
     monkeypatch.setattr(nous_account, "_fetch_nous_account_info", offline)
     monkeypatch.setattr(nous_account, "get_nous_portal_account_info", _GET_ACCOUNT)
     monkeypatch.setattr(nous_account, "local_nous_portal_account_info", _LOCAL_ACCOUNT)
@@ -593,8 +593,8 @@ def test_an_expired_free_pool_login_keeps_managed_stt_but_not_gpt_live(creds, mo
     def offline(*_a, **_kw):
         raise AssertionError("a readiness read must not refresh or fetch")
 
-    monkeypatch.setattr("hermes_cli.auth.get_provider_auth_state", lambda _provider: state)
-    monkeypatch.setattr("hermes_cli.auth.resolve_nous_access_token", offline)
+    monkeypatch.setattr("synapse_cli.auth.get_provider_auth_state", lambda _provider: state)
+    monkeypatch.setattr("synapse_cli.auth.resolve_nous_access_token", offline)
     monkeypatch.setattr(nous_account, "_fetch_nous_account_info", offline)
     monkeypatch.setattr(nous_account, "get_nous_portal_account_info", _GET_ACCOUNT)
     monkeypatch.setattr(nous_account, "local_nous_portal_account_info", _LOCAL_ACCOUNT)

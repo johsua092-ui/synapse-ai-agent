@@ -80,7 +80,7 @@ export const IA_ACTIONS = {
   interface_mode: ['simple', 'advanced'],
   // Chats sidebar messaging-source filter and platform-icon tooltip (HADESK-611).
   messaging_filter: ['hidden', 'shown', 'tooltip_shown'],
-  // The check-in on a newcomer's landing ("How's Hermes going so far?"): the answer, Dismiss, its
+  // The check-in on a newcomer's landing ("How's Synapse going so far?"): the answer, Dismiss, its
   // return from the tray, and which suggestion was taken.
   check_in: ['going_well', 'could_be_better', 'dismissed', 'reopened', 'try_video', 'try_weekly', 'open_tour'],
   // The developer-view offer in a chat about code: offered, previewed (hover or focus), turned on, or
@@ -104,7 +104,7 @@ export const IA_ACTIONS = {
   // A newcomer's first result: this window could first run a message, their first message, the first
   // chat a task of theirs finished in, and the first routine result to reach an empty Inbox.
   first_result: ['instance_ready', 'message', 'task_finished', 'proactive'],
-  // The first routine saved where there were none, and the first skill Hermes saved for them.
+  // The first routine saved where there were none, and the first skill Synapse saved for them.
   sticking: ['first_routine', 'first_skill'],
   // The desktop update: its toast offered or opened (its ✕ is already `notice_dismissed` friction),
   // then each machine's apply started, finished, left to a manual step, or failed; and a Webapp tab's

@@ -8,7 +8,7 @@ flagged but loaded), empty/unreadable, skipped by the containment check, or supp
 is free of cache impact.
 
 Approximations (the manifest re-derives, it does not re-render): the truncation check sizes the raw
-``## label`` section, so a .hermes.md whose YAML frontmatter the builder strips can read a few chars larger
+``## label`` section, so a .synapse.md whose YAML frontmatter the builder strips can read a few chars larger
 here, and the AGENTS.md directory-chain cap (applied to the merged chain after per-file caps) is not modelled.
 """
 
@@ -31,7 +31,7 @@ _STATUS_DISPLAY = {
     "empty": ("○", "not loaded — empty file"),
     "unreadable": ("✗", "not loaded — could not be read"),
     "skipped": ("✗", "not loaded — resolves outside the project or to a protected file"),
-    "suppressed": ("○", "not loaded — cwd fell back to the Hermes install tree"),
+    "suppressed": ("○", "not loaded — cwd fell back to the Synapse install tree"),
 }
 
 
@@ -62,7 +62,7 @@ def list_context_file_sources(
     cwd: Optional[str] = None, context_length: Optional[int] = None, allow_install_tree_fallback: bool = False,
     home_override: Path | None = None, skip_soul: bool = False,
 ) -> list[dict[str, Any]]:
-    """One dict per context file Hermes considered, in the builder's priority order.
+    """One dict per context file Synapse considered, in the builder's priority order.
 
     Same signature semantics as ``build_context_files_prompt`` (``cwd=None`` → launch dir, install-tree guard
     unless *allow_install_tree_fallback*). Keys: ``label``, ``path``, ``chars``, ``est_tokens``, ``loaded``
@@ -89,7 +89,7 @@ def list_context_file_sources(
         sources.append(_entry(label, path, content, status))
 
     if not skip_soul:
-        home = Path(home_override) if home_override is not None else _pb.get_hermes_home()
+        home = Path(home_override) if home_override is not None else _pb.get_synapse_home()
         soul_path = home / "SOUL.md"
         if _pb._exists_or_denied(soul_path):
             content = _pb._read_context_file(soul_path) or ""  # None only with a containment root

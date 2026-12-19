@@ -1,4 +1,4 @@
-import type { SessionInfo } from '@/types/hermes'
+import type { SessionInfo } from '@/types/synapse'
 
 // Per sidebar slice, per saved gateway: the rows of the last answer that covered it. In memory only.
 const latest = new Map<string, Map<string, SessionInfo[]>>()

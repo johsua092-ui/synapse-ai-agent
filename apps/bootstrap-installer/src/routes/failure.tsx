@@ -29,7 +29,7 @@ export default function Failure({ bootstrap }: FailureProps) {
   const isUpdate = mode === 'update'
 
   return (
-    <div className="hermes-fade-in flex h-full flex-col items-center justify-center gap-6 px-12 py-10">
+    <div className="synapse-fade-in flex h-full flex-col items-center justify-center gap-6 px-12 py-10">
       <div className="w-full max-w-2xl min-w-0 text-center">
         <Wing className="mb-6" />
 

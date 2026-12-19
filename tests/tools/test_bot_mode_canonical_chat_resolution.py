@@ -24,7 +24,7 @@ mint on ambiguity. Post-#92129 the contract is name-as-identity:
 What is pinned here is the Python layer the desktop relies on. The desktop
 click/create flow itself (plugin.js), and group ROOM member-session lifecycle
 (#90005's original surface), live in Electron JS and are covered by
-apps/desktop/src/plugins/hermes-bots/canonical-chat-registry.test.ts; here we pin the DB/RPC algebra
+apps/desktop/src/plugins/synapse-bots/canonical-chat-registry.test.ts; here we pin the DB/RPC algebra
 those flows depend on, including a Python re-enactment of the #90005 and
 #92692 shapes at the registry layer.
 """
@@ -49,7 +49,7 @@ CANON = "Bot Chat"
 
 @pytest.fixture
 def home(tmp_path, monkeypatch):
-    """Temp HERMES_HOME so the gateway resolvers read a throwaway state.db.
+    """Temp SYNAPSE_HOME so the gateway resolvers read a throwaway state.db.
 
     ``session.list`` reaches the DB through the gateway's shared launch
     handle (``srv._get_db``), which is bound at process launch — so, like
@@ -57,9 +57,9 @@ def home(tmp_path, monkeypatch):
     DB directly. ``profiles.list`` reads each profile dir's state.db itself
     and only needs the env override.
     """
-    h = tmp_path / ".hermes"
+    h = tmp_path / ".synapse"
     h.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(h))
+    monkeypatch.setenv("SYNAPSE_HOME", str(h))
 
     from persistence_assembly import open_persistence, profile_scope
 

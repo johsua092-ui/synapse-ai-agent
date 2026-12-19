@@ -4,7 +4,7 @@ repo: https://github.com/PhiBao/manyhands
 sha: bc5ec1cb57bb26a133f7967bd06dee6441409544
 version: "0.6.0"
 description: >-
-  Identity, memory and permissions for every person who talks to one Hermes bot. A gateway is a
+  Identity, memory and permissions for every person who talks to one Synapse bot. A gateway is a
   single-operator agent: the platform already carries sender_id and platform into every turn and
   nothing acts on it, so everybody in a group or a household shares the same memory, the same tools
   and the same approval authority. manyhands acts on it. Roles (owner, member, guest, blocked) are
@@ -15,7 +15,7 @@ description: >-
   expired on silence — only a human typing the slash command can approve, and nobody can approve
   their own ask. The operator's own MEMORY.md and USER.md blocks are withheld from everybody else's
   system prompt and replaced with a card about that person, because "everyone gets their own
-  Hermes" has to include not handing a stranger your notes; each person also gets their own facts,
+  Synapse" has to include not handing a stranger your notes; each person also gets their own facts,
   their own token budget, and `/many pause`. Six tools (whoami, people, remember, recall, share,
   audit — `people` is read-only: a roster change is a human-typed verb, never a tool call) and `/many`
   (roster, invite, claim, add, role, tools, budget, audit, approve, deny, pause) whose owner-only verbs stay
@@ -42,7 +42,7 @@ description: >-
 maintainer: PhiBao
 tier: community
 category: tools
-requires_hermes: ">=0.23.0"
+requires_synapse: ">=0.23.0"
 docs_url: https://github.com/PhiBao/manyhands#readme
 image: https://raw.githubusercontent.com/PhiBao/manyhands/bc5ec1cb57bb26a133f7967bd06dee6441409544/docs/approval.png
 screenshots:
@@ -53,7 +53,7 @@ known_issues:
   - "Identity is only as good as the platform event, and a call that carries none fails closed: a session that never had a human turn on it, a subagent, and a tool called from inside `execute_code` (the host passes an empty session id there) all get the guest allowlist rather than the owner's. Set `unknown_session_policy: operator` if every caller on your machine is trusted. Machine-generated turns are recognised by a marker AND the absence of a sender, so a cron prompt is the operator's while a guest who types `[cron]` stays a guest."
   - "DM routing is Telegram-shaped: a private chat id is the user id, so the approval prompt reaches that chat. Other platforms need their own DM resolution; the prompt fails closed there rather than guessing, which means asks are denied until a code is minted another way."
   - "The operator's own memory is withheld by removing the two built-in block titles (MEMORY, USER PROFILE). A block rendered by a third-party memory provider is not removed, so run manyhands without one if that matters to you."
-  - "A plugin escalation cannot use Hermes's approval-transport seam: request_tool_approval routes it through _ACTION_GATE, which is built with transport=False. manyhands parks and DMs the ask itself and leaves the registered transport to the dangerous-command prompts that do consult it."
+  - "A plugin escalation cannot use Synapse's approval-transport seam: request_tool_approval routes it through _ACTION_GATE, which is built with transport=False. manyhands parks and DMs the ask itself and leaves the registered transport to the dangerous-command prompts that do consult it."
   - "The approval prompt arrives as a plugin-triggered turn in the owner's chat (inject_gateway_message), so each prompt costs one turn in that conversation; keep approval_timeout_s honest so a stale code cannot sit there long."
 capabilities:
   provides_tools:

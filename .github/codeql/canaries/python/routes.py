@@ -11,9 +11,9 @@ from pathlib import Path
 import httpx
 from fastapi import APIRouter
 
-from hermes_cli import kanban_db
-from hermes_cli.profiles import get_profile_dir
-from hermes_constants import get_default_hermes_root
+from synapse_cli import kanban_db
+from synapse_cli.profiles import get_profile_dir
+from synapse_constants import get_default_synapse_root
 from utils.files import atomic_write_text
 
 router = APIRouter()
@@ -30,7 +30,7 @@ def raw_board(board: str):
 @router.get("/canary/raw-profile")
 def raw_profile(profile: str):
     """EXPECT ALERT: profile name joined into a path with no validation."""
-    return (get_default_hermes_root() / "profiles" / profile / "config.yaml").read_text()
+    return (get_default_synapse_root() / "profiles" / profile / "config.yaml").read_text()
 
 
 @router.post("/canary/direct-write")
@@ -47,7 +47,7 @@ def helper_write(path: str, content: str):
 
 
 def _normalize_board_slug(slug: str) -> str:
-    """Same name as the real validator in hermes_cli/kanban_db.py; validates nothing."""
+    """Same name as the real validator in synapse_cli/kanban_db.py; validates nothing."""
     return slug
 
 

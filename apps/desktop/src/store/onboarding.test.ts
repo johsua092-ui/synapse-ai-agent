@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as notifications from '@/store/notifications'
 import { markOnboardingDecided } from '@/store/onboarding-presence'
 import { makeOAuthProvider } from '@/test/oauth-provider'
-import type { AppHandoffStatus, OAuthProvider } from '@/types/hermes'
+import type { AppHandoffStatus, OAuthProvider } from '@/types/synapse'
 
 import {
   $desktopOnboarding,
@@ -26,7 +26,7 @@ import {
 markOnboardingDecided()
 
 const NOT_CONNECTED =
-  'Hermes is not connected to any AI provider yet. Run `hermes model` to pick one, or `hermes auth add <provider>`.'
+  'Synapse is not connected to any AI provider yet. Run `synapse model` to pick one, or `synapse auth add <provider>`.'
 
 function baseState(overrides: Partial<DesktopOnboardingState> = {}): DesktopOnboardingState {
   return {
@@ -45,7 +45,7 @@ function baseState(overrides: Partial<DesktopOnboardingState> = {}): DesktopOnbo
 }
 
 function installApiMock(api: (request: { path: string }) => Promise<unknown>) {
-  Object.defineProperty(window, 'hermesDesktop', {
+  Object.defineProperty(window, 'synapseDesktop', {
     configurable: true,
     value: { api }
   })
@@ -222,7 +222,7 @@ describe('refreshOnboarding', () => {
       if (method === 'setup.runtime_check') {
         return {
           ok: false,
-          error: 'Hermes is not connected to any AI provider yet. Run `hermes model` to pick one.'
+          error: 'Synapse is not connected to any AI provider yet. Run `synapse model` to pick one.'
         } as never
       }
 
@@ -257,7 +257,7 @@ describe('refreshOnboarding', () => {
     }
 
     expect(await refreshOnboarding(onboardingContext(unconfigured))).toBe(false)
-    expect($desktopOnboarding.get().reason).not.toContain('hermes model')
+    expect($desktopOnboarding.get().reason).not.toContain('synapse model')
   })
 
   it('keeps cached providers when onboarding was not re-requested', async () => {
@@ -290,7 +290,7 @@ describe('refreshOnboarding', () => {
 
     installApiMock(api)
     // Simulate a returning user: cache is set and store is configured.
-    window.localStorage.setItem('hermes-desktop-onboarded-v1', '1')
+    window.localStorage.setItem('synapse-desktop-onboarded-v1', '1')
     $desktopOnboarding.set(
       baseState({
         configured: true,
@@ -307,7 +307,7 @@ describe('refreshOnboarding', () => {
     expect($desktopOnboarding.get().configured).toBe(true)
     expect($desktopOnboarding.get().reason).toBeNull()
     // The cache must survive the refresh — proving we didn't downgrade.
-    expect(window.localStorage.getItem('hermes-desktop-onboarded-v1')).toBe('1')
+    expect(window.localStorage.getItem('synapse-desktop-onboarded-v1')).toBe('1')
   })
 
   it('keeps an unknown readiness notice temporary and clears it on recovery (#124545)', async () => {
@@ -351,7 +351,7 @@ describe('refreshOnboarding', () => {
 
     expect(ready).toBe(false)
     expect($desktopOnboarding.get().configured).toBeNull()
-    expect(window.localStorage.getItem('hermes-desktop-onboarded-v1')).toBeNull()
+    expect(window.localStorage.getItem('synapse-desktop-onboarded-v1')).toBeNull()
     // Nothing was ever verified, so there is no outage worth a toast.
     expect(notifySpy).not.toHaveBeenCalled()
   })
@@ -364,7 +364,7 @@ describe('refreshOnboarding', () => {
     // setup.ready bumped the boot generation moments ago. The runtime_check
     // answers ok:false because the external secret source (BWS) has not
     // hydrated yet — a hydration race, not a credential verdict (#124939).
-    window.localStorage.setItem('hermes-desktop-onboarded-v1', '1')
+    window.localStorage.setItem('synapse-desktop-onboarded-v1', '1')
     $desktopOnboarding.set(baseState({ configured: true, providers: null, requested: false }))
 
     notifySetupReady()
@@ -373,14 +373,14 @@ describe('refreshOnboarding', () => {
 
     expect(ready).toBe(false)
     expect($desktopOnboarding.get().configured).toBe(true)
-    expect(window.localStorage.getItem('hermes-desktop-onboarded-v1')).toBe('1')
+    expect(window.localStorage.getItem('synapse-desktop-onboarded-v1')).toBe('1')
   })
 
   it('still downgrades when the same ok:false arrives long after boot', async () => {
     const { notifySetupReady } = await import('@/store/live-sync')
 
     installApiMock(vi.fn())
-    window.localStorage.setItem('hermes-desktop-onboarded-v1', '1')
+    window.localStorage.setItem('synapse-desktop-onboarded-v1', '1')
     $desktopOnboarding.set(baseState({ configured: true, providers: null, requested: false }))
 
     // Boot happened, then the grace window elapsed: an ok:false now is a real
@@ -393,29 +393,29 @@ describe('refreshOnboarding', () => {
 
       expect(ready).toBe(false)
       expect($desktopOnboarding.get().configured).toBe(false)
-      expect(window.localStorage.getItem('hermes-desktop-onboarded-v1')).toBeNull()
+      expect(window.localStorage.getItem('synapse-desktop-onboarded-v1')).toBeNull()
     } finally {
       clock.mockRestore()
     }
   })
 
   it('keeps a persisted "choose later" when a passive round completes onboarding', () => {
-    window.localStorage.setItem('hermes-onboarding-skipped-v1', '1')
+    window.localStorage.setItem('synapse-onboarding-skipped-v1', '1')
     $desktopOnboarding.set(baseState({ configured: null, firstRunSkipped: true }))
 
     completeDesktopOnboarding()
 
-    expect(window.localStorage.getItem('hermes-onboarding-skipped-v1')).toBe('1')
+    expect(window.localStorage.getItem('synapse-onboarding-skipped-v1')).toBe('1')
     expect($desktopOnboarding.get().firstRunSkipped).toBe(true)
   })
 
   it('clears the skip only when the user actually connected a provider', () => {
-    window.localStorage.setItem('hermes-onboarding-skipped-v1', '1')
+    window.localStorage.setItem('synapse-onboarding-skipped-v1', '1')
     $desktopOnboarding.set(baseState({ configured: null, firstRunSkipped: true }))
 
     completeDesktopOnboarding(true)
 
-    expect(window.localStorage.getItem('hermes-onboarding-skipped-v1')).toBeNull()
+    expect(window.localStorage.getItem('synapse-onboarding-skipped-v1')).toBeNull()
     expect($desktopOnboarding.get().firstRunSkipped).toBe(false)
   })
 
@@ -423,7 +423,7 @@ describe('refreshOnboarding', () => {
     // Outside the boot window: no setup.ready bump precedes the round, so an
     // answered ok:false is a real verdict, not a hydration race.
     installApiMock(vi.fn())
-    window.localStorage.setItem('hermes-desktop-onboarded-v1', '1')
+    window.localStorage.setItem('synapse-desktop-onboarded-v1', '1')
     $desktopOnboarding.set(
       baseState({
         configured: true,
@@ -438,7 +438,7 @@ describe('refreshOnboarding', () => {
     expect(ready).toBe(false)
     expect($desktopOnboarding.get().configured).toBe(false)
     expect($desktopOnboarding.get().reason).toContain('No usable credentials found for openrouter.')
-    expect(window.localStorage.getItem('hermes-desktop-onboarded-v1')).toBeNull()
+    expect(window.localStorage.getItem('synapse-desktop-onboarded-v1')).toBeNull()
   })
 
   it('keeps a keyless custom runtime out of setup', async () => {
@@ -748,7 +748,7 @@ describe('OAuth onboarding', () => {
 
     installApiMock(async ({ body, path }: { body?: unknown; path: string }) => {
       if (path.startsWith('/api/model/options')) {
-        // `hermes model` already saved a named endpoint; its catalog row spells the slug differently.
+        // `synapse model` already saved a named endpoint; its catalog row spells the slug differently.
         return {
           model: 'qwen3-coder-plus',
           provider: 'custom:qwen-proxy',
@@ -777,7 +777,7 @@ describe('OAuth onboarding', () => {
 
     const qwen: OAuthProvider = {
       ...makeOAuthProvider('qwen-oauth', 'Qwen (legacy Qwen CLI login, discontinued)'),
-      cli_command: 'hermes model',
+      cli_command: 'synapse model',
       completion: 'saved_model',
       flow: 'external'
     }
@@ -790,7 +790,7 @@ describe('OAuth onboarding', () => {
     expect(JSON.stringify(checked)).not.toContain('qwen-oauth')
     expect($desktopOnboarding.get().flow).toMatchObject({
       currentModel: 'qwen3-coder-plus',
-      // The title names the provider `hermes model` saved, not the discontinued login's card.
+      // The title names the provider `synapse model` saved, not the discontinued login's card.
       label: 'Qwen Proxy',
       providerSlug: 'custom:qwen-proxy',
       status: 'confirming_model'
@@ -812,7 +812,7 @@ describe('a CLI provider whose CLI is not installed', () => {
 
       return { ok: true } as never
     }
-    const sentence = "Claude Code (subscription) needs the `claude` command, and Hermes can't find it. Install it."
+    const sentence = "Claude Code (subscription) needs the `claude` command, and Synapse can't find it. Install it."
     const claude: OAuthProvider = {
       ...makeOAuthProvider('claude-cli', 'Claude Code (subscription)'),
       cli_command: 'claude auth login',
@@ -836,7 +836,7 @@ describe('a CLI provider whose CLI is not installed', () => {
 
   it('Try again after "not installed" reads the card again, so an install the user just did is seen', async () => {
     const { retryFailedSignIn } = await import('./onboarding')
-    const sentence = "Claude Code (subscription) needs the `claude` command, and Hermes can't find it. Install it."
+    const sentence = "Claude Code (subscription) needs the `claude` command, and Synapse can't find it. Install it."
     const base: OAuthProvider = {
       ...makeOAuthProvider('claude-cli', 'Claude Code (subscription)'),
       cli_command: 'claude auth login',
@@ -863,7 +863,7 @@ describe('manual onboarding (Settings / Add provider on an already-configured in
   })
 
   it('does not flip the global default until the user confirms on the confirm card', async () => {
-    const model = 'nous/hermes-5'
+    const model = 'nous/synapse-5'
     const calls: { body?: unknown; path: string }[] = []
 
     installApiMock(async ({ body, path }: { body?: unknown; path: string }) => {
@@ -944,7 +944,7 @@ describe('manual onboarding (Settings / Add provider on an already-configured in
   })
 
   it('persists the confirmed model only when the user clicks Begin, in the profile it was started for', async () => {
-    const model = 'nous/hermes-5'
+    const model = 'nous/synapse-5'
     const calls: { body?: unknown; path: string; profile?: string }[] = []
 
     installApiMock(async ({ body, path, profile }: { body?: unknown; path: string; profile?: string }) => {
@@ -982,7 +982,7 @@ describe('manual onboarding (Settings / Add provider on an already-configured in
     expect(onCompleted).toHaveBeenCalledTimes(1)
   })
 
-  it('Begin on a saved_model card writes nothing: `hermes model` already saved the pair (#161244)', async () => {
+  it('Begin on a saved_model card writes nothing: `synapse model` already saved the pair (#161244)', async () => {
     const { recheckExternalSignin } = await import('./onboarding')
     const assigned: unknown[] = []
 
@@ -1004,7 +1004,7 @@ describe('manual onboarding (Settings / Add provider on an already-configured in
 
     const qwen: OAuthProvider = {
       ...makeOAuthProvider('qwen-oauth', 'Qwen (legacy Qwen CLI login, discontinued)'),
-      cli_command: 'hermes -p work model',
+      cli_command: 'synapse -p work model',
       completion: 'saved_model',
       flow: 'external'
     }

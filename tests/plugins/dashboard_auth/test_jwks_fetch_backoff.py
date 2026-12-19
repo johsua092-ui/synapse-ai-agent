@@ -21,7 +21,7 @@ from jwt.algorithms import RSAAlgorithm
 
 import plugins.dashboard_auth._shared as shared
 import plugins.dashboard_auth.nous as nous_plugin
-from hermes_cli.dashboard_auth import ProviderError
+from synapse_cli.dashboard_auth import ProviderError
 
 _INSTANCE = "backoff-instance"
 _KID = "portal-k1"

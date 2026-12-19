@@ -3,8 +3,8 @@
 Resolves each target (a profile on this install, an agent on a registered peer gateway, or one
 on another Desktop-connected machine), writes the DM file and starts the background runner whose
 completion notification carries the reply. Transports:
-local → ``hermes -p <name> chat --in ~ -c "Bot Chat" --create-if-missing -Q
---query-file <tmp>``; peer → ``hermes peer dm <peer>[/<name>] < <tmp>``; both via
+local → ``synapse -p <name> chat --in ~ -c "Bot Chat" --create-if-missing -Q
+--query-file <tmp>``; peer → ``synapse peer dm <peer>[/<name>] < <tmp>``; both via
 ``terminal_tool(background=True, notify_on_complete=True)``.
 """
 
@@ -28,7 +28,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 # Top-level imports stay stdlib-only: this module also runs directly as the background
-# delivery runner (``python bot_mode_dm.py --run-delivery …``); Hermes helpers import lazily.
+# delivery runner (``python bot_mode_dm.py --run-delivery …``); Synapse helpers import lazily.
 
 logger = logging.getLogger(__name__)
 
@@ -40,26 +40,26 @@ MESSAGE_MAX_CHARS = 16000
 REPLY_COMPLETION_CHARS = MESSAGE_MAX_CHARS + 2000
 # A runner owns and removes each DM file; this bounds residual plaintext lifetime if
 # the machine dies between spawn ack and the runner's finally.
-_DM_DIR_NAME = "hermes-dm"
+_DM_DIR_NAME = "synapse-dm"
 _DM_STALE_SECONDS = 24 * 60 * 60
 _LIVE_WAIT_SECONDS = 300
 # A live owner may run a turn past one wait window, but each waiting runner holds ~46 MB and the
 # sender's notify slot: past this the runner reports pending (do not resend) and exits.
 _LIVE_WAIT_MAX_SECONDS = 30 * 60
 
-# '<peer>/<agent>' — peer names are lowercase (``hermes peer`` normalizes them).
+# '<peer>/<agent>' — peer names are lowercase (``synapse peer`` normalizes them).
 _PEER_TARGET_RE = re.compile(r"^([a-z0-9][a-z0-9_-]{0,63})/([a-zA-Z0-9][a-zA-Z0-9_-]{0,63})$")
 # Same shape as ``bots.relay._HANDLE_RE`` (kept local: see import note above).
 _LOCAL_TARGET_RE = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$")
 
 
 def _default_home() -> str:
-    from hermes_constants import get_process_hermes_home
-    return str(get_process_hermes_home())
+    from synapse_constants import get_process_synapse_home
+    return str(get_process_synapse_home())
 
 
 def _resolve_local_name(target: str, roster: list[str], root: Path | None = None) -> Optional[str]:
-    """Map a target to a local profile FOLDER id: 'hermes' → 'default' unless a real 'hermes'
+    """Map a target to a local profile FOLDER id: 'synapse' → 'default' unless a real 'synapse'
     profile holds that handle (``_profile_for_handle``); an exact folder id
     (case-insensitive); else — when ``root`` is given — a friendly name or its Desktop @-slug
     (profile.yaml ``display_name`` / Bot Mode title: 'Scribe', '@scribe', 'Dr. Foo' → 'foo').
@@ -129,7 +129,7 @@ def _dispatch(raw_target: str, content: str, sender: Sender, *, wake: Any) -> st
     back: ``"notify"`` (a tracked runner whose completion wakes the sender), ``"none"`` (notify-only:
     nothing waits), or a list collecting the runner commands one fan-out runner joins."""
     from bots.roster_probe import _handle, _profile_name as _self_profile_name
-    from bots.relay import _hermes_cli
+    from bots.relay import _synapse_cli
 
     root, me, roster_homes, peers = sender.root, sender.me, sender.roster_homes, sender.peers
     roster = list(roster_homes)
@@ -160,21 +160,21 @@ def _dispatch(raw_target: str, content: str, sender: Sender, *, wake: Any) -> st
         # A peer dm crosses installs: qualify the id with this host so the peer's own '<me>' stays distinct.
         from agent.turn_author import bot_author_id, local_origin
         peer_author = {**author, "id": bot_author_id(me, local_origin())}
-        # Pin the registry-owning profile: `hermes peer` resolves bot_peers via the profile-scoped
+        # Pin the registry-owning profile: `synapse peer` resolves bot_peers via the profile-scoped
         # load_config(), while the roster above reads the machine-root config — the CLI must run
         # in that same profile or a secondary-profile bot sees an empty registry.
         # The delivery runs in a background service context whose PATH lacks the gateway's
-        # venv bin dir, so a bare "hermes" resolves to a system install and dies on import
-        # under the wrong interpreter (#108628). _hermes_cli pins the entrypoint beside
+        # venv bin dir, so a bare "synapse" resolves to a system install and dies on import
+        # under the wrong interpreter (#108628). _synapse_cli pins the entrypoint beside
         # this interpreter; _local_delivery_home matches argv[0] by basename,
         # so the absolute path stays compatible.
-        return _start_delivery([_hermes_cli(), "-p", _self_profile_name(root), "peer", "dm", dm_target], content,
+        return _start_delivery([_synapse_cli(), "-p", _self_profile_name(root), "peer", "dm", dm_target], content,
                                f"@{peer_profile or peer_name} on peer '{peer_name}'", stdin_file=True,
                                author=peer_author, **delivery)
 
-    # A connection-qualified target ('hermes@mini') names a relay row outright; it is the form the relay itself
+    # A connection-qualified target ('synapse@mini') names a relay row outright; it is the form the relay itself
     # hands out for a colliding row, and stamps on replies. Resolved locally first, a local bot whose friendly
-    # name slugs to 'hermes-mini' captured it. An '@' name no connection answers to still resolves locally.
+    # name slugs to 'synapse-mini' captured it. An '@' name no connection answers to still resolves locally.
     if "@" in raw_target.strip().lstrip("@"):
         # The sender's own relay folder, as below: the default's would relay a named bot's DM as the default.
         relayed = _try_relay_delivery(Path(sender.home), raw_target, content, me, **delivery)
@@ -204,7 +204,7 @@ def _dispatch(raw_target: str, content: str, sender: Sender, *, wake: Any) -> st
                     "to them: put your reply in it instead of messaging them. Do not retry.")
     # Local teammates are admitted through the profile authority; the argv only names the
     # profile for the runner's home lookup and is never executed.
-    return _start_delivery([_hermes_cli(), "-p", resolved], content, f"@{_handle(resolved, roster)}",
+    return _start_delivery([_synapse_cli(), "-p", resolved], content, f"@{_handle(resolved, roster)}",
                            stdin_file=False, profile_home=roster_homes[resolved], author=author, **delivery)
 
 
@@ -215,7 +215,7 @@ def _try_relay_delivery(root: Path, raw_target: str, content: str, me: str, *,
     to drain; a background waiter is spawned immediately so the relayed reply wakes
     the sender through the standard completion-notification path."""
     try:
-        from bots.roster_probe import _handle, _hermes_root, _roster, local_taken_forms
+        from bots.roster_probe import _handle, _synapse_root, _roster, local_taken_forms
         from bots.relay import (
             EnvelopeRefusedError, enqueue_envelope, read_remote_roster, remote_target_forms,
             remote_target_matches, resolve_remote_target, waiter_command,
@@ -242,7 +242,7 @@ def _try_relay_delivery(root: Path, raw_target: str, content: str, me: str, *,
                         f"{', '.join(usable)}.")
         try:
             envelope = enqueue_envelope(root, target=match, message=content, sender_profile=me,
-                                       sender_handle=_handle(me, [n for n, _d in _roster(_hermes_root(root))]))
+                                       sender_handle=_handle(me, [n for n, _d in _roster(_synapse_root(root))]))
         except EnvelopeRefusedError as exc:
             # Fail fast: target definitively offline — nothing was queued.
             # Structured refusal so the agent can distinguish it from a resolution error ('runtime_offline'
@@ -294,7 +294,7 @@ def cleanup_bot_dm_cache(max_age_hours: float = _DM_STALE_SECONDS / 3600, *, now
     Same contract as the other ``cleanup_*_cache`` helpers (hourly gateway housekeeping);
     legacy temp-root locations from versions predating the dedicated directory are swept too."""
     temp_root = Path(tempfile.gettempdir())
-    locations = [(temp_root, "hermes-dm-*.txt"), (temp_root, "hermes-relay-dm-*.txt")]
+    locations = [(temp_root, "synapse-dm-*.txt"), (temp_root, "synapse-relay-dm-*.txt")]
     with contextlib.suppress(OSError):
         dm_dir = _dm_dir()
         locations.append((dm_dir, "*.txt"))
@@ -393,7 +393,7 @@ class LiveTargetRegistryUnprovableError(LiveTargetHeldError):
 
     def _describe(self, refusal: dict) -> str:
         self.surface = None
-        return "Hermes could not read its active-session registry, so it cannot rule out another writer on Bot Chat"
+        return "Synapse could not read its active-session registry, so it cannot rule out another writer on Bot Chat"
 
     @property
     def reason(self) -> str:
@@ -471,7 +471,7 @@ def _admit_live_dm(profile_home: Path | None, dm_file: str, author: Optional[dic
     record = read_delivery_result(home, intent["delivery_id"])
     refusal = None
     if record is None or intent["owner"].get("canonical"):
-        from hermes_cli.gateway_client import GatewayRPCError
+        from synapse_cli.gateway_client import GatewayRPCError
         from bots.failure_reasons import HELD_NOT_SENT
         from bots.live_delivery import settle_held_delivery
 
@@ -569,11 +569,11 @@ def _live_target_state(dm_file: str | os.PathLike | None) -> Optional[str]:
 
 def _local_delivery_home(argv: list[str]) -> Path | None:
     cli = (argv[0] if argv else "").rsplit("\\", 1)[-1].rsplit("/", 1)[-1]
-    if len(argv) < 3 or cli not in ("hermes", "hermes.exe") or argv[1] != "-p":
+    if len(argv) < 3 or cli not in ("synapse", "synapse.exe") or argv[1] != "-p":
         return None
-    from bots.roster_probe import _hermes_root, _roster
+    from bots.roster_probe import _synapse_root, _roster
 
-    return dict(_roster(_hermes_root(Path(_default_home())))).get(argv[2])
+    return dict(_roster(_synapse_root(Path(_default_home())))).get(argv[2])
 
 
 def _live_outcome_unknown(dm_file: str, cause: object) -> str:
@@ -586,7 +586,7 @@ def _live_outcome_unknown(dm_file: str, cause: object) -> str:
 def _runner_argv(args: list[str]) -> tuple[Optional[str], str, str, list[str]] | None:
     """Split ``--run-delivery [--author <json>] <mode> <dm_file> <argv…>`` into
     ``(author_json, mode, dm_file, argv)``; None when malformed. Stdlib only: the boot-failure
-    report runs it when no Hermes import is available."""
+    report runs it when no Synapse import is available."""
     if args[:1] != ["--run-delivery"]:
         return None
     rest, author = args[1:], None
@@ -746,7 +746,7 @@ def _spawn_delivery(command: str, label: str, *, dm_file: Optional[str] = None, 
     try:
         from tools.terminal_tool import terminal_tool
 
-        from hermes_cli._startup_fast import project_root_str
+        from synapse_cli._startup_fast import project_root_str
         raw = terminal_tool(command, background=True, notify_on_complete=wake != "none", task_id=task_id,
                             workdir=project_root_str(), _host_local=True,
                             _completion_output_chars=completion_chars)
@@ -911,7 +911,7 @@ def _delivery_main(args: list[str]) -> int:
 if __name__ == "__main__":  # pragma: no cover - exercised as a background process
     # Spawned as a script with the sender's sys.executable, which under PM is the bare store
     # interpreter (dependencies are activated in-process, never inherited), so boot like every
-    # entry point before the lazy Hermes imports. Run as a path, sys.path[0] is this file's
+    # entry point before the lazy Synapse imports. Run as a path, sys.path[0] is this file's
     # folder, where a subfolder named like an installed package would be imported in its place:
     # the checkout root takes that entry.
     _script_dir = Path(__file__).resolve().parent
@@ -919,10 +919,10 @@ if __name__ == "__main__":  # pragma: no cover - exercised as a background proce
         del sys.path[0]
     sys.path.insert(0, str(_script_dir.parent))
     # Only the delivery lane boots: the reply waiter is stdlib only and its stdout is the
-    # sender's wake-up, and any other argv exits 2 before a Hermes import.
+    # sender's wake-up, and any other argv exits 2 before a Synapse import.
     if sys.argv[1:2] == ["--run-delivery"]:
         try:
-            import hermes_bootstrap
+            import synapse_bootstrap
         except (Exception, SystemExit) as exc:
             # A pinned live intent means the sender may already have admitted this DM and was
             # told not to resend; a bare repair hint would read as "NOT delivered". Without an
@@ -932,6 +932,6 @@ if __name__ == "__main__":  # pragma: no cover - exercised as a background proce
             parsed = _runner_argv(sys.argv[1:])
             if not booted and parsed and os.path.exists(_live_intent_file(parsed[2])):
                 print(_live_outcome_unknown(parsed[2], "the delivery runner could not activate "
-                                                       "Hermes dependencies (see stderr)"))
+                                                       "Synapse dependencies (see stderr)"))
             raise
     raise SystemExit(_delivery_main(sys.argv[1:]))

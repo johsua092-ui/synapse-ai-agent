@@ -31,8 +31,8 @@ from typing import Callable, Optional
 
 logger = logging.getLogger(__name__)
 
-_THREAD_NAME = "hermes-periodic-scheduler"
-_CALLBACK_THREAD_PREFIX = "hermes-periodic-callback"
+_THREAD_NAME = "synapse-periodic-scheduler"
+_CALLBACK_THREAD_PREFIX = "synapse-periodic-callback"
 
 
 class ScheduledHandle:

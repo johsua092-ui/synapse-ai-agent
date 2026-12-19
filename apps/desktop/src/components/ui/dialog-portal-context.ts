@@ -30,9 +30,9 @@ const hosts = new Map<BrowserPortalLayer, HTMLElement>()
 // #150729). Portaling into a full-viewport fixed host with `contain: layout`
 // gives Floating UI a real element containing block whose `getScale()` equals
 // the active CSS zoom so every Radix primitive scales natively. Native Desktop
-// leaves `data-hermes-desktop-host` unset and keeps Radix's default body portal.
+// leaves `data-synapse-desktop-host` unset and keeps Radix's default body portal.
 export function getBrowserPortalContainer(layer: BrowserPortalLayer): HTMLElement | undefined {
-  if (typeof document === 'undefined' || document.documentElement.dataset.hermesDesktopHost !== 'browser') {
+  if (typeof document === 'undefined' || document.documentElement.dataset.synapseDesktopHost !== 'browser') {
     return undefined
   }
 

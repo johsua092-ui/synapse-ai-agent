@@ -1,4 +1,4 @@
-import type { OnboardingRunStateResult } from '@hermes/shared'
+import type { OnboardingRunStateResult } from '@synapse/shared'
 import { atom, computed } from 'nanostores'
 
 import { isMissingRpcMethod, isOutOfSyncRpcParams } from '@/lib/gateway-rpc'
@@ -113,7 +113,7 @@ async function classicSetupState(request: OnboardingRequest): Promise<Onboarding
   try {
     return await request<OnboardingRunStateResult>(
       'onboarding.state',
-      window.hermesDesktop?.assumeFreshInstall ? { assume_fresh: true } : {}
+      window.synapseDesktop?.assumeFreshInstall ? { assume_fresh: true } : {}
     )
   } catch {
     return null
@@ -309,7 +309,7 @@ async function readAndStart(request: OnboardingRequest, scope = captureOnboardin
   try {
     const state = await pinned<OnboardingRunStateResult>(
       'onboarding.state',
-      window.hermesDesktop?.assumeFreshInstall ? { assume_fresh: true } : {},
+      window.synapseDesktop?.assumeFreshInstall ? { assume_fresh: true } : {},
       0
     )
 

@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 from gateway.platforms._shared import coerce_port as _coerce_int
-from hermes_constants import get_hermes_home, mkdir_under_hermes_home
+from synapse_constants import get_synapse_home, mkdir_under_synapse_home
 
 PROTOCOL_VERSION = "1.0"
 
@@ -68,7 +68,7 @@ def build_agent_card(*, name: str, url: str, description: str, skills: Optional[
         "description": description,
         "url": url,  # convenience for pre-1.0 clients; canonical is supportedInterfaces
         "version": "1.0.0",
-        "provider": {"organization": os.getenv("A2A_PROVIDER_ORG", "Hermes Agent"), "url": os.getenv("A2A_PROVIDER_URL", "") or url},
+        "provider": {"organization": os.getenv("A2A_PROVIDER_ORG", "Synapse Agent"), "url": os.getenv("A2A_PROVIDER_URL", "") or url},
         "supportedInterfaces": [iface],
         "capabilities": {"streaming": streaming, "pushNotifications": push_notifications,
                          "stateTransitionHistory": False, "extendedAgentCard": False},
@@ -85,7 +85,7 @@ def skills_from_toolsets(toolsets: list[str] | dict[str, list[str]] | None) -> l
     become tags, max 10)."""
     if not isinstance(toolsets, dict):
         toolsets = {ts: [] for ts in set(toolsets or [])}
-    skills = [{"id": f"toolset.{name}", "name": name, "description": f"Hermes '{name}' capabilities",
+    skills = [{"id": f"toolset.{name}", "name": name, "description": f"Synapse '{name}' capabilities",
                "tags": [name] + [str(t) for t in (toolsets[name] or [])][:10]} for name in sorted(toolsets)]
     return skills or [{"id": "general", "name": "general", "description": "General-purpose conversational agent", "tags": ["general"]}]
 
@@ -455,7 +455,7 @@ def _file_stem(context_id: str) -> str:
 
 def _conv_path(context_id: str) -> Path:
     safe = _file_stem(context_id or "default") or "default"
-    return get_hermes_home() / "a2a_conversations" / f"{safe}.jsonl"
+    return get_synapse_home() / "a2a_conversations" / f"{safe}.jsonl"
 
 
 def is_file_safe_context_id(context_id: str) -> bool:
@@ -468,7 +468,7 @@ def persist_message(context_id: str, role: str, text: str, task_id: str = "", in
     """Append one message to the context's on-disk conversation log. Never raises."""
     try:
         path = _conv_path(context_id)
-        mkdir_under_hermes_home(path.parent)
+        mkdir_under_synapse_home(path.parent)
         entry = {"ts": time.time(), "role": role, "text": text, "task_id": task_id, **({"input_id": input_id} if input_id else {})}
         with path.open("a", encoding="utf-8") as fh:
             fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
@@ -491,7 +491,7 @@ def stamp_owner(context_id: str, owner: str) -> None:
     Raises OSError when it cannot be written: admission must not proceed without it. The stamp
     carries the exact ``context_id`` because ``_conv_path`` folds some ids onto one file."""
     path = _conv_path(context_id)
-    mkdir_under_hermes_home(path.parent)
+    mkdir_under_synapse_home(path.parent)
     line = _owner_line(owner, context_id).encode("utf-8")
     with path.open("a+b") as fh:
         # A log cut off mid-record would otherwise swallow the owner line into that record.
@@ -573,4 +573,4 @@ def load_conversation(context_id: str, limit: int = 50) -> list[dict]:
 
 def list_conversations() -> list[str]:
     """Context-ids that have persisted conversations."""
-    return sorted(p.stem for p in (get_hermes_home() / "a2a_conversations").glob("*.jsonl"))
+    return sorted(p.stem for p in (get_synapse_home() / "a2a_conversations").glob("*.jsonl"))

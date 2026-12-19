@@ -18,7 +18,7 @@ import {
 
 describe('filePathFromMediaPath', () => {
   it('passes through a plain path', () => {
-    expect(filePathFromMediaPath('/home/u/.hermes/images/a.png')).toBe('/home/u/.hermes/images/a.png')
+    expect(filePathFromMediaPath('/home/u/.synapse/images/a.png')).toBe('/home/u/.synapse/images/a.png')
   })
 
   it('decodes a file:// URL with encoded characters', () => {
@@ -86,7 +86,7 @@ describe('mediaExternalUrl', () => {
   // #93508 item 5: the browser-hosted Desktop's session token grants host shells. Its gateway files
   // save through the ticketed bridge, so no URL built here may carry that token.
   it('never puts the browser-hosted Desktop session token into a URL', () => {
-    document.documentElement.dataset.hermesDesktopHost = 'browser'
+    document.documentElement.dataset.synapseDesktopHost = 'browser'
     $connection.set({ mode: 'remote', baseUrl: 'http://127.0.0.1:9119', token: 'SECRET' } as never)
 
     try {
@@ -94,7 +94,7 @@ describe('mediaExternalUrl', () => {
         expect(mediaExternalUrl(path)).not.toContain('SECRET')
       }
     } finally {
-      document.documentElement.removeAttribute('data-hermes-desktop-host')
+      document.documentElement.removeAttribute('data-synapse-desktop-host')
     }
   })
 
@@ -141,7 +141,7 @@ describe('mediaGatewayStreamUrl', () => {
       'file://nas/share/video%20clip.mp4'
     ]) {
       const url = new URL(mediaGatewayStreamUrl(path))
-      expect(url.protocol).toBe('hermes-media:')
+      expect(url.protocol).toBe('synapse-media:')
       expect(url.hostname).toBe('remote')
       expect.soft(decodeURIComponent(url.pathname.slice(1)), path).toBe(path)
     }
@@ -149,7 +149,7 @@ describe('mediaGatewayStreamUrl', () => {
 
   it('supports OAuth remotes with no renderer-visible token and scopes pool profiles', () => {
     $connection.set({ authMode: 'oauth', mode: 'remote', profile: 'voice reviewer', token: null } as never)
-    expect(mediaGatewayStreamUrl('/tmp/a.mp4')).toBe('hermes-media://remote/%2Ftmp%2Fa.mp4?profile=voice%20reviewer')
+    expect(mediaGatewayStreamUrl('/tmp/a.mp4')).toBe('synapse-media://remote/%2Ftmp%2Fa.mp4?profile=voice%20reviewer')
   })
 
   it('pins remote streams to their registered connection and profile', () => {
@@ -161,7 +161,7 @@ describe('mediaGatewayStreamUrl', () => {
     } as never)
 
     expect(mediaGatewayStreamUrl('/tmp/a.mp4')).toBe(
-      'hermes-media://remote/%2Ftmp%2Fa.mp4?connectionId=studio-ssh&profile=voice%20reviewer'
+      'synapse-media://remote/%2Ftmp%2Fa.mp4?connectionId=studio-ssh&profile=voice%20reviewer'
     )
   })
 })
@@ -191,7 +191,7 @@ describe('resolveMediaDisplaySrc', () => {
   })
 
   it('leaves web, data, and relative markdown image sources unchanged', async () => {
-    vi.stubGlobal('window', { hermesDesktop: { api } })
+    vi.stubGlobal('window', { synapseDesktop: { api } })
     $connection.set({ mode: 'remote', profile: 'remote-work' } as never)
 
     await expect(resolveMediaDisplaySrc('https://example.com/a.png')).resolves.toBe('https://example.com/a.png')
@@ -205,7 +205,7 @@ describe('resolveMediaDisplaySrc', () => {
   })
 
   it('reads remote gateway-local file paths through the desktop fs bridge', async () => {
-    vi.stubGlobal('window', { hermesDesktop: { api } })
+    vi.stubGlobal('window', { synapseDesktop: { api } })
     $connection.set({ mode: 'remote', profile: 'remote-work' } as never)
 
     await expect(resolveMediaDisplaySrc('/Users/me/project/a b.png')).resolves.toBe('data:image/png;base64,ZHVtbXk=')
@@ -218,7 +218,7 @@ describe('resolveMediaDisplaySrc', () => {
   it('reads local desktop file paths from the local desktop shell', async () => {
     const readFileDataUrl = vi.fn(async () => 'data:image/png;base64,bG9jYWw=')
 
-    vi.stubGlobal('window', { hermesDesktop: { readFileDataUrl } })
+    vi.stubGlobal('window', { synapseDesktop: { readFileDataUrl } })
     $connection.set({ mode: 'local' } as never)
 
     await expect(resolveMediaDisplaySrc('file:///Users/me/project/a%20b.png')).resolves.toBe(
@@ -230,7 +230,7 @@ describe('resolveMediaDisplaySrc', () => {
   it('reads Windows file URLs from the local desktop shell by their native path', async () => {
     const readFileDataUrl = vi.fn(async () => 'data:image/png;base64,bG9jYWw=')
 
-    vi.stubGlobal('window', { hermesDesktop: { readFileDataUrl } })
+    vi.stubGlobal('window', { synapseDesktop: { readFileDataUrl } })
     $connection.set({ mode: 'local' } as never)
 
     await resolveMediaDisplaySrc('file:///C:/Users/me/a%20b.png')
@@ -239,7 +239,7 @@ describe('resolveMediaDisplaySrc', () => {
   })
 
   it('reads an owner-pinned Windows file URL through the gateway by its native path', async () => {
-    vi.stubGlobal('window', { hermesDesktop: { api } })
+    vi.stubGlobal('window', { synapseDesktop: { api } })
     $connection.set({ mode: 'remote' } as never)
 
     await resolveMediaDisplaySrc('file:///C:/Users/me/a%20b.png', { connectionId: 'win-gw', profile: 'work' })
@@ -259,7 +259,7 @@ describe('resolveMediaPlaybackSrc', () => {
   })
 
   it('keeps a remote HTTPS video URL unchanged', async () => {
-    vi.stubGlobal('window', { hermesDesktop: { api: vi.fn() } })
+    vi.stubGlobal('window', { synapseDesktop: { api: vi.fn() } })
     $connection.set({ mode: 'remote', baseUrl: 'https://gateway.test', token: 'secret' } as never)
 
     await expect(resolveMediaPlaybackSrc('https://cdn.example.com/render.mp4')).resolves.toBe(
@@ -268,65 +268,65 @@ describe('resolveMediaPlaybackSrc', () => {
   })
 
   it('routes OAuth gateway-local video through the authenticated main-process proxy', async () => {
-    vi.stubGlobal('window', { hermesDesktop: { api: vi.fn() } })
+    vi.stubGlobal('window', { synapseDesktop: { api: vi.fn() } })
     $connection.set({ authMode: 'oauth', mode: 'remote', profile: 'default', token: null } as never)
 
     await expect(resolveMediaPlaybackSrc('/root/outputs/render.mp4')).resolves.toBe(
-      'hermes-media://remote/%2Froot%2Foutputs%2Frender.mp4?profile=default'
+      'synapse-media://remote/%2Froot%2Foutputs%2Frender.mp4?profile=default'
     )
   })
 
   it('uses the Electron streaming protocol for local desktop video', async () => {
-    vi.stubGlobal('window', { hermesDesktop: { api: vi.fn() } })
+    vi.stubGlobal('window', { synapseDesktop: { api: vi.fn() } })
     $connection.set({ mode: 'local' } as never)
 
     await expect(resolveMediaPlaybackSrc('C:\\renders\\demo.mp4')).resolves.toBe(
-      'hermes-media://stream/C%3A%5Crenders%5Cdemo.mp4'
+      'synapse-media://stream/C%3A%5Crenders%5Cdemo.mp4'
     )
     await expect(resolveMediaPlaybackSrc('file:///C:/renders/demo.mp4')).resolves.toBe(
-      'hermes-media://stream/C%3A%5Crenders%5Cdemo.mp4'
+      'synapse-media://stream/C%3A%5Crenders%5Cdemo.mp4'
     )
   })
 
   it('routes Electron playback by explicit owner or session scope instead of the foreground connection', async () => {
-    vi.stubGlobal('window', { hermesDesktop: {} })
+    vi.stubGlobal('window', { synapseDesktop: {} })
     $connection.set({ connectionId: 'local', mode: 'local', profile: 'work' } as never)
 
     await expect(
       resolveMediaPlaybackSrc('/home/user/clip.mp4', { connectionId: 'vps', profile: 'default' })
-    ).resolves.toBe('hermes-media://remote/%2Fhome%2Fuser%2Fclip.mp4?connectionId=vps&profile=default')
+    ).resolves.toBe('synapse-media://remote/%2Fhome%2Fuser%2Fclip.mp4?connectionId=vps&profile=default')
 
     await expect(resolveMediaPlaybackSrc('/home/user/clip.mp4', { connectionId: 'vps' })).resolves.toBe(
-      'hermes-media://remote/%2Fhome%2Fuser%2Fclip.mp4?connectionId=vps'
+      'synapse-media://remote/%2Fhome%2Fuser%2Fclip.mp4?connectionId=vps'
     )
 
     setSessionOwnerResolver(id => (id === 'sess-vps' ? { connectionId: 'vps', profile: 'research' } : null))
     await expect(resolveMediaPlaybackSrc('/home/user/clip.mp4', undefined, 'sess-vps')).resolves.toBe(
-      'hermes-media://remote/%2Fhome%2Fuser%2Fclip.mp4?connectionId=vps&profile=research'
+      'synapse-media://remote/%2Fhome%2Fuser%2Fclip.mp4?connectionId=vps&profile=research'
     )
 
     $connection.set({ connectionId: 'vps', mode: 'remote', profile: 'default' } as never)
     await expect(resolveMediaPlaybackSrc('/tmp/local.mp4', { connectionId: 'local', profile: 'work' })).resolves.toBe(
-      'hermes-media://remote/%2Ftmp%2Flocal.mp4?connectionId=local&profile=work'
+      'synapse-media://remote/%2Ftmp%2Flocal.mp4?connectionId=local&profile=work'
     )
   })
 
   it('names the owning session on Electron playback of a session-relative clip (#167008)', async () => {
-    vi.stubGlobal('window', { hermesDesktop: {} })
+    vi.stubGlobal('window', { synapseDesktop: {} })
     $connection.set({ connectionId: 'vps', mode: 'remote', profile: 'default' } as never)
     setSessionOwnerResolver(id => (id === 'sess-phone' ? { connectionId: 'vps', profile: 'work' } : null))
 
     await expect(resolveMediaPlaybackSrc('attachments/voice.m4a', undefined, 'sess-phone')).resolves.toBe(
-      'hermes-media://remote/attachments%2Fvoice.m4a?connectionId=vps&profile=work&sessionId=sess-phone'
+      'synapse-media://remote/attachments%2Fvoice.m4a?connectionId=vps&profile=work&sessionId=sess-phone'
     )
   })
 
   it('lets main resolve a local owner, which may follow a profile SSH or URL override, on an untagged remote primary', async () => {
-    vi.stubGlobal('window', { hermesDesktop: {} })
+    vi.stubGlobal('window', { synapseDesktop: {} })
     $connection.set({ authMode: 'oauth', mode: 'remote', profile: 'default' } as never)
     setSessionOwnerResolver(id => (id === 'sess-local' ? { connectionId: 'local', profile: 'laptop' } : null))
 
-    const ownerResolved = 'hermes-media://remote/%2Ftmp%2Fclip.mp4?connectionId=local&profile=laptop'
+    const ownerResolved = 'synapse-media://remote/%2Ftmp%2Fclip.mp4?connectionId=local&profile=laptop'
 
     await expect(
       resolveMediaPlaybackSrc('/tmp/clip.mp4', { connectionId: 'local', profile: 'laptop' }, 'sess-local')
@@ -353,7 +353,7 @@ describe('gatewayMediaDataUrl', () => {
 
   beforeEach(() => {
     api.mockClear()
-    vi.stubGlobal('window', { hermesDesktop: { api } })
+    vi.stubGlobal('window', { synapseDesktop: { api } })
     $connection.set({ mode: 'remote' } as never)
   })
 
@@ -363,11 +363,11 @@ describe('gatewayMediaDataUrl', () => {
   })
 
   it('reads gateway media through the desktop fs bridge instead of /api/media roots', async () => {
-    const url = await gatewayMediaDataUrl('/home/u/.hermes/skills/demo/images/a b.png')
+    const url = await gatewayMediaDataUrl('/home/u/.synapse/skills/demo/images/a b.png')
 
     expect(url).toBe('data:image/png;base64,ZHVtbXk=')
     expect(api).toHaveBeenCalledWith({
-      path: '/api/fs/read-data-url?path=%2Fhome%2Fu%2F.hermes%2Fskills%2Fdemo%2Fimages%2Fa%20b.png'
+      path: '/api/fs/read-data-url?path=%2Fhome%2Fu%2F.synapse%2Fskills%2Fdemo%2Fimages%2Fa%20b.png'
     })
   })
 })
@@ -383,7 +383,7 @@ describe('gatewayImageProxyDataUrl (#74564)', () => {
 
   beforeEach(() => {
     api.mockClear()
-    vi.stubGlobal('window', { hermesDesktop: { api } })
+    vi.stubGlobal('window', { synapseDesktop: { api } })
     $connection.set({ mode: 'remote' } as never)
   })
 
@@ -427,7 +427,7 @@ describe('downloadGatewayMediaFile', () => {
 
   beforeEach(() => {
     saveGatewayFile.mockClear()
-    vi.stubGlobal('window', { hermesDesktop: { saveGatewayFile } })
+    vi.stubGlobal('window', { synapseDesktop: { saveGatewayFile } })
     $connection.set({ connectionId: 'work-ssh', mode: 'remote', profile: 'docker-gw' } as never)
   })
 
@@ -451,7 +451,7 @@ describe('downloadGatewayMediaFile', () => {
   })
 
   it('rejects when the desktop bridge is unavailable', async () => {
-    vi.stubGlobal('window', { hermesDesktop: {} })
+    vi.stubGlobal('window', { synapseDesktop: {} })
 
     await expect(downloadGatewayMediaFile('/Users/me/project/report.md')).rejects.toThrow(
       'Desktop file download bridge'

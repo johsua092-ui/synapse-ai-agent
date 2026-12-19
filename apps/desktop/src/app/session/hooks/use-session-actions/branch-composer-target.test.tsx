@@ -7,7 +7,7 @@ import type { MutableRefObject } from 'react'
 import { useEffect } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { type SessionInfo } from '@/hermes'
+import { type SessionInfo } from '@/synapse'
 import { createClientSessionState } from '@/lib/chat-runtime'
 import { requestGatewayForAgent } from '@/store/gateway'
 import { setSelectedStoredSessionId, setSessions } from '@/store/session'
@@ -18,7 +18,7 @@ import { usePromptActions } from '../use-prompt-actions'
 
 import { useSessionActions } from './index'
 
-vi.mock('@/hermes', async importOriginal => ({
+vi.mock('@/synapse', async importOriginal => ({
   ...(await importOriginal<Record<string, unknown>>()),
   deleteSession: vi.fn(),
   getSession: vi.fn(),

@@ -1,4 +1,4 @@
-/** `hermes gateway service-status --json`: whether this machine starts its gateway at login.
+/** `synapse gateway service-status --json`: whether this machine starts its gateway at login.
  *  The one contract shared by the main process, the preload bridge and the renderer. */
 export interface GatewayServiceStatus {
   available: boolean
@@ -13,7 +13,7 @@ export interface GatewayServiceStatus {
   reason: string | null
 }
 
-/** `window.hermesDesktop.gatewayService`. Local only: the main process refuses remote, SSH and cloud windows. */
+/** `window.synapseDesktop.gatewayService`. Local only: the main process refuses remote, SSH and cloud windows. */
 export interface GatewayServiceBridge {
   get: () => Promise<GatewayServiceStatus>
   set: (enabled: boolean) => Promise<GatewayServiceStatus>

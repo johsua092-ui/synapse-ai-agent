@@ -6,7 +6,7 @@ re-fires the job while the restart-safe worker it spawned is still running — t
 is then discarded and no incident is ever opened. The adopting worker must carry the claim's
 liveness, and a discarded result must leave a ``cron_incidents`` row.
 
-These exercise the real jobs/executions/incidents stores under a temp HERMES_HOME (no store
+These exercise the real jobs/executions/incidents stores under a temp SYNAPSE_HOME (no store
 mocks) per the E2E-over-mocks discipline for file-touching code.
 """
 
@@ -22,8 +22,8 @@ import pytest
 
 @pytest.fixture
 def temp_home(tmp_path, monkeypatch):
-    """Isolated HERMES_HOME so jobs.json/executions.db never touch the real stores."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    """Isolated SYNAPSE_HOME so jobs.json/executions.db never touch the real stores."""
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     yield tmp_path
 
 
@@ -116,11 +116,11 @@ def test_gateway_run_settles_quietly_when_its_worker_finds_the_claim_retaken(
     from cron.executions import create_execution, get_execution
     from cron.incidents import list_incidents
     from cron.jobs import create_job, get_job, load_jobs, save_jobs
-    from hermes_time import now as hermes_now
+    from synapse_time import now as synapse_now
     from gateway.systemd_scope import GatewayChildDispatch
 
     job = create_job(prompt="x", schedule="every 5m", name="retaken")
-    retaken = {"at": hermes_now().isoformat(), "by": "other-gateway:1:tok"}
+    retaken = {"at": synapse_now().isoformat(), "by": "other-gateway:1:tok"}
     jobs = load_jobs()
     for row in jobs:
         if row["id"] == job["id"]:
@@ -128,7 +128,7 @@ def test_gateway_run_settles_quietly_when_its_worker_finds_the_claim_retaken(
     save_jobs(jobs)
     record = create_execution(job["id"], source="builtin")
     fired = dict(get_job(job["id"]), execution_id=record["id"])
-    fired["fire_claim"] = {"at": hermes_now().isoformat(), "by": "dead-gateway:1:tok"}
+    fired["fire_claim"] = {"at": synapse_now().isoformat(), "by": "dead-gateway:1:tok"}
 
     class WorkerProcess:
         """The restart-safe worker, run to completion at spawn; exit 1 = it refused."""

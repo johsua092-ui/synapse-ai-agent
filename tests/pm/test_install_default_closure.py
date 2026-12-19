@@ -1,11 +1,11 @@
 """The default `pm install` closure must stage the interpreter boot requires.
 
 A fresh source install emits boot launchers (the source completion's
-publish_launchers, hermes_cli/_launchers.py) that exec the pm STORE
+publish_launchers, synapse_cli/_launchers.py) that exec the pm STORE
 interpreter. The `python`
 package is marked optional (dev installs use their own venv; sealed bundles
 adopt a shipped one), so the old default closure — every non-optional
-lockfile package — skipped it and left `hermes` unbootable (audit C05).
+lockfile package — skipped it and left `synapse` unbootable (audit C05).
 
 Behavioral: drive cmd_install with the real lockfile/registry and stub
 installers, asserting on the requested package names, not on script text.
@@ -125,7 +125,7 @@ def test_a_failed_default_download_does_not_fail_the_install(install_spy, capsys
     install_spy["fail"] = {"chromium"}
     assert "chromium" in _bare_install(install_spy)
     assert install_spy["sync_extras"] == ["all"]
-    assert "hermes pm install chromium" in capsys.readouterr().out
+    assert "synapse pm install chromium" in capsys.readouterr().out
 
 
 def test_termux_has_no_pm_browser_default():

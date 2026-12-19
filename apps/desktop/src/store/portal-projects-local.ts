@@ -1,5 +1,5 @@
 import { getSession } from '@/api/sessions'
-import type { SessionInfo } from '@/hermes'
+import type { SessionInfo } from '@/synapse'
 import type { AgentSidebarOwner } from '@/store/agent-sidebar-preferences'
 import {
   $portalAgentProjects,

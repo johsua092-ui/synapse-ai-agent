@@ -48,7 +48,7 @@ def test_docx_xlsx_extraction_xxe_refusal_and_phonetic_exclusion(tmp_path, monke
     pytest.importorskip("defusedxml")
     monkeypatch.setenv("TERMINAL_ENV", "local")
     monkeypatch.setenv("TERMINAL_CWD", str(tmp_path))
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / ".synapse"))
 
     # DOCX paragraphs, runs, ruby phonetic exclusion, missing XML error, and XXE entity refusal.
     doc = tmp_path / "report.docx"
@@ -116,7 +116,7 @@ def test_docx_xlsx_extraction_xxe_refusal_and_phonetic_exclusion(tmp_path, monke
 def test_notebook_extraction_outputs_truncation_and_recovery_path(tmp_path, monkeypatch):
     monkeypatch.setenv("TERMINAL_ENV", "local")
     monkeypatch.setenv("TERMINAL_CWD", str(tmp_path))
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / ".synapse"))
 
     nb = tmp_path / "analysis.ipynb"
     nb.write_text(json.dumps({
@@ -165,7 +165,7 @@ def test_notebook_recovery_hint_opens_the_original_file(tmp_path, monkeypatch, r
     transport's temp copy) and survive an apostrophe in the name."""
     monkeypatch.setenv("TERMINAL_ENV", "local")
     monkeypatch.setenv("TERMINAL_CWD", str(tmp_path))
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / ".synapse"))
     path = tmp_path / "training team's notebook.ipynb"
     output = "epoch progress\n" * 2000
     path.write_text(json.dumps({"nbformat": 4, "nbformat_minor": 5, "metadata": {}, "cells": [{
@@ -208,7 +208,7 @@ def test_full_read_of_open_sqlite_database_keeps_process_posix_locks(tmp_path, m
     """Replays 058cd4c87d3: reading an open SQLite DB must not drop the process's fcntl locks."""
     monkeypatch.setenv("TERMINAL_ENV", "local")
     monkeypatch.setenv("TERMINAL_CWD", str(tmp_path))
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / ".synapse"))
 
     db = tmp_path / "locked.db"
     conn = sqlite3.connect(str(db))
@@ -307,9 +307,9 @@ def _scanned_pdf_converter(hosted_result: str | None = None, hosted_exc: Excepti
 
 
 def test_scanned_pdf_retries_with_hosted_ocr_only_when_it_is_on(tmp_path, monkeypatch):
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".synapse"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     monkeypatch.setenv("FIRECRAWL_API_KEY", "fc-direct-test")
     scan = tmp_path / "scan.pdf"
     scan.write_bytes(b"%PDF-1.7\nscanned")

@@ -53,7 +53,7 @@ def _should_stream(agent: Any) -> bool:
     if _base.startswith(("acp://", "acp+tcp://")):
         return False
     from providers import get_provider_profile
-    from hermes_cli.runtime_provider_backends import _is_external_process_provider
+    from synapse_cli.runtime_provider_backends import _is_external_process_provider
 
     profile = get_provider_profile(agent.provider)
     streaming = getattr(profile, "supports_streaming", None)
@@ -123,7 +123,7 @@ def perform_api_call(
             defer_logical_completion=True,
         )
 
-    from hermes_cli.middleware import run_llm_execution_middleware
+    from synapse_cli.middleware import run_llm_execution_middleware
 
     # The ``_model_request_active`` bracket is taken under the redirect lock when one exists,
     # so redirect() can't observe a half-toggled flag.
@@ -246,7 +246,7 @@ def nous_rate_limit_guard(
         # A gateway ``x-nous-model-switch`` recorded on the previous response moves this session
         # (and the config default, when it still names the free tier's model) before the next call.
         try:
-            from hermes_cli.anon_auth import apply_model_switch
+            from synapse_cli.anon_auth import apply_model_switch
             apply_model_switch(agent)
         except Exception:
             pass
@@ -254,7 +254,7 @@ def nous_rate_limit_guard(
             from agent.nous_rate_guard import (
                 active_nous_cooldown, format_remaining as _fmt_nous_remaining
             )
-            from hermes_cli import anon_auth
+            from synapse_cli import anon_auth
             _anonymous = anon_auth.is_anonymous_agent(agent)
             cooldown = active_nous_cooldown(anonymous=_anonymous)
             if cooldown is not None:

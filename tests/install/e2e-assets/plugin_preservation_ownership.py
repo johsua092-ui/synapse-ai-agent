@@ -26,7 +26,7 @@ AUTO_INSTALL_MARKER_PREFIXES = (
     "left-core.installing-",
     "left-core.placed-",
 )
-_LEFT_CORE_ROWS_SOURCE = Path(__file__).resolve().parents[3] / "hermes_cli" / "left_core_migration" / "rows.py"
+_LEFT_CORE_ROWS_SOURCE = Path(__file__).resolve().parents[3] / "synapse_cli" / "left_core_migration" / "rows.py"
 _LEGACY_KEYS_CACHE: dict[str, set[str]] | None = None
 _RECORDED_CONFIG_KEYS = frozenset({"_default_plugins_installed", "_left_core_installed"})
 _NULL_SCALARS = frozenset({"", "null", "Null", "NULL", "~"})

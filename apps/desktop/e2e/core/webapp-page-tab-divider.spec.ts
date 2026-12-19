@@ -11,7 +11,7 @@ const GUIDANCE = {
   usageStatsOffer: 'cleared'
 } as const
 
-const PAGES = ['Connections', 'Hermes Market', 'Library'] as const
+const PAGES = ['Connections', 'Synapse Market', 'Library'] as const
 const VIEWPORT = { height: 1000, width: 1600 }
 
 type Scrollbars = 'classic' | 'overlay'
@@ -88,14 +88,14 @@ async function measure(page: Page): Promise<PageGeometry> {
 
 test('HADESK-732/733: page tab dividers and columns match on every page, and the status bar clears only the gutter the browser reserves', async () => {
   await withWebapp('webapp-page-tab-divider', async (sandbox, _provider, browser) => {
-    seedUiPreferences(sandbox.hermesHome, { 'hermes.desktop.guidance.v1': JSON.stringify(GUIDANCE) })
+    seedUiPreferences(sandbox.synapseHome, { 'synapse.desktop.guidance.v1': JSON.stringify(GUIDANCE) })
     const toggleInset: Partial<Record<Scrollbars, number>> = {}
     const gutters: Partial<Record<Scrollbars, number>> = {}
 
     for (const scrollbars of ['classic', 'overlay'] as const) {
       const context = await browser.newContext({ colorScheme: 'dark', reducedMotion: 'reduce', viewport: VIEWPORT })
       await context.addInitScript(() => {
-        localStorage.setItem('hermes:update-toast-snooze-until', String(Date.now() + 86_400_000))
+        localStorage.setItem('synapse:update-toast-snooze-until', String(Date.now() + 86_400_000))
       })
 
       if (scrollbars === 'overlay') {

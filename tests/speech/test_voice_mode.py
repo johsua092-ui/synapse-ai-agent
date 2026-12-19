@@ -35,7 +35,7 @@ def sample_wav(tmp_path):
 @pytest.fixture
 def temp_voice_dir(tmp_path, monkeypatch):
     """Redirect _TEMP_DIR to a temporary path."""
-    voice_dir = tmp_path / "hermes_voice"
+    voice_dir = tmp_path / "synapse_voice"
     voice_dir.mkdir()
     monkeypatch.setattr("speech.voice.mode._TEMP_DIR", str(voice_dir))
     return voice_dir
@@ -152,7 +152,7 @@ class TestDetectAudioEnvironment:
         monkeypatch.delenv("SSH_CLIENT", raising=False)
         monkeypatch.delenv("SSH_TTY", raising=False)
         monkeypatch.delenv("SSH_CONNECTION", raising=False)
-        monkeypatch.setattr("hermes_constants.is_container", lambda: False)
+        monkeypatch.setattr("synapse_constants.is_container", lambda: False)
         monkeypatch.setattr("speech.voice.mode._import_audio",
                             lambda: (MagicMock(), MagicMock()))
         monkeypatch.setattr("speech.voice.mode.is_wsl", lambda: False)
@@ -218,7 +218,7 @@ class TestDetectAudioEnvironment:
         monkeypatch.delenv("SSH_CONNECTION", raising=False)
         monkeypatch.delenv("PULSE_SERVER", raising=False)
         monkeypatch.setenv("PIPEWIRE_REMOTE", "/run/user/1000/pipewire-0")
-        monkeypatch.setattr("hermes_constants.is_container", lambda: True)
+        monkeypatch.setattr("synapse_constants.is_container", lambda: True)
 
         sd = MagicMock()
         sd.query_devices.return_value = []
@@ -239,7 +239,7 @@ class TestDetectAudioEnvironment:
         monkeypatch.delenv("PULSE_SERVER", raising=False)
         monkeypatch.delenv("PIPEWIRE_REMOTE", raising=False)
         monkeypatch.setattr("speech.voice.mode._pulse_socket_reachable", lambda: False)
-        monkeypatch.setattr("hermes_constants.is_container", lambda: True)
+        monkeypatch.setattr("synapse_constants.is_container", lambda: True)
         monkeypatch.setattr("speech.voice.mode._import_audio",
                             lambda: (MagicMock(), MagicMock()))
 
@@ -307,7 +307,7 @@ class TestCheckVoiceRequirements:
             lambda p: plugin_provider if p == "my-plugin-stt" else None,
         )
         monkeypatch.setattr(
-            "hermes_cli.plugins._ensure_plugins_discovered",
+            "synapse_cli.plugins._ensure_plugins_discovered",
             lambda force=False: None,
         )
 
@@ -644,10 +644,10 @@ class TestPlayAudioFile:
                 played.append((wf.getsampwidth(), wf.getnchannels(), vm._output_device()))
             return True
 
-        home = tmp_path / "hermes-home"  # the saved setting, read by the real loader
+        home = tmp_path / "synapse-home"  # the saved setting, read by the real loader
         home.mkdir()
         (home / "config.yaml").write_text("voice:\n  output_device: USB Speaker\n")
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        monkeypatch.setenv("SYNAPSE_HOME", str(home))
         monkeypatch.setattr(vm, "_play_wav_via_sounddevice", _sd_play)
         monkeypatch.setattr(vm, "_run_system_player",
                             lambda cmd: pytest.fail(f"system player {cmd[0]} ignores the chosen device"))
@@ -1475,11 +1475,11 @@ class TestGetBeepVolume:
         ({"voice": {"beep_volume": True}}, 0.3),           # bool is not a volume
     ])
     def test_config_value_resolution(self, config, expected):
-        with patch("hermes_cli.config.load_config", return_value=config):
+        with patch("synapse_cli.config.load_config", return_value=config):
             assert self._get() == expected
 
     def test_load_config_exception_falls_back(self):
-        with patch("hermes_cli.config.load_config",
+        with patch("synapse_cli.config.load_config",
                    side_effect=RuntimeError("broken config")):
             assert self._get() == 0.3
 
@@ -1525,10 +1525,10 @@ class TestDefaultInputSamplerate:
         """voice.input_device reaches each mic stream, opened (and its WAV written) at THAT
         device's native rate, never the fixed 16 kHz constant (some devices reject it)."""
         np = pytest.importorskip("numpy")
-        home = temp_voice_dir.parent / "hermes-home"  # the saved setting, read by the real loader
+        home = temp_voice_dir.parent / "synapse-home"  # the saved setting, read by the real loader
         home.mkdir(exist_ok=True)
         (home / "config.yaml").write_text("voice:\n  input_device: USB Mic\n")
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        monkeypatch.setenv("SYNAPSE_HOME", str(home))
         mock_sd.query_devices.side_effect = lambda dev=None, kind=None: {
             "default_samplerate": 48000.0 if dev == "USB Mic" else 16000.0}
         written = {}
@@ -1599,7 +1599,7 @@ class TestWSL2PowerShellFallback:
                    side_effect=self._fake_check_output([
                        b"C:/Temp\r\n",
                        b"/mnt/c/Temp\n",
-                       b"C:/Temp/hermes.wav\n",
+                       b"C:/Temp/synapse.wav\n",
                    ])), \
              patch("speech.voice.mode.subprocess.Popen", side_effect=_capture_popen):
             result = vm.play_audio_file(str(sample_wav))
@@ -1706,7 +1706,7 @@ class TestWSLAudioEnvironmentGate:
         with patch("speech.voice.mode.is_wsl", return_value=True), \
              patch("speech.voice.mode._wsl_powershell_tts_available", return_value=True), \
              patch("speech.voice.mode._pulse_socket_reachable", return_value=False), \
-             patch("hermes_constants.is_container", return_value=False):
+             patch("synapse_constants.is_container", return_value=False):
             result = vm.detect_audio_environment()
 
         assert result["available"] is True, (
@@ -1733,7 +1733,7 @@ class TestWSLAudioEnvironmentGate:
         with patch("speech.voice.mode.is_wsl", return_value=True), \
              patch("speech.voice.mode._wsl_powershell_tts_available", return_value=False), \
              patch("speech.voice.mode._pulse_socket_reachable", return_value=False), \
-             patch("hermes_constants.is_container", return_value=False):
+             patch("synapse_constants.is_container", return_value=False):
             result = vm.detect_audio_environment()
 
         assert result["available"] is False, (
@@ -1752,7 +1752,7 @@ class TestWSLAudioEnvironmentGate:
         monkeypatch.setattr("speech.voice.mode._import_audio",
                             lambda: (MagicMock(), MagicMock()))
         with patch("speech.voice.mode.is_wsl", return_value=True), \
-             patch("hermes_constants.is_container", return_value=False):
+             patch("synapse_constants.is_container", return_value=False):
             result = vm.detect_audio_environment()
 
         assert result["available"] is True

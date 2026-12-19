@@ -7,7 +7,7 @@
  *  - the gateway registers and emits redirect_uri = <serving origin>/api/mcp/oauth/callback/<name>
  *    (never a backend 127.0.0.1 loopback listener);
  *  - Chromium opens the provider tab synchronously, follows the redirect back to the gateway's
- *    public callback route, completes the PKCE token exchange, persists OAuth tokens in HERMES_HOME,
+ *    public callback route, completes the PKCE token exchange, persists OAuth tokens in SYNAPSE_HOME,
  *    and polls GET /api/mcp/oauth/flows/{id} to approved with discovered tools.
  *
  * Linux (127.0.0.0/8 alias); needs the Webapp renderer (`pnpm run build:webapp`) and Chromium.
@@ -32,7 +32,7 @@ import {
 } from './harness'
 import { startScriptedProvider } from './provider'
 
-const PYTHON = process.env.HERMES_E2E_PYTHON || 'python3'
+const PYTHON = process.env.SYNAPSE_E2E_PYTHON || 'python3'
 
 interface MockOAuthMcp {
   authorizedRedirects: string[]
@@ -303,7 +303,7 @@ test('Webapp MCP OAuth completes through the serving gateway public callback on 
   let browser: Browser | null = null
 
   try {
-    writeProviderHome(sandbox.hermesHome, model.url)
+    writeProviderHome(sandbox.synapseHome, model.url)
     const port = await freePort('127.0.0.1')
     const origin = `http://127.0.0.2:${port}`
     const hash = pythonValue(
@@ -314,18 +314,18 @@ test('Webapp MCP OAuth completes through the serving gateway public callback on 
     const secret = pythonValue(sandbox, 'import secrets; print(secrets.token_hex(32))')
 
     fs.appendFileSync(
-      path.join(sandbox.hermesHome, 'config.yaml'),
+      path.join(sandbox.synapseHome, 'config.yaml'),
       `\nwebapp:\n  enabled: true\n  port: ${port}\n  public_url: ${origin}\n` +
         `dashboard:\n  basic_auth:\n    username: owner\n    password_hash: '${hash}'\n    secret: '${secret}'\n` +
         `mcp_servers:\n  reports:\n    url: ${mcp.mcpUrl}\n    auth: oauth\n`
     )
 
-    const started = runPython(sandbox, ['-m', 'hermes_cli.main', 'webapp', '--no-open', '--skip-build'])
+    const started = runPython(sandbox, ['-m', 'synapse_cli.main', 'webapp', '--no-open', '--skip-build'])
 
     expect(started.code, started.output).toBe(0)
     forwarder = await forward('127.0.0.2', port)
 
-    browser = await chromium.launch({ executablePath: process.env.HERMES_E2E_CHROMIUM || undefined })
+    browser = await chromium.launch({ executablePath: process.env.SYNAPSE_E2E_CHROMIUM || undefined })
     const context = await browser.newContext({ viewport: { height: 860, width: 1280 } })
     const page = await context.newPage()
 
@@ -386,8 +386,8 @@ test('Webapp MCP OAuth completes through the serving gateway public callback on 
     expect(mcp.registeredRedirects).toContain(expectedCallback)
     expect(mcp.authorizedRedirects).toEqual([expectedCallback])
 
-    // Verify OAuth token state was persisted in the sandbox HERMES_HOME and the Connections sheet updates to Connected.
-    const oauthDir = path.join(sandbox.hermesHome, 'mcp-tokens')
+    // Verify OAuth token state was persisted in the sandbox SYNAPSE_HOME and the Connections sheet updates to Connected.
+    const oauthDir = path.join(sandbox.synapseHome, 'mcp-tokens')
 
     expect(fs.existsSync(oauthDir) && fs.readdirSync(oauthDir).length > 0).toBe(true)
     await expect(sheet).toContainText(/Connected/i, { timeout: 30_000 })

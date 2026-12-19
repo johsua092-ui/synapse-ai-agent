@@ -41,7 +41,7 @@ export function installQuickEntryWindowPicker(
   })
 
   const handle = (name: string, callback: (owner: number, value: unknown) => unknown) =>
-    ipcMain.handle(`hermes:quick-entry:${name}`, (event: IpcMainInvokeEvent, value: unknown) => {
+    ipcMain.handle(`synapse:quick-entry:${name}`, (event: IpcMainInvokeEvent, value: unknown) => {
       if (!isQuickEntrySender(event.sender) || event.senderFrame !== event.sender.mainFrame) {
         if (name === 'release-window') {
           return

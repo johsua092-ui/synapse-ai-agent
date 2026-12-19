@@ -1,7 +1,7 @@
 """Write-lock patience for the shared state.db (#74478).
 
 A shared state.db is legitimately held for multi-second stretches by
-sibling Hermes processes (VACUUM after auto-prune, TRUNCATE checkpoint at
+sibling Synapse processes (VACUUM after auto-prune, TRUNCATE checkpoint at
 close on a large WAL, a long FTS pass from an older still-running
 install).  The old attempt-counted retry budget (15 x <=150ms jitter)
 gave up in ~1-2s of retrying, so:
@@ -102,7 +102,7 @@ class TestTranscriptWritePatience:
             holder.join(timeout=10.0)
         assert not holder.is_alive()
         text = str(excinfo.value)
-        assert "another Hermes process" in text
+        assert "another Synapse process" in text
         assert "healthy" in text
 
     def test_write_succeeds_immediately_when_uncontended(self, db):
@@ -154,10 +154,10 @@ class TestOpenLockPatience:
 
 
 def _use_delete_journal_mode(monkeypatch, tmp_path):
-    home = tmp_path / "hermes-home"
+    home = tmp_path / "synapse-home"
     home.mkdir()
     (home / "config.yaml").write_text("database:\n  journal_mode: delete\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
 
 
 def _hold_exclusive(db_path, hold_s, started_evt):

@@ -1,4 +1,4 @@
-import type { HermesConnection } from '@/global'
+import type { SynapseConnection } from '@/global'
 
 export const TITLEBAR_HEIGHT = 34
 /** Browser touch chrome: the band (and the controls flush in it) are 44px
@@ -109,7 +109,7 @@ export const TITLEBAR_MAC_TRAFFIC_LIGHTS_Y_NUDGE = 'calc(var(--spacing) * 0.9)'
 export interface TitlebarChromeContext {
   darwinMajor?: number
   isFullscreen?: boolean
-  windowButtonPosition?: HermesConnection['windowButtonPosition']
+  windowButtonPosition?: SynapseConnection['windowButtonPosition']
 }
 
 export function titlebarControlsYNudge({
@@ -180,7 +180,7 @@ export const titlebarHeaderShadowClass =
   "after:pointer-events-none after:absolute after:left-0 after:right-0 after:top-full after:h-4 after:bg-linear-to-b after:from-(--ui-chat-surface-background) after:to-transparent after:content-['']"
 
 export function titlebarControlsPosition(
-  windowButtonPosition: HermesConnection['windowButtonPosition'] | undefined,
+  windowButtonPosition: SynapseConnection['windowButtonPosition'] | undefined,
   isFullscreen = false
 ) {
   const top = Math.max(0, TITLEBAR_CONTROLS_TOP)
@@ -203,7 +203,7 @@ export function titlebarControlsPosition(
 }
 
 /** Rebind panel measurements after titlebar nodes or their positions change. */
-export const TITLEBAR_CHROME_CHANGED_EVENT = 'hermes:titlebar-chrome-changed'
+export const TITLEBAR_CHROME_CHANGED_EVENT = 'synapse:titlebar-chrome-changed'
 
 /** Width of the redesign's left rail column: `--portal-rail-width` (tokens/space.css) in px. */
 export const PORTAL_RAIL_WIDTH = 80
@@ -222,7 +222,7 @@ export const PORTAL_BAND_LEAD_PLAIN = PORTAL_RAIL_WIDTH + 20
  *  report no position. A connection not yet reported falls back by platform, as
  *  titlebarControlsPosition does. */
 export function windowLightsInRail(
-  windowButtonPosition: HermesConnection['windowButtonPosition'] | undefined,
+  windowButtonPosition: SynapseConnection['windowButtonPosition'] | undefined,
   isFullscreen = false,
   isMac = typeof navigator !== 'undefined' && /mac/i.test(navigator.platform)
 ): boolean {
@@ -237,7 +237,7 @@ export function windowLightsInRail(
  *  (page Back, sidebar toggle, …) starts here via `--portal-band-start`; nothing positions itself
  *  per page. A compact window has no rail column, so the cluster moves in by the rail's width. */
 export function portalBandLeadingInset(
-  windowButtonPosition: HermesConnection['windowButtonPosition'] | undefined,
+  windowButtonPosition: SynapseConnection['windowButtonPosition'] | undefined,
   isFullscreen = false,
   isMac = typeof navigator !== 'undefined' && /mac/i.test(navigator.platform),
   compact = false

@@ -103,7 +103,7 @@ let servedImage: SyntheticImage
 function createAppAdapter(currentVersion: string, resourcesDir: string, cacheDir: string): AppAdapter {
   return {
     version: currentVersion,
-    name: 'Hermes',
+    name: 'Synapse',
     isPackaged: true,
     appUpdateConfigPath: path.join(resourcesDir, 'app-update.yml'),
     userDataPath: cacheDir,
@@ -228,8 +228,8 @@ describe('Linux AppImage single-range differential downloads against R2-strict e
     const newImage = buildSyntheticAppImage(32, { 2: 201, 24: 202 })
     servedImage = newImage
 
-    const oldPath = path.join(dir, 'HermesBundled-0.23.5+canary.20261129T064533Z-linux-x86_64.AppImage')
-    const newName = 'HermesBundled-0.23.5_canary.20261129T161541Z-linux-x86_64.AppImage'
+    const oldPath = path.join(dir, 'SynapseBundled-0.23.5+canary.20261129T064533Z-linux-x86_64.AppImage')
+    const newName = 'SynapseBundled-0.23.5_canary.20261129T161541Z-linux-x86_64.AppImage'
     fs.writeFileSync(oldPath, oldImage.bytes, { mode: 0o755 })
     process.env.APPIMAGE = oldPath
 
@@ -288,10 +288,10 @@ describe('Linux AppImage single-range differential downloads against R2-strict e
   })
 
   it('bakes single-range config into electron-builder linux.publish so default app-update.yml uses single ranges', async () => {
-    const publicBase = 'https://hermes-assets.nousresearch.com'
+    const publicBase = 'https://synapse-assets.nousresearch.com'
     vi.stubEnv('CLOUDFLARE_R2_PUBLIC_URL', publicBase)
-    vi.stubEnv('HERMES_DESKTOP_CHANNEL', 'canary')
-    vi.stubEnv('HERMES_DESKTOP_VARIANT', 'bundled')
+    vi.stubEnv('SYNAPSE_DESKTOP_CHANNEL', 'canary')
+    vi.stubEnv('SYNAPSE_DESKTOP_VARIANT', 'bundled')
 
     const configPath = path.resolve(import.meta.dirname, '../../electron-builder.config.cjs')
     const identityPath = path.resolve(import.meta.dirname, '../../product-identity.cjs')
@@ -313,8 +313,8 @@ describe('Linux AppImage single-range differential downloads against R2-strict e
     const newImage = buildSyntheticAppImage(32, { 3: 211, 27: 212 })
     servedImage = newImage
 
-    const oldPath = path.join(dir, 'HermesBundled-0.23.5-linux-x86_64.AppImage')
-    const newName = 'HermesBundled-0.23.6-linux-x86_64.AppImage'
+    const oldPath = path.join(dir, 'SynapseBundled-0.23.5-linux-x86_64.AppImage')
+    const newName = 'SynapseBundled-0.23.6-linux-x86_64.AppImage'
     fs.writeFileSync(oldPath, oldImage.bytes, { mode: 0o755 })
     process.env.APPIMAGE = oldPath
 

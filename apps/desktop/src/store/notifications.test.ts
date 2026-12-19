@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
-import { GatewayTransportError, JsonRpcGatewayError } from '@hermes/shared'
+import { GatewayTransportError, JsonRpcGatewayError } from '@synapse/shared'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
-import type { HermesConnection } from '@/global'
+import type { SynapseConnection } from '@/global'
 import { en } from '@/i18n/en'
 
 import { $notifications, clearNotifications, diskFullNotificationKey, isDiskFullErrorMessage, notifyError } from './notifications'
@@ -57,7 +57,7 @@ test('no ready speech-to-text provider toasts that reason, not a bare failure', 
   notifyError(
     new Error(
       'No STT provider available. Install faster-whisper for free local transcription, configure ' +
-        'HERMES_LOCAL_STT_COMMAND or install a local whisper CLI, set GROQ_API_KEY for free Groq Whisper, ' +
+        'SYNAPSE_LOCAL_STT_COMMAND or install a local whisper CLI, set GROQ_API_KEY for free Groq Whisper, ' +
         'set MISTRAL_API_KEY for Mistral Voxtral Transcribe, or set OPENAI_API_KEY for the OpenAI Whisper API.'
     ),
     'Voice transcription failed'
@@ -81,12 +81,12 @@ test('structured storage_* error codes route to Maintenance', () => {
   expect($routeRequest.get()?.path).toBe('/command-center?section=maintenance')
 })
 
-test('405 method-not-allowed toasts a restart in plain words with a Restart Hermes action', () => {
+test('405 method-not-allowed toasts a restart in plain words with a Restart Synapse action', () => {
   const before = $backendRestartRequest.get()
   notifyError(new Error('405 Method Not Allowed'), 'Request failed')
 
   expect(lastMessage()).not.toMatch(/405|Method Not Allowed|backend/i)
-  expect($notifications.get()[0]?.action?.label).toBe(en.notifications.actions.restartHermes)
+  expect($notifications.get()[0]?.action?.label).toBe(en.notifications.actions.restartSynapse)
   $notifications.get()[0]?.action?.onClick()
   expect($backendRestartRequest.get()).toBe(before + 1)
 })
@@ -127,7 +127,7 @@ test('the disk-full key names the backend, not the whole app', () => {
 
 test('repeated disk-full errors with no explicit id replace one backend toast instead of stacking', () => {
   // A refused prompt.submit retried by an impatient user: each retry is the same full disk.
-  $connection.set({ connectionId: 'homelab', profile: 'work' } as unknown as HermesConnection)
+  $connection.set({ connectionId: 'homelab', profile: 'work' } as unknown as SynapseConnection)
 
   for (let retry = 0; retry < 6; retry += 1) {
     notifyError(new Error('OSError: [Errno 28] No space left on device'), 'Prompt failed')
@@ -143,7 +143,7 @@ test('repeated disk-full errors with no explicit id replace one backend toast in
 
 test('a structured disk_full code the plain-text rules miss still collapses onto the backend key', () => {
   // The backend's own error data, not a sentence a person would read: only the code says the disk.
-  $connection.set({ connectionId: 'homelab', profile: 'work' } as unknown as HermesConnection)
+  $connection.set({ connectionId: 'homelab', profile: 'work' } as unknown as SynapseConnection)
 
   for (let retry = 0; retry < 3; retry += 1) {
     notifyError(new Error('{"code":"disk_full"}'), 'Prompt failed')
@@ -157,9 +157,9 @@ test('a structured disk_full code the plain-text rules miss still collapses onto
 test('notifyError posts the full error to desktop.log, not the summary', () => {
   const logLine = vi.fn()
 
-  const previous = (window as unknown as { hermesDesktop?: unknown }).hermesDesktop
+  const previous = (window as unknown as { synapseDesktop?: unknown }).synapseDesktop
 
-  ;(window as unknown as { hermesDesktop: { logLine: typeof logLine } }).hermesDesktop = { logLine }
+  ;(window as unknown as { synapseDesktop: { logLine: typeof logLine } }).synapseDesktop = { logLine }
 
   try {
     const error = new Error('sqlite3.OperationalError: database is locked')
@@ -173,9 +173,9 @@ test('notifyError posts the full error to desktop.log, not the summary', () => {
     expect(logLine.mock.calls[0][0]).toContain('session.ts:12')
   } finally {
     if (previous === undefined) {
-      delete (window as unknown as { hermesDesktop?: unknown }).hermesDesktop
+      delete (window as unknown as { synapseDesktop?: unknown }).synapseDesktop
     } else {
-      ;(window as unknown as { hermesDesktop: unknown }).hermesDesktop = previous
+      ;(window as unknown as { synapseDesktop: unknown }).synapseDesktop = previous
     }
   }
 })
@@ -184,7 +184,7 @@ test.each(['missing', 'closed'] as const)(
   'notifyError still shows a toast when the log bridge is %s',
   (state: 'missing' | 'closed'): void => {
     vi.stubGlobal(
-      'hermesDesktop',
+      'synapseDesktop',
       state === 'missing'
         ? undefined
         : {
@@ -207,14 +207,14 @@ test.each(['missing', 'closed'] as const)(
 test('code-skew 503 unwraps to a restart-required summary, not raw IPC JSON', () => {
   notifyError(
     new Error(
-      'Error invoking remote method \'hermes:api\': Error: 503: {"detail":"Restart required: This process is running code from 08b4875f4a but the checkout on disk is now 48d2528066."}'
+      'Error invoking remote method \'synapse:api\': Error: 503: {"detail":"Restart required: This process is running code from 08b4875f4a but the checkout on disk is now 48d2528066."}'
     ),
     'Could not load models'
   )
 
-  expect(lastMessage()).not.toMatch(/hermes:api|systemctl|backend/i)
+  expect(lastMessage()).not.toMatch(/synapse:api|systemctl|backend/i)
   const before = $backendRestartRequest.get()
-  expect($notifications.get()[0]?.action?.label).toBe(en.notifications.actions.restartHermes)
+  expect($notifications.get()[0]?.action?.label).toBe(en.notifications.actions.restartSynapse)
   $notifications.get()[0]?.action?.onClick()
   expect($backendRestartRequest.get()).toBe(before + 1)
 })
@@ -233,7 +233,7 @@ test('a detail that quotes something is shown whole, unescaped', () => {
 // shown whole (past the 180-char summary limit) and the Keys action opens that key, never OPENAI_API_KEY.
 function liveKeyRejection(message: string, key: string): Error {
   return new Error(
-    `Error invoking remote method 'hermes:api': Error: 502: ${JSON.stringify({ detail: { key, kind: 'api_key_rejected', message } })}`
+    `Error invoking remote method 'synapse:api': Error: 502: ${JSON.stringify({ detail: { key, kind: 'api_key_rejected', message } })}`
   )
 }
 
@@ -376,14 +376,14 @@ test('a launch-credentials refusal says the key changed and offers a new chat', 
 const sshTimeout = 'SSH operation to user@ssh.example.test timed out. It will be re-established on the next attempt.'
 
 const sshAuthFailed =
-  'SSH authentication to user@ssh.example.test failed. Hermes runs ssh non-interactively (BatchMode), so a key ' +
+  'SSH authentication to user@ssh.example.test failed. Synapse runs ssh non-interactively (BatchMode), so a key ' +
   'requiring a passphrase or 2FA must be loaded into ssh-agent first. Original error: Permission denied (publickey).'
 
 const objectDetail = (message: string, kind: string) => `502: ${JSON.stringify({ detail: { message, kind } })}`
 
 test.each([
   ['browser', (body: string) => body],
-  ['native IPC', (body: string) => `Error invoking remote method 'hermes:api': Error: ${body}`]
+  ['native IPC', (body: string) => `Error invoking remote method 'synapse:api': Error: ${body}`]
 ])('a %s error with an object detail toasts its message, not the JSON', (_, wrap) => {
   notifyError(new Error(wrap(objectDetail(sshTimeout, 'timeout'))), 'Test failed')
 
@@ -398,7 +398,7 @@ test('a long object-detail message keeps the fallback toast and puts the sentenc
 
 test('a proxy’s HTML error page toasts as one sentence with no markup detail; other errors keep their detail', () => {
   const page = `502: <!DOCTYPE html><html><head><title>502 Bad Gateway</title></head><body>${'<p>origin down</p>'.repeat(30)}</body></html>`
-  notifyError(new Error(`Error invoking remote method 'hermes:api': Error: ${page}`), 'Could not duplicate agent')
+  notifyError(new Error(`Error invoking remote method 'synapse:api': Error: ${page}`), 'Could not duplicate agent')
 
   const [shown] = $notifications.get()
   expect(shown?.message).toBe(en.notifications.errors.errorPage(502))
@@ -412,11 +412,11 @@ test('a proxy’s HTML error page toasts as one sentence with no markup detail; 
 // A transport failure toasts its plain sentence; the wire text (method, seconds, close code) stays in Details.
 test.each([
   ['request timed out after 30s: session.resume', en.notifications.errors.gatewayNoReply],
-  ["Error invoking remote method 'hermes:rpc': Error: request timed out after 30s: session.create", en.notifications.errors.gatewayNoReply],
-  ['Hermes gateway connection closed', en.notifications.errors.gatewayDisconnected],
-  ['Hermes gateway connection changed; reopen the session', en.notifications.errors.gatewayConnectionChanged],
-  ['Hermes gateway is not connected', en.notifications.errors.gatewayNotConnected],
-  ['Could not connect to Hermes gateway (no WebSocket open within 15000 ms)', en.notifications.errors.gatewayUnreachable]
+  ["Error invoking remote method 'synapse:rpc': Error: request timed out after 30s: session.create", en.notifications.errors.gatewayNoReply],
+  ['Synapse gateway connection closed', en.notifications.errors.gatewayDisconnected],
+  ['Synapse gateway connection changed; reopen the session', en.notifications.errors.gatewayConnectionChanged],
+  ['Synapse gateway is not connected', en.notifications.errors.gatewayNotConnected],
+  ['Could not connect to Synapse gateway (no WebSocket open within 15000 ms)', en.notifications.errors.gatewayUnreachable]
 ])('a gateway transport failure (%s) toasts plain words and keeps the wire text in Details', (wire, sentence) => {
   notifyError(new Error(wire), 'Resume failed')
 

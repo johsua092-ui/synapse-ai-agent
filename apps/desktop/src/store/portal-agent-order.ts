@@ -18,9 +18,9 @@ export function machineOrderKey(connectionId: null | string | undefined): string
   return id || 'local'
 }
 
-const MACHINE_ORDER_STORAGE_KEY = 'hermes.desktop.portalSidebar.machineOrder.v1'
-const AGENT_ORDER_STORAGE_KEY = 'hermes.desktop.portalSidebar.agentOrderByMachine.v1'
-const PROJECT_ORDER_STORAGE_KEY = 'hermes.desktop.portalSidebar.projectOrderByAgent.v1'
+const MACHINE_ORDER_STORAGE_KEY = 'synapse.desktop.portalSidebar.machineOrder.v1'
+const AGENT_ORDER_STORAGE_KEY = 'synapse.desktop.portalSidebar.agentOrderByMachine.v1'
+const PROJECT_ORDER_STORAGE_KEY = 'synapse.desktop.portalSidebar.projectOrderByAgent.v1'
 
 export const $portalMachineOrder = persistentAtom<string[]>(MACHINE_ORDER_STORAGE_KEY, [], Codecs.stringArray)
 

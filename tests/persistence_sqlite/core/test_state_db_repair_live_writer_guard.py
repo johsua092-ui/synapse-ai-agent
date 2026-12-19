@@ -66,11 +66,11 @@ def test_repair_refuses_while_another_connection_holds_the_db(tmp_path):
 
     Gated on ``requires_wal``: repair admission
     (``holders_module.live_writer_holds_db``) first scans for foreign
-    holders: deleted sidecar generations, uninspectable Hermes processes:
+    holders: deleted sidecar generations, uninspectable Synapse processes:
     and then probes SQLite with ``PRAGMA locking_mode=EXCLUSIVE`` +
     ``BEGIN IMMEDIATE``, which a concurrent connection makes fail with
     SQLITE_BUSY through the WAL index. This test exercises the probe leg: on
-    SQLite builds carrying the WAL-reset bug (and on NFS/SMB) Hermes runs
+    SQLite builds carrying the WAL-reset bug (and on NFS/SMB) Synapse runs
     ``state.db`` in ``journal_mode=DELETE``, where a held reader takes only a
     SHARED lock and ``BEGIN IMMEDIATE`` still acquires RESERVED, so the probe
     alone cannot see the holder. The conftest auto-skips this test where WAL
@@ -194,13 +194,13 @@ def test_uninspectable_watched_descriptor_blocks_repair_before_sqlite(
     ("argv", "should_block"),
     (
         (["python3", "backup.py"], False),
-        (["python3", "-m", "hermes_cli.main", "gateway"], True),
+        (["python3", "-m", "synapse_cli.main", "gateway"], True),
     ),
 )
-def test_uninspectable_unknown_descriptor_uses_hermes_identity_at_repair_boundary(
+def test_uninspectable_unknown_descriptor_uses_synapse_identity_at_repair_boundary(
     tmp_path, monkeypatch, argv, should_block
 ):
-    """An unknown fd target blocks only when argv identifies Hermes."""
+    """An unknown fd target blocks only when argv identifies Synapse."""
     db = _make_wal_db(tmp_path)
 
     def _listdir(path):
@@ -224,7 +224,7 @@ def test_uninspectable_unknown_descriptor_uses_hermes_identity_at_repair_boundar
     if should_block:
 
         def _unexpected_probe(*_args, **_kwargs):
-            pytest.fail("repair opened SQLite with an unproven Hermes descriptor")
+            pytest.fail("repair opened SQLite with an unproven Synapse descriptor")
 
         monkeypatch.setattr(
             repair_module, "_connect_repair_durable",
@@ -300,10 +300,10 @@ def test_uninspectable_watched_identity_blocks_alias_before_sqlite(
 
 
 @pytest.mark.platforms("linux")
-def test_uninspectable_alias_descriptor_for_hermes_blocks_before_sqlite(
+def test_uninspectable_alias_descriptor_for_synapse_blocks_before_sqlite(
     tmp_path, monkeypatch
 ):
-    """Hermes cannot make an aliased fd safe when its identity is unreadable."""
+    """Synapse cannot make an aliased fd safe when its identity is unreadable."""
     db = _make_wal_db(tmp_path)
     alias = tmp_path / "namespace-alias" / "state.db"
 
@@ -329,11 +329,11 @@ def test_uninspectable_alias_descriptor_for_hermes_blocks_before_sqlite(
     monkeypatch.setattr(
         holders_module,
         "_read_proc_argv",
-        lambda _pid: ["python3", "-m", "hermes_cli.main", "gateway"],
+        lambda _pid: ["python3", "-m", "synapse_cli.main", "gateway"],
     )
 
     def _unexpected_probe(*_args, **_kwargs):
-        pytest.fail("repair opened SQLite with an unproven Hermes alias fd")
+        pytest.fail("repair opened SQLite with an unproven Synapse alias fd")
 
     monkeypatch.setattr(repair_module, "_connect_repair_durable", _unexpected_probe)
 

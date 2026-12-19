@@ -1,6 +1,6 @@
 # Builds a preview image of a pull request when an active member of the all-of-nous team
 # comments exactly `/preview <full SHA of the PR head>` on it, and publishes it to Docker Hub as
-# nousresearch/hermes-agent:v<base>-pr<N>-<sha7> (slim) and the same tag with -desktop.
+# nousresearch/synapse-agent:v<base>-pr<N>-<sha7> (slim) and the same tag with -desktop.
 #
 # issue_comment runs this file and every tool from the default branch (github.workflow_sha),
 # never from the PR. The PR's files are only data: they are built inside BuildKit on a runner
@@ -30,7 +30,7 @@ jobs:
   # and a re-run reaches it so it is refused loudly.
   auth:
     if: >-
-      github.repository == 'NousResearch/hermes-agent' && github.event.issue.pull_request &&
+      github.repository == 'NousResearch/synapse-agent' && github.event.issue.pull_request &&
       (startsWith(github.event.comment.body, '/preview ') || github.event.comment.body == '/preview')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -114,7 +114,7 @@ jobs:
           WORKFLOW_SHA: ${{ github.workflow_sha }}
         run: |
           git init -q "$RUNNER_TEMP/trusted"
-          git -C "$RUNNER_TEMP/trusted" -c core.hooksPath=/dev/null -c protocol.file.allow=never fetch -q --depth=1 --no-tags https://github.com/NousResearch/hermes-agent "$WORKFLOW_SHA"
+          git -C "$RUNNER_TEMP/trusted" -c core.hooksPath=/dev/null -c protocol.file.allow=never fetch -q --depth=1 --no-tags https://github.com/NousResearch/synapse-agent "$WORKFLOW_SHA"
           git -C "$RUNNER_TEMP/trusted" -c core.hooksPath=/dev/null checkout -q --detach FETCH_HEAD
           test "$(git -C "$RUNNER_TEMP/trusted" rev-parse HEAD)" = "$WORKFLOW_SHA"
 
@@ -146,7 +146,7 @@ jobs:
           WORKFLOW_SHA: ${{ github.workflow_sha }}
         run: |
           git init -q "$RUNNER_TEMP/trusted"
-          git -C "$RUNNER_TEMP/trusted" -c core.hooksPath=/dev/null -c protocol.file.allow=never fetch -q --depth=1 --no-tags https://github.com/NousResearch/hermes-agent "$WORKFLOW_SHA"
+          git -C "$RUNNER_TEMP/trusted" -c core.hooksPath=/dev/null -c protocol.file.allow=never fetch -q --depth=1 --no-tags https://github.com/NousResearch/synapse-agent "$WORKFLOW_SHA"
           git -C "$RUNNER_TEMP/trusted" -c core.hooksPath=/dev/null checkout -q --detach FETCH_HEAD
           test "$(git -C "$RUNNER_TEMP/trusted" rev-parse HEAD)" = "$WORKFLOW_SHA"
 
@@ -183,7 +183,7 @@ jobs:
           WORKFLOW_SHA: ${{ github.workflow_sha }}
         run: |
           git init -q "$RUNNER_TEMP/trusted"
-          git -C "$RUNNER_TEMP/trusted" -c core.hooksPath=/dev/null -c protocol.file.allow=never fetch -q --depth=1 --no-tags https://github.com/NousResearch/hermes-agent "$WORKFLOW_SHA"
+          git -C "$RUNNER_TEMP/trusted" -c core.hooksPath=/dev/null -c protocol.file.allow=never fetch -q --depth=1 --no-tags https://github.com/NousResearch/synapse-agent "$WORKFLOW_SHA"
           git -C "$RUNNER_TEMP/trusted" -c core.hooksPath=/dev/null checkout -q --detach FETCH_HEAD
           test "$(git -C "$RUNNER_TEMP/trusted" rev-parse HEAD)" = "$WORKFLOW_SHA"
 
@@ -270,7 +270,7 @@ jobs:
           for pair in "trusted $WORKFLOW_SHA" "src $HEAD_SHA"; do
             set -- $pair
             git init -q "$RUNNER_TEMP/$1"
-            git -C "$RUNNER_TEMP/$1" -c core.hooksPath=/dev/null -c protocol.file.allow=never fetch -q --depth=1 --no-tags https://github.com/NousResearch/hermes-agent "$2"
+            git -C "$RUNNER_TEMP/$1" -c core.hooksPath=/dev/null -c protocol.file.allow=never fetch -q --depth=1 --no-tags https://github.com/NousResearch/synapse-agent "$2"
             git -C "$RUNNER_TEMP/$1" -c core.hooksPath=/dev/null checkout -q --detach FETCH_HEAD
             test "$(git -C "$RUNNER_TEMP/$1" rev-parse HEAD)" = "$2"
           done
@@ -329,15 +329,15 @@ jobs:
           docker buildx build \
             --platform linux/amd64 \
             --file "$SOURCE_DIR/Dockerfile" \
-            --build-arg "HERMES_BOT_DESKTOP=$DESKTOP" \
+            --build-arg "SYNAPSE_BOT_DESKTOP=$DESKTOP" \
             --provenance=false \
             --sbom=false \
             --label "org.opencontainers.image.revision=$HEAD_SHA" \
-            --label "org.opencontainers.image.source=https://github.com/NousResearch/hermes-agent" \
+            --label "org.opencontainers.image.source=https://github.com/NousResearch/synapse-agent" \
             --label "org.opencontainers.image.version=$VERSION" \
-            --label "com.nousresearch.hermes-agent.preview.pr=$PR" \
-            --label "com.nousresearch.hermes-agent.preview.variant=$VARIANT" \
-            --label "com.nousresearch.hermes-agent.preview.base=$BASE" \
+            --label "com.nousresearch.synapse-agent.preview.pr=$PR" \
+            --label "com.nousresearch.synapse-agent.preview.variant=$VARIANT" \
+            --label "com.nousresearch.synapse-agent.preview.base=$BASE" \
             --output "type=oci,dest=$RUNNER_TEMP/out/$VARIANT.oci.tar" \
             "$SOURCE_DIR"
 
@@ -515,7 +515,7 @@ jobs:
           WORKFLOW_SHA: ${{ github.workflow_sha }}
         run: |
           git init -q "$RUNNER_TEMP/trusted"
-          git -C "$RUNNER_TEMP/trusted" -c core.hooksPath=/dev/null -c protocol.file.allow=never fetch -q --depth=1 --no-tags https://github.com/NousResearch/hermes-agent "$WORKFLOW_SHA"
+          git -C "$RUNNER_TEMP/trusted" -c core.hooksPath=/dev/null -c protocol.file.allow=never fetch -q --depth=1 --no-tags https://github.com/NousResearch/synapse-agent "$WORKFLOW_SHA"
           git -C "$RUNNER_TEMP/trusted" -c core.hooksPath=/dev/null checkout -q --detach FETCH_HEAD
           test "$(git -C "$RUNNER_TEMP/trusted" rev-parse HEAD)" = "$WORKFLOW_SHA"
 

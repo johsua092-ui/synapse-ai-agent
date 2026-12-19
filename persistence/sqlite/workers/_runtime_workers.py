@@ -34,7 +34,7 @@ _STOP_KEY = 'stop_generation'
 def declare_detached_worker(conn, scope, admission_id, socket_path):
     """Write only the reservation identity and its listener, never the worker secret."""
     record = {key: scope[key] for key in ('pid', 'birth', 'execution_id', 'generation', 'session_id')}
-    from hermes_cli.process_identity import _live_boot_id
+    from synapse_cli.process_identity import _live_boot_id
     record.update(admission_id=admission_id, socket=socket_path, boot_id=_live_boot_id())
     conn.execute('INSERT INTO state_meta(key,value) VALUES(?,?)',
                  (DETACHED_RECORD_PREFIX + scope['execution_id'], json.dumps(record)))
@@ -108,7 +108,7 @@ def _detached_worker_liveness(record) -> Literal['alive', 'dead', 'unverified']:
     nor the same boot: a matching process is then only ``unverified``. Elsewhere the birth is the
     wall-clock create time, which identifies the incarnation alone; there is no boot id to read."""
     import psutil
-    from hermes_cli.process_identity import _live_boot_id, worker_birth
+    from synapse_cli.process_identity import _live_boot_id, worker_birth
     pid, birth = record['pid'], record['birth']
     if os.name != 'posix' or pid == os.getpid():
         return 'dead'

@@ -38,7 +38,7 @@ exec > >(tee "$out/native-install.log") 2>&1
 
 mock_pid=
 smoke_home="$work/home/.desktop-smoke-home"
-bundles_root="$smoke_home/.local/share/hermes/bundles"
+bundles_root="$smoke_home/.local/share/synapse/bundles"
 
 stop_isolated_gateway() {
   local state_file="$work/home/gateway_state.json"
@@ -143,7 +143,7 @@ cli_target=$(readlink -f "$cli_link")
 isolated_env=(
   env -i
   "HOME=$smoke_home"
-  "HERMES_HOME=$work/home"
+  "SYNAPSE_HOME=$work/home"
   "XDG_CONFIG_HOME=$smoke_home/.config"
   "XDG_DATA_HOME=$smoke_home/.local/share"
   "XDG_CACHE_HOME=$smoke_home/.cache"

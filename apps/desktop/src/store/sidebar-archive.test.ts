@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { $apiRequestScope } from '@/api/client'
-import type { SessionInfo } from '@/types/hermes'
+import type { SessionInfo } from '@/types/synapse'
 
 import { isDeltaTargetCurrent, nextDeltaFenceTick } from './delta-refresh-watermarks'
 import { $sidebarShowArchived } from './layout'

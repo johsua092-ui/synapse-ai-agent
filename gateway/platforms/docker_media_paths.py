@@ -96,7 +96,7 @@ def _docker_persistent_sandbox_roots(
 def _mounted_workspace_cwd(workspace_cwd: str = "") -> list[Path]:
     """The host dir the cwd bind mounts at ``/workspace``, or nothing.
 
-    The terminal does not bind a cwd that ``host_cwd_mount_refusal`` refuses (a home, a Hermes home
+    The terminal does not bind a cwd that ``host_cwd_mount_refusal`` refuses (a home, a Synapse home
     or state inside one); that container's ``/workspace`` is its own sandbox directory, so the
     refused dir is never the host side of ``/workspace``.
     """
@@ -238,7 +238,7 @@ def docker_media_mounts(
     """Explicit and inferred host-to-container mounts, in lookup order."""
     from gateway.platforms.base import _cache_dir_container_mounts, _parse_docker_volume_mounts
 
-    # In-process gateways (Desktop, `hermes serve`) may not have bridged terminal.* config into
+    # In-process gateways (Desktop, `synapse serve`) may not have bridged terminal.* config into
     # TERMINAL_* env yet; the bridge is idempotent.
     with contextlib.suppress(Exception):
         from tools.terminal_tool import _ensure_terminal_env_bridged
@@ -253,9 +253,9 @@ def docker_media_mounts(
             for root in _default_docker_workspace_host_roots(
                 session_key, workspace_key, workspace_cwd, terminal_task_id=terminal_task_id))
     # Synthetic /root mounts catch stray home writes (/root/out.png; cache mounts are longer
-    # prefixes). /root/.hermes/* that missed a cache mount is the container's credential surface —
+    # prefixes). /root/.synapse/* that missed a cache mount is the container's credential surface —
     # translating it via the home mount would dodge the host denylist.
-    if "/root" not in mounted and not candidate.as_posix().startswith("/root/.hermes"):
+    if "/root" not in mounted and not candidate.as_posix().startswith("/root/.synapse"):
         mounts.extend(
             (root, Path("/root"))
             for root in _docker_persistent_sandbox_roots(session_key, "home", workspace_key))
@@ -284,7 +284,7 @@ async def stage_docker_media(
         try:
             # Own the directory before yielding: cancellation unlinks even an in-progress
             # copy. The worker never recreates it, and Linux permits unlink of an open file.
-            directory = cleanup.enter_context(tempfile.TemporaryDirectory(prefix="hermes-attachment-"))
+            directory = cleanup.enter_context(tempfile.TemporaryDirectory(prefix="synapse-attachment-"))
             dest = await asyncio.to_thread(Path(directory, Path(path).name).resolve)
             dest.touch(mode=0o600, exist_ok=False)
             if await asyncio.to_thread(_stage_file, path, dest):

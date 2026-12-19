@@ -1,4 +1,4 @@
-"""SSH file paths and cwds live in the remote namespace, never the Hermes host's.
+"""SSH file paths and cwds live in the remote namespace, never the Synapse host's.
 
 In Docker the host subprocess home is ``/opt/data/home``; expanding ``~`` or a
 relative path against it and sending the result over SSH names a directory the
@@ -17,7 +17,7 @@ import tools.builtin.files.guards as write_guards
 from tools import terminal_tool
 from tools.builtin.files import tool as file_tools
 from tools.builtin.files.guards import _check_sensitive_path
-from hermes_cli._startup_fast import project_root_str
+from synapse_cli._startup_fast import project_root_str
 from terminal_backends import config as terminal_tool_config
 from terminal_backends.config import coerce_ssh_remote_cwd
 
@@ -44,7 +44,7 @@ def test_ssh_paths_resolve_on_the_remote_and_stay_guarded(monkeypatch):
         key = terminal_tool._resolve_container_task_id("sess")
         terminal_tool._active_environments[key] = SimpleNamespace(**env)
 
-    with patch("hermes_constants.get_subprocess_home", return_value=HOST_HOME):
+    with patch("synapse_constants.get_subprocess_home", return_value=HOST_HOME):
         # Without a detected remote home, ``~`` stays for the remote shell.
         assert resolve("x.txt") == "~/proj/x.txt"
         assert resolve("~/y.txt") == "~/y.txt"
@@ -71,25 +71,25 @@ def test_ssh_paths_resolve_on_the_remote_and_stay_guarded(monkeypatch):
     (HOST_HOME, "docker", HOST_HOME),
 ])
 def test_ssh_cwd_never_names_the_host_subprocess_home(cwd, env_type, expected):
-    with patch("hermes_constants.get_subprocess_home", return_value=HOST_HOME):
+    with patch("synapse_constants.get_subprocess_home", return_value=HOST_HOME):
         assert coerce_ssh_remote_cwd(cwd, env_type) == expected
 
 
 @pytest.fixture
 def image_home(tmp_path, monkeypatch):
-    """The official image: HOME and HERMES_HOME are both the data dir, its ``home`` is the subprocess HOME."""
+    """The official image: HOME and SYNAPSE_HOME are both the data dir, its ``home`` is the subprocess HOME."""
     root = os.path.join(os.path.realpath(tmp_path), "data")
     os.makedirs(os.path.join(root, "home"))
-    monkeypatch.setattr("hermes_constants.is_container", lambda: True)
-    monkeypatch.setattr("hermes_constants.get_hermes_home", lambda: Path(root))
-    monkeypatch.setattr("hermes_constants.get_real_home", lambda env=None: root)
-    monkeypatch.setattr("hermes_constants.get_subprocess_home", lambda env=None: os.path.join(root, "home"))
+    monkeypatch.setattr("synapse_constants.is_container", lambda: True)
+    monkeypatch.setattr("synapse_constants.get_synapse_home", lambda: Path(root))
+    monkeypatch.setattr("synapse_constants.get_real_home", lambda env=None: root)
+    monkeypatch.setattr("synapse_constants.get_subprocess_home", lambda env=None: os.path.join(root, "home"))
     terminal_tool_config._launch_dirs.cache_clear()
     yield root
     terminal_tool_config._launch_dirs.cache_clear()
 
 
-def test_ssh_cwd_rewrites_the_image_hermes_home(image_home):
+def test_ssh_cwd_rewrites_the_image_synapse_home(image_home):
     """The data dir is the image user's HOME and the parent of the subprocess home, so neither older rule
     caught it: the SSH wrapper cd'd to /opt/data on the target and exited 126."""
     root = image_home
@@ -142,22 +142,22 @@ def test_files_pane_maps_a_named_profiles_dirs_in_its_own_scope(image_home, monk
     while that profile's home is bound."""
     from contextlib import contextmanager
 
-    import hermes_constants
-    from hermes_cli import ssh_workspace_fs
-    from hermes_cli.web_routers import files as file_routes
+    import synapse_constants
+    from synapse_cli import ssh_workspace_fs
+    from synapse_cli.web_routers import files as file_routes
 
     profile = os.path.join(image_home, "profiles", "work")
     os.makedirs(os.path.join(profile, "home"))
-    monkeypatch.setattr("hermes_constants.get_hermes_home",
-                        lambda: Path(hermes_constants.get_hermes_home_override() or image_home))
+    monkeypatch.setattr("synapse_constants.get_synapse_home",
+                        lambda: Path(synapse_constants.get_synapse_home_override() or image_home))
 
     @contextmanager
     def scope(_name):
-        token = hermes_constants.set_hermes_home_override(profile)
+        token = synapse_constants.set_synapse_home_override(profile)
         try:
             yield Path(profile)
         finally:
-            hermes_constants.reset_hermes_home_override(token)
+            synapse_constants.reset_synapse_home_override(token)
 
     captured = {}
     monkeypatch.setattr(file_routes, "_profile_scope", scope)
@@ -169,8 +169,8 @@ def test_files_pane_maps_a_named_profiles_dirs_in_its_own_scope(image_home, monk
     assert captured["cwd"] == "~"
 
 
-def test_ssh_cwd_rewrites_the_hermes_home_without_a_subprocess_home(image_home, monkeypatch):
-    monkeypatch.setattr("hermes_constants.get_subprocess_home", lambda env=None: None)
+def test_ssh_cwd_rewrites_the_synapse_home_without_a_subprocess_home(image_home, monkeypatch):
+    monkeypatch.setattr("synapse_constants.get_subprocess_home", lambda env=None: None)
     assert coerce_ssh_remote_cwd(image_home, "ssh") == "~"
     assert coerce_ssh_remote_cwd(f"{image_home}/./home", "ssh") == "~"
     assert coerce_ssh_remote_cwd(f"{image_home}/proj", "ssh") == f"{image_home}/proj"
@@ -179,20 +179,20 @@ def test_ssh_cwd_rewrites_the_hermes_home_without_a_subprocess_home(image_home, 
 def test_ssh_cwd_rewrites_the_root_under_a_named_profile(image_home, monkeypatch):
     profile = os.path.join(image_home, "profiles", "work")
     os.makedirs(os.path.join(profile, "home"))
-    monkeypatch.setattr("hermes_constants.get_hermes_home", lambda: Path(profile))
-    monkeypatch.setattr("hermes_constants.get_subprocess_home", lambda env=None: os.path.join(profile, "home"))
+    monkeypatch.setattr("synapse_constants.get_synapse_home", lambda: Path(profile))
+    monkeypatch.setattr("synapse_constants.get_subprocess_home", lambda env=None: os.path.join(profile, "home"))
     for launch in (image_home, f"{image_home}/home", profile, f"{profile}/home"):
         assert coerce_ssh_remote_cwd(launch, "ssh") == "~"
     assert coerce_ssh_remote_cwd(f"{image_home}/proj", "ssh") == f"{image_home}/proj"
 
 
-def test_ssh_cwd_keeps_the_hermes_home_on_a_host(image_home, monkeypatch):
-    """Outside a container the SSH target may share the layout (an NFS home holding ~/.hermes)."""
-    monkeypatch.setattr("hermes_constants.is_container", lambda: False)
+def test_ssh_cwd_keeps_the_synapse_home_on_a_host(image_home, monkeypatch):
+    """Outside a container the SSH target may share the layout (an NFS home holding ~/.synapse)."""
+    monkeypatch.setattr("synapse_constants.is_container", lambda: False)
     assert coerce_ssh_remote_cwd(image_home, "ssh") == image_home
 
 
-def test_ssh_child_workspace_skips_the_hermes_home(image_home, tmp_path, monkeypatch):
+def test_ssh_child_workspace_skips_the_synapse_home(image_home, tmp_path, monkeypatch):
     under_sub = os.path.join(image_home, "home", "x")
     os.mkdir(under_sub)
     project = tmp_path / "proj"

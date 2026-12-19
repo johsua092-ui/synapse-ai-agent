@@ -1,11 +1,11 @@
-"""Linux/macOS ``hermes update`` pauses this install's gateways before the first checkout move.
+"""Linux/macOS ``synapse update`` pauses this install's gateways before the first checkout move.
 
 One real HEAD install (``_git_world``: the real ``scripts/install.sh`` over real smart HTTP, every
 command in a ``bwrap`` sandbox) is shared by the cells. A credential-free, platform-less (cron-only)
-``hermes gateway run`` lives in the same PID namespace as the updater (``handoff._nshost``), as on a
+``synapse gateway run`` lives in the same PID namespace as the updater (``handoff._nshost``), as on a
 user's machine. What is asserted is what the user sees: which gateway process serves the checkout
 (its control-socket ``identify``: pid + ``code_sha``), the update's exit code and transcript, HEAD,
-and the durable pause record ``update_pause_record`` keeps in the root hermes home.
+and the durable pause record ``update_pause_record`` keeps in the root synapse home.
 
 (a) a real release: the gateway is gone BEFORE HEAD moves (a 0.1 s timeline of both), and exactly
     one gateway, a new process, serves the new commit once the update returns; the restart line is
@@ -15,7 +15,7 @@ and the durable pause record ``update_pause_record`` keeps in the root hermes ho
 (d) ``--no-gateway-restart``: nothing is stopped before the move (the user manages gateways).
 (e) SIGKILL mid-stop: the gateway is SIGSTOPped so the updater blocks in its control-socket pause
     request with that request recorded; the whole update tree is SIGKILLed there. The
-    next ``hermes`` launch must leave exactly one gateway serving: none lost, none duplicated.
+    next ``synapse`` launch must leave exactly one gateway serving: none lost, none duplicated.
 (f) SIGKILL after the commit, before the restart: the release's dependency preparation holds while
     a toggle exists; the update tree is SIGKILLed once HEAD is the release and the gateway is
     paused. The next launch syncs the dependencies and restarts exactly the paused gateway on the
@@ -26,14 +26,14 @@ and the durable pause record ``update_pause_record`` keeps in the root hermes ho
     failed sync is on record against the new inputs, and the paused gateway is restarted on the
     new commit (on the previous dependency generation) with a notice naming the remedy, instead of
     staying stopped until a later launch syncs (#145470). The record is discharged, and the next
-    ``hermes`` launch keeps that gateway instead of starting a twin. (Cell (f) covers the hold
+    ``synapse`` launch keeps that gateway instead of starting a twin. (Cell (f) covers the hold
     while no sync has failed yet.)
 (i) the checkout move itself fails before the commit point (the release adds a file under a
     directory the user cannot write): the paused gateway is restarted on the OLD code, and the
     update's exit code and receipt outcome equal those of the same failing update run with no
     gateway at all.
 (h) the Desktop hand-off (``scripts/desktop-update/posix.sh``, what the Desktop app spawns before it
-    quits) runs the same ``hermes update --gateway``: the gateway is paused and restarted on the new
+    quits) runs the same ``synapse update --gateway``: the gateway is paused and restarted on the new
     commit, and the hand-off's result file reports success.
 """
 
@@ -53,8 +53,8 @@ from typing import Iterator
 
 import pytest
 
-import hermes_yaml as yaml
-from hermes_cli.venv_sync import _sync_inputs_digest
+import synapse_yaml as yaml
+from synapse_cli.venv_sync import _sync_inputs_digest
 from tests.e2e.core.upgrade import _helpers as H
 from tests.e2e.core.upgrade.git import _git_world as G
 from tests.e2e.core.upgrade import _install_helpers as I
@@ -87,18 +87,18 @@ _SLOW_DEPS = f"""    {_DEPS_MARK}
 
 @pytest.fixture(scope="module")
 def w() -> Iterator[G.World]:
-    """A SHORT root: the gateway's AF_UNIX control socket lives under ``$HERMES_HOME``."""
+    """A SHORT root: the gateway's AF_UNIX control socket lives under ``$SYNAPSE_HOME``."""
     base = os.environ.get("TMPDIR") or tempfile.gettempdir()
     root = Path(tempfile.mkdtemp(prefix="hz", dir=base))
     try:
         with G.world(root, base=I.head_sha()) as world:
-            cfg_path = world.sb.hermes_home / "config.yaml"
+            cfg_path = world.sb.synapse_home / "config.yaml"
             cfg = (yaml.safe_load(cfg_path.read_text(encoding="utf-8-sig")) if cfg_path.is_file() else None) or {}
             cfg["updates"] = {**(cfg.get("updates") or {}), "check": False}
             cfg_path.write_text(yaml.safe_dump(cfg, sort_keys=False), encoding="utf-8")
             yield world
     finally:
-        if not os.environ.get("HERMES_E2E_KEEP_ROOT"):
+        if not os.environ.get("SYNAPSE_E2E_KEEP_ROOT"):
             shutil.rmtree(root, ignore_errors=True)
 
 
@@ -129,7 +129,7 @@ def _identify(w: G.World) -> dict | None:
     from gateway.control_socket import identify_gateway
 
     with contextlib.suppress(Exception):
-        return identify_gateway(w.sb.hermes_home, timeout=5.0)
+        return identify_gateway(w.sb.synapse_home, timeout=5.0)
     return None
 
 
@@ -147,9 +147,9 @@ def _gateways(host: NamespaceHost) -> list[dict]:
 
 
 def _record(w: G.World) -> list[dict]:
-    """Every paused-gateway record (live, orphaned, claimed) in the root hermes home."""
+    """Every paused-gateway record (live, orphaned, claimed) in the root synapse home."""
     found = []
-    for p in sorted(w.sb.hermes_home.glob(".hermes-update-paused-gateways*.json")):
+    for p in sorted(w.sb.synapse_home.glob(".synapse-update-paused-gateways*.json")):
         with contextlib.suppress(OSError, ValueError):
             found.append({"path": p.name, **json.loads(p.read_text(encoding="utf-8-sig"))})
     return found
@@ -162,19 +162,19 @@ def _namespace(w: G.World) -> Iterator[NamespaceHost]:
         yield host
     finally:
         leaked = host.close()
-        (w.sb.hermes_home / "gateway.pid").unlink(missing_ok=True)  # names a pid of the dead namespace
+        (w.sb.synapse_home / "gateway.pid").unlink(missing_ok=True)  # names a pid of the dead namespace
         assert not leaked, f"processes outlived the sandbox: {leaked}"
 
 
 def _ns_cli(host: NamespaceHost, w: G.World, *args: str, timeout: float = 600):
-    cp = host.run([w.sb.hermes, *args], timeout=timeout)
-    w.transcripts.append(f"$ hermes {' '.join(args)} -> rc={cp.returncode}\n{(cp.stdout or '')[-6000:]}\n"
+    cp = host.run([w.sb.synapse, *args], timeout=timeout)
+    w.transcripts.append(f"$ synapse {' '.join(args)} -> rc={cp.returncode}\n{(cp.stdout or '')[-6000:]}\n"
                          f"{(cp.stderr or '')[-3000:]}")
     return cp
 
 
 def _start_gateway(host: NamespaceHost, w: G.World, tag: str) -> dict:
-    host.spawn([w.sb.hermes, "gateway", "run"], log=w.sb.root / f"gateway-{tag}.log")
+    host.spawn([w.sb.synapse, "gateway", "run"], log=w.sb.root / f"gateway-{tag}.log")
     sha = w.head()
     try:
         return H.wait_for(lambda: _serving(w, sha), timeout=240, interval=1.0, what="the gateway's identify")
@@ -371,7 +371,7 @@ def test_sigkill_mid_stop_next_launch_restores_exactly_the_set(w):
         host.kill(gw_pid, signal.SIGSTOP)  # the socket pause request queues; the updater waits on it
         killed: list[int] = []
         try:
-            upd = host.spawn([w.sb.hermes, "update", "--yes", "--branch", "main"], log=w.sb.root / "update-e.log")
+            upd = host.spawn([w.sb.synapse, "update", "--yes", "--branch", "main"], log=w.sb.root / "update-e.log")
 
             def _request_on_disk():
                 # The pause records its request before sending it (no planned-stop marker on the drain path).
@@ -423,7 +423,7 @@ def test_sigkill_after_commit_before_restart_next_launch_restarts_on_new_code(w)
         toggle.write_text("on\n", encoding="utf-8")
         killed: list[int] = []
         try:
-            upd = host.spawn([w.sb.hermes, "update", "--yes", "--branch", "main"], log=w.sb.root / "update-f.log")
+            upd = host.spawn([w.sb.synapse, "update", "--yes", "--branch", "main"], log=w.sb.root / "update-f.log")
 
             def _held_after_commit():
                 if not host.alive(upd):
@@ -456,24 +456,24 @@ def test_sigkill_after_commit_before_restart_next_launch_restarts_on_new_code(w)
 def _failed_syncs(w: G.World) -> list[tuple[str, list[str]]]:
     """Every install's ``venv_sync`` failed-sync record (``attempts``, ``inputs digest``)."""
     return [(p.parent.name, _read(p).split())
-            for p in sorted((w.sb.hermes_home / "installs").glob("*/source-completion-attempts"))]
+            for p in sorted((w.sb.synapse_home / "installs").glob("*/source-completion-attempts"))]
 
 
 def test_deps_failure_after_commit_resumes_the_paused_set_on_the_previous_dependencies(w):
     w.reset_clean()
     toggle = w.sb.home / BREAK_DEPS
-    # As users run: the suite-wide HERMES_DISABLE_LAZY_INSTALLS also turns off each launch's
+    # As users run: the suite-wide SYNAPSE_DISABLE_LAZY_INSTALLS also turns off each launch's
     # dependency sync (venv_sync.prepare_launch), and with it the tree gate's dependency hold.
     # The suite's child fence re-adds a popped switch, so this launch opts in explicitly.
-    lazy = w.sb.env.get("HERMES_DISABLE_LAZY_INSTALLS")
-    w.sb.env["HERMES_DISABLE_LAZY_INSTALLS"] = "0"
+    lazy = w.sb.env.get("SYNAPSE_DISABLE_LAZY_INSTALLS")
+    w.sb.env["SYNAPSE_DISABLE_LAZY_INSTALLS"] = "0"
     try:
         _deps_failure_cell(w, toggle)
     finally:
         if lazy is None:
-            w.sb.env.pop("HERMES_DISABLE_LAZY_INSTALLS", None)
+            w.sb.env.pop("SYNAPSE_DISABLE_LAZY_INSTALLS", None)
         else:
-            w.sb.env["HERMES_DISABLE_LAZY_INSTALLS"] = lazy
+            w.sb.env["SYNAPSE_DISABLE_LAZY_INSTALLS"] = lazy
 
 
 def _deps_failure_cell(w: G.World, toggle: Path) -> None:
@@ -495,7 +495,7 @@ def _deps_failure_cell(w: G.World, toggle: Path) -> None:
         inputs = _sync_inputs_digest(w.checkout)
         diag = _diag(w, host, cp, before=before, resumed=resumed, gateways_after_update=gws,
                      failed_syncs=failed, inputs=inputs,
-                     resume_log=_read(w.sb.hermes_home / "logs" / "gateway-update-resume.log")[-4000:])
+                     resume_log=_read(w.sb.synapse_home / "logs" / "gateway-update-resume.log")[-4000:])
         assert w.head() == target, f"premise: the release never committed:\n{diag}"
         assert DEPS_OWED in out, f"premise: the dependency sync did not fail after the commit:\n{diag}"
         assert cp.returncode == 0, f"A6: a dependency failure after the commit failed the update:\n{diag}"
@@ -516,7 +516,7 @@ def _deps_failure_cell(w: G.World, toggle: Path) -> None:
         gws = _gateways(host)
         diag = _diag(w, host, None, resumed=resumed, after=after, gateways=gws, status=G.output(status)[-3000:],
                      failed_syncs=_failed_syncs(w),
-                     gateway_log=_read(w.sb.hermes_home / "logs" / "gateway.log")[-6000:])
+                     gateway_log=_read(w.sb.synapse_home / "logs" / "gateway.log")[-6000:])
         assert after and int(after["pid"]) == int(resumed["pid"]) and len(gws) == 1, \
             f"the next launch did not keep exactly the resumed gateway:\n{diag}"
         assert not [r for r in _record(w) if (r.get("token") or {}).get("resume_needed")], \
@@ -529,11 +529,11 @@ def test_desktop_handoff_update_pauses_and_restarts_through_the_same_path(w):
         before = _start_gateway(host, w, "h")
         old_pid = int(before["pid"])
         target = _publish_release(w, "h")
-        result = w.sb.hermes_home / ".hermes-update-result.json"
+        result = w.sb.synapse_home / ".synapse-update-result.json"
         result.unlink(missing_ok=True)
-        log = w.sb.hermes_home / "logs" / "desktop-update-handoff.log"
+        log = w.sb.synapse_home / "logs" / "desktop-update-handoff.log"
         log0 = len(_read(log))
-        ulog = w.sb.hermes_home / "logs" / "update.log"
+        ulog = w.sb.synapse_home / "logs" / "update.log"
         ulog0 = len(_read(ulog))
         with _Timeline(host, w, old_pid) as tl:
             cp = host.run(["bash", str(w.checkout / "scripts" / "desktop-update" / "posix.sh"),
@@ -597,7 +597,7 @@ def test_failed_move_restarts_exactly_the_paused_set_on_the_old_code(w):
         rc_with = cp.returncode
         host.kill(int(after["pid"]), signal.SIGTERM)
         H.wait_for(lambda: not _gateways(host), timeout=120, interval=0.5, what="the gateway to exit")
-        (w.sb.hermes_home / "gateway.pid").unlink(missing_ok=True)
+        (w.sb.synapse_home / "gateway.pid").unlink(missing_ok=True)
         ctrl = failing_update(host)
         ctrl_receipt = w.receipt()
         diag = _diag(w, host, ctrl, with_gateway_rc=rc_with, with_gateway_receipt=receipt)

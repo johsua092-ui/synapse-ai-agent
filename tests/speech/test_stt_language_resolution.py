@@ -3,7 +3,7 @@
 Class-level contract: EVERY provider resolves its language hint through one
 helper with the order:
 
-    stt.<provider>.language > stt.language (global) > HERMES_LOCAL_STT_LANGUAGE > None
+    stt.<provider>.language > stt.language (global) > SYNAPSE_LOCAL_STT_LANGUAGE > None
 
 Regression coverage for the "STT transcribes the wrong language" issue class
 (#55551, #50181 and siblings):
@@ -21,7 +21,7 @@ from speech.transcription.transcriber import _resolve_stt_language
 
 @pytest.fixture(autouse=True)
 def _clear_lang_env(monkeypatch):
-    monkeypatch.delenv("HERMES_LOCAL_STT_LANGUAGE", raising=False)
+    monkeypatch.delenv("SYNAPSE_LOCAL_STT_LANGUAGE", raising=False)
 
 
 class TestResolveSttLanguage:
@@ -63,7 +63,7 @@ class TestXaiNoForcedEnglish:
 
         monkeypatch.setattr(_requests, "post", fake_post)
         with patch.object(tt, "_load_stt_config", return_value={}), \
-             patch("hermes_cli.auth_xai.resolve_xai_http_credentials",
+             patch("synapse_cli.auth_xai.resolve_xai_http_credentials",
                    return_value={"api_key": "xai-test", "base_url": "https://api.x.ai/v1"}):
             result = tt._transcribe_xai(str(audio), "grok-stt")
 
@@ -94,7 +94,7 @@ class TestXaiNoForcedEnglish:
             lambda url, **kw: captured.update(data=kw.get("data")) or _Resp(),
         )
         with patch.object(tt, "_load_stt_config", return_value={"language": "he"}), \
-             patch("hermes_cli.auth_xai.resolve_xai_http_credentials",
+             patch("synapse_cli.auth_xai.resolve_xai_http_credentials",
                    return_value={"api_key": "xai-test", "base_url": "https://api.x.ai/v1"}):
             result = tt._transcribe_xai(str(audio), "grok-stt")
 

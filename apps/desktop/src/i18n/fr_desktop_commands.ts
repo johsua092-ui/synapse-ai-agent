@@ -24,11 +24,11 @@ export const frDesktopCommands = {
   configHeader: 'Configuration (affichage, approbations, collage et voix ; le reste n’est pas affiché) :',
   configDefaults: '(valeurs par défaut)',
   configFooter:
-    'Modifiez les réglages dans Réglages, ou éditez config.yaml avec `hermes config edit` sur l’hôte de la passerelle.',
+    'Modifiez les réglages dans Réglages, ou éditez config.yaml avec `synapse config edit` sur l’hôte de la passerelle.',
   historyHeader: (count: string) => `Historique de la conversation (${count} messages) :`,
   historyEmpty: 'Aucun message pour l’instant.',
   historyYou: 'Vous',
-  historyHermes: 'Hermes',
+  historySynapse: 'Synapse',
   saveUsage: 'utilisation : /save [json|md|html] [filename] [redact]',
   backupUsage: 'utilisation : /backup export [profile] | /backup import — /backup snapshot s’exécute dans le terminal',
   saveLegacyRefused:
@@ -40,9 +40,9 @@ export const frDesktopCommands = {
   savedTo: (path: string) => `Conversation enregistrée dans ${path}`,
   saveCancelled: 'Non enregistré (annulé).',
   exportRemote:
-    '/export empaquette un profil depuis l’hôte de la passerelle, qui n’est pas cette machine. Lancez `hermes profile export` sur cet hôte.',
+    '/export empaquette un profil depuis l’hôte de la passerelle, qui n’est pas cette machine. Lancez `synapse profile export` sur cet hôte.',
   importRemote:
-    '/import installe un profil sur l’hôte de la passerelle, qui n’est pas cette machine. Lancez `hermes profile import <archive>` sur cet hôte.',
+    '/import installe un profil sur l’hôte de la passerelle, qui n’est pas cette machine. Lancez `synapse profile import <archive>` sur cet hôte.',
   timestampsUsage: 'utilisation : /timestamps [on|off|status]',
   timestampsOn: 'Horodatage : activé (cette fenêtre ; définissez display.timestamps dans config.yaml pour le garder)',
   timestampsOff:

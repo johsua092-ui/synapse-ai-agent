@@ -12,7 +12,7 @@ import pm
 from pm.package import InstallError, Runner
 from pm.workspace import install_node_sidecar
 
-_REAL_HERMES_HOME = Path.home() / ".hermes"  # Captured before per-test HOME isolation.
+_REAL_SYNAPSE_HOME = Path.home() / ".synapse"  # Captured before per-test HOME isolation.
 
 
 def test_no_package_json_never_acquires_npm(tmp_path, monkeypatch):
@@ -26,7 +26,7 @@ def test_no_package_json_never_acquires_npm(tmp_path, monkeypatch):
 def test_acquisition_receives_consent_and_reports_refusal(tmp_path, monkeypatch, explicit):
     import importlib
 
-    monkeypatch.setenv("HERMES_RUNTIME_DIR", str(tmp_path / "tools"))
+    monkeypatch.setenv("SYNAPSE_RUNTIME_DIR", str(tmp_path / "tools"))
     monkeypatch.setattr(importlib.import_module("pm.install"), "lazy_installs_allowed", lambda: True)
     (tmp_path / "package.json").write_text('{}')
     calls = []
@@ -44,9 +44,9 @@ def test_real_npm_uses_paired_node_with_empty_ambient_path(tmp_path, monkeypatch
     npm, node = shutil.which("npm"), shutil.which("node")
     if not npm or not node:
         pytest.skip("npm and node are required")
-    if any(Path(executable).absolute().is_relative_to(_REAL_HERMES_HOME)
+    if any(Path(executable).absolute().is_relative_to(_REAL_SYNAPSE_HOME)
            for executable in (npm, node)):
-        pytest.skip("requires npm and Node outside the real Hermes home")
+        pytest.skip("requires npm and Node outside the real Synapse home")
     # npm's real JS entrypoint uses /usr/bin/env node. Its paired Node lives
     # in a different PATH entry, just as the two PM packages do.
     npm_cli = next(iter(Path(npm).resolve().parent.parent.glob("lib/npm*/bin/npm-cli.js")), Path(npm).resolve())
@@ -56,7 +56,7 @@ def test_real_npm_uses_paired_node_with_empty_ambient_path(tmp_path, monkeypatch
     from pm.store import current_target, tree_digest
 
     store, target = tmp_path / "tools", current_target()
-    monkeypatch.setenv("HERMES_RUNTIME_DIR", str(store))
+    monkeypatch.setenv("SYNAPSE_RUNTIME_DIR", str(store))
     monkeypatch.setattr(paths, "lockfile_path", lambda: tmp_path / "lock.json")
     packages = [get_package(name) for name in ("node", "npm")]
     binaries = {}
@@ -80,9 +80,9 @@ def test_real_npm_uses_paired_node_with_empty_ambient_path(tmp_path, monkeypatch
     lockfile.save()
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("PATH", "")
-    monkeypatch.setenv("HERMES_DISABLE_LAZY_INSTALLS", "1")
+    monkeypatch.setenv("SYNAPSE_DISABLE_LAZY_INSTALLS", "1")
     context = Runner("npm", pm.env_for("npm"))
     calls = []
     def acquire(name, **kwargs):
@@ -120,7 +120,7 @@ def test_real_npm_uses_paired_node_with_empty_ambient_path(tmp_path, monkeypatch
 
 def test_on_demand_sidecar_install_respects_lazy_refusal(tmp_path, monkeypatch):
     (tmp_path / "package.json").write_text('{}')
-    monkeypatch.setenv("HERMES_DISABLE_LAZY_INSTALLS", "1")
+    monkeypatch.setenv("SYNAPSE_DISABLE_LAZY_INSTALLS", "1")
     binary = tmp_path / ("npm.cmd" if os.name == "nt" else "npm")
     binary.write_text("process boundary fixture")
     binary.chmod(0o755)

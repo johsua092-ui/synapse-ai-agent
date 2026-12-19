@@ -13,8 +13,8 @@ NOISY = "echo noisy-first; echo noisy-second >&2; exit {code}"
 
 
 def _env(tmp_path: Path, **extra: str) -> dict[str, str]:
-    env = {k: v for k, v in os.environ.items() if k not in ("CI", "GITHUB_ACTIONS", "HERMES_INSTALL_VERBOSE")}
-    env.update(HOME=str(tmp_path), HERMES_HOME=str(tmp_path / "home"), NO_COLOR="1", TERM="dumb", **extra)
+    env = {k: v for k, v in os.environ.items() if k not in ("CI", "GITHUB_ACTIONS", "SYNAPSE_INSTALL_VERBOSE")}
+    env.update(HOME=str(tmp_path), SYNAPSE_HOME=str(tmp_path / "home"), NO_COLOR="1", TERM="dumb", **extra)
     return env
 
 
@@ -105,7 +105,7 @@ def test_repository_url_goes_to_git_not_installer_output(tmp_path, rerun):
     '''
     result = subprocess.run(
         ["bash", "-c", script, "bash", str(INSTALL_SH)],
-        env=_env(tmp_path, HERMES_REPO_URL=url, HERMES_INSTALL_DIR=str(checkout)),
+        env=_env(tmp_path, SYNAPSE_REPO_URL=url, SYNAPSE_INSTALL_DIR=str(checkout)),
         capture_output=True, text=True, encoding="utf-8", timeout=30, check=False,
     )
     assert url in (tmp_path / "args").read_text(encoding="utf-8").splitlines()

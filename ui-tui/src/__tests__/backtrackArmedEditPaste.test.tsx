@@ -1,6 +1,6 @@
 import { PassThrough } from 'node:stream'
 
-import { renderSync, Text } from '@hermes/ink'
+import { renderSync, Text } from '@synapse/ink'
 import React from 'react'
 import { afterEach, expect, it, vi } from 'vitest'
 

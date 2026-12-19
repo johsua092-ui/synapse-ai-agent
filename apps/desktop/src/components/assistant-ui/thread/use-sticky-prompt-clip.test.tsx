@@ -13,7 +13,7 @@ afterEach(() => {
   $promptPinned.set(true)
   $shellChoice.set(null)
   window.document.documentElement.style.removeProperty('--browser-ui-scale')
-  Reflect.deleteProperty(window, 'hermesDesktop')
+  Reflect.deleteProperty(window, 'synapseDesktop')
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
 })
@@ -306,7 +306,7 @@ it('writes unitless CSS-px numbers under browser UI scale and re-measures when U
   let onZoomChanged: (() => void) | undefined
   const unsubscribe = vi.fn()
   Object.assign(window, {
-    hermesDesktop: {
+    synapseDesktop: {
       zoom: {
         onChanged: (callback: () => void) => {
           onZoomChanged = callback

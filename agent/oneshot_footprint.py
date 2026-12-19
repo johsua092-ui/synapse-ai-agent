@@ -1,11 +1,11 @@
-"""What a finite one-shot session (``hermes chat -q`` / ``--oneshot``, ``hermes -z``) does NOT do.
+"""What a finite one-shot session (``synapse chat -q`` / ``--oneshot``, ``synapse -z``) does NOT do.
 
-A one-shot run has no later session in its HERMES_HOME to learn for: the process answers one query and
+A one-shot run has no later session in its SYNAPSE_HOME to learn for: the process answers one query and
 exits. The interactive self-improvement loop is pure overhead there, and a measured one — across 21
 one-shot benchmark trajectories the agent authored 7 new skills and patched a bundled one mid-task, 37 of
 ~215 tool calls were ``skill_view``/``skill_manage``, and skill text was 34% of every tool-result byte fed
 back into context. Two rules follow, both keyed on the same session marker the approval gate and the
-delegation dispatcher already read (``HERMES_SINGLE_QUERY_SESSION``), so interactive sessions are untouched
+delegation dispatcher already read (``SYNAPSE_SINGLE_QUERY_SESSION``), so interactive sessions are untouched
 (``skill_manage`` itself stays offered: a one-shot may still author skills):
 
 * the ## Skills prompt drops the "record it / patch it / offer to save" coaching and the "load process skills
@@ -49,7 +49,7 @@ def is_single_query_session() -> bool:
     except Exception:
         import os
         get_session_env = os.environ.get
-    return str(get_session_env("HERMES_SINGLE_QUERY_SESSION", "") or "") == "1"
+    return str(get_session_env("SYNAPSE_SINGLE_QUERY_SESSION", "") or "") == "1"
 
 
 ONESHOT_SKILLS_LOAD_GUIDANCE = (

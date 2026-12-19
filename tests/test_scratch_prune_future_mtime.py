@@ -5,7 +5,7 @@ import time
 
 import pytest
 
-import hermes_constants_scratch as scratch
+import synapse_constants_scratch as scratch
 
 _HOUR = 3600
 _YEARS_AHEAD = 5 * 365 * 24 * _HOUR

@@ -280,7 +280,7 @@ describe('startClientWakeCapture (issue #119089)', () => {
     handles.push(handle)
     instances[0].sampleRate = 16_000
 
-    // "hey" · a 400 ms pause on a noise-suppressed floor (~-90 dBFS, plus exact zeros) · "hermes".
+    // "hey" · a 400 ms pause on a noise-suppressed floor (~-90 dBFS, plus exact zeros) · "synapse".
     const timeline = [TONE, TONE, 0.00003, 0, 0.00003, 0, 0.00003, TONE, TONE, TONE]
 
     for (const level of timeline) {

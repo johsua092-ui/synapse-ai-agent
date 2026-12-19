@@ -5,7 +5,7 @@ own key: resolution sends that key and attaches no pool (``_owned_url_credential
 pool rows are another account's). The restore must not re-attach the built-in's pool and swap in
 its Claude Code login row, which records no address and so passes the endpoint check.
 
-Real pool: the test's HERMES_HOME holds config.yaml and auth.json, and a temporary
+Real pool: the test's SYNAPSE_HOME holds config.yaml and auth.json, and a temporary
 CLAUDE_CONFIG_DIR holds the Claude Code login that ``load_pool("anthropic")`` seeds.
 """
 
@@ -17,7 +17,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from agent.credential_pool import CredentialPool, load_pool
-from hermes_cli import runtime_provider as rp
+from synapse_cli import runtime_provider as rp
 
 GW_URL = "https://gw.example.test/anthropic"
 ENTRY_KEY = "gw-entry-key-0123456789"
@@ -26,7 +26,7 @@ OAUTH_TOKEN = "sk-ant-" + "oat01-" + "c" * 24  # concatenated: push protection r
 
 @pytest.fixture
 def home(tmp_path, monkeypatch):
-    from hermes_constants import get_hermes_home
+    from synapse_constants import get_synapse_home
     for name in ("ANTHROPIC_API_KEY", "ANTHROPIC_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN", "AZURE_ANTHROPIC_KEY",
                  "ANTHROPIC_BASE_URL"):
         monkeypatch.delenv(name, raising=False)
@@ -35,7 +35,7 @@ def home(tmp_path, monkeypatch):
     (claude_dir / ".credentials.json").write_text(json.dumps({"claudeAiOauth": {
         "accessToken": OAUTH_TOKEN, "refreshToken": "r", "expiresAt": 4102444800000}}))
     monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(claude_dir))
-    return get_hermes_home()
+    return get_synapse_home()
 
 
 def _write_home(home, providers):

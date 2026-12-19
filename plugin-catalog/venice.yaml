@@ -1,8 +1,8 @@
 name: venice
 title: Venice AI
-repo: https://github.com/veniceai/venice-hermes-plugin
+repo: https://github.com/veniceai/venice-synapse-plugin
 sha: 665abdad398faaedc62df0c934e4a9e7f2b3103f
-subdir: src/hermes_provider_venice
+subdir: src/synapse_provider_venice
 description: >-
   Venice AI — privacy-first, OpenAI-compatible inference. Disclosure — sends your prompts,
   tool definitions, tool results and VENICE_API_KEY to api.venice.ai (or VENICE_BASE_URL);
@@ -13,8 +13,8 @@ description: >-
 maintainer: veniceai
 tier: community
 category: models
-requires_hermes: ">=0.22.6"
-docs_url: https://github.com/veniceai/venice-hermes-plugin#readme
+requires_synapse: ">=0.22.6"
+docs_url: https://github.com/veniceai/venice-synapse-plugin#readme
 version: "1.1.0"
 capabilities:
   provides_tools: []

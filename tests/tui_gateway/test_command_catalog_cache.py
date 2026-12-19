@@ -42,8 +42,8 @@ def catalog_env(tmp_path, monkeypatch):
     skills_dir.mkdir(parents=True)
     (home / "config.yaml").write_text("display: {}\n", encoding="utf-8")
 
-    monkeypatch.setenv("HERMES_HOME", str(home))
-    monkeypatch.setattr(server, "_hermes_home", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
+    monkeypatch.setattr(server, "_synapse_home", str(home))
     monkeypatch.setattr(server, "_served_profile_homes", set())
     monkeypatch.setattr(server, "_cfg_cache", None)
     monkeypatch.setattr(st, "SKILLS_DIR", skills_dir)
@@ -140,7 +140,7 @@ def test_change_watcher_and_explicit_reload_deliver_fresh_palette(catalog_env, m
     """A ``change_watcher`` ``skills.changed`` tick invalidates the freshness floor so client refetch
     rescans in the background and pushes the updated palette; explicit ``skills.reload`` and in-memory
     plugin reload bypass stale-while-revalidate immediately."""
-    from hermes_cli import plugins
+    from synapse_cli import plugins
 
     _home, skills_dir, events = catalog_env
     _write_skill(skills_dir, "alpha")
@@ -304,7 +304,7 @@ def test_discover_commands_without_on_refresh_sees_disk_only_install_within_floo
 def test_older_background_refresh_does_not_overwrite_newer_plugin_catalog(catalog_env, monkeypatch):
     """A background rebuild that read plugin commands before a reload must not replace the catalog
     a later request already built with the reloaded commands."""
-    from hermes_cli import plugins
+    from synapse_cli import plugins
 
     _, skills_dir, _events = catalog_env
     _write_skill(skills_dir, "alpha")

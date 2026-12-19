@@ -1,12 +1,12 @@
 name: mflow
 title: mFlow
-repo: https://github.com/vladyslavpatrick/mflow-hermes
+repo: https://github.com/vladyslavpatrick/mflow-synapse
 sha: 9e6428e78413a0fd7b3afdbb29d5001378acad24
 description: >-
-  Manage mFlow (m-flow.io) from Hermes: boards and tasks, Knowledge Base/ADRs, and
+  Manage mFlow (m-flow.io) from Synapse: boards and tasks, Knowledge Base/ADRs, and
   coding-agent delegation. Portable Agent Plugins v1 package (mcp.json + skills/) with
-  no Python and nothing runs locally — it points Hermes at the hosted mFlow MCP server
-  (Streamable HTTP at https://mcp.m-flow.io/mcp) and ships a skill that teaches Hermes
+  no Python and nothing runs locally — it points Synapse at the hosted mFlow MCP server
+  (Streamable HTTP at https://mcp.m-flow.io/mcp) and ships a skill that teaches Synapse
   how to use it (list_standalone_projects/tasks, create/update, create_comments,
   knowledge docs incl. ADRs, assign_to_coding_agent). Disclosure — network calls go to
   mcp.m-flow.io (mFlow's hosted MCP server); the plugin sends whatever board/task/KB
@@ -19,7 +19,7 @@ description: >-
 maintainer: vladyslavpatrick
 tier: community
 category: tools
-docs_url: https://github.com/vladyslavpatrick/mflow-hermes#readme
+docs_url: https://github.com/vladyslavpatrick/mflow-synapse#readme
 version: "0.1.0"
 platforms: []
 capabilities:

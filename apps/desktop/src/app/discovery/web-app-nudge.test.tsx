@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { DesktopConnectionsRegistry, DesktopRegistryConnection, HermesConnection } from '@/global'
+import type { DesktopConnectionsRegistry, DesktopRegistryConnection, SynapseConnection } from '@/global'
 import { isSharedPreferenceKey } from '@/lib/ui-preferences/keys'
 import { $connectionsRegistry } from '@/store/connection-registry-state'
 import { $firstTimeSplashPlace } from '@/store/first-time-splash'
@@ -21,8 +21,8 @@ import { FirstTimeSplash } from './first-time-splash'
 const copy = firstTimeCopy('en').splash
 const CLOUD = 'https://atlas.agents.nousresearch.com'
 
-function live(patch: Partial<HermesConnection>): HermesConnection {
-  return { baseUrl: 'http://127.0.0.1:9119', mode: 'local', token: '', wsUrl: '', logs: [], ...patch } as HermesConnection
+function live(patch: Partial<SynapseConnection>): SynapseConnection {
+  return { baseUrl: 'http://127.0.0.1:9119', mode: 'local', token: '', wsUrl: '', logs: [], ...patch } as SynapseConnection
 }
 
 function entry(patch: Partial<DesktopRegistryConnection> & Pick<DesktopRegistryConnection, 'id' | 'kind'>) {
@@ -52,9 +52,9 @@ let openExternal: ReturnType<typeof vi.fn>
 
 beforeEach(() => {
   window.localStorage.clear()
-  delete window.document.documentElement.dataset.hermesDesktopHost
+  delete window.document.documentElement.dataset.synapseDesktopHost
   openExternal = vi.fn(() => Promise.resolve())
-  vi.stubGlobal('hermesDesktop', { openExternal })
+  vi.stubGlobal('synapseDesktop', { openExternal })
   $webAppNudgeDismissed.set(false)
   $firstTimeSplashPlace.set(null)
   $connection.set(live({}))
@@ -65,11 +65,11 @@ afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
-  delete window.document.documentElement.dataset.hermesDesktopHost
+  delete window.document.documentElement.dataset.synapseDesktopHost
 })
 
 describe('which cloud machine the nudge opens', () => {
-  it('takes the live cloud connection first, by its kind or its Hermes Cloud host', () => {
+  it('takes the live cloud connection first, by its kind or its Synapse Cloud host', () => {
     expect(cloudWebAppUrl(live({ baseUrl: 'https://my.box.example/', mode: 'remote', remoteKind: 'cloud' }), null)).toBe(
       'https://my.box.example'
     )
@@ -88,7 +88,7 @@ describe('which cloud machine the nudge opens', () => {
     expect(cloudWebAppUrl(live({ mode: 'remote', remoteKind: 'ssh' }), registry([SSH, b]))).toBe(b.url)
   })
 
-  it('counts a remote entry cloud sync adopted, or one saved by hand at a Hermes Cloud address', () => {
+  it('counts a remote entry cloud sync adopted, or one saved by hand at a Synapse Cloud address', () => {
     const adopted = entry({
       cloudAccountId: 'acct',
       cloudMachineId: 'machine',
@@ -176,7 +176,7 @@ describe('the Web app nudge on the Welcome screen', () => {
   })
 
   it('stays hidden inside the browser-hosted Webapp', () => {
-    window.document.documentElement.dataset.hermesDesktopHost = 'browser'
+    window.document.documentElement.dataset.synapseDesktopHost = 'browser'
     $connection.set(live({ baseUrl: CLOUD, mode: 'remote', remoteKind: 'cloud' }))
     renderSplash()
 

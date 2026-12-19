@@ -6,8 +6,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import { $apiRequestScope } from '@/api/client'
 import type { DesktopProfileRoute } from '@/global'
-import { createProfile } from '@/hermes'
-import type * as Hermes from '@/hermes'
+import { createProfile } from '@/synapse'
+import type * as Synapse from '@/synapse'
 import { en } from '@/i18n/en'
 import { writeClipboardText } from '@/lib/clipboard'
 import { queryClient } from '@/lib/query-client'
@@ -18,12 +18,12 @@ import { $fleetRoster, refreshFleetRoster } from '@/store/fleet-roster'
 import { notifyError } from '@/store/notifications'
 import { $profiles, refreshProfiles } from '@/store/profile'
 import type * as Profile from '@/store/profile'
-import type { ProfileInfo } from '@/types/hermes'
+import type { ProfileInfo } from '@/types/synapse'
 
 import { AgentOverviewActions } from './overview-actions'
 
-vi.mock('@/hermes', async importOriginal => ({
-  ...(await importOriginal<typeof Hermes>()),
+vi.mock('@/synapse', async importOriginal => ({
+  ...(await importOriginal<typeof Synapse>()),
   createProfile: vi.fn(async () => ({ soul_set: true }))
 }))
 vi.mock('@/store/profile', async importOriginal => ({
@@ -66,7 +66,7 @@ function openMenu() {
 }
 
 beforeEach(() => {
-  Object.defineProperty(window, 'hermesDesktop', {
+  Object.defineProperty(window, 'synapseDesktop', {
     configurable: true,
     value: { profile: { setDefault } }
   })
@@ -85,7 +85,7 @@ afterEach(() => {
   $hiddenSidebarAgents.set([])
   $defaultProfileRoute.set(null)
   $fleetRoster.set(null)
-  delete window.document.documentElement.dataset.hermesDesktopHost
+  delete window.document.documentElement.dataset.synapseDesktopHost
 })
 
 it('reflects sidebar visibility live and changes only the actual profile on its own gateway', async () => {
@@ -173,7 +173,7 @@ it('sets the owner route as default, not a same-named agent on the active gatewa
 })
 
 it('explicitly disables unsupported default and missing profile capabilities', () => {
-  window.document.documentElement.dataset.hermesDesktopHost = 'browser'
+  window.document.documentElement.dataset.synapseDesktopHost = 'browser'
   render(<AgentOverviewActions owner={owner} />, { wrapper: page })
   openMenu()
   expect(screen.getByRole('menuitem', { name: 'Set as default agent' }).getAttribute('aria-disabled')).toBe('true')
@@ -201,7 +201,7 @@ it('lists the agent window action only where the desktop shell can open a window
 
 it('opens this agent in a new app window under its own gateway and profile', async () => {
   const openWindow = vi.fn(async () => ({ ok: true }))
-  Object.defineProperty(window, 'hermesDesktop', {
+  Object.defineProperty(window, 'synapseDesktop', {
     configurable: true,
     value: { openWindow, profile: { setDefault } }
   })
@@ -215,7 +215,7 @@ it('opens this agent in a new app window under its own gateway and profile', asy
 
 it('opens a local agent window with a null connection id', async () => {
   const openWindow = vi.fn(async () => ({ ok: true }))
-  Object.defineProperty(window, 'hermesDesktop', {
+  Object.defineProperty(window, 'synapseDesktop', {
     configurable: true,
     value: { openWindow, profile: { setDefault } }
   })

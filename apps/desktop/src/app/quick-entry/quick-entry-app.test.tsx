@@ -8,14 +8,14 @@ import type { QuickEntryStatePush } from '@/store/quick-entry'
 
 import { QuickEntryApp } from './quick-entry-app'
 
-const initialHermesDesktop = window.hermesDesktop
+const initialSynapseDesktop = window.synapseDesktop
 
 describe('QuickEntryApp', () => {
   let pushState: ((payload: QuickEntryStatePush) => void) | undefined
 
   beforeEach(() => {
     pushState = undefined
-    window.hermesDesktop = {
+    window.synapseDesktop = {
       quickEntry: {
         dismiss: vi.fn(),
         onShown: vi.fn(() => vi.fn()),
@@ -32,7 +32,7 @@ describe('QuickEntryApp', () => {
 
   afterEach(() => {
     cleanup()
-    window.hermesDesktop = initialHermesDesktop
+    window.synapseDesktop = initialSynapseDesktop
     vi.restoreAllMocks()
   })
 
@@ -42,7 +42,7 @@ describe('QuickEntryApp', () => {
       .mockResolvedValueOnce({ ok: false, reason: 'unavailable' })
       .mockResolvedValueOnce({ ok: true, attachmentId: 'image', label: 'Notes', preview: 'preview' })
     const submit = vi.fn(async () => ({ ok: true }))
-    Object.assign(window.hermesDesktop!.quickEntry!, {
+    Object.assign(window.synapseDesktop!.quickEntry!, {
       captureWindow,
       listWindows: vi
         .fn()
@@ -84,7 +84,7 @@ describe('QuickEntryApp', () => {
     let finish!: (value: unknown) => void
     const releaseWindow = vi.fn()
     const submit = vi.fn(async () => ({ ok: true }))
-    Object.assign(window.hermesDesktop!.quickEntry!, {
+    Object.assign(window.synapseDesktop!.quickEntry!, {
       captureWindow: () =>
         new Promise(resolve => {
           finish = resolve
@@ -119,7 +119,7 @@ describe('QuickEntryApp', () => {
   })
 
   it('uses the primary locale for the picker and an expired capture without resetting the draft', async () => {
-    Object.assign(window.hermesDesktop!.quickEntry!, {
+    Object.assign(window.synapseDesktop!.quickEntry!, {
       listWindows: async () => ({ ok: true, windows: [] }),
       submit: async () => ({ code: 'window-expired', ok: false, message: 'That window capture expired.' })
     })

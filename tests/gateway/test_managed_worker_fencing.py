@@ -9,7 +9,7 @@ import psutil
 import pytest
 
 from gateway.session_authority import admission_row
-from hermes_cli.process_identity import worker_birth
+from synapse_cli.process_identity import worker_birth
 from persistence.core.errors import AuthorityRefusal
 from persistence_assembly import open_persistence, profile_scope
 from tests.fixtures.storage_holder import raw_holder

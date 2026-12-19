@@ -18,7 +18,7 @@ from collections.abc import Callable, Iterator
 from contextvars import ContextVar
 
 from agent.redact_secret_sources import MIN_KNOWN_SECRET_CHARS, publish_secret_source_values
-from hermes_constants import get_hermes_home
+from synapse_constants import get_synapse_home
 from terminal_backends.sudo_askpass import SUDO_ASKPASS_PREFIX, SUDO_ASKPASS_SUFFIX
 from utils import env_var_enabled
 
@@ -88,13 +88,13 @@ def _register_piped_sudo_password(password: str) -> None:
     is dropped. Repeats of the same password publish the same origin, so nothing grows per call."""
     origin = "sudo-password:" + hashlib.sha256(password.encode("utf-8", "surrogatepass")).hexdigest()[:16]
     # A typed sudo password is a known credential, often under the 8-character vault-value floor.
-    publish_secret_source_values(get_hermes_home(), {"SUDO_PASSWORD": password}, origin=origin,
+    publish_secret_source_values(get_synapse_home(), {"SUDO_PASSWORD": password}, origin=origin,
                                  min_chars=MIN_KNOWN_SECRET_CHARS)
 
 
 def _in_delegated_child_context() -> bool:
     """True while running inside a delegate_task child. Subagents run on parent-process worker
-    threads and inherit process-wide ``HERMES_INTERACTIVE=1``, which does NOT mean they can reach
+    threads and inherit process-wide ``SYNAPSE_INTERACTIVE=1``, which does NOT mean they can reach
     the user: a raw ``/dev/tty`` sudo prompt from a child races the TUI for the tty and blocks the
     child for the full timeout, so children are always headless for sudo prompting. The ContextVar
     is set by ``delegated_child_context()`` and propagates via ``copy_context``."""
@@ -110,14 +110,14 @@ _SUDO_HEADLESS_FAILURES = ("sudo: a password is required", "sudo: no tty present
 
 def _handle_sudo_failure(output: str, env_type: str, evidence: str | None = None) -> str:
     """Append a SUDO_PASSWORD tip when sudo failed in a headless context
-    (gateway session, delegate_task child or `hermes chat -q`); otherwise return *output* as is.
+    (gateway session, delegate_task child or `synapse chat -q`); otherwise return *output* as is.
     *evidence* (default *output*) is the text searched for sudo's failure message."""
-    is_gateway = env_var_enabled("HERMES_GATEWAY_SESSION")
+    is_gateway = env_var_enabled("SYNAPSE_GATEWAY_SESSION")
     no_user = _no_sudo_user()
     evidence = output if evidence is None else evidence
     if not (is_gateway or no_user) or not any(f in evidence for f in _SUDO_HEADLESS_FAILURES):
         return output
-    from hermes_constants import display_hermes_home as _dhh
+    from synapse_constants import display_synapse_home as _dhh
     if no_user:
         return output + (
             "\n\n💡 Tip: This session cannot prompt for a sudo password. "
@@ -246,7 +246,7 @@ def _prompt_for_sudo_password(timeout_seconds: int = 45, *, command: str = "") -
 
         result = {"password": None, "done": False}
         try:
-            os.environ["HERMES_SPINNER_PAUSE"] = "1"
+            os.environ["SYNAPSE_SPINNER_PAUSE"] = "1"
             time.sleep(0.2)
             print("\n".join((
                 "",
@@ -290,7 +290,7 @@ def _prompt_for_sudo_password(timeout_seconds: int = 45, *, command: str = "") -
             human.outcome = "error"
             return ""
         finally:
-            os.environ.pop("HERMES_SPINNER_PAUSE", None)
+            os.environ.pop("SYNAPSE_SPINNER_PAUSE", None)
 
 
 def _looks_like_env_assignment(token: str) -> bool:
@@ -365,7 +365,7 @@ def _rewrite_real_sudo_invocations(command: str, askpass: bool = False) -> tuple
     Follow ordinary env options/assignments, not shell payloads or env split strings:
     interpreting those requires a second parser and rewriting inside another quoting layer.
     Each counted sudo gets `` -S -p ''`` appended; with ``askpass=True`` it is instead prefixed
-    with ``SUDO_ASKPASS="$__hermes_sudo_dir/a"`` and gets an option word the askpass prologue
+    with ``SUDO_ASKPASS="$__synapse_sudo_dir/a"`` and gets an option word the askpass prologue
     sets to ``-A``, or to ``-S -p ''`` when its setup fails (see ``terminal_tool_sudo_askpass``).
     """
     out: list[str] = []
@@ -485,8 +485,8 @@ def _rewrite_compound_background(command: str) -> str:
 
 
 def _no_sudo_user() -> bool:
-    """A delegated child or a `hermes chat -q` run: nobody can answer a sudo prompt. Single-query only
-    (not _no_user_can_answer): cron strips HERMES_INTERACTIVE and unattended platforms register no sudo callback."""
+    """A delegated child or a `synapse chat -q` run: nobody can answer a sudo prompt. Single-query only
+    (not _no_user_can_answer): cron strips SYNAPSE_INTERACTIVE and unattended platforms register no sudo callback."""
     from approval.context import _is_single_query_approval_context
     return _in_delegated_child_context() or _is_single_query_approval_context()
 
@@ -530,11 +530,11 @@ def _transform_sudo_command(
     has_configured_password = _configured_password is not None
     sudo_password = _configured_password if has_configured_password else _get_cached_sudo_password()
 
-    # delegate_task children and `hermes chat -q` inherit HERMES_INTERACTIVE=1 and (for -q) the CLI
+    # delegate_task children and `synapse chat -q` inherit SYNAPSE_INTERACTIVE=1 and (for -q) the CLI
     # panel callback, but have no user on the other side — always headless; configured password and
     # session cache still apply.
     should_prompt_for_sudo = (
-        env_var_enabled("HERMES_INTERACTIVE") or _get_sudo_password_callback() is not None
+        env_var_enabled("SYNAPSE_INTERACTIVE") or _get_sudo_password_callback() is not None
     ) and not _no_sudo_user()
     if not has_configured_password and not sudo_password and should_prompt_for_sudo:
         # sudoers NOPASSWD must not be forced through the prompt or the -S pipe. The probe is

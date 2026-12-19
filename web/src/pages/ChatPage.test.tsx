@@ -274,12 +274,12 @@ beforeEach(() => {
     configurable: true,
     value: { addEventListener() {}, removeEventListener() {}, width: 1280 },
   });
-  Object.defineProperty(window, "__HERMES_SESSION_TOKEN__", {
+  Object.defineProperty(window, "__SYNAPSE_SESSION_TOKEN__", {
     configurable: true,
     value: "stale-token",
     writable: true,
   });
-  Object.defineProperty(window, "__HERMES_AUTH_REQUIRED__", {
+  Object.defineProperty(window, "__SYNAPSE_AUTH_REQUIRED__", {
     configurable: true,
     value: false,
     writable: true,
@@ -371,7 +371,7 @@ describe("ChatPage", () => {
       </MemoryRouter>,
     );
     await vi.waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
-    return container.querySelector(".hermes-chat-xterm-host")!;
+    return container.querySelector(".synapse-chat-xterm-host")!;
   }
 
   function textPasteEvent(text: string) {
@@ -444,7 +444,7 @@ describe("ChatPage", () => {
 
     // A failed image paste leaves a non-rejection banner behind.
     uploadChatImage.mockRejectedValueOnce(new Error("disk full"));
-    const host = container.querySelector(".hermes-chat-xterm-host");
+    const host = container.querySelector(".synapse-chat-xterm-host");
     expect(host).not.toBeNull();
     const paste = new Event("paste", { bubbles: true, cancelable: true });
     const file = new File([new Uint8Array([1, 2, 3])], "shot.png", { type: "image/png" });
@@ -672,7 +672,7 @@ describe("ChatPage side panel collapse", () => {
       );
     });
 
-    expect(localStorage.getItem("hermes-chat-panel-collapsed")).toBe("1");
+    expect(localStorage.getItem("synapse-chat-panel-collapsed")).toBe("1");
     expect(
       container.querySelector('[aria-label="Collapse chat side panel"]'),
     ).toBeNull();
@@ -687,7 +687,7 @@ describe("ChatPage side panel collapse", () => {
         .dispatchEvent(new MouseEvent("click", { bubbles: true }));
     });
 
-    expect(localStorage.getItem("hermes-chat-panel-collapsed")).toBe("0");
+    expect(localStorage.getItem("synapse-chat-panel-collapsed")).toBe("0");
     expect(
       container.querySelector('[aria-label="Collapse chat side panel"]'),
     ).not.toBeNull();

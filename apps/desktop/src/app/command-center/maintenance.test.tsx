@@ -1,8 +1,8 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type * as HermesApi from '@/hermes'
-import { getActionStatus, runDebugShare, setApiRequestConnection, setApiRequestProfile } from '@/hermes'
+import type * as SynapseApi from '@/synapse'
+import { getActionStatus, runDebugShare, setApiRequestConnection, setApiRequestProfile } from '@/synapse'
 import { $desktopActionTasks } from '@/store/activity'
 import { $confirmRequest, settleConfirm } from '@/store/confirm'
 
@@ -22,8 +22,8 @@ function spawn(name: string) {
   return Promise.resolve({ name, ok: true, pid: 1000 + runs[name] })
 }
 
-vi.mock('@/hermes', async importOriginal => ({
-  ...(await importOriginal<typeof HermesApi>()),
+vi.mock('@/synapse', async importOriginal => ({
+  ...(await importOriginal<typeof SynapseApi>()),
   getActionStatus: vi.fn(async (name: string) => ({
     exit_code: running[name] ? null : 0,
     lines: [`${name} run ${runs[name]} output`],
@@ -121,9 +121,9 @@ describe('MaintenancePanel debug share', () => {
   // Profile shortcuts stay live behind the modal: the upload must publish the
   // logs of the profile the user confirmed for, not whichever is active later.
   it('uploads the profile that was active when the confirmation opened', async () => {
-    const actual = await vi.importActual<typeof HermesApi>('@/hermes')
+    const actual = await vi.importActual<typeof SynapseApi>('@/synapse')
     const api = vi.fn(async (_request: { connectionId?: string; path: string; profile?: string }) => NOUS_SHARE)
-    vi.stubGlobal('hermesDesktop', { api })
+    vi.stubGlobal('synapseDesktop', { api })
     vi.mocked(runDebugShare).mockImplementationOnce(actual.runDebugShare)
     setApiRequestConnection('gw-a')
     setApiRequestProfile('alpha')
@@ -145,12 +145,12 @@ describe('MaintenancePanel debug share', () => {
     }
   })
 
-  // `hermes debug share --nous`, never the public paste: the consent the request carries is the
+  // `synapse debug share --nous`, never the public paste: the consent the request carries is the
   // Nous one, so an older backend (whose route only knows `consent`) refuses instead of pasting.
   it('asks for Nous-private consent and sends only that consent', async () => {
-    const actual = await vi.importActual<typeof HermesApi>('@/hermes')
+    const actual = await vi.importActual<typeof SynapseApi>('@/synapse')
     const api = vi.fn(async (_request: { body?: unknown; path: string }) => NOUS_SHARE)
-    vi.stubGlobal('hermesDesktop', { api })
+    vi.stubGlobal('synapseDesktop', { api })
     vi.mocked(runDebugShare).mockImplementationOnce(actual.runDebugShare)
 
     try {
@@ -181,8 +181,8 @@ describe('MaintenancePanel debug share', () => {
   })
 
   // An older backend only knows the public-paste `consent` field and refuses `nous_consent`
-  // with this exact 400: nothing was sent, and the user must update Hermes, not retry.
-  it('says the connected Hermes is too old when it refuses the private share', async () => {
+  // with this exact 400: nothing was sent, and the user must update Synapse, not retry.
+  it('says the connected Synapse is too old when it refuses the private share', async () => {
     vi.mocked(runDebugShare).mockRejectedValueOnce(
       new Error('400: {"detail":"Debug share requires explicit consent (consent: true)"}')
     )
@@ -191,7 +191,7 @@ describe('MaintenancePanel debug share', () => {
     await act(async () => void fireEvent.click(button('Debug share')))
     await act(async () => settleConfirm(true))
 
-    expect(await screen.findByText(/too old for private debug sharing\. Update Hermes/)).toBeTruthy()
+    expect(await screen.findByText(/too old for private debug sharing\. Update Synapse/)).toBeTruthy()
     expect(screen.queryByText(/requires explicit consent/)).toBeNull()
   })
 

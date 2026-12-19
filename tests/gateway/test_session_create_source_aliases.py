@@ -1,6 +1,6 @@
 """A wire client's own name for the Desktop surface creates a ``gui`` session (#143653).
 
-Shipped clients speak ``session.create`` directly (the Hermes-Relay mobile app sends ``source: "webui"``),
+Shipped clients speak ``session.create`` directly (the Synapse-Relay mobile app sends ``source: "webui"``),
 so no CLI-side sanitizing reaches them: the closed create contract refused every chat they started.
 """
 import pytest
@@ -25,7 +25,7 @@ async def test_desktop_surface_aliases_create_gui_sessions_and_other_labels_stay
             policy = restore_policy(owner.persistence.bindings.receipt(session_id).policy)
             assert (policy.source, policy.platform) == ('gui', 'desktop')
         assert replies['kanban']['error']['data'] == {'reason': 'invalid_params', 'fields': ['source']}
-        # A SUBSET of the Hermes-Relay app's frame (``GatewayChatClient.kt``): its ``cols``/``source``/``title``
+        # A SUBSET of the Synapse-Relay app's frame (``GatewayChatClient.kt``): its ``cols``/``source``/``title``
         # keys. ``cols`` is typed like session.resume's. The full frame also sends ``reasoning_effort`` and
         # ``fast``, which the contract does not declare and still refuses (``reasoning_effort`` pinned below).
         relay_subset = await connection.dispatch({'id': 'relay', 'method': 'session.create', 'params': {

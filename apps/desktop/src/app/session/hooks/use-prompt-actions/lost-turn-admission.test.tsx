@@ -5,7 +5,7 @@ import { $busy, $connection } from '@/store/session'
 
 import { actRender, Harness, type HarnessHandle, RUNTIME_SESSION_ID } from './index-test-utils'
 
-vi.mock('@/hermes', () => ({
+vi.mock('@/synapse', () => ({
   getLatestSessionMessages: vi.fn(async () => ({ messages: [], session_id: 'session' })),
   getProfiles: vi.fn(async () => ({ profiles: [] })),
   getSession: vi.fn(),
@@ -15,7 +15,7 @@ vi.mock('@/hermes', () => ({
 }))
 
 beforeEach(() => {
-  window.localStorage.removeItem('hermes.desktop.composerQueue.v1')
+  window.localStorage.removeItem('synapse.desktop.composerQueue.v1')
 })
 
 afterEach(() => {

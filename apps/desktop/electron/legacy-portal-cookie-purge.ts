@@ -1,6 +1,6 @@
 /**
  * One-shot purge of portal cookies an earlier build left in the shared OAuth
- * cookie partition (Hermes Cloud used to sign in there). The marker is
+ * cookie partition (Synapse Cloud used to sign in there). The marker is
  * written only after a COMPLETE purge, so a failed or partial one retries on
  * the next launch; the purge itself is harmless to repeat.
  */

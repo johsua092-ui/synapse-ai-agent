@@ -31,7 +31,7 @@ _ROUTER_MAX_TOKENS = 200
 
 
 def _member_roster(room: Mapping[str, Any], homes: Mapping[str, Path]) -> list[dict[str, str]]:
-    from hermes_cli.profiles import read_profile_meta
+    from synapse_cli.profiles import read_profile_meta
 
     roster = []
     for member in room.get("members") or ():
@@ -58,7 +58,7 @@ def _recent_messages(
 
 
 def _router_handles(room: Mapping[str, Any], homes: Mapping[str, Path]) -> dict[str, str]:
-    """Primary handles plus unambiguous local aliases (e.g. ``@hermes`` / ``@default`` for a renamed default)."""
+    """Primary handles plus unambiguous local aliases (e.g. ``@synapse`` / ``@default`` for a renamed default)."""
     from gateway.hosted_room_discussion import DiscussionValidationError, validate_roster
 
     raw_members = room.get("members") or ()

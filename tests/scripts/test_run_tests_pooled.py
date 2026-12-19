@@ -18,15 +18,15 @@ from scripts.run_tests_pooled import (
 def test_sort_batch_places_deepest_subdirs_before_root_files(tmp_path):
     files = [
         tmp_path / "tests" / "test_root_a.py",
-        tmp_path / "tests" / "hermes_cli" / "test_mid.py",
-        tmp_path / "tests" / "hermes_cli" / "sub" / "test_deep.py",
+        tmp_path / "tests" / "synapse_cli" / "test_mid.py",
+        tmp_path / "tests" / "synapse_cli" / "sub" / "test_deep.py",
         tmp_path / "tests" / "test_root_b.py",
     ]
     ordered = sort_batch_for_pytest(files, tmp_path)
     rels = [p.relative_to(tmp_path).as_posix() for p in ordered]
     assert rels == [
-        "tests/hermes_cli/sub/test_deep.py",
-        "tests/hermes_cli/test_mid.py",
+        "tests/synapse_cli/sub/test_deep.py",
+        "tests/synapse_cli/test_mid.py",
         "tests/test_root_a.py",
         "tests/test_root_b.py",
     ]
@@ -116,7 +116,7 @@ def test_pooled_runner_executes_batches_records_durations_and_reports_failures(t
         "import os\nimport pytest\nfrom unittest.mock import patch\n"
         "@pytest.fixture\ndef empty_environ():\n"
         "    with patch.dict(os.environ, {}, clear=True): yield\n"
-        "def test_runs_with_an_empty_environ(empty_environ): assert \"HERMES_TEST_POOLED_REPORT\" not in os.environ\n",
+        "def test_runs_with_an_empty_environ(empty_environ): assert \"SYNAPSE_TEST_POOLED_REPORT\" not in os.environ\n",
         encoding="utf-8",
     )
     failing = sub_dir / "test_deep_fail.py"
@@ -159,7 +159,7 @@ def test_real_conftest_hook_shuffles_items_when_wal_is_usable(monkeypatch):
         def add_marker(self, marker):
             self.markers.append(marker)
 
-    monkeypatch.setenv("HERMES_TEST_SHUFFLE_SEED", "20261204")
+    monkeypatch.setenv("SYNAPSE_TEST_SHUFFLE_SEED", "20261204")
     monkeypatch.setattr(root_conftest, "_wal_is_usable", lambda: True)
     items = [_Item(f"tests/pkg/test_f{i:02d}.py::test_x") for i in range(12)]
     before = [it.nodeid for it in items]

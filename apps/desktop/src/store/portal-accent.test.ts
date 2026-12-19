@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { contrastRatio, mix } from '@hermes/shared/color'
+import { contrastRatio, mix } from '@synapse/shared/color'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { $apiRequestScope } from '@/api/client'
@@ -69,7 +69,7 @@ describe('the redesign’s accent', () => {
     const { PORTAL_ACCENT_KEY } = await load()
 
     expect(isSharedPreferenceKey(PORTAL_ACCENT_KEY)).toBe(true)
-    expect(isSharedPreferenceKey('hermes-desktop-mode-v1')).toBe(true)
+    expect(isSharedPreferenceKey('synapse-desktop-mode-v1')).toBe(true)
   })
 
   it('previews locally, persists a custom pick and clears the custom ink on a preset', async () => {
@@ -106,7 +106,7 @@ describe('the redesign’s accent', () => {
   })
 
   it('reads a damaged stored value as the blue', async () => {
-    window.localStorage.setItem('hermes.desktop.portalAccent.v1', 'chartreuse')
+    window.localStorage.setItem('synapse.desktop.portalAccent.v1', 'chartreuse')
 
     expect((await load()).$portalAccent.get()).toBe('blue')
   })

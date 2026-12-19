@@ -94,7 +94,7 @@ function Get-AppxPackage {
   return [pscustomobject]@{ Version = $(if ($global:checks -gt 6) { '2.0.0.0' } else { '1.0.0.0' }); PackageFamilyName = 'audit-only' }
 }
 function Get-AppxPackageManifest {
-  return [pscustomobject]@{ Package = [pscustomobject]@{ Applications = [pscustomobject]@{ Application = [pscustomobject]@{ Id = 'Hermes' } } } }
+  return [pscustomobject]@{ Package = [pscustomobject]@{ Applications = [pscustomobject]@{ Application = [pscustomobject]@{ Id = 'Synapse' } } } }
 }
 function Get-CimInstance { return @() }
 function Start-Process {
@@ -173,7 +173,7 @@ function Get-AppxPackage {
   ${unavailable ? 'return $null' : "return [pscustomobject]@{ Version = $(if ($global:checks -gt 6) { '2.0.0.0' } else { '1.0.0.0' }); PackageFamilyName = 'audit-only' }"}
 }
 function Get-AppxPackageManifest {
-  return [pscustomobject]@{ Package = [pscustomobject]@{ Applications = [pscustomobject]@{ Application = [pscustomobject]@{ Id = 'Hermes' } } } }
+  return [pscustomobject]@{ Package = [pscustomobject]@{ Applications = [pscustomobject]@{ Application = [pscustomobject]@{ Id = 'Synapse' } } } }
 }
 function Start-Process {
   param($FilePath)
@@ -200,7 +200,7 @@ exit $LASTEXITCODE
         expect(fs.existsSync(activation)).toBe(!unavailable)
 
         if (!unavailable) {
-          expect(fs.readFileSync(activation, 'utf8').trim()).toBe('shell:AppsFolder\\audit-only!Hermes')
+          expect(fs.readFileSync(activation, 'utf8').trim()).toBe('shell:AppsFolder\\audit-only!Synapse')
         }
       } finally {
         fs.rmSync(root, { recursive: true, force: true })
@@ -235,7 +235,7 @@ exit $LASTEXITCODE
       expect(result.status, result.stdout + result.stderr).toBe(1)
 
       const lines = fs
-        .readFileSync(path.join(root, 'hermes-relaunch-waiter.log'), 'utf8')
+        .readFileSync(path.join(root, 'synapse-relaunch-waiter.log'), 'utf8')
         .split('\n')
         .filter(line => line.trim())
 
@@ -247,10 +247,10 @@ exit $LASTEXITCODE
   }, 40_000)
   // v1.0.3 shipped the swap inside the waiter. The packaged app starts the waiter, so Windows ran it in
   // the old package's container: registration answered 0x80073D02 and its forced retry killed the
-  // waiter itself, so the update installed and nothing reopened Hermes.
+  // waiter itself, so the update installed and nothing reopened Synapse.
   it('hands the swap to a copy outside the package once the app has quit, and does not swap itself', () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'relaunch-handoff-'))
-    const stage = fs.mkdtempSync(path.join(root, 'hermes-relaunch-'))
+    const stage = fs.mkdtempSync(path.join(root, 'synapse-relaunch-'))
     const record = path.join(root, 'schedule.json')
     const activation = path.join(root, 'activation.txt')
 
@@ -270,7 +270,7 @@ exit $LASTEXITCODE
       expect(schedule.registered).toHaveLength(1)
 
       const [task] = schedule.registered
-      expect(task.name).toMatch(/^HermesUpdateRelaunch-hermes-relaunch-[0-9a-f]{12}$/)
+      expect(task.name).toMatch(/^SynapseUpdateRelaunch-synapse-relaunch-[0-9a-f]{12}$/)
       // The signed-in user's interactive session, without elevation.
       expect(task.logonType).toBe(3)
       expect(task.principalLogonType).toBe(3)
@@ -283,7 +283,7 @@ exit $LASTEXITCODE
 
       const copy = /-File (?:"([^"]+)"|(\S+))/.exec(task.arguments)
       const copyPath = copy?.[1] ?? copy?.[2] ?? ''
-      expect(path.basename(path.dirname(copyPath))).toBe(task.name.replace('HermesUpdateRelaunch-', ''))
+      expect(path.basename(path.dirname(copyPath))).toBe(task.name.replace('SynapseUpdateRelaunch-', ''))
       expect(fs.readFileSync(copyPath, 'utf8')).toBe(fs.readFileSync(scriptPath, 'utf8'))
       // A handed-off swap keeps its task: the copy removes it when it finishes.
       expect(schedule.deleted).toEqual([])
@@ -308,7 +308,7 @@ exit $LASTEXITCODE
       const schedule = readSchedule(record)
 
       expect(result.status, result.stdout + result.stderr).toBe(0)
-      expect(fs.readFileSync(activation, 'utf8').trim()).toBe('shell:AppsFolder\\audit-only!Hermes')
+      expect(fs.readFileSync(activation, 'utf8').trim()).toBe('shell:AppsFolder\\audit-only!Synapse')
       expect(schedule.registered).toHaveLength(1)
       expect(schedule.stopped).toEqual([schedule.registered[0].name])
       expect(schedule.deleted).toEqual([schedule.registered[0].name])
@@ -322,7 +322,7 @@ exit $LASTEXITCODE
 
   it('as the copy outside the package, relaunches after the waiter exits and removes its own task', () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'relaunch-swap-'))
-    const stage = fs.mkdtempSync(path.join(root, 'hermes-relaunch-'))
+    const stage = fs.mkdtempSync(path.join(root, 'synapse-relaunch-'))
     const record = path.join(root, 'schedule.json')
     const activation = path.join(root, 'activation.txt')
 
@@ -337,10 +337,10 @@ exit $LASTEXITCODE
       const schedule = readSchedule(record)
 
       expect(result.status, result.stdout + result.stderr).toBe(0)
-      expect(fs.readFileSync(activation, 'utf8').trim()).toBe('shell:AppsFolder\\audit-only!Hermes')
+      expect(fs.readFileSync(activation, 'utf8').trim()).toBe('shell:AppsFolder\\audit-only!Synapse')
       // The copy never hands off again.
       expect(schedule.registered).toEqual([])
-      expect(schedule.deleted).toEqual([`HermesUpdateRelaunch-${path.basename(stage)}`])
+      expect(schedule.deleted).toEqual([`SynapseUpdateRelaunch-${path.basename(stage)}`])
     } finally {
       fs.rmSync(root, { recursive: true, force: true })
     }

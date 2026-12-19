@@ -1,10 +1,10 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
-// Port of hermes_constants._PROFILE_IDENTITY_MARKERS: runtime side-effects
+// Port of synapse_constants._PROFILE_IDENTITY_MARKERS: runtime side-effects
 // (cron heartbeats, log rotation, caches) create profile dirs carrying none.
 const PROFILE_IDENTITY_MARKERS = ['config.yaml', '.env', 'SOUL.md', 'profile.yaml', 'auth.json', 'state.db']
-// hermes_constants._DELETED_PROFILES_DIR: `hermes profile delete` tombstones here.
+// synapse_constants._DELETED_PROFILES_DIR: `synapse profile delete` tombstones here.
 const DELETED_PROFILES_DIR = '.deleted'
 
 // Each check fails on its own, like the os.path predicates behind pathlib on the
@@ -19,15 +19,15 @@ const stat = (target: string, follow: boolean): fs.Stats | undefined => {
 }
 
 /**
- * Whether `<hermesHome>/profiles/<profile>` is a profile the CLI would start.
- * Mirrors hermes_constants.named_profile_is_live exactly: an existing
+ * Whether `<synapseHome>/profiles/<profile>` is a profile the CLI would start.
+ * Mirrors synapse_constants.named_profile_is_live exactly: an existing
  * directory with an identity marker (a dangling symlinked marker counts) and
  * no tombstone under `profiles/.deleted/`. A directory-only check would keep a
  * deleted or marker-less profile remembered, and `--profile` would still
  * refuse it on every launch.
  */
-export function localProfileIsLive(hermesHome: string, profile: string): boolean {
-  const profilesRoot = path.join(hermesHome, 'profiles')
+export function localProfileIsLive(synapseHome: string, profile: string): boolean {
+  const profilesRoot = path.join(synapseHome, 'profiles')
   const home = path.join(profilesRoot, profile)
 
   if (!stat(home, true)?.isDirectory()) {

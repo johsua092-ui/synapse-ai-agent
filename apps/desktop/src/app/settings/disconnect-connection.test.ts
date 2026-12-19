@@ -61,7 +61,7 @@ describe('disconnectSavedConnection', () => {
     }
     const remove = vi.fn().mockResolvedValue({ ok: true, registry: nextRegistry })
 
-    Object.defineProperty(window, 'hermesDesktop', {
+    Object.defineProperty(window, 'synapseDesktop', {
       configurable: true,
       value: { connections: { remove } }
     })
@@ -97,7 +97,7 @@ describe('disconnectSavedConnection', () => {
     }
     const remove = vi.fn().mockResolvedValue({ ok: true, registry: nextRegistry })
 
-    Object.defineProperty(window, 'hermesDesktop', {
+    Object.defineProperty(window, 'synapseDesktop', {
       configurable: true,
       value: { connections: { remove } }
     })
@@ -126,7 +126,7 @@ describe('disconnectSavedConnection', () => {
       }
     })
 
-    Object.defineProperty(window, 'hermesDesktop', { configurable: true, value: { connections: { remove } } })
+    Object.defineProperty(window, 'synapseDesktop', { configurable: true, value: { connections: { remove } } })
     $terminals.set([
       { auto: true, connectionId: 'conn-b', cwd: '', id: 'beta-shell', kind: 'user', title: 'bash' },
       { auto: true, connectionId: 'local', cwd: '', id: 'local-shell', kind: 'user', title: 'bash' }

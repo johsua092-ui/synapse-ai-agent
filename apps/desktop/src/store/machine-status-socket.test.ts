@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-import { HermesGateway } from '@/api/client'
+import { SynapseGateway } from '@/api/client'
 
 import { $fleetRoster, _resetFleetRosterForTests, refreshFleetRoster } from './fleet-roster'
 import {
@@ -25,7 +25,7 @@ let boxUp = true
 let boxDeferred = false
 // How long a new socket takes to open: a returning gateway's handshake is slow enough to watch.
 let openDelayMs = 1
-let primary: HermesGateway
+let primary: SynapseGateway
 
 class FakeSocket extends EventTarget {
   static readonly CONNECTING = 0
@@ -93,7 +93,7 @@ beforeEach(async () => {
   boxUp = true
   boxDeferred = false
   openDelayMs = 1
-  ;(window as unknown as { hermesDesktop: unknown }).hermesDesktop = {
+  ;(window as unknown as { synapseDesktop: unknown }).synapseDesktop = {
     getConnectionFor: vi.fn(async () => {
       // A stopped gateway refuses the descriptor/ticket step before any socket is made.
       if (!boxUp) {
@@ -126,7 +126,7 @@ beforeEach(async () => {
     onActiveRouteChanged: vi.fn(),
     onEvent: vi.fn()
   })
-  primary = new HermesGateway()
+  primary = new SynapseGateway()
   const connected = primary.connect('wss://local.invalid/api/ws')
   await vi.advanceTimersByTimeAsync(1)
   await connected
@@ -144,7 +144,7 @@ afterEach(async () => {
   primary.close()
   setPrimaryGateway(null)
   setPrimaryGatewayConnectionId(null)
-  delete (window as unknown as { hermesDesktop?: unknown }).hermesDesktop
+  delete (window as unknown as { synapseDesktop?: unknown }).synapseDesktop
   vi.clearAllTimers()
   vi.useRealTimers()
   vi.restoreAllMocks()

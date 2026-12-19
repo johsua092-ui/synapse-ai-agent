@@ -98,11 +98,11 @@ def _entry(cred_id, priority, token):
 
 
 def _pool(tmp_path, monkeypatch, count=2):
-    home = tmp_path / "hermes"
+    home = tmp_path / "synapse"
     home.mkdir(parents=True, exist_ok=True)
     entries = [_entry(f"key{i}", i, f"sk-or-test-key-{i:04d}") for i in range(count)]
     (home / "auth.json").write_text(json.dumps({"version": 1, "credential_pool": {"openrouter": entries}}))
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
     return load_pool("openrouter")
 
@@ -189,12 +189,12 @@ def test_a_per_model_anthropic_throttle_gets_the_short_timer_too(tmp_path, monke
     throttle naming no reset must not park that model on the key for an hour either."""
     from agent.credential_pool_model_cooldowns import model_cooldown_until
 
-    home = tmp_path / "hermes"
+    home = tmp_path / "synapse"
     home.mkdir(parents=True, exist_ok=True)
     entries = [{**_entry(f"key{i}", i, f"sk-ant-api03-test-{i:04d}"), "base_url": "https://api.anthropic.com"}
                for i in range(2)]
     (home / "auth.json").write_text(json.dumps({"version": 1, "credential_pool": {"anthropic": entries}}))
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     pool = load_pool("anthropic")
     error = _ProviderError(429, {"type": "error", "error": {
@@ -254,12 +254,12 @@ def test_an_open_claude_window_keeps_a_shorter_stated_wait_for_one_model(tmp_pat
     than the throttle timer still wins."""
     from agent.credential_pool_model_cooldowns import model_cooldown_until
 
-    home = tmp_path / "hermes"
+    home = tmp_path / "synapse"
     home.mkdir(parents=True, exist_ok=True)
     entries = [{**_entry(f"key{i}", i, f"sk-ant-api03-test-{i:04d}"), "base_url": "https://api.anthropic.com"}
                for i in range(2)]
     (home / "auth.json").write_text(json.dumps({"version": 1, "credential_pool": {"anthropic": entries}}))
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     pool = load_pool("anthropic")
     error = _ProviderError(429, {"type": "error", "error": {"type": "rate_limit_error", "message": "Rate limited"}},

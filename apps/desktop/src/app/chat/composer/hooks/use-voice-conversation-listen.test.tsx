@@ -84,7 +84,7 @@ vi.mock('@/lib/thinking-sound', () => ({ startThinkingSound: vi.fn(), stopThinki
 vi.mock('@/store/notifications', () => ({ notify: vi.fn(), notifyError: vi.fn() }))
 vi.mock('@/i18n', () => ({ useI18n: () => ({ t: { notifications: { voice: {} } } }) }))
 vi.mock('../scope', () => ({ useComposerScope: () => ({ connectionId: undefined, profile: undefined }) }))
-vi.mock('@/hermes', () => ({ resolveOwnerNow: () => ({ connectionId: 'local', profile: 'default' }) }))
+vi.mock('@/synapse', () => ({ resolveOwnerNow: () => ({ connectionId: 'local', profile: 'default' }) }))
 
 function lastStartOptions(): MicRecorderOptions {
   return micHandle.start.mock.calls.at(-1)?.[0] as MicRecorderOptions

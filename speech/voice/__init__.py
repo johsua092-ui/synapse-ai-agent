@@ -7,6 +7,6 @@
   and ElevenLabs Realtime engines.
 - ``client_config``: the resolver behind ``/api/audio/voice-config``.
 - ``grok_live_client``: the Python client of Grok Voice for the CLI and Discord voice channels.
-- ``live_delegation``: live-voice hand-offs to Hermes turns for those Python surfaces.
+- ``live_delegation``: live-voice hand-offs to Synapse turns for those Python surfaces.
 - ``wake_gate``: the wake-name gate for shared voice channels.
 """

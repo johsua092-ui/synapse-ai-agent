@@ -10,7 +10,7 @@ test('Webapp keeps the saved background until the theme takes over on reload', a
 
     const themed = await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
     // Seed the incoming document so a late theme update on the old page can't overwrite it.
-    await page.addInitScript(() => localStorage.setItem('hermes-boot-background', '#142536'))
+    await page.addInitScript(() => localStorage.setItem('synapse-boot-background', '#142536'))
 
     // Let the stylesheet paint, but keep the module graph from applying the theme.
     let release!: () => void
@@ -29,7 +29,7 @@ test('Webapp keeps the saved background until the theme takes over on reload', a
       )
       const boot = await page.evaluate(() => ({
         background: getComputedStyle(document.body).backgroundColor,
-        mode: document.documentElement.dataset.hermesMode
+        mode: document.documentElement.dataset.synapseMode
       }))
       expect(boot.mode).toBeUndefined()
       expect(boot.background).toBe('rgb(20, 37, 54)')

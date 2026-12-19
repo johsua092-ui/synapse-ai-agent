@@ -40,15 +40,15 @@ def _reset_caches():
 
 
 @pytest.fixture
-def hermes_home(tmp_path, monkeypatch):
-    """Point Hermes at an isolated home directory."""
-    home = tmp_path / ".hermes"
+def synapse_home(tmp_path, monkeypatch):
+    """Point Synapse at an isolated home directory."""
+    home = tmp_path / ".synapse"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
-    # Some modules cache get_hermes_home; clear if needed.
-    import hermes_constants
-    if hasattr(hermes_constants, "_HERMES_HOME_CACHE"):
-        hermes_constants._HERMES_HOME_CACHE = None  # type: ignore[attr-defined]
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
+    # Some modules cache get_synapse_home; clear if needed.
+    import synapse_constants
+    if hasattr(synapse_constants, "_SYNAPSE_HOME_CACHE"):
+        synapse_constants._SYNAPSE_HOME_CACHE = None  # type: ignore[attr-defined]
     return home
 
 
@@ -130,7 +130,7 @@ def test_fetch_server_url_sets_env(monkeypatch, tmp_path):
 
 
 def test_env_loader_calls_bsm_when_enabled(tmp_path, monkeypatch):
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".synapse"
     home.mkdir()
     (home / "config.yaml").write_text(
         "secrets:\n"
@@ -142,7 +142,7 @@ def test_env_loader_calls_bsm_when_enabled(tmp_path, monkeypatch):
         "    override_existing: false\n"
         "    auto_install: false\n"
     )
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     monkeypatch.setenv("BWS_ACCESS_TOKEN", "0.t")
     monkeypatch.delenv("MY_BSM_KEY", raising=False)
 
@@ -165,7 +165,7 @@ def test_env_loader_calls_bsm_when_enabled(tmp_path, monkeypatch):
 
     reg_module._reset_registry_for_tests()
 
-    from hermes_cli.env_loader import _apply_external_secret_sources
+    from synapse_cli.env_loader import _apply_external_secret_sources
     _apply_external_secret_sources(home)
 
     assert called["n"] == 1
@@ -185,7 +185,7 @@ def test_env_loader_calls_bsm_when_enabled(tmp_path, monkeypatch):
 
 def test_disk_cache_key_mismatch_triggers_refetch(monkeypatch, tmp_path):
     """Disk cache entry written by a different token/project is ignored."""
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".synapse"
     home.mkdir()
     fake_binary = tmp_path / "bws"
     fake_binary.write_text("")
@@ -224,7 +224,7 @@ def test_disk_cache_key_mismatch_triggers_refetch(monkeypatch, tmp_path):
 @pytest.mark.platforms("linux")
 def test_encrypted_cache_writes_without_plaintext(monkeypatch, tmp_path):
     """Encrypted cache stores last-good secrets without raw values on disk."""
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".synapse"
     home.mkdir()
     fake_binary = tmp_path / "bws"
     fake_binary.write_text("")
@@ -274,7 +274,7 @@ def test_encrypted_cache_writes_without_plaintext(monkeypatch, tmp_path):
 
 def test_encrypted_cache_falls_back_on_network_error(monkeypatch, tmp_path):
     """A fresh-enough encrypted cache is used when BWS is unreachable."""
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".synapse"
     home.mkdir()
     fake_binary = tmp_path / "bws"
     fake_binary.write_text("")
@@ -348,7 +348,7 @@ def _seed_stale_disk_cache(home, *, secrets, age_seconds, project_id=PROJECT_ID,
 def test_stale_disk_cache_returned_when_bws_fails(monkeypatch, tmp_path):
     """When bws fails and the disk cache is stale, return the stale secrets
     with a warning rather than raising."""
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".synapse"
     home.mkdir()
     fake_binary = tmp_path / "bws"
     fake_binary.write_text("")
@@ -386,7 +386,7 @@ def test_stale_fallback_skipped_on_auth_failure(monkeypatch, tmp_path):
     """An AUTH_FAILED bws error must raise, not serve stale secrets — a bad
     access token indicates a real credential problem the caller needs to
     see, not a transient outage worth papering over."""
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".synapse"
     home.mkdir()
     fake_binary = tmp_path / "bws"
     fake_binary.write_text("")
@@ -440,7 +440,7 @@ _AUTH_REJECT = '[400 Bad Request] {"error":"invalid_client"}'
         "timeout+401"])
 def test_transient_bws_failures_serve_stale_cache_auth_rejects_never_do(
         monkeypatch, tmp_path, stderr, bws_calls, served_stale):
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".synapse"
     home.mkdir()
     fake_binary = tmp_path / "bws"
     fake_binary.write_text("", encoding="utf-8")
@@ -469,7 +469,7 @@ def test_transient_bws_failures_serve_stale_cache_auth_rejects_never_do(
 def test_rate_limited_fetch_recovers_on_retry_through_the_source(monkeypatch, tmp_path):
     """BitwardenSource.fetch (the startup entry point) still applies secrets when the
     first `bws secret list` of a multi-profile boot burst is answered with a 429."""
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".synapse"
     home.mkdir()
     monkeypatch.setenv("BWS_ACCESS_TOKEN", "0.t")
     monkeypatch.setattr(bw, "find_bws", lambda install_if_missing=True: tmp_path / "bws")

@@ -31,7 +31,7 @@ describe('fleet roster recovery', () => {
     })
 
     const getAgentRoster = vi.fn().mockReturnValueOnce(pending).mockResolvedValue(recovered)
-    vi.stubGlobal('window', { hermesDesktop: { getAgentRoster } })
+    vi.stubGlobal('window', { synapseDesktop: { getAgentRoster } })
 
     const initial = refreshFleetRoster()
     const recovery = refreshFleetRoster({ force: true })
@@ -51,7 +51,7 @@ describe('fleet roster recovery', () => {
     }
 
     const getAgentRoster = vi.fn().mockResolvedValueOnce(onDemand).mockResolvedValue(recovered)
-    vi.stubGlobal('window', { hermesDesktop: { getAgentRoster } })
+    vi.stubGlobal('window', { synapseDesktop: { getAgentRoster } })
 
     await refreshFleetRoster()
     await vi.advanceTimersByTimeAsync(5_000)
@@ -81,7 +81,7 @@ describe('fleet roster recovery', () => {
     }
 
     const getAgentRoster = vi.fn().mockResolvedValueOnce(needsSignIn).mockResolvedValue(recovered)
-    vi.stubGlobal('window', { hermesDesktop: { getAgentRoster } })
+    vi.stubGlobal('window', { synapseDesktop: { getAgentRoster } })
 
     await refreshFleetRoster()
     await vi.advanceTimersByTimeAsync(5_000)
@@ -96,7 +96,7 @@ describe('fleet roster recovery', () => {
   it('retries incomplete rosters before the normal stale window without a focus-event hot loop', async () => {
     vi.useFakeTimers()
     const getAgentRoster = vi.fn().mockResolvedValueOnce(unreachable).mockResolvedValue(recovered)
-    vi.stubGlobal('window', { hermesDesktop: { getAgentRoster } })
+    vi.stubGlobal('window', { synapseDesktop: { getAgentRoster } })
 
     await refreshFleetRoster()
     await refreshFleetRoster()
@@ -189,7 +189,7 @@ describe('fleet roster recovery', () => {
       .mockResolvedValueOnce(settled)
       .mockResolvedValueOnce(transientLocalTimeout)
       .mockResolvedValueOnce(labRemoved)
-    vi.stubGlobal('window', { hermesDesktop: { getAgentRoster } })
+    vi.stubGlobal('window', { synapseDesktop: { getAgentRoster } })
 
     await refreshFleetRoster()
     expect($fleetRoster.get()?.agents.map(a => `${a.connectionId}:${a.profile}`)).toEqual([
@@ -261,7 +261,7 @@ describe('fleet roster recovery', () => {
       .mockResolvedValueOnce(initial)
       .mockResolvedValueOnce(bothTimedOut)
       .mockResolvedValueOnce(remoteRecoveredDifferentTarget)
-    vi.stubGlobal('window', { hermesDesktop: { getAgentRoster } })
+    vi.stubGlobal('window', { synapseDesktop: { getAgentRoster } })
 
     await refreshFleetRoster()
     await refreshFleetRoster({ force: true })
@@ -291,7 +291,7 @@ describe('fleet roster recovery', () => {
     })
 
     const getAgentRoster = vi.fn().mockResolvedValueOnce(makeFresh()).mockResolvedValueOnce(makeFresh())
-    vi.stubGlobal('window', { hermesDesktop: { getAgentRoster } })
+    vi.stubGlobal('window', { synapseDesktop: { getAgentRoster } })
 
     await refreshFleetRoster()
     const before = $fleetRoster.get()

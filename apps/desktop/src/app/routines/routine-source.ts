@@ -2,7 +2,7 @@ import { useStore } from '@nanostores/react'
 import { useCallback, useEffect, useMemo } from 'react'
 
 import { $apiRequestScope } from '@/api/client'
-import type { CronJob, CronOwnerScope } from '@/hermes'
+import type { CronJob, CronOwnerScope } from '@/synapse'
 import { useI18n } from '@/i18n'
 import {
   $cronJobs,

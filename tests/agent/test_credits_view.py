@@ -12,7 +12,7 @@ from __future__ import annotations
 import pytest
 
 from agent.account_usage_nous import build_credits_view
-from hermes_cli.nous_account import NousPortalAccountInfo, NousPaidServiceAccessInfo
+from synapse_cli.nous_account import NousPortalAccountInfo, NousPaidServiceAccessInfo
 
 def _account(**kwargs) -> NousPortalAccountInfo:
     kwargs.setdefault("logged_in", True)
@@ -25,13 +25,13 @@ def _account(**kwargs) -> NousPortalAccountInfo:
 def _logged_in_account(monkeypatch):
     """Stub the auth token + account fetch so build_credits_view runs offline."""
     monkeypatch.setattr(
-        "hermes_cli.auth.get_provider_auth_state",
+        "synapse_cli.auth.get_provider_auth_state",
         lambda provider: {"access_token": "tok", "portal_base_url": "https://portal.example.test"},
     )
 
     def _install(account):
         monkeypatch.setattr(
-            "hermes_cli.nous_account.get_nous_portal_account_info",
+            "synapse_cli.nous_account.get_nous_portal_account_info",
             lambda *a, **kw: account,
         )
 
@@ -81,7 +81,7 @@ def _make_gateway_stub():
 def test_topup_reports_a_failed_account_fetch_as_unreachable_not_an_empty_balance(_logged_in_account):
     import asyncio
 
-    from hermes_cli.nous_billing import BillingLookupFailure
+    from synapse_cli.nous_billing import BillingLookupFailure
 
     _logged_in_account(_account(source="error", fresh=False, error="HTTP Error 503: Service Unavailable",
                                 failure=BillingLookupFailure.RETRYABLE))

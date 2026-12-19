@@ -329,7 +329,7 @@ describe('valueOf', () => {
   // The memory of password boxes lives on the page's window, where page
   // script can put anything under its key.
   it('still reports a password box as filled when the page overwrote the remembered boxes', () => {
-    const key = Symbol.for('hermes.preview.password-boxes')
+    const key = Symbol.for('synapse.preview.password-boxes')
     const store = window as unknown as Record<symbol, unknown>
     const box = el('<input type="password" />') as HTMLInputElement
 

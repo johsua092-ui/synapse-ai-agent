@@ -126,7 +126,7 @@ export function PreviewBrowserToolbar(props: PreviewBrowserBarProps) {
 
 /** "Open in browser" for a window that can neither pop out nor pop in. */
 export function externalOpenerFor(url: string): (() => void) | undefined {
-  return !isBrowserWindow() && !canOpenBrowserWindow() ? () => void window.hermesDesktop?.openExternal(url) : undefined
+  return !isBrowserWindow() && !canOpenBrowserWindow() ? () => void window.synapseDesktop?.openExternal(url) : undefined
 }
 
 export function PreviewBrowserBar({

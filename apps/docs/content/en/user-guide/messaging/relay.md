@@ -1,17 +1,17 @@
 ---
 sidebar_position: 30
-title: "Hermes Relay"
-description: "Connect Hermes to messaging platforms through a relay connector that owns the platform credentials — enrollment, capabilities, config, and troubleshooting"
+title: "Synapse Relay"
+description: "Connect Synapse to messaging platforms through a relay connector that owns the platform credentials — enrollment, capabilities, config, and troubleshooting"
 ---
 
-# Hermes Relay (Connector)
+# Synapse Relay (Connector)
 
 :::warning[Experimental]
 Relay is **experimental**. The wire contract, auth scheme, and configuration
 may change without a deprecation cycle while the system is being validated.
 :::
 
-Hermes Relay is not a chat platform itself — it is a **connector system** that
+Synapse Relay is not a chat platform itself — it is a **connector system** that
 lets your gateway front one or more real messaging platforms (Discord,
 Telegram, Slack, WhatsApp, …) **without holding any platform credentials**. A
 separate service, the *connector*, owns the platform bot tokens and sockets.
@@ -47,12 +47,12 @@ adapters ([Telegram](./telegram.md),
 ## Enrollment
 
 A self-hosted gateway authenticates to the connector with a per-gateway
-secret. `hermes gateway enroll` redeems a **single-use enrollment token**
+secret. `synapse gateway enroll` redeems a **single-use enrollment token**
 (minted by the connector when your tenant's route is provisioned and delivered
 with your gateway config) for that secret:
 
 ```bash
-hermes gateway enroll \
+synapse gateway enroll \
   --token <enrollment-token> \
   --connector-url wss://connector.example.com/relay
 ```
@@ -60,7 +60,7 @@ hermes gateway enroll \
 What it does:
 
 1. Resolves a fresh Nous Portal access token from your existing login
-   (`~/.hermes/auth.json`) — this proves which Nous org (tenant) you own. If
+   (`~/.synapse/auth.json`) — this proves which Nous org (tenant) you own. If
    `gateway.idp.token_url` is configured, your own IdP is used instead (the
    air-gapped / self-hosted-IdP path, no Nous Portal involved): with
    `client_id`/`client_secret` configured it performs a generic OAuth2
@@ -73,7 +73,7 @@ What it does:
 3. The connector verifies the token (signature, single-use, tenant match),
    mints a per-gateway secret plus a per-tenant delivery key, and returns them
    once.
-4. Persists the credentials into `~/.hermes/.env`:
+4. Persists the credentials into `~/.synapse/.env`:
    `GATEWAY_RELAY_ID`, `GATEWAY_RELAY_SECRET`, `GATEWAY_RELAY_DELIVERY_KEY`
    (plus `GATEWAY_RELAY_URL` / `GATEWAY_RELAY_WAKE_URL` when supplied).
 
@@ -89,7 +89,7 @@ Flags:
 | `--wake-url` | Optional reachable URL the connector pokes (payload-free GET) to wake this gateway when buffered work arrives while it is idle. Persisted as `GATEWAY_RELAY_WAKE_URL`. Without it the gateway still drains buffered messages whenever it next reconnects. |
 
 :::note[Managed installs]
-`hermes gateway enroll` refuses to run in managed/hosted installs — there the
+`synapse gateway enroll` refuses to run in managed/hosted installs — there the
 hosting platform provisions the relay secret directly into the container
 environment.
 :::
@@ -118,19 +118,19 @@ platforms:
 The verdict comes from the same files and merge the gateway loader uses (top-level
 or `gateway.platforms` block, managed overlay) and is applied at activation time.
 Restart the gateway after changing it; an open relay socket is not torn down.
-`hermes gateway enroll` remains available while runtime relay is disabled.
+`synapse gateway enroll` remains available while runtime relay is disabled.
 
 The connector URL must use `wss://` or `https://`. Plaintext `ws://` and `http://`
 are accepted only for a connector on the same machine (a loopback address such as
 `localhost`, `127.0.0.1` or `::1`), and those requests skip any configured HTTP proxy.
-For any other host, `hermes gateway enroll` stops with an error, and the
+For any other host, `synapse gateway enroll` stops with an error, and the
 gateway skips self-provisioning, the relevance policy and the authenticated
 WebSocket dial, because each of them would send a token or the relay secret
 unencrypted. A connector redirect to such a plaintext URL is refused the same way.
 
 | Setting | Where | Meaning |
 |---------|-------|---------|
-| `GATEWAY_RELAY_URL` | env (`~/.hermes/.env`) | Connector relay WebSocket URL. Enables relay unless explicitly disabled in platform configuration. |
+| `GATEWAY_RELAY_URL` | env (`~/.synapse/.env`) | Connector relay WebSocket URL. Enables relay unless explicitly disabled in platform configuration. |
 | `gateway.relay_url` | `config.yaml` | Same as above, config-file form (env takes precedence). |
 | `GATEWAY_RELAY_ID` | env | This gateway instance's id (written by `enroll`). |
 | `GATEWAY_RELAY_SECRET` | env | Per-gateway secret authenticating the WebSocket upgrade (written by `enroll`). |
@@ -191,7 +191,7 @@ outbound message tagged for the platform it targets.
 ## Troubleshooting
 
 **Enrollment fails with 401** — the connector could not verify your identity
-token. Re-login with `hermes auth add nous` (or `hermes setup`) and retry.
+token. Re-login with `synapse auth add nous` (or `synapse setup`) and retry.
 
 **Enrollment fails with 403** — the enrollment token is invalid, expired,
 already used, or belongs to a different tenant. Enrollment tokens are
@@ -213,7 +213,7 @@ stops reconnecting and reports relay as disabled rather than retrying. A 4401
 not-yet-provisioned race and retried normally.
 
 **Nothing changed after enrolling** — the gateway reads `GATEWAY_RELAY_*` at
-startup. Restart it (`hermes gateway restart`).
+startup. Restart it (`synapse gateway restart`).
 
 **Inbound attachments are missing and the log says a `/relay/media/` URL "is not on
 the relay origin"** — the gateway sends its bearer only to the origin of `GATEWAY_RELAY_URL`, but

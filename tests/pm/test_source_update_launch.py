@@ -18,7 +18,7 @@ import sys
 import pytest
 
 import pm
-from hermes_cli import config_backend, venv_sync
+from synapse_cli import config_backend, venv_sync
 from gateway.restart import GATEWAY_FATAL_CONFIG_EXIT_CODE
 from pm.environments import install_state_dir, runtime_facts_path, selected_venv, site_packages
 from pm import paths
@@ -36,9 +36,9 @@ def source_launch(tmp_path, monkeypatch, isolated_python):
     engine = importlib.import_module("pm.install")
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
-    monkeypatch.setenv("HERMES_RUNTIME_DIR", str(tmp_path / "store"))
-    monkeypatch.delenv("HERMES_DISABLE_LAZY_INSTALLS", raising=False)
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SYNAPSE_RUNTIME_DIR", str(tmp_path / "store"))
+    monkeypatch.delenv("SYNAPSE_DISABLE_LAZY_INSTALLS", raising=False)
     monkeypatch.setattr(paths, "lockfile_path", lambda: tmp_path / "tool-lock.json")
 
     uv = shutil.which("uv")
@@ -63,10 +63,10 @@ def source_launch(tmp_path, monkeypatch, isolated_python):
         json.dumps({"updateMechanism": "self"}), encoding="utf-8",
     )
     # The startup heal hands the shared completion tail (launchers, products,
-    # maintenance) to the checkout's own hermes_cli/source_completion.py. This
+    # maintenance) to the checkout's own synapse_cli/source_completion.py. This
     # source slice has no products; record the hand-off instead of running it.
-    (root / "hermes_cli").mkdir()
-    (root / "hermes_cli" / "source_completion.py").write_text(
+    (root / "synapse_cli").mkdir()
+    (root / "synapse_cli" / "source_completion.py").write_text(
         "import json, sys\n"
         f"open({str(tmp_path / 'completion-calls')!r}, 'a').write(json.dumps(sys.argv[1:]) + '\\n')\n",
         encoding="utf-8",
@@ -98,11 +98,11 @@ def source_launch(tmp_path, monkeypatch, isolated_python):
 @pytest.mark.platforms("posix")
 @pytest.mark.parametrize("update", ["launch", "sync", "pm-update"])
 def test_source_python_pin_update_survives_real_gc(source_launch, tmp_path, monkeypatch, update):
-    from hermes_cli import _launchers
+    from synapse_cli import _launchers
     from pm.cli import cmd_gc
     from pm.lock import Lockfile
     from pm.store import current_target, tree_digest
-    from tests.hermes_cli.test_source_launcher_publication import BOOT_FILES
+    from tests.synapse_cli.test_source_launcher_publication import BOOT_FILES
 
     root, old_python, _ = source_launch
     repository = Path(__file__).resolve().parents[2]
@@ -121,10 +121,10 @@ def test_source_python_pin_update_survives_real_gc(source_launch, tmp_path, monk
     pm.sync_venv(explicit=True, project_root=root)
     # Initial installation is allowed to publish. No explicit writer is called
     # after replacement: the source-update owner must refresh this same command.
-    _launchers.ensure_install_launchers(root, root / ".hermes" / "bin")
+    _launchers.ensure_install_launchers(root, root / ".synapse" / "bin")
     command = _launchers.installation_command(root, module="source_probe")
     (site_packages(selected_venv(root)) / "selected_probe.py").write_text("VALUE = 'A'\n")
-    child_env = {**os.environ, "HERMES_DISABLE_LAZY_INSTALLS": "1"}
+    child_env = {**os.environ, "SYNAPSE_DISABLE_LAZY_INSTALLS": "1"}
     before = subprocess.run(command, env=child_env, capture_output=True, text=True, timeout=30, check=False)
     assert before.returncode == 0, before.stderr
     assert json.loads(before.stdout)["executable"] == str(old_python)
@@ -183,7 +183,7 @@ def test_source_python_pin_update_survives_real_gc(source_launch, tmp_path, monk
 
 @pytest.mark.platforms("posix")
 def test_launcher_publication_failure_retries_without_rebuilding_dependencies(source_launch, monkeypatch):
-    from hermes_cli import _launchers
+    from synapse_cli import _launchers
 
     root, store_python, _ = source_launch
     with monkeypatch.context() as failed_publication:
@@ -194,7 +194,7 @@ def test_launcher_publication_failure_retries_without_rebuilding_dependencies(so
     committed = runtime_facts_path(root).read_bytes()
     assert venv_sync.prepare_launch(root, []) == store_python
     assert runtime_facts_path(root).read_bytes() == committed
-    assert (root / ".hermes" / "bin" / "hermes").is_file()
+    assert (root / ".synapse" / "bin" / "synapse").is_file()
 
 
 @pytest.mark.platforms("posix")
@@ -206,7 +206,7 @@ def test_source_publication_leaves_external_install_launchers_alone(source_launc
     )
     if not checkout:
         (root / ".git").rmdir()
-    launcher = root / ".hermes" / "bin" / "hermes"
+    launcher = root / ".synapse" / "bin" / "synapse"
     launcher.parent.mkdir(parents=True)
     launcher.write_text("externally owned launcher\n", encoding="utf-8")
     assert venv_sync.sync(root)["ok"]
@@ -276,7 +276,7 @@ def test_launch_checks_the_same_selection_as_the_worker_on_remote_deployments(so
     worker's verdict (the one repair acts on) and reads nothing from the served document."""
     root, store_python, command = source_launch
     assert venv_sync.prepare_launch(root, []) == store_python
-    home = Path(os.environ["HERMES_HOME"])
+    home = Path(os.environ["SYNAPSE_HOME"])
     plugin = home / "plugins" / "served"
     plugin.mkdir(parents=True)
     (plugin / "plugin.yaml").write_text("name: served\n", encoding="utf-8")
@@ -330,11 +330,11 @@ def test_current_launch_answers_without_a_worker_and_startup_reuses_its_verdict(
 def test_a_current_launch_keeps_the_plugin_selection_for_the_next_one(source_launch, monkeypatch):
     """The launch's currency check keeps what it parsed of every config.yaml; a member list read
     outside it (a shipped caller's admission adapter) leaves the home untouched."""
-    from hermes_cli.plugins_admission import candidate_member_dirs
+    from synapse_cli.plugins_admission import candidate_member_dirs
     from pm import plugins_state
 
     root, store_python, _ = source_launch
-    home = Path(os.environ["HERMES_HOME"])
+    home = Path(os.environ["SYNAPSE_HOME"])
     home.mkdir(parents=True, exist_ok=True)
     (home / "config.yaml").write_text("model: big\n", encoding="utf-8")
     assert venv_sync.prepare_launch(root, []) == store_python  # the first launch syncs
@@ -355,7 +355,7 @@ def test_a_generation_unselected_while_the_launch_leased_it_is_not_imported_from
     """The launch leases the committed generation without ``runtime_lock``; an installer that commits
     another one in between leaves the leased one to the collector, so the worker answers instead.
     A selection it cannot read again is treated the same, and the lease is released either way."""
-    from hermes_cli import runtime_state
+    from synapse_cli import runtime_state
 
     root, store_python, _ = source_launch
     assert venv_sync.prepare_launch(root, []) == store_python  # the first launch syncs
@@ -413,7 +413,7 @@ def test_boot_maintenance_after_a_current_launch_leaves_startup_to_judge_currenc
     """The CLI runs boot maintenance (config migration, default plugins) between the launch's
     verdict and ``check_runtime``; a step that changes a selection must still get its warning, also
     when another launch runs this revision's steps or the steps it still owes."""
-    from hermes_cli import boot_bootstrap, post_update
+    from synapse_cli import boot_bootstrap, post_update
 
     root, store_python, _ = source_launch
     assert venv_sync.prepare_launch(root, []) == store_python  # the first launch syncs
@@ -423,7 +423,7 @@ def test_boot_maintenance_after_a_current_launch_leaves_startup_to_judge_currenc
     monkeypatch.setattr(post_update, "BOOT_HOME_STEPS", (("install_default_plugins", lambda: {"ok": True}),))
     monkeypatch.setattr(post_update, "run_steps", lambda steps: ran.append(1) or {"install_default_plugins": {"ok": True}})
     monkeypatch.setattr(boot_bootstrap, "current_install_identity", lambda _root: "revision-2")
-    monkeypatch.setattr(sys, "argv", ["hermes"])
+    monkeypatch.setattr(sys, "argv", ["synapse"])
     record = boot_bootstrap.record_path(root)
     if case.startswith("owed-step"):  # this revision's maintenance is on record, one step still owed
         boot_bootstrap._write_record(record, "revision-2", {"install_default_plugins": {"ok": False, "owed": True}})
@@ -446,7 +446,7 @@ def test_process_spawned_by_the_update_commits_dependencies_but_not_the_tail(sou
     """A process an update spawns before its dependencies are current (its restarted gateway)
     must not boot on a tree built for another interpreter; it syncs, but leaves the tail alone."""
     import time
-    from hermes_cli.update_lock import update_marker_path
+    from synapse_cli.update_lock import update_marker_path
     from pm.environments import committed_venv
 
     root, store_python, _ = source_launch
@@ -541,7 +541,7 @@ def test_real_bootstrap_reexecs_before_app_imports(source_launch, tmp_path, isol
     repository = Path(__file__).resolve().parents[2]
     # Copy the real bootstrap so it owns this disposable source install. The
     # other modules remain real checkout imports; only acquisition is injected.
-    shutil.copy2(repository / "hermes_bootstrap.py", root / "hermes_bootstrap.py")
+    shutil.copy2(repository / "synapse_bootstrap.py", root / "synapse_bootstrap.py")
     (root / "launch_test_tools.py").write_text(
         "import sys\n"
         "from pathlib import Path\n"
@@ -555,11 +555,11 @@ def test_real_bootstrap_reexecs_before_app_imports(source_launch, tmp_path, isol
     entry = root / "launch_probe.py"
     entry.write_text(
         "import launch_test_tools\n"
-        "import hermes_bootstrap\n"
+        "import synapse_bootstrap\n"
         "import json, sys\n"
         "from pathlib import Path\n"
         "from pm.environments import selected_venv, site_packages\n"
-        "from hermes_cli.venv_sync import prepare_launch\n"
+        "from synapse_cli.venv_sync import prepare_launch\n"
         "root = Path(__file__).parent\n"
         "selected = selected_venv(root)\n"
         "print(json.dumps({'executable': sys.executable, 'args': sys.argv[1:],\n"
@@ -626,9 +626,9 @@ def test_real_bootstrap_reexecs_before_app_imports(source_launch, tmp_path, isol
 
 
 def _bootstrap_entry(root, tmp_path, worker_command, setup=""):
-    """A script that boots the real hermes_bootstrap in *root*, after *setup* runs."""
+    """A script that boots the real synapse_bootstrap in *root*, after *setup* runs."""
     repository = Path(__file__).resolve().parents[2]
-    shutil.copy2(repository / "hermes_bootstrap.py", root / "hermes_bootstrap.py")
+    shutil.copy2(repository / "synapse_bootstrap.py", root / "synapse_bootstrap.py")
     (root / "launch_test_tools.py").write_text(
         "import sys\n"
         "from pathlib import Path\n"
@@ -642,7 +642,7 @@ def _bootstrap_entry(root, tmp_path, worker_command, setup=""):
     entry = root / "launch_probe.py"
     entry.write_text(
         "import launch_test_tools\n"
-        "import hermes_bootstrap\n"
+        "import synapse_bootstrap\n"
         "import json, sys\n"
         "print(json.dumps({'executable': sys.executable, 'args': sys.argv[1:]}))\n",
         encoding="utf-8",
@@ -679,14 +679,14 @@ def test_failed_launch_completion_degrades_to_a_warning(source_launch, tmp_path,
         assert _receipts(tmp_path) == before_receipts, "a metadata query attempted a dependency sync"
     else:
         assert "source-update completion failed" in result.stderr
-        assert "hermes update" in result.stderr
+        assert "synapse update" in result.stderr
 
 
 @pytest.mark.platforms("posix")
 def test_completion_retry_backoff_and_cap(tmp_path, monkeypatch):
     """Consecutive completion-tail failures back off and finally stop self-starting (#122206:
     an environment where every launch re-runs a doomed ~4-minute tail)."""
-    from hermes_cli import venv_sync
+    from synapse_cli import venv_sync
 
     monkeypatch.setattr(venv_sync, "completion_pending_path",
                         lambda root: tmp_path / "source-completion-pending")
@@ -724,9 +724,9 @@ def test_completion_retry_backoff_and_cap(tmp_path, monkeypatch):
 @pytest.mark.platforms("posix")
 def test_capped_completion_attempts_leave_marker_for_explicit_update(source_launch, tmp_path, capsys):
     """Past the retry cap a launch must NOT re-run the tail; it keeps the pending marker
-    and points the operator at `hermes update` instead of burning another doomed attempt."""
+    and points the operator at `synapse update` instead of burning another doomed attempt."""
     root, store_python, _ = source_launch
-    from hermes_cli.venv_sync import (
+    from synapse_cli.venv_sync import (
         _completion_attempts_path,
         arm_completion,
         completion_pending_path,
@@ -744,7 +744,7 @@ def test_capped_completion_attempts_leave_marker_for_explicit_update(source_laun
     assert venv_sync.prepare_launch(root, []) == store_python
     out = capsys.readouterr().err
     assert "could not be finished automatically" in out
-    assert "hermes update" in out
+    assert "synapse update" in out
     assert completion_pending_path(root).is_file(), "the owed completion is still recorded"
     assert not (tmp_path / "completion-calls").exists(), "a capped launch re-ran the tail"
 
@@ -753,12 +753,12 @@ def test_capped_completion_attempts_leave_marker_for_explicit_update(source_laun
 def test_failed_tail_attempt_is_counted_and_success_clears_it(source_launch, tmp_path, monkeypatch, capsys):
     """A failing completion tail records the attempt; the successful retry clears the record."""
     root, store_python, _ = source_launch
-    from hermes_cli.venv_sync import _completion_attempts_path, arm_completion, completion_pending_path
+    from synapse_cli.venv_sync import _completion_attempts_path, arm_completion, completion_pending_path
 
     pm.sync_venv(["all"], explicit=True, project_root=root)
     arm_completion(root)
     # The tail script the fixture records calls with — make it fail, then succeed.
-    calls = (root / "hermes_cli" / "source_completion.py")
+    calls = (root / "synapse_cli" / "source_completion.py")
     original = calls.read_text(encoding="utf-8")
     calls.write_text("import sys\nsys.exit(3)\n", encoding="utf-8")
     with pytest.raises(RuntimeError, match="source update completion failed"):
@@ -813,7 +813,7 @@ def test_successful_sync_of_the_same_inputs_retires_their_failed_sync_record(sou
 def test_a_borrowing_roots_failing_sync_stops_at_the_retry_cap(source_launch, tmp_path, monkeypatch):
     """A borrowing root's sync that keeps raising is counted, and past the cap a launch neither
     syncs again nor takes the update lock (#140902)."""
-    from hermes_cli import update_lock
+    from synapse_cli import update_lock
     from pm import environments
 
     root, _store_python, _ = source_launch
@@ -833,7 +833,7 @@ def test_a_borrowing_roots_failing_sync_stops_at_the_retry_cap(source_launch, tm
         assert record.is_file(), "a failed borrowed sync was not counted"
         os.utime(record, (1.0, 1.0))  # past any backoff window
     assert len(syncs) == len(locks) == venv_sync.COMPLETION_RETRY_MAX_ATTEMPTS
-    assert "hermes pm install" in str(refused.value)  # the owner's `hermes update` cannot reach this home
+    assert "synapse pm install" in str(refused.value)  # the owner's `synapse update` cannot reach this home
 
 
 @pytest.mark.platforms("posix")
@@ -857,8 +857,8 @@ def test_unbootable_supervised_launch_parks_once_retries_are_spent(
         venv_sync.record_failed_sync(root)
     result = subprocess.run(
         [worker_command[0], str(entry), "gateway", "run"], cwd=root, capture_output=True, text=True,
-        env={**os.environ, "HERMES_SUPERVISED_CHILD": supervised}, timeout=60, check=False,
+        env={**os.environ, "SYNAPSE_SUPERVISED_CHILD": supervised}, timeout=60, check=False,
     )
     assert result.returncode == code, result.stderr
     assert "no dependency environment is committed" in result.stderr
-    assert ("hermes update" in result.stderr.rsplit("committed", 1)[1]) is (code != 1)
+    assert ("synapse update" in result.stderr.rsplit("committed", 1)[1]) is (code != 1)

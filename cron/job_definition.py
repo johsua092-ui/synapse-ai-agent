@@ -15,7 +15,7 @@ from cron.jobs import (
 )
 from cron.jobs_time import normalize_timezone, prune_inherited_knobs
 from cron.quota_hold import clear_state as _clear_quota_hold
-from hermes_time import now as _hermes_now
+from synapse_time import now as _synapse_now
 from utils import atomic_write_text
 
 JOB_DEFINITION_FIELDS = frozenset({
@@ -125,7 +125,7 @@ def import_job_definitions(shipped: dict[str, dict[str, Any]], *, paused_reason:
     Unknown ids arrive with the marker set ``create_job(paused=True)`` writes; known ids keep
     their scheduler state. Nothing is written when a record cannot be merged: the ValueError
     is re-raised naming the job."""
-    now = _hermes_now().isoformat()
+    now = _synapse_now().isoformat()
     seed = {
         "enabled": False,
         "state": "paused",

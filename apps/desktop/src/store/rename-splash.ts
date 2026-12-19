@@ -1,5 +1,5 @@
 /**
- * The rename splash ("Hermes got a new look"): shown once to someone who used Hermes before the
+ * The rename splash ("Synapse got a new look"): shown once to someone who used Synapse before the
  * redesign, reopened from the notifications tray at will.
  *
  * - Shown: the first time the existing-user verdict is `existing` and the guidance ledger has no

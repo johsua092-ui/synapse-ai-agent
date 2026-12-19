@@ -26,7 +26,7 @@ import { $delegatingSessionIds } from '@/store/session-dot-state'
 import { ambientRequestFor } from '@/store/session-gone-latch'
 import { isSessionOwnerRoute, requestForSessionProfile, type SessionOwnerScope } from '@/store/session-request-router'
 import { $sessionTiles, knownOwnerForSession } from '@/store/session-states'
-import type { SessionInfo } from '@/types/hermes'
+import type { SessionInfo } from '@/types/synapse'
 
 const POLL_MS = 10_000
 // A closed socket whose last read showed work is re-dialed this often, not every tick.

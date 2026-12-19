@@ -121,7 +121,7 @@ def _route_namespaces(profile_home):
     from gateway.session import _session_key_namespace
     from gateway.session_authorities import served_profile_name
 
-    own = _session_key_namespace(served_profile_name(profile_home or _hermes_home)).split(":", 1)[1]
+    own = _session_key_namespace(served_profile_name(profile_home or _synapse_home)).split(":", 1)[1]
     sole = profile_home is None and not _served_profile_homes
     return {own, "main"} if sole else {own}
 

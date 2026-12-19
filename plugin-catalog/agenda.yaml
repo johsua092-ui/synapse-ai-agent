@@ -1,14 +1,14 @@
 name: agenda
 title: Agenda
-repo: https://github.com/zzzubair/hermes-agenda
+repo: https://github.com/zzzubair/synapse-agenda
 sha: "28d6eceea3622a24a4b910dcd02a183ff504a140"
 version: "1.0.1"
-description: "Your agent's own todo list, brought up in conversation when items are due. Disclosure — adds items due within 24h to each turn (pre_llm_call, capped by max_tokens); stores items in plaintext under $HERMES_HOME/agenda/; for hard-deadline reminders the agent can schedule wake-plugin wakes (`hermes wake`) or one-shot Hermes cron jobs (`hermes cron create`) that run unattended, and creates none inside a cron run unless cron.allow_agent_scheduling is on; no network calls, telemetry or credentials."
+description: "Your agent's own todo list, brought up in conversation when items are due. Disclosure — adds items due within 24h to each turn (pre_llm_call, capped by max_tokens); stores items in plaintext under $SYNAPSE_HOME/agenda/; for hard-deadline reminders the agent can schedule wake-plugin wakes (`synapse wake`) or one-shot Synapse cron jobs (`synapse cron create`) that run unattended, and creates none inside a cron run unless cron.allow_agent_scheduling is on; no network calls, telemetry or credentials."
 maintainer: zzzubair
 tier: community
 category: automation
-requires_hermes: ">=0.23.0"
-docs_url: https://github.com/zzzubair/hermes-agenda/blob/28d6eceea3622a24a4b910dcd02a183ff504a140/README.md
+requires_synapse: ">=0.23.0"
+docs_url: https://github.com/zzzubair/synapse-agenda/blob/28d6eceea3622a24a4b910dcd02a183ff504a140/README.md
 readme: true
 platforms: [linux, macos]
 capabilities:

@@ -30,7 +30,7 @@ def test_bundle_stages_git_tree_and_runs_native_children_before_manifest(tmp_pat
     from tests.pm._fixtures import _wheel, stage_host_python
 
     monkeypatch.setattr(Path, "home", lambda: tmp_path / "home")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / "home"))
     output = tmp_path / "payload"
     canonical = tmp_path / "canonical"
     lock, target = native._lockfile(), native.current_target()
@@ -54,13 +54,13 @@ def test_bundle_stages_git_tree_and_runs_native_children_before_manifest(tmp_pat
     repo.mkdir()
     source = Path(__file__).resolve().parents[2]
     shutil.copytree(source / "pm", repo / "pm", ignore=shutil.ignore_patterns("__pycache__"))
-    (repo / "hermes_cli").mkdir()
+    (repo / "synapse_cli").mkdir()
     for name in ("__init__.py", "runtime_state.py"):
-        shutil.copy2(source / "hermes_cli" / name, repo / "hermes_cli" / name)
-    shutil.copy2(source / "hermes_constants.py", repo / "hermes_constants.py")
+        shutil.copy2(source / "synapse_cli" / name, repo / "synapse_cli" / name)
+    shutil.copy2(source / "synapse_constants.py", repo / "synapse_constants.py")
     # The Windows launcher imports the payload's bootstrap before the entry
-    # point; the real one needs all of hermes_cli, which this fixture omits.
-    (repo / "hermes_bootstrap.py").write_text('"""Fixture payload bootstrap."""\n', encoding="utf-8")
+    # point; the real one needs all of synapse_cli, which this fixture omits.
+    (repo / "synapse_bootstrap.py").write_text('"""Fixture payload bootstrap."""\n', encoding="utf-8")
     wheels = repo / "wheels"
     wheels.mkdir()
     witness = tmp_path / "inventory-python.json"
@@ -120,7 +120,7 @@ def test_bundle_stages_git_tree_and_runs_native_children_before_manifest(tmp_pat
     canonical_before = {name: tree_digest(canonical / facts.get(name)["entry"]) for name in selected}
     canonical_facts = (canonical / "facts.json").read_bytes()
     env = {**os.environ, "UV_OFFLINE": "1", "UV_PYTHON_DOWNLOADS": "never",
-           "UV_CACHE_DIR": str(tmp_path / "cache"), "HERMES_PAYLOAD_VERSION": "9.9.9"}
+           "UV_CACHE_DIR": str(tmp_path / "cache"), "SYNAPSE_PAYLOAD_VERSION": "9.9.9"}
     subprocess.run([uv, "lock", "--python", sys.executable], cwd=repo, env=env, check=True, capture_output=True)
     subprocess.run(["git", "init", str(repo)], check=True, capture_output=True)
     subprocess.run(["git", "add", "."], cwd=repo, check=True)
@@ -139,7 +139,7 @@ def test_bundle_stages_git_tree_and_runs_native_children_before_manifest(tmp_pat
     def stage(**kwargs):
         assert kwargs["cache"] == tmp_path / "cache"
         assert kwargs["python"] == target_python
-        assert kwargs["project"] == output / "hermes-agent/pm"
+        assert kwargs["project"] == output / "synapse-agent/pm"
         return real_stage(**kwargs)
 
     monkeypatch.setattr(pm, "stage_manager_runtime", stage)
@@ -152,7 +152,7 @@ def test_bundle_stages_git_tree_and_runs_native_children_before_manifest(tmp_pat
         assert "uv" not in kwargs
         assert kwargs["sealed"] is True
         assert kwargs["python"] == target_python
-        assert kwargs["source"] == output / "hermes-agent"
+        assert kwargs["source"] == output / "synapse-agent"
         assert kwargs.get("timeout", install_timeout) > install_timeout
         calls.append(kwargs)
         assert not (output / "manifest.json").exists()
@@ -168,7 +168,7 @@ def test_bundle_stages_git_tree_and_runs_native_children_before_manifest(tmp_pat
         return result
 
     monkeypatch.setattr(pm, "build_environment", build)
-    monkeypatch.setenv("HERMES_RUNTIME_DIR", str(user_store))
+    monkeypatch.setenv("SYNAPSE_RUNTIME_DIR", str(user_store))
     monkeypatch.setenv("UV_CACHE_DIR", str(tmp_path / "cache"))
     prepared = native.prepare_native(out=output, ref="HEAD", source=repo, cache=tmp_path / "cache", tools=canonical, env=env)
     assert {name: tree_digest(canonical / facts.get(name)["entry"]) for name in selected} == canonical_before
@@ -195,7 +195,7 @@ def test_bundle_stages_git_tree_and_runs_native_children_before_manifest(tmp_pat
     with pytest.raises(ValueError, match="run preparation again"):
         load_prepared(prepared)
     prepared.write_text(json.dumps(inventory), encoding="utf-8")
-    for relative in ("hermes-agent/entry.py", "hermes-agent/uv.lock",
+    for relative in ("synapse-agent/entry.py", "synapse-agent/uv.lock",
                      "venv/pyvenv.cfg", "pm-runtime/pm-runtime.json",
                      "enabled-features.json"):
         changed = output / relative
@@ -204,7 +204,7 @@ def test_bundle_stages_git_tree_and_runs_native_children_before_manifest(tmp_pat
         with pytest.raises(ValueError, match="run preparation again"):
             load_prepared(prepared)
         changed.write_bytes(original)
-    moved = output / "hermes-agent"
+    moved = output / "synapse-agent"
     outside = tmp_path / "substituted-source"
     moved.rename(outside)
     moved.symlink_to(outside, target_is_directory=True)
@@ -217,12 +217,12 @@ def test_bundle_stages_git_tree_and_runs_native_children_before_manifest(tmp_pat
     linked = moved / "escape"
     linked.symlink_to(witness)
     from scripts.bundles.native_prepared import _source_digest
-    inventory["digests"]["hermes-agent"] = _source_digest(moved)
+    inventory["digests"]["synapse-agent"] = _source_digest(moved)
     prepared.write_text(json.dumps(inventory), encoding="utf-8")
     with pytest.raises(ValueError, match="run preparation again"):
         load_prepared(prepared)
     linked.unlink()
-    inventory["digests"]["hermes-agent"] = _source_digest(moved)
+    inventory["digests"]["synapse-agent"] = _source_digest(moved)
     prepared.write_text(json.dumps(inventory), encoding="utf-8")
     frontend = tmp_path / "web-product"
     frontend.mkdir()
@@ -239,22 +239,22 @@ def test_bundle_stages_git_tree_and_runs_native_children_before_manifest(tmp_pat
         strict.setattr(pm, "stage_tools", forbidden)
         strict.setattr(subprocess, "run", forbidden)
         assert native.finish_native(prepared, {"web": frontend, "webapp": webapp}) == 0
-        (output / "hermes-agent/install-stamp.json").write_text('{"variant":"bundled"}', encoding="utf-8")
+        (output / "synapse-agent/install-stamp.json").write_text('{"variant":"bundled"}', encoding="utf-8")
         (output / "manifest.json").write_text('{"variant":"bundled"}', encoding="utf-8")
         launcher = output / ("bin/probe.exe" if os.name == "nt" else "bin/probe")
         launcher.rename(launcher.with_name("renamed-launcher"))
         (frontend / "index.html").write_text("store web", encoding="utf-8")
         (webapp / "index.html").write_text("store webapp", encoding="utf-8")
         assert native.finish_native(prepared, {"web": frontend, "webapp": webapp}) == 0
-    assert (output / "hermes-agent/hermes_cli/web_dist/index.html").read_text() == "store web"
-    assert (output / "hermes-agent/apps/desktop/dist-webapp/index.html").read_text() == "store webapp"
+    assert (output / "synapse-agent/synapse_cli/web_dist/index.html").read_text() == "store web"
+    assert (output / "synapse-agent/apps/desktop/dist-webapp/index.html").read_text() == "store webapp"
     assert calls[0]["all_extras"] is True
     assert calls[0]["cache"] == tmp_path / "cache"
-    assert (output / "hermes-agent/pyproject.toml").is_file()
-    assert 'version="1.0.0"' in (output / "hermes-agent/pyproject.toml").read_text()
-    assert not (output / "hermes-agent/hermes_cli/_version.py").exists()
-    assert not (output / "hermes-agent/untracked").exists()
-    assert not (output / "hermes-agent/.git").exists()
+    assert (output / "synapse-agent/pyproject.toml").is_file()
+    assert 'version="1.0.0"' in (output / "synapse-agent/pyproject.toml").read_text()
+    assert not (output / "synapse-agent/synapse_cli/_version.py").exists()
+    assert not (output / "synapse-agent/untracked").exists()
+    assert not (output / "synapse-agent/.git").exists()
     facts = Facts(output / "tools/facts.json")
     venv_fact = facts.get("venv")
     assert venv_fact is not None
@@ -263,9 +263,9 @@ def test_bundle_stages_git_tree_and_runs_native_children_before_manifest(tmp_pat
     from pm.install import venv_is_current
     with monkeypatch.context() as patch:
         # The desktop app points the bundled backend's store at the payload's tools dir.
-        patch.setenv("HERMES_RUNTIME_DIR", str(output / "tools"))
-        patch.setattr("pm.paths.repo_root", lambda: output / "hermes-agent")
-        assert venv_is_current(project_root=output / "hermes-agent")
+        patch.setenv("SYNAPSE_RUNTIME_DIR", str(output / "tools"))
+        patch.setattr("pm.paths.repo_root", lambda: output / "synapse-agent")
+        assert venv_is_current(project_root=output / "synapse-agent")
     for name in stale:
         assert facts.get(name) is None
         assert not (output / "tools" / f"cached-{name}").exists()
@@ -282,11 +282,11 @@ def test_bundle_stages_git_tree_and_runs_native_children_before_manifest(tmp_pat
     assert user_before == {path.relative_to(user_store): path.read_bytes() if path.is_file() else None for path in user_store.rglob("*")}
 
     manifest = json.loads((output / "manifest.json").read_text())
-    assert manifest["repo"] == "hermes-agent"
+    assert manifest["repo"] == "synapse-agent"
     command = "bin/probe.exe" if os.name == "nt" else "bin/probe"
     assert manifest["runtime"]["commands"] == {"probe": command}
     feature_file = output / "enabled-features.json"
-    assert os.environ["HERMES_RUNTIME_DIR"] == str(user_store)
+    assert os.environ["SYNAPSE_RUNTIME_DIR"] == str(user_store)
 
     moved = tmp_path / "installed elsewhere"
     output.rename(moved)
@@ -296,8 +296,8 @@ def test_bundle_stages_git_tree_and_runs_native_children_before_manifest(tmp_pat
         assert run.stdout.strip() == "1.0"
         from pm import runtime as runtime_api, paths
         with monkeypatch.context() as patch:
-            patch.setattr(paths, "repo_root", lambda: moved / "hermes-agent")
-            run = subprocess.run(runtime_api.runtime_command(moved / "hermes-agent/pm/launch.py", ["status"]),
+            patch.setattr(paths, "repo_root", lambda: moved / "synapse-agent")
+            run = subprocess.run(runtime_api.runtime_command(moved / "synapse-agent/pm/launch.py", ["status"]),
                                  cwd=tmp_path, env=runtime_api.runtime_environment(), capture_output=True, text=True, timeout=30, check=False)
         assert run.returncode == 0, run.stderr
         assert "no pm sync receipt" in run.stdout
@@ -311,7 +311,7 @@ def test_bundle_stages_git_tree_and_runs_native_children_before_manifest(tmp_pat
     assert native._stage_native(args) == 1
     assert not (output / "manifest.json").exists()
     assert feature_file.read_bytes() == before
-    assert os.environ["HERMES_RUNTIME_DIR"] == str(user_store)
+    assert os.environ["SYNAPSE_RUNTIME_DIR"] == str(user_store)
 
     from pm.package import InstallError
     def fail_build(**kwargs):
@@ -319,7 +319,7 @@ def test_bundle_stages_git_tree_and_runs_native_children_before_manifest(tmp_pat
     monkeypatch.setattr(pm, "build_environment", fail_build)
     assert native._stage_native(args) == 1
     assert not (output / "manifest.json").exists()
-    assert os.environ["HERMES_RUNTIME_DIR"] == str(user_store)
+    assert os.environ["SYNAPSE_RUNTIME_DIR"] == str(user_store)
 
     (repo / "pm/lock.json").write_text("{}", encoding="utf-8")
     subprocess.run(["git", "add", "pm/lock.json"], cwd=repo, check=True)
@@ -500,7 +500,7 @@ def test_windows_bundles_ship_chromium_for_the_signing_pass(target):
 def test_desktop_bundles_leave_llamacpp_engines_to_on_demand_install(target):
     """Desktop bundles omit every optional llama.cpp engine so installers do not pack
     unused GPU backends; Local Models installs the matching backend on demand."""
-    from hermes_cli.local_runtime.binaries import BACKEND_PACKAGES
+    from synapse_cli.local_runtime.binaries import BACKEND_PACKAGES
 
     bundled = set(native._bundle_package_names(target))
     assert not (bundled & set(BACKEND_PACKAGES.values()))
@@ -610,7 +610,7 @@ def test_linked_payload_cache_seeds_an_offline_rebuild_without_the_payload(tmp_p
 
     (payload / "tools").mkdir()
     monkeypatch.setattr(paths, "store_root", lambda: payload / "tools")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / "home"))
     machine = packages.uv_cache_dir()
     assert machine.is_relative_to(tmp_path) and (machine / ".seeded").is_file()
     for gone in (payload, cache, project / ".venv"):
@@ -779,8 +779,8 @@ def test_native_dispatch_isolates_process_state_on_real_child_failure(tmp_path, 
     # Compiler provisioning has its own native test; this probe must stop
     # at the invalid revision without installing tools on a developer host.
     monkeypatch.setattr("pm.native_build.prepare_windows_environment", lambda **kwargs: dict(kwargs["env"]))
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "user-home"))
-    monkeypatch.setenv("HERMES_RUNTIME_DIR", str(tmp_path / "user-tools"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / "user-home"))
+    monkeypatch.setenv("SYNAPSE_RUNTIME_DIR", str(tmp_path / "user-tools"))
     before = dict(os.environ)
     out = tmp_path / "output"
     assert native.stage_native(SimpleNamespace(out=str(out), ref="missing-build-test-ref", cache=tmp_path / "cache")) != 0
@@ -798,7 +798,7 @@ def test_native_preparation_refuses_symlinked_output_before_writing(tmp_path, mo
     outside = tmp_path / "outside"
     outside.mkdir()
     (outside / "keep").write_text("untouched", encoding="utf-8")
-    (output / "hermes-agent").symlink_to(outside, target_is_directory=True)
+    (output / "synapse-agent").symlink_to(outside, target_is_directory=True)
     with pytest.raises(ValueError, match="symlink|escaped"):
         native.prepare_native(out=output, ref="HEAD", source=Path(__file__).resolve().parents[2],
                               cache=tmp_path / "cache")
@@ -814,7 +814,7 @@ def test_native_dispatch_child_environment(tmp_path, monkeypatch, cache_source, 
 
     monkeypatch.setattr(Path, "home", lambda: tmp_path / "host")
     monkeypatch.setattr("pm.native_build.prepare_windows_environment", lambda **kwargs: dict(kwargs["env"]))
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "user"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / "user"))
     monkeypatch.delenv("UV_CACHE_DIR", raising=False)
     ambient = tmp_path / "ambient"
     if cache_source != "default":
@@ -851,8 +851,8 @@ def test_native_dispatch_child_environment(tmp_path, monkeypatch, cache_source, 
         assert env["HOME"] == env["USERPROFILE"] != str(tmp_path / "host")
         assert {key: env[key] for key in compilers} == compilers
         assert Path(env["UV_CACHE_DIR"]) == cache
-        assert Path(env["HERMES_RUNTIME_DIR"]) == out / "tools"
-        assert Path(env["HERMES_HOME"]) == homes[-1] / ".hermes"
+        assert Path(env["SYNAPSE_RUNTIME_DIR"]) == out / "tools"
+        assert Path(env["SYNAPSE_HOME"]) == homes[-1] / ".synapse"
     assert (cache / "reused").read_text(encoding="utf-8-sig") == "xx"
     assert all(not home.exists() for home in homes)
     assert dict(os.environ) == before
@@ -880,27 +880,27 @@ def test_native_prepared_validates_windows_archive(tmp_path, monkeypatch):
     (source / "archive-v0" / "bucket" / "file.py").write_text("ok\n", encoding="utf-8")
 
     out = tmp_path / "win-payload"
-    for rel in ("hermes-agent/pyproject.toml", "tools/python/python.exe",
+    for rel in ("synapse-agent/pyproject.toml", "tools/python/python.exe",
                 "venv/Lib/site-packages/marker.py", "pm-runtime/Lib/site-packages/marker.py",
                 "enabled-features.json"):
         p = out / rel
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text('[project]\nname = "hermes-agent"\nversion = "0.1.0"\n' if rel.endswith(".toml") else "ok\n",
+        p.write_text('[project]\nname = "synapse-agent"\nversion = "0.1.0"\n' if rel.endswith(".toml") else "ok\n",
                      encoding="utf-8")
     (out / "pm-runtime" / "pm-runtime.json").write_text(
         json.dumps({"python": "../tools/python/python.exe", "sitePackages": "Lib/site-packages"}),
         encoding="utf-8",
     )
     for name in RESOURCE_ENV:
-        d = out / "hermes-agent" / name
+        d = out / "synapse-agent" / name
         d.mkdir(parents=True, exist_ok=True)
         (d / "keep").write_text("ok\n", encoding="utf-8")
     native.pack_uv_cache_archive(source, out / "uv-cache.hpkg")
 
     inputs = AgentInputs(
-        project=out / "hermes-agent" / "pyproject.toml",
-        code=out / "hermes-agent",
-        repo="hermes-agent",
+        project=out / "synapse-agent" / "pyproject.toml",
+        code=out / "synapse-agent",
+        repo="synapse-agent",
         placement="contained",
         target="win32-x64",
         python=out / "tools" / "python" / "python.exe",
@@ -909,7 +909,7 @@ def test_native_prepared_validates_windows_archive(tmp_path, monkeypatch):
         tools=out / "tools",
         pm_runtime=out / "pm-runtime",
         ref="HEAD",
-        resources={name: out / "hermes-agent" / name for name in RESOURCE_ENV},
+        resources={name: out / "synapse-agent" / name for name in RESOURCE_ENV},
         features=out / "enabled-features.json",
     )
     monkeypatch.setattr(native_prepared, "current_target", lambda: "win32-x64")

@@ -160,7 +160,7 @@ test('buildNativeAuthorizeUrl encodes params and honours a path prefix', () => {
 })
 
 test('buildNativeAuthorizeUrl omits provider when not given and preserves prefix', () => {
-  const url = buildNativeAuthorizeUrl('https://gw.example.com/hermes', {
+  const url = buildNativeAuthorizeUrl('https://gw.example.com/synapse', {
     challenge: 'C',
     redirectUri: 'http://127.0.0.1:1/cb',
     state: 'S'
@@ -168,13 +168,13 @@ test('buildNativeAuthorizeUrl omits provider when not given and preserves prefix
 
   const parsed = new URL(url)
 
-  assert.equal(parsed.pathname, '/hermes/auth/native/authorize')
+  assert.equal(parsed.pathname, '/synapse/auth/native/authorize')
   assert.equal(parsed.searchParams.get('provider'), null)
 })
 
 test('nativeTokenUrl / nativeRefreshUrl build the right endpoints', () => {
   assert.equal(nativeTokenUrl('https://gw.example.com'), 'https://gw.example.com/auth/native/token')
-  assert.equal(nativeRefreshUrl('https://gw.example.com/hermes'), 'https://gw.example.com/hermes/auth/native/refresh')
+  assert.equal(nativeRefreshUrl('https://gw.example.com/synapse'), 'https://gw.example.com/synapse/auth/native/refresh')
 })
 
 // --- loopback callback parsing ---
@@ -235,10 +235,10 @@ test('parseTokenResponse maps a well-formed body', () => {
 })
 
 test('parseTokenResponse never lets a gateway claim a desktop-reserved provider marker', () => {
-  // A remote gateway is untrusted: `hermes-cloud-agent` would route its token
-  // set into the Hermes Cloud re-exchange, `hermes-desktop` is the portal
+  // A remote gateway is untrusted: `synapse-cloud-agent` would route its token
+  // set into the Synapse Cloud re-exchange, `synapse-desktop` is the portal
   // session's marker. Neither may be minted by a gateway response.
-  for (const provider of ['hermes-cloud-agent', 'hermes-desktop']) {
+  for (const provider of ['synapse-cloud-agent', 'synapse-desktop']) {
     const t = parseTokenResponse({ access_token: 'AT', provider, user_id: 'victim-agent' })
 
     assert.equal(t.provider, '')

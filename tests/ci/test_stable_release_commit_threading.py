@@ -196,12 +196,12 @@ TESTED_COMMIT_WORKFLOWS = ("install-e2e.yml", "install-e2e-windows-bundled.yml",
 
 def test_a_test_overlay_reaches_every_install_e2e_checkout_but_never_the_package_identity():
     """`tested-commit` (release.py retry --test-ref) replaces the test code every install-e2e
-    and signed-package job checks out; HERMES_TESTED_COMMIT, which the packaged legs compare
+    and signed-package job checks out; SYNAPSE_TESTED_COMMIT, which the packaged legs compare
     with the packages' commit, stays the release commit."""
     for name in TESTED_COMMIT_WORKFLOWS:
         doc = load(name)
         assert "tested-commit" in doc["on"]["workflow_call"]["inputs"], name
-        env = str((doc.get("env") or {}).get("HERMES_TESTED_COMMIT", "inputs.commit"))
+        env = str((doc.get("env") or {}).get("SYNAPSE_TESTED_COMMIT", "inputs.commit"))
         assert "tested-commit" not in env, name
         for job_name, job in (doc.get("jobs") or {}).items():
             for step in job.get("steps") or []:

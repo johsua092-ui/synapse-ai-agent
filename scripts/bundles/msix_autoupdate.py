@@ -181,7 +181,7 @@ def _receipt_arch_digests(manifest: dict) -> dict[str, str] | None:
             continue
         name = item.get("path")
         sha = item.get("sha256")
-        if not isinstance(name, str) or name.startswith(("Store-", "HermesLight-")) or not _is_sha256(sha):
+        if not isinstance(name, str) or name.startswith(("Store-", "SynapseLight-")) or not _is_sha256(sha):
             continue
         for arch in ARCHES:
             if name.endswith(f"-win-{arch}.msixbundle"):
@@ -200,7 +200,7 @@ def has_verified_windows_autoupdate(manifest: object, *, proofs: object = _UNSET
     returns ``False`` (fail closed), keeping manual download labels and leaving primary aliases
     unadvanced.
     """
-    from hermes_cli.update_channel import is_commit_tag
+    from synapse_cli.update_channel import is_commit_tag
     from scripts.releases.r2 import channel_for_tag
 
     if not isinstance(manifest, dict):

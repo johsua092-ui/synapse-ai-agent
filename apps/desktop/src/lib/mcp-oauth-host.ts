@@ -1,4 +1,4 @@
-import { LOCAL_CONNECTION_ID } from '@hermes/shared'
+import { LOCAL_CONNECTION_ID } from '@synapse/shared'
 
 import { capabilityScoped } from '@/api/client'
 import { type McpOAuthFlow } from '@/api/mcp'
@@ -25,7 +25,7 @@ export function completeMcpOAuth(options: CompleteOptions): Promise<McpOAuthFlow
   return isBrowserHostedDesktop() ? completeMcpBrowserOAuth(options) : completeMcpDesktopOAuth(options)
 }
 
-type DesktopApi = Window['hermesDesktop']['api']
+type DesktopApi = Window['synapseDesktop']['api']
 type BrowserScope = ReturnType<typeof capabilityScoped>
 
 interface BrowserFlow {
@@ -75,7 +75,7 @@ function hasNoCallbackExtras(redirect: URL): boolean {
 }
 
 function servingGatewayBase(): URL {
-  const rawBase = String((window as Window & BrowserHostGlobals).__HERMES_BASE_PATH__ ?? '').trim()
+  const rawBase = String((window as Window & BrowserHostGlobals).__SYNAPSE_BASE_PATH__ ?? '').trim()
   const basePath = rawBase && rawBase !== '/' ? `/${rawBase.replace(/^\/+|\/+$/g, '')}` : ''
 
   return new URL(`${window.location.origin}${basePath}`)
@@ -133,7 +133,7 @@ function sameLoopbackPort(a: URL, b: URL): boolean {
  *  any-HTTPS-host check is only for that second case: a list that can't be read or lacks the row
  *  stops the flow rather than loosening the check. */
 async function relayedConnectionTarget(connectionId: string): Promise<RelayedTarget> {
-  const list = window.hermesDesktop.connections?.list
+  const list = window.synapseDesktop.connections?.list
   const registry = list ? await list().catch(() => null) : null
   const row = registry?.connections?.find(entry => entry.id === connectionId)
 
@@ -160,7 +160,7 @@ async function validateRelayedCallback(
     }
 
     throw new Error(
-      `${serverName} returned a local callback (${redirectUri}) on ${target.label} that this browser cannot reach. Set webapp.public_url on that gateway, or use Hermes Desktop.`
+      `${serverName} returned a local callback (${redirectUri}) on ${target.label} that this browser cannot reach. Set webapp.public_url on that gateway, or use Synapse Desktop.`
     )
   }
 
@@ -312,7 +312,7 @@ async function completeMcpBrowserOAuth({
   timeoutMs = 360_000
 }: CompleteOptions): Promise<McpOAuthFlow> {
   const deadline = Date.now() + timeoutMs
-  const api = window.hermesDesktop.api
+  const api = window.synapseDesktop.api
   const scope = capabilityScoped(requestedProfile)
   // Opened now, while the click's user activation lasts; detach opener immediately so the blank
   // same-origin tab never exposes window.opener across the async start round-trip.

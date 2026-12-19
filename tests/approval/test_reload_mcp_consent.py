@@ -12,12 +12,12 @@ import pytest
 
 from approval import slash_confirm
 from gateway import session_ancillary
-from hermes_constants import get_hermes_home
+from synapse_constants import get_synapse_home
 from persistence.core.errors import AuthorityRefusal
 
 
 def _confirm_gate(on: bool) -> None:
-    (get_hermes_home() / "config.yaml").write_text(
+    (get_synapse_home() / "config.yaml").write_text(
         f"approvals:\n  mcp_reload_confirm: {'true' if on else 'false'}\n", encoding="utf-8")
 
 
@@ -91,19 +91,19 @@ def test_an_always_consent_writes_the_opt_out_to_the_profile_config(choice, opte
 def test_an_always_consent_that_could_not_be_saved_does_not_report_the_opt_out(monkeypatch):
     """``--ignore-user-config`` refuses every config write."""
     _confirm_gate(True)
-    monkeypatch.setenv("HERMES_IGNORE_USER_CONFIG", "1")
+    monkeypatch.setenv("SYNAPSE_IGNORE_USER_CONFIG", "1")
 
     from agent.i18n import t
 
     assert slash_confirm.mcp_reload_opt_out("always") == (False, t("gateway.reload_mcp.always_save_failed"))
 
-    monkeypatch.delenv("HERMES_IGNORE_USER_CONFIG")
+    monkeypatch.delenv("SYNAPSE_IGNORE_USER_CONFIG")
     assert slash_confirm.mcp_reload_refusal(None) is not None
 
 
 def _connection():
     return SimpleNamespace(actor=SimpleNamespace(capabilities={"session:control"}),
-                           authority=SimpleNamespace(profile_id=str(get_hermes_home())))
+                           authority=SimpleNamespace(profile_id=str(get_synapse_home())))
 
 
 @pytest.mark.parametrize("params", [{"session_id": "s1"}, {"session_id": "s1", "answer": "later"}])

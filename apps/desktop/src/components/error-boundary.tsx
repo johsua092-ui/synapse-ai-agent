@@ -95,7 +95,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     // the main process for windows with a console hook, is minified, and loses
     // the component stack. This survives the window and names the component.
     try {
-      window.hermesDesktop?.reportRendererError?.({
+      window.synapseDesktop?.reportRendererError?.({
         label: new URLSearchParams(window.location.search).get('win') ?? 'main',
         boundary: label || 'unlabeled',
         message: error.message,
@@ -173,7 +173,7 @@ function RootErrorFallback({ error, reset }: ErrorBoundaryFallbackProps) {
 
   // Windows/Linux/WSLg windows have no native caption buttons; this fallback unmounts the shell's
   // cluster (ContribWiring), so it paints its own above --z-crash or the window can't be closed.
-  const showWindowControls = !isTransparentWindow() && Boolean(window.hermesDesktop?.windowControls?.custom)
+  const showWindowControls = !isTransparentWindow() && Boolean(window.synapseDesktop?.windowControls?.custom)
 
   return (
     <div
@@ -226,7 +226,7 @@ function RootErrorFallback({ error, reset }: ErrorBoundaryFallbackProps) {
         <Button onClick={() => window.location.reload()} variant="text">
           {t.errors.reloadWindow}
         </Button>
-        <Button onClick={() => void window.hermesDesktop?.revealLogs()?.catch(() => undefined)} variant="text">
+        <Button onClick={() => void window.synapseDesktop?.revealLogs()?.catch(() => undefined)} variant="text">
           {t.errors.openLogs}
         </Button>
         <Button onClick={() => requestSendDiagnostics(error.stack || error.message)} variant="text">

@@ -12,8 +12,8 @@ from tests.waiting import async_wait_until, wait_until
 @pytest.mark.asyncio
 async def test_request_client_returns_the_desktop_halfs_answer_and_raises_on_none(tmp_path, monkeypatch):
     from gateway import run_api
-    from hermes_cli.plugin_rpc import PluginClientRequestError
-    from hermes_cli.plugins import PluginContext, PluginManager, PluginManifest
+    from synapse_cli.plugin_rpc import PluginClientRequestError
+    from synapse_cli.plugins import PluginContext, PluginManager, PluginManifest
 
     desktop = await _desktop(tmp_path, monkeypatch, [])
     monkeypatch.setattr(run_api, "_ACTIVE_RUNNER", desktop.authority.runner)
@@ -55,10 +55,10 @@ async def test_request_client_returns_the_desktop_halfs_answer_and_raises_on_non
 
 
 def test_a_hosted_plugin_gets_the_same_error_and_the_same_json():
-    """Under ``plugins.isolation: host`` the call runs in Hermes: the error crosses the wire with its
+    """Under ``plugins.isolation: host`` the call runs in Synapse: the error crosses the wire with its
     reason, and a payload whose keys look like the wire's own tags arrives as the same dict."""
-    from hermes_cli.plugin_host_wire import decode, encode, error_payload, raise_remote
-    from hermes_cli.plugin_rpc import PluginClientRequestError
+    from synapse_cli.plugin_host_wire import decode, encode, error_payload, raise_remote
+    from synapse_cli.plugin_rpc import PluginClientRequestError
 
     for reason in ("unanswered", "failed"):
         with pytest.raises(PluginClientRequestError) as crossed:

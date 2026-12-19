@@ -16,7 +16,7 @@ export function agentSidebarKey(owner: AgentSidebarOwner): string {
   return JSON.stringify([!connection || connection === 'local' ? null : connection, owner.profile.trim() || 'default'])
 }
 
-export const $hiddenSidebarAgents = persistentAtom('hermes.desktop.hiddenSidebarAgents.v1', [], Codecs.stringArray)
+export const $hiddenSidebarAgents = persistentAtom('synapse.desktop.hiddenSidebarAgents.v1', [], Codecs.stringArray)
 
 const booleanRecord = Codecs.json<Record<string, boolean>>(value =>
   value && typeof value === 'object' && !Array.isArray(value)
@@ -25,17 +25,17 @@ const booleanRecord = Codecs.json<Record<string, boolean>>(value =>
 )
 
 export const $sidebarAgentExpanded = persistentAtom<Record<string, boolean>>(
-  'hermes.desktop.sidebarAgentExpanded.v1',
+  'synapse.desktop.sidebarAgentExpanded.v1',
   {},
   booleanRecord
 )
 export const $sidebarAgentScroll = persistentAtom(
-  'hermes.desktop.sidebarAgentScroll.v1',
+  'synapse.desktop.sidebarAgentScroll.v1',
   0,
   Codecs.json(value => (typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : 0))
 )
 export const $hiddenSidebarAgentsExpanded = persistentAtom(
-  'hermes.desktop.hiddenSidebarAgentsExpanded.v1',
+  'synapse.desktop.hiddenSidebarAgentsExpanded.v1',
   false,
   Codecs.bool
 )
@@ -43,7 +43,7 @@ export const $hiddenSidebarAgentsExpanded = persistentAtom(
 /** Redesign-only Pinned section disclosure. Global: one window presentation preference, never
  *  shared with classic's Pinned section, which keeps its own (session-only) `$sidebarPinsOpen`. */
 export const $portalPinnedSectionOpen = persistentAtom(
-  'hermes.desktop.portalSidebar.pinnedOpen.global.v1',
+  'synapse.desktop.portalSidebar.pinnedOpen.global.v1',
   true,
   Codecs.bool
 )
@@ -51,7 +51,7 @@ export const $portalPinnedSectionOpen = persistentAtom(
 /** Redesign-only Group chats section disclosure. Global like the other portal sections: the Bots
  *  plugin's own roster keeps its section state separately. */
 export const $portalGroupChatsSectionOpen = persistentAtom(
-  'hermes.desktop.portalSidebar.groupChatsOpen.global.v1',
+  'synapse.desktop.portalSidebar.groupChatsOpen.global.v1',
   true,
   Codecs.bool
 )
@@ -62,16 +62,16 @@ const sanitizePinnedHeight = (value: unknown): null | number =>
 /** Redesign-only Pinned height the user dragged to (px), or null for the stock cap (45% of the
  *  sections column). The sections' own flexbox still shrinks it when the window is shorter. */
 export const $portalPinnedSectionHeight = persistentAtom<null | number>(
-  'hermes.desktop.portalSidebar.pinnedHeight.global.v1',
+  'synapse.desktop.portalSidebar.pinnedHeight.global.v1',
   null,
   Codecs.json(sanitizePinnedHeight)
 )
 
-/** Redesign-only: whether Pinned rows show their agent and machine (`Hermes · Max`) beside the
+/** Redesign-only: whether Pinned rows show their agent and machine (`Synapse · Max`) beside the
  *  age. On by default; only an explicit 'false' hides them, so a stray stored value never does,
  *  and the default encodes as removal. */
 export const $portalPinnedShowDetails = persistentAtom<boolean>(
-  'hermes.desktop.portalSidebar.pinnedDetails.global.v1',
+  'synapse.desktop.portalSidebar.pinnedDetails.global.v1',
   true,
   { decode: raw => raw !== 'false', encode: value => (value ? null : 'false') }
 )
@@ -91,7 +91,7 @@ const isAgentChatOrder = (value: unknown): value is AgentChatOrder =>
 
 /** Redesign-only: each agent's dragged chat order, keyed by `agentSidebarKey` (machine + profile). */
 export const $portalAgentChatOrder = persistentAtom<Record<string, AgentChatOrder>>(
-  'hermes.desktop.portalSidebar.agentChatOrder.v1',
+  'synapse.desktop.portalSidebar.agentChatOrder.v1',
   {},
   Codecs.json(value =>
     value && typeof value === 'object' && !Array.isArray(value)
@@ -106,7 +106,7 @@ export function setAgentChatOrder(owner: AgentSidebarOwner, order: AgentChatOrde
 
 /** Redesign-only: the agents whose card lists every chat past its cap, keyed by `agentSidebarKey`. */
 export const $portalAgentShowAll = persistentAtom<Record<string, boolean>>(
-  'hermes.desktop.portalSidebar.agentShowAll.v1',
+  'synapse.desktop.portalSidebar.agentShowAll.v1',
   {},
   booleanRecord
 )

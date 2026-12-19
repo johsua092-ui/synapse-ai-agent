@@ -1,8 +1,8 @@
-import type { HermesApiRequest } from '@/global'
+import type { SynapseApiRequest } from '@/global'
 
 import { CloudRestError } from './cloud-machines-client'
 
-type Api = <T>(request: HermesApiRequest) => Promise<T>
+type Api = <T>(request: SynapseApiRequest) => Promise<T>
 
 /** No local gateway answered (none running here, or a remote-only window). */
 export const NO_GATEWAY_CODE = 'no_gateway'
@@ -16,13 +16,13 @@ function answered(error: unknown): boolean {
 }
 
 /**
- * Native Desktop's Hermes Cloud transport: this computer's gateway, which holds the install's Nous
- * login, asked passively (Hermes Cloud never starts or installs a local runtime). There is no other
+ * Native Desktop's Synapse Cloud transport: this computer's gateway, which holds the install's Nous
+ * login, asked passively (Synapse Cloud never starts or installs a local runtime). There is no other
  * gateway to fall back to: one that does not answer is `no_gateway`, and one too old for the routes
- * says so itself (Desktop and its Hermes update separately).
+ * says so itself (Desktop and its Synapse update separately).
  */
 export function toLocalGateway(api: Api): Api {
-  return async <T>(request: HermesApiRequest): Promise<T> => {
+  return async <T>(request: SynapseApiRequest): Promise<T> => {
     try {
       return await api<T>({ ...request, connectionId: 'local', passive: true })
     } catch (error) {
@@ -32,7 +32,7 @@ export function toLocalGateway(api: Api): Api {
 
       const reason = error instanceof Error ? error.message : String(error ?? '')
 
-      throw new CloudRestError(NO_GATEWAY_CODE, reason || 'No Hermes gateway answered.', 0)
+      throw new CloudRestError(NO_GATEWAY_CODE, reason || 'No Synapse gateway answered.', 0)
     }
   }
 }

@@ -69,9 +69,9 @@ def _store_full_text(url: str, content: str) -> Optional[str]:
         if _docker_session_isolation_enabled():
             return spill_session_text(content)
         import hashlib
-        from hermes_constants import get_hermes_dir
+        from synapse_constants import get_synapse_dir
         from tools.web_result_cache import _host_slug
-        cache_dir = get_hermes_dir("cache/web", "web_cache")
+        cache_dir = get_synapse_dir("cache/web", "web_cache")
         cache_dir.mkdir(parents=True, exist_ok=True)
         path = cache_dir / f"{_host_slug(url)}-{hashlib.sha256(url.encode('utf-8')).hexdigest()[:10]}.md"
         from utils.spill_safety import write_text_exclusive

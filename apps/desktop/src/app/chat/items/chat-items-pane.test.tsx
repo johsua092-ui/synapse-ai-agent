@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import { $routineSelection } from '@/app/routines/routines-store'
-import type { CronJob } from '@/hermes'
+import type { CronJob } from '@/synapse'
 import { $artifactRegistry, upsertArtifact } from '@/store/artifacts'
 import { $chatItemsOpen } from '@/store/chat-items'
 import { beginCronJobsRequest, commitCronJobsRequest, invalidateCronJobsRequests } from '@/store/cron'
@@ -15,7 +15,7 @@ import { $overviewOpen, closeOverviewPane } from '@/store/overview-pane'
 import { setSelectedStoredSessionId, setSessions } from '@/store/session'
 import { $focusedStoredSessionId } from '@/store/session-focus'
 import { $shellChoice } from '@/store/shell-variant'
-import type { SessionInfo } from '@/types/hermes'
+import type { SessionInfo } from '@/types/synapse'
 
 import { useChatOwner } from '../use-chat-owner'
 
@@ -24,7 +24,7 @@ import { ChatItemsPane } from './chat-items-pane'
 
 const getSessionMessages = vi.hoisted(() => vi.fn())
 
-vi.mock('@/hermes', async () => ({ ...(await vi.importActual('@/hermes')), getSessionMessages }))
+vi.mock('@/synapse', async () => ({ ...(await vi.importActual('@/synapse')), getSessionMessages }))
 vi.mock('@/app/chat/right-rail/preview-artifact', () => ({
   ArtifactPreview: ({ target }: { target: { label: string } }) => <p>Preview of {target.label}</p>
 }))

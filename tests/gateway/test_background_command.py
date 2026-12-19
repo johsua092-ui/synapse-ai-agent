@@ -128,7 +128,7 @@ class TestRunBackgroundTask:
         from concurrent.futures import ThreadPoolExecutor
         from agent.agent_init import _init_prompt_cache_config
         from gateway import session_context as sc
-        import hermes_cli.config
+        import synapse_cli.config
 
         cache_ttls = []
 
@@ -152,9 +152,9 @@ class TestRunBackgroundTask:
              patch("gateway.run._resolve_runtime_agent_kwargs", return_value={"api_key": "test-key"}), \
              patch("gateway.run._load_gateway_config", return_value=checkpoint_config), \
              patch("run_agent.AIAgent") as MockAgent:
-            mp.setattr(hermes_cli.config, "load_config_readonly", dict)
-            mp.delenv("HERMES_SESSION_SOURCE", raising=False)
-            mp.delenv("HERMES_SINGLE_QUERY_SESSION", raising=False)
+            mp.setattr(synapse_cli.config, "load_config_readonly", dict)
+            mp.delenv("SYNAPSE_SESSION_SOURCE", raising=False)
+            mp.delenv("SYNAPSE_SINGLE_QUERY_SESSION", raising=False)
             mock_agent_instance = MagicMock()
             mock_agent_instance.shutdown_memory_provider = MagicMock()
             mock_agent_instance.close = MagicMock()
@@ -162,14 +162,14 @@ class TestRunBackgroundTask:
             MockAgent.side_effect = build_agent
 
             mp.setattr(sc, "_session_context_engaged", False)
-            mp.setenv("HERMES_SESSION_ID", "")
+            mp.setenv("SYNAPSE_SESSION_ID", "")
             await runner._run_background_task("say hello", source, "bg_test")
 
-            assert os.environ["HERMES_SESSION_ID"] == "bg_test"
+            assert os.environ["SYNAPSE_SESSION_ID"] == "bg_test"
 
             def unbound_reader():
                 read = sc.bound_session_env if sc.session_context_engaged() else sc.get_session_env
-                return read("HERMES_SESSION_ID")
+                return read("SYNAPSE_SESSION_ID")
 
             with ThreadPoolExecutor(max_workers=1) as pool:
                 assert pool.submit(unbound_reader).result() == ""

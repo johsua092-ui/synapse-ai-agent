@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
-import { capabilityScoped, hermesApi, type ProfileScope, sessionReadOwnerPin } from '@/api/client'
+import { capabilityScoped, synapseApi, type ProfileScope, sessionReadOwnerPin } from '@/api/client'
 import { TOOL_OUTPUT_PREVIEW_CHARS } from '@/api/sessions'
 import {
   cachedTimelineIndex,
@@ -9,7 +9,7 @@ import {
   windowMarks
 } from '@/components/assistant-ui/thread/timeline-index'
 import { type ChatMessage, toChatMessages } from '@/lib/chat-messages'
-import type { SessionMessage, SessionMessagesResponse } from '@/types/hermes'
+import type { SessionMessage, SessionMessagesResponse } from '@/types/synapse'
 
 import { mergeNewerTranscriptPage, mergeOlderTranscriptPage } from './transcript-backfill'
 
@@ -74,7 +74,7 @@ export async function fetchHistoryWindow(
   // The Electron REST bridge cannot transfer AbortSignal over IPC. Cancellation
   // below releases the caller immediately and fences the eventual bounded read;
   // it does not pretend to cancel backend I/O or fall back to a full transcript.
-  const response = await hermesApi<HistoryWindowResponse>({
+  const response = await synapseApi<HistoryWindowResponse>({
     ...route,
     method: 'GET',
     path: `/api/sessions/${encodeURIComponent(storedId)}/messages/around?${query}`
@@ -132,7 +132,7 @@ async function fetchNewerHistoryPage(
     query.set('profile', route.profile)
   }
 
-  const response = await hermesApi<SessionMessagesResponse>({
+  const response = await synapseApi<SessionMessagesResponse>({
     ...route,
     method: 'GET',
     path: `/api/sessions/${encodeURIComponent(storedId)}/messages?${query}`

@@ -49,12 +49,12 @@ class TestDiscordToolPreviewFormatting:
         from agent.display import ToolPreview
 
         adapter = _make_discord_adapter()
-        url = "https://hermes-agent.nousresearch.com/docs/gateway/discord/tool-progress"
-        visible = "https://hermes-agent.nousresearch..."
+        url = "https://synapse-agent.nousresearch.com/docs/gateway/discord/tool-progress"
+        visible = "https://synapse-agent.nousresearch..."
 
         out = adapter.format_tool_preview(ToolPreview(visible, truncated=True, url=url))
 
-        assert out == f"[hermes-agent.nousresearch...](<{url}>)"
+        assert out == f"[synapse-agent.nousresearch...](<{url}>)"
 
     def test_truncated_url_label_is_not_a_second_url_target(self):
         from agent.display import ToolPreview
@@ -89,7 +89,7 @@ class TestDiscordToolPreviewFormatting:
         from agent.display import prepare_tool_preview
 
         adapter = _make_discord_adapter()
-        url = "https://hermes-agent.nousresearch.com/docs/gateway/discord/tool-progress"
+        url = "https://synapse-agent.nousresearch.com/docs/gateway/discord/tool-progress"
         visible = url[:37] + "..."
 
         prepared = prepare_tool_preview("web_extract", {"urls": [url]}, fallback=url, max_len=40)

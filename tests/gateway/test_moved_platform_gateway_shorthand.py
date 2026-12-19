@@ -15,7 +15,7 @@ import sys
 
 import pytest
 
-from hermes_cli.left_core_migration import LEFT_CORE
+from synapse_cli.left_core_migration import LEFT_CORE
 
 _PLATFORMS = sorted({f.platform for f in LEFT_CORE if f.platform})
 
@@ -41,7 +41,7 @@ def test_gateway_shorthand_of_a_moved_platform_is_loaded_in_a_fresh_process(tmp_
     (home / "config.yaml").write_text(
         f"plugins:\n  enabled: [{name}]\ngateway:\n  {name}:\n    enabled: true\n    extra:\n      marker: saved\n")
     env = {k: v for k, v in os.environ.items() if not k.startswith(name.upper())}
-    env.update({"HERMES_HOME": str(home), "PYTHONPATH": os.getcwd()})
+    env.update({"SYNAPSE_HOME": str(home), "PYTHONPATH": os.getcwd()})
     completed = subprocess.run([sys.executable, "-c", _SCRIPT, name], cwd=os.getcwd(), env=env, text=True,
                                capture_output=True, check=True)
     loaded = json.loads(completed.stdout.strip().splitlines()[-1])

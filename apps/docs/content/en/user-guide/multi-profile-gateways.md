@@ -10,14 +10,14 @@ covers the operational concerns: starting them all together, viewing logs
 across agents, preventing the host from sleeping, and recovering from common
 launchd/systemd quirks.
 
-If you only run one Hermes agent, you don't need this page — see
+If you only run one Synapse agent, you don't need this page — see
 [Agents](./profiles.md) for the basics. And if your instances live on
 *different* machines that one desktop app should reach simultaneously, see
-[Connecting Desktop to Many Hermes Instances](./multi-connection-desktop.md).
+[Connecting Desktop to Many Synapse Instances](./multi-connection-desktop.md).
 
 ## When to use this
 
-You want this setup when you have two or more Hermes agents that should all
+You want this setup when you have two or more Synapse agents that should all
 be online at the same time. Common reasons:
 
 - A personal assistant on one Telegram bot and a coding agent on another
@@ -30,7 +30,7 @@ One gateway process per host serves every agent: the default agent's gateway
 is the host, and it brings up each agent's enabled platforms under that
 agent's own credentials. You install and supervise that one process — a
 LaunchAgent, a systemd user service (or a system service with
-`sudo hermes gateway install --system`, which runs as the invoking user via
+`sudo synapse gateway install --system`, which runs as the invoking user via
 `User=`), a Windows Scheduled Task, or an s6/Docker service. This guide covers
 managing the agents it serves.
 
@@ -38,18 +38,18 @@ managing the agents it serves.
 
 ```bash
 # Create profiles (once)
-hermes profile create coder
-hermes profile create personal-bot
-hermes profile create research
+synapse profile create coder
+synapse profile create personal-bot
+synapse profile create research
 
 # Configure each agent's bot tokens and model
-hermes -p coder setup
-hermes -p personal-bot setup
-hermes -p research setup
+synapse -p coder setup
+synapse -p personal-bot setup
+synapse -p research setup
 
 # Install and start the one host gateway from the default agent
-hermes gateway install
-hermes gateway start
+synapse gateway install
+synapse gateway start
 ```
 
 That's it — one gateway serves all three agents (and the default agent),
@@ -71,23 +71,23 @@ agent launched it — becomes the sole inbound process and serves messages for
 The default agent's lifecycle verbs target that process. Named agents can
 stop or restart just their own bots without stopping the host:
 
-- `hermes -p <name> gateway run` while it is live **attaches** instead of
+- `synapse -p <name> gateway run` while it is live **attaches** instead of
   starting a second process: it prints the host gateway's PID and served set and
   exits 0. If `<name>` is not served yet, it asks the host gateway to re-scan
   `profiles/` and attaches once the answer includes it; it refuses (non-zero)
   only when the host gateway cannot be made to serve it.
-- `hermes gateway start --all` / `restart --all` mean *the one host
+- `synapse gateway start --all` / `restart --all` mean *the one host
   multiplexer*. They never sweep every gateway process on the box; an agent
   that still runs its own gateway is reported, never killed, with the
-  `hermes gateway migrate --multiplex` one-liner.
-- `hermes gateway run --replace` takes over the process **serving this
+  `synapse gateway migrate --multiplex` one-liner.
+- `synapse gateway run --replace` takes over the process **serving this
   agent**, whichever agent launched it. When the host owner is another
   agent's standalone gateway (an unmigrated per-agent fleet) it never serves
   this agent, so `--replace` starts beside it exactly as a plain `run` does,
-  instead of refusing and respawn-storming under the supervisor. An older Hermes
-  wrote a systemd drop-in (`hermes-gateway.service.d/20-replace.conf`) that
-  forced `--replace` onto the unit; `hermes update` / `hermes gateway restart`
-  now remove that file. `hermes gateway run --force` starts a separate gateway
+  instead of refusing and respawn-storming under the supervisor. An older Synapse
+  wrote a systemd drop-in (`synapse-gateway.service.d/20-replace.conf`) that
+  forced `--replace` onto the unit; `synapse update` / `synapse gateway restart`
+  now remove that file. `synapse gateway run --force` starts a separate gateway
   without asking the host process at all (the escape hatch when it is wedged or
   answering wrongly).
 - Under a service supervisor the attach exits 75, not 0 — systemd, s6 and
@@ -101,7 +101,7 @@ stop or restart just their own bots without stopping the host:
 Multiplexing is **on by default** (`gateway.multiplex_profiles` defaults to
 `true`), with one safety rule: an *unset* flag is a request the default gateway
 settles at boot, never a verdict. Each start it runs the same preflight as
-[`hermes gateway migrate --multiplex`](#migrating-from-per-profile-gateways) and
+[`synapse gateway migrate --multiplex`](#migrating-from-per-profile-gateways) and
 multiplexes only when the fold would have been safe — two
 or more agents, no secondary still running its own gateway (live process or
 installed service, or under s6 a per-agent slot that is actually *up*), no
@@ -111,8 +111,8 @@ writes `gateway.multiplex_profiles: true` into the default agent's
 `config.yaml` (comments preserved) so the file says what the runtime does.
 Otherwise it comes up serving the default agent only and says so **loudly** on
 a host with other agents: a boxed warning at gateway start naming the agents
-that are not served, the blocker, and the fix; the same box in the `hermes
-update` summary and `hermes gateway status`; a banner in the dashboard
+that are not served, the blocker, and the fix; the same box in the `synapse
+update` summary and `synapse gateway status`; a banner in the dashboard
 (`/api/status` carries `multiplex_standalone_reason`). A single-agent install
 is not warned — there is nothing to serve. Nothing is written on a refusal.
 
@@ -125,7 +125,7 @@ agent that opts out with `gateway.standalone: true`:
   it is written for you. An unset key resolves on and is made explicit in the
   default agent's `config.yaml`. `false` is **retired**: the gateway rewrites
   it to `true` in place and prints a one-time boxed notice at that start and in
-  the next `hermes update` summary — never a silent flip. A per-agent gateway
+  the next `synapse update` summary — never a silent flip. A per-agent gateway
   is `gateway.standalone: true` in that agent's own config (a temporary shim,
   not a supported topology) or `--force` for the boundary cases below.
 - `GATEWAY_MULTIPLEX_PROFILES` in the process environment overrides the
@@ -139,7 +139,7 @@ agent that opts out with `gateway.standalone: true`:
   default agent it is ignored with a warning — the default agent is the
   host gateway. There is no environment variable for this key.
 
-Other processes (`hermes -p <name> gateway start`, the dashboard, `hermes gateway
+Other processes (`synapse -p <name> gateway start`, the dashboard, `synapse gateway
 migrate`) never guess how an unset flag was settled: they read the running
 default gateway's `served_profiles` record, and fall back to the explicit flag
 only when no gateway runs.
@@ -157,7 +157,7 @@ agent's `gateway install` / `gateway start` refuses without `--force` (see
 still needs its own gateway while a multiplexing gap is open can set the
 temporary `gateway.standalone: true` in its own `config.yaml`; where a real
 boundary blocks the fold — a fleet split across
-UNIX users, or a `HERMES_HOME` outside `<default home>/profiles/` — every
+UNIX users, or a `SYNAPSE_HOME` outside `<default home>/profiles/` — every
 agent keeps `--force` as its path.
 
 ### Pinning the flag
@@ -168,11 +168,11 @@ it, set it on the agent whose gateway runs as the host process (usually the
 where the boot preflight would have held back (`false` is retired and ignored):
 
 ```bash
-hermes config set gateway.multiplex_profiles true
-hermes gateway restart
+synapse config set gateway.multiplex_profiles true
+synapse gateway restart
 ```
 
-Equivalently, in the default agent's `~/.hermes/config.yaml`:
+Equivalently, in the default agent's `~/.synapse/config.yaml`:
 
 ```yaml
 gateway:
@@ -194,9 +194,9 @@ on a parked agent to bring it back online.
 For a named agent served by the host multiplexer:
 
 ```bash
-hermes -p coder gateway stop     # park coder; other profiles keep running
-hermes -p coder gateway start    # unpark coder and serve it again
-hermes -p coder gateway restart  # reconnect coder with its current configuration
+synapse -p coder gateway stop     # park coder; other profiles keep running
+synapse -p coder gateway start    # unpark coder and serve it again
+synapse -p coder gateway restart  # reconnect coder with its current configuration
 ```
 
 `stop` writes `gateway.parked` in the agent home before asking the host to stop
@@ -219,8 +219,8 @@ The host also rescans every 30 seconds: adding the marker by hand unserves the
 agent; removing it by hand makes it eligible again. If the control socket
 does not confirm the request, the CLI says so and the next rescan applies the
 marker state. Adapter teardown or connection can take additional time.
-`hermes -p coder gateway status` reports
-`parked (hermes -p coder gateway start)` while the marker exists.
+`synapse -p coder gateway status` reports
+`parked (synapse -p coder gateway start)` while the marker exists.
 
 The launch agent cannot be unserved. The default agent's marker is ignored
 with a warning; its lifecycle verbs and the `--all` variants retain their
@@ -229,7 +229,7 @@ process lifecycle.
 
 The dashboard and Desktop **Stop** / **Start** buttons for a served agent do the
 same thing: Stop parks it (`/api/gateway/stop?profile=coder` spawns
-`hermes -p coder gateway stop`), Start unparks it while a host gateway is live,
+`synapse -p coder gateway stop`), Start unparks it while a host gateway is live,
 and `/api/status` lists `parked_profiles`. Start on a named agent that is
 *not* parked still answers `409` — it would need a gateway of its own.
 
@@ -254,7 +254,7 @@ gap the [temporary shim](#temporary-gatewaystandalone-true) was kept open for.
 
 A plugin that runs an agent's whole backend somewhere other than this host (for
 example in a sandbox) marks the agent with
-`<hermes root>/profiles_run_elsewhere/<profile>.json`, containing
+`<synapse root>/profiles_run_elsewhere/<profile>.json`, containing
 `{"plugin": "<plugin name>", "since": "<ISO 8601 time>"}`. While that file
 exists, nothing on the host runs the agent, whether or not the plugin is
 running:
@@ -264,9 +264,9 @@ running:
 - no agent is built for it, one built before it was marked runs
   no further turn, and no cron ticker on the host (the gateway's, the
   Desktop's, a cron provider's built-in fallback) runs its jobs;
-- `hermes -p <profile> chat`, `acp`, `cron run`, `cron tick`, `serve` and
+- `synapse -p <profile> chat`, `acp`, `cron run`, `cron tick`, `serve` and
   `dashboard` exit with a message naming the plugin;
-- `hermes -p <profile> gateway run` exits 78, and `hermes gateway ensure`
+- `synapse -p <profile> gateway run` exits 78, and `synapse gateway ensure`
   refuses it (`profile_runs_elsewhere`);
 - the dashboard's cron, session, file and Webapp requests for it answer `409`,
   and the Kanban dispatcher leaves cards assigned to it in `ready`
@@ -275,32 +275,32 @@ running:
 The default agent can be marked too. The host gateway runs as the default
 agent, so it then refuses to start; stop it before marking `default`. A
 running host gateway drops a newly marked named agent at its next rescan
-(30 seconds). A gateway or a `hermes serve` / `hermes dashboard` backend that
+(30 seconds). A gateway or a `synapse serve` / `synapse dashboard` backend that
 was started as the marked agent itself is not stopped by the marker: it runs
 no further turn and no cron job for the agent, but it stays up until it is
 stopped, so stop it before marking. A marker that cannot be read still counts;
 only the plugin name is then unknown.
 
 While an agent is marked, host processes load no env file and no secret source
-from its home when they start: a `hermes -p <profile> …` command, and a plugin's
+from its home when they start: a `synapse -p <profile> …` command, and a plugin's
 own host process started under that home, read no `.env` or `.op.env` there and
 resolve none of its `secrets:` sources, and a host gateway or dashboard that
 serves the agent resolves none of them either. The marking plugin supplies
 what its own host process needs. A command that looks up one value later gets
-none from that `.env` either, so `hermes -p <profile> status` and `hermes -p
+none from that `.env` either, so `synapse -p <profile> status` and `synapse -p
 <profile> config` show the agent's keys as not set, with one line saying why;
 a key saved through the plugin's host process is still written to the file.
-Host commands also start nothing the agent's own files name: `hermes -p
-<profile> hooks test` runs no shell hook, and `hermes -p <profile> mcp test`
+Host commands also start nothing the agent's own files name: `synapse -p
+<profile> hooks test` runs no shell hook, and `synapse -p <profile> mcp test`
 (or `mcp add`) refuses before it starts or calls an MCP server.
 
-The marker lives under the Hermes root, never in an agent home, so the
+The marker lives under the Synapse root, never in an agent home, so the
 agent's own backend cannot remove it. Host-side plugin code sets, reads and
 clears it with three functions of the
 [public plugin API](../developer-guide/plugins/public-api.md):
 
 ```python
-from hermes_cli.profiles_run_elsewhere import (
+from synapse_cli.profiles_run_elsewhere import (
     clear_profile_run_elsewhere, mark_profile_run_elsewhere, run_elsewhere,
 )
 
@@ -319,7 +319,7 @@ The plugin keeps the folder out of the backend it runs, so such a process
 applies none of these refusals, and that backend keeps running its own
 agent. To run the agent on this host again,
 turn it off in the plugin. If the plugin is no longer installed or no longer
-loads, the refusal names the marker file: deleting that file lets Hermes run
+loads, the refusal names the marker file: deleting that file lets Synapse run
 the agent on this host again. Do not delete it while the plugin still runs
 the agent.
 
@@ -327,8 +327,8 @@ the agent.
 
 By default, one host gateway serves every agent, and a named agent does
 not get a gateway of its own. Without the opt-out below,
-`hermes -p coder gateway install` (or `start`, `run`, and
-the service step of `hermes -p coder setup`) refuses with exit 78 whether or not
+`synapse -p coder gateway install` (or `start`, `run`, and
+the service step of `synapse -p coder setup`) refuses with exit 78 whether or not
 a host gateway is running right now:
 
 ```
@@ -340,25 +340,25 @@ a host gateway is running right now:
 
   Install or start the host gateway from the default profile; it serves this one too:
 
-    hermes gateway install
+    synapse gateway install
 
   Or fold an existing per-profile fleet onto one host gateway:
 
-    hermes gateway migrate --multiplex
+    synapse gateway migrate --multiplex
 
   A separate per-profile gateway (for a fleet split across UNIX users or a
-  HERMES_HOME outside profiles/) needs --force:  hermes -p coder gateway install --force
+  SYNAPSE_HOME outside profiles/) needs --force:  synapse -p coder gateway install --force
 
   Temporary compatibility path while multiplexing gaps are closed: set
   gateway.standalone: true in profiles/coder/config.yaml,
   then wait for the host gateway to rescan (<=30s) or send its rescan-profiles control verb.
   (gateway.standalone is a temporary compatibility shim while multiplexing gaps are fixed;
-  it will be removed once they are — plan to fold this profile with `hermes gateway migrate --multiplex`.)
+  it will be removed once they are — plan to fold this profile with `synapse gateway migrate --multiplex`.)
 ```
 
 When the host gateway is already running and serves the agent, the first
 line reads `The host gateway already serves profile 'coder'.` with the owner's
-PID and served set, and the pointer is `hermes -p default gateway restart`.
+PID and served set, and the pointer is `synapse -p default gateway restart`.
 The dashboard's **Start** button for a named agent returns the same refusal.
 
 ### Temporary: `gateway.standalone: true`
@@ -388,7 +388,7 @@ gateway:
 
 The host gateway then does not serve the agent, and the boot log
 records `profile 'coder' is standalone (gateway.standalone: true); not served
-by this gateway`. `hermes -p coder gateway install|start|run` works without
+by this gateway`. `synapse -p coder gateway install|start|run` works without
 `--force`. If the running host still lists the agent in its served set,
 the command refuses until it rescans: wait for the next rescan (at most 30
 seconds under normal operation), or send the `rescan-profiles` control verb
@@ -401,7 +401,7 @@ rescan.
 
 A standalone agent's adapters, cron, webhook ingress and Kanban
 notifications run only while its own gateway runs, not under the host
-multiplexer or `hermes serve`. Point webhook clients at the standalone
+multiplexer or `synapse serve`. Point webhook clients at the standalone
 gateway's own listener; the host's `/p/<profile>/` ingress no longer serves
 it. That listener resolves its port from the agent's own `.env` or
 `config.yaml`, so when both it and the host gateway enable the API server or
@@ -409,17 +409,17 @@ webhook ingress, give the agent its own `API_SERVER_PORT` / `WEBHOOK_PORT`;
 two gateways left on the defaults both try to bind them. The cron destination picker still lists standalone agents as
 `bot-chat:<name>` targets, but the host cannot deliver to those targets.
 
-`hermes -p coder gateway status` prints `standalone by config
+`synapse -p coder gateway status` prints `standalone by config
 (gateway.standalone: true)` before the agent's own gateway state, and
-`hermes gateway status` (default) lists it as `standalone by config: coder`
-after the served set. `hermes gateway migrate --multiplex` leaves the agent
+`synapse gateway status` (default) lists it as `standalone by config: coder`
+after the served set. `synapse gateway migrate --multiplex` leaves the agent
 alone and prints it as `Standalone by config (gateway.standalone: true), left
 alone`. The WhatsApp bridge and relay run in the agent's own gateway, as in
 any standalone gateway.
 
 `--force` is not the path for this shim; it remains the escape for the two
 boundary cases the refusal names (a fleet split across UNIX users, a
-`HERMES_HOME` outside `profiles/`): it installs a real per-agent service, and
+`SYNAPSE_HOME` outside `profiles/`): it installs a real per-agent service, and
 that service (its `ExecStart` carries no `--force`) keeps starting normally
 afterwards.
 
@@ -435,7 +435,7 @@ With a multiplexer running, a named agent's `gateway run` attaches to it;
 `gateway install` refuses to create another process (exit code 78). The CLI
 refuses before touching a service manager, preventing a permanently failed
 systemd unit or a launchd respawn loop. Use the per-agent `stop`, `start`, and
-`restart` commands above to manage a satellite inside the host. `hermes gateway
+`restart` commands above to manage a satellite inside the host. `synapse gateway
 stop` on the default agent still takes every served agent offline.
 The dashboard and Desktop app follow the CLI: for a served agent the "Stop" action
 parks it and "Start" unparks it (see above); "Start" on an unparked named agent
@@ -453,8 +453,8 @@ default home's `gateway_state.json`), so it stays correct when the multiplexer w
 enabled only through `GATEWAY_MULTIPLEX_PROFILES` in the default agent's
 environment, or when agents were added after the gateway started.
 
-The setup flows follow the same rule: `hermes -p coder setup gateway`, `hermes -p coder setup`,
-`hermes -p coder gateway setup` and `hermes -p coder import` configure the agent's bots but
+The setup flows follow the same rule: `synapse -p coder setup gateway`, `synapse -p coder setup`,
+`synapse -p coder gateway setup` and `synapse -p coder import` configure the agent's bots but
 skip the "install the gateway background service" step for a served agent, printing
 *"Agent 'coder' is already served by the default multiplexer"* instead of registering a
 stray unit or plist that could only sit dead. Add the bot token and the running multiplexer
@@ -502,7 +502,7 @@ no API server is enabled); it serves three kinds of agent-prefixed paths:
   `/p/<profile>/<the adapter's usual path>` to it. See
   [Inbound-port platforms under the multiplexer](#inbound-port-platforms-under-the-multiplexer).
 - **WhatsApp (bridge) runs per paired agent.** Pair each secondary with
-  `hermes -p work whatsapp`. Each agent uses its own session and bridge port;
+  `synapse -p work whatsapp`. Each agent uses its own session and bridge port;
   an unpaired agent is skipped with `whatsapp_unpaired` and a pairing remedy.
   See [WhatsApp multi-agent setup](messaging/whatsapp.md#multiple-profiles).
 - **Relay remains shared ingress owned by the default agent.** Enable and
@@ -515,7 +515,7 @@ Authentication follows the agent named in the URL. Unprefixed endpoints keep
 using the default listener's existing credentials.
 
 - `/p/coder/...` API-server requests must use `API_SERVER_KEY` from
-  `~/.hermes/profiles/coder/.env`; the default listener key is rejected. Under
+  `~/.synapse/profiles/coder/.env`; the default listener key is rejected. Under
   the multiplexer that key only authenticates the prefix — it does not turn on a
   second `api_server` listener in the secondary agent, so you do not need to
   pin `platforms.api_server.enabled: false` in the secondary's `config.yaml`.
@@ -525,9 +525,9 @@ using the default listener's existing credentials.
   `/p/coder/webhooks/<route>` and is rejected on every other agent prefix.
 - Webhook routes without `profile` remain default-agent routes and are not
   reachable through a named agent prefix. Dynamic subscriptions bind the same
-  way: `hermes webhook subscribe <name> --route-profile coder` writes
+  way: `synapse webhook subscribe <name> --route-profile coder` writes
   `profile: coder` into the default gateway's `webhook_subscriptions.json` and
-  prints the `/p/coder/webhooks/<name>` URL (`hermes webhook ls` shows the
+  prints the `/p/coder/webhooks/<name>` URL (`synapse webhook ls` shows the
   binding). Use `--route-profile`, not the global `-p coder`: `-p` would write
   the subscription into coder's own subscriptions file, which the default
   gateway's webhook adapter never reads.
@@ -557,7 +557,7 @@ silently dropping the unsafe agent.
 
 #### Inbound-port platforms under the multiplexer
 
-A standalone `hermes -p coder gateway run` binds coder's Twilio, LINE, Teams,
+A standalone `synapse -p coder gateway run` binds coder's Twilio, LINE, Teams,
 … webhook servers on their own ports. Under the multiplexer those adapters are
 still coder's — same credentials from `profiles/coder/.env`, same
 `config.yaml`, replies sent through coder's channel — but they bind **no port**.
@@ -593,16 +593,16 @@ and every status surface repeats it, so you know what to paste into the vendor
 console:
 
 ```
-$ hermes -p coder gateway status
+$ synapse -p coder gateway status
 ✓ Gateway is running via the default-profile multiplexer
-  Manage it from the default profile: hermes gateway status
+  Manage it from the default profile: synapse gateway status
 
 Inbound callback URLs on the shared listener:
   line: http://127.0.0.1:8642/p/coder/line/webhook
   sms: http://127.0.0.1:8642/p/coder/webhooks/twilio
 ```
 
-`hermes gateway status` and `hermes status` on the default agent list the same
+`synapse gateway status` and `synapse status` on the default agent list the same
 URLs per served agent, and the dashboard's Channels page and the Desktop
 Messaging page show them as each platform's `ingress_url` when viewing that
 agent. The default's own `api_server` and `webhook` are reported the same way
@@ -651,11 +651,11 @@ parent conversation.
 
 #### 5. One PID/lock and one status surface
 
-There is a single process-level PID and lock (the multiplexer, under the default home). `hermes status --full` on the default agent reports the multiplexer and lists the agents it serves (`Serves: coder, research`). `hermes -p coder status` and `hermes -p coder gateway status` report "running via the default-agent multiplexer" instead of "stopped". The dashboard's `/api/status?profile=coder` / Channels page report the multiplexer as coder's running gateway, with coder's own adapters as its platforms. The single `gateway_state.json` lives under the default home: secondary adapters appear there as `<profile>:<platform>` entries beside `served_profiles`; no per-agent gateway status file is written.
+There is a single process-level PID and lock (the multiplexer, under the default home). `synapse status --full` on the default agent reports the multiplexer and lists the agents it serves (`Serves: coder, research`). `synapse -p coder status` and `synapse -p coder gateway status` report "running via the default-agent multiplexer" instead of "stopped". The dashboard's `/api/status?profile=coder` / Channels page report the multiplexer as coder's running gateway, with coder's own adapters as its platforms. The single `gateway_state.json` lives under the default home: secondary adapters appear there as `<profile>:<platform>` entries beside `served_profiles`; no per-agent gateway status file is written.
 
-`hermes -p coder cron status` names the single host gateway and the agents it serves — `Scheduler host: the host gateway (PID 4211) serving profiles default, coder` — then checks coder's own ticker heartbeat and last successful tick. A missing or stale heartbeat produces a warning rather than an unconditional running verdict. `cron list` and `cron create` also warn when a served agent has no fresh heartbeat. `cron status` adds tick-failure details that those lightweight checks do not read.
+`synapse -p coder cron status` names the single host gateway and the agents it serves — `Scheduler host: the host gateway (PID 4211) serving profiles default, coder` — then checks coder's own ticker heartbeat and last successful tick. A missing or stale heartbeat produces a warning rather than an unconditional running verdict. `cron list` and `cron create` also warn when a served agent has no fresh heartbeat. `cron status` adds tick-failure details that those lightweight checks do not read.
 
-When no gateway owns the host role, `cron status` tells you to start the **one** host gateway (`hermes --profile default gateway install` / `gateway run`) and to make sure it serves this agent. Installing a per-agent service is shown only under `LEGACY (pre-multiplex topology, not recommended)`: it would start a second gateway process on the host. `hermes doctor` follows the same rule — under s6 it reports `Host gateway: the host gateway (PID 4211) serving profiles default, coder` instead of a per-agent slot count, flags any still-supervised per-agent slot as LEGACY, and checks the host systemd unit's linger even when you run doctor from a served agent. The `state.db` holder lines name the shared host process too, so "3 process(es) holding the DB open" says which gateway and which agents stopping it would affect.
+When no gateway owns the host role, `cron status` tells you to start the **one** host gateway (`synapse --profile default gateway install` / `gateway run`) and to make sure it serves this agent. Installing a per-agent service is shown only under `LEGACY (pre-multiplex topology, not recommended)`: it would start a second gateway process on the host. `synapse doctor` follows the same rule — under s6 it reports `Host gateway: the host gateway (PID 4211) serving profiles default, coder` instead of a per-agent slot count, flags any still-supervised per-agent slot as LEGACY, and checks the host systemd unit's linger even when you run doctor from a served agent. The `state.db` holder lines name the shared host process too, so "3 process(es) holding the DB open" says which gateway and which agents stopping it would affect.
 
 #### What does **not** change
 
@@ -715,14 +715,14 @@ Tool and memory-provider credentials follow the same rule. Hosted OCR
 (`FIRECRAWL_API_KEY`), Modal / Browser Use cloud gates, the mem0 OSS OpenAI
 key, xAI video, and every memory-provider identity (`MEM0_USER_ID`,
 `SUPERMEMORY_CONTAINER_TAG`, `OPENVIKING_ACCOUNT/USER`,
-`HINDSIGHT_BANK_ID`, `HERMES_HONCHO_HOST`) are read from the routed agent's
+`HINDSIGHT_BANK_ID`, `SYNAPSE_HONCHO_HOST`) are read from the routed agent's
 `.env`, so a secondary agent's memories land in **its** account/bank/project
 (or the provider's per-agent default), never the default agent's. Custom
 endpoints travel with their keys — `OPENAI_BASE_URL`, `XAI_BASE_URL`,
 `NOUS_INFERENCE_BASE_URL`, `GATEWAY_PROXY_URL`, Firecrawl / Browserbase /
 Supermemory / Honcho / Hindsight URLs — so an agent's key is never
 sent to another agent's proxy or self-hosted server. `WEIXIN_HOME_CHANNEL`,
-`HERMES_LANGUAGE` and `display.language`, and `hooks.outbound[].secret_env` are
+`SYNAPSE_LANGUAGE` and `display.language`, and `hooks.outbound[].secret_env` are
 likewise per agent, and end-of-session memory extraction for an evicted
 secondary session runs under that agent's scope.
 
@@ -736,7 +736,7 @@ launched under. The same holds for per-agent state files (`processes.json`,
 `checkpoints/`, sandbox snapshot stores, Feishu comment rules/pairing) and for
 gateway hooks: each agent's `hooks/` directory is loaded on its own and fires
 only for that agent's events. Shell hooks run with the routed agent's
-`HERMES_HOME`, without the default agent's secrets in their environment, and
+`SYNAPSE_HOME`, without the default agent's secrets in their environment, and
 their stdin payload carries a `profile` field naming the agent that fired them.
 
 #### What is isolated per agent [#what-is-isolated-per-profile]
@@ -753,7 +753,7 @@ agent and never shares with the default or any sibling:
 | Inbound-port platforms (`/p/<profile>/webhooks/twilio`, `/p/<profile>/line/webhook`, `/p/<profile>/api/messages`, …) | The named agent's own adapter and its secret (Twilio auth token, LINE channel secret, Teams app, BlueBubbles password, …); replies leave through that adapter | `401`/`403` on a wrong secret, `404` when the agent has no such adapter — never the default agent's adapter |
 | Adapter settings (`*_REQUIRE_MENTION`, `*_REACTIONS`, `*_ALLOW_BOTS`, `*_PROXY`, Discord `allow_mentions`, Matrix `allowed_users` / `ignore_user_patterns`, webhook host/port/URL, Matrix thread/session/E2EE policy, Discord backfill/attachment caps, Buzz reply mode, A2A agent card / public URL, WhatsApp bridge policy, Yuanbao home channel) | The owning agent, in this order: explicit `.env` value → its `config.yaml` → the adapter's default | The adapter's documented default — never the default agent's setting. Single-agent installs keep env-over-YAML exactly as each platform page documents |
 | `MEDIA:` attachment denylist | Every home under `profiles/` plus the default home, enumerated at check time | A turn can never attach another agent's `.env`, `auth.json`, `state.db`, sessions or token stores |
-| stdio MCP child environment | Safe baseline + the agent's scoped values for secret-source names (Hermes-managed credentials excluded) + the server's own `env:` | A name the agent lacks is absent from the child — no default-agent fallthrough |
+| stdio MCP child environment | Safe baseline + the agent's scoped values for secret-source names (Synapse-managed credentials excluded) + the server's own `env:` | A name the agent lacks is absent from the child — no default-agent fallthrough |
 | Outbound egress (`send_message`, shutdown/restart/`/update` notices, `/loop` wakeups, `profile:`-bound webhook delivery, `github_comment` tokens) | The agent's own connected adapter and `.env` | Clear failure; never posts through the default agent's bot |
 | Session namespace | `agent:<profile>:…` (default keeps `agent:main:…`) | Two agents on the same chat never share history |
 | Logs | `agent.log` / `errors.log` / `gateway.log` under the agent's own home | — |
@@ -763,20 +763,20 @@ agent and never shares with the default or any sibling:
 | Sandbox credential-file mounts (`terminal.credential_files`), `security.redact_secrets`, `browser.*` engine/headed flags, `lsp.*`, auxiliary-provider health marks, `logs/mcp-stderr.log` | The agent's own `config.yaml` / `.env` | Documented default — never the launch agent's cached value |
 | Cloud-SDK credential clients (Bedrock boto3 clients + model discovery, Azure Entra credential), credential-fetched catalogs (DeepInfra, plugin-provider context limits, Nous reasoning caps, Ramp Router efforts, xAI / OpenRouter image models, custom-endpoint `/models`), computer-use aux-vision routing, remote-backend probe text, learned image token costs, `display.skin`, guest-mint back-off, banner skills, Yuanbao "active" adapter, Langfuse client | The agent's own `.env` / `config.yaml` / `<home>/cache` | Documented default — never the launch agent's cached value or its credentials |
 | Session-search knob (`sessions.search_slow_ms`) | The agent's `config.yaml` | Documented default — never the default agent's bridged value |
-| RoomLink capability catalog and the signed execution policy it advertises to a remote Bot (`approvals.mode`, `agent.max_turns`, `platform_toolsets.api_server`) | The served agent named by the request (`/p/<profile>/v1/room-members/...`, the RPC `profile` param); `target_profile` is **required** on every catalog — there is no `HERMES_PROFILE` fallback | Invitation/capabilities fail with the offending `target_profile` named; an agent that does not exist is refused, never resolved from the launch agent's config |
+| RoomLink capability catalog and the signed execution policy it advertises to a remote Bot (`approvals.mode`, `agent.max_turns`, `platform_toolsets.api_server`) | The served agent named by the request (`/p/<profile>/v1/room-members/...`, the RPC `profile` param); `target_profile` is **required** on every catalog — there is no `SYNAPSE_PROFILE` fallback | Invitation/capabilities fail with the offending `target_profile` named; an agent that does not exist is refused, never resolved from the launch agent's config |
 | Platform proxies (`TELEGRAM_PROXY`, `DISCORD_PROXY`, `HTTPS_PROXY`, …) | The agent's own `.env` | Direct connection — never the default agent's proxy |
 | MCP discovery in the Desktop/dashboard backend | Once per served agent home | An agent selected after another has already started still discovers its own `mcp_servers` |
 | Settings changed from a Desktop / TUI session (`/busy`, `/verbose`, `/approval`, `/cwd`, theme and display toggles) | The `config.yaml` of the agent that owns the session, even when the RPC carries only the session id | The session's own agent is written; the launch agent's `config.yaml` and its `TERMINAL_CWD` are never touched |
 | MCP connections in the Desktop/dashboard backend and the per-agent cron ticker | Keyed per served agent even with `gateway.multiplex_profiles` off — same rule as the multiplexer | A same-named `mcp_servers` entry with other credentials is its own connection; a served agent never calls a server as another agent |
-| Dashboard actions (`hermes -p <name> …` spawned by the Desktop/dashboard) | A scrubbed child env pinned to that agent's `HERMES_HOME` | The child loads its own `.env`; the dashboard agent's tokens and ports are not inherited |
+| Dashboard actions (`synapse -p <name> …` spawned by the Desktop/dashboard) | A scrubbed child env pinned to that agent's `SYNAPSE_HOME` | The child loads its own `.env`; the dashboard agent's tokens and ports are not inherited |
 | Every child that acts for a served agent (slash worker, Bot Chat delivery, A2A forward, `key_cmd` helper, browser driver) | That agent's own `.env` + secret sources over a credential-scrubbed base — with or without `gateway.multiplex_profiles` (the Desktop/dashboard `?profile=` route counts) | Absent from the child — a key that reached the launch process only through systemd / Compose / the shell is never inherited by another agent's child |
-| Authorization gates in a child spawned for another agent (`*_ALLOWED_USERS` / `*_ALLOWED_CHANNELS` / `*_IGNORED_CHANNELS` / `*_ALLOW_ALL_USERS` / `*_ALLOW_BOTS`, `GATEWAY_ALLOW*`) — dashboard `hermes -p <name>` actions, kanban workers, Bot Chat delivery, the post-update per-agent `gateway restart` | The child's own `.env` / `config.yaml`, loaded by the child itself | Closed (the adapter's documented default) — a gate exported into the spawning process by a unit file or the shell is dropped before the child starts, so agent B never enforces agent A's channel or user list; a same-agent child keeps it |
-| Routed-agent detection in an embedding host that mirrors the served agent into the live `HERMES_HOME` env var for legacy readers (Hermes WebUI) | The launch home the host pinned with `hermes_constants.pin_process_hermes_home()`; MCP connection keys, the launch-env strip for a served agent's children, the bridged allow-all seed and the `terminal.*` env-bridge guard all compare against it | Without a pin the live env var is the launch home, exactly as before — a host that never mutates `HERMES_HOME` needs nothing |
-| The launch (default) agent's own credentials in a `hermes serve` / dashboard process that also serves another agent | Its `.env` + secret sources over the process env **frozen the moment the first other agent is served**; not re-read afterwards | A credential rotated only in the process env (`systemctl set-environment`, a refreshed `op run` wrapper that did not re-exec) is not picked up until the process restarts — put rotating keys in `.env` or a secret source, or restart after rotating |
-| Cron `.env` tuning (`HERMES_CRON_TIMEOUT`, `HERMES_MODEL` fallback, `HERMES_CRON_MAX_PARALLEL`, prefill file), worker / Bot Chat child env | The agent's own `.env`; children never inherit the default agent's `.env` settings or bridged `TERMINAL_*` policy | Cron defaults / model refusal, exactly as a standalone `hermes -p <name> gateway run` |
+| Authorization gates in a child spawned for another agent (`*_ALLOWED_USERS` / `*_ALLOWED_CHANNELS` / `*_IGNORED_CHANNELS` / `*_ALLOW_ALL_USERS` / `*_ALLOW_BOTS`, `GATEWAY_ALLOW*`) — dashboard `synapse -p <name>` actions, kanban workers, Bot Chat delivery, the post-update per-agent `gateway restart` | The child's own `.env` / `config.yaml`, loaded by the child itself | Closed (the adapter's documented default) — a gate exported into the spawning process by a unit file or the shell is dropped before the child starts, so agent B never enforces agent A's channel or user list; a same-agent child keeps it |
+| Routed-agent detection in an embedding host that mirrors the served agent into the live `SYNAPSE_HOME` env var for legacy readers (Synapse WebUI) | The launch home the host pinned with `synapse_constants.pin_process_synapse_home()`; MCP connection keys, the launch-env strip for a served agent's children, the bridged allow-all seed and the `terminal.*` env-bridge guard all compare against it | Without a pin the live env var is the launch home, exactly as before — a host that never mutates `SYNAPSE_HOME` needs nothing |
+| The launch (default) agent's own credentials in a `synapse serve` / dashboard process that also serves another agent | Its `.env` + secret sources over the process env **frozen the moment the first other agent is served**; not re-read afterwards | A credential rotated only in the process env (`systemctl set-environment`, a refreshed `op run` wrapper that did not re-exec) is not picked up until the process restarts — put rotating keys in `.env` or a secret source, or restart after rotating |
+| Cron `.env` tuning (`SYNAPSE_CRON_TIMEOUT`, `SYNAPSE_MODEL` fallback, `SYNAPSE_CRON_MAX_PARALLEL`, prefill file), worker / Bot Chat child env | The agent's own `.env`; children never inherit the default agent's `.env` settings or bridged `TERMINAL_*` policy | Cron defaults / model refusal, exactly as a standalone `synapse -p <name> gateway run` |
 | Kanban workers and notifications for an agent's tasks | The assignee's `.env` + `config.yaml` (toolset pin, terminal backend, media policy, display language) | — |
 | `/loop` ticks, `background_process_notifications` gate, `notice_delivery`, background-process checkpoint recovery | The owning agent's `state.db` / `config.yaml` / `processes.json` | — |
-| Reply streaming (`streaming:` block: `enabled`, `transport`, edit pacing, cursor; also the `gateway.streaming` spelling) | The served agent's own `config.yaml`, loaded once at gateway start | The streaming default (off) — an agent with no `streaming:` block does not stream because the default agent does; enable it with `hermes -p <name> config set streaming.enabled true` |
+| Reply streaming (`streaming:` block: `enabled`, `transport`, edit pacing, cursor; also the `gateway.streaming` spelling) | The served agent's own `config.yaml`, loaded once at gateway start | The streaming default (off) — an agent with no `streaming:` block does not stream because the default agent does; enable it with `synapse -p <name> config set streaming.enabled true` |
 
 What is **shared** by design: the process, its PID/lock and `gateway_state.json`
 (default home), the one HTTP listener, and the `profile_routes` table (declared
@@ -792,7 +792,7 @@ runs its own gateway and is not enumerated by the host (see
 (The former `gateway.multiplex_profile_allowlist` key is retired; a config
 migration removes it from `config.yaml`, and an agent you do not want served
 but that has not opted out is archived or deleted instead —
-`hermes profile delete <name>`, or move the
+`synapse profile delete <name>`, or move the
 directory out of `profiles/`.) Deleted agents leave a tombstone and are never
 enumerated; an agent whose directory is gone is never recreated by a served
 turn, the cron ticker or log routing.
@@ -803,19 +803,19 @@ scheduler ticks (the Desktop backend's ticker re-enumerates the same set on
 every cycle — an agent created or deleted while Desktop runs joins or leaves
 the ticked set without a restart — and stands down for any agent a running
 multiplexer or its own gateway already serves). A
-multiplexer started as `hermes -p <name> gateway run` always ticks its own
+multiplexer started as `synapse -p <name> gateway run` always ticks its own
 agent's cron store as well.
 
 The served set is **live**. An agent created while the multiplexer is running
-(`hermes profile create`, the dashboard, Desktop or the TUI) is served at once:
+(`synapse profile create`, the dashboard, Desktop or the TUI) is served at once:
 the creator pings the multiplexer over its control socket, and the multiplexer
 also rescans `profiles/` every 30 seconds as a safety net. The new agent's
 adapters are built the moment its `config.yaml`/`.env` carries a bot token
 (creators usually create first, then add the token), `served_profiles` in the
-default agent's `gateway_state.json` is updated, and `hermes -p <name> gateway
+default agent's `gateway_state.json` is updated, and `synapse -p <name> gateway
 status` reports it as served — no restart, and the other agents' adapters and
 in-flight turns are untouched. Deleting an agent stops and unroutes its
-adapters the same way, and `hermes profile rename` unroutes the old name before
+adapters the same way, and `synapse profile rename` unroutes the old name before
 the directory moves and hot-serves the new one (the old name is not resurrected
 by the adapters or the cron ticker that were still bound to it). The
 one-credential-one-poller rule still applies: a
@@ -824,11 +824,11 @@ hot-added agent that reuses another agent's token is parked with a
 
 Hot-serving also grows the multiplexer's **agent reservation**: the new
 agent's `gateway.lock` is taken and its own session authority is built, so
-`hermes -p <name>` finds the multiplexer as its owner (no stray per-agent
-daemon) and the next `hermes gateway restart` reserves the whole set cleanly.
+`synapse -p <name>` finds the multiplexer as its owner (no stray per-agent
+daemon) and the next `synapse gateway restart` reserves the whole set cleanly.
 An agent whose `state.db` cannot be opened is **parked** — logged as
 `Profile '<name>' not served`, left out of `served_profiles` — and every other
-agent keeps booting; fix the store and re-run `hermes profile create` or wait
+agent keeps booting; fix the store and re-run `synapse profile create` or wait
 for the periodic rescan.
 
 ### Routing shared-bot chats to agents (`profile_routes`) [#routing-shared-bot-chats-to-profiles-profile_routes]
@@ -999,18 +999,18 @@ Every agent is served by the one host gateway, so the default agent's
 lifecycle commands already act on all of them:
 
 ```bash
-hermes gateway start      # start the host gateway (serves every unparked agent)
-hermes gateway stop       # stop it — every agent goes offline
-hermes gateway restart    # restart it — every agent reconnects
-hermes gateway status     # host status, including which agents it serves
-hermes gateway list       # every agent and its gateway state
+synapse gateway start      # start the host gateway (serves every unparked agent)
+synapse gateway stop       # stop it — every agent goes offline
+synapse gateway restart    # restart it — every agent reconnects
+synapse gateway status     # host status, including which agents it serves
+synapse gateway list       # every agent and its gateway state
 ```
 
-`hermes gateway stop --all` additionally stops any leftover per-agent gateway
+`synapse gateway stop --all` additionally stops any leftover per-agent gateway
 processes on the box (for example a `--force` fleet member).
 
 :::tip
-The `default` agent is targeted with `hermes gateway <action>` (no `-p`).
+The `default` agent is targeted with `synapse gateway <action>` (no `-p`).
 :::
 
 ## Manage one agent [#manage-one-profile]
@@ -1025,7 +1025,7 @@ coder gateway restart    # reconnect coder with its current configuration
 coder gateway status     # coder's status on the host
 ```
 
-These are equivalent to `hermes -p coder gateway <action>` — useful if an
+These are equivalent to `synapse -p coder gateway <action>` — useful if an
 agent alias is not on `PATH` or if you target agents dynamically from a
 script. `coder gateway install` / `coder gateway run` do not create a second
 process; they are refused unless the agent is one of the
@@ -1037,12 +1037,12 @@ The host gateway installs one service under the default agent's names:
 
 | Platform | Path                                                     |
 | -------- | -------------------------------------------------------- |
-| macOS    | `~/Library/LaunchAgents/ai.hermes.gateway.plist`         |
-| Linux    | `~/.config/systemd/user/hermes-gateway.service`          |
+| macOS    | `~/Library/LaunchAgents/ai.synapse.gateway.plist`         |
+| Linux    | `~/.config/systemd/user/synapse-gateway.service`          |
 
 An agent that runs its own gateway with `--force` installs a separately named
-service (`ai.hermes.gateway-<profile>.plist` /
-`hermes-gateway-<profile>.service`), so the two never clash.
+service (`ai.synapse.gateway-<profile>.plist` /
+`synapse-gateway-<profile>.service`), so the two never clash.
 
 ## Viewing logs
 
@@ -1050,35 +1050,35 @@ Each agent writes to its own log files:
 
 ```bash
 # Default profile
-tail -f ~/.hermes/logs/gateway.log
-tail -f ~/.hermes/logs/gateway.error.log
+tail -f ~/.synapse/logs/gateway.log
+tail -f ~/.synapse/logs/gateway.error.log
 
 # Named profile
-tail -f ~/.hermes/profiles/<name>/logs/gateway.log
-tail -f ~/.hermes/profiles/<name>/logs/gateway.error.log
+tail -f ~/.synapse/profiles/<name>/logs/gateway.log
+tail -f ~/.synapse/profiles/<name>/logs/gateway.error.log
 ```
 
 Stream every agent's log simultaneously:
 
 ```bash
-tail -f ~/.hermes/logs/gateway.log ~/.hermes/profiles/*/logs/gateway.log
+tail -f ~/.synapse/logs/gateway.log ~/.synapse/profiles/*/logs/gateway.log
 ```
 
 The CLI also has a structured log viewer:
 
 ```bash
-hermes logs -f                  # follow default profile
-hermes -p coder logs -f         # follow one profile
-hermes logs --help              # filters, levels, JSON output
+synapse logs -f                  # follow default profile
+synapse -p coder logs -f         # follow one profile
+synapse logs --help              # filters, levels, JSON output
 ```
 
 ## Identify what's actually running
 
 ```bash
-hermes profile list             # profiles + model + gateway state
-hermes gateway status           # host gateway and the agents it serves
-launchctl list | grep hermes    # macOS — PIDs and labels
-systemctl --user list-units 'hermes-gateway*'    # Linux — units
+synapse profile list             # profiles + model + gateway state
+synapse gateway status           # host gateway and the agents it serves
+launchctl list | grep synapse    # macOS — PIDs and labels
+systemctl --user list-units 'synapse-gateway*'    # Linux — units
 ```
 
 ## Editing configuration
@@ -1086,18 +1086,18 @@ systemctl --user list-units 'hermes-gateway*'    # Linux — units
 Every agent keeps its config inside its own directory:
 
 ```
-~/.hermes/profiles/<name>/
+~/.synapse/profiles/<name>/
 ├── .env              # API keys, bot tokens (chmod 600)
 ├── config.yaml       # model, provider, toolsets, gateway settings
 └── SOUL.md           # personality / system prompt
 ```
 
-The default agent uses `~/.hermes/` directly with the same three files.
+The default agent uses `~/.synapse/` directly with the same three files.
 
 Edit them with any editor or via the CLI:
 
 ```bash
-hermes config set model.model anthropic/claude-sonnet-4    # default profile
+synapse config set model.model anthropic/claude-sonnet-4    # default profile
 coder config set model.model openai/gpt-5                  # named profile
 ```
 
@@ -1106,7 +1106,7 @@ After editing `.env` or `config.yaml`, restart the affected gateway:
 ```bash
 coder gateway restart        # reconnect one agent
 # or, for everything:
-hermes gateway restart
+synapse gateway restart
 ```
 
 ## Keeping the host awake
@@ -1121,7 +1121,7 @@ to sleep when idle. Two patterns:
 ```bash
 caffeinate -dis                    # block display, idle, and system sleep
 caffeinate -dis -t 28800           # same, auto-exit after 8 hours
-caffeinate -i -w $(cat ~/.hermes/gateway.pid) &   # awake while default gateway runs
+caffeinate -i -w $(cat ~/.synapse/gateway.pid) &   # awake while default gateway runs
 
 # Persistent: run in background and forget
 nohup caffeinate -dis >/dev/null 2>&1 &
@@ -1152,17 +1152,17 @@ use a third-party tool.
 
 ```bash
 # Inhibit suspend while a command runs
-systemd-inhibit --what=idle:sleep --who=hermes --why="gateways running" \
+systemd-inhibit --what=idle:sleep --who=synapse --why="gateways running" \
   sleep infinity &
 
 # Allow user services to keep running after logout (recommended).
-# `hermes gateway install` tries non-root `loginctl enable-linger` automatically first;
+# `synapse gateway install` tries non-root `loginctl enable-linger` automatically first;
 # run with `sudo` only if your system denies non-root lingering:
 sudo loginctl enable-linger "$USER"
 ```
 
 After enabling lingering, your systemd user units (including
-`hermes-gateway-<profile>.service`) continue running across SSH disconnects
+`synapse-gateway-<profile>.service`) continue running across SSH disconnects
 and reboots.
 
 ## Token-conflict safety
@@ -1178,7 +1178,7 @@ To audit:
 
 ```bash
 grep -H 'TELEGRAM_BOT_TOKEN\|DISCORD_BOT_TOKEN' \
-     ~/.hermes/.env ~/.hermes/profiles/*/.env
+     ~/.synapse/.env ~/.synapse/profiles/*/.env
 ```
 
 ## Migrating from per-agent gateways [#migrating-from-per-profile-gateways]
@@ -1186,30 +1186,30 @@ grep -H 'TELEGRAM_BOT_TOKEN\|DISCORD_BOT_TOKEN' \
 If your agents each run their own gateway today (one systemd unit or launchd
 agent each, from a release before multiplex-only), the default gateway's
 boot preflight keeps it standalone until they are folded (the unset default
-never double-binds a running fleet). `hermes update` folds them for you unless a
+never double-binds a running fleet). `synapse update` folds them for you unless a
 real boundary blocks it (below); the same fold is one command, and re-running it
 on a half-migrated host (flag on, a unit left behind, a crash between the two)
 finishes the job instead of reporting "already multiplexed":
 
 ```bash
-hermes gateway migrate --multiplex --dry-run   # print the plan and any blockers; changes nothing
-hermes gateway migrate --multiplex             # apply (asks for confirmation on a TTY; -y skips)
+synapse gateway migrate --multiplex --dry-run   # print the plan and any blockers; changes nothing
+synapse gateway migrate --multiplex             # apply (asks for confirmation on a TTY; -y skips)
 ```
 
 There is no `--standalone` reverse command: a per-agent fleet is not a
 supported target. A blocked fleet keeps running as it is, and each agent
-keeps `hermes -p <name> gateway install --force` as its path — or opts out of
+keeps `synapse -p <name> gateway install --force` as its path — or opts out of
 the host gateway with `gateway.standalone: true` (see
 [No new per-agent gateways](#no-new-per-profile-gateways)), which
-`hermes gateway migrate --multiplex` respects.
+`synapse gateway migrate --multiplex` respects.
 
-### Docker / Hermes Cloud (s6-supervised container)
+### Docker / Synapse Cloud (s6-supervised container)
 
 Inside the official image every agent has an s6 slot
-(`/run/hermes-service/gateway-<profile>`). The container's boot registers every *named*
+(`/run/synapse-service/gateway-<profile>`). The container's boot registers every *named*
 slot down and folds its autostart intent into the root slot, so a fresh boot
 already multiplexes. An **in-place** update no longer needs a container restart
-to converge either: `hermes gateway migrate --multiplex` (and the hook `hermes
+to converge either: `synapse gateway migrate --multiplex` (and the hook `synapse
 update` runs) parks any named slot that is still up (`s6-svc -d` plus a `down`
 file so a supervisor restart does not revive it), folds its intent into the root
 slot through the same rule the boot uses, and restarts the root slot. A
@@ -1217,28 +1217,28 @@ registered-down slot is never a blocker — only a slot that is actually up is.
 The one thing the command still cannot do from inside is create a root slot the
 boot never registered; that case names itself and asks for a container restart.
 
-### What `hermes update` does
+### What `synapse update` does
 
 After a successful update, when the install has two or more agents, at least
 one secondary agent runs its own gateway (a live process or an installed
-service) and `gateway.multiplex_profiles` is off, `hermes update` runs the same
+service) and `gateway.multiplex_profiles` is off, `synapse update` runs the same
 preflight:
 
 - **Nothing blocks it** → the migration runs automatically (the same code path
-  as `hermes gateway migrate --multiplex --yes`) and prints what it did. This
+  as `synapse gateway migrate --multiplex --yes`) and prints what it did. This
   is deterministic and never prompts, so it also runs on headless/cron updates.
 - **Something blocks it** → a warning block lists each blocker with its exact
   fix and the one-liner to run later. Nothing is changed.
 
 Single-agent installs are never migrated (there is nothing to gain), and an
-install that is already multiplexing is left alone. `hermes update` also does
+install that is already multiplexing is left alone. `synapse update` also does
 nothing when no secondary agent runs its own gateway — it never flips modes
 on an install where nothing was running.
 
-### Boundaries `hermes update` never crosses on its own
+### Boundaries `synapse update` never crosses on its own
 
 The unattended hook only folds agents that share **one UNIX user, one service
-domain and one `profiles/` tree** — the shape `hermes profile create` produces.
+domain and one `profiles/` tree** — the shape `synapse profile create` produces.
 A standalone secondary behind any of these boundaries stops the automatic path:
 
 | boundary | example |
@@ -1246,16 +1246,16 @@ A standalone secondary behind any of these boundaries stops the automatic path:
 | different service manager or scope | default on user systemd, a secondary on **system** systemd (or launchd), or the default detached with a service-managed secondary |
 | more than one installed unit on an agent | a user **and** a system unit for the same agent (the explicit command removes both) |
 | different UNIX user | a system unit with its own `User=`, or a live gateway owned by another uid; a system unit whose `User=` this host cannot resolve — on the secondary **or** on the default — counts as unknown, never as "same user" |
-| `HERMES_HOME` outside `<default home>/profiles/` | a unit pinning `HERMES_HOME=/opt/hermes/profiles/emma` |
+| `SYNAPSE_HOME` outside `<default home>/profiles/` | a unit pinning `SYNAPSE_HOME=/opt/synapse/profiles/emma` |
 
-In that case `hermes update` prints the boundary it found plus
-`hermes gateway migrate --multiplex`, and changes nothing — no unit is removed
+In that case `synapse update` prints the boundary it found plus
+`synapse gateway migrate --multiplex`, and changes nothing — no unit is removed
 and the per-agent gateways keep running (`--force` remains their path where
 a boundary like these blocks the fold; an agent free of them opts out with
 `gateway.standalone: true`). Collapsing such a fleet replaces a
 kernel-enforced boundary (file ownership, `User=`) with in-process isolation,
 which is an operator's decision. The explicit command still makes it: the same
-findings appear as **notices** in `hermes gateway migrate --multiplex --dry-run`
+findings appear as **notices** in `synapse gateway migrate --multiplex --dry-run`
 so you can read them first, and `--multiplex` proceeds when you confirm.
 
 ### Opting out of the automatic migration
@@ -1264,45 +1264,45 @@ Set `gateway.auto_multiplex_migration: false` on the **default** agent to keep
 the automatic fold from ever running on this install:
 
 ```bash
-hermes config set gateway.auto_multiplex_migration false
+synapse config set gateway.auto_multiplex_migration false
 ```
 
-`hermes update` then leaves per-agent gateways exactly as they are, with no
+`synapse update` then leaves per-agent gateways exactly as they are, with no
 output and no changes, however eligible the install looks. The setting lives in
 config, so it survives updates — the decision is made once rather than
 re-litigated on every release. It is read from the effective config like every
-other setting, so a value pinned in the managed scope (`/etc/hermes/config.yaml`)
+other setting, so a value pinned in the managed scope (`/etc/synapse/config.yaml`)
 wins over the agent's own file. It governs the **automatic** path only:
-`hermes gateway migrate --multiplex` is an explicit request and still migrates
+`synapse gateway migrate --multiplex` is an explicit request and still migrates
 (and is the supported way to opt back in). Absent or `true` keeps the default
 behaviour described above.
 
 The same setting covers a gateway that booted with only the default agent.
 Normally, once you create a second agent (Desktop's New Agent or
-`hermes profile create`), that gateway starts serving every agent in place,
+`synapse profile create`), that gateway starts serving every agent in place,
 with no restart. With `auto_multiplex_migration: false` it keeps serving only
 its own agent, and the new agent is refused with that reason until you run
-`hermes gateway migrate --multiplex` or set the key back to `true`. The key is
+`synapse gateway migrate --multiplex` or set the key back to `true`. The key is
 re-read on every agent rescan, so setting it back takes effect within about
 30 seconds, with no restart.
 
-The explicit command is different: `hermes gateway migrate --multiplex` with
+The explicit command is different: `synapse gateway migrate --multiplex` with
 two or more agents and **no** standalone secondary gateway still applies the
 one remaining step — it sets `gateway.multiplex_profiles: true` and (re)starts
 the default gateway. You asked for multiplex; you get multiplex.
 
 :::tip[Clones do not carry channels]
-`hermes profile create --clone` leaves the source's bot tokens and allowlists
+`synapse profile create --clone` leaves the source's bot tokens and allowlists
 behind (see [Agents → messaging channels are never cloned](./profiles.md#messaging-channels-are-never-cloned---clone-channels-to-opt-in)),
 so a fleet of clones no longer trips the duplicate-credential blocker below.
-Older clones that still carry them are flagged by `hermes profile list`.
+Older clones that still carry them are flagged by `synapse profile list`.
 :::
 
 ### What the migration does
 
 1. Stops each secondary agent's standalone gateway and uninstalls its
    service (systemd user/system unit or launchd agent). What was removed is
-   recorded in `~/.hermes/gateway_migration.json` for rollback.
+   recorded in `~/.synapse/gateway_migration.json` for rollback.
 2. Sets `gateway.multiplex_profiles: true` in the **default** agent's
    `config.yaml`.
 3. Restarts the default gateway — or installs and starts it on the same service
@@ -1316,7 +1316,7 @@ Older clones that still carry them are flagged by `hermes profile list`.
 | Blocker | Why | Fix |
 |---|---|---|
 | Two agents configure the same platform credential (e.g. the same `TELEGRAM_BOT_TOKEN`) | Under one process a bot token can only be polled once; the multiplexer would park the duplicate and that agent's bot would go silent | Remove the token from the second agent, or keep it in `default` and route that agent's chats with [`profile_routes`](#routing-shared-bot-chats-to-profiles-profile_routes) |
-| A secondary agent enables a port-binding platform that has **no** `/p/<profile>/` ingress on the default listener | The multiplexer skips that whole agent (see [rule 2](#2-http-inbound-platforms-are-reached-via-a-pprofile-url-prefix)) | Disable the platform in that agent (`platforms.<name>.enabled: false`), or run the agent standalone: set `gateway.standalone: true` in its own `config.yaml` and wait for the host to rescan (at most 30 seconds), or send its `rescan-profiles` control verb. Use `hermes -p <name> gateway install --force` only where a boundary blocks the fold. |
+| A secondary agent enables a port-binding platform that has **no** `/p/<profile>/` ingress on the default listener | The multiplexer skips that whole agent (see [rule 2](#2-http-inbound-platforms-are-reached-via-a-pprofile-url-prefix)) | Disable the platform in that agent (`platforms.<name>.enabled: false`), or run the agent standalone: set `gateway.standalone: true` in its own `config.yaml` and wait for the host to rescan (at most 30 seconds), or send its `rescan-profiles` control verb. Use `synapse -p <name> gateway install --force` only where a boundary blocks the fold. |
 
 The credential check reuses the gateway's own conflict detection, so its verdict
 matches what the multiplexer does at startup. Which port-binding platforms have
@@ -1342,8 +1342,8 @@ prefixed URL; nothing else about the key changes.
 ### Agents created after the migration [#profiles-created-after-the-migration]
 
 An agent created while the multiplexer runs is served without a restart (see
-above). `hermes profile create` confirms this when the live multiplexer picked the
-agent up; it prints the `hermes gateway restart` reminder only when it could not
+above). `synapse profile create` confirms this when the live multiplexer picked the
+agent up; it prints the `synapse gateway restart` reminder only when it could not
 reach the multiplexer (for example, a gateway started from an older build).
 
 ### Failure handling and resuming
@@ -1355,7 +1355,7 @@ per-agent gateway is stopped. Anything that fails after the manifest is
 written — the flag write, a later secondary's stop or unit removal, the
 default's install or start — rolls back through the manifest on the spot, so no
 agent is left without a gateway. Should the process die anywhere in that
-window, the next `hermes gateway migrate --multiplex` sees the flag on, the
+window, the next `synapse gateway migrate --multiplex` sees the flag on, the
 manifest, and no live multiplexer serving the migrated agents (an installed
 but stopped default unit does not count) and resumes from the manifest instead
 of reporting "already multiplexed". A manifest on disk always means
@@ -1372,18 +1372,18 @@ eligible install.
 
 ## Updating the code
 
-`hermes update` pulls the latest code once and syncs new bundled skills into
+`synapse update` pulls the latest code once and syncs new bundled skills into
 every agent:
 
 ```bash
-hermes update
+synapse update
 ```
 
 Running gateways are restarted by the update itself; on an install that still
 runs one gateway per agent, the update then runs the
 [migration to a single multiplexed gateway](#migrating-from-per-profile-gateways)
 — automatically when nothing blocks it, otherwise as a warning naming the
-boundary (different UNIX user, `HERMES_HOME` outside `profiles/`) and the
+boundary (different UNIX user, `SYNAPSE_HOME` outside `profiles/`) and the
 one-liner to run yourself.
 
 User-modified skills are never overwritten.
@@ -1392,7 +1392,7 @@ User-modified skills are never overwritten.
 
 ### "Could not find service in domain for user gui: 501"
 
-You ran `hermes gateway start` after a previous `hermes gateway stop`. The
+You ran `synapse gateway start` after a previous `synapse gateway stop`. The
 CLI's `stop` does a full `launchctl unload`, which removes the service from
 launchd's registry. The CLI catches this specific error on `start` and
 automatically re-loads the plist (`↻ launchd job was unloaded; reloading
@@ -1403,8 +1403,8 @@ service definition`). The service starts normally. Nothing to fix.
 If an agent's gateway shows `not running` but a process is still alive:
 
 ```bash
-ps -ef | grep "hermes_cli.*-p <profile>"
-cat ~/.hermes/profiles/<profile>/gateway.pid
+ps -ef | grep "synapse_cli.*-p <profile>"
+cat ~/.synapse/profiles/<profile>/gateway.pid
 kill -TERM <pid>          # graceful
 kill -KILL <pid>          # if that fails after a few seconds
 <profile> gateway start
@@ -1414,16 +1414,16 @@ kill -KILL <pid>          # if that fails after a few seconds
 
 ```bash
 # macOS
-launchctl unload ~/Library/LaunchAgents/ai.hermes.gateway-<profile>.plist
-launchctl load   ~/Library/LaunchAgents/ai.hermes.gateway-<profile>.plist
+launchctl unload ~/Library/LaunchAgents/ai.synapse.gateway-<profile>.plist
+launchctl load   ~/Library/LaunchAgents/ai.synapse.gateway-<profile>.plist
 
 # Linux
-systemctl --user restart hermes-gateway-<profile>.service
+systemctl --user restart synapse-gateway-<profile>.service
 ```
 
 ### Health check
 
 ```bash
-hermes doctor                  # default profile
-hermes -p <profile> doctor     # one profile
+synapse doctor                  # default profile
+synapse -p <profile> doctor     # one profile
 ```

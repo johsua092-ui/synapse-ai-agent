@@ -35,11 +35,11 @@ def scoped_lock_record_is_own_home(record: Optional[dict[str, Any]]) -> bool:
     without a usable home stamp (older writer, or a path that cannot be resolved) reads as foreign."""
     if not isinstance(record, dict):
         return False
-    home = record.get("hermes_home")
+    home = record.get("synapse_home")
     if not isinstance(home, str) or not home.strip():
         return False
     try:
-        return _status._same_hermes_home(home, _status._get_process_hermes_home())
+        return _status._same_synapse_home(home, _status._get_process_synapse_home())
     except (OSError, RuntimeError, ValueError):  # symlink loop, NUL byte: proves nothing, so foreign
         return False
 
@@ -50,11 +50,11 @@ def scoped_lock_conflict(existing: Optional[dict[str, Any]], resource_desc: str)
     owner_pid = existing.get("pid") if isinstance(existing, dict) else None
     pid_part = f" (PID {owner_pid})" if owner_pid else ""
     if scoped_lock_record_is_own_home(existing):
-        return (f"{resource_desc} is still held by another process of this Hermes home{pid_part}, "
+        return (f"{resource_desc} is still held by another process of this Synapse home{pid_part}, "
                 "usually the previous gateway shutting down; retrying until it is released."), True
     owner_profile = _status.scoped_lock_owner_label(existing)  # machine-global lock: name WHICH gateway
     holder = f" by the '{owner_profile}' profile gateway{pid_part}" if owner_profile else pid_part
-    remedy = (f" Stop that gateway first (hermes --profile {owner_profile} gateway stop)."
+    remedy = (f" Stop that gateway first (synapse --profile {owner_profile} gateway stop)."
               if owner_profile else " Stop the other gateway first.")
     return f"{resource_desc} already in use{holder}.{remedy}", False
 
@@ -78,7 +78,7 @@ def _foreign_owner_is_live(existing: dict[str, Any]) -> bool:
     process-kind owner (setup worker, dashboard) that never takes that flock, stays live: unknown is
     not dead."""
     from gateway.runtime_ownership import runtime_lock_held_elsewhere
-    home, metadata = existing.get("hermes_home"), existing.get("metadata")
+    home, metadata = existing.get("synapse_home"), existing.get("metadata")
     if not isinstance(home, str) or not home.strip():
         return True
     if isinstance(metadata, dict) and metadata.get("owner_kind") == "process":
@@ -101,7 +101,7 @@ def _scoped_lock_record_is_stale(existing: dict[str, Any], existing_pid: Optiona
         _status.logger.warning(
             "Scoped lock for %s is held by PID %s in another PID namespace (%s), whose gateway.lock "
             "in %s is held or cannot be checked; treating it as live.", existing.get("scope") or "?",
-            existing_pid, existing.get("pidns"), existing.get("hermes_home") or "an unrecorded home")
+            existing_pid, existing.get("pidns"), existing.get("synapse_home") or "an unrecorded home")
         return False
     if existing_pid is None or not _status._pid_exists(existing_pid):
         return True

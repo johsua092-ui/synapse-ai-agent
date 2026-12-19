@@ -17,7 +17,7 @@ from typing import Any
 
 from gateway.runtime_ownership import canonical_home, process_ownership
 from gateway.status import _pid_exists, get_process_start_time
-from hermes_constants import get_process_hermes_home
+from synapse_constants import get_process_synapse_home
 from utils import atomic_json_write
 
 logger = logging.getLogger(__name__)
@@ -79,7 +79,7 @@ def _reap_restart(proc: subprocess.Popen, path: Path, action: list[int]) -> None
         code = proc.wait(timeout=_RESTART_RECORD_TTL_SECONDS)
     except subprocess.TimeoutExpired:
         # The handoff has expired, but the child can itself be a long-lived gateway.
-        from hermes_cli._subprocess_compat import reap_in_background
+        from synapse_cli._subprocess_compat import reap_in_background
         reap_in_background(proc)
         return
     if code == 0:
@@ -136,7 +136,7 @@ def bind_restart_record() -> None:
     """The first gateway to win the home after the spawner claims or voids the record.
     Bind before serving requests: even an unpolled successor must not leave it for a later boot.
     """
-    home = get_process_hermes_home()
+    home = get_process_synapse_home()
     path = home / "logs" / _RESTART_RECORD_FILE
     try:
         if not path.is_file() or not process_ownership.owns(home):

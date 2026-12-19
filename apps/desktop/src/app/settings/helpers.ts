@@ -2,7 +2,7 @@ import { foldPersonalityName } from '@/lib/personalities'
 import { asText, normalize } from '@/lib/text'
 import { LIVE_ENGINE_SIGN_IN } from '@/lib/voice-live'
 import { localShowReasoning } from '@/store/reasoning-disclosure'
-import type { ConfigFieldSchema, HermesConfig, HermesConfigRecord, ToolsetInfo } from '@/types/hermes'
+import type { ConfigFieldSchema, SynapseConfig, SynapseConfigRecord, ToolsetInfo } from '@/types/synapse'
 
 import { BUILTIN_PERSONALITIES, ENUM_OPTIONS, PROVIDER_GROUPS, SECTIONS } from './constants'
 
@@ -29,7 +29,7 @@ export const withoutKey = <T>(record: Record<string, T>, key: string) => {
 export const redactedValue = (v: string) => (v.length <= 8 ? '••••' : `${v.slice(0, 4)}...${v.slice(-4)}`)
 
 // The backend wraps stored-key previews in a write-guard sentinel
-// (hermes_cli/web_routers/_common.redacted_credential_preview): show the inner
+// (synapse_cli/web_routers/_common.redacted_credential_preview): show the inner
 // preview, and a plain mask for the label-less forms.
 export const credentialPreview = (value: null | string | undefined): null | string => {
   if (!value?.startsWith('«redacted')) {
@@ -95,7 +95,7 @@ function safeSet(target: Record<string, unknown>, key: string, value: unknown): 
   })
 }
 
-export function getNested(obj: HermesConfigRecord, path: string): unknown {
+export function getNested(obj: SynapseConfigRecord, path: string): unknown {
   let cur: unknown = obj
 
   for (const part of configPathParts(path)) {
@@ -124,13 +124,13 @@ const isPlainObject = (value: unknown): value is Record<string, unknown> =>
  * values.
  *
  * The autosave path sends this instead of the full draft so a field the user
- * never touched — one an agent may have changed via `hermes config set`
+ * never touched — one an agent may have changed via `synapse config set`
  * while Settings was open with a stale snapshot — is never resent with its
  * now-stale value. `PUT /api/config` deep-merges onto disk, so an omitted
  * key keeps whatever is currently there.
  */
-export function diffConfig(base: HermesConfigRecord, next: HermesConfigRecord): HermesConfigRecord {
-  const patch: HermesConfigRecord = {}
+export function diffConfig(base: SynapseConfigRecord, next: SynapseConfigRecord): SynapseConfigRecord {
+  const patch: SynapseConfigRecord = {}
 
   for (const key of Object.keys(next)) {
     const baseValue = base[key]
@@ -166,7 +166,7 @@ export function diffConfig(base: HermesConfigRecord, next: HermesConfigRecord): 
  * use this to confirm the destructive transition before applying it. Any edit
  * that keeps at least one toolset — or that never had one — returns false.
  */
-export function clearsEnabledToolsets(prev: HermesConfigRecord, next: HermesConfigRecord): boolean {
+export function clearsEnabledToolsets(prev: SynapseConfigRecord, next: SynapseConfigRecord): boolean {
   const prevToolsets = getNested(prev, 'toolsets')
   const nextToolsets = getNested(next, 'toolsets')
   const hadToolsets = Array.isArray(prevToolsets) && prevToolsets.length > 0
@@ -179,7 +179,7 @@ export function clearsEnabledToolsets(prev: HermesConfigRecord, next: HermesConf
 // page share this rule so every indexed field can actually mount when opened.
 const LIVE_AUTH_KEYS = new Set(Object.values(LIVE_ENGINE_SIGN_IN).map(signIn => signIn.authKey))
 
-export function voiceFieldVisible(key: string, config: HermesConfigRecord): boolean {
+export function voiceFieldVisible(key: string, config: SynapseConfigRecord): boolean {
   // `voice.<engine>.auth` is drawn by the live voice accounts panel under the engine picker.
   if (LIVE_AUTH_KEYS.has(key)) {
     return false
@@ -243,7 +243,7 @@ const UNSET_FIELD_SCHEMAS: Record<string, ConfigFieldSchema> = { 'stt.provider':
 // Backend schema omits some declared keys; config presence is the availability signal.
 export function sectionFieldEntries(
   schema: Record<string, ConfigFieldSchema>,
-  config: HermesConfigRecord
+  config: SynapseConfigRecord
 ): Map<string, [string, ConfigFieldSchema][]> {
   return new Map(
     SECTIONS.map(s => [
@@ -258,7 +258,7 @@ export function sectionFieldEntries(
   )
 }
 
-export function setNested(obj: HermesConfigRecord, path: string, value: unknown): HermesConfigRecord {
+export function setNested(obj: SynapseConfigRecord, path: string, value: unknown): SynapseConfigRecord {
   const clone = structuredClone(obj)
   const parts = configPathParts(path)
   let cur: Record<string, unknown> = clone
@@ -291,12 +291,12 @@ export function setNested(obj: HermesConfigRecord, path: string, value: unknown)
 const LOCAL_SHOW_REASONING = 'display.platforms.cli.show_reasoning'
 
 /** The value a Settings field shows. A quoted Reasoning Blocks value reads as the gateway's `_norm_bool`. */
-export function configFieldValue(config: HermesConfigRecord, key: string): unknown {
+export function configFieldValue(config: SynapseConfigRecord, key: string): unknown {
   if (key !== 'display.show_reasoning') {
     return getNested(config, key)
   }
 
-  const value = localShowReasoning((config as HermesConfig).display)
+  const value = localShowReasoning((config as SynapseConfig).display)
 
   return typeof value === 'string' ? GATEWAY_TRUTHY.has(value.trim().toLowerCase()) : value
 }
@@ -304,14 +304,14 @@ export function configFieldValue(config: HermesConfigRecord, key: string): unkno
 const GATEWAY_TRUTHY = new Set(['true', '1', 'yes', 'on', 'raw', 'verbose'])
 
 /** The config after a Settings field edit. */
-export function setConfigField(config: HermesConfigRecord, key: string, value: unknown): HermesConfigRecord {
+export function setConfigField(config: SynapseConfigRecord, key: string, value: unknown): SynapseConfigRecord {
   const next = setNested(config, key, value)
 
   return key === 'display.show_reasoning' ? setNested(next, LOCAL_SHOW_REASONING, value) : next
 }
 
-function personalityOptions(config: HermesConfigRecord): string[] {
-  // The Python runtime (`hermes_cli.personality.available_personalities`) honours both
+function personalityOptions(config: SynapseConfigRecord): string[] {
+  // The Python runtime (`synapse_cli.personality.available_personalities`) honours both
   // the root-level `personalities` block and `agent.personalities` (agent wins on a name
   // clash). Read both so a root-registered persona the CLI/gateway resolve also appears in
   // the dropdown (#123297).
@@ -415,7 +415,7 @@ function isCommandProvider(value: unknown): boolean {
 // name the runtime would actually resolve as a command provider — built-ins are
 // excluded case-insensitively, matching the runtime's `provider.lower().strip()`
 // guard, so a ``providers.EDGE`` command block is not offered.
-export function commandProviderNames(config: HermesConfigRecord, section: 'tts' | 'stt'): string[] {
+export function commandProviderNames(config: SynapseConfigRecord, section: 'tts' | 'stt'): string[] {
   const builtins = section === 'tts' ? BUILTIN_TTS_PROVIDERS : BUILTIN_STT_PROVIDERS
   const names = new Set<string>()
 
@@ -465,7 +465,7 @@ function withSchemaProviders(opts: string[], schemaOptions: readonly unknown[] =
 export function enumOptionsFor(
   key: string,
   value: unknown,
-  config: HermesConfigRecord,
+  config: SynapseConfigRecord,
   dynamicOptions?: string[],
   schemaOptions?: readonly unknown[]
 ): string[] | undefined {

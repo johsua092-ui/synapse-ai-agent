@@ -2,7 +2,7 @@
 export const LOCAL_MACHINE_LABEL = 'This device'
 
 /** What a machine's untitled `default` agent reads as when the machine has no real name. */
-export const DEFAULT_AGENT_NAME = 'Hermes'
+export const DEFAULT_AGENT_NAME = 'Synapse'
 
 const SCHEME = /^[a-z][a-z0-9+.-]*:\/\//i
 const IPV4 = /^\d{1,3}(?:\.\d{1,3}){3}$/
@@ -15,7 +15,7 @@ const IPV6 = /^[0-9a-f:]+(?:%[0-9a-z._-]+)?$/i
  * Whether a machine label is a real name a person can read as an agent name, rather than the
  * generic local title or a raw address / host-derived label (IP, localhost, host:port, dotted
  * hostname, user@host). Such a name lets the machine's untitled `default` agent read as "Spark"
- * instead of "Hermes"; `"This device"` and host-derived labels never do.
+ * instead of "Synapse"; `"This device"` and host-derived labels never do.
  */
 export function isMachineDisplayName(label: null | string | undefined): boolean {
   const name = (label ?? '').trim()
@@ -29,8 +29,8 @@ export function isMachineDisplayName(label: null | string | undefined): boolean 
   if (
     lowered === LOCAL_MACHINE_LABEL.toLowerCase() ||
     lowered === 'this computer' ||
-    lowered === 'hermes host' ||
-    lowered === 'hermes machine' ||
+    lowered === 'synapse host' ||
+    lowered === 'synapse machine' ||
     lowered === 'local' ||
     lowered === 'localhost'
   ) {
@@ -50,7 +50,7 @@ export function isMachineDisplayName(label: null | string | undefined): boolean 
 }
 
 /** The name an agent shows: the default profile reads as a real machine name ("Spark"), else
- *  "Hermes"; every other profile keeps its id. */
+ *  "Synapse"; every other profile keeps its id. */
 export function agentDisplayName(name: string, machineName?: null | string): string {
   if (name.trim().toLowerCase() !== 'default') {
     return name

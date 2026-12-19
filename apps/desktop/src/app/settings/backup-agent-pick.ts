@@ -11,7 +11,7 @@ import {
   localAgents,
   planAgentNames
 } from '@/lib/agent-transfer-profiles'
-import { connectCloudAgent, transferRequest } from '@/lib/hermes-cloud-agents'
+import { connectCloudAgent, transferRequest } from '@/lib/synapse-cloud-agents'
 
 import type { AgentPickRow } from './backup-transfer-views'
 

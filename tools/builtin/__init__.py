@@ -1,1 +1,1 @@
-"""Built-in tool families shipped with Hermes."""
+"""Built-in tool families shipped with Synapse."""

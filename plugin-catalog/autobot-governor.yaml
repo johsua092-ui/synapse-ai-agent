@@ -1,6 +1,6 @@
 name: autobot-governor
 title: AutoBot Governor
-repo: https://github.com/1nc0gn30/hermes-autobot-governor
+repo: https://github.com/1nc0gn30/synapse-autobot-governor
 sha: fdffc070f8b4214fb7a06310b4587f3033c0ac8c
 description: >-
   Context-window-aware 5-axis Shannon focus governor, Schmitt-trigger hysteresis state
@@ -10,7 +10,7 @@ description: >-
   offline). Disclosure — local-only with zero network calls, subprocesses, or background
   services; persists bounded session telemetry counters and transition history (capped at
   1000 sessions and 256 tool keys per session) in SQLite WAL at
-  <HERMES_HOME>/plugin-data/autobot-governor/governor.db (0600, symlink-refused, with
+  <SYNAPSE_HOME>/plugin-data/autobot-governor/governor.db (0600, symlink-refused, with
   PRAGMA integrity_check auto-quarantine to governor.db.corrupt.<ts> on power-loss
   corruption); observes on_session_start, post_tool_call, post_api_request,
   post_compaction, pre_llm_call, and on_session_end; auto_nudge is off by default and when
@@ -20,9 +20,9 @@ description: >-
 maintainer: 1nc0gn30
 tier: community
 category: tools
-requires_hermes: ">=0.23.2"
-docs_url: https://github.com/1nc0gn30/hermes-autobot-governor#readme
-image: https://raw.githubusercontent.com/1nc0gn30/hermes-autobot-governor/fdffc070f8b4214fb7a06310b4587f3033c0ac8c/docs/banner.png
+requires_synapse: ">=0.23.2"
+docs_url: https://github.com/1nc0gn30/synapse-autobot-governor#readme
+image: https://raw.githubusercontent.com/1nc0gn30/synapse-autobot-governor/fdffc070f8b4214fb7a06310b4587f3033c0ac8c/docs/banner.png
 version: "1.1.0"
 readme: true
 platforms: []

@@ -13,7 +13,7 @@ from agent.kanban_stop import (
 
 @pytest.fixture
 def clear_kanban_env(monkeypatch):
-    for var in ("HERMES_KANBAN_TASK", "HERMES_KANBAN_STOP_NUDGE"):
+    for var in ("SYNAPSE_KANBAN_TASK", "SYNAPSE_KANBAN_STOP_NUDGE"):
         monkeypatch.delenv(var, raising=False)
     return monkeypatch
 
@@ -25,7 +25,7 @@ def test_worker_stop_nudge_is_not_the_user_request(clear_kanban_env):
     from agent.turn_context import _previous_user_message_text
     from agent.turn_stop_gates import apply_stop_gates
 
-    clear_kanban_env.setenv("HERMES_KANBAN_TASK", "t_replay")
+    clear_kanban_env.setenv("SYNAPSE_KANBAN_TASK", "t_replay")
     ask = "Review the release checklist"
     history = [{"role": "user", "content": ask}]
     verdict = apply_stop_gates(
@@ -44,8 +44,8 @@ def test_worker_stop_nudge_is_not_the_user_request(clear_kanban_env):
 
 
 def test_env_can_disable(clear_kanban_env):
-    clear_kanban_env.setenv("HERMES_KANBAN_TASK", "t_abc")
-    clear_kanban_env.setenv("HERMES_KANBAN_STOP_NUDGE", "0")
+    clear_kanban_env.setenv("SYNAPSE_KANBAN_TASK", "t_abc")
+    clear_kanban_env.setenv("SYNAPSE_KANBAN_STOP_NUDGE", "0")
     assert kanban_stop_nudge_enabled() is False
     assert build_kanban_stop_nudge(messages=[]) is None
 
@@ -53,7 +53,7 @@ def test_env_can_disable(clear_kanban_env):
 def test_nudge_disabled_inside_delegated_child(clear_kanban_env):
     from agent.delegation_context import delegated_child_context
 
-    clear_kanban_env.setenv("HERMES_KANBAN_TASK", "t_parent")
+    clear_kanban_env.setenv("SYNAPSE_KANBAN_TASK", "t_parent")
 
     assert kanban_stop_nudge_enabled() is True
     with delegated_child_context():
@@ -65,7 +65,7 @@ def test_nudge_disabled_inside_delegated_child(clear_kanban_env):
 def test_nudge_disabled_inside_non_dispatcher_context(clear_kanban_env):
     from agent.delegation_context import non_dispatcher_owned_context
 
-    clear_kanban_env.setenv("HERMES_KANBAN_TASK", "t_parent")
+    clear_kanban_env.setenv("SYNAPSE_KANBAN_TASK", "t_parent")
 
     assert kanban_stop_nudge_enabled() is True
     with non_dispatcher_owned_context():
@@ -75,7 +75,7 @@ def test_nudge_disabled_inside_non_dispatcher_context(clear_kanban_env):
 
 
 def test_nudge_when_no_terminal_tool(clear_kanban_env):
-    clear_kanban_env.setenv("HERMES_KANBAN_TASK", "t_46be8aa5")
+    clear_kanban_env.setenv("SYNAPSE_KANBAN_TASK", "t_46be8aa5")
     messages = [
         {"role": "user", "content": "work kanban task"},
         {
@@ -99,7 +99,7 @@ def test_nudge_when_no_terminal_tool(clear_kanban_env):
 
 
 def test_no_nudge_after_kanban_complete(clear_kanban_env):
-    clear_kanban_env.setenv("HERMES_KANBAN_TASK", "t_abc")
+    clear_kanban_env.setenv("SYNAPSE_KANBAN_TASK", "t_abc")
     messages = [
         {
             "role": "assistant",
@@ -122,7 +122,7 @@ def test_no_nudge_after_kanban_complete(clear_kanban_env):
 # These tests verify the two layers compose correctly: the agent-side
 # nudge fires first (up to 2 attempts), and if the worker still exits
 # without a terminal call, the dispatcher's bounded retry (streak of 3)
-# handles it.  See also tests/hermes_cli/test_kanban_core_functionality.py
+# handles it.  See also tests/synapse_cli/test_kanban_core_functionality.py
 # for the dispatcher-side streak tests.
 
 
@@ -138,12 +138,12 @@ def test_no_nudge_after_handoff_tool(clear_kanban_env, tool_name, who):
     """Handoff tools end the worker's turn just like complete/block.
 
     Both move the card out of ``running``, and the worker is told to call
-    them — hermes_cli/goals/kanban_loop.py's continuation/finalize prompts name
+    them — synapse_cli/goals/kanban_loop.py's continuation/finalize prompts name
     ``kanban_request_review``; the force-loaded sdlc-review skill names
     ``kanban_request_changes``. Nudging afterwards asks a worker that did
     the right thing to close a card it must not close.
     """
-    clear_kanban_env.setenv("HERMES_KANBAN_TASK", "t_handoff")
+    clear_kanban_env.setenv("SYNAPSE_KANBAN_TASK", "t_handoff")
     messages = [
         {
             "role": "assistant",
@@ -164,7 +164,7 @@ def test_no_nudge_after_handoff_tool(clear_kanban_env, tool_name, who):
 
 def test_nudge_still_fires_for_non_terminal_kanban_tool(clear_kanban_env):
     """Widening the set must not swallow the case the guard exists for."""
-    clear_kanban_env.setenv("HERMES_KANBAN_TASK", "t_abc")
+    clear_kanban_env.setenv("SYNAPSE_KANBAN_TASK", "t_abc")
     messages = [
         {
             "role": "assistant",

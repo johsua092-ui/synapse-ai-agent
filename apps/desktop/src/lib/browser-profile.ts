@@ -1,4 +1,4 @@
-import { LOCAL_CONNECTION_ID } from '@hermes/shared'
+import { LOCAL_CONNECTION_ID } from '@synapse/shared'
 
 import type { DesktopDefaultProfileChange, DesktopProfileRoute } from '@/global'
 
@@ -17,7 +17,7 @@ import { downloadBlob } from './download'
  *  (e.g. an older gateway/proxy that does not implement the download endpoint). */
 export class UnsupportedProfileExportRouteError extends Error {
   constructor(path: string) {
-    super(`Hermes API returned HTML for ${path}`)
+    super(`Synapse API returned HTML for ${path}`)
     this.name = 'UnsupportedProfileExportRouteError'
   }
 }
@@ -82,7 +82,7 @@ export function createBrowserProfileBridge({
   currentProfile,
   openWindow,
   relays
-}: BrowserProfileOptions): Pick<Window['hermesDesktop'], 'openWindow' | 'profile'> {
+}: BrowserProfileOptions): Pick<Window['synapseDesktop'], 'openWindow' | 'profile'> {
   // localStorage supplies origin isolation; the base path separates colocated servers.
   const storageKey = browserStartupProfileKey(basePath)
   const listeners = new Set<(route: DesktopProfileRoute | null, change?: DesktopDefaultProfileChange) => void>()

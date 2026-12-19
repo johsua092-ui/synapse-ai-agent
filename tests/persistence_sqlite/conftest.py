@@ -1,4 +1,4 @@
-"""Fixtures for the SQLite backend's tests: a backend over two profile stores under the test's HERMES_HOME, with
+"""Fixtures for the SQLite backend's tests: a backend over two profile stores under the test's SYNAPSE_HOME, with
 the contract suites' two scopes, and a registry left empty after every test."""
 
 from __future__ import annotations
@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from hermes_constants import get_hermes_home
+from synapse_constants import get_synapse_home
 from persistence import ProfileScope
 from persistence.sqlite import SQLiteBackend
 from persistence.sqlite import _registry
@@ -25,13 +25,13 @@ def scope_b() -> ProfileScope:
 
 
 def store_for(scope: ProfileScope) -> Path:
-    """Where a test scope's store lives: a profile home under the test's HERMES_HOME."""
-    return get_hermes_home() / "profiles" / scope.name / "state.db"
+    """Where a test scope's store lives: a profile home under the test's SYNAPSE_HOME."""
+    return get_synapse_home() / "profiles" / scope.name / "state.db"
 
 
 def profile_home(name: str) -> Path:
-    """A created profile home under the test's HERMES_HOME (a writable open never creates a missing one)."""
-    home = get_hermes_home() / "profiles" / name
+    """A created profile home under the test's SYNAPSE_HOME (a writable open never creates a missing one)."""
+    home = get_synapse_home() / "profiles" / name
     home.mkdir(parents=True, exist_ok=True)
     return home
 
@@ -40,7 +40,7 @@ def profile_home(name: str) -> Path:
 def backend(scope_a, scope_b):
     for scope in (scope_a, scope_b):
         profile_home(scope.name)
-    instance = SQLiteBackend({scope.hermes_home_key: store_for(scope) for scope in (scope_a, scope_b)})
+    instance = SQLiteBackend({scope.synapse_home_key: store_for(scope) for scope in (scope_a, scope_b)})
     try:
         yield instance
     finally:

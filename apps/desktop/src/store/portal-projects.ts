@@ -1,6 +1,6 @@
 import { atom, type WritableAtom } from 'nanostores'
 
-import type { SessionInfo } from '@/hermes'
+import type { SessionInfo } from '@/synapse'
 import { Codecs, persistentAtom } from '@/lib/persisted'
 import { agentSidebarKey, type AgentSidebarOwner } from '@/store/agent-sidebar-preferences'
 import { $connectionsRegistry } from '@/store/connection-registry-state'
@@ -140,7 +140,7 @@ function parseAgentProjects(value: unknown): AgentPortalProjects | null {
 
 /** Redesign-only per-agent projects (Figma 1698:99887), keyed by `agentSidebarKey`. */
 export const $portalAgentProjects = persistentAtom<Record<string, AgentPortalProjects>>(
-  'hermes.desktop.portalSidebar.agentProjects.v1',
+  'synapse.desktop.portalSidebar.agentProjects.v1',
   {},
   Codecs.json(value => {
     if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -163,7 +163,7 @@ export const $portalAgentProjects = persistentAtom<Record<string, AgentPortalPro
 
 /** Redesign-only expand/collapse state per project ID. */
 export const $portalProjectExpanded = persistentAtom<Record<string, boolean>>(
-  'hermes.desktop.portalSidebar.projectExpanded.v1',
+  'synapse.desktop.portalSidebar.projectExpanded.v1',
   {},
   Codecs.json(value =>
     value && typeof value === 'object' && !Array.isArray(value)
@@ -248,7 +248,7 @@ export function claimPendingPortalProjectSession(owner: AgentSidebarOwner, sessi
 }
 
 /** The first real chat an armed project New chat may claim: one listed after the
- *  click and absent from its baseline. A provisional draft (`__hermes-new-session-draft__`
+ *  click and absent from its baseline. A provisional draft (`__synapse-new-session-draft__`
  *  or an unsent tab stub) has no stored session to file, so it never settles the
  *  arm or enters localStorage membership. */
 export function pendingProjectClaimCandidate(
@@ -376,7 +376,7 @@ export function clearPortalOptimisticSessionProject(owner: AgentSidebarOwner, se
 
 /** Per-owner persistent dismissal of the one-time legacy `localStorage` project-filing import prompt. */
 export const $portalProjectImportDismissed = persistentAtom<Record<string, boolean>>(
-  'hermes.desktop.portalSidebar.projectImportDismissed.v1',
+  'synapse.desktop.portalSidebar.projectImportDismissed.v1',
   {},
   Codecs.json(value =>
     value && typeof value === 'object' && !Array.isArray(value)

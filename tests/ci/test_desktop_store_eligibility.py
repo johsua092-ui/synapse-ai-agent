@@ -36,8 +36,8 @@ def test_bundle_only_requests_store_for_release_candidates(tmp_path, tag, commit
         wrapper.write_text(f'#!/bin/sh\nexec {shlex.quote(sys.executable)} {shlex.quote(str(recorder))} "$@"\n', encoding='utf-8')
         wrapper.chmod(0o755)
     jobs = _workflow()['jobs']
-    env = _child_env(HERMES_PAYLOAD_TAG=tag, HERMES_BUILD_COMMIT=commit,
-                     HERMES_PAYLOAD_VERSION='0.28.0', RELEASE_PHASE='candidate' if store else '', CALL_LOG=str(log))
+    env = _child_env(SYNAPSE_PAYLOAD_TAG=tag, SYNAPSE_BUILD_COMMIT=commit,
+                     SYNAPSE_PAYLOAD_VERSION='0.28.0', RELEASE_PHASE='candidate' if store else '', CALL_LOG=str(log))
     env['PATH'] = str(helper) + os.pathsep + env['PATH']
     job = jobs[universal_assembler(jobs)]
     script = next(step['run'] for step in job['steps']
@@ -80,8 +80,8 @@ def test_native_windows_build_selects_store_only_for_stable(tmp_path):
     ]
     for index, (tag, commit, _, kind) in enumerate(cases):
         body.extend([
-            f'$env:HERMES_PAYLOAD_TAG = \'{tag}\'',
-            f'$env:HERMES_BUILD_COMMIT = \'{commit}\'',
+            f'$env:SYNAPSE_PAYLOAD_TAG = \'{tag}\'',
+            f'$env:SYNAPSE_BUILD_COMMIT = \'{commit}\'',
             f'$env:CALL_LOG = Join-Path $env:RUNNER_TEMP \'calls-{index}.txt\'',
             f'& ${kind}Build',
         ])

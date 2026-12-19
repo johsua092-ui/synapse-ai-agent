@@ -400,9 +400,9 @@ def stage_native(args) -> int:
         base_env.setdefault(key, str(Path.home() / directory))
     with tempfile.TemporaryDirectory(prefix=".build-", dir=out) as work:
         env = {**base_env, "HOME": work, "USERPROFILE": work,
-               "HERMES_HOME": str(Path(work) / ".hermes"),
-               "HERMES_RUNTIME_DIR": str(out / "tools"),
-               "HERMES_PYTHON_SRC_ROOT": str(root),
+               "SYNAPSE_HOME": str(Path(work) / ".synapse"),
+               "SYNAPSE_RUNTIME_DIR": str(out / "tools"),
+               "SYNAPSE_PYTHON_SRC_ROOT": str(root),
                "XDG_CACHE_HOME": str(Path(work) / "cache"),
                "XDG_CONFIG_HOME": str(Path(work) / "config"),
                "UV_CACHE_DIR": str(cache),
@@ -462,7 +462,7 @@ def _prepare_native(*, out: Path, ref: str, source: Path, cache: Path,
 
     store_dir = out / "tools"
     store_dir.mkdir(parents=True, exist_ok=True)
-    repo_dir = out / "hermes-agent"
+    repo_dir = out / "synapse-agent"
     from scripts.bundles.payload import INERT_SNAPSHOT_DIRS, snapshot
     revision = subprocess.check_output(
         ["git", "rev-parse", "--verify", f"{ref}^{{commit}}"], cwd=source,
@@ -585,7 +585,7 @@ def _prepare_native(*, out: Path, ref: str, source: Path, cache: Path,
     from scripts.bundles.native_prepared import publish_prepared
 
     site = dependency_site(venv_dir, python_fact["version"], current_target())
-    (site / "hermes-agent.pth").write_text(
+    (site / "synapse-agent.pth").write_text(
         Path(os.path.relpath(repo_dir, site)).as_posix() + "\n", encoding="utf-8")
     # An MSIX holds no links, and uv's Windows cache uses pointer files instead.
     if not current_target().startswith("win32-"):
@@ -604,7 +604,7 @@ def _prepare_native(*, out: Path, ref: str, source: Path, cache: Path,
                 f"({info['members']} members, {info['pyc_checked']} unchecked-hash pycs verified)"
             )
     inputs = AgentInputs(
-        project=repo_dir / "pyproject.toml", code=repo_dir, repo="hermes-agent",
+        project=repo_dir / "pyproject.toml", code=repo_dir, repo="synapse-agent",
         placement="contained", target=current_target(), python=python_bin,
         site_packages=site, environment=venv_dir,
         tools=store_dir, pm_runtime=out / "pm-runtime", ref=ref,

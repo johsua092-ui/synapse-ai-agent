@@ -14,7 +14,7 @@ export const jaPersonalities: PersonalitiesTranslations = {
   descriptionPlaceholder: 'パーソナリティ一覧に表示される短いメモ',
   optional: '任意',
   systemPrompt: 'システムプロンプト',
-  systemPromptPlaceholder: 'Hermes の話し方とふるまいを書いてください。',
+  systemPromptPlaceholder: 'Synapse の話し方とふるまいを書いてください。',
   errors: {
     nameRequired: '名前を入力してください。',
     nameInvalid: '1語で入力してください: 英数字、- または _。',
@@ -27,5 +27,5 @@ export const jaPersonalities: PersonalitiesTranslations = {
   deleteTitle: name => `パーソナリティ ${name} を削除しますか?`,
   deleteDescription: '選択中の場合、新しいチャットはパーソナリティなしに戻ります。',
   deleteUnsupported:
-    'このエージェントではここからパーソナリティを削除できません。Hermes が古いか、設定がパッケージマネージャーで管理されています。設定が保存されている場所からエントリを削除してください。'
+    'このエージェントではここからパーソナリティを削除できません。Synapse が古いか、設定がパッケージマネージャーで管理されています。設定が保存されている場所からエントリを削除してください。'
 }

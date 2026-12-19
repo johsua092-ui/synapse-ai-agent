@@ -30,5 +30,5 @@ def test_credential_pool_selection_imports_against_v0236_utils_files(tmp_path, m
     entry = types.SimpleNamespace(id="entry-12345678", label="work", source="oauth")
     monkeypatch.setattr(selection, "borrowed_pool_root", lambda _provider: None)
     monkeypatch.setattr("agent.credential_pool._singleton_target_for_entry", lambda _pool, _entry: None)
-    monkeypatch.setattr("hermes_cli.auth._auth_file_path", lambda: tmp_path / "auth.json")
+    monkeypatch.setattr("synapse_cli.auth._auth_file_path", lambda: tmp_path / "auth.json")
     assert pool._store_can_save_rotation(entry) is False

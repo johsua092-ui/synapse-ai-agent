@@ -52,7 +52,7 @@ const SIMPLE_GIT_ALLOWED_ENV_UNSAFE = { allowUnsafeAskPass: true, allowUnsafeSsh
 // The Review pane parses diff text: a repo's `color.ui`/`color.diff = always` wraps every line in
 // ANSI codes (no `@@` hunk is found, so the pane shows nothing) and `diff.suppressBlankEmpty` drops
 // the ' ' marker on blank context lines. `-c` outranks the repo's own config. Mirrors
-// hermes_cli/_subprocess_compat.py::_GIT_CONFIG_OVERRIDES for the Python review routes.
+// synapse_cli/_subprocess_compat.py::_GIT_CONFIG_OVERRIDES for the Python review routes.
 export const PLAIN_OUTPUT_GIT_CONFIG = ['color.ui=false', 'color.diff=false', 'diff.suppressBlankEmpty=false']
 
 const GIT_CONFIG = [...REPO_PROGRAM_GIT_CONFIG, ...PLAIN_OUTPUT_GIT_CONFIG]
@@ -72,7 +72,7 @@ function isGuardedGitEnvKey(key: string): boolean {
 }
 
 // Explicit env for the Windows no-console host tuple: the host script needs
-// HERMES_GIT_ARGV0, and simple-git replaces the inherited env with whatever
+// SYNAPSE_GIT_ARGV0, and simple-git replaces the inherited env with whatever
 // `.env()` receives, so the rest of the environment is forwarded minus the
 // guarded keys that are not allow-listed.
 export function simpleGitHostEnv(base: NodeJS.ProcessEnv | undefined, gitBin: string): NodeJS.ProcessEnv {

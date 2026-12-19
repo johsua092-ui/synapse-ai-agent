@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { HermesConnection } from '@/global'
+import type { SynapseConnection } from '@/global'
 import { writeKey } from '@/lib/storage'
 import { $localModelOfferPending, LOCAL_MODEL_PENDING_KEY } from '@/store/local-model-offer'
 import { $localSetupEligibility } from '@/store/local-setup-offer'
@@ -10,7 +10,7 @@ import { $onboardingSettleFrom } from '@/store/onboarding-run'
 import { $connection } from '@/store/session'
 import { $guideSettleFrom } from '@/store/setup-guide'
 import { $shellChoice } from '@/store/shell-variant'
-import type { LocalCatalogModel } from '@/types/hermes'
+import type { LocalCatalogModel } from '@/types/synapse'
 
 import { OnboardingEnd } from './onboarding-end'
 
@@ -33,7 +33,7 @@ const MODEL: LocalCatalogModel = {
   fit_summary: 'runs at its full 256K context'
 }
 
-const LOCAL: HermesConnection = {
+const LOCAL: SynapseConnection = {
   baseUrl: 'http://127.0.0.1:1',
   isFullscreen: false,
   logs: [],

@@ -25,7 +25,7 @@ async def _messaging(tmp_path, monkeypatch, *, detached=False, terminal=None, ga
     home.mkdir()
     workspace = tmp_path / 'workspace'
     workspace.mkdir()
-    monkeypatch.setenv('HERMES_HOME', str(home))
+    monkeypatch.setenv('SYNAPSE_HOME', str(home))
     monkeypatch.setenv('TERMINAL_CWD', str(gateway_cwd or workspace))
     terminal = {'cwd': str(workspace)} if terminal is None else terminal
     (home / 'config.yaml').write_text(json.dumps({'terminal': terminal} if terminal else {}))
@@ -131,7 +131,7 @@ async def test_resumed_messaging_attachment_is_durable_and_submittable(messaging
 async def test_messaging_attachment_keeps_admission_and_storage_fences(messaging, case, reason):
     import io
     from gateway.session_identity import RoutingIdentity
-    from hermes_cli.staged_uploads import publish_staged_upload, staged_upload_descriptor
+    from synapse_cli.staged_uploads import publish_staged_upload, staged_upload_descriptor
 
     env = messaging
     identity = {'user_id': 'viewer', 'capabilities': ['session:read']} if case == 'read-only' else None
@@ -192,7 +192,7 @@ async def test_messaging_attachment_keeps_admission_and_storage_fences(messaging
 @pytest.mark.asyncio
 async def test_messaging_workspace_and_staged_upload_use_the_owner(messaging):
     import io
-    from hermes_cli.staged_uploads import publish_staged_upload, staged_upload_descriptor
+    from synapse_cli.staged_uploads import publish_staged_upload, staged_upload_descriptor
     env = messaging
     conn = env.connect()
     await env.resume(conn)
@@ -249,7 +249,7 @@ async def test_multiplexed_workspace_is_the_profiles_policy_not_the_process_env(
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize('terminal', [
-    {'backend': 'docker', 'cwd': '/hermes-test-sandbox-cwd'},
+    {'backend': 'docker', 'cwd': '/synapse-test-sandbox-cwd'},
     {'backend': 'ssh', 'cwd': '~/work'},
     {'cwd': 'removed'},
 ], ids=['sandbox-cwd', 'ssh-cwd', 'removed-folder'])
@@ -334,7 +334,7 @@ async def test_a_tilde_workspace_is_the_directory_the_turn_expands_in(tmp_path, 
 @pytest.mark.asyncio
 @pytest.mark.platforms('posix')  # ``~user`` of no account raises only where accounts come from the password database
 async def test_a_workspace_no_turn_can_resolve_is_refused(tmp_path, monkeypatch):
-    async with _messaging(tmp_path, monkeypatch, terminal={'cwd': '~hermes-no-such-account/work'},
+    async with _messaging(tmp_path, monkeypatch, terminal={'cwd': '~synapse-no-such-account/work'},
                           multiplex=True) as env:
         conn = env.connect()
         await env.resume(conn)
@@ -360,11 +360,11 @@ async def test_an_empty_workspace_is_refused(tmp_path, monkeypatch):
 async def test_a_confined_profiles_upload_is_staged_where_its_turn_may_read(tmp_path, monkeypatch, picked):
     """A secondary profile of a multiplexed gateway reads only its own home at the turn. With
     ``attachments.storage: workspace`` and the account home as its workspace, the workspace store
-    is ``~/.hermes/attachments``, the root profile's home, which that turn refuses: the copy goes
+    is ``~/.synapse/attachments``, the root profile's home, which that turn refuses: the copy goes
     to the owner's ``attachments/`` instead."""
     from gateway.session_identity import RoutingIdentity
     account = tmp_path / 'account'
-    root = account / '.hermes'
+    root = account / '.synapse'
     root.mkdir(parents=True)
     monkeypatch.setattr(Path, 'home', classmethod(lambda cls: account))
     monkeypatch.setenv('HOME', str(account))
@@ -376,7 +376,7 @@ async def test_a_confined_profiles_upload_is_staged_where_its_turn_may_read(tmp_
         conn = env.connect()
         await env.resume(conn)
         # The gateway was launched for the root profile and serves this one beside it.
-        monkeypatch.setenv('HERMES_HOME', str(root))
+        monkeypatch.setenv('SYNAPSE_HOME', str(root))
         env.authority.sessions['conversation'].source._identity = RoutingIdentity('default', 'alpha', root, env.home)
         extra = {'path': str(outside), 'data_url': ''} if picked else {
             'name': 'notes.txt', 'data_url': 'data:text/plain;base64,' + base64.b64encode(b'the attached file').decode()}
@@ -388,7 +388,7 @@ async def test_a_confined_profiles_upload_is_staged_where_its_turn_may_read(tmp_
         (env.home / 'config.yaml').write_text(json.dumps({
             'terminal': {'cwd': str(env.workspace)}, 'attachments': {'storage': 'workspace'}}))
         reply = await env.attach(conn, **extra)
-        assert Path(reply['result']['path']).parent == env.workspace / '.hermes' / 'attachments', reply
+        assert Path(reply['result']['path']).parent == env.workspace / '.synapse' / 'attachments', reply
         assert 'the attached file' in await env.turn_text(reply['result']['ref_text'])
 
 

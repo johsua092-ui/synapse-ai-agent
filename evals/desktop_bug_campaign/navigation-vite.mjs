@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url'
 // Vite comes from the desktop workspace that declares it.
 const { createServer } = await import(pathToFileURL(createRequire(new URL('../../apps/desktop/package.json', import.meta.url)).resolve('vite')).href)
 const root = path.resolve(import.meta.dirname, '../../apps/desktop')
-const artifactDir = process.env.NAVIGATION_ARTIFACT_DIR ?? '/home/teknium/.hermes/cache/desktop-bugs-74848ed3/navigation-markdown'
+const artifactDir = process.env.NAVIGATION_ARTIFACT_DIR ?? '/home/teknium/.synapse/cache/desktop-bugs-74848ed3/navigation-markdown'
 const fixture = path.join(import.meta.dirname, 'navigation-markdown-probe.tsx')
 // The desktop config's Babel preset resolves its plugins from the working directory,
 // and pnpm installs them only in the desktop workspace.

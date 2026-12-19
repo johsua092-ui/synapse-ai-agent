@@ -58,7 +58,7 @@ def _nobody_to_ask(monkeypatch):
     """No interactive CLI, no gateway, no per-thread terminal callback, yolo off."""
     from approval import gate as approval
 
-    for name in ("HERMES_INTERACTIVE", "HERMES_GATEWAY_SESSION", "HERMES_EXEC_ASK", "HERMES_YOLO_MODE"):
+    for name in ("SYNAPSE_INTERACTIVE", "SYNAPSE_GATEWAY_SESSION", "SYNAPSE_EXEC_ASK", "SYNAPSE_YOLO_MODE"):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setattr(approval, "_YOLO_MODE_FROZEN", False)
     monkeypatch.setattr("tools.terminal_tool._get_approval_callback", lambda: None)
@@ -88,7 +88,7 @@ def test_always_grant_lands_in_the_shared_store(monkeypatch):
     from approval.context import reset_current_session_key, set_current_session_key
     from tools.computer_use import tool as cu_tool
 
-    monkeypatch.setenv("HERMES_INTERACTIVE", "1")
+    monkeypatch.setenv("SYNAPSE_INTERACTIVE", "1")
     monkeypatch.setattr(approval, "_YOLO_MODE_FROZEN", False)
     monkeypatch.setattr(approval, "save_permanent_allowlist", lambda patterns: None)
     prompts = []
@@ -124,7 +124,7 @@ def test_b_still_dispatches_after_the_polluter(monkeypatch):
     in the shared gate, so if the polluter's raising one had leaked, this click would be denied."""
     from tools.computer_use import tool as cu_tool
 
-    monkeypatch.setenv("HERMES_INTERACTIVE", "1")
+    monkeypatch.setenv("SYNAPSE_INTERACTIVE", "1")
     monkeypatch.setattr("tools.terminal_tool._get_approval_callback", lambda: lambda command, description, **kw: "once")
     backend = _install_backend(cu_tool, monkeypatch)
     result = cu_tool.handle_computer_use({"action": "click", "element": 3})

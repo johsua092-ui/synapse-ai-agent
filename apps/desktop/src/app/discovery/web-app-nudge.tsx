@@ -10,7 +10,7 @@ import { $cloudWebAppUrl, $webAppNudgeDismissed, dismissWebAppNudge } from '@/st
 import { useFirstTimeCopy } from './first-time-copy'
 
 /**
- * "Hermes works in your browser too" (Figma W1 3213:10743), under the Welcome screen's way on: a
+ * "Synapse works in your browser too" (Figma W1 3213:10743), under the Welcome screen's way on: a
  * cloud machine connected in Desktop already serves the web app, so this opens it in the person's
  * own browser. Not shown inside that web app itself, without a connected cloud machine, or once
  * dismissed on this device.

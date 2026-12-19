@@ -12,10 +12,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from hermes_cli import sessions_cmd
-from hermes_cli.web_routers import sessions as web_sessions
-from hermes_constants import get_hermes_home
-from hermes_state import _SessionDB
+from synapse_cli import sessions_cmd
+from synapse_cli.web_routers import sessions as web_sessions
+from synapse_constants import get_synapse_home
+from synapse_state import _SessionDB
 from persistence.core.errors import DiskFull, StoreContention
 from persistence.sqlite.housekeeping import maintenance as maint_mod
 from session_retention import run_auto_prune_and_vacuum
@@ -210,7 +210,7 @@ def test_auto_prune_finishes_committed_deletes_on_error(backend, scope_a, tmp_pa
     for sid in ("a", "b"):
         (tmp_path / f"{sid}.jsonl").touch()
     hooks = []
-    monkeypatch.setattr("hermes_cli.lifecycle.invoke_hook", lambda name, **kw: hooks.append(kw["session_id"]))
+    monkeypatch.setattr("synapse_cli.lifecycle.invoke_hook", lambda name, **kw: hooks.append(kw["session_id"]))
 
     def fail(*args):
         raise sqlite3.OperationalError("database or disk is full")
@@ -261,7 +261,7 @@ def test_translated_failure_keeps_committed_ids(backend, scope_a, tmp_path, monk
 def test_cli_prune_finishes_committed_deletes_before_reraising_interrupt(
         backend, scope_a, monkeypatch, count):
     store = backend.open(scope_a)
-    directory = get_hermes_home() / "sessions"
+    directory = get_synapse_home() / "sessions"
     directory.mkdir(exist_ok=True)
     rows = [_old_session(sid, started_at=1, ended_at=2) for sid in ("a", "b")[:count]]
     assert store.maintenance.import_sessions(rows).imported == count
@@ -270,7 +270,7 @@ def test_cli_prune_finishes_committed_deletes_before_reraising_interrupt(
     interrupt = KeyboardInterrupt()
     _fail_second_write(store, monkeypatch, interrupt)
     hooks = []
-    monkeypatch.setattr("hermes_cli.lifecycle.invoke_hook", lambda name, **kw: hooks.append(kw["session_id"]))
+    monkeypatch.setattr("synapse_cli.lifecycle.invoke_hook", lambda name, **kw: hooks.append(kw["session_id"]))
 
     args = SimpleNamespace(older_than="90", dry_run=False, yes=True)
     with pytest.raises(KeyboardInterrupt) as caught:
@@ -287,7 +287,7 @@ def test_cli_prune_finishes_committed_deletes_before_reraising_interrupt(
 def test_partial_prune_preserves_primary_error_when_cleanup_fails(
         backend, scope_a, tmp_path, monkeypatch, caplog, consumer):
     store = backend.open(scope_a)
-    directory = get_hermes_home() / "sessions"
+    directory = get_synapse_home() / "sessions"
     directory.mkdir(exist_ok=True)
     rows = [_old_session(sid, started_at=1, ended_at=2) for sid in ("a", "b")]
     assert store.maintenance.import_sessions(rows).imported == 2

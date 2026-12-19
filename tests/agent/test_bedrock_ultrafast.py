@@ -9,7 +9,7 @@ import json
 import httpx
 import pytest
 
-from hermes_cli.models import model_supports_fast_mode, resolve_fast_mode_overrides
+from synapse_cli.models import model_supports_fast_mode, resolve_fast_mode_overrides
 
 MODEL = "openai.gpt-6.1-sol"
 BASE = "https://bedrock-mantle.us-east-1.api.aws/openai/v1"
@@ -38,9 +38,9 @@ def test_bedrock_ultrafast_is_exact_model_route_and_tier():
 
 
 def _configure(tmp_path, *, model=MODEL, region="us-east-1", tier="ultrafast"):
-    from hermes_cli.config import atomic_config_write, load_config
-    from hermes_constants import get_hermes_home
-    atomic_config_write(get_hermes_home() / "config.yaml", {
+    from synapse_cli.config import atomic_config_write, load_config
+    from synapse_constants import get_synapse_home
+    atomic_config_write(get_synapse_home() / "config.yaml", {
         "model": {"provider": "bedrock", "default": model}, "bedrock": {"region": region},
         "agent": {"service_tier": tier}, "compression": {"enabled": False},
     })
@@ -49,7 +49,7 @@ def _configure(tmp_path, *, model=MODEL, region="us-east-1", tier="ultrafast"):
 
 def _turn_route(cfg, runtime, surface):
     from agent.fast_mode import parse_service_tier
-    from cli import HermesCLI
+    from cli import SynapseCLI
     from gateway.run import GatewayRunner
     tier = parse_service_tier(cfg["agent"]["service_tier"])
     model = cfg["model"]["default"]
@@ -57,7 +57,7 @@ def _turn_route(cfg, runtime, surface):
         shell = SimpleNamespace(model=model, api_key=runtime["api_key"], base_url=runtime["base_url"],
                                 provider=runtime["provider"], api_mode=runtime["api_mode"],
                                 acp_command=None, acp_args=[], _credential_pool=None, service_tier=tier)
-        return HermesCLI._resolve_turn_agent_config(shell, "hello")
+        return SynapseCLI._resolve_turn_agent_config(shell, "hello")
     runner = object.__new__(GatewayRunner)
     runner._service_tier = tier
     runtime = {**runtime, "command": None, "args": [], "credential_pool": None, "max_tokens": None}
@@ -73,7 +73,7 @@ def test_config_tier_reaches_real_sdk_preserving_off_body(tmp_path, monkeypatch,
     from botocore.credentials import Credentials
     import boto3
     from agent.codex_runtime import _consume_codex_event_stream
-    from hermes_cli.runtime_provider import resolve_runtime_provider
+    from synapse_cli.runtime_provider import resolve_runtime_provider
     from run_agent import AIAgent
 
     cfg = _configure(tmp_path)
@@ -144,7 +144,7 @@ def test_config_tier_reaches_real_sdk_preserving_off_body(tmp_path, monkeypatch,
 @pytest.mark.parametrize("model,region", [("us." + MODEL, "us-east-1"), ("global." + MODEL, "us-east-1"),
                                          (MODEL, "us-west-2"), ("openai.gpt-6-astra", "us-east-1")])
 def test_config_unsupported_routes_do_not_gain_tier_or_change_transport(tmp_path, monkeypatch, model, region):
-    from hermes_cli.runtime_provider import resolve_runtime_provider
+    from synapse_cli.runtime_provider import resolve_runtime_provider
     from run_agent import AIAgent
     cfg = _configure(tmp_path, model=model, region=region)
     monkeypatch.setenv("AWS_BEARER_TOKEN_BEDROCK", "test-bedrock-bearer")
@@ -166,22 +166,22 @@ def test_config_unsupported_routes_do_not_gain_tier_or_change_transport(tmp_path
 
 
 def test_cli_explicit_ultrafast_is_available_on_supported_mantle_route(monkeypatch):
-    from cli import HermesCLI
+    from cli import SynapseCLI
     shell = SimpleNamespace(model=MODEL, provider="bedrock", base_url=BASE, api_key="test-bedrock-bearer",
                             service_tier=None, agent=None)
-    shell._fast_command_available = lambda: HermesCLI._fast_command_available(shell)
-    monkeypatch.setattr("hermes_cli.cli_commands_mixin._retire_agent", lambda cli: None)
-    HermesCLI._handle_fast_command(shell, "/fast ultrafast")
+    shell._fast_command_available = lambda: SynapseCLI._fast_command_available(shell)
+    monkeypatch.setattr("synapse_cli.cli_commands_mixin._retire_agent", lambda cli: None)
+    SynapseCLI._handle_fast_command(shell, "/fast ultrafast")
     assert shell.service_tier == "ultrafast"
 
 
 def test_fast_capability_is_reported_only_on_the_mantle_route():
     """``/fast`` and the ACP speed picker ask ``model_supports_fast_mode``: Sol is fast only where the
     request builder sends the tier, never by model name alone."""
-    from cli import HermesCLI
+    from cli import SynapseCLI
     assert model_supports_fast_mode(MODEL, provider="bedrock", base_url=BASE)
     for provider, base in ((None, None), ("bedrock", None), ("bedrock", BASE.replace("us-east-1", "us-west-2")),
                            ("openai", "https://api.openai.com/v1"), ("openrouter", BASE)):
         assert not model_supports_fast_mode(MODEL, provider=provider, base_url=base), (provider, base)
         shell = SimpleNamespace(model=MODEL, provider=provider, base_url=base, agent=None)
-        assert not HermesCLI._fast_command_available(shell), (provider, base)
+        assert not SynapseCLI._fast_command_available(shell), (provider, base)

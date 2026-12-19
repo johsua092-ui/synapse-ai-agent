@@ -48,7 +48,7 @@ interface Script {
   peer: () => ServerSocket
 }
 
-const SESSION = { instructions: 'persona', tools: [{ name: 'ask_hermes', type: 'function' }], type: 'realtime' }
+const SESSION = { instructions: 'persona', tools: [{ name: 'ask_synapse', type: 'function' }], type: 'realtime' }
 
 async function startServer(): Promise<Script> {
   const received: Array<Record<string, unknown>> = []
@@ -119,16 +119,16 @@ function spokenResponse(id: string, transcript: string): Array<Record<string, un
   ]
 }
 
-/** A response holding an ask_hermes call that ends `status` (`completed`, or cut by the user). */
+/** A response holding an ask_synapse call that ends `status` (`completed`, or cut by the user). */
 function toolCallResponse(id: string, callId: string, request: string, status: 'cancelled' | 'completed') {
   const args = JSON.stringify({ request })
   const itemStatus = status === 'completed' ? 'completed' : 'incomplete'
-  const item = { arguments: args, call_id: callId, id: `item_${id}`, name: 'ask_hermes', type: 'function_call' }
+  const item = { arguments: args, call_id: callId, id: `item_${id}`, name: 'ask_synapse', type: 'function_call' }
 
   return [
     { response: { id, output: [], status: 'in_progress' }, type: 'response.created' },
     { item: { ...item, status: 'in_progress' }, response_id: id, type: 'response.output_item.added' },
-    { arguments: args, call_id: callId, item_id: item.id, name: 'ask_hermes', response_id: id, type: 'response.function_call_arguments.done' },
+    { arguments: args, call_id: callId, item_id: item.id, name: 'ask_synapse', response_id: id, type: 'response.function_call_arguments.done' },
     ...(status === 'cancelled' ? [{ type: 'input_audio_buffer.speech_started' }] : []),
     { item: { ...item, status: itemStatus }, response_id: id, type: 'response.output_item.done' },
     { response: { id, output: [{ ...item, status: itemStatus }], status }, type: 'response.done' }
@@ -159,7 +159,7 @@ beforeEach(async () => {
     token: 'ephemeral-11',
     url: script.url
   }
-  Object.defineProperty(window, 'hermesDesktop', { configurable: true, value: { api: vi.fn(async () => grant) } })
+  Object.defineProperty(window, 'synapseDesktop', { configurable: true, value: { api: vi.fn(async () => grant) } })
   Object.defineProperty(window.navigator, 'mediaDevices', {
     configurable: true,
     value: { getUserMedia: async () => ({ getAudioTracks: () => [], getTracks: () => [] }) }
@@ -169,7 +169,7 @@ beforeEach(async () => {
 afterEach(async () => {
   vi.useRealTimers()
   vi.unstubAllGlobals()
-  Reflect.deleteProperty(window, 'hermesDesktop')
+  Reflect.deleteProperty(window, 'synapseDesktop')
   Reflect.deleteProperty(window.navigator, 'mediaDevices')
   await new Promise<void>(resolve => script.server.close(() => resolve()))
 })

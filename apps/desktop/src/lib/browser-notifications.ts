@@ -1,5 +1,5 @@
 /**
- * The Webapp's half of `hermesDesktop.notify`: what Electron's notification IPC
+ * The Webapp's half of `synapseDesktop.notify`: what Electron's notification IPC
  * does in main, done with the browser's Notification API.
  *
  * Notifications show through a service worker registration
@@ -17,7 +17,7 @@
  * it, a plain-http LAN address does not.
  */
 
-import { LOCAL_CONNECTION_ID, randomUuid } from '@hermes/shared'
+import { LOCAL_CONNECTION_ID, randomUuid } from '@synapse/shared'
 
 import { sessionWindowKey } from '@/lib/browser-window'
 import { browserLaunchProfileOrDefault } from '@/lib/platform'
@@ -31,15 +31,15 @@ export type BrowserNotificationPermission = 'default' | 'denied' | 'granted' | '
 /** At the root of the Webapp's dist, so the worker's scope is the Webapp's base path. */
 const WORKER_SCRIPT = 'notification-worker.js'
 /** What the worker posts to the tab a click brings forward (public/notification-worker.js). */
-const FOCUS_SESSION_MESSAGE = 'hermes:focus-session'
+const FOCUS_SESSION_MESSAGE = 'synapse:focus-session'
 /** The worker's question, when a click has several tabs to choose from: which id does this tab put in its
  *  notifications. */
-const TAB_QUERY = 'hermes:tab-query'
+const TAB_QUERY = 'synapse:tab-query'
 /** Asks the active worker for this tab's WindowClient.id so clicks identify it even while suspended. */
-const CLIENT_ID_QUERY = 'hermes:client-id'
+const CLIENT_ID_QUERY = 'synapse:client-id'
 const CLIENT_ID_TIMEOUT_MS = 250
 /** Non-secret notifier id kept in sessionStorage so a reload still answers clicks on earlier alerts. */
-const TAB_ID_STORAGE_KEY = 'hermes.webapp.notification-tab.v1'
+const TAB_ID_STORAGE_KEY = 'synapse.webapp.notification-tab.v1'
 
 let basePath = ''
 let workerRegistration: null | Promise<null | ServiceWorkerRegistration> = null
@@ -433,7 +433,7 @@ function buildNotificationOptions(
     // replaces, never stacks, while local and relayed sessions never collide. A
     // coalesced emitter (a full disk behind N sessions) names its own key, so every
     // repeat lands on that one entry.
-    tag: payload.coalesceKey ? `hermes:${payload.coalesceKey}` : `hermes:${payload.kind ?? ''}:${scopeTag}`
+    tag: payload.coalesceKey ? `synapse:${payload.coalesceKey}` : `synapse:${payload.kind ?? ''}:${scopeTag}`
   }
 
   return { focusOwner, options }
@@ -442,7 +442,7 @@ function buildNotificationOptions(
 /** Flash the tab, then show a browser notification when the user allowed it. True when the browser
  *  took the notification; never rejects. */
 export async function showBrowserNotification(payload: BrowserNotifyPayload): Promise<boolean> {
-  const title = payload.title || 'Hermes'
+  const title = payload.title || 'Synapse'
 
   flagTabAttention(title)
 

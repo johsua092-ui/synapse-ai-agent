@@ -25,13 +25,13 @@ with open_persistence(profile_scope()) as db:
         ])
     db.usage.queue_usage("large", UsageDelta(tokens=TokenCounts(input_tokens=1900000, output_tokens=100000)))
 `
-  execFileSync(process.env.HERMES_E2E_PYTHON || 'python3', ['-c', script], { cwd: REPO_ROOT, env, timeout: 60_000 })
+  execFileSync(process.env.SYNAPSE_E2E_PYTHON || 'python3', ['-c', script], { cwd: REPO_ROOT, env, timeout: 60_000 })
 }
 
 test('switching to an idle chat never flashes cumulative tokens in its context meter', async () => {
   await withWebapp('meter', async (sandbox, _provider, browser) => {
     seedIdleChats(coreAppEnv(sandbox))
-    seedUiPreferences(sandbox.hermesHome, { 'hermes.desktop.statusbarHidden.v2': '[]' })
+    seedUiPreferences(sandbox.synapseHome, { 'synapse.desktop.statusbarHidden.v2': '[]' })
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
     const rows = page.locator('.portal-session-row')
     const meter = '[data-status-item="context-usage"]'

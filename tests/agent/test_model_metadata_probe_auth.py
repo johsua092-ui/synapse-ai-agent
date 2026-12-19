@@ -7,7 +7,7 @@ import pytest
 
 from agent.auxiliary_client import reset_runtime_main, set_runtime_main
 from agent.model_metadata import get_model_context_length
-from hermes_cli.config import save_config
+from synapse_cli.config import save_config
 
 KEY = "sk-probe-test-0001"
 
@@ -132,7 +132,7 @@ def test_entra_id_main_endpoint_probe_sends_no_leftover_key(gated_server):
     (no live runtime) never sends a leftover ``model.api_key`` — including via ``main_endpoint_key_for``
     and ``main_endpoint_pricing_key``."""
     from agent.aux_accounting import main_endpoint_pricing_key
-    from hermes_cli.runtime_provider_custom import main_endpoint_key_for
+    from synapse_cli.runtime_provider_custom import main_endpoint_key_for
 
     (configured, _other), seen = gated_server
     model_cfg = {"provider": "azure-foundry", "base_url": configured, "api_key": KEY,

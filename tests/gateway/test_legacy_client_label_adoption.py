@@ -1,9 +1,9 @@
 """A phone app's self-labelled chat continues in Desktop; a plugin platform sharing the label is untouched.
 
-The pre-authority ``hermes serve`` stored whatever ``source`` a client sent, so phone apps signed in
+The pre-authority ``synapse serve`` stored whatever ``source`` a client sent, so phone apps signed in
 through the dashboard login left routeless rows labelled ``mobile``, ``ios`` and the like (#146814).
 They are the owner's chats: Desktop's resume adopts them as writable conversations, while a third-party
-WebUI's rows (its own agent writes them) still open read-only. The catalog plugin hermes-mobile
+WebUI's rows (its own agent writes them) still open read-only. The catalog plugin synapse-mobile
 registers ``Platform('mobile')``; its routed chats keep their messaging route.
 """
 from types import SimpleNamespace
@@ -25,7 +25,7 @@ async def _owner(tmp_path, monkeypatch, toolsets):
     from gateway.session_authority import initialize_session_authority
     from gateway.session_controls import AuthorityConnection
 
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SYNAPSE_HOME', str(tmp_path))
     monkeypatch.setattr(run, '_load_gateway_config', lambda: {'platform_toolsets': toolsets})
     store = SessionStore(tmp_path / 'sessions', GatewayConfig())
     runner = SimpleNamespace(session_store=store, _session_db=store.persistence, adapters={}, _draining=False,
@@ -48,10 +48,10 @@ async def test_a_phone_apps_own_label_resumes_writable_and_a_webui_row_stays_rea
         seed_session(db, sid, source, model='m', cwd=str(tmp_path), user_id=user_id)
         seed_messages(db, sid, {'role': 'user', 'content': 'hi from ' + sid})
         db.sessions.end(sid, 'ws_orphan_reap')
-    # hermes-mobile installed registers Platform('mobile'): a routeless row with that label still adopts.
+    # synapse-mobile installed registers Platform('mobile'): a routeless row with that label still adopts.
     from gateway.config import Platform
     Platform._add_pseudo_member('mobile')
-    from hermes_cli.sessions_adopt import adoptable_sessions
+    from synapse_cli.sessions_adopt import adoptable_sessions
     from persistence_assembly import store_location
     offered = {row.session_id for row in adoptable_sessions(store_location(db.scope))}
     assert {'phone-mobile', 'phone-ios'} <= offered and not offered & {'webui-row', 'teams-row', 'curator-row'}
@@ -84,7 +84,7 @@ async def test_a_plugin_platform_sharing_the_label_keeps_its_messaging_route(tmp
     from gateway.session import SessionSource
 
     store, desktop = await _owner(tmp_path, monkeypatch, {})
-    Platform._add_pseudo_member('mobile')  # what the hermes-mobile plugin's platform registration yields
+    Platform._add_pseudo_member('mobile')  # what the synapse-mobile plugin's platform registration yields
     entry = store.get_or_create_session(SessionSource(platform=Platform('mobile'), chat_id='device-1',
                                                       chat_type='dm', user_id='device-1'))
     seed_messages(store.persistence, entry.session_id, {'role': 'user', 'content': 'from the plugin app'})
@@ -101,7 +101,7 @@ async def test_client_app_nous_stamped_history_accepts_sidebar_patch_and_rejects
     import httpx
     from fastapi import FastAPI
     from gateway.owner_identity import host_owner_subject
-    from hermes_cli.web_routers.sessions import manage_router
+    from synapse_cli.web_routers.sessions import manage_router
 
     store, desktop = await _owner(tmp_path, monkeypatch, {'gui': []})
     db = store.persistence

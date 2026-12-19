@@ -1,4 +1,4 @@
-import { fileUrlToNativePath, pathToFileUrl } from '@hermes/shared'
+import { fileUrlToNativePath, pathToFileUrl } from '@synapse/shared'
 import DOMPurify from 'dompurify'
 
 import {
@@ -820,7 +820,7 @@ export function sanitizeRemoteHtml(html: string): string {
 }
 
 export async function openPreviewTargetInBrowser(target: PreviewTarget): Promise<void> {
-  const bridge = window.hermesDesktop
+  const bridge = window.synapseDesktop
 
   if (!bridge?.openPreviewInBrowser) {
     throw new Error('Desktop preview browser bridge is unavailable')
@@ -941,7 +941,7 @@ export async function normalizeOrLocalPreviewTarget(
   scope?: DesktopFsSessionScope
 ): Promise<PreviewTarget | null> {
   try {
-    const normalized = await window.hermesDesktop?.normalizePreviewTarget?.(rawTarget, cwd || undefined)
+    const normalized = await window.synapseDesktop?.normalizePreviewTarget?.(rawTarget, cwd || undefined)
 
     if (normalized) {
       // Directories and dead links arrive as typed non-previewable results

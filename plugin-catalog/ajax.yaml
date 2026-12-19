@@ -7,8 +7,8 @@ description: Offline security review of staged Git changes or pinned commit rang
 maintainer: mevarx
 tier: community
 category: tools
-requires_hermes: ">=0.23.4"
-docs_url: https://github.com/mevarx/Ajax/blob/31db90813d5585a3ef95da3cc31b4fe4db58340a/plugins/hermes/README.md
+requires_synapse: ">=0.23.4"
+docs_url: https://github.com/mevarx/Ajax/blob/31db90813d5585a3ef95da3cc31b4fe4db58340a/plugins/synapse/README.md
 platforms: [linux, macos, windows]
 known_issues:
   - Requires Git and the separately source-built Ajax CLI on PATH. The plugin does not build or download an executable.

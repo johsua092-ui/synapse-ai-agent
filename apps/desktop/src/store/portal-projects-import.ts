@@ -1,4 +1,4 @@
-import { randomUuid } from '@hermes/shared'
+import { randomUuid } from '@synapse/shared'
 import { atom } from 'nanostores'
 
 import {
@@ -8,7 +8,7 @@ import {
   setSessionProjectMembershipRemote
 } from '@/api/sessions'
 import { portalProjectsCopy } from '@/app/chat/sidebar/portal/portal-projects-copy'
-import type { ProjectMembershipEdit } from '@/hermes'
+import type { ProjectMembershipEdit } from '@/synapse'
 import { getRuntimeI18nLocale } from '@/i18n/runtime'
 import { agentSidebarKey, type AgentSidebarOwner } from '@/store/agent-sidebar-preferences'
 import { notify } from '@/store/notifications'

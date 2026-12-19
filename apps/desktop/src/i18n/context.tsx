@@ -1,4 +1,4 @@
-import { applyDocumentLocale, isRecord } from '@hermes/shared/i18n'
+import { applyDocumentLocale, isRecord } from '@synapse/shared/i18n'
 import {
   createContext,
   type ReactNode,
@@ -11,7 +11,7 @@ import {
   useState
 } from 'react'
 
-import { getHermesConfigRecord, type HermesConfigRecord, retainConfigReadOrigin, saveHermesConfig } from '@/hermes'
+import { getSynapseConfigRecord, type SynapseConfigRecord, retainConfigReadOrigin, saveSynapseConfig } from '@/synapse'
 import { usePortalPresentation } from '@/store/shell-presentation'
 
 import { TRANSLATIONS } from './catalog'
@@ -28,37 +28,37 @@ import { $requestedLocale, setRuntimeI18nLocale } from './runtime'
 import type { Locale, Translations } from './types'
 
 export interface I18nConfigClient {
-  getConfig: () => Promise<HermesConfigRecord>
-  saveConfig: (config: HermesConfigRecord) => Promise<{ ok: boolean }>
+  getConfig: () => Promise<SynapseConfigRecord>
+  saveConfig: (config: SynapseConfigRecord) => Promise<{ ok: boolean }>
 }
 
 const defaultConfigClient: I18nConfigClient = {
   getConfig: () => {
-    if (typeof window === 'undefined' || !window.hermesDesktop?.api) {
+    if (typeof window === 'undefined' || !window.synapseDesktop?.api) {
       return Promise.resolve({})
     }
 
     // Merged defaults make an unset language indistinguishable from saved English.
     // Older backends ignore the option and keep returning English as before.
-    return getHermesConfigRecord(undefined, { includeDefaults: false })
+    return getSynapseConfigRecord(undefined, { includeDefaults: false })
   },
   saveConfig: config => {
-    if (typeof window === 'undefined' || !window.hermesDesktop?.api) {
+    if (typeof window === 'undefined' || !window.synapseDesktop?.api) {
       return Promise.resolve({ ok: true })
     }
 
-    // No explicit scope: saveHermesConfig resolves the record's captured read
+    // No explicit scope: saveSynapseConfig resolves the record's captured read
     // origin itself (resolveConfigWriteScope), and withConfigDisplayLanguage
     // retains that origin onto the derived record.
-    return saveHermesConfig(config, undefined, { preserveLanguage: true })
+    return saveSynapseConfig(config, undefined, { preserveLanguage: true })
   }
 }
 
-export function getConfigDisplayLanguage(config: HermesConfigRecord): unknown {
+export function getConfigDisplayLanguage(config: SynapseConfigRecord): unknown {
   return isRecord(config.display) ? config.display.language : undefined
 }
 
-export function withConfigDisplayLanguage(config: HermesConfigRecord, locale: Locale): HermesConfigRecord {
+export function withConfigDisplayLanguage(config: SynapseConfigRecord, locale: Locale): SynapseConfigRecord {
   const display = isRecord(config.display) ? config.display : {}
 
   return retainConfigReadOrigin(
@@ -154,7 +154,7 @@ export function I18nProvider({
   // scope's ask must never be promoted into this one.
   const requestedRef = useRef<null | string>(null)
 
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
+  // eslint-disable-next-line synapse-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
   useEffect(() => {
     localeRef.current = locale
     setRuntimeI18nLocale(locale)
@@ -179,7 +179,7 @@ export function I18nProvider({
     }
   }, [registryVersion])
 
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- scope-local request generation and user intent, not an atom mirror
+  // eslint-disable-next-line synapse-desktop/no-atom-mirrored-ref -- scope-local request generation and user intent, not an atom mirror
   useEffect(() => {
     scopeGenerationRef.current += 1
     userLocaleRef.current = false
@@ -232,7 +232,7 @@ export function I18nProvider({
           // Keep inference unsaved so OS language changes apply on the next boot
           // until the user explicitly picks a language. The saved ask is checked
           // again after the probe: its pack may have arrived in the meantime.
-          const machineProfile = await window.hermesDesktop?.getMachineProfile?.().catch(() => null)
+          const machineProfile = await window.synapseDesktop?.getMachineProfile?.().catch(() => null)
 
           if (!cancelled && !userLocaleRef.current) {
             setLocaleState(resolveInitialLocale(requestedRef.current, machineProfile?.locale))

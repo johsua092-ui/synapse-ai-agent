@@ -17,7 +17,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from agent.prompt_builder import STEER_MARKER_OPEN
-from hermes_state import SessionDB
+from synapse_state import SessionDB
 from run_agent import AIAgent
 from tests.agent.test_run_agent import _mock_response
 from tools.registry import registry

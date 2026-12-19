@@ -1,13 +1,13 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-import type { HermesConnection } from '@/global'
+import type { SynapseConnection } from '@/global'
 import { I18nProvider } from '@/i18n'
 import { createBrowserFilesBridge } from '@/lib/browser-files'
 import type { BrowserBootstrap } from '@/lib/browser-transport'
 import { $notifications } from '@/store/notifications'
 import { $activeSessionId, $connection, $selectedStoredSessionId, $sessions } from '@/store/session'
-import type { SessionInfo } from '@/types/hermes'
+import type { SessionInfo } from '@/types/synapse'
 
 import { GeneratedImage } from './generated-image-result'
 
@@ -28,7 +28,7 @@ const saveGatewayFile = vi.fn().mockResolvedValue({ ok: true })
 
 beforeEach(() => {
   // A native Electron renderer: the preload's bridge, no browser-host marker.
-  ;(window as unknown as { hermesDesktop: unknown }).hermesDesktop = { openExternal, saveGatewayFile }
+  ;(window as unknown as { synapseDesktop: unknown }).synapseDesktop = { openExternal, saveGatewayFile }
 })
 
 afterEach(() => {
@@ -39,8 +39,8 @@ afterEach(() => {
   $selectedStoredSessionId.set(null)
   $activeSessionId.set(null)
   $notifications.set([])
-  window.document.documentElement.removeAttribute('data-hermes-desktop-host')
-  delete (window as unknown as { hermesDesktop?: unknown }).hermesDesktop
+  window.document.documentElement.removeAttribute('data-synapse-desktop-host')
+  delete (window as unknown as { synapseDesktop?: unknown }).synapseDesktop
 })
 
 function openImageLink(image: string) {
@@ -62,7 +62,7 @@ function openImageLink(image: string) {
 const SESSION_CWDS: Record<string, string> = { 'work/origin-session': '/srv/project' }
 
 it.each([
-  ['electron', '/srv/hermes/images/cat.png', 'cat.png', '/srv/hermes/images/cat.png'],
+  ['electron', '/srv/synapse/images/cat.png', 'cat.png', '/srv/synapse/images/cat.png'],
   ['electron', 'renders/out.png', 'out.png', '/srv/project/renders/out.png'],
   ['browser', 'renders/out.png', 'out.png', '/srv/project/renders/out.png']
 ])('saves a gateway image through the %s bridge (%s), never opening its tokened URL', async (host, image, name, saved) => {
@@ -76,14 +76,14 @@ it.each([
 
     return { path: path.startsWith('/') ? path : `${cwd}/${path}`, saved: true }
   })
-  window.document.documentElement.dataset.hermesDesktopHost = host
+  window.document.documentElement.dataset.synapseDesktopHost = host
   $connection.set({
     baseUrl: 'https://gateway.example',
     connectionId: 'remote-1',
     mode: 'remote',
     profile: 'default',
     token: 'secret-token'
-  } as unknown as HermesConnection)
+  } as unknown as SynapseConnection)
   $sessions.set([{ id: 'origin-session', profile: 'work' } as SessionInfo])
   $selectedStoredSessionId.set('origin-session')
 
@@ -105,13 +105,13 @@ it.each([
 // A chat with no stored id yet names its live runtime session, as the chat's other file opens do.
 it('saves a relative gateway image from a chat not stored yet through its runtime session', async () => {
   saveGatewayFile.mockResolvedValue({ path: '/srv/project/renders/out.png', saved: true })
-  window.document.documentElement.dataset.hermesDesktopHost = 'browser'
+  window.document.documentElement.dataset.synapseDesktopHost = 'browser'
   $connection.set({
     baseUrl: 'https://gateway.example',
     connectionId: 'remote-1',
     mode: 'remote',
     token: 'secret-token'
-  } as unknown as HermesConnection)
+  } as unknown as SynapseConnection)
   $activeSessionId.set('runtime-1')
 
   const link = openImageLink('renders/out.png')
@@ -131,7 +131,7 @@ it('saves a relative gateway image from a chat not stored yet through its runtim
 
 // Anything else opens as on main: a web image's own URL.
 it('opens a web image\'s URL with the system handler in native Desktop', async () => {
-  $connection.set({ baseUrl: 'https://gateway.example', mode: 'remote', token: 'secret-token' } as unknown as HermesConnection)
+  $connection.set({ baseUrl: 'https://gateway.example', mode: 'remote', token: 'secret-token' } as unknown as SynapseConnection)
 
   const link = openImageLink('https://images.example/cat.png')
   await act(async () => {
@@ -160,9 +160,9 @@ it.each(['electron', 'browser'])('saves a data: image that will not decode in %s
         )
       : vi.fn().mockResolvedValue(true)
 
-  ;(window as unknown as { hermesDesktop: object }).hermesDesktop = { openExternal, saveGatewayFile, saveImageFromUrl }
-  window.document.documentElement.dataset.hermesDesktopHost = host
-  $connection.set({ baseUrl: 'https://gateway.example', mode: 'remote', token: 'secret-token' } as unknown as HermesConnection)
+  ;(window as unknown as { synapseDesktop: object }).synapseDesktop = { openExternal, saveGatewayFile, saveImageFromUrl }
+  window.document.documentElement.dataset.synapseDesktopHost = host
+  $connection.set({ baseUrl: 'https://gateway.example', mode: 'remote', token: 'secret-token' } as unknown as SynapseConnection)
 
   const link = openImageLink(image)
   await act(async () => {

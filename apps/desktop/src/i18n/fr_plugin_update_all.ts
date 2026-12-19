@@ -15,7 +15,7 @@ export const frPluginUpdateAll: PluginUpdateAllTranslations = {
     count === 1 ? '1 mise à jour de plugin disponible' : `${count} mises à jour de plugins disponibles`,
   checkFailed: 'Impossible de rechercher les mises à jour',
   checkUnsupported:
-    "Ce backend ne peut pas rechercher les mises à jour des plugins. Mettez à jour Hermes pour l'activer",
+    "Ce backend ne peut pas rechercher les mises à jour des plugins. Mettez à jour Synapse pour l'activer",
   autoUpdate: 'Mise à jour automatique',
   autoUpdateTip: (hours: number) =>
     `Appliquer automatiquement les mises à jour des plugins lors de la vérification du gateway (toutes les ${hours} h). Le nouveau code se charge dans les nouvelles sessions.`,

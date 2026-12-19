@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-import hermes_cli.sqlite_safe_read as safe_read
+import synapse_cli.sqlite_safe_read as safe_read
 import persistence.sqlite.admin._doctor as doctor
 from persistence.sqlite.admin import SQLiteStoreAdmin
 from persistence.sqlite.services import probe_state_db

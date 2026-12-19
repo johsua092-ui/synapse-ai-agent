@@ -6,7 +6,7 @@ from __future__ import annotations
 import pytest
 
 from tui_gateway import server
-from hermes_platform.host import facts, summary
+from synapse_platform.host import facts, summary
 
 
 @pytest.fixture

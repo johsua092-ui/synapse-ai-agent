@@ -205,7 +205,7 @@ def test_clear_stale_singleton_skips_rm_when_absent_and_does_not_leak_launch_flo
     info = local_sandbox.create_sandbox_session("task-A")
     pid = _launched_pid(local_sandbox, info)
     try:
-        lockfile = tmp_path / "profile.hermes-launch.lock"
+        lockfile = tmp_path / "profile.synapse-launch.lock"
         if lockfile.exists():
             with open(lockfile, "a+", encoding="utf-8") as fh:
                 fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)

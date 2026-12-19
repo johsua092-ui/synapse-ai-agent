@@ -1,6 +1,6 @@
 import { atom } from 'nanostores'
 
-import { hermesApi } from '@/api/client'
+import { synapseApi } from '@/api/client'
 
 export interface RemoteFsRenameTarget {
   cacheKey: string
@@ -125,11 +125,11 @@ export function probeRemoteFsRenameSupport(target: RemoteFsRenameTarget): Promis
     return existing
   }
 
-  if (typeof window === 'undefined' || !window.hermesDesktop?.api) {
+  if (typeof window === 'undefined' || !window.synapseDesktop?.api) {
     return Promise.resolve(false)
   }
 
-  const probe = hermesApi<{ fs_rename?: boolean; fs_rename_pending?: boolean }>({
+  const probe = synapseApi<{ fs_rename?: boolean; fs_rename_pending?: boolean }>({
     connectionId: target.connectionId,
     path: '/api/status',
     profile: target.profile

@@ -1,7 +1,7 @@
 """Password-manager session tokens: in memory, out of reach of a plain import, gone at the idle TTL,
 and handed to exactly the manager invocation that needs them.
 
-This is accidental/casual-access protection, not isolation: code running inside the Hermes process can
+This is accidental/casual-access protection, not isolation: code running inside the Synapse process can
 still reach process memory. The module-globals walk below is what ``from ... import`` or a state dump
 sees; it deliberately does not descend into function closures.
 """
@@ -19,7 +19,7 @@ from unittest.mock import Mock
 
 import pytest
 
-import hermes_time
+import synapse_time
 from agent.vault_backends import unlock
 from tests.waiting import wait_until
 
@@ -59,7 +59,7 @@ def _held_by_unlock(token: str, *, closures: bool) -> bool:
 
 @pytest.fixture(autouse=True)
 def _profile(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / ".synapse"))
     unlock.lock()
     yield
     unlock.lock()
@@ -76,7 +76,7 @@ def test_session_token_is_not_reachable_from_the_unlock_module_globals():
 def test_manager_idle_limit_counts_sleep_since_last_use(monkeypatch, expiry):
     # Advance only the suspend-inclusive clock, leaving awake time unchanged.
     now = time.monotonic() + 3600
-    monkeypatch.setattr(hermes_time, "deadline_clock", lambda: now)
+    monkeypatch.setattr(synapse_time, "deadline_clock", lambda: now)
     scheduler = Mock()
     monkeypatch.setattr(unlock, "threading", scheduler)
     token = f"dummy-idle-{uuid.uuid4().hex}"
@@ -170,7 +170,7 @@ def test_session_token_reaches_only_the_manager_call_that_uses_it(tmp_path):
     unlock_call, list_call = calls
     assert "BW_SESSION" not in unlock_call["env"], "the unlock call has no session yet"
     assert list_call["env"]["BW_SESSION"] == token
-    assert token not in os.environ.values(), "the token never enters Hermes' own environment"
+    assert token not in os.environ.values(), "the token never enters Synapse' own environment"
     # Every other child (terminal tool, MCP servers, hooks) starts from that environment; even the
     # unscrubbed factory variant must not carry it.
     assert token not in build_subprocess_env(scrub_secrets=False).values()

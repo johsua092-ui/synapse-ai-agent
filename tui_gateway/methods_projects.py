@@ -24,7 +24,7 @@ class _NoProject(Exception):
 
 
 def _projects_payload(conn) -> dict:
-    from hermes_cli import projects_db as pdb
+    from synapse_cli import projects_db as pdb
     return {
         "projects": [p.to_dict() for p in pdb.list_projects(conn, include_archived=True)],
         "active_id": pdb.get_active_id(conn)}
@@ -38,7 +38,7 @@ def _projects_method(name: str):
         @_registry.profile_scoped
         def handler(rid, params: dict) -> dict:
             try:
-                from hermes_cli import projects_db as pdb
+                from synapse_cli import projects_db as pdb
                 with pdb.connect_closing() as conn:
                     return fn(rid, params, pdb, conn)
             except _NoProject:
@@ -70,7 +70,7 @@ def _validated_agents(params: dict):
         return None
     if not isinstance(raw, list):
         raise ValueError("agents must be a list of profile names")
-    from hermes_cli import profiles
+    from synapse_cli import profiles
     names = []
     for agent in raw:
         name = profiles.normalize_profile_name(agent)
@@ -119,7 +119,7 @@ def _(rid, params, pdb, conn) -> dict:
         **_pick(params, "slug", "primary_path", "description", "icon", "color", "board_slug"))
     if params.get("use"):
         pdb.set_active(conn, pid)
-    from hermes_cli.observability.shared_metrics_signals import record_feature_used
+    from synapse_cli.observability.shared_metrics_signals import record_feature_used
     record_feature_used("projects")
     proj = pdb.get_project(conn, pid)
     return _ok(rid, {"project": proj.to_dict() if proj else None})
@@ -172,32 +172,32 @@ def _non_workspace_dirs() -> set[str]:
 
 def _is_repo_junk(root: str) -> bool:
     """A git root never auto-surfaced as a project: a non-workspace dir or anything under
-    HERMES_HOME. User-created projects pointing there are still honored."""
+    SYNAPSE_HOME. User-created projects pointing there are still honored."""
     if not root:
         return True
-    from hermes_constants import get_hermes_home
+    from synapse_constants import get_synapse_home
     real = os.path.realpath(root)
-    hermes_home = os.path.realpath(str(get_hermes_home()))
+    synapse_home = os.path.realpath(str(get_synapse_home()))
     return (
         os.path.normcase(real) in _non_workspace_dirs()
-        or real == hermes_home
-        or real.startswith(hermes_home + os.sep))
+        or real == synapse_home
+        or real.startswith(synapse_home + os.sep))
 
 
 def _is_session_cwd_junk(cwd: str) -> bool:
-    """A non-git cwd that stays in flat Recents. A DESCENDANT of HERMES_HOME may be an
-    intentional prose/data workspace, so only HERMES_HOME itself is excluded here."""
+    """A non-git cwd that stays in flat Recents. A DESCENDANT of SYNAPSE_HOME may be an
+    intentional prose/data workspace, so only SYNAPSE_HOME itself is excluded here."""
     if not cwd:
         return True
-    from hermes_constants import get_hermes_home
+    from synapse_constants import get_synapse_home
     real = os.path.normcase(os.path.realpath(cwd))
-    hermes_home = os.path.normcase(os.path.realpath(str(get_hermes_home())))
-    return real in _non_workspace_dirs() or real == hermes_home
+    synapse_home = os.path.normcase(os.path.realpath(str(get_synapse_home())))
+    return real in _non_workspace_dirs() or real == synapse_home
 
 
 def _repo_discovery_policy(raw: dict | None = None) -> dict:
     """Return the effective, profile-local Desktop repository scan policy."""
-    from hermes_cli.config import DEFAULT_CONFIG
+    from synapse_cli.config import DEFAULT_CONFIG
     defaults = DEFAULT_CONFIG["desktop"]
     source = raw if isinstance(raw, dict) else (_load_cfg().get("desktop") or {})
     if not isinstance(source, dict):
@@ -234,14 +234,14 @@ def _repo_discovery_policy_key(policy: dict) -> str:
 
 
 def _repo_discovery_policy_is_default(policy: dict) -> bool:
-    from hermes_cli.config import DEFAULT_CONFIG
+    from synapse_cli.config import DEFAULT_CONFIG
     return _repo_discovery_policy_key(policy) == _repo_discovery_policy_key(
         _repo_discovery_policy(DEFAULT_CONFIG["desktop"]))
 
 
 def reconcile_repo_discovery_policy(conn, policy: dict) -> bool:
     """Drop stale cached discovery rows whenever the active repo_scan_* policy changed."""
-    from hermes_cli import projects_db as pdb
+    from synapse_cli import projects_db as pdb
     return pdb.reconcile_discovered_repos_policy(
         conn,
         _repo_discovery_policy_key(policy),
@@ -256,12 +256,12 @@ def _scan_discovered_repos_remote(conn, policy: dict) -> bool:
     ``replace=True``; a partial/errored scan must MERGE, or a failed refresh blanks the sidebar.
 
     The desktop's native repo scan only runs on the local filesystem. On a remote gateway connection the
-    host must scan its own disk so repos with zero Hermes sessions still appear in the sidebar (#81723).
+    host must scan its own disk so repos with zero Synapse sessions still appear in the sidebar (#81723).
     Mirrors the desktop's behavior: walk each root (bounded depth), find `.git` directories, record (root,
     label) pairs into the discovery cache.
     See #81723.
     """
-    from hermes_cli import projects_db as pdb
+    from synapse_cli import projects_db as pdb
     home = os.path.expanduser("~")
     roots = [_resolve_scan_path(r, home) for r in (policy.get("roots") or []) if isinstance(r, str) and r.strip()]
     excludes = [
@@ -363,7 +363,7 @@ def _discover_repos_payload(
     if include_cached:
         # `last_seen` is scan time, not user activity — never fold it into `last_active`.
         try:
-            from hermes_cli import projects_db as pdb
+            from synapse_cli import projects_db as pdb
             with (contextlib.nullcontext(conn) if conn is not None else pdb.connect_closing()) as c:
                 for entry in pdb.list_discovered_repos(c):
                     root = str(entry.get("root") or "")
@@ -431,7 +431,7 @@ def _project_tree_inputs(
     sessions = [_project_tree_row(r) for r in rows]
     # Parallel-warm the git cache so build_tree's resolver doesn't cold-probe each cwd in turn.
     git_probe.warm_roots(s["cwd"] for s in sessions if s.get("cwd"))
-    from hermes_cli import projects_db as pdb
+    from synapse_cli import projects_db as pdb
     policy = _repo_discovery_policy()
     policy_key = _repo_discovery_policy_key(policy)
     with pdb.connect_closing() as conn:

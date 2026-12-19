@@ -1,4 +1,4 @@
-import { host } from '@hermes/plugin-sdk'
+import { host } from '@synapse/plugin-sdk'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter, useLocation } from 'react-router'
@@ -49,7 +49,7 @@ const requestGateway = vi.fn(async (method: string, params?: Record<string, unkn
 
 const screenPlugin = vi.hoisted(() => ({ tone: 'unknown' as string, open: vi.fn(), start: vi.fn() }))
 
-vi.mock('@/plugins/hermes-bots/screen-open', async original => ({
+vi.mock('@/plugins/synapse-bots/screen-open', async original => ({
   ...(await original<object>()),
   openBotScreen: screenPlugin.open,
   startBotScreen: screenPlugin.start
@@ -59,8 +59,8 @@ vi.mock('@/app/chat/sidebar/simplified-bot-chat-row', async original => ({
   ...(await original<object>()),
   useBotModeLoaded: () => true
 }))
-vi.mock('@/plugins/hermes-bots/i18n', async original => (await import('@/test/bots-screen-mocks')).botsI18nMock(original))
-vi.mock('@/plugins/hermes-bots/screen-portal', async original =>
+vi.mock('@/plugins/synapse-bots/i18n', async original => (await import('@/test/bots-screen-mocks')).botsI18nMock(original))
+vi.mock('@/plugins/synapse-bots/screen-portal', async original =>
   (await import('@/test/bots-screen-mocks')).screenPortalMock(original, screenPlugin)
 )
 
@@ -133,7 +133,7 @@ const api = vi.fn(async ({ path, method }: Request): Promise<unknown> => {
         {
           name: 'default',
           is_default: true,
-          path: '/test/hermes',
+          path: '/test/synapse',
           has_env: false,
           model: null,
           provider: null,
@@ -156,7 +156,7 @@ const api = vi.fn(async ({ path, method }: Request): Promise<unknown> => {
 
 const defaultApi = api.getMockImplementation()!
 
-const originalDesktop = window.hermesDesktop
+const originalDesktop = window.synapseDesktop
 
 // Exercise the real lazy-route boundary after mocks are initialized, before the
 // interaction clock starts; a static import would bypass that loading boundary.
@@ -177,7 +177,7 @@ beforeEach(() => {
   api.mockImplementation(defaultApi)
   requestGateway.mockClear()
   vi.mocked(requestGatewayForAgent).mockClear()
-  window.hermesDesktop = { api } as unknown as typeof window.hermesDesktop
+  window.synapseDesktop = { api } as unknown as typeof window.synapseDesktop
   $profiles.set([])
   $activeGatewayProfile.set('default')
   $apiRequestScope.set({ connectionId: 'beta', profile: 'default' })
@@ -188,7 +188,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup()
   queryClient.clear()
-  window.hermesDesktop = originalDesktop
+  window.synapseDesktop = originalDesktop
   $apiRequestScope.set({ profile: null, connectionId: null })
   $settingsScopeOverride.set(null)
   $shellChoice.set(false)
@@ -392,7 +392,7 @@ it.each([
   ['a browser tab keeps its leave prompt', 'browser', true]
 ])('with a dirty draft, %s', async (_label, host, prompts) => {
   if (host === 'browser') {
-    window.document.documentElement.dataset.hermesDesktopHost = 'browser'
+    window.document.documentElement.dataset.synapseDesktopHost = 'browser'
   }
 
   try {
@@ -406,7 +406,7 @@ it.each([
     // Electron shows nothing for a refused unload: it would silently swallow Reload and close.
     expect(unload.defaultPrevented).toBe(prompts)
   } finally {
-    delete window.document.documentElement.dataset.hermesDesktopHost
+    delete window.document.documentElement.dataset.synapseDesktopHost
   }
 })
 

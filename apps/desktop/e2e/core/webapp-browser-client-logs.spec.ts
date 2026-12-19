@@ -2,7 +2,7 @@
  * Real-build Webapp proof of redacted browser client-log capture for Send Diagnostics
  * and the boot-failure recovery log view (HADESK-158):
  *  - `console.warn`, `console.error`, `unhandledrejection`, and `[boot]` timings are
- *    captured into `window.hermesDesktop.getRecentLogs()` with secrets, tokens, tickets,
+ *    captured into `window.synapseDesktop.getRecentLogs()` with secrets, tokens, tickets,
  *    headers, and `/api/` query strings redacted before storage, while `revealLogs()`
  *    remains safely disabled (`ok: false`);
  *  - clicking Send Diagnostics -> Upload attaches the captured log as
@@ -58,7 +58,7 @@ async function startFailingProvider(): Promise<{ close: () => Promise<void>; url
 test('Webapp captures redacted browser client logs for getRecentLogs and Send Diagnostics while keeping revealLogs disabled', async () => {
   await withWebapp('browser-client-logs-diag', async (sandbox, provider, browser) => {
     const failingProvider = await startFailingProvider()
-    const configPath = path.join(sandbox.hermesHome, 'config.yaml')
+    const configPath = path.join(sandbox.synapseHome, 'config.yaml')
     fs.writeFileSync(configPath, fs.readFileSync(configPath, 'utf8').replace(provider.url, failingProvider.url))
 
     const link = webappLaunchLink(sandbox)
@@ -119,7 +119,7 @@ test('Webapp captures redacted browser client logs for getRecentLogs and Send Di
       }
 
       const bridgeSnapshot = await page.evaluate(async s => {
-        console.warn(`ws warn Authorization: Bearer ${s.bearer} X-Hermes-Session-Token: ${s.hdr}`)
+        console.warn(`ws warn Authorization: Bearer ${s.bearer} X-Synapse-Session-Token: ${s.hdr}`)
         console.error(`fetch failed GET /api/ws?ticket=${s.apiTicket}&profile=work key=${s.sk}`)
 
         const rejectionEvent = new Event('unhandledrejection')
@@ -130,12 +130,12 @@ test('Webapp captures redacted browser client logs for getRecentLogs and Send Di
 
         const desktop = (
           window as Window & {
-            hermesDesktop?: {
+            synapseDesktop?: {
               getRecentLogs: () => Promise<{ lines: string[]; path: string }>
               revealLogs: () => Promise<{ error?: string; ok: boolean; path: string }>
             }
           }
-        ).hermesDesktop!
+        ).synapseDesktop!
         const recent = await desktop.getRecentLogs()
         const reveal = await desktop.revealLogs()
 
@@ -220,7 +220,7 @@ test('Webapp boot failure overlay reveals redacted captured browser logs on sepa
       })
 
       await page.goto(link)
-      const dialog = page.getByRole('dialog', { name: /Hermes couldn't start/i })
+      const dialog = page.getByRole('dialog', { name: /Synapse couldn't start/i })
       await expect(dialog).toBeVisible({ timeout: 60_000 })
 
       const showLogsBtn = dialog.getByRole('button', { name: /show recent logs/i })

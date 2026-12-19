@@ -64,7 +64,7 @@ def _evaluate_result(
       block instead of silently contributing nothing.
 
     Shared by the live callback path (:func:`_make_callback`) and the CLI
-    test helper (:func:`run_once`) so ``hermes hooks test`` reflects
+    test helper (:func:`run_once`) so ``synapse hooks test`` reflects
     production behaviour exactly.
     """
     blocking_event = spec.event in _BLOCKING_EVENTS
@@ -105,7 +105,7 @@ def _evaluate_result(
 
 
 def run_once(spec: ShellHookSpec, kwargs: dict[str, Any]) -> dict[str, Any]:
-    """Fire one hook with a synthetic payload (``hermes hooks test`` / doctor) through the production path.
+    """Fire one hook with a synthetic payload (``synapse hooks test`` / doctor) through the production path.
     An ``async_rewake`` hook runs in the foreground here, capped at the synchronous maximum, and reports
     the wake it would deliver."""
     if spec.async_rewake:

@@ -33,15 +33,15 @@ def _run_sh(script: Path, *args: str, env: dict) -> int:
 def test_finish_parks_the_auth_gate_refusal_instead_of_restarting():
     """EX_CONFIG (78) from the auth gate must map to s6's permanent-failure
     marker (125) so s6-supervise stops the restart loop (#49567)."""
-    assert _run_sh(FINISH, "78", "0", env={"HERMES_DASHBOARD": "1"}) == 125
+    assert _run_sh(FINISH, "78", "0", env={"SYNAPSE_DASHBOARD": "1"}) == 125
 
 
 def test_finish_still_restarts_real_crashes_when_enabled():
     """Non-78 exits of an enabled dashboard stay restartable (exit 0) and the
     disabled-slot path keeps its permanent-failure marker."""
-    assert _run_sh(FINISH, "1", "0", env={"HERMES_DASHBOARD": "1"}) == 0
-    assert _run_sh(FINISH, "256", "15", env={"HERMES_DASHBOARD": "yes"}) == 0
-    assert _run_sh(FINISH, "0", "0", env={"HERMES_DASHBOARD": ""}) == 125
+    assert _run_sh(FINISH, "1", "0", env={"SYNAPSE_DASHBOARD": "1"}) == 0
+    assert _run_sh(FINISH, "256", "15", env={"SYNAPSE_DASHBOARD": "yes"}) == 0
+    assert _run_sh(FINISH, "0", "0", env={"SYNAPSE_DASHBOARD": ""}) == 125
 
 
 @pytest.mark.parametrize(
@@ -50,12 +50,12 @@ def test_finish_still_restarts_real_crashes_when_enabled():
     ids=["configuration-refusal-parks", "retryable-refusal-restarts"],
 )
 def test_standalone_dashboard_refusal_exit_reaches_the_s6_slot(monkeypatch, capsys, gaps, status, finish_rc):
-    """`hermes dashboard`'s auth-gate refusal leaves with EX_CONFIG (78) when the configuration
+    """`synapse dashboard`'s auth-gate refusal leaves with EX_CONFIG (78) when the configuration
     decided it, so the shipped finish script parks the slot; a refusal a restart may clear keeps 1
     and stays restartable. A plain SystemExit(<message>) exited 1 either way (#49567)."""
-    from hermes_cli import web_server
-    from hermes_cli.dashboard_auth import clear_providers
-    from hermes_cli.main_dashboard import _start_dashboard_server
+    from synapse_cli import web_server
+    from synapse_cli.dashboard_auth import clear_providers
+    from synapse_cli.main_dashboard import _start_dashboard_server
 
     clear_providers()
     monkeypatch.setattr(web_server, "_sign_in_plugin_load_gaps", lambda: list(gaps))
@@ -69,4 +69,4 @@ def test_standalone_dashboard_refusal_exit_reaches_the_s6_slot(monkeypatch, caps
 
     assert exit_info.value.code == status
     assert "no auth providers" in capsys.readouterr().err
-    assert _run_sh(FINISH, str(exit_info.value.code), "0", env={"HERMES_DASHBOARD": "1"}) == finish_rc
+    assert _run_sh(FINISH, str(exit_info.value.code), "0", env={"SYNAPSE_DASHBOARD": "1"}) == finish_rc

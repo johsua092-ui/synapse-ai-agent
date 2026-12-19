@@ -128,7 +128,7 @@ def bind_engine_host(agent: _Agent, build_stock: Callable[[_Agent], ContextEngin
     engine = agent.context_compressor
     if not _is_engine(engine) or type(engine).bind_host is ContextEngine.bind_host:
         return
-    from hermes_cli.plugin_host import is_hosted_object
+    from synapse_cli.plugin_host import is_hosted_object
 
     agent_ref = weakref.ref(agent)
 

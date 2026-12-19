@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
-"""Regenerate hermes_cli/data/former_config_defaults.json.
+"""Regenerate synapse_cli/data/former_config_defaults.json.
 
-``hermes.config.off_default`` reports the shipped settings a profile's config.yaml holds at a
+``synapse.config.off_default`` reports the shipped settings a profile's config.yaml holds at a
 non-default value. Two kinds of value land in config.yaml without the user choosing them:
 
 * every default of the build that wrote the file: before 98488c4be49e ("prevent save_config from
   materialising schema defaults") ``save_config`` dumped the whole ``DEFAULT_CONFIG``, so a profile
   last saved by such a build carries that build's defaults, including ones that changed since;
-* the values ``cli-config.yaml.example`` seeds (installers, ``hermes doctor --fix``,
-  ``hermes config edit`` copy it in).
+* the values ``cli-config.yaml.example`` seeds (installers, ``synapse doctor --fix``,
+  ``synapse config edit`` copy it in).
 
 This script reads both from every stable tag released without that fix, from the fix's parent
 commit and from the working tree's template, and writes, per current DEFAULT_CONFIG leaf path,
-the values (other than today's default) that Hermes itself once wrote there. The metric treats
+the values (other than today's default) that Synapse itself once wrote there. The metric treats
 those values as "not changed by the user".
 
-Usage: scripts/hermes-python scripts/gen_former_config_defaults.py [--check]
+Usage: scripts/synapse-python scripts/gen_former_config_defaults.py [--check]
 """
 from __future__ import annotations
 
@@ -28,10 +28,10 @@ import tarfile
 import tempfile
 from pathlib import Path
 
-import hermes_yaml as yaml
+import synapse_yaml as yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / "hermes_cli" / "data" / "former_config_defaults.json"
+OUTPUT = ROOT / "synapse_cli" / "data" / "former_config_defaults.json"
 FIX_COMMIT = "98488c4be49e"
 TEMPLATE = "cli-config.yaml.example"
 # Older trees import PyYAML, which is not a dependency any more: give them a ruamel-backed stand-in
@@ -48,7 +48,7 @@ _YAML_STUB = (
 )
 _DUMP = (
     "import json, sys\n"
-    "from hermes_cli.config import DEFAULT_CONFIG\n"
+    "from synapse_cli.config import DEFAULT_CONFIG\n"
     "json.dump(DEFAULT_CONFIG, sys.stdout, default=str)\n"
 )
 
@@ -73,7 +73,7 @@ def _defaults_at(ref: str, scratch: Path) -> dict:
         tar.extractall(tree, filter="data")
     result = subprocess.run(
         [sys.executable, "-c", _DUMP], cwd=tree, capture_output=True, text=True, encoding="utf-8", check=False, timeout=120,
-        env={"PYTHONPATH": f"{tree}:{stub}", "HERMES_HOME": str(scratch / "home"), "PATH": "/usr/bin:/bin"},
+        env={"PYTHONPATH": f"{tree}:{stub}", "SYNAPSE_HOME": str(scratch / "home"), "PATH": "/usr/bin:/bin"},
     )
     if result.returncode != 0:
         raise SystemExit(f"{ref}: DEFAULT_CONFIG did not load:\n{result.stderr[-2000:]}")
@@ -98,7 +98,7 @@ _MISSING = object()
 
 
 def build() -> dict[str, list]:
-    from hermes_cli.observability.shared_metrics_config_off_default import _default_leaves
+    from synapse_cli.observability.shared_metrics_config_off_default import _default_leaves
 
     leaves = _default_leaves()
     sources: list[dict] = [_template_at(None)]

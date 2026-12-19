@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { BUNDLED_LOCALES } from '@/i18n'
 import type { ChatMessage } from '@/lib/chat-messages'
 import { makeSessionInfo } from '@/test/session-info'
-import type { SessionInfo } from '@/types/hermes'
+import type { SessionInfo } from '@/types/synapse'
 
 import { portalBranchCopyFor } from './portal-branch-copy'
 import {

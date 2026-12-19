@@ -18,17 +18,17 @@ def homes(tmp_path, monkeypatch):
     default_home.mkdir(parents=True)
     profile_home.mkdir(parents=True)
 
-    import hermes_constants
+    import synapse_constants
 
     monkeypatch.setattr(
-        hermes_constants, "get_default_hermes_root", lambda: default_home
+        synapse_constants, "get_default_synapse_root", lambda: default_home
     )
     monkeypatch.setattr(pstate, "_profiles_root", lambda: tmp_path / "profiles")
     return default_home, profile_home
 
 
 def _write_config(home: Path, enabled: list) -> None:
-    import hermes_yaml as yaml
+    import synapse_yaml as yaml
 
     config = {"plugins": {"enabled": enabled}} if enabled else {"plugins": {}}
     with (home / "config.yaml").open("w", encoding="utf-8") as f:
@@ -46,7 +46,7 @@ def test_enabled_plugins_ordered_reads_all_homes(homes):
 
 
 def test_only_live_profiles_join_the_dependency_union(homes):
-    from hermes_constants import mark_named_profile_deleted
+    from synapse_constants import mark_named_profile_deleted
 
     default_home, profile_home = homes
     profiles = profile_home.parent
@@ -162,7 +162,7 @@ def test_empty_config_is_an_explicit_empty_selection(homes, content):
     ([], "ghost", False, []),
 ])
 def test_memory_provider_joins_ordered_selection(homes, enabled, provider, exists, expected):
-    import hermes_yaml as yaml
+    import synapse_yaml as yaml
     home, sibling = homes
     if exists:
         (home / "plugins" / provider).mkdir(parents=True)
@@ -194,7 +194,7 @@ def test_member_discovery_uses_real_enabled_config(homes):
 
 def _moved_keys():
     """``(catalog plugin, core-era key)`` for every bundled key that left core on this tree."""
-    from hermes_cli.left_core_migration import LEFT_CORE
+    from synapse_cli.left_core_migration import LEFT_CORE
     from pm import paths
     return [(f.plugin, key) for f in LEFT_CORE if f.plugin_key for key in (f.plugin_key, *f.plugin_names)
             if not (paths.repo_root() / "plugins" / key).is_dir()]
@@ -216,7 +216,7 @@ def test_a_core_era_key_selects_the_catalog_copy_for_its_dependencies(homes, plu
 
 def _moved_spellings():
     """``(catalog plugin, enabled spelling, disabled spelling)``: every pair of one moved plugin's names."""
-    from hermes_cli.left_core_migration import LEFT_CORE
+    from synapse_cli.left_core_migration import LEFT_CORE
     rows = [f for f in LEFT_CORE if f.plugin_key]
     return [(f.plugin, on, off) for f in rows for on in (f.plugin, f.plugin_key, *f.plugin_names)
             for off in (f.plugin, f.plugin_key, *f.plugin_names) if on != off]
@@ -226,7 +226,7 @@ def _moved_spellings():
 def test_a_moved_plugin_disabled_by_another_spelling_adds_no_dependencies(homes, plugin, on, off):
     """The loader keeps a plugin off when ``plugins.disabled`` names it by any of its core-era or catalog names
     (``gate_manifest``), so PM leaves its dependencies out of the build whichever spelling each list uses."""
-    import hermes_yaml as yaml
+    import synapse_yaml as yaml
     from pm.workspace import enabled_member_dirs
     home, _ = homes
     path = home / "plugins" / plugin / "plugin.yaml"
@@ -297,7 +297,7 @@ def test_an_install_in_flight_under_the_catalog_name_counts_for_the_old_key(home
 def test_a_left_core_plugin_disabled_under_either_name_adds_no_dependencies(homes, enabled, disabled):
     """The loader keeps the plugin off, so its pins (Playwright) must not join the union where they could
     block an unrelated install."""
-    import hermes_yaml as yaml
+    import synapse_yaml as yaml
     from pm.workspace import enabled_member_dirs
     home, _ = homes
     plugin = home / "plugins" / "google-meet"
@@ -311,7 +311,7 @@ def test_a_left_core_plugin_disabled_under_either_name_adds_no_dependencies(home
 def test_a_local_plugin_under_an_old_bundled_key_keeps_its_own_dependencies(homes):
     """A home's own ``plugins/google_meet`` is its own plugin to the loader: a disable of the catalog name
     ``google-meet`` does not turn it off, so PM keeps its dependencies too."""
-    import hermes_yaml as yaml
+    import synapse_yaml as yaml
     from pm.workspace import enabled_member_dirs
     home, _ = homes
     local = home / "plugins" / "google_meet"
@@ -326,7 +326,7 @@ def test_a_staged_catalog_update_never_replaces_a_local_plugin_under_the_old_key
     """A staged ``plugins/google-meet`` replaces the tree at its own path. While the home's own
     ``plugins/google_meet`` is what ``google_meet`` selects, the union keeps the local plugin, not the
     staged catalog copy, whether or not ``google-meet`` is disabled."""
-    import hermes_yaml as yaml
+    import synapse_yaml as yaml
     from pm.workspace import enabled_plugin_entries, selected_plugin_dir
     home, _ = homes
     local = home / "plugins" / "google_meet"
@@ -341,7 +341,7 @@ def test_a_staged_catalog_update_never_replaces_a_local_plugin_under_the_old_key
 def test_default_on_model_providers_join_dependency_union_unless_disabled(homes):
     """Regression for #166417 (B): default-on kind: model-provider plugins (flat and nested)
     join PM's workspace union without a plugins.enabled entry, and plugins.disabled excludes them."""
-    import hermes_yaml as yaml
+    import synapse_yaml as yaml
     from pm.workspace import enabled_member_dirs
 
     home, _ = homes
@@ -363,7 +363,7 @@ def test_default_on_model_providers_join_dependency_union_unless_disabled(homes)
 def test_an_exact_key_entry_selects_only_that_copy_for_dependencies(homes):
     """Regression for #166417: ``my-provider`` is the flat copy's exact key; a nested copy declaring the same
     manifest name joins the union only by its own key, on either list."""
-    import hermes_yaml as yaml
+    import synapse_yaml as yaml
     from pm.workspace import enabled_member_dirs
 
     home, _ = homes

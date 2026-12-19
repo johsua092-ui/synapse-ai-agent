@@ -2,9 +2,9 @@
 
 Git-only (outside a repo children share the parent's cwd); local terminal backend only (on
 docker/ssh/modal the host worktree is invisible in the sandbox, so isolation is skipped). One
-worktree per child under ``<repo>/.worktrees/subagent-<id>``, branch ``hermes-subagent/<id>``.
+worktree per child under ``<repo>/.worktrees/subagent-<id>``, branch ``synapse-subagent/<id>``.
 On finish: zero commits AND clean (both probes ok) -> removed; work left behind -> archived to
-``refs/hermes/archive/<tree>`` then removed (``worktrees.archive_dirty``, branch kept so the parent
+``refs/synapse/archive/<tree>`` then removed (``worktrees.archive_dirty``, branch kept so the parent
 can merge it); a failed probe or archive -> kept + flagged.
 """
 
@@ -17,7 +17,7 @@ import uuid
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-from hermes_cli._subprocess_compat import harden_git_argv, noninteractive_git_env
+from synapse_cli._subprocess_compat import harden_git_argv, noninteractive_git_env
 from utils.git import run_git
 
 logger = logging.getLogger(__name__)
@@ -38,7 +38,7 @@ def _run_git(args, cwd: str, timeout: int = _GIT_TIMEOUT, env=None, git: str = "
 def local_backend_active() -> bool:
     """True when the terminal backend is local (worktrees visible to tools)."""
     try:
-        from hermes_cli.config import load_config_readonly
+        from synapse_cli.config import load_config_readonly
 
         backend = (load_config_readonly().get("terminal") or {}).get("backend") or "local"
         return str(backend).strip().lower() in ("", "local")
@@ -78,13 +78,13 @@ def create_subagent_worktree(parent_cwd: Optional[str], subagent_id: Optional[st
     repo_root = resolve_repo_root(parent_cwd)
     if not repo_root:
         return None
-    from hermes_cli.worktree_space import shortfall_summary, worktree_space_shortfall
+    from synapse_cli.worktree_space import shortfall_summary, worktree_space_shortfall
     shortfall = worktree_space_shortfall(repo_root)
     if shortfall is not None:
         logger.warning("subagent worktree: %s The child runs in the parent's directory.", shortfall_summary(shortfall))
         return None
     wt_name = f"subagent-{(subagent_id or uuid.uuid4().hex[:8]).replace('/', '-')}"
-    branch = f"hermes-subagent/{wt_name}"
+    branch = f"synapse-subagent/{wt_name}"
     wt_path = Path(repo_root) / ".worktrees" / wt_name
     try:
         wt_path.parent.mkdir(parents=True, exist_ok=True)
@@ -92,7 +92,7 @@ def create_subagent_worktree(parent_cwd: Optional[str], subagent_id: Optional[st
         base = _run_git(["rev-parse", "HEAD"], cwd=repo_root)
         base_commit = base.stdout.strip() if base.returncode == 0 else ""
         # The checkout runs the repo-named smudge filter; skip isolation when it cannot be neutralized.
-        from hermes_cli._subprocess_compat import workspace_git
+        from synapse_cli._subprocess_compat import workspace_git
         add = workspace_git(repo_root, worktree_add=True)
         if add is None:
             logger.warning("subagent worktree: filter discovery failed; not creating a worktree")
@@ -107,7 +107,7 @@ def create_subagent_worktree(parent_cwd: Optional[str], subagent_id: Optional[st
         logger.warning("subagent worktree: git worktree add failed: %s", result.stderr.strip())
         return None
     logger.info("subagent worktree created: %s (branch %s)", wt_path, branch)
-    from hermes_cli.worktree_registry import record_worktree_repo
+    from synapse_cli.worktree_registry import record_worktree_repo
     record_worktree_repo(repo_root)
     return {"path": str(wt_path), "branch": branch, "repo_root": repo_root, "base_commit": base_commit}
 
@@ -162,7 +162,7 @@ def finalize_subagent_worktree(info: dict[str, str], *, prune: bool = True) -> d
         return mark_worktree_payload_unproven(
             payload, "no base_commit recorded — commit count unmeasurable", unmeasured="commits")
     # The status probe re-hashes files the child touched, which runs repo-named clean filters.
-    from hermes_cli._subprocess_compat import workspace_git
+    from synapse_cli._subprocess_compat import workspace_git
     probe = workspace_git(path)
     if probe is None:
         return mark_worktree_payload_unproven(payload, "filter discovery failed", unmeasured="dirty")
@@ -187,8 +187,8 @@ def finalize_subagent_worktree(info: dict[str, str], *, prune: bool = True) -> d
         return mark_worktree_payload_unproven(payload, "; ".join(failed), unmeasured="/".join(unmeasured))
     if not payload["dirty"]:
         # status trusts skip-worktree / assume-unchanged: edits behind them are invisible to it.
-        from hermes_cli.worktree_archive import ArchiveError
-        from hermes_cli.worktree_retention import hidden_index_edits
+        from synapse_cli.worktree_archive import ArchiveError
+        from synapse_cli.worktree_retention import hidden_index_edits
         try:
             payload["dirty"] = bool(hidden_index_edits(path))
         except (ArchiveError, OSError, subprocess.SubprocessError) as exc:
@@ -198,7 +198,7 @@ def finalize_subagent_worktree(info: dict[str, str], *, prune: bool = True) -> d
     if prune and payload["commits"] == 0 and not payload["dirty"]:
         cwd = info.get("repo_root", "") or path
         try:
-            from hermes_cli.worktree_ops import release_lsp_clients, removal_blocked
+            from synapse_cli.worktree_ops import release_lsp_clients, removal_blocked
             blocked = removal_blocked(path)  # an embedded repo / private ref dies with the tree
             if blocked:
                 payload["note"] = f"Worktree kept at {path}: {blocked[1]}."
@@ -206,7 +206,7 @@ def finalize_subagent_worktree(info: dict[str, str], *, prune: bool = True) -> d
             release_lsp_clients(path)  # the child ran in-process: its language servers are ours
             removed = _run_git(["worktree", "remove", "--force", path], cwd=cwd)
             if removed.returncode == 0:
-                from hermes_cli._subprocess_compat import workspace_git
+                from synapse_cli._subprocess_compat import workspace_git
                 if (guarded := workspace_git(cwd)) is not None:  # `branch -D` runs configured hooks
                     _run_git(["branch", "-D", branch], cwd=cwd, env=guarded[1], git=guarded[0])
                 payload["pruned"] = True
@@ -224,8 +224,8 @@ def _archive_finished_worktree(info: dict[str, str], payload: dict[str, Any]) ->
     The branch is kept (the parent reviews and merges it); the archive also covers uncommitted
     edits. ``worktrees.archive_dirty: false`` or a failed snapshot keeps the tree as before.
     """
-    from hermes_cli.worktree_archive import ArchiveError
-    from hermes_cli.worktree_sweep import archive_then_remove, live_process_pids, sweep_settings
+    from synapse_cli.worktree_archive import ArchiveError
+    from synapse_cli.worktree_sweep import archive_then_remove, live_process_pids, sweep_settings
     settings = sweep_settings()
     if not settings["archive_dirty"]:
         return payload
@@ -247,7 +247,7 @@ def _archive_finished_worktree(info: dict[str, str], payload: dict[str, Any]) ->
     if removed:
         payload["note"] = (f"Worktree archived to {ref} and removed; branch {info.get('branch')} kept. "
                            f"Restore the full tree (including uncommitted edits) with "
-                           f"`hermes worktree restore {ref.rsplit('/', 1)[-1]}`.")
+                           f"`synapse worktree restore {ref.rsplit('/', 1)[-1]}`.")
     else:
         payload["note"] = (f"Worktree archived to {ref} but kept at {path} ({why}); "
                            f"branch {info.get('branch')} kept.")

@@ -9,7 +9,7 @@ maintainer: FindBroadband
 tier: community
 category: tools
 docs_url: https://github.com/FindBroadband/mcp/tree/main/plugins/internet-outage-checker
-requires_hermes: ">=0.21.6"
+requires_synapse: ">=0.21.6"
 readme: true
 platforms: []
 capabilities:

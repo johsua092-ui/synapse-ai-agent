@@ -60,9 +60,9 @@ def secondary(monkeypatch):
     adapter = _PortBinder()
     monkeypatch.setattr(gateway_run, "_profile_runtime_scope", fake_scope)
     monkeypatch.setattr(gateway_run, "_load_gateway_config", dict)
-    monkeypatch.setattr("hermes_cli.env_loader.hydrate_profile_secret_sources", lambda home: {})
-    monkeypatch.setattr("hermes_cli.plugins.discover_plugins", lambda: None)
-    monkeypatch.setattr("hermes_cli.profiles.get_profile_dir", lambda name: Path("/profiles") / name)
+    monkeypatch.setattr("synapse_cli.env_loader.hydrate_profile_secret_sources", lambda home: {})
+    monkeypatch.setattr("synapse_cli.plugins.discover_plugins", lambda: None)
+    monkeypatch.setattr("synapse_cli.profiles.get_profile_dir", lambda name: Path("/profiles") / name)
     monkeypatch.setattr("gateway.config.load_gateway_config", lambda: GatewayConfig(
         multiplex_profiles=True, platforms={Platform("line"): adapter.config}))
     return adapter

@@ -4,11 +4,11 @@ import { useState } from 'react'
 import { MemoryRouter, useLocation } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type * as HermesModule from '@/hermes'
+import type * as SynapseModule from '@/synapse'
 import { I18nProvider } from '@/i18n'
 import { previewInterfaceMode } from '@/store/interface-mode'
 import { stubMenuDomApis } from '@/test/jsdom'
-import type { OAuthProvider } from '@/types/hermes'
+import type { OAuthProvider } from '@/types/synapse'
 
 import type { McpServersController } from '../../mcp/use-mcp-servers'
 import { providerAppCard } from '../data/provider-apps'
@@ -21,8 +21,8 @@ const { DISCONNECT } = vi.hoisted(() => ({
   DISCONNECT: vi.fn(async (..._args: unknown[]) => ({ ok: true, provider: 'openai-codex' }))
 }))
 
-vi.mock('@/hermes', async importOriginal => ({
-  ...(await importOriginal<typeof HermesModule>()),
+vi.mock('@/synapse', async importOriginal => ({
+  ...(await importOriginal<typeof SynapseModule>()),
   disconnectOAuthProvider: (...args: unknown[]) => DISCONNECT(...args)
 }))
 
@@ -31,7 +31,7 @@ const OWNER = { connectionId: 'machine-a', profile: 'work' }
 
 function codexRow(loggedIn: boolean): OAuthProvider {
   return {
-    cli_command: 'hermes auth add openai-codex',
+    cli_command: 'synapse auth add openai-codex',
     docs_url: 'https://platform.openai.com/docs',
     flow: 'device_code',
     id: 'openai-codex',

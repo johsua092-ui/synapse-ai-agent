@@ -14,7 +14,7 @@ import {
 
 test('Ctrl+1..9 in a Webapp browser tab never cancels browser tab switching or opens a new session', async () => {
   await withWebapp('browser-tab-shortcuts', async (sandbox, provider, browser) => {
-    const analystHome = path.join(sandbox.hermesHome, 'profiles', 'analyst')
+    const analystHome = path.join(sandbox.synapseHome, 'profiles', 'analyst')
     writeProviderHome(analystHome, provider.url)
 
     const context = await browser.newContext({ viewport: { width: 1280, height: 860 } })

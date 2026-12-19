@@ -114,7 +114,7 @@ def test_inproc_parsers_cover_errors_coding_cookies_and_missing_yaml(monkeypatch
 def test_write_file_fail_closed_syntax_gate_and_json_constants(tmp_path, monkeypatch):
     monkeypatch.setenv("TERMINAL_ENV", "local")
     monkeypatch.setenv("TERMINAL_CWD", str(tmp_path))
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / ".synapse"))
 
     # Invalid JSON is refused before touching disk; valid JSON lands.
     bad_json = tmp_path / "bad.json"
@@ -211,7 +211,7 @@ def test_linter_check_edge_cases_cat_failure_unusable_and_delta(tmp_path, monkey
 
 @pytest.mark.platforms("posix")
 def test_managed_node_linter_pm_only_timeout_and_missing(tmp_path, monkeypatch):
-    from hermes_constants import with_hermes_node_path
+    from synapse_constants import with_synapse_node_path
 
     # Build a fake PM node bin and a user PATH node bin.
     pm_bin = tmp_path / "pm-bin"
@@ -232,7 +232,7 @@ def test_managed_node_linter_pm_only_timeout_and_missing(tmp_path, monkeypatch):
 
     store = [str(pm_bin)]
     monkeypatch.setattr(
-        "hermes_constants.with_hermes_node_path",
+        "synapse_constants.with_synapse_node_path",
         lambda env: {**env, "PATH": os.pathsep.join(store)},
     )
     ops = ShellFileOperations(LocalEnvironment(cwd=str(tmp_path)), cwd=str(tmp_path))
@@ -249,10 +249,10 @@ def test_managed_node_linter_pm_only_timeout_and_missing(tmp_path, monkeypatch):
         # Missing PM node -> skipped, never falls back to user PATH node.
         store.clear()
         r_miss = ops.linter.check(str(target))
-        assert r_miss.skipped is True and "Hermes-managed Node" in r_miss.message
+        assert r_miss.skipped is True and "Synapse-managed Node" in r_miss.message
 
     # Keep import referenced for type checkers.
-    assert callable(with_hermes_node_path)
+    assert callable(with_synapse_node_path)
 
 
 def test_linter_tsconfig_and_untrusted_workspace_skip(tmp_path):

@@ -5,7 +5,7 @@ all runtime services and signals. This module owns only HTTP resources; it does
 not bootstrap an agent, scheduler, hosted room, or a second gateway.
 
 The native session WebSocket (ticketed ``/api/ws`` — every local CLI/TUI/Desktop session) is served
-without the dashboard app: importing ``hermes_cli.web_server`` (about 690 routes, ~0.6 s) before the
+without the dashboard app: importing ``synapse_cli.web_server`` (about 690 routes, ~0.6 s) before the
 listener bound stalled every cold start and the control socket's identify. The dashboard is mounted
 on its first request (imported off the event loop) or warmed after READY for a supervised gateway
 (``warm_gateway_dashboard``); a gated listener (non-loopback bind, ``webapp.public_url`` on the Webapp's,
@@ -58,7 +58,7 @@ class ListenerAddressError(OSError):
 
 
 class GatewayDashboardMount:
-    """ASGI app that imports and mounts the dashboard (``hermes_cli.web_server.app``) on first use.
+    """ASGI app that imports and mounts the dashboard (``synapse_cli.web_server.app``) on first use.
 
     ``state`` is the listener's boundary state (``bound_host``, ``bound_port``, ``auth_required``,
     ``trusted_public_hosts``, ``gateway_runner``, ``session_authority``) — what the native WebSocket
@@ -116,14 +116,14 @@ class GatewayDashboardMount:
             # The browser-hosted Desktop: its bundle at /, its routes (launch handoff, socket tickets,
             # host terminal) on, and the browser credential kept in the home so tabs survive a restart.
             # The page itself still never carries the credential (the webapp surface withholds it).
-            # Preserve an explicitly provisioned HERMES_DASHBOARD_SESSION_TOKEN so loopback token
+            # Preserve an explicitly provisioned SYNAPSE_DASHBOARD_SESSION_TOKEN so loopback token
             # clients keep working without letting browser sign-out rotate or expose it.
             web.app.state.ui_surface = "webapp"
             web.app.state.web_dist = webapp.dist
             web.app.state.webapp_home = webapp.home
             self._replaced_session_token = web._SESSION_TOKEN
-            if os.environ.get("HERMES_DASHBOARD_SESSION_TOKEN", "").strip():
-                from hermes_cli.web_server_session_token import resolve_session_token
+            if os.environ.get("SYNAPSE_DASHBOARD_SESSION_TOKEN", "").strip():
+                from synapse_cli.web_server_session_token import resolve_session_token
                 web.app.state.provisioned_session_token = resolve_session_token()
             elif hasattr(web.app.state, "provisioned_session_token"):
                 delattr(web.app.state, "provisioned_session_token")
@@ -162,15 +162,15 @@ class GatewayDashboardMount:
             if self._web_import_error is not None:
                 raise RuntimeError(f"dashboard web module unavailable: {self._web_import_error}")
             import importlib
-            # The gateway is never the headless ``hermes serve`` backend: clear an inherited flag
+            # The gateway is never the headless ``synapse serve`` backend: clear an inherited flag
             # before importing ``web_server`` so ``mount_spa()`` never disables the Webapp (#158262).
-            for key in [k for k in os.environ if k.upper() == "HERMES_SERVE_HEADLESS"]:
+            for key in [k for k in os.environ if k.upper() == "SYNAPSE_SERVE_HEADLESS"]:
                 os.environ.pop(key, None)
             try:
                 # import_module, not a sys.modules lookup: the module is listed there while another
                 # thread still runs its body. It returns a loaded module at once and waits for one
                 # that is still importing.
-                web = await asyncio.to_thread(importlib.import_module, "hermes_cli.web_server")
+                web = await asyncio.to_thread(importlib.import_module, "synapse_cli.web_server")
             except (SystemExit, ImportError) as exc:
                 # web_server raises SystemExit when its own deps are missing, and a SystemExit that
                 # escapes an asyncio task re-raises out of the event loop, taking messaging down with
@@ -246,7 +246,7 @@ def _listener_socket(family, kind, proto, port: int, *, dual_stack: bool = False
 
 def _bind_primary(listener, address, companion) -> None:
     if companion:
-        from hermes_platform.host.facts import has_interface_address
+        from synapse_platform.host.facts import has_interface_address
         if not has_interface_address(address[0]):
             raise OSError(errno.EADDRNOTAVAIL, "address not assigned to an interface")
     listener.bind(address)
@@ -268,7 +268,7 @@ def _companion_socket(host: str, port: int, backlog: int) -> socket.socket:
 
 def _listener_public_url(webapp) -> str | None:
     """The public URL the listener answers to: the Webapp's own ``webapp.public_url`` ("" for none),
-    never ``dashboard.public_url``, which describes ``hermes dashboard``. None leaves the listener
+    never ``dashboard.public_url``, which describes ``synapse dashboard``. None leaves the listener
     reading ``dashboard.public_url`` (main's private listener, or a runtime ``--listen`` override
     when ``webapp.public_url`` is unset)."""
     return None if webapp is None else webapp.public_url
@@ -277,15 +277,15 @@ def _listener_public_url(webapp) -> str | None:
 async def start_gateway_api(runner, *, host: str = "127.0.0.1", port: int = 0, webapp=None) -> GatewayAPIHandle:
     global _ACTIVE_RUNNER
     from gateway.webapp_listener import dial_origin, loopback_companion
-    from hermes_cli.web_server_boundary import (
+    from synapse_cli.web_server_boundary import (
         _dashboard_public_hosts, listener_auth_required, public_hosts_engage_gate, public_url_hosts,
         should_require_auth,
     )
-    from hermes_cli.web_server_lifecycle import build_listener_server
+    from synapse_cli.web_server_lifecycle import build_listener_server
 
     # Existing routers/auth helpers share one process-local app. Never rebind it
     # underneath another listener. Each authority is bound to its own profile DB.
-    loaded_web = sys.modules.get("hermes_cli.web_server")
+    loaded_web = sys.modules.get("synapse_cli.web_server")
     # Another thread may still be importing this module, before its app has been assigned.
     loaded_app = getattr(loaded_web, "app", None)
     if _ACTIVE_RUNNER is not None or (
@@ -445,7 +445,7 @@ async def stop_gateway_api(handle: GatewayAPIHandle) -> None:
 def _embedded_chat_enabled() -> bool:
     """``web_server._DASHBOARD_EMBEDDED_CHAT_ENABLED`` without importing the dashboard (always True
     unless a loaded dashboard says otherwise)."""
-    web = sys.modules.get("hermes_cli.web_server")
+    web = sys.modules.get("synapse_cli.web_server")
     return True if web is None else bool(getattr(web, "_DASHBOARD_EMBEDDED_CHAT_ENABLED", True))
 
 
@@ -499,7 +499,7 @@ async def _read_bounded_http_body(scope, receive, limit: int) -> tuple[bytes | N
 
 async def _restart_wait_socket_ticket(runner, scope, receive) -> tuple[bool, Any]:
     from gateway.drain_control import restart_wait_open, restart_wait_socket_ticket
-    from hermes_cli.web_session_sockets import MAX_BATCH_TICKET_BODY_BYTES
+    from synapse_cli.web_session_sockets import MAX_BATCH_TICKET_BODY_BYTES
     if (scope['type'] != 'http' or scope.get('method') != 'POST'
             or scope.get('path') != '/api/webapp/socket-ticket'
             or not restart_wait_open(runner)):
@@ -560,7 +560,7 @@ class GatewayRuntimeAPI:
             # nothing was sent yet: a handler that had closed the upgrade already got its 403 out.
             if not accepted:
                 logger.error('Gateway refused a session WebSocket upgrade from %s %s: %s: %s',
-                             scope.get('hermes.gateway_socket_peer') or scope.get('client'),
+                             scope.get('synapse.gateway_socket_peer') or scope.get('client'),
                              'after its handler had refused it' if started else 'with HTTP 500',
                              type(exc).__name__, exc, exc_info=True)
             raise
@@ -590,7 +590,7 @@ class GatewayRuntimeAPI:
             response = await claim_pool_instance(self.runner, scope, receive)
             return await response(scope, receive, send)
         # Capture before Uvicorn's proxy middleware rewrites scope.client (native grants, both kinds).
-        scope['hermes.gateway_socket_peer'] = scope.get('client')
+        scope['synapse.gateway_socket_peer'] = scope.get('client')
         from gateway.run_idle_exit import attached_client, note_client_activity
         if scope['type'] != 'websocket' or scope['path'] != '/api/ws':
             note_client_activity(self.runner)  # dashboard/API traffic keeps an idle-exit gateway up
@@ -612,7 +612,7 @@ class GatewayRuntimeAPI:
 
         receive = receive_admitted
         from starlette.websockets import WebSocket
-        from hermes_cli.web_server_boundary import (
+        from synapse_cli.web_server_boundary import (
             _gateway_ws_ticket_from_subprotocol, ws_client_reason, ws_host_origin_reason,
         )
         state = getattr(self.web_app, 'state', None)
@@ -627,7 +627,7 @@ class GatewayRuntimeAPI:
                 # Let a Webapp tab's ticket reach its normal upgrade gate during restart wait: only a
                 # surface that mints browser tickets redeems one there (elsewhere the loopback gate
                 # takes ``?token=``).
-                from hermes_cli.web_server_surface import policy
+                from synapse_cli.web_server_surface import policy
                 admitted_in_wait = (reason == 'ok' and 'internal' not in ws.query_params
                                     and policy(state).gateway_ticket
                                     and restart_wait_open(self.runner))
@@ -672,7 +672,7 @@ class GatewayRuntimeAPI:
             await ws.close(code=4403)
             return
         # The ticket names the served profile; this connection binds to that home's authority.
-        scope['hermes.session_authority'] = authority
+        scope['synapse.session_authority'] = authority
         from gateway.runtime_bootstrap import DASHBOARD_LOGIN
         from gateway.session_contract import CANONICAL_GATEWAY_PROTOCOL
         from gateway.session_authorities import owner_scope

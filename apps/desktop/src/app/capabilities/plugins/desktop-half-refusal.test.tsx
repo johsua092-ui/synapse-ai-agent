@@ -27,7 +27,7 @@ it("names a refused update of the app's copy in the detail sheet, and nothing wh
     published: [],
     refused: [{ name: 'xpanel', reason: 'desktop/escape is a link' }]
   }))
-  vi.stubGlobal('hermesDesktop', { reconcileDesktopPluginsReport: report })
+  vi.stubGlobal('synapseDesktop', { reconcileDesktopPluginsReport: report })
 
   render(<DesktopHalfRefusalNotice desktop={record} />)
 
@@ -46,7 +46,7 @@ it("names a refused update of the app's copy in the detail sheet, and nothing wh
 
 it('asks again when an update moves the package while the sheet stays open', async () => {
   const report = vi.fn(async () => ({ published: [], refused: [] as { name: string; reason: string }[] }))
-  vi.stubGlobal('hermesDesktop', { reconcileDesktopPluginsReport: report })
+  vi.stubGlobal('synapseDesktop', { reconcileDesktopPluginsReport: report })
   const agent = {
     has_desktop_half: true,
     key: 'xpanel',
@@ -69,7 +69,7 @@ it('asks again when an update moves the package while the sheet stays open', asy
 it('withholds "Use vX in the app" for the refused package, and still offers another agent\'s', async () => {
   const refused = { name: 'xpanel', profile: 'work', reason: 'desktop/escape is a link' }
   const report = vi.fn(async () => ({ published: [], refused: [refused] }))
-  vi.stubGlobal('hermesDesktop', { adoptDesktopHalf: vi.fn(), reconcileDesktopPluginsReport: report })
+  vi.stubGlobal('synapseDesktop', { adoptDesktopHalf: vi.fn(), reconcileDesktopPluginsReport: report })
   const row = (version: string) =>
     ({ has_desktop_half: true, key: 'xpanel', name: 'xpanel', status: 'enabled', version }) as AgentPluginRow
 
@@ -84,7 +84,7 @@ it('withholds "Use vX in the app" for the refused package, and still offers anot
   // The default agent's v1.0.0 was not refused, so switching to it stays on offer.
   cleanup()
   render(
-    <DesktopHalfMismatchNotice agent={row('1.0.0')} agentLabel="Hermes (default)" desktop={record} profile="default" />
+    <DesktopHalfMismatchNotice agent={row('1.0.0')} agentLabel="Synapse (default)" desktop={record} profile="default" />
   )
   await vi.waitFor(() => expect(report).toHaveBeenCalledTimes(2))
   expect((screen.getByRole('button', { name: 'Use v1.0.0 in the app' }) as HTMLButtonElement).disabled).toBe(false)
@@ -93,14 +93,14 @@ it('withholds "Use vX in the app" for the refused package, and still offers anot
 it('asks one reconcile for every notice on a page, and none for a row with nothing to act on', async () => {
   let finish: (value: { published: string[]; refused: [] }) => void = () => undefined
   const report = vi.fn(() => new Promise<{ published: string[]; refused: [] }>(resolve => (finish = resolve)))
-  vi.stubGlobal('hermesDesktop', { adoptDesktopHalf: vi.fn(), reconcileDesktopPluginsReport: report })
+  vi.stubGlobal('synapseDesktop', { adoptDesktopHalf: vi.fn(), reconcileDesktopPluginsReport: report })
   const row = (version: string) =>
     ({ has_desktop_half: true, key: 'xpanel', name: 'xpanel', status: 'enabled', version }) as AgentPluginRow
 
   render(
     <>
       <DesktopHalfMismatchNotice agent={row('2.1.0')} agentLabel="work" desktop={record} profile="work" />
-      <DesktopHalfMismatchNotice agent={row('2.0.0')} agentLabel="Hermes" desktop={record} profile="default" />
+      <DesktopHalfMismatchNotice agent={row('2.0.0')} agentLabel="Synapse" desktop={record} profile="default" />
       <DesktopHalfRefusalNotice agent={row('2.1.0')} desktop={record} />
     </>
   )

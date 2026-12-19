@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 from typing import Iterable, Optional, Sequence
 
-_DEFAULT_WAKE = "Hermes"
+_DEFAULT_WAKE = "Synapse"
 _LEADING_SOFT = r"(?:hey|ok|okay|yo)\s+"
 
 
@@ -32,7 +32,7 @@ def normalize_wake_names(names: Optional[Iterable[str]]) -> list[str]:
 
 
 def default_wake_names(*extra: str) -> list[str]:
-    """Bot display name (and its first token) plus Hermes."""
+    """Bot display name (and its first token) plus Synapse."""
     names: list[str] = []
     for item in extra:
         if item:

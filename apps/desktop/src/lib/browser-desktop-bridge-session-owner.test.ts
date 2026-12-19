@@ -6,7 +6,7 @@ import { clearWebappSession, seedWebappSession } from '@/test/webapp-session'
 
 import { installBrowserDesktopBridge } from './browser-desktop-bridge'
 
-type ServedWindow = Window & { __HERMES_DASHBOARD_PROFILE__?: string; hermesDesktop?: Window['hermesDesktop'] }
+type ServedWindow = Window & { __SYNAPSE_DASHBOARD_PROFILE__?: string; synapseDesktop?: Window['synapseDesktop'] }
 
 const win = window as unknown as ServedWindow
 
@@ -31,10 +31,10 @@ function stubGateway() {
 }
 
 afterEach(() => {
-  delete win.__HERMES_DASHBOARD_PROFILE__
+  delete win.__SYNAPSE_DASHBOARD_PROFILE__
   clearWebappSession()
-  Reflect.deleteProperty(win, 'hermesDesktop')
-  document.documentElement.removeAttribute('data-hermes-desktop-host')
+  Reflect.deleteProperty(win, 'synapseDesktop')
+  document.documentElement.removeAttribute('data-synapse-desktop-host')
   $connection.set(null)
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
@@ -43,10 +43,10 @@ afterEach(() => {
 describe('session rows a Webapp tab lists', () => {
   it('name the serving gateway as their owner, as the tab sockets and new chats do', async () => {
     stubGateway()
-    win.__HERMES_DASHBOARD_PROFILE__ = 'default'
+    win.__SYNAPSE_DASHBOARD_PROFILE__ = 'default'
     seedWebappSession('served-token')
     expect(installBrowserDesktopBridge()).toBe(true)
-    const api = win.hermesDesktop!.api
+    const api = win.synapseDesktop!.api
 
     const all = await api<{ sessions: { connection_id?: string }[] }>({ path: '/api/profiles/sessions?limit=40' })
     expect(all.sessions.map(session => session.connection_id)).toEqual(['local', 'local'])
@@ -101,11 +101,11 @@ describe('session rows a Webapp tab lists', () => {
     })
 
     vi.stubGlobal('fetch', fetchMock)
-    win.__HERMES_DASHBOARD_PROFILE__ = 'default'
+    win.__SYNAPSE_DASHBOARD_PROFILE__ = 'default'
     seedWebappSession('served-token')
     expect(installBrowserDesktopBridge()).toBe(true)
 
-    const result = await win.hermesDesktop!.getGatewayWsUrlFor!({ connectionId: 'mini', profile: 'Reviewer' })
+    const result = await win.synapseDesktop!.getGatewayWsUrlFor!({ connectionId: 'mini', profile: 'Reviewer' })
     expect(result).toMatchObject({ ok: true })
     const wsUrl = typeof result === 'string' ? result : result.ok ? result.wsUrl : ''
     expect(wsUrl).toContain('/api/relay/mini/api/ws?')
@@ -113,7 +113,7 @@ describe('session rows a Webapp tab lists', () => {
     expect(wsUrl).toContain('relay_ticket=relay-ticket')
 
     await expect(
-      win.hermesDesktop!.getGatewayWsUrlFor!({ connectionId: 'missing-host', profile: 'Reviewer' })
+      win.synapseDesktop!.getGatewayWsUrlFor!({ connectionId: 'missing-host', profile: 'Reviewer' })
     ).resolves.toMatchObject({
       error: 'No connection with id "missing-host"',
       ok: false

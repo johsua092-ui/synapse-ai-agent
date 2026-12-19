@@ -1346,8 +1346,8 @@
      "enabled": true
     },
     "tags": [
-     "product=hermes-agent",
-     "client=hermes-client-v<VERSION>"
+     "product=synapse-agent",
+     "client=synapse-client-v<VERSION>"
     ]
    },
    "messages": [
@@ -1410,8 +1410,8 @@
   "off": {
    "extra_body": {
     "tags": [
-     "product=hermes-agent",
-     "client=hermes-client-v<VERSION>"
+     "product=synapse-agent",
+     "client=synapse-client-v<VERSION>"
     ]
    },
    "messages": [
@@ -1474,8 +1474,8 @@
   "unset": {
    "extra_body": {
     "tags": [
-     "product=hermes-agent",
-     "client=hermes-client-v<VERSION>"
+     "product=synapse-agent",
+     "client=synapse-client-v<VERSION>"
     ]
    },
    "messages": [

@@ -14,7 +14,7 @@ import pytest
 
 from agent.agent_runtime_helpers import recover_with_credential_pool
 from agent.credential_pool import DEAD_MANUAL_PRUNE_TTL_SECONDS, STATUS_DEAD, CredentialPool, PooledCredential
-from hermes_constants import get_hermes_home
+from synapse_constants import get_synapse_home
 
 _AZURE = "https://res.cognitiveservices.azure.com/openai/v1"
 _PUBLIC = "https://api.openai.com/v1"
@@ -76,7 +76,7 @@ def test_first_long_429_does_not_write_the_store_to_prune_a_dead_sibling():
         agent, status_code=429, has_retried_429=False, error_context={"reset_at": now + 600},
     )
 
-    assert not (get_hermes_home() / "auth.json").exists()
+    assert not (get_synapse_home() / "auth.json").exists()
 
 
 def test_rotation_on_mixed_pool_never_rebinds_to_an_entry_for_another_endpoint():

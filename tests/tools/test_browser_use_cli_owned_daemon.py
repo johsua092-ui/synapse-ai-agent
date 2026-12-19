@@ -1,7 +1,7 @@
-"""Browser Use harness daemons die with the Hermes process that drove them.
+"""Browser Use harness daemons die with the Synapse process that drove them.
 
 The harness detaches its daemon on purpose (``start_new_session``) so a session persists across
-``browser_exec`` calls; that also made it outlive a SIGKILLed / OOM-killed Hermes forever (#121095).
+``browser_exec`` calls; that also made it outlive a SIGKILLed / OOM-killed Synapse forever (#121095).
 browser_exec now hands the daemon's process group to the per-process owner-death supervisor. These
 tests drive the real registration seam against a real detached stand-in daemon.
 """
@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli import process_identity
+from synapse_cli import process_identity
 from tests.waiting import wait_until
 from tools import browser_use_cli
 
@@ -164,7 +164,7 @@ _PUBLISHING_DAEMON = (  # publishes its own pid file from inside the running mod
 
 
 def _start_owner(tmp_path: Path, daemon_body: str, ready_s: float) -> tuple[subprocess.Popen, int]:
-    """A Hermes stand-in that starts a detached harness daemon and owns it once the daemon is ready;
+    """A Synapse stand-in that starts a detached harness daemon and owns it once the daemon is ready;
     returns the owner and the daemon pid. The pid comes first, so the test can reap the daemon
     whatever happens next. Readiness is the daemon's own pid file plus the real identity check
     passing: before its exec the daemon's argv reads empty and there is nothing to own yet. A setup
@@ -195,7 +195,7 @@ def _start_owner(tmp_path: Path, daemon_body: str, ready_s: float) -> tuple[subp
         "print('owned', flush=True)\n"
         "time.sleep(300)\n"
     )
-    env = dict(os.environ, HERMES_HOME=str(tmp_path / "home"), PYTHONPATH=str(Path(__file__).resolve().parents[2]))
+    env = dict(os.environ, SYNAPSE_HOME=str(tmp_path / "home"), PYTHONPATH=str(Path(__file__).resolve().parents[2]))
     owner = subprocess.Popen([sys.executable, "-c", owner_src], env=env, stdin=subprocess.DEVNULL,
                              stdout=subprocess.PIPE, text=True)
     try:
@@ -227,7 +227,7 @@ def test_a_sigkilled_owner_takes_its_harness_daemon_with_it(tmp_path):
         owner.kill()
         owner.wait(timeout=10)
         wait_until(lambda: not _group_alive(daemon_pid), timeout=15,
-                   what="the harness daemon to die with the kill -9'd Hermes process that drove it")
+                   what="the harness daemon to die with the kill -9'd Synapse process that drove it")
     finally:
         _reap(owner, daemon_pid)
 
@@ -244,9 +244,9 @@ def test_a_daemon_that_never_becomes_ownable_is_reaped_by_the_failed_setup(tmp_p
         _reap(owner, daemon_pid)
 
 
-def test_a_daemon_another_live_hermes_started_on_the_same_name_is_never_registered(tmp_path, registered):
-    """Two Hermes processes on the default BU_NAME read the same bu-default.pid. The daemon belongs
-    to the one whose CLI started it: the other must not hand it to its supervisor, or that Hermes
+def test_a_daemon_another_live_synapse_started_on_the_same_name_is_never_registered(tmp_path, registered):
+    """Two Synapse processes on the default BU_NAME read the same bu-default.pid. The daemon belongs
+    to the one whose CLI started it: the other must not hand it to its supervisor, or that Synapse
     dying would kill a browser session the first still uses."""
     pkg = tmp_path / "pkgroot" / "browser_harness"
     pkg.mkdir(parents=True)
@@ -254,12 +254,12 @@ def test_a_daemon_another_live_hermes_started_on_the_same_name_is_never_register
     (pkg / "daemon.py").write_text("import time\ntime.sleep(300)\n", encoding="utf-8")
     runtime = tmp_path / "runtime"
     runtime.mkdir()
-    other_hermes = subprocess.Popen([sys.executable, "-c", "import sys; sys.stdin.read()"], stdin=subprocess.PIPE)
+    other_synapse = subprocess.Popen([sys.executable, "-c", "import sys; sys.stdin.read()"], stdin=subprocess.PIPE)
     daemon = None
     try:
         tag = process_identity.spawn_env("browser-harness-daemon")
         tag[process_identity.SPAWN_ENV_VAR] = tag[process_identity.SPAWN_ENV_VAR].replace(
-            f":{os.getpid()}:", f":{other_hermes.pid}:")
+            f":{os.getpid()}:", f":{other_synapse.pid}:")
         daemon = _spawn_daemon(tmp_path, tag)
         _publish(runtime, "bu-default", daemon.pid)
         # The in-call check stops too, instead of re-checking a daemon that is never ours every tick.
@@ -269,13 +269,13 @@ def test_a_daemon_another_live_hermes_started_on_the_same_name_is_never_register
         if daemon is not None:
             daemon.kill()
             daemon.wait(timeout=10)
-        other_hermes.stdin.close()
-        other_hermes.wait(timeout=10)
+        other_synapse.stdin.close()
+        other_synapse.wait(timeout=10)
 
 
 def test_a_long_first_browser_exec_owns_its_daemon_before_the_call_returns(monkeypatch):
     """The first call starts the daemon and may run for minutes (navigation, user code). Its daemon
-    must reach the supervisor during the call, or a Hermes killed mid-call leaves it running."""
+    must reach the supervisor during the call, or a Synapse killed mid-call leaves it running."""
     import threading
 
     owned_during_call = threading.Event()

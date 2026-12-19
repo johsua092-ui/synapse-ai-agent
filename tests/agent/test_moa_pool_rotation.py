@@ -68,7 +68,7 @@ def _provider(status):
 @pytest.fixture
 def pool_home(tmp_path, monkeypatch):
     """A profile whose ``opencode-go`` pool holds keys A then B (fill_first)."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     monkeypatch.delenv("OPENCODE_GO_API_KEY", raising=False)
     monkeypatch.setattr(moa_loop, "_runtime_cache", {})
 

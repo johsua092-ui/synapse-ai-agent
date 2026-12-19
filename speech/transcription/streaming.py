@@ -462,7 +462,7 @@ _STREAMING_STT_MODES: dict[str, tuple[bool, bool]] = {
 
 def _streaming_stt_mode(voice_config: Optional[dict[str, Any]]) -> str:
     if voice_config is None:
-        from hermes_cli.config import load_config
+        from synapse_cli.config import load_config
         voice_config = load_config().get("voice") or {}
     raw = voice_config.get("streaming_stt", "auto") if isinstance(voice_config, dict) else "auto"
     # YAML 1.1 reads a bare on/off as a boolean.
@@ -505,7 +505,7 @@ def _builtin_session(provider: str, stt_config: dict[str, Any], language: Option
         model = str(section.get("streaming_model") or DEFAULT_OPENAI_STREAMING_MODEL)
         return OpenAIRealtimeSession(creds[0], creds[1], model, language, prompt, on_partial)
     if provider == "xai":
-        from hermes_cli.config import get_env_value
+        from synapse_cli.config import get_env_value
         api_key = str(get_env_value("XAI_API_KEY") or "").strip()  # API key only, like the Desktop wire
         if not api_key:
             return None

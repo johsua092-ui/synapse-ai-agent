@@ -60,11 +60,11 @@ def test_reload_mcp_always_whose_opt_out_did_not_land_does_not_claim_it(reload_s
     from agent.i18n import t
 
     _write_config(servers=reload_session.servers, confirm=True)
-    monkeypatch.setenv("HERMES_IGNORE_USER_CONFIG", "1")
+    monkeypatch.setenv("SYNAPSE_IGNORE_USER_CONFIG", "1")
 
     response = _slash(reload_session.sid, "/reload mcp always")
 
-    monkeypatch.delenv("HERMES_IGNORE_USER_CONFIG")
+    monkeypatch.delenv("SYNAPSE_IGNORE_USER_CONFIG")
     assert _config()["approvals"]["mcp_reload_confirm"] is True
     assert t("gateway.reload_mcp.always_followup") not in response["result"]["output"]
     assert t("gateway.reload_mcp.always_save_failed") in response["result"]["output"]

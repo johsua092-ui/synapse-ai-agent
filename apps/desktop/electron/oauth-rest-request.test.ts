@@ -167,7 +167,7 @@ test('failed foreground re-login returns the original gate refusal without retry
   expect(retries).toBe(0)
 })
 
-test('a Hermes Cloud agent gate 401 never clears cookies or opens a cookie login, even in the foreground', async () => {
+test('a Synapse Cloud agent gate 401 never clears cookies or opens a cookie login, even in the foreground', async () => {
   const refusal = GATE_401()
   const actions: string[] = []
 

@@ -1,7 +1,7 @@
-"""A remapped UID (PUID / HERMES_UID) must not cost a walk of the whole data volume on every boot.
+"""A remapped UID (PUID / SYNAPSE_UID) must not cost a walk of the whole data volume on every boot.
 
-The image's passwd always starts hermes at UID 10000, so every container start with PUID set remaps
-it. ``usermod -u`` re-owned every file under the hermes passwd home, which is /opt/data, each time:
+The image's passwd always starts synapse at UID 10000, so every container start with PUID set remaps
+it. ``usermod -u`` re-owned every file under the synapse passwd home, which is /opt/data, each time:
 on a big volume that walk was the whole startup (~35 min on a TrueNAS ixVolume). The old UID's
 files are now re-owned until a walk to the new UID completes, which the volume records explicitly;
 the data root's own owner is never taken as proof the walk ran.
@@ -16,12 +16,12 @@ import pytest
 
 _REMAP = ("PUID=1000", "PGID=1000")
 _OWNERS = ("stat -c '%n %u' /opt/data /opt/data/config.yaml /opt/data/projects/notes.txt "
-           "/opt/data/projects/host.txt; getent passwd hermes | cut -d: -f6")
+           "/opt/data/projects/host.txt; getent passwd synapse | cut -d: -f6")
 
 
 @pytest.fixture
 def volume() -> Iterator[str]:
-    name = f"hermes-test-uid-walk-{uuid.uuid4().hex[:10]}"
+    name = f"synapse-test-uid-walk-{uuid.uuid4().hex[:10]}"
     yield name
     # A timed-out `docker run` leaves its container running with the volume mounted: remove those first.
     users = subprocess.run(["docker", "ps", "-aq", "--filter", f"volume={name}"],
@@ -111,7 +111,7 @@ def test_a_restarted_container_still_reowns_what_its_record_does_not_cover(built
         _plant(built_image, volume, "/opt/data/projects/old", 1000)
         assert _start(name)[-2:] == ["1000", "writable"]  # the first start remaps and records the re-own
         _plant(built_image, volume, "/opt/data/projects/old", 10000)
-        _run(built_image, volume, "-c", "rm /opt/data/.hermes-uid-remap", root_shell=True)
+        _run(built_image, volume, "-c", "rm /opt/data/.synapse-uid-remap", root_shell=True)
 
         assert _start(name)[-2:] == ["1000", "writable"]
     finally:
@@ -120,7 +120,7 @@ def test_a_restarted_container_still_reowns_what_its_record_does_not_cover(built
 
 def test_a_fifo_at_the_record_path_does_not_hang_the_boot(built_image: str, volume: str) -> None:
     _run(built_image, volume, "true", env=_REMAP)
-    _run(built_image, volume, "-c", "rm /opt/data/.hermes-uid-remap && mkfifo /opt/data/.hermes-uid-remap", root_shell=True)
+    _run(built_image, volume, "-c", "rm /opt/data/.synapse-uid-remap && mkfifo /opt/data/.synapse-uid-remap", root_shell=True)
     _plant(built_image, volume, "/opt/data/projects/old", 10000)
 
     assert _writable(built_image, volume, "/opt/data/projects/old") == ["1000", "writable"]

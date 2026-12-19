@@ -11,7 +11,7 @@ from .base import JsonValue, Params, Payload, Result, WireEnum
 
 class OpenModel(Result):
     """A result/payload row whose known fields are typed but which the producer may extend
-    (the closed set is owned elsewhere: hermes_state rows, provider inventories)."""
+    (the closed set is owned elsewhere: synapse_state rows, provider inventories)."""
 
     model_config = Result.model_config | {"extra": "allow"}
 
@@ -80,7 +80,7 @@ class SessionLiveInfo(OpenModel):
     provider: str = ""
     reasoning_effort: str = ""
     # The level the route's entry clamp actually sends for ``reasoning_effort`` ("" when unset/none;
-    # equal when verbatim). Lets clients label a clamped Hermes step ("ultra sends max on this route").
+    # equal when verbatim). Lets clients label a clamped Synapse step ("ultra sends max on this route").
     reasoning_effort_wire: str = ""
     service_tier: str = ""
     fast: bool = False
@@ -111,7 +111,7 @@ class SessionLiveInfo(OpenModel):
 
 
 class StoredSessionRow(OpenModel):
-    """One ``sessions`` row as ``hermes_state`` lists it (``session.list`` / ``session.info`` rows /
+    """One ``sessions`` row as ``synapse_state`` lists it (``session.list`` / ``session.info`` rows /
     ``sessions.changed``)."""
 
     id: str
@@ -238,7 +238,7 @@ class VoiceAside(Params):
     """Words the client heard said aloud to a voice chat (``session.steer`` / ``session.redirect`` /
     ``prompt.submit``; agent/voice_turn_route.py ``VOICE_ASIDE_MODES``). ``mode``: ``live`` when a live
     voice (GPT-Live, Grok, Gemini Live) already answered the user aloud, ``chained`` for standard Voice
-    Chat, where Hermes still owes the spoken answer."""
+    Chat, where Synapse still owes the spoken answer."""
 
     spoken: bool
     mode: Literal["live", "chained"] | None = None
@@ -311,7 +311,7 @@ class PlanUsageGauge(Result):
 
 
 class PlanUsage(Result):
-    """``hermes_cli/model_picker_usage.py::PickerUsage.to_payload`` — usage-window plan chrome."""
+    """``synapse_cli/model_picker_usage.py::PickerUsage.to_payload`` — usage-window plan chrome."""
 
     kind: str
     plan: str | None = None

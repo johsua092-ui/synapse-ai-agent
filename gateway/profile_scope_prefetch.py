@@ -26,8 +26,8 @@ from pathlib import Path
 from typing import Any, Iterable, Optional
 
 from agent.prepared_scopes import prepared_for, remember_prepared, scope_generation
-from hermes_cli.config_backend import ConfigBackendUnavailable
-from hermes_constants import hermes_home_key
+from synapse_cli.config_backend import ConfigBackendUnavailable
+from synapse_constants import synapse_home_key
 
 logger = logging.getLogger("gateway.run")
 # Per home key: (secrets, terminal policy) of the newest scope prepared or bound ready for it, and the
@@ -44,7 +44,7 @@ def _clear_last_prepared(profile_home: Any) -> None:
     """Drop any cached fallback policy for *profile_home* and bump its epoch so an older in-flight
     preparation cannot repopulate it out of order. Best-effort on un-keyable paths."""
     with contextlib.suppress(Exception):
-        key = hermes_home_key(Path(profile_home))
+        key = synapse_home_key(Path(profile_home))
         with _LAST_LOCK:
             _LAST_PREPARED.pop(key, None)
             _LAST_EPOCH[key] = _LAST_EPOCH.get(key, 0) + 1
@@ -65,7 +65,7 @@ async def prepare_profile_scope(profile_home: Path, *, fresh: bool = False) -> t
         prepared = None if fresh else prepared_for(profile_home)
         if prepared is not None:
             return (*prepared, generation)
-        key = hermes_home_key(profile_home)
+        key = synapse_home_key(profile_home)
         with _LAST_LOCK:
             epoch = _LAST_EPOCH.get(key, 0)
         prepared = await asyncio.to_thread(
@@ -81,12 +81,12 @@ async def prepare_profile_scope(profile_home: Path, *, fresh: bool = False) -> t
 
 def _last_prepared(profile_home: Path) -> Optional[tuple]:
     with _LAST_LOCK:
-        return _LAST_PREPARED.get(hermes_home_key(profile_home))
+        return _LAST_PREPARED.get(synapse_home_key(profile_home))
 
 
 def _refresh_off_loop(profile_home: Path) -> asyncio.Task:
     """The off-loop preparation of *profile_home* in flight, started if none is."""
-    key = hermes_home_key(profile_home)
+    key = synapse_home_key(profile_home)
 
     async def _run_refresh() -> None:
         # Contain ConfigBackendUnavailable (SystemExit) inside the task so it never terminates the
@@ -139,9 +139,9 @@ def authorization_scope(profile_home: Path, *, hydrate_secrets: bool = True, sna
     :func:`authorize_under` for when each is the answer. Every bind of loaded policy records it, unless a
     failure invalidated the home meanwhile (its epoch moved)."""
     from gateway.run import _profile_runtime_scope
-    from hermes_scope import current_state
+    from synapse_scope import current_state
     home = Path(profile_home)
-    key = hermes_home_key(home)
+    key = synapse_home_key(home)
     with _LAST_LOCK:
         epoch = _LAST_EPOCH.get(key, 0)
     ready = authorization_scope_ready(home)
@@ -192,7 +192,7 @@ def authorization_scope_ready(profile_home: Any) -> bool:
     enclosing body, or loaded (or needing no pull) in the loader."""
     if profile_home is None or not _on_loop():
         return True
-    from hermes_cli.env_loader import secret_sources_ready
+    from synapse_cli.env_loader import secret_sources_ready
     home = Path(profile_home)
     return prepared_for(home) is not None or secret_sources_ready(home)
 

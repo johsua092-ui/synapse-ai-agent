@@ -15,7 +15,7 @@ from scripts.releases import lanes as lane_set, stable, waiver, workflow_jobs
 from scripts.releases.versioning import tag_record
 from tests.scripts.test_release_entrypoint import _claim, git, source as source  # noqa: PLC0414 -- the self-alias is load-bearing: it suppresses F811 for the pytest fixture parameter shadowing this import
 
-LEG = "Install and update E2E / windows: installer-script -> hermes-update (v0.22.0 -> HEAD) / e2e"
+LEG = "Install and update E2E / windows: installer-script -> synapse-update (v0.22.0 -> HEAD) / e2e"
 GATE = "Install and update E2E / Source matrix gate"
 # The live-system guard refuses a child argv holding the word "update" (as the install-e2e
 # caller's name does), so the git-backed waive test waives a CI job instead.
@@ -54,7 +54,7 @@ def _gate(tmp_path, results: dict, waivers: list[dict] | None, *, commit: str = 
     needs = {name: {"result": results.get(name, "success")} for name in REQUIRED}
     env = {"RELEASE_NEEDS": json.dumps(needs), "LANES": json.dumps(lane_set.flags(lane_set.DEFAULT)),
            "POLICY": "stable", "GITHUB_STEP_SUMMARY": str(tmp_path / "summary.md"),
-           "GITHUB_REPOSITORY": "example/hermes-agent", "GITHUB_RUN_ID": str(RUN_ID), "RELEASE_COMMIT": COMMIT,
+           "GITHUB_REPOSITORY": "example/synapse-agent", "GITHUB_RUN_ID": str(RUN_ID), "RELEASE_COMMIT": COMMIT,
            **({"RELEASE_CLAIM_TAG": "rc.1-v0.22.1"} if waivers is not None else {})}
 
     def no_lookup(argv):
@@ -83,7 +83,7 @@ def test_a_red_test_leg_is_auto_waived_and_a_red_build_still_blocks(tmp_path):
     with pytest.raises(ValueError, match="candidates-win32-x64=failure"):
         _gate(tmp_path, {"install-e2e": "failure", "candidates-win32-x64": "failure"}, [_waiver()])
     # A rerun turned a sibling leg red: it is auto-waived too, and listed.
-    sibling = "Install and update E2E / linux: installer-script -> hermes-update (v0.22.0 -> HEAD) / install & update"
+    sibling = "Install and update E2E / linux: installer-script -> synapse-update (v0.22.0 -> HEAD) / install & update"
     _gate(tmp_path, {"install-e2e": "failure"}, [_waiver()], failed=(LEG, sibling))
     assert sibling in (tmp_path / "summary.md").read_text()
     # A waiver tag that is not on the claim's commit is refused, not trusted.
@@ -99,7 +99,7 @@ def _source_legs(result: str) -> dict[str, str]:
 
 def test_waive_refuses_a_build_job_and_a_green_or_absent_job():
     jobs = [{"name": LEG, "conclusion": "failure"},
-            {"name": "Install and update E2E / linux: installer-script -> hermes-update (v0.22.0 -> HEAD) / install & update",
+            {"name": "Install and update E2E / linux: installer-script -> synapse-update (v0.22.0 -> HEAD) / install & update",
              "conclusion": "failure"},
             {"name": CI_JOB, "conclusion": "success"},
             {"name": "Build signed release candidates (win32-x64) / bundled win32-x64 (sign)", "conclusion": "failure"},
@@ -144,7 +144,7 @@ def test_waive_records_the_waiver_on_the_finished_attempt_then_reruns_its_failed
     _claim(source, "0.22.1", commit)
     jobs = [{"name": CI_JOB, "conclusion": "failure"}, {"name": "Stable release is green", "conclusion": "failure"}]
     executed = []
-    arguments = {"repo": source, "remote": "origin", "repository": "example/hermes-agent",
+    arguments = {"repo": source, "remote": "origin", "repository": "example/synapse-agent",
                  "execute": executed.append}
     running, _calls = _inspect_for("in_progress", jobs)
     with pytest.raises(ReleaseRefused, match="waive only after it has finished"):
@@ -161,7 +161,7 @@ def test_waive_records_the_waiver_on_the_finished_attempt_then_reruns_its_failed
     record = tag_record(git(source, "tag", "-l", "waived-rc.1-v0.22.1-1", "--format=%(contents)"))
     assert record == {**_waiver(jobs={"ci": [CI_JOB]}), "runAttempt": 3}
     assert "refs/tags/waived-rc.1-v0.22.1-1" in git(source, "ls-remote", "origin", "refs/tags/*")
-    assert executed == [["gh", "run", "rerun", str(RUN_ID), "--failed", "--repo", "example/hermes-agent"]]
+    assert executed == [["gh", "run", "rerun", str(RUN_ID), "--failed", "--repo", "example/synapse-agent"]]
     # A second waiver is a new record, never a rewrite of the first.
     assert waive("0.22.1", [CI_JOB], "again", inspect=finished, **arguments)["waiver"] == "waived-rc.1-v0.22.1-2"
 
@@ -177,7 +177,7 @@ def test_the_published_notes_end_with_each_waived_job_once(tmp_path):
         return json.dumps(body)
 
     for _pass in range(2):  # a publication pass that is retried edits the same draft again
-        stable.edit_draft_release("example/hermes-agent", 42, "v0.22.1", COMMIT, waivers=[_waiver()],
+        stable.edit_draft_release("example/synapse-agent", 42, "v0.22.1", COMMIT, waivers=[_waiver()],
                                   auto_waived=[CI_JOB], run_url="https://example.test/runs/777", run=run)
     # Owner rule: the waiver note goes at the BOTTOM of the notes, never the top.
     assert body["body"] == ("## Notes\n\n"
@@ -194,10 +194,10 @@ def test_publication_reads_the_attempts_waivers_and_skips_a_malformed_one():
             "waived-rc.1-v0.22.1-1": ("2" * 40, COMMIT, _waiver()),
             # A reconcile reads every attempt's tags forever, so junk must not crash it.
             "waived-rc.1-v0.22.1-2": ("3" * 40, COMMIT, {"reason": "no record"})}
-    (record,) = discover("example/hermes-agent", _discover_run(tags))
+    (record,) = discover("example/synapse-agent", _discover_run(tags))
     assert record["waivers"] == [_waiver()]
     # An attempt without waivers reads exactly as before.
-    (plain,) = discover("example/hermes-agent", _discover_run({"rc.1-v0.22.1": tags["rc.1-v0.22.1"]}))
+    (plain,) = discover("example/synapse-agent", _discover_run({"rc.1-v0.22.1": tags["rc.1-v0.22.1"]}))
     assert plain["waivers"] == []
 
 
@@ -220,7 +220,7 @@ def test_a_waived_run_that_ends_red_is_green_for_publication_only_while_every_re
             if argv[:3] == ["gh", "api", "--paginate"] and f"/actions/runs/{RUN_ID}/jobs" in argv[3]:
                 return "".join(json.dumps({"name": name, "conclusion": result}) + "\n" for name, result in jobs.items())
             return base(argv)
-        (record,) = discover("example/hermes-agent", run)
+        (record,) = discover("example/synapse-agent", run)
         return record["state"]
 
     green = {LEG: "failure", CI_JOB: "success", "All release acceptance checks pass": "success",
@@ -354,14 +354,14 @@ def test_planners_are_refused_and_reusable_workflow_legs_are_waivable():
         waiver.plan([{"name": name, "conclusion": result} for name, result in {**termux, detect: "failure"}.items()],
                     [detect])
     # A matrix caller: GitHub appends the matrix values, cut short past about a hundred characters.
-    signed = "Windows signed-package acceptance (x64, https://hermes-assets.nousresearch.com/releases/tag/rc.2-..."
+    signed = "Windows signed-package acceptance (x64, https://synapse-assets.nousresearch.com/releases/tag/rc.2-..."
     bundle = f"{signed} / Windows packaged bundle (open-app-update)"
     assert waiver.plan([{"name": bundle, "conclusion": "failure"}],
                        [bundle]) == {"windows-packaged": [bundle]}
 
 
 def _windows_package(arch: str) -> str:
-    return (f"Windows signed-package acceptance ({arch}, windows-{arch}, v1.0.2, HermesBundled, {arch}, 395ef8d12c... "
+    return (f"Windows signed-package acceptance ({arch}, windows-{arch}, v1.0.2, SynapseBundled, {arch}, 395ef8d12c... "
             "/ Windows packaged bundle (open-app-update)")
 
 

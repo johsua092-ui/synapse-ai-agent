@@ -40,9 +40,9 @@ def claim_of_identity(identity: Any) -> Optional[str]:
 
 async def loop_tick_is_current(runner: Any, event: Any, session_id: str) -> bool:
     """False when *event* is a loop tick whose loop no longer holds its claim (stopped, replaced, paused),
-    or one that reaches its turn under ``hermes pause``: it was queued before the pause, and as an
+    or one that reaches its turn under ``synapse pause``: it was queued before the pause, and as an
     internal turn it skips the inbound estop gate. That claim is released without spending a run, so
-    the tick stays due for the watcher after ``hermes resume``."""
+    the tick stays due for the watcher after ``synapse resume``."""
     tick = loop_tick_id(event)
     if tick is None:
         return True
@@ -51,7 +51,7 @@ async def loop_tick_is_current(runner: Any, event: Any, session_id: str) -> bool
     paused = check_paused("loop", logger)
 
     def owned() -> bool:
-        from hermes_cli.loops import LoopManager
+        from synapse_cli.loops import LoopManager
         ids = dict.fromkeys(filter(None, (session_id, (getattr(event, "metadata", None) or {}).get("gateway_session_id"))))
         for sid in ids:
             mgr = LoopManager(session_id=sid)

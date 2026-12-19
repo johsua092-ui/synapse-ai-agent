@@ -1,8 +1,8 @@
 name: Deploy Docs (Vercel)
 
-# Uploads apps/docs as the production deployment of the hermes-docs Vercel project, which
-# hermesagent.com serves at /docs, and lets Vercel build it. Vercel hands its own builds the
-# microfrontends routing from hermes-portal; a CI token cannot read that routing through the API.
+# Uploads apps/docs as the production deployment of the synapse-docs Vercel project, which
+# synapseagent.com serves at /docs, and lets Vercel build it. Vercel hands its own builds the
+# microfrontends routing from synapse-portal; a CI token cannot read that routing through the API.
 # The upload has no Git history, so pages show no "last updated" date.
 
 on:
@@ -19,14 +19,14 @@ permissions:
 
 env:
   VERCEL_ORG_ID: team_L5RQhrF2fcbhUbWPhgD9riRW
-  VERCEL_PROJECT_ID: prj_HclNvWsogAW7k0OZ9gMMpFGyBnow  # hermes-docs
+  VERCEL_PROJECT_ID: prj_HclNvWsogAW7k0OZ9gMMpFGyBnow  # synapse-docs
   VERCEL_CLI: vercel@69.1.0
 
 jobs:
   deploy:
     # The Vercel policy accepts only main's OIDC token. Gating here keeps a branch dispatch
     # out of the concurrency group, where it would replace the pending main run.
-    if: github.repository == 'NousResearch/hermes-agent' && github.ref == 'refs/heads/main'
+    if: github.repository == 'NousResearch/synapse-agent' && github.ref == 'refs/heads/main'
     concurrency:
       group: docs-vercel-production
       # A pending run replaced by a newer one is fine: every run deploys the tip of main.
@@ -44,7 +44,7 @@ jobs:
           node-package-manager: npm
           node-cache-dependency-path: apps/docs/package-lock.json
 
-      # Vercel policy hermes-agent-docs-main: this repo's main branch, hermes-docs only.
+      # Vercel policy synapse-agent-docs-main: this repo's main branch, synapse-docs only.
       - name: Authenticate Vercel CLI
         uses: vercel/authenticate-cli-action@1d60c0e74a487523ecfe0345df7d8045e187d70a  # v1.0.0
         with:
@@ -69,8 +69,8 @@ jobs:
       - name: Check production serves the deployment
         env:
           DEPLOYMENT_ID: ${{ steps.deploy.outputs.id }}
-          PAGE_URL: https://hermesagent.com/docs/getting-started/installation
-          PAGE_MARKER: '<title>Install Hermes Agent'
+          PAGE_URL: https://synapseagent.com/docs/getting-started/installation
+          PAGE_MARKER: '<title>Install Synapse Agent'
         run: |
           current=$(curl -fsS -H "Authorization: Bearer $VERCEL_TOKEN" \
             "https://api.vercel.com/v9/projects/$VERCEL_PROJECT_ID?teamId=$VERCEL_ORG_ID" \

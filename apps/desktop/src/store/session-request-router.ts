@@ -1,4 +1,4 @@
-import type { ProfileScope } from '@/hermes'
+import type { ProfileScope } from '@/synapse'
 import type { GatewayRequestOptions } from '@/store/gateway'
 import { requestGatewayForAgent, requestGatewayForProfile, retainGatewayForSessionTurn } from '@/store/gateway'
 import { retainGatewayForSessionTurnNow } from '@/store/gateway-turn-leases'

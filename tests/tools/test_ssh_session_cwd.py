@@ -1,18 +1,18 @@
 """Late session cwd updates must stay in the SSH peer's namespace.
 
-The creation path already translates the Hermes subprocess home to remote ~.
+The creation path already translates the Synapse subprocess home to remote ~.
 These regressions exercise an existing environment and a later command reading
 the raw session record, neither of which creates a new environment.
 """
 
 import pytest
 
-import hermes_constants
+import synapse_constants
 from tools import terminal_tool
 from tools.builtin.files.operations import ShellFileOperations
 
 
-HOST_HOME = "/srv/hermes-host/home"
+HOST_HOME = "/srv/synapse-host/home"
 
 
 class RecordingEnvironment:
@@ -28,8 +28,8 @@ class RecordingEnvironment:
 
 @pytest.fixture(autouse=True)
 def isolated_session_state(monkeypatch):
-    monkeypatch.setattr(hermes_constants, "get_subprocess_home", lambda: HOST_HOME)
-    monkeypatch.setattr(hermes_constants, "get_real_home", lambda: "/srv/os-user")
+    monkeypatch.setattr(synapse_constants, "get_subprocess_home", lambda: HOST_HOME)
+    monkeypatch.setattr(synapse_constants, "get_real_home", lambda: "/srv/os-user")
     for name in ("_session_cwd", "_task_env_overrides", "_active_environments", "_container_aliases"):
         monkeypatch.setattr(terminal_tool, name, {})
 

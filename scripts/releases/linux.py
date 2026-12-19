@@ -22,9 +22,9 @@ import tempfile
 import traceback
 from typing import Any, Literal
 
-import hermes_yaml as yaml
+import synapse_yaml as yaml
 
-from hermes_cli.update_channel import artifact_version, is_canary_tag, release_version
+from synapse_cli.update_channel import artifact_version, is_canary_tag, release_version
 from scripts.releases import downloads_page, handoff, r2
 from scripts.releases.channels import R2ChannelStore
 from scripts.releases.semver import compare as semver_compare, is_valid_version
@@ -189,7 +189,7 @@ def linux_feed_references(text: str) -> list[str]:
 
 
 def _expected_appimage_name(version: str, arch: str) -> str:
-    return f"HermesBundled-{artifact_version(version)}-linux-{APPIMAGE_ARCH[arch]}.AppImage"
+    return f"SynapseBundled-{artifact_version(version)}-linux-{APPIMAGE_ARCH[arch]}.AppImage"
 
 
 def _format_feed_yaml(feed: dict[str, Any]) -> str:

@@ -70,7 +70,7 @@ def observe_turn_completion(agent):
     finally:
         try:
             if observation.pending is not None:
-                from hermes_cli.lifecycle import invoke_hook
+                from synapse_cli.lifecycle import invoke_hook
 
                 result = observation.result or {}
                 interrupted = isinstance(error, (KeyboardInterrupt, InterruptedError, asyncio.CancelledError))

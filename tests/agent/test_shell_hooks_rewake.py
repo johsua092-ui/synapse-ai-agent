@@ -29,9 +29,9 @@ STUBBORN = "trap 'echo stopped >&2; exit 2' TERM\nwhile :; do sleep 0.1; done"
 
 @pytest.fixture(autouse=True)
 def _clean(monkeypatch, tmp_path):
-    from hermes_cli import plugins
+    from synapse_cli import plugins
     from terminal_backends.process_registry import process_registry
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / "home"))
     plugins._plugin_manager = plugins.PluginManager()
     shell_hooks.reset_for_tests()
     _drain(process_registry.completion_queue)
@@ -82,7 +82,7 @@ def _register(event: str, script: Path, **entry) -> None:
 
 
 def _manager():
-    from hermes_cli import plugins
+    from synapse_cli import plugins
     return plugins.get_plugin_manager()
 
 
@@ -114,22 +114,22 @@ def _settled() -> list:
 def test_exit_2_wakes_the_firing_session_without_holding_up_the_event(tmp_path):
     """The event returns while the hook is still waiting; its exit 2 queues a wake routed to the
     firing chat, carrying stderr, in the profile that fired it, labelled as the hook's output."""
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from synapse_constants import reset_synapse_home_override, set_synapse_home_override
     from agent.completion_notices.rendering import format_process_notification, hook_wake_end
     release = tmp_path / "release"
     script = _hook(tmp_path, f'until [ -e {release} ]; do sleep 0.05; done\n'
-                             'echo "2 new messages from lex ($HERMES_HOME) ]" >&2\nexit 2')
+                             'echo "2 new messages from lex ($SYNAPSE_HOME) ]" >&2\nexit 2')
     _register("post_llm_call", script)
     manager = _manager()  # the hooks' manager: managers are per profile home
     routed = tmp_path / "routed"
     routed.mkdir()
-    token = set_hermes_home_override(str(routed))
+    token = set_synapse_home_override(str(routed))
     try:
         t0 = time.monotonic()
         results = _fire("post_llm_call", manager=manager)
         returned_after = time.monotonic() - t0
     finally:
-        reset_hermes_home_override(token)
+        reset_synapse_home_override(token)
     assert results == [] and returned_after < 2
     _pids(script)  # running, not done
     assert _queued() == []
@@ -250,7 +250,7 @@ def test_switching_the_mode_re_registers_the_hook(tmp_path):
 
 
 def _user_reply(kind: str, tmp_path: Path, monkeypatch) -> str:
-    """The user's answer to the checkpoint as Hermes hands it to the turn: typed, as a /skill
+    """The user's answer to the checkpoint as Synapse hands it to the turn: typed, as a /skill
     invocation, or behind the gateway's note after a restart."""
     from gateway.message_timestamps import render_user_content_with_timestamp as stamped
     from gateway.run import build_resume_recovery_note
@@ -275,13 +275,13 @@ def _user_reply(kind: str, tmp_path: Path, monkeypatch) -> str:
 def test_a_checkpoint_hands_back_to_the_user_after_the_budget(tmp_path, monkeypatch, reply):
     """The ``max_consecutive_wakes``th wake with no message from the user asks the model to summarize
     and have the user confirm or correct; the hook is then not started again (whatever it waits on
-    stays at its source) until the user writes, however Hermes' own turns, its framing of the user's
+    stays at its source) until the user writes, however Synapse' own turns, its framing of the user's
     message or timestamps look."""
     from gateway.message_timestamps import render_user_content_with_timestamp as stamped
     from gateway.run import build_resume_recovery_note
-    from hermes_cli.goals import CONTINUATION_PROMPT_TEMPLATE
-    from hermes_cli.heartbeat import HEARTBEAT_PROMPT_TEMPLATE
-    from hermes_cli.loops import WAKEUP_PROMPT_TEMPLATE
+    from synapse_cli.goals import CONTINUATION_PROMPT_TEMPLATE
+    from synapse_cli.heartbeat import HEARTBEAT_PROMPT_TEMPLATE
+    from synapse_cli.loops import WAKEUP_PROMPT_TEMPLATE
     from agent.completion_notices.rendering import format_process_notification
     script = _hook(tmp_path, 'echo "still there" >&2; exit 2')
     _register("post_llm_call", script, max_consecutive_wakes=2)
@@ -295,14 +295,14 @@ def test_a_checkpoint_hands_back_to_the_user_after_the_budget(tmp_path, monkeypa
     checkpoint = format_process_notification(second)
     assert "Checkpoint" in checkpoint and "confirm or correct" in checkpoint
 
-    hermes_turns = [checkpoint, stamped(checkpoint, time.time()),
+    synapse_turns = [checkpoint, stamped(checkpoint, time.time()),
                     HEARTBEAT_PROMPT_TEMPLATE.format(interval="10m", prompt="check"),
                     WAKEUP_PROMPT_TEMPLATE.format(tick=3, cadence="", prompt="poll"),
                     CONTINUATION_PROMPT_TEMPLATE.format(goal="ship it"),
                     format_process_notification({"type": "watch_disabled", "message": "Watch patterns disabled"}),
                     "[System note: Your previous turn was interrupted by a restart.]",
                     build_resume_recovery_note("restart_timeout", ""), ""]
-    for text in hermes_turns:  # none of these is the user: the hook stays paused
+    for text in synapse_turns:  # none of these is the user: the hook stays paused
         _fire("pre_llm_call", user_message=text)
         _fire("post_llm_call")
         assert rewake.live_run_count() == 0
@@ -318,8 +318,8 @@ def test_a_loop_tick_on_a_skill_is_not_the_user(tmp_path, monkeypatch, completed
     /skill. The classic CLI and the gateway complete such a tick before its turn starts, the TUI after
     it: either way that one turn is the loop's, while the user's own messages, the same /skill once
     the tick has its turn included, still count."""
-    from hermes_cli.goals import manager as goals
-    from hermes_cli.loops import LoopManager
+    from synapse_cli.goals import manager as goals
+    from synapse_cli.loops import LoopManager
     monkeypatch.setattr(goals, "_DB_CACHE", {})
     script = _hook(tmp_path, 'echo "still there" >&2; exit 2')
     _register("post_llm_call", script, max_consecutive_wakes=1)
@@ -351,8 +351,8 @@ def test_a_loop_tick_on_a_skill_is_not_the_user(tmp_path, monkeypatch, completed
 def test_a_loop_tick_from_before_this_process_is_not_waited_for(tmp_path, monkeypatch):
     """A tick's turn runs in the process that fired it: after a restart (or a session resumed from
     an earlier process) the user's own call of the looped skill counts at once."""
-    from hermes_cli.goals import manager as goals
-    from hermes_cli.loops import LoopManager
+    from synapse_cli.goals import manager as goals
+    from synapse_cli.loops import LoopManager
     monkeypatch.setattr(goals, "_DB_CACHE", {})
     script = _hook(tmp_path, 'echo "still there" >&2; exit 2')
     _register("post_llm_call", script, max_consecutive_wakes=1)
@@ -430,12 +430,12 @@ def test_nothing_starts_after_the_exit_sweep(tmp_path):
 def test_a_graceful_exit_that_ends_in_os_exit_stops_and_fences(tmp_path, monkeypatch, exit_path):
     """The gateway and the TUI compute host sweep gracefully, then ``os._exit``: a turn finishing in
     between must not leave a hook behind the exit."""
-    import hermes_logging
+    import synapse_logging
     from gateway import run as gateway_run
     from tui_gateway.compute_host import ComputeHost
     exits = []
     monkeypatch.setattr(os, "_exit", exits.append)
-    monkeypatch.setattr(hermes_logging, "drain_log_queue", lambda timeout: None)  # keep this worker's logging
+    monkeypatch.setattr(synapse_logging, "drain_log_queue", lambda timeout: None)  # keep this worker's logging
     script = _hook(tmp_path, STUBBORN)
     _register("post_llm_call", script)
     _fire("post_llm_call")
@@ -469,7 +469,7 @@ def test_leaving_a_session_in_the_classic_cli_stops_its_runs(tmp_path):
     """/resume and /branch end the row without on_session_finalize: the left session's hook must not
     keep waiting (and take what it waits on) for a conversation nobody looks at."""
     from types import SimpleNamespace
-    from hermes_cli.cli_session_switch import _end_current_session
+    from synapse_cli.cli_session_switch import _end_current_session
     script = _hook(tmp_path, STUBBORN)
     _register("post_llm_call", script)
     _fire("post_llm_call", session_id="left", session_key="")
@@ -546,7 +546,7 @@ def test_events_outside_the_sessions_turn_refuse_async_rewake(event):
 
 
 def test_the_wake_never_counts_as_words_the_user_typed():
-    """Every check that tells a person's row from Hermes' own recognises the wake notice."""
+    """Every check that tells a person's row from Synapse' own recognises the wake notice."""
     from agent.context_compressor import ContextCompressor, _synthetic_user_row
     from agent.conversation_compression_scaffolding import is_user_role_scaffolding
     from persistence.sqlite.conversation._store.timeline import _SYNTHETIC_PROMPT
@@ -560,7 +560,7 @@ def test_the_wake_never_counts_as_words_the_user_typed():
 
 
 def test_hooks_test_shows_the_wake_it_would_deliver(tmp_path):
-    """``hermes hooks test`` runs an async_rewake hook in the foreground and reports the wake."""
+    """``synapse hooks test`` runs an async_rewake hook in the foreground and reports the wake."""
     script = _hook(tmp_path, 'echo "you have mail" >&2; exit 2')
     loud = shell_hooks.ShellHookSpec(event="post_llm_call", command=str(script), async_rewake=True)
     assert shell_hooks.run_once(loud, {"session_id": "s"})["parsed"] == {"wake": "you have mail"}

@@ -223,9 +223,9 @@ the **Redesigned interface** preference off restores exactly what `main` ships.
 |---|---|
 | Sessions | Chats |
 | Artifacts | Library |
-| Profiles / bots (Hermes agents) | Agents |
+| Profiles / bots (Synapse agents) | Agents |
 | Cron / cron jobs / scheduled jobs | Routines |
-| Gateways (and "host" meaning a Hermes machine) | Machines |
+| Gateways (and "host" meaning a Synapse machine) | Machines |
 
 The swap is a wording layer, not a fork: `resolveTranslations(locale)`
 (`src/i18n/registry.ts`) reads the shell from the presentation leaf
@@ -241,7 +241,7 @@ use the redesign terms directly. `src/i18n/redesign/terminology-guard.test.ts` f
 classic noun left in the redesign and on a redesign-only word reaching classic.
 
 Rulings: a routine *has* a schedule ("schedule" stays the word for its timing; "cron
-expression" stays the input syntax's name). Service operations say **Restart Hermes**, not
+expression" stays the input syntax's name). Service operations say **Restart Synapse**, not
 “restart the machine,” which would imply rebooting the computer. "host" stays only for a
 literal hostname or SSH host; skill/plugin "library" is "catalog", so Library means only the
 artifacts destination. Team Gateway and Tool Gateway remain product names; Group chats and
@@ -344,7 +344,7 @@ page's sidebar panel), never closer to its edges than `--portal-frame-inset`, an
 agent's routines in the shared page sidebar panel like Agents (see Routines below).
 Workspace pages (Capabilities, Library, …) and the overlay pages lie in the same
 workspace frame as the chat. Without an explicit skin pick, the redesign paints the
-Hermes Portal skin and classic paints Nous (`defaultSkinName`); flipping the
+Synapse Portal skin and classic paints Nous (`defaultSkinName`); flipping the
 shell never writes a pick.
 
 Redesigned surfaces use neutral foreground-derived fills and strokes, not
@@ -369,7 +369,7 @@ rails share their rows (the lights sit in the 60px band above either way): 30px 
 16px glyphs at .4 ink, the open one a
 brighter tile with its glyph in full ink; the foot (notifications, usage, Settings) carries 20px glyphs 40px off the
 floor, and Routines draws a clock. The rail never moves between states and has no edge of its own. The redesigned chat sidebar
-(340px, "Prod - Desktop" Panel 16292:15497) opens with its header (Top 16292:15498): the "Hermes"
+(340px, "Prod - Desktop" Panel 16292:15497) opens with its header (Top 16292:15498): the "Synapse"
 wordmark in Oswald Light 30 over a mono "// NOUS RESEARCH" caption (brand marks, never translated),
 and at its end a 30px search button. Search lives behind that button: it brings out a rimmed field
 under New chat with the session-search shortcut's keycaps (hidden on touch), and the shortcut or the
@@ -428,7 +428,7 @@ The global Agents icon uses the Figma robot silhouette tinted by `currentColor`,
 sharing its peers' inactive, hover, and selected tones in both light and dark themes;
 rail destinations rest at .4 ink on navy tiles and the open one takes the brighter tile with its glyph in
 full ink.
-The Hermes Portal skin supplies only the seeds the roles read (`--ui-base`, `--ui-bg-chrome`, the
+The Synapse Portal skin supplies only the seeds the roles read (`--ui-base`, `--ui-bg-chrome`, the
 floating `--ui-bg-elevated`, the canvas `--portal-skin-window`: navy `#0a0a1a` / `#07071a` /
 `#0d0d1e` on dark); the shell's panels derive from them. Custom theme choices and classic styling
 stay available.
@@ -448,7 +448,7 @@ one bar, Send as its glyph). `$portalPreferred`, the
 window-independent preference, is only for behaviour every window must agree on
 (setup flow, metrics, session scope, the plugin SDK). Brand marks, floating
 surfaces (`app/redesign/portal-floating.css`) and the control scale (`portal-controls.css`, 36px
-inside pages and dialogs) belong to the redesign, not to the Hermes Portal theme, which carries
+inside pages and dialogs) belong to the redesign, not to the Synapse Portal theme, which carries
 palette and typography only.
 Turning it off restores classic onboarding and all classic agent rows without
 migrating conversations or destroying the redesign's saved visibility.
@@ -520,7 +520,7 @@ single-tool runs, use the dashed [2,4] summary frame with a status dot. What Voi
 the answer (its acknowledgement, progress lines, a live engine's own words) is a quiet scaffold row
 under the prompt, or after the answer when it was said then: the wave glyph, italic scaffold label
 ink, the scaffold fade (`VoiceSpokenLines`, display-only lines from `store/voice-spoken-lines.ts`).
-Words the user said to a live voice that answered them itself (no Hermes turn, so no prompt
+Words the user said to a live voice that answered them itself (no Synapse turn, so no prompt
 bubble) take the same row with the mic glyph and an upright "You said:" lead, right above that
 reply. The stage is a
 veil over the launch's artwork, lighter behind a new chat than behind a conversation. The composer has no ring: its static 2px spectrum edge
@@ -587,7 +587,7 @@ detail, so off a chat the panel and its rail are out of sight (route-collapsed: 
 a loaded Browser page stays alive), and each chat comes back with the tools it had open. A chat never
 opened, or a new one, starts closed; a new chat's panel goes with it into the conversation on its
 first send. Browser tabs follow their own session already; the other tools are remembered per stored
-session (`hermes.desktop.chatToolPanels.v1`, the 256 most recently changed). Classic keeps one panel
+session (`synapse.desktop.chatToolPanels.v1`, the 256 most recently changed). Classic keeps one panel
 for the window. Menus draw no stroke: the floating fill and its shadow raise them; popovers, dialogs
 and toasts keep their hairline. A dialog's text reads at the 14px body size, its field labels too.
 The rail's Settings menu lists the Settings page's destinations, in its order and under its names
@@ -681,7 +681,7 @@ Wing (the RGB wing), Karborn and Vanilla (the engraved wing as a trace); light r
 and Vanilla, the only two the Brand page draws in light. `app/redesign/artwork.ts` picks the next one
 in that order on every launch (per device, in
 localStorage), so two launches in a row never repeat; every window of one launch shares the pick
-through the main process's launch id (`hermesDesktop.launchId`), and in a browser each page load
+through the main process's launch id (`synapseDesktop.launchId`), and in a browser each page load
 is a launch. A theme switch keeps the same artwork when the other theme draws it, else the next
 one it does. The pick is mirrored onto `<html data-artwork-dark/-light>` before the first paint;
 classic and the popped-out Browser get none, and the transparent HUD has no canvas to show its on.
@@ -821,7 +821,7 @@ blocks'; an override under a media query (a width class, a coarse pointer) is no
 | `--portal-raw-ink-60` | `color-mix(in srgb, var(--ui-base) 60%, transparent)` | ″ |  |
 | `--portal-raw-ink-85` | `color-mix(in srgb, var(--ui-base) 85%, transparent)` | ″ | The simplified composer's waveform and its high-contrast CTA (HADESK-378): the dictation bars rest at 60 and read 85 once hot; Talk / Stop fill with 90. |
 | `--portal-raw-ink-90` | `color-mix(in srgb, var(--ui-base) 90%, transparent)` | ″ |  |
-| `--portal-raw-voice-halo` | `rgb(214 40 110 / 0.28)` | ″ | The Talk to Hermes avatar's halo (HADESK-378): the prototype's pink, at .28, blurred under the face. The one literal the composer needed. |
+| `--portal-raw-voice-halo` | `rgb(214 40 110 / 0.28)` | ″ | The Talk to Synapse avatar's halo (HADESK-378): the prototype's pink, at .28, blurred under the face. The one literal the composer needed. |
 | `--portal-raw-brand-8` | `color-mix(in srgb, var(--portal-raw-accent) 8%, transparent)` | ″ | Brand tints, in the accent: row selection 8, info banner 10, light brand selection 12, dark brand selection 25, info banner stroke 60. |
 | `--portal-raw-brand-10` | `color-mix(in srgb, var(--portal-raw-accent) 10%, transparent)` | ″ |  |
 | `--portal-raw-brand-12` | `color-mix(in srgb, var(--portal-raw-accent) 12%, transparent)` | ″ |  |
@@ -898,7 +898,7 @@ blocks'; an override under a media query (a width class, a coarse pointer) is no
 | `--portal-settings-card` | `var(--portal-surface-card)` | `color-mix(in srgb, var(--portal-raw-black) 5%, transparent)` | Global Settings' and Connections' cards share that lifted fill (18563:9589); their dividers light/10 and section heads at .8 ink. |
 | `--portal-settings-divider` | `var(--portal-raw-ink-10)` | ″ |  |
 | `--portal-welcome-card` | `color-mix( in srgb, var(--portal-raw-pure-white) 2%, color-mix(in srgb, var(--portal-raw-black) 60%, color-mix(in srgb, var(--portal-surface-tint) 20%, transparent)) )` | `color-mix(in srgb, var(--portal-raw-pure-white) 85%, transparent)` | The first-time splash's cards (Onboarding 18695:17163 "Information", the artwork cards): white .02 / black .60 / blue .20 over the stage. |
-| `--portal-surface-brand-card` | `var(--portal-raw-brand-10)` | ″ | Hermes' answer to a message held until sign up (18695:18641): the accent at 10%. |
+| `--portal-surface-brand-card` | `var(--portal-raw-brand-10)` | ″ | Synapse' answer to a message held until sign up (18695:18641): the accent at 10%. |
 | `--portal-badge-ok-fill` | `var(--portal-raw-badge-green)` | `var(--portal-raw-badge-green-tint)` | Status labels (redesign/status-label.tsx): dark wears the solid pill with crisp ink, light the pale tint with the deepened ink; every pair is ≥ 4.5:1 in both modes, computed in status-label.test.tsx. The waiting names are the settings and agent badges' aliases. |
 | `--portal-badge-ok-ink` | `var(--portal-raw-pure-white)` | `var(--portal-raw-badge-green)` |  |
 | `--portal-badge-error-fill` | `var(--portal-raw-badge-red)` | `var(--portal-raw-badge-red-tint)` |  |
@@ -1121,7 +1121,7 @@ blocks'; an override under a media query (a width class, a coarse pointer) is no
 | `--portal-page-title-block` | `4.25rem` | ″ |  |
 | `--portal-page-header-gap` | `1.5rem` | ″ |  |
 | `--portal-page-rhythm` | `1.5rem` | ″ |  |
-| `--portal-page-tab-height` | `2rem` | ″ | `(hover: none), (pointer: coarse)` on `html[data-hermes-desktop-host='browser'][data-shell='portal']`: `var(--portal-touch-target)`. |
+| `--portal-page-tab-height` | `2rem` | ″ | `(hover: none), (pointer: coarse)` on `html[data-synapse-desktop-host='browser'][data-shell='portal']`: `var(--portal-touch-target)`. |
 | `--portal-breadcrumb-line` | `1rem` | ″ | The breadcrumb's line and the gap under it: together the band a detail page's trail takes out of the page top, so the H1 below it stays at --portal-page-top (0 on compact, where the page top is the same 24 the trail needs). |
 | `--portal-breadcrumb-gap` | `0.5rem` | ″ |  |
 | `--portal-page-top-breadcrumb` | `calc( var(--portal-page-top) - var(--portal-breadcrumb-line) - var(--portal-breadcrumb-gap) )` | ″ |  |
@@ -1145,8 +1145,8 @@ blocks'; an override under a media query (a width class, a coarse pointer) is no
 | `--portal-dialog-action-height` | `2.75rem` | ″ | The actions of a dialog or drawer footer (1038:7792): taller than the page's 36px buttons. |
 | `--portal-session-tab-inset` | `1.5625rem` | ″ | The band's title pill starts 25px past the stage's leading edge (tab 16292:15297 at x 425, the stage at 400), after the Back/Forward group. |
 | `--portal-band-trail-inset` | `0.8125rem` | ″ | The band's trailing Agent settings (settings-2 16292:15303) steps 13px in from the trailing cluster's end, which stands 12px off the window or beside the native caption buttons: 25px from the window's end, 10px inside a frame that ends 15px from it. |
-| `--portal-row-chrome` | `1.875rem` | ″ | Row heights: 30 chrome buttons (906:19469), 40 panel list rows (1038:7408). `(hover: none), (pointer: coarse)` on `html[data-hermes-desktop-host='browser'][data-shell='portal']`: `var(--portal-touch-target)`. |
-| `--portal-row-panel` | `2.5rem` | ″ | `(hover: none), (pointer: coarse)` on `html[data-hermes-desktop-host='browser'][data-shell='portal']`: `var(--portal-touch-target)`. |
+| `--portal-row-chrome` | `1.875rem` | ″ | Row heights: 30 chrome buttons (906:19469), 40 panel list rows (1038:7408). `(hover: none), (pointer: coarse)` on `html[data-synapse-desktop-host='browser'][data-shell='portal']`: `var(--portal-touch-target)`. |
+| `--portal-row-panel` | `2.5rem` | ″ | `(hover: none), (pointer: coarse)` on `html[data-synapse-desktop-host='browser'][data-shell='portal']`: `var(--portal-touch-target)`. |
 | `--portal-row-trim` | `0px` | ″ | What Compact spacing takes off each side of a list row whose height is its padding or its own fixed floor (menus, page panel rows, side panel rows, Agents rows): nothing at the default, so such a row subtracts it twice from its comfortable size and keeps that size exactly. |
 | `--portal-icon-size` | `1rem` | ″ | Shared icon glyph box and chat stage/composer/transcript spacing tokens. |
 | `--portal-composer-dock-floor` | `1.875rem` | ″ |  |
@@ -1206,7 +1206,7 @@ blocks'; an override under a media query (a width class, a coarse pointer) is no
 | `--portal-motion-type-in-step` | `32ms` | ″ |  |
 | `--portal-motion-type-in` | `260ms` | ″ |  |
 | `--portal-motion-title-reveal` | `650ms` | ″ |  |
-| `--portal-motion-dictation-bar` | `260ms` | ″ | The simplified composer (HADESK-378): its 50px row, the dictation strip's 120ms bar cadence and 260ms bar settle, the 3.2s placeholder hold with its 300ms exit, 45ms word stagger and 260ms first-word delay, and the Talk to Hermes avatar's breathing (5.5s listening, 2.6s talking). |
+| `--portal-motion-dictation-bar` | `260ms` | ″ | The simplified composer (HADESK-378): its 50px row, the dictation strip's 120ms bar cadence and 260ms bar settle, the 3.2s placeholder hold with its 300ms exit, 45ms word stagger and 260ms first-word delay, and the Talk to Synapse avatar's breathing (5.5s listening, 2.6s talking). |
 | `--portal-motion-placeholder-exit` | `300ms` | ″ |  |
 | `--portal-motion-placeholder-in` | `300ms` | ″ |  |
 | `--portal-motion-placeholder-stagger` | `45ms` | ″ |  |
@@ -1520,14 +1520,14 @@ only, and classic keeps `CronView`.
 
 ### Discovery: splashes and the notifications tray (`app/discovery/`)
 
-Onboarding and discovery (Figma "Hermes web app onboarding and discovery", Phase 1) live in the
+Onboarding and discovery (Figma "Synapse web app onboarding and discovery", Phase 1) live in the
 redesign only. A **splash** fills the chat area, never the window: it is the workspace pane's cover
 (`KeptChatRoutes`' `cover`), so whatever it covers is inert and gets its focus back, while the rail
 and the chat sidebar stay live and any click in them closes it (the click still goes where it was
 going); it takes focus when opened from the tray and closes on Escape (`useSplashFrame`). Every
 splash is the stage itself in the welcome's language: the launch's artwork under the stage veil,
 edge to edge, and the 640 column with an eyebrow, the display title, one card of rows and the way
-out. The rename splash ("Hermes got a new look", Figma E5 18677:29814, `SplashSurface`) is the
+out. The rename splash ("Synapse got a new look", Figma E5 18677:29814, `SplashSurface`) is the
 first: one row per rename in the alias table ("Sessions → Chats"), its line and the person's own
 count; a row a pointer, focus or tap reaches rings its real place in the nav with a dashed elbow
 (`NavSpotlight`, `--portal-layer-spotlight`), following that place every frame and drawing nothing
@@ -1548,7 +1548,7 @@ The **usage-stats offer** (Figma 1335:32952, 1365:34379) is the redesign's place
 composer strip: a card at the foot of the chat sidebar (`usage-stats-card.tsx`, its own slot under
 the list on the sidebar's opaque fill, so no row hides under it or shows through), shown wherever the
 sidebar is and nowhere else, waiting while the free-tier notice is up. Share with Nous and No thanks
-save the answer through the same path as the strip; Details opens "Help improve Hermes", a short
+save the answer through the same path as the strip; Details opens "Help improve Synapse", a short
 dialog (`usage-stats-dialog.tsx`, painted by the classic consent host, so every rule about when to
 ask holds) whose Share stats answers and whose Not now, × and Escape only close it; the re-ask reason
 shows there. The card's × answers nothing: it moves the question into the tray (`deferred` in the
@@ -1569,7 +1569,7 @@ notes (or changelog) as numbered rows, Update now and Maybe later, the release n
 installing, each updater stage reached as a row, done or under way, over the real progress. Every
 other view of the dialog is classic's.
 
-The **first-time splash** ("Welcome to Hermes", Figma "Prod - Desktop" › Onboarding 18695:17147) is
+The **first-time splash** ("Welcome to Synapse", Figma "Prod - Desktop" › Onboarding 18695:17147) is
 the second splash, for a new install (the verdict the rename splash records as `not_applicable`). It
 is not a card on the stage but the stage itself (its veil over the art, edge to edge). The navigation
 stays as it is while the splash is up, as under the rename splash: a sidebar that came and went with
@@ -1599,7 +1599,7 @@ the composer card, the sidebar's agent slabs) and the skin's own primary (`--dt-
 shared component's default button outside pages and dialogs still paints) stay as they are. Every
 accent keeps the blue's AA duties in both modes (`tokens/portal-accent-contrast.test.ts`).
 
-A newcomer's empty chat is headed in two lines ("Welcome to Hermes Agent" over "What would you like
+A newcomer's empty chat is headed in two lines ("Welcome to Synapse Agent" over "What would you like
 your agent to work on?", Figma 18695:18388; the heading names the hosted Portal where sign up is
 required) and the composer asks for a task instead of rotating starters
 (`app/discovery/starter-ideas.tsx`). The
@@ -1607,7 +1607,7 @@ starter-idea strip the spec drew under it (four ideas with their glyphs, then Hi
 (HADESK-65). Where the visitor must sign up before anything runs (`store/visitor-access.ts`; no page
 served today asks it), the composer's model
 row is "Sign up to start", the chat sidebar's foot is "Create an Account" (before the usage-stats card,
-which waits for it), and what they send is held, not sent: the chat shows their message and Hermes'
+which waits for it), and what they send is held, not sent: the chat shows their message and Synapse'
 local answer with the way to sign up (`held-exchange.tsx`, 18695:18570), never as a transcript, and the
 held message runs first once they are signed in.
 
@@ -1615,17 +1615,17 @@ As a newcomer settles in (Figma Onboarding 03, `$landingMoment` in `store/starte
 heading follows: "Welcome back." after a first finished task (C4, C5), and "Good to see you again."
 when their newest chat has been still for 30 days (C8; the next finished task settles it). At two
 finished chats
-"How's Hermes going so far?" (`check-in.tsx`, C7) takes the heading's place until it is answered or
+"How's Synapse going so far?" (`check-in.tsx`, C7) takes the heading's place until it is answered or
 dismissed; Dismiss puts it in the tray. Someone in Simple whose chat produced a code artifact is
 offered the developer view (`developer-view-offer.tsx`, C6: Advanced, previewed while its row is
 hovered, focused or tapped through the interface mode's in-memory override, stored only by Turn on)
 once. Section 03 has its own 36px buttons (`.discovery-landing-action`).
 
-A sign up that comes back without signing the visitor in (`?hermes_sign_in=failed`, read once) opens
+A sign up that comes back without signing the visitor in (`?synapse_sign_in=failed`, read once) opens
 **"Let's try signing in again"** (`sign-in-recovery.tsx`, 18732:33066 / 18695:19224) over the chat, the
 first splash in line: the welcome splash's stage, column and card, with one row per step and a status
 badge (`--portal-badge-*`: Your account UNVERIFIED, Your request SAVED only while a message is held,
-Opening Hermes WAITING). Try again, Use another email and "Request a new one." all start sign up again
+Opening Synapse WAITING). Try again, Use another email and "Request a new one." all start sign up again
 (the hand-off takes no hint for either); a nav click or Escape puts it away, back to the ordinary
 signed-out app. It is the one place a failed sign in is told: the held answer and the tray's card stay
 as they were. There is no "verified" screen: nothing tells the app that a visitor just came back signed
@@ -1679,7 +1679,7 @@ their data slots in `portal-controls.css`. What remains, one reviewable change p
 - Redesign-only TSX uses token-backed classes (the `ds-` utilities: `text-ds-caption`,
   `rounded-ds-card`, `bg-ds-card`, `text-ds-text-3`, from `tokens/tailwind.css`), not arbitrary
   visual values such as a literal rem size, a px radius or an inline colour mix: the
-  `hermes-desktop/no-portal-arbitrary` lint warns on them.
+  `synapse-desktop/no-portal-arbitrary` lint warns on them.
 - Status ink in any TSX, mixed included, is a status role: `ds-success`, `ds-warning`, `ds-danger`
   (`text-ds-warning`, `bg-ds-success/15`, `border-ds-danger/40`), not Tailwind's emerald / amber /
   red / rose scale. Under the redesign they read `--portal-status-online`,
@@ -1730,7 +1730,7 @@ What is true today; extend this as the guards grow.
 5. **Not yet guarded, so on you:** spacing (padding, margin, gap), font weight, disabled opacity,
    and older `--ui-*` names in redesign-only CSS. Use the page and row tokens in `space.css` where
    one fits.
-6. **Lint.** `hermes-desktop/no-portal-arbitrary` warns on arbitrary visual Tailwind values in
+6. **Lint.** `synapse-desktop/no-portal-arbitrary` warns on arbitrary visual Tailwind values in
    redesign-only TSX; a new redesign-only folder joins its `files` list in `eslint.config.mjs`.
 
 ## Surfaces & elevation
@@ -1786,8 +1786,8 @@ Reduced motion settles immediately without retaining empty clearance.
 Settings → Appearance → Window layout offers **Minimize to tray**, off by default and
 local to this desktop installation. When enabled, minimizing ordinary windows
 hides them without stopping their work. Close, Alt+F4, and Cmd+Q keep their
-normal behavior. The tray's **Show Hermes** restores hidden windows;
-**Quit Hermes** keeps the ordinary active-work confirmation and teardown.
+normal behavior. The tray's **Show Synapse** restores hidden windows;
+**Quit Synapse** keeps the ordinary active-work confirmation and teardown.
 On macOS the tray lives in the menu bar; the Dock icon hides only when no normal
 window remains visible and returns on restore. If the tray is unavailable,
 ordinary minimize/close behavior is retained rather than hiding an unreachable app.

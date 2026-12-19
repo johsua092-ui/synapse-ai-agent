@@ -133,7 +133,7 @@ def test_exhausted_adoption_past_ack_window_reports_one_failure(tmp_path, monkey
 
     home = tmp_path / "profile"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     monkeypatch.setattr(executions, "EXECUTIONS_FILE", home / "cron" / "executions.db")
     monkeypatch.setattr(scheduler, "load_config_readonly", dict)
     monkeypatch.setattr(scheduler, "HANDOFF_ADOPTION_GRACE_SECONDS", 1.0)  # ack window

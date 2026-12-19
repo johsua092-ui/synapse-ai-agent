@@ -1,4 +1,4 @@
-"""The sudo password Hermes pipes to ``sudo -S`` is masked by exact value in the profile's output.
+"""The sudo password Synapse pipes to ``sudo -S`` is masked by exact value in the profile's output.
 
 sudo reads its stdin line only when it authenticates. With a cached timestamp the line is left on
 stdin, so a later reader in the same command (``cat``) prints the password into the tool result
@@ -18,14 +18,14 @@ from agent import redact_secret_sources
 from agent.redact import redact_sensitive_text
 from agent.redact_secret_sources import publish_secret_source_values
 from agent.tool_dispatch_helpers import _redact_secret_source_content
-from hermes_constants import get_hermes_home, reset_hermes_home_override, set_hermes_home_override
+from synapse_constants import get_synapse_home, reset_synapse_home_override, set_synapse_home_override
 from tools import terminal_tool as tt
 from terminal_backends import sudo as tts
 from terminal_backends.lifecycle import cleanup_all_environments
 
 TYPED = "Hunter2-typed-sudo-pw"
 
-# A sudo with a cached timestamp: authenticates nothing, reads no stdin, rejects -A (so Hermes
+# A sudo with a cached timestamp: authenticates nothing, reads no stdin, rejects -A (so Synapse
 # keeps the stdin form, as for a sudo built without askpass support).
 _CACHED_SUDO = """#!/bin/sh
 while [ $# -gt 0 ]; do
@@ -53,11 +53,11 @@ def _clean(monkeypatch):
 
 @contextmanager
 def _profile(home):
-    token = set_hermes_home_override(str(home))
+    token = set_synapse_home_override(str(home))
     try:
         yield
     finally:
-        reset_hermes_home_override(token)
+        reset_synapse_home_override(token)
 
 
 def _cached_sudo_with_typed_password(tmp_path, monkeypatch):
@@ -112,7 +112,7 @@ def test_a_password_inside_the_new_directory_name_does_not_lose_the_session_cwd(
         result = json.loads(tt.terminal_tool(f"{noise}cd {target} && sudo true", timeout=30))
 
         assert result["cwd"] == str(target.resolve()), result
-        assert "HERMES_" not in result["output"]
+        assert "SYNAPSE_" not in result["output"]
 
     # This session's marker in the command's own output (a cut log of an earlier command): a pair
     # across lines and an opener the output ends in are ordinary output, and the real lines still count.
@@ -173,7 +173,7 @@ def test_short_typed_password_is_masked_without_lowering_the_source_value_floor(
     _cached_sudo_with_typed_password(tmp_path, monkeypatch)
     tt.set_sudo_password_callback(lambda: typed)
     tts._set_cached_sudo_password(typed)
-    publish_secret_source_values(get_hermes_home(), {"API_TOKEN": "abc1234"})  # vault-style, 7 chars
+    publish_secret_source_values(get_synapse_home(), {"API_TOKEN": "abc1234"})  # vault-style, 7 chars
 
     result = tt.terminal_tool("sudo true; cat; echo abc1234", timeout=30)
     output = json.loads(_redact_secret_source_content(result))["output"]
@@ -210,7 +210,7 @@ def test_background_output_split_anywhere_reads_as_the_whole_text_scrub_after_ex
     from terminal_backends.process_registry import ProcessSession
 
     tts._register_piped_sudo_password("hunter2")
-    publish_secret_source_values(get_hermes_home(), {"DB_PASSWORD": "hunter2-Prod-DB!"})
+    publish_secret_source_values(get_synapse_home(), {"DB_PASSWORD": "hunter2-Prod-DB!"})
     rng = random.Random(7)
     for _ in range(300):
         text = "".join(rng.choice(["conn=", "hunter2", "hunter2-Prod-DB!", "hunter2-Pro", " ", "h", "-"])

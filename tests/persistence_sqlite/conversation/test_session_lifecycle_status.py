@@ -156,7 +156,7 @@ def test_session_lifecycle_statuses_unknown_id(db):
 # ---------------------------------------------------------------------------
 
 def test_annotate_session_statuses(db, scope_a):
-    from hermes_cli.sessions_cmd_browse import _annotate_session_statuses, _session_status_tag
+    from synapse_cli.sessions_cmd_browse import _annotate_session_statuses, _session_status_tag
     from persistence_assembly import open_persistence_reader
 
     create_session(db, "s1", source="cli")

@@ -115,7 +115,7 @@
   gap: 1rem;
 }
 
-/* "HERMES AGENT": Nous/Uppercase, 10/16 mono at the ladder's floor (Figma's .4 fails AA). */
+/* "SYNAPSE AGENT": Nous/Uppercase, 10/16 mono at the ladder's floor (Figma's .4 fails AA). */
 :root[data-shell='portal'] .discovery-welcome-eyebrow {
   margin: 0;
   color: var(--portal-text-quaternary);
@@ -152,7 +152,7 @@
   gap: 0.75rem;
 }
 
-/* "Welcome to Hermes": Nous / Display, 40/48 Light. */
+/* "Welcome to Synapse": Nous / Display, 40/48 Light. */
 :root[data-shell='portal'] .discovery-welcome-title {
   margin: 0;
   font-family: var(--portal-font-display);
@@ -402,7 +402,7 @@
   box-shadow: none;
 }
 
-/* "Hermes works in your browser too" (Figma W1 3213:10743): the welcome card's surface as one row,
+/* "Synapse works in your browser too" (Figma W1 3213:10743): the welcome card's surface as one row,
    16 / 16 / 16 / 24 padding, the globe and its two lines, then the way out and its ×. */
 :root[data-shell='portal'] .discovery-web-app {
   display: flex;
@@ -562,7 +562,7 @@
   padding-block: 0.75rem;
 }
 
-/* A step still to come steps back, as Figma's Opening Hermes row does. */
+/* A step still to come steps back, as Figma's Opening Synapse row does. */
 :root[data-shell='portal'] .discovery-status-row[data-tone='waiting'] > :not(.status-label) {
   opacity: var(--portal-text-quiet-opacity);
 }
@@ -995,7 +995,7 @@
 
 /* ── The empty chat: heading and starter ideas (18695:18388) ──────────────────────────────── */
 
-/* Over the composer, at its leading edge: "Welcome to Hermes Agent" and its line, half a line apart,
+/* Over the composer, at its leading edge: "Welcome to Synapse Agent" and its line, half a line apart,
    in the composer's own column. Two lines: the agent's name is the heading's own last words, so no
    eyebrow stands above it. */
 :root[data-shell='portal'] .discovery-landing-greeting {
@@ -1313,7 +1313,7 @@
   }
 }
 
-/* ── A message held until sign up, and Hermes' answer (1C 462:3935) ──────────────────────────── */
+/* ── A message held until sign up, and Synapse' answer (1C 462:3935) ──────────────────────────── */
 
 :root[data-shell='portal'] .discovery-held {
   position: absolute;
@@ -1362,7 +1362,7 @@
   white-space: pre-wrap;
 }
 
-/* Hermes' answer (18695:18641): the accent at 10%, 24 padding, 15 corners; the words, then the way
+/* Synapse' answer (18695:18641): the accent at 10%, 24 padding, 15 corners; the words, then the way
    to sign up at the end of the row. */
 :root[data-shell='portal'] .discovery-held-reply {
   display: flex;

@@ -31,11 +31,11 @@ FIXED_NOW = datetime(2026, 6, 22, 12, 0, 0, tzinfo=UTC)
 
 
 @pytest.fixture()
-def cron_store(hermes_home, fake_clock):
-    """Isolate cron storage via HERMES_HOME and pin the clock."""
-    hermes_home.set_timezone("UTC")
+def cron_store(synapse_home, fake_clock):
+    """Isolate cron storage via SYNAPSE_HOME and pin the clock."""
+    synapse_home.set_timezone("UTC")
     fake_clock.freeze(FIXED_NOW)
-    return hermes_home
+    return synapse_home
 
 
 def _oneshot(jid, run_at_dt, *, completed=0, run_claim=None, fire_claim=None):

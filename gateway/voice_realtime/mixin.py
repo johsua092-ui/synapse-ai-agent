@@ -20,7 +20,7 @@ from typing import Any, Optional
 from gateway.config import Platform
 from gateway.platforms.event import MessageEvent, MessageType
 from gateway.voice_realtime.bridge import DiscordVoiceTurnRunner
-from hermes_cli.config import load_config_readonly
+from synapse_cli.config import load_config_readonly
 from speech.voice.grok_live_client import GrokVoiceSurfaceConfig, load_surface_config
 from speech.voice.live_delegation import LiveDelegationController
 
@@ -203,7 +203,7 @@ class GatewayVoiceRealtimeMixin:
 
     def _voice_supervisor_owns_chat(self, source) -> bool:
         """True when a live Grok Voice session owns this chat's speaker. The voice speaks its own
-        replies and Hermes' answers; classic TTS (typed-message replies included) would talk over
+        replies and Synapse' answers; classic TTS (typed-message replies included) would talk over
         it and cannot be interrupted by voice."""
         binding = self._voice_realtime_binding_for_chat(source)
         if binding is None:
@@ -215,7 +215,7 @@ class GatewayVoiceRealtimeMixin:
     def _voice_consult_mark_turn(self, turn_ctx, message_type) -> None:
         """Decide once, at turn start, whether this turn is a running Grok Voice hand-off.
 
-        The voice speaks for that turn (its acknowledgement and Hermes' answer): every classic TTS
+        The voice speaks for that turn (its acknowledgement and Synapse' answer): every classic TTS
         path stays silent, including streaming TTS, which starts before the turn completes; and
         unless mirrored, no stream, commentary or tool progress posts to the bound text channel.
         Decided per turn (the controller's own task), never from the guild's ``consult_active``:

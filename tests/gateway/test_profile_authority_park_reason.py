@@ -31,7 +31,7 @@ async def test_an_unopenable_store_is_parked_under_its_open_failure(tmp_path, mo
     home = (tmp_path / 'profiles' / 'worker').resolve()
     home.mkdir(parents=True)
     (home / 'state.db').mkdir()  # sqlite cannot open a directory: a store that fails on every open
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SYNAPSE_HOME', str(tmp_path))
     cache = RecoverableHandleCache()
     assert cache.get(home, lambda: open_persistence(profile_scope(home=home), eager=True)) is None  # the runner's failed open
 
@@ -46,7 +46,7 @@ async def test_an_unopenable_store_is_parked_under_its_open_failure(tmp_path, mo
 async def test_the_park_reason_never_creates_the_store(tmp_path, monkeypatch):
     home = (tmp_path / 'profiles' / 'worker').resolve()
     home.mkdir(parents=True)
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SYNAPSE_HOME', str(tmp_path))
 
     with pytest.raises(RuntimeError) as exc:
         await run_runtime._build_profile_authority(_runner(RecoverableHandleCache()), 'worker', home, register=False)

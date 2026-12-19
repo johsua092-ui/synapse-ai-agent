@@ -1,4 +1,4 @@
-"""Secret stores under HERMES_HOME are write-denied; control files stay writable (#110464).
+"""Secret stores under SYNAPSE_HOME are write-denied; control files stay writable (#110464).
 
 ``get_read_block_error`` refuses every credential store. The write side is deliberately
 narrower — #45947 freed ``auth.json`` / ``config.yaml`` / ``webhook_subscriptions.json`` so
@@ -24,13 +24,13 @@ WRITABLE_CONTROL_FILES = ("auth.json", "config.yaml", "webhook_subscriptions.jso
 
 
 @pytest.fixture()
-def hermes_layout(tmp_path, monkeypatch):
-    """Profile HERMES_HOME plus a distinct global root, both patched."""
-    root = tmp_path / "hermes_root"
+def synapse_layout(tmp_path, monkeypatch):
+    """Profile SYNAPSE_HOME plus a distinct global root, both patched."""
+    root = tmp_path / "synapse_root"
     profile = root / "profiles" / "coder"
     profile.mkdir(parents=True)
-    monkeypatch.setattr(fs, "_hermes_home_path", lambda: profile)
-    monkeypatch.setattr(fs, "_hermes_root_path", lambda: root)
+    monkeypatch.setattr(fs, "_synapse_home_path", lambda: profile)
+    monkeypatch.setattr(fs, "_synapse_root_path", lambda: root)
     return root, profile
 
 
@@ -41,8 +41,8 @@ def _touch(base: Path, rel: str) -> Path:
     return p
 
 
-def test_read_denied_secret_stores_are_write_denied_on_profile_and_root(hermes_layout):
-    root, profile = hermes_layout
+def test_read_denied_secret_stores_are_write_denied_on_profile_and_root(synapse_layout):
+    root, profile = synapse_layout
     for base in (profile, root):
         for rel in SECRET_STORES:
             path = _touch(base, rel)
@@ -50,8 +50,8 @@ def test_read_denied_secret_stores_are_write_denied_on_profile_and_root(hermes_l
             assert fs.is_write_denied(str(path)), f"write allowed: {path}"
 
 
-def test_control_files_and_lookalikes_outside_home_stay_writable(hermes_layout, tmp_path):
-    root, profile = hermes_layout
+def test_control_files_and_lookalikes_outside_home_stay_writable(synapse_layout, tmp_path):
+    root, profile = synapse_layout
     for base in (profile, root):
         for rel in WRITABLE_CONTROL_FILES:
             assert fs.is_write_denied(str(_touch(base, rel))) is False, f"#45947 regression: {rel}"
@@ -60,7 +60,7 @@ def test_control_files_and_lookalikes_outside_home_stay_writable(hermes_layout, 
 
 
 class TestProfileHomeProcessHome:
-    """With the process HOME pinned to ``{HERMES_HOME}/home`` (TERMINAL_HOME_MODE=profile,
+    """With the process HOME pinned to ``{SYNAPSE_HOME}/home`` (TERMINAL_HOME_MODE=profile,
     containers, spawned workers) the write guards must still cover every home a write can
     land in: the OS user's real home, the profile home and ``~name`` accounts."""
 
@@ -68,10 +68,10 @@ class TestProfileHomeProcessHome:
     def profile_home_env(self, tmp_path, monkeypatch):
         profile = tmp_path / "profile"
         (profile / "home").mkdir(parents=True)
-        monkeypatch.setenv("HERMES_HOME", str(profile))
+        monkeypatch.setenv("SYNAPSE_HOME", str(profile))
         monkeypatch.setenv("HOME", str(profile / "home"))
-        monkeypatch.setattr(fs, "_hermes_home_path", lambda: profile)
-        monkeypatch.setattr(fs, "_hermes_root_path", lambda: profile.parent)
+        monkeypatch.setattr(fs, "_synapse_home_path", lambda: profile)
+        monkeypatch.setattr(fs, "_synapse_root_path", lambda: profile.parent)
         return profile
 
     def test_every_home_is_guarded(self, profile_home_env):

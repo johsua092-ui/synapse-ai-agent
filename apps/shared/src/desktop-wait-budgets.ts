@@ -22,7 +22,7 @@ export const BACKEND_BOOT_WAIT_TIMEOUT_MS = 180_000
 export const SOURCE_SWITCH_DIAL_TIMEOUT_MS = 135_000
 
 /**
- * The longest a user's own open of a scale-to-zero Hermes Cloud machine waits for its cold start, on
+ * The longest a user's own open of a scale-to-zero Synapse Cloud machine waits for its cold start, on
  * both shells: the Webapp relay's wake read (src/lib/browser-cloud-open.ts) and Desktop's dial and
  * ticket mint (src/store/gateway.ts, electron/oauth-rest-request.ts). A background read never waits.
  */

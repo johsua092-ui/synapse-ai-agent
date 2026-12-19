@@ -58,7 +58,7 @@ export const ruPluginSettings = {
       desktopSuccess: name => `Плагин приложения ${name} установлен`,
       agentFailed: 'Не удалось установить плагин агента',
       installUncertain:
-        'Hermes перестал ждать результат установки, но плагин может всё ещё устанавливаться. Закройте это окно и обновите список плагинов перед повторной установкой.',
+        'Synapse перестал ждать результат установки, но плагин может всё ещё устанавливаться. Закройте это окно и обновите список плагинов перед повторной установкой.',
       desktopFailed: 'Не удалось установить плагин приложения',
       missingEnv: (_name, vars) => `Не хватает переменных окружения: ${vars}. Добавьте их в Настройки → Ключи.`,
       toolsConnected: n => `Подключено инструментов: ${n}`,
@@ -98,12 +98,12 @@ export const ruPluginsTab = {
   pageBlurb:
     'Плагин может расширять приложение, агента или оба сразу — у каждой части свой переключатель.',
   restartRequired: 'Нужен перезапуск',
-  restartRequiredTip: 'Перезапустите Hermes, чтобы этот плагин начал действовать.',
-  restartRequiredToast: (name: string) => `Плагин ${name} включён. Перезапустите Hermes, чтобы он начал действовать.`,
+  restartRequiredTip: 'Перезапустите Synapse, чтобы этот плагин начал действовать.',
+  restartRequiredToast: (name: string) => `Плагин ${name} включён. Перезапустите Synapse, чтобы он начал действовать.`,
   restartRequiredBanner: (count: number, names: string) =>
     count === 1
-      ? `Чтобы плагин ${names} начал действовать, перезапустите Hermes.`
-      : `Чтобы плагины (${count}) начали действовать, перезапустите Hermes: ${names}.`,
+      ? `Чтобы плагин ${names} начал действовать, перезапустите Synapse.`
+      : `Чтобы плагины (${count}) начали действовать, перезапустите Synapse: ${names}.`,
   folderAccess: {
     title: 'Доступ к папкам',
     hint: (name: string) => `${name} может читать и изменять файлы в этих папках. Отзыв доступа действует сразу.`,
@@ -114,7 +114,7 @@ export const ruPluginsTab = {
     pickerTitle: (name: string) => `Выберите папку для ${name}`,
     pickerButton: 'Разрешить доступ',
     refusedProtected: (name: string) =>
-      `${name} не может использовать эту папку: в ней хранятся настройки, ключи или данные плагинов Hermes. Выберите папку, в которой их нет.`,
+      `${name} не может использовать эту папку: в ней хранятся настройки, ключи или данные плагинов Synapse. Выберите папку, в которой их нет.`,
     loadFailed: (name: string) => `Не удалось загрузить папки, открытые для ${name}.`
   }
 } satisfies NonNullable<NonNullable<TranslationOverrides['skills']>['plugins']>

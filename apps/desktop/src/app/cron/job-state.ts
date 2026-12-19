@@ -67,7 +67,7 @@ export function jobDeliveryFailed(job: OutcomeFields): boolean {
     : outcome === 'failed'
 }
 
-// Mirrors hermes_cli/cron.py `_OVERDUE_GRACE_SECONDS`: a busy tick can dispatch a few minutes late.
+// Mirrors synapse_cli/cron.py `_OVERDUE_GRACE_SECONDS`: a busy tick can dispatch a few minutes late.
 export const NEXT_RUN_OVERDUE_GRACE_MS = 15 * 60 * 1000
 
 // Milliseconds a job's stored next_run_at has sat in the past beyond that grace, or null when

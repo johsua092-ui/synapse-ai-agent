@@ -105,7 +105,7 @@ describe('a newcomer’s new chat in the redesign', () => {
     return renderHook(() => useComposerPlaceholder({ disabled: false, reconnecting: false, scope, sessionId: null }))
   }
 
-  it('says to give Hermes a task before a first finished one, else to give the agent one', () => {
+  it('says to give Synapse a task before a first finished one, else to give the agent one', () => {
     const { result } = renderNewcomer()
     expect(result.current.placeholder).toBe(copy.placeholderIdeas)
 
@@ -136,7 +136,7 @@ const stored = (options: Partial<PlaceholderOptions>): PlaceholderOptions => ({
   ...options
 })
 
-it("names the profile's sandbox restart instead of 'Reconnecting to Hermes…' while the socket is down", () => {
+it("names the profile's sandbox restart instead of 'Reconnecting to Synapse…' while the socket is down", () => {
   $activeGatewayProfile.set('work')
   beginBackendTransition('work', 'restarting', { source: 'launcher' })
 
@@ -147,7 +147,7 @@ it("names the profile's sandbox restart instead of 'Reconnecting to Hermes…' w
   expect(result.current.placeholder).toBe('Restarting sandbox…')
 
   rerender(stored({ disabled: true, profile: 'default', reconnecting: true }))
-  expect(result.current.placeholder).toBe('Reconnecting to Hermes…')
+  expect(result.current.placeholder).toBe('Reconnecting to Synapse…')
 })
 
 it("names the profile's sandbox start while the connection is still open", () => {

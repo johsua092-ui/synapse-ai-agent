@@ -22,8 +22,8 @@ def _adapter(key: str) -> BasePlatformAdapter:
 async def test_a_plugin_listeners_bound_port_reaches_the_dashboard_without_its_plugin(tmp_path, monkeypatch):
     from gateway.platform_registry import platform_registry
     from gateway.platforms.shared_ingress import bind_listener
-    from hermes_cli.web_server_gateway import _profile_platform_ports
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    from synapse_cli.web_server_gateway import _profile_platform_ports
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     assert not platform_registry.is_registered("feishu")  # no table row and no plugin in this process
 
     adapter = _adapter("feishu")
@@ -44,7 +44,7 @@ async def test_a_plugin_listeners_bound_port_reaches_the_dashboard_without_its_p
 
 
 def test_a_dead_listeners_stamp_reports_no_port(tmp_path):
-    from hermes_cli.web_server_gateway import _profile_platform_ports
+    from synapse_cli.web_server_gateway import _profile_platform_ports
     runtime = {"platforms": {"feishu": {"state": "fatal", "listener_base": "http://127.0.0.1:8765"}}}
     assert _profile_platform_ports(tmp_path, runtime) == {}
 
@@ -52,9 +52,9 @@ def test_a_dead_listeners_stamp_reports_no_port(tmp_path):
 @pytest.mark.asyncio
 async def test_a_bot_restarted_without_a_listener_clears_its_old_port(tmp_path, monkeypatch):
     """Webhook mode, then a restart in WebSocket mode: the status file must stop naming the old port."""
-    from hermes_cli.web_server_gateway import _profile_platform_ports
+    from synapse_cli.web_server_gateway import _profile_platform_ports
     from gateway.platforms.shared_ingress import bind_listener
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
 
     webhook_mode = _adapter("feishu")
     web = pytest.importorskip("aiohttp.web")  # the messaging extra; the status-only tests run without it
@@ -74,7 +74,7 @@ async def test_a_bot_restarted_without_a_listener_clears_its_old_port(tmp_path, 
 
 
 def test_only_a_record_without_the_field_falls_back_to_config(tmp_path):
-    from hermes_cli.web_server_gateway import _profile_platform_ports
+    from synapse_cli.web_server_gateway import _profile_platform_ports
     older = {"platforms": {"webhook": {"state": "connected"}}}
     assert _profile_platform_ports(tmp_path, older) == {"webhook": 8644}
     no_listener = {"platforms": {"webhook": {"state": "connected", "listener_base": None}}}

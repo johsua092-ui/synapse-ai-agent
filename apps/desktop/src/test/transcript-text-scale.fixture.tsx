@@ -6,9 +6,9 @@ import { AssistantRuntimeProvider, type ThreadMessage, useExternalStoreRuntime }
 import { createRoot } from 'react-dom/client'
 
 import { Thread } from '@/components/assistant-ui/thread'
-import type { CanonicalGroupEvent } from '@/plugins/hermes-bots/canonical-group-history'
-import { CanonicalGroupContinuedRow, CanonicalGroupPausedRow } from '@/plugins/hermes-bots/canonical-group-routed'
-import { RoomMessage, RoomNoticeRow, type RoomStatusLabels, RoomTypingRow } from '@/plugins/hermes-bots/group-room-ui'
+import type { CanonicalGroupEvent } from '@/plugins/synapse-bots/canonical-group-history'
+import { CanonicalGroupContinuedRow, CanonicalGroupPausedRow } from '@/plugins/synapse-bots/canonical-group-routed'
+import { RoomMessage, RoomNoticeRow, type RoomStatusLabels, RoomTypingRow } from '@/plugins/synapse-bots/group-room-ui'
 import { setChatTextScale } from '@/store/chat-text-scale'
 
 // The redesigned (portal) transcript with the lines drawn at a fixed size that the chat text scale

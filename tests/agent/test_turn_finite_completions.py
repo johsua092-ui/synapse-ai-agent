@@ -14,11 +14,11 @@ from tests.waiting import wait_until
 
 @pytest.fixture
 def home(tmp_path, monkeypatch):
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".synapse"
     home.mkdir()
     (home / "config.yaml").write_text("terminal:\n  oneshot_completion_wait_seconds: 15\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
-    monkeypatch.delenv("HERMES_SINGLE_QUERY_SESSION", raising=False)
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
+    monkeypatch.delenv("SYNAPSE_SINGLE_QUERY_SESSION", raising=False)
     spawned = []
     yield SimpleNamespace(path=tmp_path, spawned=spawned)
     for session in spawned:
@@ -111,7 +111,7 @@ def test_the_wait_runs_under_the_activity_heartbeat(home, monkeypatch):
 def test_off_notifications_never_hold_a_finite_turn(home, monkeypatch):
     from tools.terminal_tool import terminal_tool
 
-    (home.path / ".hermes" / "config.yaml").write_text(
+    (home.path / ".synapse" / "config.yaml").write_text(
         "display:\n  background_process_notifications: \"off\"\n", encoding="utf-8")
     _spawn(home, "sleep 30", "owner-off")
     _never_wait(monkeypatch, "off notifications never hold a finite turn")

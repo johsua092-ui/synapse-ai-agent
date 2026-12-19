@@ -1,13 +1,13 @@
 name: research-notes
-repo: https://github.com/Adebisi1111/hermes-research-notes
+repo: https://github.com/Adebisi1111/synapse-research-notes
 sha: "200e099690c0896dba7cf24aeddd35f2720ae3a2"
 description: >
-  Research notes for Hermes: fetch web pages as text, save notes with tags,
+  Research notes for Synapse: fetch web pages as text, save notes with tags,
   search notes, list notes, and delete notes. All data stored locally in JSON.
 maintainer: Adebisi1111
 tier: community
 category: tools
-requires_hermes: ">=0.21"
+requires_synapse: ">=0.21"
 platforms: [linux, macos, windows]
 capabilities:
   provides_tools:

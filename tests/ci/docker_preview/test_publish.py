@@ -19,12 +19,12 @@ from tests.ci.docker_preview.fakes import read_outputs
 HEAD = "1a2b3c4" + "d" * 33
 HOST = "docker.io"
 ORIGIN = "https://registry-1.docker.io"
-TOKEN_URL = "https://auth.docker.io/token?service=registry.docker.io&scope=repository:nousresearch/hermes-agent:pull"
-DESTINATION = "docker://docker.io/nousresearch/hermes-agent"
+TOKEN_URL = "https://auth.docker.io/token?service=registry.docker.io&scope=repository:nousresearch/synapse-agent:pull"
+DESTINATION = "docker://docker.io/nousresearch/synapse-agent"
 SLIM = "v0.23.3-pr1234-1a2b3c4"
 TAGS = {"slim": SLIM, "desktop": f"{SLIM}-desktop"}
 PASSWORD = "dockerhub-secret-token"
-PULL = "/repos/NousResearch/hermes-agent/pulls/1234"
+PULL = "/repos/NousResearch/synapse-agent/pulls/1234"
 OCI_MANIFEST = "application/vnd.oci.image.manifest.v1+json"
 
 
@@ -38,11 +38,11 @@ LOCAL = {variant: sha(f"local manifest {variant}".encode()) for variant in TAGS}
 def remote_image(which, **changes):
     """Manifest bytes, config bytes of an image already in the registry under ``which``'s tag."""
     labels = {"org.opencontainers.image.revision": HEAD,
-              "org.opencontainers.image.source": "https://github.com/NousResearch/hermes-agent",
+              "org.opencontainers.image.source": "https://github.com/NousResearch/synapse-agent",
               "org.opencontainers.image.version": "0.23.3+12.g1a2b3c4",
-              "com.nousresearch.hermes-agent.preview.pr": "1234",
-              "com.nousresearch.hermes-agent.preview.variant": which,
-              "com.nousresearch.hermes-agent.preview.base": "0.23.3"}
+              "com.nousresearch.synapse-agent.preview.pr": "1234",
+              "com.nousresearch.synapse-agent.preview.variant": which,
+              "com.nousresearch.synapse-agent.preview.base": "0.23.3"}
     config = {"os": "linux", "architecture": "amd64", "config": {"Labels": labels}}
     for key, value in changes.items():
         if key.startswith("label:"):
@@ -83,7 +83,7 @@ class Registry:
             assert "Authorization" not in headers
             return registry.Response(200, {}, b'{"access_token": "anon"}')
         assert headers.get("Authorization") == "Bearer anon"
-        kind, _, ref = url.removeprefix(f"{ORIGIN}/v2/nousresearch/hermes-agent/").partition("/")
+        kind, _, ref = url.removeprefix(f"{ORIGIN}/v2/nousresearch/synapse-agent/").partition("/")
         self.events.append(("registry", method, kind))
         if kind == "manifests":
             state = self.tags[ref]
@@ -183,7 +183,7 @@ def world(tmp_path):
     (temp / "validated.json").write_text(json.dumps(validated))
     env = {"DOCKERHUB_USERNAME": "dockerhub-user", "DOCKERHUB_TOKEN": PASSWORD, "GH_TOKEN": "gh-token", "PR": "1234",
            "HEAD_SHA": HEAD, "BASE": "0.23.3", "VERSION": "0.23.3+12.g1a2b3c4", "VARIANTS": '["slim","desktop"]',
-           "RUNNER_TEMP": str(temp), "GITHUB_RUN_ATTEMPT": "1", "GITHUB_REPOSITORY": "NousResearch/hermes-agent",
+           "RUNNER_TEMP": str(temp), "GITHUB_RUN_ATTEMPT": "1", "GITHUB_REPOSITORY": "NousResearch/synapse-agent",
            "GITHUB_OUTPUT": str(tmp_path / "out"), "PATH": "/usr/bin:/bin"}
     events: list = []
     state = {"temp": temp, "env": env, "registry": Registry(events), "pulls": Pulls(pull()), "free": 10 * 1024**3,
@@ -231,7 +231,7 @@ def nothing_happened(world):
 
 
 @pytest.mark.parametrize("env", [{"GITHUB_RUN_ATTEMPT": "2"}, {"GITHUB_RUN_ATTEMPT": ""},
-                                 {"GITHUB_REPOSITORY": "someone/hermes-agent"}],
+                                 {"GITHUB_REPOSITORY": "someone/synapse-agent"}],
                          ids=["attempt-2", "attempt-empty", "repository"])
 def test_a_rerun_or_another_repository_refuses_before_any_call(world, env):
     assert run(world, **env) == 1
@@ -424,11 +424,11 @@ def test_an_existing_image_with_this_head_s_platform_and_six_labels_is_a_metadat
 
 CONFLICTS = {
     "revision": {"label:org.opencontainers.image.revision": "1a2b3c4" + "e" * 33},
-    "pr": {"label:com.nousresearch.hermes-agent.preview.pr": "1235"},
-    "variant-label": {"label:com.nousresearch.hermes-agent.preview.variant": "desktop"},
-    "source": {"label:org.opencontainers.image.source": "https://github.com/someone/hermes-agent"},
+    "pr": {"label:com.nousresearch.synapse-agent.preview.pr": "1235"},
+    "variant-label": {"label:com.nousresearch.synapse-agent.preview.variant": "desktop"},
+    "source": {"label:org.opencontainers.image.source": "https://github.com/someone/synapse-agent"},
     "version": {"label:org.opencontainers.image.version": "0.23.3+13.g1a2b3c4"},
-    "base": {"label:com.nousresearch.hermes-agent.preview.base": "0.23.2"},
+    "base": {"label:com.nousresearch.synapse-agent.preview.base": "0.23.2"},
     "os": {"os": "windows"},
     "architecture": {"architecture": "arm64"},
     "arch-variant": {"variant": "v8"},
@@ -602,8 +602,8 @@ def test_g3_to_g6_another_pr_commit_arch_or_variant_is_refused(world, variant, t
     refused_before_anything(world, publish.copy(copy_ctx(world, **{variant: tag}), variant, tag))
 
 
-@pytest.mark.parametrize("destination", ["docker://docker.io/nousresearch/hermes-sandbox",
-                                         "docker://index.docker.io/nousresearch/hermes-agent"])
+@pytest.mark.parametrize("destination", ["docker://docker.io/nousresearch/synapse-sandbox",
+                                         "docker://index.docker.io/nousresearch/synapse-agent"])
 def test_g7_another_destination_is_refused(world, monkeypatch, destination):
     monkeypatch.setattr(publish, "DESTINATION", destination)
     world["skopeo"].fail.add("--version")
@@ -615,20 +615,20 @@ def test_this_run_s_preview_is_copied_to_exactly_the_checked_destination(world):
 
     assert out.outcome == "published"
     stage, tag = [argv for argv, _, _ in world["skopeo"].calls if argv[1] == "copy"]
-    assert stage[-1] == "docker://docker.io/nousresearch/hermes-agent@" + LOCAL["slim"]
-    assert tag[-2:] == [stage[-1], "docker://docker.io/nousresearch/hermes-agent:" + SLIM]
+    assert stage[-1] == "docker://docker.io/nousresearch/synapse-agent@" + LOCAL["slim"]
+    assert tag[-2:] == [stage[-1], "docker://docker.io/nousresearch/synapse-agent:" + SLIM]
 
 
 # The by-digest write has no visible tag, but it still writes blobs and a manifest into a
 # repository the credential can push: only this run's validated build, only into the preview one.
 @pytest.mark.parametrize("destination", [
-    f"docker://docker.io/nousresearch/hermes-sandbox@{LOCAL['slim']}",
-    f"docker://index.docker.io/nousresearch/hermes-agent@{LOCAL['slim']}",
-    f"docker://docker.io/nousresearch/hermes-agent-preview@{LOCAL['slim']}",
-    f"docker://docker.io/nousresearch/hermes-agent@{LOCAL['desktop']}",
-    "docker://docker.io/nousresearch/hermes-agent@sha256:" + "0" * 64,
-    "docker://docker.io/nousresearch/hermes-agent",
-    f"docker://docker.io/nousresearch/hermes-agent:{SLIM}@{LOCAL['slim']}",
+    f"docker://docker.io/nousresearch/synapse-sandbox@{LOCAL['slim']}",
+    f"docker://index.docker.io/nousresearch/synapse-agent@{LOCAL['slim']}",
+    f"docker://docker.io/nousresearch/synapse-agent-preview@{LOCAL['slim']}",
+    f"docker://docker.io/nousresearch/synapse-agent@{LOCAL['desktop']}",
+    "docker://docker.io/nousresearch/synapse-agent@sha256:" + "0" * 64,
+    "docker://docker.io/nousresearch/synapse-agent",
+    f"docker://docker.io/nousresearch/synapse-agent:{SLIM}@{LOCAL['slim']}",
 ], ids=["g8a-sandbox", "g8b-index-host", "g8c-other-repo", "g8d-other-variant-build", "g8e-other-digest",
         "g8f-no-reference", "g8g-tag-and-digest"])
 def test_g8_a_by_digest_write_other_than_this_run_s_build_in_the_preview_repository_is_refused(world, destination):
@@ -647,7 +647,7 @@ def test_g8_the_staged_write_is_refused_before_any_command_when_the_destination_
 
     def refuse_digests(inputs, variant, tag, destination):
         if "@" in destination:
-            destination = destination.replace("hermes-agent@", "hermes-sandbox@")
+            destination = destination.replace("synapse-agent@", "synapse-sandbox@")
         return real(inputs, variant, tag, destination)
 
     monkeypatch.setattr(publish, "_write_refusal", refuse_digests)

@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
-import type { FreeTierNotice as WireFreeTierNotice } from '@hermes/shared'
+import type { FreeTierNotice as WireFreeTierNotice } from '@synapse/shared'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { FreeTierStatus } from '@/types/hermes'
+import type { FreeTierStatus } from '@/types/synapse'
 
 import { $freeTierStatus, type FreeTierRequester, refreshFreeTierStatus, resetFreeTierStatus } from './free-tier'
 import {

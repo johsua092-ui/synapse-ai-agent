@@ -7,18 +7,18 @@ import { usageStatsCopy } from './usage-stats-copy'
 import { UsageStatsDialog } from './usage-stats-dialog'
 
 const copy = usageStatsCopy('en')
-const originalDesktop = window.hermesDesktop
+const originalDesktop = window.synapseDesktop
 
 afterEach(() => {
   cleanup()
-  window.hermesDesktop = originalDesktop
+  window.synapseDesktop = originalDesktop
 })
 
 describe('UsageStatsDialog', () => {
   it('hands "See what’s shared" to the system browser instead of a blocked popup (HADESK-506)', () => {
     const openExternal = vi.fn()
 
-    window.hermesDesktop = { ...originalDesktop, openExternal } as typeof window.hermesDesktop
+    window.synapseDesktop = { ...originalDesktop, openExternal } as typeof window.synapseDesktop
 
     render(<UsageStatsDialog choose={vi.fn()} onClose={vi.fn()} reask={false} saving={false} />)
 

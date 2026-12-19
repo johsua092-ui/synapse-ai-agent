@@ -4,7 +4,7 @@ served profile's platform configuration changes, instead of waiting for a gatewa
 Every served profile is covered, the launch (primary) profile of a single-profile gateway included:
 its ``.env`` / ``config.yaml`` signature is watched by ``_profile_reconcile_watcher``; a plugin that
 registers a platform mid-run fires the ``on_plugin_loaded`` subscription (``run_plugin_rewire``); the
-``reconcile-platforms`` control verb (dashboard/Desktop save, ``hermes config set``) runs it at once and
+``reconcile-platforms`` control verb (dashboard/Desktop save, ``synapse config set``) runs it at once and
 answers each platform's live state, so a caller can say "applied" or "restart needed" truthfully.
 
 A platform whose plugin is not installed yet arrives the same way: when the profile's credential layer
@@ -40,7 +40,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 from gateway.run_shutdown import _log_suppressed
-from hermes_cli.profile_env import invalidate_env_file_cache, load_env_file
+from synapse_cli.profile_env import invalidate_env_file_cache, load_env_file
 
 logger = logging.getLogger(__name__)
 
@@ -109,7 +109,7 @@ def _platform_owner(name: str) -> str:
     registered entry's ``plugin_name``, "" without one. Never loads or resolves the entry. Call inside
     ``settled_plugin_registrations()``."""
     from gateway.platform_registry import platform_registry
-    from hermes_cli.plugins import get_plugin_manager
+    from synapse_cli.plugins import get_plugin_manager
     held = next((r for r in reversed(get_plugin_manager()._registration_order)
                  if r.active and r.kind == "platform" and r.key == name), None)
     if held is not None and held.plugin_key:
@@ -128,8 +128,8 @@ def _owner_revision(owner: str) -> str:
     one whose code changed may read as changed. Call inside ``settled_plugin_registrations()``."""
     if not owner:
         return ""
-    from hermes_cli.plugins import get_plugin_manager
-    from hermes_cli.plugins_revision import plugin_revision
+    from synapse_cli.plugins import get_plugin_manager
+    from synapse_cli.plugins_revision import plugin_revision
     return plugin_revision(get_plugin_manager()._plugins.get(owner))
 
 
@@ -150,7 +150,7 @@ def platform_build_print(platform: Any, platform_config: Any, home: Optional[Pat
     read. Blocking (reads ``.env``, may resolve a deferred plugin entry, runs the entry's requirements
     probe): run off-loop."""
     from gateway.platform_registry import platform_registry
-    from hermes_cli.plugins import settled_plugin_registrations
+    from synapse_cli.plugins import settled_plugin_registrations
     # Read between sweeps: mid force-reload (another plugin installed or enabled) every plugin platform is
     # briefly unregistered, which read as "changed" and restarted live adapters nothing touched.
     with settled_plugin_registrations():
@@ -165,7 +165,7 @@ def platform_build_print(platform: Any, platform_config: Any, home: Optional[Pat
     plugin = _digest([owner, revision]) if revision else ""
     if home is None:
         return BuildPrint(config, plugin=plugin)
-    from hermes_cli.profile_channels import platform_env_prefixes
+    from synapse_cli.profile_channels import platform_env_prefixes
     skip = _runner_read_env(entry)
     prefixes = platform_env_prefixes(platform.value)
     if dotenv is None:
@@ -272,7 +272,7 @@ def _read_dotenv(home: Path) -> dict:
 
 
 def _credential_print(home: Path) -> str:
-    """Digest of ``home``'s ``.env``: the layer a platform's credentials arrive in (``hermes config set``,
+    """Digest of ``home``'s ``.env``: the layer a platform's credentials arrive in (``synapse config set``,
     the dashboard / Desktop save, an edit). Only its change re-runs the plugin recovery, so other config
     writes never re-attempt an install that keeps failing."""
     try:
@@ -412,11 +412,11 @@ class GatewayPlatformReconcileMixin:
         """Startup, before any adapter is built: the files the boot config was read from are the baseline,
         so an edit landing during a slow startup reads as a change at the watcher's start. The gateway
         start took them just before its read; a runner started some other way reads them now."""
-        from hermes_constants import hermes_home_key
+        from synapse_constants import synapse_home_key
         home = self._primary_platform_home()
         with _log_suppressed(logging.DEBUG, "primary platform baseline failed", exc_info=True):
             baseline = self._boot_platform_baseline
-            if baseline is None or hermes_home_key(baseline.home) != hermes_home_key(home):
+            if baseline is None or synapse_home_key(baseline.home) != synapse_home_key(home):
                 baseline = await asyncio.to_thread(boot_platform_baseline, home)
             self._primary_credential_print = baseline.credential_print
             self._primary_dotenv = baseline.dotenv
@@ -600,22 +600,22 @@ class GatewayPlatformReconcileMixin:
         return {*(self._profile_adapters.get(profile_name) or {}), *queued}
 
     def _primary_platform_home(self) -> Path:
-        from hermes_constants import get_default_hermes_root, get_process_hermes_home
-        return Path(get_default_hermes_root() if self._multiplex_on() else get_process_hermes_home())
+        from synapse_constants import get_default_synapse_root, get_process_synapse_home
+        return Path(get_default_synapse_root() if self._multiplex_on() else get_process_synapse_home())
 
     def _primary_platform_wanted(self, platform, platform_config) -> bool:
         """Boot's and the reconcile's one filter: enabled, and under multiplex only with a credential in
         the default profile's own secrets (a secondary may own the token instead)."""
         from gateway.config import Platform
         from gateway.run import _platform_has_bot_credential
-        from hermes_cli.pool_claim import is_pool_unclaimed
+        from synapse_cli.pool_claim import is_pool_unclaimed
         if not platform_config.enabled or (platform is Platform.RELAY and is_pool_unclaimed()):
             return False  # an unclaimed warm-pool slot has no login to provision the relay with
         return not self._multiplex_on() or _platform_has_bot_credential(platform, platform_config)
 
     def _primary_build_print(self, platform, platform_config) -> BuildPrint:
         """Blocking. Under multiplex, runs inside the primary profile's runtime scope so ``check_fn``
-        sees that profile's ``get_hermes_home()`` and secrets at boot and on reconcile alike."""
+        sees that profile's ``get_synapse_home()`` and secrets at boot and on reconcile alike."""
         home = self._primary_platform_home()
         if self._multiplex_on():  # ty: ignore[missing-attribute]
             from gateway.run import _profile_runtime_scope
@@ -689,14 +689,14 @@ class GatewayPlatformReconcileMixin:
         plugin recovery for it (a platform whose credentials just arrived gets its catalog plugin, loaded
         in this process), so the reconcile below starts it. Returns the installed plugin names."""
         from gateway.run_startup import recover_left_core_in
-        from hermes_constants import get_process_hermes_home, hermes_home_key
+        from synapse_constants import get_process_synapse_home, synapse_home_key
         credentials = _credential_print(home)
         if credentials == self._primary_credential_print:
             return []
         self._primary_installing = True
         try:
             # The launch home's secret sources were hydrated at boot (as recover_left_core_at_gateway_start).
-            launch = hermes_home_key(home) == hermes_home_key(get_process_hermes_home())
+            launch = synapse_home_key(home) == synapse_home_key(get_process_synapse_home())
             installed = recover_left_core_in(home, hydrate_secrets=not launch)
         finally:
             self._primary_installing = False
@@ -752,7 +752,7 @@ class GatewayPlatformReconcileMixin:
         ``.env`` never named is not the ``.env``'s to remove. Returns the undo for a reconcile that
         cannot go on (its config is unreadable): the environment and the last read, as they were."""
         import os
-        from hermes_constants import is_launch_only_env_key
+        from synapse_constants import is_launch_only_env_key
         current = _read_dotenv(home)
         previous = self._primary_dotenv
         before = {}
@@ -1069,7 +1069,7 @@ class GatewayPlatformReconcileMixin:
         """Wait until no in-flight turn is answered by ``adapter`` (the bot that received it, whatever
         profile it routed to), bounded by ``agent.restart_drain_timeout``: a retired adapter delivers the
         reply it owes. A turn with no known source counts when it runs on the same platform."""
-        from hermes_cli.gateway import _get_restart_drain_timeout
+        from synapse_cli.gateway import _get_restart_drain_timeout
         deadline = time.monotonic() + await asyncio.to_thread(_get_restart_drain_timeout)
 
         def _answers(key: str) -> bool:
@@ -1143,15 +1143,15 @@ def reconcile_platforms_verb(runner: Any, loop: asyncio.AbstractEventLoop):
         return answer
 
     def _handler(params: Optional[dict] = None) -> dict:
-        from hermes_constants import get_process_hermes_home, hermes_home_key
-        requested = Path(str((params or {}).get("home") or get_process_hermes_home())).expanduser()
-        key = hermes_home_key(requested)
+        from synapse_constants import get_process_synapse_home, synapse_home_key
+        requested = Path(str((params or {}).get("home") or get_process_synapse_home())).expanduser()
+        key = synapse_home_key(requested)
         primary_home = runner._primary_platform_home()
-        if key in (hermes_home_key(primary_home), hermes_home_key(get_process_hermes_home())):
+        if key in (synapse_home_key(primary_home), synapse_home_key(get_process_synapse_home())):
             name = None
         else:
             served = (getattr(runner, "_served_profile_homes", None) or {}).items()
-            name = next((str(n) for n, h in served if hermes_home_key(h) == key), None)
+            name = next((str(n) for n, h in served if synapse_home_key(h) == key), None)
             if name is None:
                 return {"applied": False, "error": "home is not served by this gateway", "home": str(requested)}
         future = asyncio.run_coroutine_threadsafe(runner.answer_platform_reconcile(name), loop)

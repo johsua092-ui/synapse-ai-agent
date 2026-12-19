@@ -2,57 +2,57 @@
   "about": "Functions and patterns the CodeQL queries under .github/codeql trust by name. scripts/ci/check_codeql_trusted_functions.py fails when the code of one changes; re-pin with --update after confirming `trusted_for` still holds.",
   "trusted": [
     {
-      "file": "hermes_cli/profiles.py",
+      "file": "synapse_cli/profiles.py",
       "name": "get_profile_dir",
-      "trusted_for": "Returns a path only for `default` or a name matching PROFILE_ID_RE; raises otherwise. hermes/py/path-injection and the model pack treat its result as a safe path.",
+      "trusted_for": "Returns a path only for `default` or a name matching PROFILE_ID_RE; raises otherwise. synapse/py/path-injection and the model pack treat its result as a safe path.",
       "sha256": "41ffb4f1a899400cbf9fa00373742ef5ea8784298a329e5576d4843e3cdf7c4a"
     },
     {
-      "file": "hermes_cli/profiles.py",
+      "file": "synapse_cli/profiles.py",
       "name": "normalize_profile_name",
       "trusted_for": "Called by get_profile_dir before the pattern check; must not turn an invalid name into a valid-looking one.",
       "sha256": "523057d47847d573eb3e458768b3f0ae9d813cac5572b823ade0e6c7e518da16"
     },
     {
-      "file": "hermes_constants.py",
+      "file": "synapse_constants.py",
       "name": "PROFILE_ID_RE",
       "trusted_for": "Anchored pattern with no path separator or dot; the check get_profile_dir relies on.",
       "sha256": "ebdeaa460d29ab52d439ccb8a8a28b309840423e2ae880db54e435593dfdaf13"
     },
     {
-      "file": "hermes_cli/profiles.py",
+      "file": "synapse_cli/profiles.py",
       "name": "_PROFILE_ID_RE",
-      "trusted_for": "The alias get_profile_dir actually matches against; must stay bound to hermes_constants.PROFILE_ID_RE.",
+      "trusted_for": "The alias get_profile_dir actually matches against; must stay bound to synapse_constants.PROFILE_ID_RE.",
       "sha256": "bb4b4d17f3b883bb10b7a6a1ce8f741f60fadb1c1358536152cc1a007cc2d1d8"
     },
     {
-      "file": "hermes_cli/profiles.py",
+      "file": "synapse_cli/profiles.py",
       "name": "_get_profiles_root",
       "trusted_for": "The fixed root get_profile_dir joins a validated name onto; must not derive from caller input.",
       "sha256": "ccf3124fdd40a178446ac200c1116fe41287b6e6465abf0a95ba5a9452942756"
     },
     {
-      "file": "hermes_cli/profiles.py",
-      "name": "_get_default_hermes_home",
-      "trusted_for": "Where _get_profiles_root anchors: the hermes root from the process environment, never from a profile name.",
+      "file": "synapse_cli/profiles.py",
+      "name": "_get_default_synapse_home",
+      "trusted_for": "Where _get_profiles_root anchors: the synapse root from the process environment, never from a profile name.",
       "sha256": "01f89292bf5da4a6e43ed10608b90d88f41d2f93ac2cbba78d575c933942e408"
     },
     {
-      "file": "hermes_cli/kanban_db.py",
+      "file": "synapse_cli/kanban_db.py",
       "name": "_normalize_board_slug",
-      "trusted_for": "Returns None or a value matching _BOARD_SLUG_RE; raises otherwise. hermes/py/path-injection treats its result as a safe path component.",
+      "trusted_for": "Returns None or a value matching _BOARD_SLUG_RE; raises otherwise. synapse/py/path-injection treats its result as a safe path component.",
       "sha256": "b040a29f5858353fb7ff33a094015714c7f01d30e25b1e4db73fa3f8482a1228"
     },
     {
-      "file": "hermes_cli/kanban_db.py",
+      "file": "synapse_cli/kanban_db.py",
       "name": "_BOARD_SLUG_RE",
       "trusted_for": "Anchored pattern with no path separator or dot; the check _normalize_board_slug relies on.",
       "sha256": "059b55f07cee2088b9fae1191fd9e8034544224990f7104cc14b1f40bdb6e9bb"
     },
     {
-      "file": "hermes_cli/web_routers/files.py",
+      "file": "synapse_cli/web_routers/files.py",
       "name": "fs_write_text",
-      "trusted_for": "The spot-editor save route. hermes/py/path-injection does not report it, because writing a caller-chosen path is its purpose; its own authentication and write denylist are the control.",
+      "trusted_for": "The spot-editor save route. synapse/py/path-injection does not report it, because writing a caller-chosen path is its purpose; its own authentication and write denylist are the control.",
       "sha256": "02fef572e7594ec8d8b315f83517a5e5425c294c6a748c71b7c05d74331b1290"
     },
     {

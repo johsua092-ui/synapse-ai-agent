@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 
 import type { SidebarProjectTree, SidebarSessionGroup } from '@/app/chat/sidebar/projects/workspace-groups'
-import type { SessionInfo } from '@/hermes'
+import type { SessionInfo } from '@/synapse'
 import { agentSidebarKey } from '@/store/agent-sidebar-preferences'
 import { $portalProjectTrees, setPortalProjectTrees } from '@/store/portal-project-trees'
 import { makeSessionInfo } from '@/test/session-info'

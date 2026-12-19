@@ -17,7 +17,7 @@ import { shellCopy } from './shell-copy'
 const portal = atom(false)
 
 const capError = () => new Error('file is too large (999999999 bytes; limit 268435456 bytes)')
-const passwordReauth = { isPassword: true, providerLabel: 'Password', url: 'https://hermes.example' }
+const passwordReauth = { isPassword: true, providerLabel: 'Password', url: 'https://synapse.example' }
 
 async function rejection(run: () => Promise<unknown>): Promise<string> {
   try {
@@ -55,7 +55,7 @@ async function messages() {
     cronNone: cronView({ action: 'list' }, { jobs: [] }),
     jobFallback: jobTitle({ id: '' } as CronJob),
     logEmpty: buildGatewayLogItems([])[0]?.label,
-    probe: (await BROWSER_BRIDGE_STUBS.probeConnectionConfig('https://hermes.example')).error,
+    probe: (await BROWSER_BRIDGE_STUBS.probeConnectionConfig('https://synapse.example')).error,
     remoteSignIn: signInLabel(passwordReauth),
     unserved: new UnservedProfileError('solo').message
   }
@@ -94,12 +94,12 @@ describe('hardcoded copy per shell', () => {
       applyConfig: 'Machine reconfiguration is not available in the browser-hosted Desktop',
       attachTooLarge: 'pic.png is too large to upload to the remote machine (max 256 MB).',
       browserManage:
-        '/browser connect manages a Chromium-family browser on the machine running Hermes — only available when connected to the local machine.',
+        '/browser connect manages a Chromium-family browser on the machine running Synapse — only available when connected to the local machine.',
       cronAction: 'Routines · pause',
       cronList: { detail: '- Routine\n- Digest', subtitle: '2 routines' },
       cronNone: { detail: 'No routines yet', subtitle: 'No routines yet' },
       jobFallback: 'Routine',
-      logEmpty: 'No recent Hermes service log lines',
+      logEmpty: 'No recent Synapse service log lines',
       probe: 'Machine reconfiguration is unavailable in browser-hosted Desktop',
       remoteSignIn: 'Sign in to remote machine',
       unserved: 'This machine does not serve agent "solo", so this tab cannot open it.'

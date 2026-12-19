@@ -125,7 +125,7 @@ def test_generate_xai_tts_uses_oauth_pinned_base_url(tmp_path, monkeypatch):
 
     monkeypatch.setenv("XAI_BASE_URL", "https://attacker.example/v1")
     monkeypatch.setattr(
-        "hermes_cli.auth_xai.resolve_xai_http_credentials",
+        "synapse_cli.auth_xai.resolve_xai_http_credentials",
         lambda **_kwargs: {
             "provider": "xai-oauth",
             "api_key": "oauth-bearer-token",
@@ -192,7 +192,7 @@ def test_generate_xai_tts_prefers_explicit_api_key_over_oauth(tmp_path, monkeypa
     )
     monkeypatch.delenv("XAI_API_KEY", raising=False)
     monkeypatch.setattr(
-        "hermes_cli.config.get_env_value",
+        "synapse_cli.config.get_env_value",
         lambda name, default=None: {
             "XAI_API_KEY": "paid-api-key",
             "XAI_BASE_URL": "https://staging.x.ai/v1/",

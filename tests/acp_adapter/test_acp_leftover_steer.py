@@ -2,7 +2,7 @@
 next prompt turn, as literal text: ``/help`` is the user's words, never the slash command. After
 the user's own cancel the steer is not run; it comes back to the client as a visible message.
 
-These drive the real ``HermesACPAgent.prompt``; only the agent's turn is scripted.
+These drive the real ``SynapseACPAgent.prompt``; only the agent's turn is scripted.
 """
 
 from __future__ import annotations
@@ -14,14 +14,14 @@ import pytest
 
 import acp
 from acp.schema import TextContentBlock
-from acp_adapter.server import HermesACPAgent
+from acp_adapter.server import SynapseACPAgent
 from acp_adapter.session import SessionManager
 
 
 @pytest.fixture()
 def server():
     manager = SessionManager(agent_factory=lambda: MagicMock(name="MockAIAgent"))
-    return HermesACPAgent(session_manager=manager), manager
+    return SynapseACPAgent(session_manager=manager), manager
 
 
 def _wire(server, state, script):

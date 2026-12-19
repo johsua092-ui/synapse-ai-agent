@@ -232,7 +232,7 @@ describe('detectBundleSkew', () => {
 
   // #166398: a bundled/light/externally-updated app runs its own packaged
   // payload (or no local runtime), never the coexisting git checkout at
-  // ~/.hermes/hermes-agent. Comparing its stamp against that checkout produces
+  // ~/.synapse/synapse-agent. Comparing its stamp against that checkout produces
   // a false "App build out of date" banner that reinstalling cannot clear.
   it.each([
     [
@@ -404,7 +404,7 @@ describe('detectBundleSkew against a real git repo', () => {
     expect(result).toEqual(expected)
   })
 
-  // A change and its revert in one update range: `hermes update` reuses the packaged app because
+  // A change and its revert in one update range: `synapse update` reuses the packaged app because
   // its inputs are byte-identical, so a commit count alone would warn until some later desktop
   // change happened to rebuild it.
   it('is quiet when runtime commits since the stamp net to no change', async () => {

@@ -37,7 +37,7 @@ def _switch(agent, provider, base_url, pool):
     with (
         patch("agent.custom_entry_pool.load_route_pool", return_value=pool),
         patch.object(AIAgent, "_create_openai_client", lambda self, kw, **_: built.append(kw["api_key"]) or MagicMock(), create=True),
-        patch("hermes_cli.timeouts.get_provider_request_timeout", return_value=None),
+        patch("synapse_cli.timeouts.get_provider_request_timeout", return_value=None),
     ):
         agent.switch_model(
             new_model="m", new_provider=provider, api_key="", base_url=base_url, api_mode="chat_completions")

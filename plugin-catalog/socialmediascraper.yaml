@@ -1,5 +1,5 @@
 name: socialmediascraper
-repo: https://github.com/aistudio12/socialmediascraper-hermes-plugin
+repo: https://github.com/aistudio12/socialmediascraper-synapse-plugin
 sha: f533d519d3b0a35ced1119d257550d4d10983db3
 version: "0.1.1"
 title: SocialMediaScraper
@@ -7,7 +7,7 @@ description: "Discover 197 bundled social-data operations and preview requests o
 maintainer: aistudio12
 tier: community
 category: tools
-docs_url: https://github.com/aistudio12/socialmediascraper-hermes-plugin#readme
+docs_url: https://github.com/aistudio12/socialmediascraper-synapse-plugin#readme
 readme: true
 platforms: [linux, macos]
 known_issues:

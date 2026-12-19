@@ -14,7 +14,7 @@ it.each(['local', 'homelab'])(
   'routes computer readiness and permission actions to the explicit %s owner',
   async connectionId => {
     const api = vi.fn().mockResolvedValue({ ok: true })
-    vi.stubGlobal('hermesDesktop', { api })
+    vi.stubGlobal('synapseDesktop', { api })
     setApiRequestConnection('other-gateway')
     setApiRequestProfile('other-agent')
     const owner = { connectionId, profile: 'research' }

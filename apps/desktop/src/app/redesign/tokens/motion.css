@@ -22,7 +22,7 @@
   --portal-motion-title-reveal: 650ms;
   /* The simplified composer (HADESK-378): its 50px row, the dictation strip's 120ms bar cadence
      and 260ms bar settle, the 3.2s placeholder hold with its 300ms exit, 45ms word stagger and
-     260ms first-word delay, and the Talk to Hermes avatar's breathing (5.5s listening, 2.6s
+     260ms first-word delay, and the Talk to Synapse avatar's breathing (5.5s listening, 2.6s
      talking). */
   --portal-motion-dictation-bar: 260ms;
   --portal-motion-placeholder-exit: 300ms;

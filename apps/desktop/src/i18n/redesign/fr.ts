@@ -11,11 +11,11 @@ export const frRedesign: RedesignOverlay = {
     collectedReliability:
       'Santé de l’app : plantages, vitesse de démarrage et de réponse, mises à jour, connexions de messagerie, combien de machines de chaque type vous connectez, comment elles se connectent et démarrent, et si la connexion réussit',
     sending:
-      'Si vous partagez, Hermes envoie les statistiques à Nous une fois par jour avec un identifiant aléatoire propre à cet agent. Hormis une note unique indiquant que Hermes a été installé, les statistiques d’avant votre accord ne sont jamais envoyées. Modifiez ce choix à tout moment dans les Paramètres.',
+      'Si vous partagez, Synapse envoie les statistiques à Nous une fois par jour avec un identifiant aléatoire propre à cet agent. Hormis une note unique indiquant que Synapse a été installé, les statistiques d’avant votre accord ne sont jamais envoyées. Modifiez ce choix à tout moment dans les Paramètres.',
     sendDesc:
       'Uniquement des comptages, envoyés une fois par jour avec un identifiant aléatoire pour cet agent. Jamais vos messages, fichiers, chemins ni textes d’erreur.',
     consentBody:
-      'Hermes peut compter la façon dont vous l’utilisez : durée des discussions, modèles et outils utilisés, et moments où quelque chose échoue. Il n’enregistre jamais vos messages, fichiers, chemins ni textes d’erreur.',
+      'Synapse peut compter la façon dont vous l’utilisez : durée des discussions, modèles et outils utilisés, et moments où quelque chose échoue. Il n’enregistre jamais vos messages, fichiers, chemins ni textes d’erreur.',
     collectedActivity: 'Discussions : durée, résultat, type d’erreur, temps actif par jour',
     collectedMilestones:
       'Configuration : étapes terminées, connexions aux fournisseurs, nombre de skills, plugins et routines'
@@ -26,7 +26,7 @@ export const frRedesign: RedesignOverlay = {
     },
     guide: {
       upgradeRequired:
-        'Hermes sur cette machine doit être mis à jour pour la configuration sans discussion. Sur cette machine, exécutez hermes update, redémarrez Hermes, puis réessayez. Vos discussions restent inchangées.'
+        'Synapse sur cette machine doit être mis à jour pour la configuration sans discussion. Sur cette machine, exécutez synapse update, redémarrez Synapse, puis réessayez. Vos discussions restent inchangées.'
     }
   },
   connectors: {
@@ -68,7 +68,7 @@ export const frRedesign: RedesignOverlay = {
     },
     failure: {
       description:
-        "Le service en arrière-plan de Hermes n'a pas pu se lancer. Essayez l'une des étapes de récupération ci-dessous. Rien ici ne supprime vos conversations ou paramètres.",
+        "Le service en arrière-plan de Synapse n'a pas pu se lancer. Essayez l'une des étapes de récupération ci-dessous. Rien ici ne supprime vos conversations ou paramètres.",
       remoteTitle: 'Authentification sur la machine distante requise',
       remoteDescription:
         'Votre session sur la machine distante a expiré. Connectez-vous à nouveau pour vous reconnecter. Rien ici ne supprime vos discussions ou paramètres.',
@@ -116,14 +116,14 @@ export const frRedesign: RedesignOverlay = {
     },
     desktopCommands: {
       configFooter:
-        'Modifiez les réglages dans Réglages, ou éditez config.yaml avec `hermes config edit` sur la machine qui exécute Hermes.',
+        'Modifiez les réglages dans Réglages, ou éditez config.yaml avec `synapse config edit` sur la machine qui exécute Synapse.',
       saveLegacyRefused:
-        'Non enregistré : Hermes sur cette machine ne peut pas exporter de copie expurgée, nommée ou autre que JSON. Mettez à jour Hermes, ou lancez /save sans option pour écrire le JSON brut sur cette machine.',
-      savedOnHost: (path: string) => `Enregistré sur la machine qui exécute Hermes : ${path}`,
+        'Non enregistré : Synapse sur cette machine ne peut pas exporter de copie expurgée, nommée ou autre que JSON. Mettez à jour Synapse, ou lancez /save sans option pour écrire le JSON brut sur cette machine.',
+      savedOnHost: (path: string) => `Enregistré sur la machine qui exécute Synapse : ${path}`,
       exportRemote:
-        '/export empaquette un agent depuis la machine qui exécute Hermes, qui n’est pas cet appareil. Lancez `hermes profile export` sur cette machine.',
+        '/export empaquette un agent depuis la machine qui exécute Synapse, qui n’est pas cet appareil. Lancez `synapse profile export` sur cette machine.',
       importRemote:
-        '/import installe un agent sur la machine qui exécute Hermes, qui n’est pas cet appareil. Lancez `hermes profile import <archive>` sur cette machine.',
+        '/import installe un agent sur la machine qui exécute Synapse, qui n’est pas cet appareil. Lancez `synapse profile import <archive>` sur cette machine.',
       checkpointsDisabled:
         'Les points de restauration ne sont pas activés pour cette discussion (définissez checkpoints.enabled dans config.yaml).',
       backupUsage: 'utilisation : /backup export [agent] | /backup import — /backup snapshot s’exécute dans le terminal'
@@ -134,7 +134,7 @@ export const frRedesign: RedesignOverlay = {
   },
   sendDiagnostics: {
     privacyNotice:
-      "Cela téléverse un paquet de débogage vers un stockage interne de Nous, et non vers un service de partage public. Il contient des informations système (système d'exploitation, versions, fournisseur et clés API configurées — jamais les clés elles-mêmes) ainsi que les journaux complets de l'agent, du service Hermes et du Desktop (jusqu'à 512 Ko chacun), susceptibles de contenir des conversations, des résultats d'outils et des chemins de fichiers. Les secrets sont expurgés avant l'envoi. Seuls le personnel de Nous et les modérateurs Discord autorisés peuvent consulter le paquet, qui est automatiquement supprimé après 14 jours."
+      "Cela téléverse un paquet de débogage vers un stockage interne de Nous, et non vers un service de partage public. Il contient des informations système (système d'exploitation, versions, fournisseur et clés API configurées — jamais les clés elles-mêmes) ainsi que les journaux complets de l'agent, du service Synapse et du Desktop (jusqu'à 512 Ko chacun), susceptibles de contenir des conversations, des résultats d'outils et des chemins de fichiers. Les secrets sont expurgés avant l'envoi. Seuls le personnel de Nous et les modérateurs Discord autorisés peuvent consulter le paquet, qui est automatiquement supprimé après 14 jours."
   },
   keybinds: {
     categories: {
@@ -258,12 +258,12 @@ export const frRedesign: RedesignOverlay = {
       channel: {
         backendTitle: 'Canal de mise à jour de la machine',
         heldBody: (v: string) =>
-          `Cette version est plus récente que la version ${v}, et vos discussions utilisent déjà son environnement d’exécution Hermes, que ${v} ne peut pas ouvrir. Hermes reste sur cette version jusqu’à la prochaine version.`
+          `Cette version est plus récente que la version ${v}, et vos discussions utilisent déjà son environnement d’exécution Synapse, que ${v} ne peut pas ouvrir. Synapse reste sur cette version jusqu’à la prochaine version.`
       }
     },
     connections: {
       intro:
-        'Gérez cet appareil et chaque machine exécutant Hermes qu’il peut atteindre par des connexions distantes, SSH ou Cloud.',
+        'Gérez cet appareil et chaque machine exécutant Synapse qu’il peut atteindre par des connexions distantes, SSH ou Cloud.',
       stagedNote:
         'Chaque machine reste connectée. Les agents, discussions, messageries et routines restent sur leur machine, et Discussions peut toutes les afficher à la fois.',
       launchModeTitle: 'Au démarrage, revenir aux discussions de la dernière machine utilisée',
@@ -271,11 +271,11 @@ export const frRedesign: RedesignOverlay = {
       searchPlaceholder: 'Rechercher des machines…',
       noSearchResults: 'Aucune machine ne correspond à votre recherche.',
       kindRemote: 'Machine distante',
-      kindRemoteDesc: 'Une machine exécutant Hermes, accessible en HTTP(S) — par le LAN, Tailscale ou Internet.',
+      kindRemoteDesc: 'Une machine exécutant Synapse, accessible en HTTP(S) — par le LAN, Tailscale ou Internet.',
       urlTitle: 'URL de la machine',
       headersTitle: 'En-têtes de connexion supplémentaires',
       headersDesc:
-        'Envoyés avec chaque requête HTTP et WebSocket vers cette machine, notamment pour les proxys d’accès comme Cloudflare Access (CF-Access-Client-Id / CF-Access-Client-Secret). Les valeurs sont stockées chiffrées. Les en-têtes gérés par Hermes (Authorization, Cookie, Host…) sont ignorés.',
+        'Envoyés avec chaque requête HTTP et WebSocket vers cette machine, notamment pour les proxys d’accès comme Cloudflare Access (CF-Access-Client-Id / CF-Access-Client-Secret). Les valeurs sont stockées chiffrées. Les en-têtes gérés par Synapse (Authorization, Cookie, Host…) sont ignorés.',
       duplicateUrl: label => `Une connexion à cette URL de machine existe déjà (« ${label} »).`,
       title: 'Machines enregistrées'
     },
@@ -291,34 +291,34 @@ export const frRedesign: RedesignOverlay = {
       unavailableTitle: 'Paramètres de la machine indisponibles',
       unavailableDesc: "Le pont IPC du desktop n'expose pas les paramètres de l’ordinateur.",
       webappHostDesc:
-        'La Webapp s’exécute toujours sur la machine qui la sert. Les connexions enregistrées ci-dessous sont la liste de cette machine, partagée avec l’app Hermes Desktop ; les autres machines sont accessibles via celle-ci.',
+        'La Webapp s’exécute toujours sur la machine qui la sert. Les connexions enregistrées ci-dessous sont la liste de cette machine, partagée avec l’app Synapse Desktop ; les autres machines sont accessibles via celle-ci.',
       webappOauthPaste: {
         description:
-          'Si l’onglet de connexion s’est arrêté sur une adresse qui ne charge pas (ce navigateur n’est pas sur la machine qui exécute Hermes), collez cette adresse ici.'
+          'Si l’onglet de connexion s’est arrêté sur une adresse qui ne charge pas (ce navigateur n’est pas sur la machine qui exécute Synapse), collez cette adresse ici.'
       },
       webAccess: {
-        pendingOn: "Enregistré. Hermes servira l'application web après son redémarrage.",
-        pendingOff: "Désactivé, mais Hermes continue de servir l'application web jusqu'à son redémarrage.",
-        unavailableDetail: reason => `Hermes n'a pas pu servir l'application web : ${reason}`,
+        pendingOn: "Enregistré. Synapse servira l'application web après son redémarrage.",
+        pendingOff: "Désactivé, mais Synapse continue de servir l'application web jusqu'à son redémarrage.",
+        unavailableDetail: reason => `Synapse n'a pas pu servir l'application web : ${reason}`,
         restartBusy:
-          'Enregistré. Une discussion est en cours, Hermes n’a donc pas redémarré. Choisissez « Redémarrer Hermes » une fois qu’elle est terminée.',
+          'Enregistré. Une discussion est en cours, Synapse n’a donc pas redémarré. Choisissez « Redémarrer Synapse » une fois qu’elle est terminée.',
         restartFailed:
-          "Enregistré, mais Hermes n'a pas pu redémarrer. Choisissez « Redémarrer Hermes » pour réessayer.",
-        restartFailedBecause: reason => `Hermes n'a pas pu redémarrer : ${reason}`,
-        startTimedOut: "Hermes n'a pas servi l'application web en 90 secondes.",
-        stopTimedOut: "Hermes n'a pas cessé de servir l'application web en 90 secondes.",
+          "Enregistré, mais Synapse n'a pas pu redémarrer. Choisissez « Redémarrer Synapse » pour réessayer.",
+        restartFailedBecause: reason => `Synapse n'a pas pu redémarrer : ${reason}`,
+        startTimedOut: "Synapse n'a pas servi l'application web en 90 secondes.",
+        stopTimedOut: "Synapse n'a pas cessé de servir l'application web en 90 secondes.",
         startStages: {
-          restarting: "Redémarrage de Hermes pour servir l'application web."
+          restarting: "Redémarrage de Synapse pour servir l'application web."
         },
-        restartGateway: 'Redémarrer Hermes'
+        restartGateway: 'Redémarrer Synapse'
       },
       title: 'Connexion à une machine',
       intro:
-        'Local par défaut. Utilisez distant quand cette application doit exécuter Hermes ailleurs. Connectez une machine pour découvrir ses agents.',
+        'Local par défaut. Utilisez distant quand cette application doit exécuter Synapse ailleurs. Connectez une machine pour découvrir ses agents.',
       localTitle: 'Machine locale',
-      localDesc: 'Hermes tourne sur cet ordinateur.',
+      localDesc: 'Synapse tourne sur cet ordinateur.',
       cloudDesc: 'Hébergé pour vous. Rien à installer.',
-      remoteDesc: 'Hermes sur un serveur que vous gérez.',
+      remoteDesc: 'Synapse sur un serveur que vous gérez.',
       sshDesc: 'Connectez-vous à une machine via SSH.',
       remoteTitle: 'Machine distante',
       remoteAuthHint:
@@ -336,7 +336,7 @@ export const frRedesign: RedesignOverlay = {
       plainTextConfirmTitle: 'Stocker le jeton de connexion en clair ?',
       keychainEncryptionDesc:
         "Désactivé par défaut. Une fois activé, les jetons de connexion et les identifiants de connexion sont chiffrés avec le trousseau du système (Trousseaux d'accès, GNOME Keyring ou Windows DPAPI) ; le système peut demander une autorisation ou un mot de passe. Sinon, ils sont stockés dans des fichiers ordinaires lisibles uniquement par votre compte utilisateur.",
-      diagnosticsDesc: 'Afficher desktop.log dans votre gestionnaire de fichiers — utile quand Hermes ne démarre pas.',
+      diagnosticsDesc: 'Afficher desktop.log dans votre gestionnaire de fichiers — utile quand Synapse ne démarre pas.',
       incompleteTitle: 'Configuration de la machine distante incomplète',
       restartingTitle: 'Reconnexion à la machine',
       savedTitle: 'Paramètres de la machine enregistrés',
@@ -346,8 +346,8 @@ export const frRedesign: RedesignOverlay = {
       testFailed: 'Échec du test de connexion à la machine distante',
       applyFailed: 'Impossible d’appliquer les paramètres de la machine',
       saveFailed: 'Impossible d’enregistrer les paramètres de la machine',
-      webappHostTitle: 'Machine Hermes',
-      envOverrideTitle: 'Cette connexion a été imposée par la façon dont Hermes a été lancé.'
+      webappHostTitle: 'Machine Synapse',
+      envOverrideTitle: 'Cette connexion a été imposée par la façon dont Synapse a été lancé.'
     },
     profileScope: {
       editsProfile: profile => `Les modifications de cette page s’appliquent à l’agent « ${profile} ».`
@@ -397,7 +397,7 @@ export const frRedesign: RedesignOverlay = {
           message: 'Votre session a été déconnectée. Reconnectez-vous depuis Paramètres → Machines.'
         },
         transport: {
-          message: 'La requête de facturation a échoué avant d’atteindre Hermes.'
+          message: 'La requête de facturation a échoué avant d’atteindre Synapse.'
         }
       }
     },
@@ -448,7 +448,7 @@ export const frRedesign: RedesignOverlay = {
   skills: {
     plugins: {
       agentBlurb:
-        'Étendez l’agent sélectionné avec des outils, hooks et fournisseurs. Les changements prennent effet après le redémarrage de Hermes.',
+        'Étendez l’agent sélectionné avec des outils, hooks et fournisseurs. Les changements prennent effet après le redémarrage de Synapse.',
       halfDesktopHint: 'cette application, identique pour tous les agents',
       halfAgentIn: profile => `Agent ${profile}`,
       defaultProfile: 'Agent par défaut',
@@ -459,12 +459,12 @@ export const frRedesign: RedesignOverlay = {
       empty: 'Aucun plugin installé pour cet agent.',
       alreadyInstalled: (name: string) => `${name} est déjà installé pour cet agent.`,
       updated: (name: string) =>
-        `${name} mis à jour vers l’épinglage actuel du catalogue. Redémarrez Hermes pour l’appliquer.`,
+        `${name} mis à jour vers l’épinglage actuel du catalogue. Redémarrez Synapse pour l’appliquer.`,
       autoUpdateTip: (hours: number) =>
-        `Appliquer automatiquement les mises à jour des plugins lors de la vérification par Hermes (toutes les ${hours} h). Le nouveau code se charge dans les nouvelles discussions.`,
+        `Appliquer automatiquement les mises à jour des plugins lors de la vérification par Synapse (toutes les ${hours} h). Le nouveau code se charge dans les nouvelles discussions.`,
       uninstallConfirmBody: (name: string, profile: string) =>
         `Cette action supprime les fichiers du plugin de l’agent ${profile}. Toute moitié bureau fournie est supprimée avec lui. Réinstallez-le depuis le catalogue ou depuis Git à tout moment.`,
-      uninstalled: (name: string) => `${name} désinstallé. Redémarrez Hermes pour le décharger.`,
+      uninstalled: (name: string) => `${name} désinstallé. Redémarrez Synapse pour le décharger.`,
       settingsForm: {
         secretStoredAs: (env: string) =>
           `Stocké dans le .env de l’agent sous ${env}, jamais dans config.yaml ; laissez vide pour conserver la valeur actuelle.`
@@ -497,11 +497,11 @@ export const frRedesign: RedesignOverlay = {
     },
     gatewayRunning: 'La messagerie est en cours d’exécution',
     gatewayStopped: 'La messagerie est arrêtée',
-    restartGateway: 'Redémarrer Hermes',
-    gatewayRestartFailed: 'Échec du redémarrage de Hermes.',
-    sharedGatewayRestartTitle: 'Redémarrer Hermes pour tous les agents ?',
+    restartGateway: 'Redémarrer Synapse',
+    gatewayRestartFailed: 'Échec du redémarrage de Synapse.',
+    sharedGatewayRestartTitle: 'Redémarrer Synapse pour tous les agents ?',
     sharedGatewayRestartDescription: bots => `Tous les agents de cet appareil se reconnecteront : ${bots}`,
-    sharedGatewayRestarted: count => `Hermes redémarré (${count} ${count === 1 ? 'agent' : 'agents'})`,
+    sharedGatewayRestarted: count => `Synapse redémarré (${count} ${count === 1 ? 'agent' : 'agents'})`,
     searchPlaceholder: 'Rechercher des discussions, vues et actions',
     goToSession: 'Aller à la discussion',
     nav: {
@@ -522,29 +522,29 @@ export const frRedesign: RedesignOverlay = {
       backupDesc: 'Archiver en zip la configuration, les mémoires, les skills et les discussions'
     },
     newSessionInProject: project => `Nouvelle discussion dans ${project}`,
-    hermesActiveSessions: (version, count) => `Hermes ${version} · Discussions actives ${count}`
+    synapseActiveSessions: (version, count) => `Synapse ${version} · Discussions actives ${count}`
   },
   messaging: {
     states: {
       gateway_stopped: 'La messagerie est arrêtée'
     },
-    hintPendingRestart: "Redémarrez Hermes depuis la barre d'état pour appliquer ce changement.",
-    sharedListenerUrl: 'Servi sur le point d’écoute partagé de Hermes à',
-    hintGatewayStopped: "Démarrez Hermes depuis la barre d'état pour vous connecter.",
+    hintPendingRestart: "Redémarrez Synapse depuis la barre d'état pour appliquer ce changement.",
+    sharedListenerUrl: 'Servi sur le point d’écoute partagé de Synapse à',
+    hintGatewayStopped: "Démarrez Synapse depuis la barre d'état pour vous connecter.",
     gatewayStopped: 'La messagerie est arrêtée',
-    restartToApply: 'Ce changement prend effet après un redémarrage de Hermes.',
-    restartToReconnect: 'Les nouveaux identifiants prennent effet après un redémarrage de Hermes.',
-    appliedLive: 'Appliqué à Hermes en cours d’exécution.',
-    connectingLive: 'Hermes se connecte avec les nouveaux identifiants.',
-    restartNeeded: 'Enregistré. Redémarrez Hermes pour appliquer les nouveaux paramètres.',
-    restartFailedManual: 'Le redémarrage de Hermes a échoué — redémarrez-le manuellement et consultez ses journaux.',
+    restartToApply: 'Ce changement prend effet après un redémarrage de Synapse.',
+    restartToReconnect: 'Les nouveaux identifiants prennent effet après un redémarrage de Synapse.',
+    appliedLive: 'Appliqué à Synapse en cours d’exécution.',
+    connectingLive: 'Synapse se connecte avec les nouveaux identifiants.',
+    restartNeeded: 'Enregistré. Redémarrez Synapse pour appliquer les nouveaux paramètres.',
+    restartFailedManual: 'Le redémarrage de Synapse a échoué — redémarrez-le manuellement et consultez ses journaux.',
     relayLink: {
       managedNote: (platform: string) =>
-        `Team Gateway assure la messagerie sur cette instance : Hermes désactive donc la connexion directe ${platform} à chaque démarrage. Pour l’utiliser en plus du relais, définissez GATEWAY_RELAY_ALLOW_DIRECT_PLATFORMS=true dans l’environnement de Hermes (une connexion directe empêche l’instance de descendre à zéro et peut livrer les messages deux fois).`
+        `Team Gateway assure la messagerie sur cette instance : Synapse désactive donc la connexion directe ${platform} à chaque démarrage. Pour l’utiliser en plus du relais, définissez GATEWAY_RELAY_ALLOW_DIRECT_PLATFORMS=true dans l’environnement de Synapse (une connexion directe empêche l’instance de descendre à zéro et peut livrer les messages deux fois).`
     },
     telegramQr: {
-      savedRestarting: 'Telegram enregistré ; redémarrage de Hermes…',
-      savedRestartFailed: detail => `Telegram enregistré ; le redémarrage de Hermes a échoué${detail}`
+      savedRestarting: 'Telegram enregistré ; redémarrage de Synapse…',
+      savedRestartFailed: detail => `Telegram enregistré ; le redémarrage de Synapse a échoué${detail}`
     },
     fieldCopy: {
       DISCORD_HOME_CHANNEL: {
@@ -558,12 +558,12 @@ export const frRedesign: RedesignOverlay = {
   webhooks: {
     disabledBody:
       'Les webhooks fonctionnent indépendamment des canaux de conversation. Activez-les ici pour accepter les événements HTTP entrants ; les canaux de conversation ne sont nécessaires que lorsqu’un abonnement livre vers Telegram, Discord, Slack ou un autre canal.',
-    restarting: 'Redémarrage de Hermes...',
+    restarting: 'Redémarrage de Synapse...',
     restartNeeded:
-      "Les webhooks sont activés, mais Hermes a toujours besoin d'un redémarrage avant que le récepteur puisse se connecter.",
-    restartGateway: 'Redémarrer Hermes',
-    restartFailed: (detail: string) => `Échec du redémarrage de Hermes${detail}`,
-    enabledRestarting: 'Webhooks activés ; redémarrage de Hermes...'
+      "Les webhooks sont activés, mais Synapse a toujours besoin d'un redémarrage avant que le récepteur puisse se connecter.",
+    restartGateway: 'Redémarrer Synapse',
+    restartFailed: (detail: string) => `Échec du redémarrage de Synapse${detail}`,
+    enabledRestarting: 'Webhooks activés ; redémarrage de Synapse...'
   },
   profiles: {
     close: 'Fermer les agents',
@@ -579,7 +579,7 @@ export const frRedesign: RedesignOverlay = {
     failedImport: 'Échec de l’importation de l’agent',
     failedExport: 'Échec de l’exportation de l’agent',
     exportNeedsHost: name =>
-      `Le navigateur ne peut pas enregistrer une archive d’agent. Sur la machine qui exécute Hermes, exécutez : hermes profile export ${name}`,
+      `Le navigateur ne peut pas enregistrer une archive d’agent. Sur la machine qui exécute Synapse, exécutez : synapse profile export ${name}`,
     allProfiles: 'Tous les agents',
     showAllProfiles: 'Afficher tous les agents',
     manageProfiles: 'Gérer les agents…',
@@ -587,13 +587,13 @@ export const frRedesign: RedesignOverlay = {
     fleet: {
       allOnGateway: 'Tous les agents de cette machine',
       gateway: gateway => `Agents sur ${gateway}`,
-      localDevice: 'Cet appareil (backend local — installe Hermes s’il manque, sinon ouvre une nouvelle discussion)',
+      localDevice: 'Cet appareil (backend local — installe Synapse s’il manque, sinon ouvre une nouvelle discussion)',
       installDeviceDesc:
-        'Hermes sera installé localement, puis une nouvelle discussion s’ouvrira sur cet ordinateur. Rien n’est installé tant que vous ne confirmez pas.'
+        'Synapse sera installé localement, puis une nouvelle discussion s’ouvrira sur cet ordinateur. Rien n’est installé tant que vous ne confirmez pas.'
     },
     remoteOverride: {
       description:
-        'Les discussions de cet agent s’exécuteront sur le Hermes distant que vous choisissez, plutôt que sur cet ordinateur.',
+        'Les discussions de cet agent s’exécuteront sur le Synapse distant que vous choisissez, plutôt que sur cet ordinateur.',
       collisionWarning: (label: string) =>
         `Une machine nommée « ${label} » existe déjà dans les paramètres. Cette connexion d’agent est indépendante et ne la modifiera pas.`,
       confirmTitle: 'Connecter cet agent à une machine distante ?',
@@ -607,7 +607,7 @@ export const frRedesign: RedesignOverlay = {
     defaultProfile: 'Agent par défaut',
     defaultSet: name => `${name} est maintenant l’agent par défaut`,
     defaultDescription:
-      'Utilisé à l’ouverture de Hermes et pour les nouvelles discussions. Les discussions existantes restent avec leur agent.',
+      'Utilisé à l’ouverture de Synapse et pour les nouvelles discussions. Les discussions existantes restent avec leur agent.',
     failedSetDefault: 'Impossible de définir l’agent par défaut',
     noProfiles: 'Aucun agent pour le moment.',
     selectPrompt: 'Sélectionnez un agent pour afficher ses détails.',
@@ -707,7 +707,7 @@ export const frRedesign: RedesignOverlay = {
       action: 'Arrêtez cet agent, puis inspectez le fichier sans le modifier, ou restaurez un instantané :',
       title: 'La base de données des discussions est endommagée',
       body: (profiles: string) =>
-        `Hermes ne peut pas lire tout l’historique des discussions de ${profiles}. Les discussions absentes de cette liste n’ont pas été supprimées ; le fichier qui les contient est endommagé.`
+        `Synapse ne peut pas lire tout l’historique des discussions de ${profiles}. Les discussions absentes de cette liste n’ont pas été supprimées ; le fichier qui les contient est endommagé.`
     },
     projects: {
       createdInPreviousContext:
@@ -768,7 +768,7 @@ export const frRedesign: RedesignOverlay = {
     },
     attachUrlDesc: 'L’agent récupérera la page et l’inclura comme contexte pour ce tour.',
     queueLostDiscardTip:
-      "Hermes a redémarré en plein tour et ne peut pas le terminer. Ignorez-le pour que les tours en file d'attente derrière lui s'exécutent.",
+      "Synapse a redémarré en plein tour et ne peut pas le terminer. Ignorez-le pour que les tours en file d'attente derrière lui s'exécutent.",
     newSessionPlaceholders: [
       'Sur quoi travaillons-nous ?',
       'Donnez une tâche à l’agent',
@@ -797,24 +797,24 @@ export const frRedesign: RedesignOverlay = {
   },
   updates: {
     bundleOutOfSyncDesc:
-      "Le runtime Hermes a été mis à jour, mais l'application Desktop utilise encore une ancienne version. Les nouvelles fonctions de l'interface, comme le mode Agent, resteront absentes jusqu'à sa mise à jour. Lancez la mise à jour ci-dessous pour reconstruire l'application. Si cet avertissement persiste, réinstallez-la avec le dernier installateur Desktop.",
+      "Le runtime Synapse a été mis à jour, mais l'application Desktop utilise encore une ancienne version. Les nouvelles fonctions de l'interface, comme le mode Agent, resteront absentes jusqu'à sa mise à jour. Lancez la mise à jour ci-dessous pour reconstruire l'application. Si cet avertissement persiste, réinstallez-la avec le dernier installateur Desktop.",
     applyStatus: {
       noReturn:
-        'Le backend ne s’est pas reconnecté. La mise à jour n’est peut-être pas terminée — vérifiez la machine qui exécute Hermes.'
+        'Le backend ne s’est pas reconnecté. La mise à jour n’est peut-être pas terminée — vérifiez la machine qui exécute Synapse.'
     }
   },
   install: {
     setupChoiceDesc:
-      'Connectez cette application à une machine sur laquelle Hermes fonctionne déjà, ou installez Hermes localement sur cet ordinateur.',
+      'Connectez cette application à une machine sur laquelle Synapse fonctionne déjà, ou installez Synapse localement sur cet ordinateur.',
     remoteSetupDesc:
-      'Entrez l’URL de votre machine. Hermes Desktop détectera s’il a besoin d’un jeton ou d’une connexion par navigateur.',
+      'Entrez l’URL de votre machine. Synapse Desktop détectera s’il a besoin d’un jeton ou d’une connexion par navigateur.',
     remoteUrlTitle: 'URL de la machine',
-    remoteUrlDesc: 'Utilisez l’URL de base de Hermes sur la machine, y compris https:// pour les connexions distantes.',
+    remoteUrlDesc: 'Utilisez l’URL de base de Synapse sur la machine, y compris https:// pour les connexions distantes.',
     probing: 'Détection de l’authentification de la machine...',
-    probeError: "Impossible d'atteindre cet ordinateur avec Hermes.",
+    probeError: "Impossible d'atteindre cet ordinateur avec Synapse.",
     authNeedsOauth: provider => `Connectez-vous avec ${provider} avant de tester la connexion à cette machine.`,
     enterUrlFirst: 'Entrez d’abord une URL de machine.',
-    tokenDesc: 'Collez le jeton de session issu du fichier .env de Hermes sur la machine distante.',
+    tokenDesc: 'Collez le jeton de session issu du fichier .env de Synapse sur la machine distante.',
     incompleteSignInTest: 'Connectez-vous avant de tester la connexion protégée par OAuth à cette machine.',
     incompleteTokenTest: 'Entrez un jeton de session avant de tester la connexion à cette machine.',
     connectExistingDesc:
@@ -828,10 +828,10 @@ export const frRedesign: RedesignOverlay = {
       gateway: 'Ordinateur',
       reconnectGateway: 'Reconnecter la machine',
       machineSettings: 'Machines',
-      restartTitle: 'Redémarrer Hermes sur cette machine ?',
+      restartTitle: 'Redémarrer Synapse sur cette machine ?',
       switchToMachine: 'Passer à cette machine',
       restartBody:
-        'Les réponses en cours sur cette machine s’arrêtent. Hermes revient en quelques secondes et se reconnecte seul.'
+        'Les réponses en cours sur cette machine s’arrêtent. Synapse revient en quelques secondes et se reconnecte seul.'
     },
     approvalMode: {
       perProfile: 'Par agent',
@@ -839,7 +839,7 @@ export const frRedesign: RedesignOverlay = {
     },
     statusbar: {
       gateway: 'Ordinateur',
-      gatewayRestarting: 'redémarrage de Hermes…',
+      gatewayRestarting: 'redémarrage de Synapse…',
       gatewayTitle: 'Ordinateur',
       openCron: 'Ouvrir les routines',
       toggleSessionTimer: 'Minuteur de discussion',
@@ -854,7 +854,7 @@ export const frRedesign: RedesignOverlay = {
     terminalGatewayNoShellBody:
       'Cette machine n’offre pas d’accès shell ; ce terminal ne peut pas être rouvert. Fermez cet onglet.',
     terminalGatewayTooOldBody:
-      'Le Hermes de cette machine est trop ancien pour les terminaux distants. Mettez Hermes à jour là-bas, puis ouvrez un nouveau terminal.',
+      'Le Synapse de cette machine est trop ancien pour les terminaux distants. Mettez Synapse à jour là-bas, puis ouvrez un nouveau terminal.',
     terminalGatewayUnresolvedBody:
       'Desktop n’a pas pu charger ses machines enregistrées ; ce terminal ne peut pas encore s’ouvrir. Il s’ouvrira dès leur chargement.'
   },
@@ -917,21 +917,21 @@ export const frRedesign: RedesignOverlay = {
     approval: {
       access: {
         alwaysDescription:
-          'Le dossier est ajouté au bac à sable de cet agent. Hermes ne le redemandera dans aucun chat.'
+          'Le dossier est ajouté au bac à sable de cet agent. Synapse ne le redemandera dans aucun chat.'
       },
       network: {
         alwaysDescription:
-          'Le site est ajouté aux sites autorisés de cet agent. Hermes ne le redemandera dans aucun chat.'
+          'Le site est ajouté aux sites autorisés de cet agent. Synapse ne le redemandera dans aucun chat.'
       },
-      gatewayDisconnected: "Hermes n'est pas connecté",
+      gatewayDisconnected: "Synapse n'est pas connecté",
       timedOutSystemLine:
         'Le délai d’approbation a expiré — la commande n’a pas été exécutée. Demandez à l’agent de réessayer ou augmentez la limite dans Paramètres → Sécurité → Délai d’approbation.',
       alwaysDescription: pattern =>
-        `Cela ajoute le motif « ${pattern} » à votre liste d’autorisation permanente (~/.hermes/config.yaml). L’agent ne redemandera plus pour ce type de commande — que ce soit dans cette discussion ou dans une discussion future.`,
+        `Cela ajoute le motif « ${pattern} » à votre liste d’autorisation permanente (~/.synapse/config.yaml). L’agent ne redemandera plus pour ce type de commande — que ce soit dans cette discussion ou dans une discussion future.`,
       allowSession: 'Autoriser pour cette discussion'
     },
     clarify: {
-      gatewayDisconnected: "Hermes n'est pas connecté"
+      gatewayDisconnected: "Synapse n'est pas connecté"
     },
     themePicker: {
       basicDetail: 'Pour discuter avec l’agent.'
@@ -940,7 +940,7 @@ export const frRedesign: RedesignOverlay = {
       targetProfile: (profile: string) => `S’installe pour votre agent ${profile}`
     },
     mcpSetup: {
-      gatewayDisconnected: "Hermes n'est pas connecté",
+      gatewayDisconnected: "Synapse n'est pas connecté",
       reloadFailed:
         'Serveur enregistré, mais le rechargement des outils MCP a échoué — ils seront chargés dans la prochaine discussion'
     },
@@ -959,11 +959,11 @@ export const frRedesign: RedesignOverlay = {
     }
   },
   prompts: {
-    gatewayDisconnected: "Hermes n'est pas connecté",
+    gatewayDisconnected: "Synapse n'est pas connecté",
     sudoDesc:
       'L’agent a besoin de votre mot de passe sudo pour exécuter une commande privilégiée. Il n’est envoyé qu’à votre agent local.',
     sudoInstallDesc:
-      'Hermes a besoin de votre mot de passe sudo pour installer les paquets de l’écran de l’agent (TigerVNC + Xfce) sur sa machine. Il n’est envoyé qu’à cette machine.',
+      'Synapse a besoin de votre mot de passe sudo pour installer les paquets de l’écran de l’agent (TigerVNC + Xfce) sur sa machine. Il n’est envoyé qu’à cette machine.',
     secretDesc: 'L’agent a besoin d’un identifiant pour continuer.',
     vaultSaveDesc: origin =>
       `L’agent a atteint une page de connexion sur ${origin} et ne possède aucun identifiant pour celle-ci. Saisissez-le une fois ici : il sera chiffré sur cette machine et rempli dans la page sans que le modèle voie le mot de passe.`,
@@ -982,12 +982,12 @@ export const frRedesign: RedesignOverlay = {
     newChatsProfile: name => `Les nouvelles discussions utiliseront l’agent ${name}.`,
     setProfileFailed: 'Échec de la sélection de l’agent',
     resumeStrandedBody:
-      'La connexion à cette discussion a échoué et les nouvelles tentatives automatiques ont été abandonnées. Vérifiez que Hermes fonctionne sur la machine, puis réessayez.',
+      'La connexion à cette discussion a échoué et les nouvelles tentatives automatiques ont été abandonnées. Vérifiez que Synapse fonctionne sur la machine, puis réessayez.',
     poolSlotTimeoutBody:
       'Tous les emplacements de backend local sont occupés. Augmentez le nombre de backends d’agents maintenus actifs dans Paramètres → Avancé, ou réessayez après l’éviction d’un backend inactif.',
     handoff: {
       timedOut:
-        'Hermes n’a pas pu joindre votre connexion de messagerie. Démarrez-la depuis Paramètres → Messagerie, puis réessayez le transfert.'
+        'Synapse n’a pas pu joindre votre connexion de messagerie. Démarrez-la depuis Paramètres → Messagerie, puis réessayez le transfert.'
     },
     sessionUnavailable: 'Discussion indisponible',
     createSessionFailed: 'Impossible de créer une nouvelle discussion',
@@ -1043,7 +1043,7 @@ export const frRedesign: RedesignOverlay = {
     emptyHelp: 'Les discussions Claude Code et Codex de cette machine apparaîtront ici.',
     searchHelp: 'Essayez un autre titre ou dossier, ou chargez davantage de discussions.',
     more: 'Charger davantage de discussions',
-    chooseHelp: 'Choisissez une discussion pour lire son historique avant de l’importer dans Hermes.'
+    chooseHelp: 'Choisissez une discussion pour lire son historique avant de l’importer dans Synapse.'
   },
   titlebar: {
     searchTitle: 'Rechercher des discussions, vues et actions',
@@ -1065,13 +1065,13 @@ export const frRedesign: RedesignOverlay = {
   },
   freeTier: {
     unreachableBody:
-      'Hermes n’a pas pu joindre le service Nous pour terminer votre connexion. Vérifiez votre connexion Internet et réessayez. Votre discussion reste disponible.',
+      'Synapse n’a pas pu joindre le service Nous pour terminer votre connexion. Vérifiez votre connexion Internet et réessayez. Votre discussion reste disponible.',
     setupFailed: {
       locked:
         'Cette discussion ne peut pas continuer sans connexion. Connectez-vous ou créez un compte Nous gratuit pour poursuivre.'
     },
     busyBody: wait =>
-      `Hermes n’a pas pu terminer votre connexion car le service Nous est occupé. Réessayez dans ${wait}. Votre discussion reste disponible entre-temps.`
+      `Synapse n’a pas pu terminer votre connexion car le service Nous est occupé. Réessayez dans ${wait}. Votre discussion reste disponible entre-temps.`
   },
   zones: {
     closeRunningBody:

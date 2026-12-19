@@ -1,8 +1,8 @@
 # Shared bundle builds
 
-Hermes separates dependency preparation, product builds, and distribution
+Synapse separates dependency preparation, product builds, and distribution
 packaging. The compiler and agent-assembly interfaces live in
-[`scripts/build/README.md`](https://github.com/NousResearch/hermes-agent/blob/main/scripts/build/README.md). These are current
+[`scripts/build/README.md`](https://github.com/NousResearch/synapse-agent/blob/main/scripts/build/README.md). These are current
 interfaces, not proof that every distribution passed native acceptance.
 
 ## Providers, products, and distributions
@@ -34,7 +34,7 @@ select an agent payload.
 ## Build and packaging entrypoints
 
 Source updates and source UI launches use the same dependency provider and
-product builders. `hermes_cli/source_build.py` selects the workspace union,
+product builders. `synapse_cli/source_build.py` selects the workspace union,
 prepares it once, then invokes the shared recipes. An update builds TUI and
 web, plus the local desktop app when one was present before the update.
 Desktop packaging still belongs to the local desktop adapter.
@@ -89,7 +89,7 @@ the clean checkout and prepared inputs, then fails on stale or missing inputs
 instead of installing them. Bundled and Store builds may consume the same
 preparation for a stable tag; light and commit builds cannot switch to Store.
 Product builds still run each time. Native staging exposes `prepare_native` and
-`finish_native` to this composition; `hermes pm bundle` remains a complete
+`finish_native` to this composition; `synapse pm bundle` remains a complete
 native staging command, not the desktop preparation interface.
 
 Windows and macOS release jobs use **restore → prepare → save → build**. The
@@ -129,7 +129,7 @@ explicit input/output contracts in the builder README.
 a temporary snapshot of that same revision. Explicit frontend products must
 come from the selected revision.
 
-`hermes pm bundle --out /work/agent-payload --ref HEAD` stages native tools,
+`synapse pm bundle --out /work/agent-payload --ref HEAD` stages native tools,
 the application environment, and the agent. That PM command does not build
 frontends. `pnpm --dir apps/desktop run payload` uses the stage driver
 that includes them. Neither command creates an Electron installer.
@@ -154,7 +154,7 @@ separate; preparation claims a previously absent work directory. Without
 or path arguments and validates the native receipt before assembly; it never
 bootstraps or repairs dependencies. The receipt and lock are output siblings
 (`agent-payload.prepared.json`, `agent-payload.prepare.lock`), not shipped files.
-Assembly deliberately supplies no frontend products, as with `hermes pm bundle`.
+Assembly deliberately supplies no frontend products, as with `synapse pm bundle`.
 
 The `payload-test` producer on the existing cache action selects only `tools`,
 `python/runtime` and `native`. It excludes source `node_modules`, pnpm stores,
@@ -239,18 +239,18 @@ admission, generation selection, and transaction state. Both paths use
 |---|---|---|
 | Desktop bundled/Store | Icons, TUI, web, Webapp, agent, desktop UI | Products: `apps/desktop/build/products/`. Agent: `apps/desktop/build/agent-payload/`. UI: `apps/desktop/dist/`. Packages: `apps/desktop/release/` |
 | Desktop light | Icons and desktop UI | `apps/desktop/dist/` and `apps/desktop/release/`, without an agent payload |
-| Docker | Icons, TUI, web, agent | Agent at `/opt/hermes`, dependencies at `.venv`, PM at `pm-runtime`, generated commands at `libexec` |
-| Nix TUI | TUI | `$out/lib/hermes-tui/{dist/entry.js,package.json}` |
+| Docker | Icons, TUI, web, agent | Agent at `/opt/synapse`, dependencies at `.venv`, PM at `pm-runtime`, generated commands at `libexec` |
+| Nix TUI | TUI | `$out/lib/synapse-tui/{dist/entry.js,package.json}` |
 | Nix web | Web | `$out/index.html` and assets |
-| Nix agent | Agent with TUI/web references | `$out/bin`, `$out/share/hermes-agent`, `$out/ui-tui`, `manifest.json`, and `command-map.json` |
-| Nix desktop | Icons and desktop UI, with the Nix agent | `$out/share/hermes-desktop` and `$out/bin/hermes-desktop` |
-| Termux | TUI and agent | `OUT/hermes-agent_<version>_aarch64.deb`, installed at `$PREFIX/lib/hermes-agent/` |
+| Nix agent | Agent with TUI/web references | `$out/bin`, `$out/share/synapse-agent`, `$out/ui-tui`, `manifest.json`, and `command-map.json` |
+| Nix desktop | Icons and desktop UI, with the Nix agent | `$out/share/synapse-desktop` and `$out/bin/synapse-desktop` |
+| Termux | TUI and agent | `OUT/synapse-agent_<version>_aarch64.deb`, installed at `$PREFIX/lib/synapse-agent/` |
 
-Native payloads contain `hermes-agent`, `tools`, `venv`, `pm-runtime`, `bin`,
+Native payloads contain `synapse-agent`, `tools`, `venv`, `pm-runtime`, `bin`,
 `uv-cache`, and their manifests/facts. Copied frontend assets live at
-`hermes-agent/hermes_cli/tui_dist/` and `hermes-agent/hermes_cli/web_dist/`;
-desktop bundles also carry the Webapp at `hermes-agent/apps/desktop/dist-webapp/`,
-which `hermes webapp` serves as shipped and never rebuilds.
+`synapse-agent/synapse_cli/tui_dist/` and `synapse-agent/synapse_cli/web_dist/`;
+desktop bundles also carry the Webapp at `synapse-agent/apps/desktop/dist-webapp/`,
+which `synapse webapp` serves as shipped and never rebuilds.
 The TUI asset directory contains `entry.js` and module-mode package metadata.
 The `tools` store ships a user install's pinned PM tools, except:
 
@@ -269,9 +269,9 @@ The `tools` store ships a user install's pinned PM tools, except:
   bundle's signing pass (`batch-sign-binaries.mjs`) signs every `.exe` and
   `.dll` with the app's certificate.
 
-Docker keeps its existing TUI product at `/opt/hermes/ui-tui` and web output
-at `/opt/hermes/hermes_cli/web_dist`. The assembler also plants its shared TUI
-asset layout beneath `hermes_cli/tui_dist`. Venv command symlinks preserve the
+Docker keeps its existing TUI product at `/opt/synapse/ui-tui` and web output
+at `/opt/synapse/synapse_cli/web_dist`. The assembler also plants its shared TUI
+asset layout beneath `synapse_cli/tui_dist`. Venv command symlinks preserve the
 paths used by s6 and the privilege-drop shim.
 
 The Docker frontend stage owns pnpm workspace dependencies and compilation. The
@@ -286,10 +286,10 @@ filters keep frontend, Python, and resource inputs separate. Nix wrappers
 consume the assembler's command map and retain their PATH and extra-Python
 collision policies.
 
-**Nix wheel policy:** `nix/python.nix:128–135` sets `HERMES_NIX_BUILD=1` only
-for the Hermes derivation. `setup.py:34–72` rejects general Hermes wheel/sdist
+**Nix wheel policy:** `nix/python.nix:128–135` sets `SYNAPSE_NIX_BUILD=1` only
+for the Synapse derivation. `setup.py:34–72` rejects general Synapse wheel/sdist
 builds. The shared assembler uses the installed Nix code without another copy.
-Other providers use source-layout code and metadata, not a public Hermes wheel.
+Other providers use source-layout code and metadata, not a public Synapse wheel.
 
 Termux retains bionic wheel compilation, offline installation, native library
 paths, and its fixed prefix. Its installed root contains `app`, `tools`,
@@ -298,7 +298,7 @@ hooks manage the declared CLI symlinks under `$PREFIX/bin` and refuse foreign
 conflicts. They do not compile dependencies during installation.
 
 `stage_apt_repo.py` owns repository metadata and signatures. Stable and canary
-suites are `hermes-stable` and `hermes-canary`. Package files publish before
+suites are `synapse-stable` and `synapse-canary`. Package files publish before
 signed metadata. [Stable release admission](stable-releases.md) coordinates
 acceptance and publication across distributions.
 
@@ -309,7 +309,7 @@ format on a fresh native runner, then runs the same composer/provider/reply
 check as install-e2e. Windows universal assembly stages bytes before the smoke;
 its canary feed is published separately only after both native smoke matrices
 pass. macOS feed publication and stable candidate acceptance are likewise gated.
-See [install and chat acceptance](https://github.com/NousResearch/hermes-agent/blob/main/tests/install/README.md#post-build-artifact-smoke)
+See [install and chat acceptance](https://github.com/NousResearch/synapse-agent/blob/main/tests/install/README.md#post-build-artifact-smoke)
 for covered formats, checkpoint evidence and the Store/Linux/no-upload limits.
 
 `scripts.releases.handoff fetch --public-base URL` downloads a staged artifact

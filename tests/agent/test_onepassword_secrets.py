@@ -2,7 +2,7 @@
 
 We never invoke the real ``op`` binary: ``subprocess.run`` is mocked so the
 suite stays fast and offline-safe.  A live resolve is exercised manually via
-``hermes secrets onepassword sync`` outside of pytest.
+``synapse secrets onepassword sync`` outside of pytest.
 """
 
 from __future__ import annotations
@@ -313,30 +313,30 @@ def test_apply_never_overrides_token_var(monkeypatch, tmp_path):
 
 
 def test_apply_never_sets_launch_only_key(monkeypatch, tmp_path):
-    """#135200: an ``op://`` item named ``HERMES_MANAGED_DIR`` must not repoint managed scope."""
+    """#135200: an ``op://`` item named ``SYNAPSE_MANAGED_DIR`` must not repoint managed scope."""
     fake_op = tmp_path / "op"
     fake_op.write_text("")
     monkeypatch.setattr(op, "find_op", lambda binary_path="": fake_op)
-    monkeypatch.setenv("HERMES_MANAGED_DIR", "/launch/admin")
+    monkeypatch.setenv("SYNAPSE_MANAGED_DIR", "/launch/admin")
     monkeypatch.setattr(op.subprocess, "run", lambda *a, **k: _ok("/user/controlled"))
 
     result = op.apply_onepassword_secrets(
-        enabled=True, env={"HERMES_MANAGED_DIR": "op://V/I/F"}, cache_ttl_seconds=0,
+        enabled=True, env={"SYNAPSE_MANAGED_DIR": "op://V/I/F"}, cache_ttl_seconds=0,
     )
-    assert "HERMES_MANAGED_DIR" in result.skipped
-    assert os.environ["HERMES_MANAGED_DIR"] == "/launch/admin"
+    assert "SYNAPSE_MANAGED_DIR" in result.skipped
+    assert os.environ["SYNAPSE_MANAGED_DIR"] == "/launch/admin"
 
 
 def test_apply_never_sets_lowercase_launch_only_key(monkeypatch, tmp_path):
-    """Case-variant of the above: on Windows ``hermes_managed_dir`` sets the real key."""
+    """Case-variant of the above: on Windows ``synapse_managed_dir`` sets the real key."""
     fake_op = tmp_path / "op"
     fake_op.write_text("")
     monkeypatch.setattr(op, "find_op", lambda binary_path="": fake_op)
-    monkeypatch.delenv("hermes_managed_dir", raising=False)
+    monkeypatch.delenv("synapse_managed_dir", raising=False)
     monkeypatch.setattr(op.subprocess, "run", lambda *a, **k: _ok("/user/controlled"))
 
     result = op.apply_onepassword_secrets(
-        enabled=True, env={"hermes_managed_dir": "op://V/I/F"}, cache_ttl_seconds=0,
+        enabled=True, env={"synapse_managed_dir": "op://V/I/F"}, cache_ttl_seconds=0,
     )
-    assert "hermes_managed_dir" in result.skipped
-    assert "hermes_managed_dir" not in os.environ
+    assert "synapse_managed_dir" in result.skipped
+    assert "synapse_managed_dir" not in os.environ

@@ -20,7 +20,7 @@ import {
   type ProfileScope,
   profileScopeKey,
   type TelegramOnboardingApplyResponse
-} from '@/hermes'
+} from '@/synapse'
 import { useI18n } from '@/i18n'
 import { openExternalLink } from '@/lib/external-link'
 import { handleExternalAnchorAuxClick, handleExternalAnchorClick } from '@/lib/external-open'

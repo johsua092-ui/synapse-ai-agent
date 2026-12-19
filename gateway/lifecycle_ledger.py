@@ -2,7 +2,7 @@
 
 Graceful shutdowns leave forensics (``gateway-exit-diag.log``); an unclean
 death (SIGKILL, kernel OOM, VM death) runs no handler.  A sentinel at
-``<HERMES_HOME>/state/gateway.lifecycle.json`` closes the gap:
+``<SYNAPSE_HOME>/state/gateway.lifecycle.json`` closes the gap:
 :func:`record_startup` finds ``phase == "running"`` from the previous life →
 unclean death, appended to the exit-diag log as ``gateway.previous_unclean_exit``
 and logged at WARNING; :func:`mark_exited` rewrites ``phase=exited`` on every
@@ -25,20 +25,20 @@ from typing import Any, Dict, Optional
 logger = logging.getLogger(__name__)
 
 
-def _process_hermes_home() -> Path:
-    """HERMES_HOME for process-level identity files (ignore task overrides)."""
-    from hermes_constants import get_hermes_home, get_process_hermes_home
+def _process_synapse_home() -> Path:
+    """SYNAPSE_HOME for process-level identity files (ignore task overrides)."""
+    from synapse_constants import get_synapse_home, get_process_synapse_home
 
-    # get_process_hermes_home expands ``~``/``$VAR`` (python -m gateway.run skips the CLI normalizer).
-    return get_process_hermes_home() if os.environ.get("HERMES_HOME", "").strip() else get_hermes_home()
+    # get_process_synapse_home expands ``~``/``$VAR`` (python -m gateway.run skips the CLI normalizer).
+    return get_process_synapse_home() if os.environ.get("SYNAPSE_HOME", "").strip() else get_synapse_home()
 
 
 def _home_path(home: Optional[Path], *relative: str) -> Path:
-    return (_process_hermes_home() if home is None else home).joinpath(*relative)
+    return (_process_synapse_home() if home is None else home).joinpath(*relative)
 
 
 def get_lifecycle_sentinel_path(home: Optional[Path] = None) -> Path:
-    """Return ``<HERMES_HOME>/state/gateway.lifecycle.json``."""
+    """Return ``<SYNAPSE_HOME>/state/gateway.lifecycle.json``."""
     return _home_path(home, "state", "gateway.lifecycle.json")
 
 
@@ -142,7 +142,7 @@ def sample_oom_kills() -> dict[str, Any]:
     raises."""
     sample: dict[str, Any] = {}
     try:
-        from hermes_cli.process_identity import _live_boot_id
+        from synapse_cli.process_identity import _live_boot_id
 
         if boot_id := _live_boot_id():
             sample["boot_id"] = boot_id
@@ -215,9 +215,9 @@ def _write_sentinel(payload: dict[str, Any], home: Optional[Path]) -> None:
         from utils import atomic_json_write
 
         path = get_lifecycle_sentinel_path(home)
-        from hermes_constants import mkdir_under_hermes_home
+        from synapse_constants import mkdir_under_synapse_home
 
-        mkdir_under_hermes_home(path.parent)
+        mkdir_under_synapse_home(path.parent)
         atomic_json_write(path, payload, indent=None)
     except Exception:
         logger.debug("Failed to write lifecycle sentinel", exc_info=True)
@@ -227,9 +227,9 @@ def _append_exit_diag(record: dict[str, Any], home: Optional[Path]) -> None:
     """Append a JSON line to gateway-exit-diag.log (same format as the CLI's ``_exit_diag``)."""
     try:
         path = _home_path(home, "logs", "gateway-exit-diag.log")
-        from hermes_constants import mkdir_under_hermes_home
+        from synapse_constants import mkdir_under_synapse_home
 
-        mkdir_under_hermes_home(path.parent)
+        mkdir_under_synapse_home(path.parent)
         with path.open("a", encoding="utf-8") as fh:
             fh.write(json.dumps(record, default=str) + "\n")
     except OSError:
@@ -256,7 +256,7 @@ def _pid_is_sentinel_owner(pid: Any, start_time: Any, create_time: Any) -> bool:
             return False
     except Exception:
         return False
-    from hermes_cli.process_identity import _process_create_time
+    from synapse_cli.process_identity import _process_create_time
 
     actual = _process_create_time(pid_int)
     if actual is None:
@@ -389,7 +389,7 @@ def _report_unclean_exit(evidence: dict[str, Any], home: Optional[Path], *, defe
         if verdict not in ("ok", "absent"):
             logger.error(
                 "state.db FAILED integrity check after an unclean gateway exit: %s — sessions may read as "
-                "missing until it is repaired. Run `hermes doctor`.",
+                "missing until it is repaired. Run `synapse doctor`.",
                 verdict,
             )
     _append_exit_diag({"ts": _now_iso(), "tag": "gateway.previous_unclean_exit", "pid": os.getpid(), **evidence}, home)
@@ -453,7 +453,7 @@ def record_startup(home: Optional[Path] = None, *, defer_integrity_check: bool =
                                  "start_time": time.time(), "started_at": _now_iso()}
         # Process birth (psutil), distinct from ``start_time`` (the ledger claim, seconds later once
         # imports finish): the Windows start attestation binds PIDs to birth time (#110020 review).
-        from hermes_cli.process_identity import _process_create_time
+        from synapse_cli.process_identity import _process_create_time
 
         create_time = _process_create_time(os.getpid())
         if create_time is not None:
@@ -515,7 +515,7 @@ def run_deferred_integrity_check(
         if verdict not in ("ok", "absent") and not verdict.startswith("skipped:"):
             logger.error(
                 "state.db FAILED integrity check after an unclean gateway exit: %s — sessions may read as "
-                "missing until it is repaired. Run `hermes doctor`.",
+                "missing until it is repaired. Run `synapse doctor`.",
                 verdict,
             )
         record: dict[str, Any] = {

@@ -1,10 +1,10 @@
-import { capabilityScoped, hermesApi } from '@/api/client'
+import { capabilityScoped, synapseApi } from '@/api/client'
 import type {
   CronJob,
   CronJobCreatePayload,
   CronJobUpdates,
   MessagingPlatformsResponse
-} from '@/hermes'
+} from '@/synapse'
 
 export interface AgentSettingsOwner {
   connectionId?: string
@@ -18,11 +18,11 @@ export const agentSettingsKey = (owner: AgentSettingsOwner) =>
   ['agent-settings', owner.connectionId ?? '', owner.profile] as const
 
 export function getAgentRoutines(owner: AgentSettingsOwner): Promise<CronJob[]> {
-  return hermesApi({ ...capabilityScoped(owner), path: `/api/cron/jobs?profile=${encodeURIComponent(owner.profile)}` })
+  return synapseApi({ ...capabilityScoped(owner), path: `/api/cron/jobs?profile=${encodeURIComponent(owner.profile)}` })
 }
 
 export function getAgentMessaging(owner: AgentSettingsOwner): Promise<MessagingPlatformsResponse> {
-  return hermesApi({
+  return synapseApi({
     ...capabilityScoped(owner),
     path: `/api/messaging/platforms?profile=${encodeURIComponent(owner.profile)}`
   })
@@ -35,7 +35,7 @@ export function saveAgentRoutine(
 ): Promise<CronJob> {
   const path = id ? `/api/cron/jobs/${encodeURIComponent(id)}` : '/api/cron/jobs'
 
-  return hermesApi({
+  return synapseApi({
     ...capabilityScoped(owner),
     path: `${path}?profile=${encodeURIComponent(owner.profile)}`,
     method: id ? 'PUT' : 'POST',

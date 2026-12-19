@@ -81,7 +81,7 @@ def test_the_storage_layer_and_tests_may_import_the_backend(tmp_path, rel):
     "import persistence.sqlite_helpers\n",
 ])
 def test_mentions_and_neighbouring_names_pass(tmp_path, source):
-    _write(tmp_path, {"hermes_cli/thing.py": source})
+    _write(tmp_path, {"synapse_cli/thing.py": source})
 
     assert _run(tmp_path).returncode == 0
 
@@ -100,11 +100,11 @@ def test_each_offending_line_is_named(tmp_path):
 
 
 @pytest.mark.parametrize("source", [
-    "from hermes_constants import get_hermes_home\n",
-    "import hermes_constants\n\ndef root():\n    return hermes_constants.get_default_hermes_root()\n",
-    "def config():\n    from hermes_cli.config import load_config_readonly\n    return load_config_readonly()\n",
-    "from hermes_state import SessionDB\n",
-    "import hermes_state\n",
+    "from synapse_constants import get_synapse_home\n",
+    "import synapse_constants\n\ndef root():\n    return synapse_constants.get_default_synapse_root()\n",
+    "def config():\n    from synapse_cli.config import load_config_readonly\n    return load_config_readonly()\n",
+    "from synapse_state import SessionDB\n",
+    "import synapse_state\n",
 ])
 def test_a_backend_module_reading_the_process_home_or_the_stand_in_fails(tmp_path, source):
     _write(tmp_path, {"persistence/sqlite/conversation/_store/turns.py": source})
@@ -117,26 +117,26 @@ def test_a_backend_module_reading_the_process_home_or_the_stand_in_fails(tmp_pat
 
 
 def test_a_listed_home_read_passes_only_in_its_file_and_for_its_name(tmp_path):
-    listed = "import hermes_constants\n\ndef root():\n    return hermes_constants.get_default_hermes_root()\n"
+    listed = "import synapse_constants\n\ndef root():\n    return synapse_constants.get_default_synapse_root()\n"
     _write(tmp_path, {"persistence/sqlite/admin/_reconcile.py": listed})
     assert _run(tmp_path).returncode == 0
 
-    _write(tmp_path, {"persistence/sqlite/admin/_reconcile.py": listed + "HOME = hermes_constants.get_hermes_home()\n"})
+    _write(tmp_path, {"persistence/sqlite/admin/_reconcile.py": listed + "HOME = synapse_constants.get_synapse_home()\n"})
     result = _run(tmp_path)
     assert result.returncode == 1
-    assert "persistence/sqlite/admin/_reconcile.py:5 get_hermes_home" in result.stdout
+    assert "persistence/sqlite/admin/_reconcile.py:5 get_synapse_home" in result.stdout
 
     _write(tmp_path, {"persistence/sqlite/admin/_reconcile.py": "\n", "persistence/sqlite/admin/_repair.py": listed})
     result = _run(tmp_path)
     assert result.returncode == 1
-    assert "persistence/sqlite/admin/_repair.py:4 get_default_hermes_root" in result.stdout
+    assert "persistence/sqlite/admin/_repair.py:4 get_default_synapse_root" in result.stdout
 
 
 @pytest.mark.parametrize(("rel", "source"), [
-    ("persistence/sqlite/conversation/_store/turns.py", "from hermes_constants import named_profile_home\n"),
+    ("persistence/sqlite/conversation/_store/turns.py", "from synapse_constants import named_profile_home\n"),
     ("persistence/sqlite/conversation/_store/turns.py", "from session_rules import turns\n"),
-    ("gateway/run_helpers.py", "from hermes_constants import get_hermes_home\n"),
-    ("persistence/conversation/messages.py", "from hermes_constants import get_hermes_home\n"),
+    ("gateway/run_helpers.py", "from synapse_constants import get_synapse_home\n"),
+    ("persistence/conversation/messages.py", "from synapse_constants import get_synapse_home\n"),
 ])
 def test_profile_scoped_reads_and_home_reads_outside_the_backend_pass(tmp_path, rel, source):
     _write(tmp_path, {rel: source})
@@ -151,45 +151,45 @@ _SESSIONS_ON_A_PASSED_CONNECTION = "def titles(conn):\n    return conn.execute('
 
 @pytest.mark.parametrize(("source", "rule"), [
     pytest.param("import sqlite3\n\ndef read(home):\n    return sqlite3.connect(home / 'state.db')\n",
-                 "hermes_cli/probe.py:4 state-db-connect", id="connect-to-a-state-db-path"),
+                 "synapse_cli/probe.py:4 state-db-connect", id="connect-to-a-state-db-path"),
     pytest.param("import sqlite3 as sq\n\ndef read(home):\n    return sq.connect(str(home / 'state.db'))\n",
-                 "hermes_cli/probe.py:4 state-db-connect", id="sqlite3-under-another-name"),
-    pytest.param("from hermes_cli.sqlite_safe_read import connect_tracked\n\ndef read(state_db_path):\n"
+                 "synapse_cli/probe.py:4 state-db-connect", id="sqlite3-under-another-name"),
+    pytest.param("from synapse_cli.sqlite_safe_read import connect_tracked\n\ndef read(state_db_path):\n"
                  "    return connect_tracked(state_db_path, uri=True)\n",
-                 "hermes_cli/probe.py:4 state-db-connect", id="connect-tracked-on-a-state-db-name"),
-    pytest.param(_SESSIONS_ON_A_PASSED_CONNECTION, "hermes_cli/probe.py:2 state-db-sql (sessions)",
+                 "synapse_cli/probe.py:4 state-db-connect", id="connect-tracked-on-a-state-db-name"),
+    pytest.param(_SESSIONS_ON_A_PASSED_CONNECTION, "synapse_cli/probe.py:2 state-db-sql (sessions)",
                  id="sessions-sql-on-a-passed-in-connection"),
     pytest.param("def rooms(conn):\n    return conn.execute('SELECT room_id FROM hosted_rooms').fetchall()\n",
-                 "hermes_cli/probe.py:2 state-db-sql (hosted_rooms)", id="hosted-rooms-sql-on-a-passed-in-connection"),
+                 "synapse_cli/probe.py:2 state-db-sql (hosted_rooms)", id="hosted-rooms-sql-on-a-passed-in-connection"),
     pytest.param("_TITLES = 'SELECT id, title FROM sessions'\n\ndef titles(conn):\n    return conn.execute(_TITLES)\n",
-                 "hermes_cli/probe.py:1 state-db-sql (sessions)", id="sql-in-a-module-constant"),
+                 "synapse_cli/probe.py:1 state-db-sql (sessions)", id="sql-in-a-module-constant"),
     pytest.param("import os\nimport sqlite3\n\ndef read():\n"
                  "    conn = sqlite3.connect(os.environ.get('DB') or 'copy.db')\n"
                  "    return conn.execute('SELECT id FROM sessions').fetchall()\n",
-                 "hermes_cli/probe.py:6 state-db-sql (sessions)", id="a-path-chosen-at-run-time-counts-as-state-db"),
+                 "synapse_cli/probe.py:6 state-db-sql (sessions)", id="a-path-chosen-at-run-time-counts-as-state-db"),
     pytest.param("def columns(conn):\n    return conn.execute('PRAGMA table_info(sessions)').fetchall()\n",
-                 "hermes_cli/probe.py:2 state-db-sql (sessions)", id="pragma-table-info-on-a-state-db-table"),
+                 "synapse_cli/probe.py:2 state-db-sql (sessions)", id="pragma-table-info-on-a-state-db-table"),
     pytest.param("from persistence.housekeeping.maintenance import SESSION_CHANGE_JOURNAL\n\ndef ids(conn):\n"
                  "    return conn.execute(f'SELECT session_id FROM {SESSION_CHANGE_JOURNAL}').fetchall()\n",
-                 "hermes_cli/probe.py:4 state-db-sql (sessions_change_journal)", id="table-named-by-a-persistence-constant"),
+                 "synapse_cli/probe.py:4 state-db-sql (sessions_change_journal)", id="table-named-by-a-persistence-constant"),
     pytest.param("import sqlite3\nfrom gateway.hosted_rooms import default_db_path\n\ndef rooms():\n"
                  "    conn = sqlite3.connect(default_db_path())\n"
                  "    return conn.execute('SELECT room_id FROM hosted_rooms').fetchall()\n",
-                 "hermes_cli/probe.py:6 state-db-sql (hosted_rooms)", id="the-shared-store-path-maker-is-not-another-database"),
+                 "synapse_cli/probe.py:6 state-db-sql (hosted_rooms)", id="the-shared-store-path-maker-is-not-another-database"),
     pytest.param("import os\nimport sqlite3\n\ndef read():\n"
                  "    conn = sqlite3.connect(str(os.environ.get('DB') or 'copy.db'))\n"
                  "    return conn.execute('SELECT id FROM sessions').fetchall()\n",
-                 "hermes_cli/probe.py:6 state-db-sql (sessions)", id="a-run-time-choice-inside-a-call-counts-as-state-db"),
+                 "synapse_cli/probe.py:6 state-db-sql (sessions)", id="a-run-time-choice-inside-a-call-counts-as-state-db"),
     pytest.param("import os\nimport sqlite3\n\ndef read():\n"
                  "    conn = sqlite3.connect(os.getenv('DB', 'copy.db'))\n"
                  "    return conn.execute('SELECT id FROM sessions').fetchall()\n",
-                 "hermes_cli/probe.py:6 state-db-sql (sessions)", id="an-env-lookup-with-a-default-counts-as-state-db"),
+                 "synapse_cli/probe.py:6 state-db-sql (sessions)", id="an-env-lookup-with-a-default-counts-as-state-db"),
     pytest.param("HOME_DB = 'state.db'\n\ndef tables(conn):\n"
                  "    return conn.execute(\"SELECT name FROM sqlite_master WHERE type = 'table'\").fetchall()\n",
-                 "hermes_cli/probe.py:4 state-db-schema-read", id="sqlite-master-in-a-file-naming-state-db"),
+                 "synapse_cli/probe.py:4 state-db-schema-read", id="sqlite-master-in-a-file-naming-state-db"),
 ])
 def test_raw_state_db_access_fails_with_its_rule(tmp_path, source, rule):
-    _write(tmp_path, {"hermes_cli/probe.py": source})
+    _write(tmp_path, {"synapse_cli/probe.py": source})
 
     result = _run(tmp_path)
 
@@ -203,7 +203,7 @@ def test_raw_state_db_access_fails_with_its_rule(tmp_path, source, rule):
                  "    return conn.execute('SELECT id FROM tasks').fetchall()\n", id="kanban-db"),
     pytest.param("import sqlite3\n\ndef tasks(home):\n    conn = sqlite3.connect(home / 'kanban.db')\n"
                  "    return conn.execute('SELECT id FROM sessions').fetchall()\n", id="kanban-db-table-named-sessions"),
-    pytest.param("import sqlite3\nfrom hermes_cli import kanban as kb\n\ndef tasks(slug):\n"
+    pytest.param("import sqlite3\nfrom synapse_cli import kanban as kb\n\ndef tasks(slug):\n"
                  "    conn = sqlite3.connect(kb.kanban_db_path(slug))\n"
                  "    return conn.execute('SELECT id FROM sessions').fetchall()\n", id="kanban-db-path-maker"),
     pytest.param("import sqlite3\n\ndef tasks(home):\n    note = 'reads kanban.db, not state.db'\n"
@@ -221,7 +221,7 @@ def test_raw_state_db_access_fails_with_its_rule(tmp_path, source, rule):
                  "        return store.sessions.get('x')\n", id="open-persistence-reader"),
 ])
 def test_other_databases_and_door_calls_pass(tmp_path, source):
-    _write(tmp_path, {"hermes_cli/probe.py": source})
+    _write(tmp_path, {"synapse_cli/probe.py": source})
 
     result = _run(tmp_path)
 
@@ -229,7 +229,7 @@ def test_other_databases_and_door_calls_pass(tmp_path, source):
 
 
 def test_evidence_is_judged_per_function(tmp_path):
-    _write(tmp_path, {"hermes_cli/probe.py": (
+    _write(tmp_path, {"synapse_cli/probe.py": (
         "import sqlite3\n"
         "\n"
         "def tasks(home):\n"
@@ -244,8 +244,8 @@ def test_evidence_is_judged_per_function(tmp_path):
     result = _run(tmp_path)
 
     assert result.returncode == 1
-    assert "hermes_cli/probe.py:8 state-db-connect" in result.stdout
-    assert "hermes_cli/probe.py:5" not in result.stdout
+    assert "synapse_cli/probe.py:8 state-db-connect" in result.stdout
+    assert "synapse_cli/probe.py:5" not in result.stdout
 
 
 @pytest.mark.parametrize("rel", ["evals/probe.py", "scripts/desktop_rig/scenarios/probe.py", "tests/test_probe.py",
@@ -258,8 +258,8 @@ def test_harnesses_tests_and_the_storage_layer_are_not_checked(tmp_path, rel):
 
 def test_an_allowlisted_file_passes(tmp_path):
     _write(tmp_path, {
-        "hermes_cli/probe.py": _SESSIONS_ON_A_PASSED_CONNECTION,
-        guard._STATE_ALLOWLIST: "# header\nhermes_cli/probe.py\tmoving to SessionRepository\n",
+        "synapse_cli/probe.py": _SESSIONS_ON_A_PASSED_CONNECTION,
+        guard._STATE_ALLOWLIST: "# header\nsynapse_cli/probe.py\tmoving to SessionRepository\n",
     })
 
     result = _run(tmp_path)
@@ -268,13 +268,13 @@ def test_an_allowlisted_file_passes(tmp_path):
 
 
 @pytest.mark.parametrize(("allowlist", "message"), [
-    ("hermes_cli/probe.py\t\n", "hermes_cli/probe.py: no reason after the tab"),
+    ("synapse_cli/probe.py\t\n", "synapse_cli/probe.py: no reason after the tab"),
     ("\tsome reason\n", ":1: no path before the tab"),
-    ("hermes_cli/probe.py\ta\nhermes_cli/probe.py\tb\n", "hermes_cli/probe.py: listed twice"),
-    ("\ufeff# header\nhermes_cli/probe.py\n", ":2 hermes_cli/probe.py: no reason after the tab"),
+    ("synapse_cli/probe.py\ta\nsynapse_cli/probe.py\tb\n", "synapse_cli/probe.py: listed twice"),
+    ("\ufeff# header\nsynapse_cli/probe.py\n", ":2 synapse_cli/probe.py: no reason after the tab"),
 ])
 def test_an_allowlist_line_it_cannot_use_fails(tmp_path, allowlist, message):
-    _write(tmp_path, {"hermes_cli/probe.py": _SESSIONS_ON_A_PASSED_CONNECTION, guard._STATE_ALLOWLIST: allowlist})
+    _write(tmp_path, {"synapse_cli/probe.py": _SESSIONS_ON_A_PASSED_CONNECTION, guard._STATE_ALLOWLIST: allowlist})
 
     result = _run(tmp_path)
 
@@ -284,32 +284,32 @@ def test_an_allowlist_line_it_cannot_use_fails(tmp_path, allowlist, message):
 
 
 @pytest.mark.parametrize("files", [
-    pytest.param({"hermes_cli/probe.py": "def ok():\n    return 1\n"}, id="no-longer-offends"),
+    pytest.param({"synapse_cli/probe.py": "def ok():\n    return 1\n"}, id="no-longer-offends"),
     pytest.param({}, id="gone"),
 ])
 def test_a_listed_file_that_does_not_offend_fails_the_full_run(tmp_path, files):
-    _write(tmp_path, {**files, guard._STATE_ALLOWLIST: "hermes_cli/probe.py\tmoving to SessionRepository\n"})
+    _write(tmp_path, {**files, guard._STATE_ALLOWLIST: "synapse_cli/probe.py\tmoving to SessionRepository\n"})
 
     result = _run(tmp_path)
 
     assert result.returncode == 1
     assert "lists files that no longer reach state.db" in result.stdout
-    assert "  hermes_cli/probe.py" in result.stdout
+    assert "  synapse_cli/probe.py" in result.stdout
     assert guard._STORAGE_DOC in result.stdout
 
 
 def test_a_scoped_run_checks_only_the_named_files(tmp_path):
     _write(tmp_path, {
-        "hermes_cli/named.py": _SESSIONS_ON_A_PASSED_CONNECTION,
-        "hermes_cli/other.py": _SESSIONS_ON_A_PASSED_CONNECTION,
-        guard._STATE_ALLOWLIST: "hermes_cli/gone.py\tmoving to SessionRepository\n",
+        "synapse_cli/named.py": _SESSIONS_ON_A_PASSED_CONNECTION,
+        "synapse_cli/other.py": _SESSIONS_ON_A_PASSED_CONNECTION,
+        guard._STATE_ALLOWLIST: "synapse_cli/gone.py\tmoving to SessionRepository\n",
     })
 
-    result = _run(tmp_path, paths=iter(["hermes_cli/named.py"]))
+    result = _run(tmp_path, paths=iter(["synapse_cli/named.py"]))
 
     assert result.returncode == 1
-    assert "hermes_cli/named.py:2 state-db-sql (sessions)" in result.stdout
-    assert "hermes_cli/other.py" not in result.stdout
+    assert "synapse_cli/named.py:2 state-db-sql (sessions)" in result.stdout
+    assert "synapse_cli/other.py" not in result.stdout
     assert "no longer reach state.db" not in result.stdout
 
 
@@ -335,14 +335,14 @@ def test_the_table_scan_reads_literals_constants_and_fts5_shadows(tmp_path):
 def test_a_tree_whose_backend_creates_no_tables_is_still_judged(tmp_path):
     _write(tmp_path, {
         "persistence/sqlite/__init__.py": "",
-        "hermes_cli/probe.py": "import sqlite3\n\ndef read(home):\n    return sqlite3.connect(home / 'state.db')\n",
-        "hermes_cli/clean.py": "def ok():\n    return 1\n",
+        "synapse_cli/probe.py": "import sqlite3\n\ndef read(home):\n    return sqlite3.connect(home / 'state.db')\n",
+        "synapse_cli/clean.py": "def ok():\n    return 1\n",
     })
 
     result = _run(tmp_path)
 
     assert result.returncode == 1, result.stdout
-    assert "hermes_cli/probe.py:4 state-db-connect" in result.stdout
+    assert "synapse_cli/probe.py:4 state-db-connect" in result.stdout
     assert "could not run" not in result.stdout
 
 
@@ -369,7 +369,7 @@ def test_the_repository_offenders_are_found_and_listed():
 
 
 def test_the_cli_exits_1_on_a_finding(tmp_path):
-    _write(tmp_path, {"hermes_cli/probe.py": _SESSIONS_ON_A_PASSED_CONNECTION})
+    _write(tmp_path, {"synapse_cli/probe.py": _SESSIONS_ON_A_PASSED_CONNECTION})
 
     result = subprocess.run([sys.executable, str(SCRIPT), "--root", str(tmp_path)],
                             capture_output=True, text=True, check=False)
@@ -379,10 +379,10 @@ def test_the_cli_exits_1_on_a_finding(tmp_path):
 
 
 def test_the_guard_runs_without_the_runtime_dependencies(tmp_path):
-    _write(tmp_path, {"hermes_cli/probe.py": _SESSIONS_ON_A_PASSED_CONNECTION})
+    _write(tmp_path, {"synapse_cli/probe.py": _SESSIONS_ON_A_PASSED_CONNECTION})
 
     result = subprocess.run([sys.executable, "-I", "-S", str(SCRIPT), "--root", str(tmp_path)],
                             capture_output=True, text=True, check=False)
 
     assert result.returncode == 1, result.stdout + result.stderr
-    assert "hermes_cli/probe.py:2 state-db-sql (sessions)" in result.stdout
+    assert "synapse_cli/probe.py:2 state-db-sql (sessions)" in result.stdout

@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pytest
 
-import hermes_cli.auth
-import hermes_cli.auth_plugin_providers
+import synapse_cli.auth
+import synapse_cli.auth_plugin_providers
 import providers
 from agent.credential_pool.logins import ExternalLogins
 from providers import ExternalProcess, ModelProvider
@@ -17,8 +17,8 @@ def cli_provider(request: pytest.FixtureRequest) -> ModelProvider:
     provider.register()
     request.addfinalizer(lambda: (
         providers._REGISTRY.pop(name, None),
-        hermes_cli.auth.PROVIDER_REGISTRY.pop(name, None),
-        hermes_cli.auth_plugin_providers.PLUGIN_MIRRORED_PROVIDERS.discard(name),
+        synapse_cli.auth.PROVIDER_REGISTRY.pop(name, None),
+        synapse_cli.auth_plugin_providers.PLUGIN_MIRRORED_PROVIDERS.discard(name),
     ))
     return provider
 
@@ -66,7 +66,7 @@ def test_a_signed_out_login_leaves_rotation_until_it_is_reinstated(
 
     with pytest.raises(ValueError, match="not a registered external-process provider"):
         ExternalLogins("openrouter")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "other"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / "other"))
     with pytest.raises(RuntimeError, match="profile"):
         logins.logins()
 

@@ -1,11 +1,11 @@
 name: byparr-plus
-repo: https://github.com/anpicasso/hermes-byparr-plus
+repo: https://github.com/anpicasso/synapse-byparr-plus
 sha: 533b8e1b36c1c061be65107a3aee07d2df00a21f
 subdir: plugin
 description: >-
   Browser tools for a self-hosted ByparrPlus instance. `byparr_exec` runs model-written
-  Python with Playwright through Hermes `execute_code` on the configured terminal backend,
-  with its approval checks, a reduced environment and no nested Hermes tools. Requires
+  Python with Playwright through Synapse `execute_code` on the configured terminal backend,
+  with its approval checks, a reduced environment and no nested Synapse tools. Requires
   the code_execution toolset and playwright==1.61.0 in the execution environment.
   The screenshot helper writes only to private backend temporary directories. Raw Python
   retains backend filesystem and network permissions; local mode is not a sandbox.
@@ -19,7 +19,7 @@ maintainer: anpicasso
 tier: community
 category: web
 version: "0.2.0"
-docs_url: https://github.com/anpicasso/hermes-byparr-plus/tree/main/plugin
+docs_url: https://github.com/anpicasso/synapse-byparr-plus/tree/main/plugin
 capabilities:
   provides_tools:
     - byparr_exec
@@ -27,4 +27,4 @@ capabilities:
   provides_middleware:
     - tool_execution
   requires_env: []
-requires_hermes: ">=1.0.0"
+requires_synapse: ">=1.0.0"

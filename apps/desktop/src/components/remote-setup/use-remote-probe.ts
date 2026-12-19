@@ -43,7 +43,7 @@ export function useRemoteProbe({ enabled, url, revision, onResult, onReset }: Re
   acceptProbeRef.current = acceptProbe
 
   // The debounce depends on the target, not on host render callbacks.
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- request generations, not a reactive value mirror
+  // eslint-disable-next-line synapse-desktop/no-atom-mirrored-ref -- request generations, not a reactive value mirror
   useEffect(() => {
     const seq = ++targetSeq.current
     let timer: number | undefined
@@ -57,13 +57,13 @@ export function useRemoteProbe({ enabled, url, revision, onResult, onReset }: Re
     setProbeStatus('idle')
     callbacks.current.onReset()
 
-    if (!enabled || !/^https?:\/\//i.test(url) || !window.hermesDesktop?.probeConnectionConfig) {
+    if (!enabled || !/^https?:\/\//i.test(url) || !window.synapseDesktop?.probeConnectionConfig) {
       return cancel
     }
 
     setProbeStatus('probing')
     timer = window.setTimeout(() => {
-      void window.hermesDesktop
+      void window.synapseDesktop
         .probeConnectionConfig(url)
         .then(result => {
           if (seq === targetSeq.current) {

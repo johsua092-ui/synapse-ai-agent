@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Block a PR that puts a plugin-catalog entry at a trusted tier until a named maintainer approves.
 
-``tier: official`` and ``tier: verified`` are a trust claim Hermes shows at install time (and the
+``tier: official`` and ``tier: verified`` are a trust claim Synapse shows at install time (and the
 only tiers that may set ``default: true``, which installs an entry in every home), so only Nous
 may grant them. A PR needs an approval from one of ``APPROVERS`` when it grants that trust: adds
 an entry at a trusted tier, moves an entry onto one, or newly sets ``default: true``. The same holds

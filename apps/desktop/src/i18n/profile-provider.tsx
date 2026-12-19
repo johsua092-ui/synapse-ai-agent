@@ -52,7 +52,7 @@ function useBackendLocalePacks(scopeKey: string): void {
   // The scope the registry's backend layer came from.
   const layerScope = useRef<null | string>(null)
 
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- records which scope's pack the registry holds, not an atom mirror
+  // eslint-disable-next-line synapse-desktop/no-atom-mirrored-ref -- records which scope's pack the registry holds, not an atom mirror
   useEffect(() => {
     const dropForeignLayer = () => {
       if (layerScope.current !== scopeKey) {

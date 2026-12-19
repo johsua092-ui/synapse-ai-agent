@@ -168,7 +168,7 @@ jobs:
         run: python3 scripts/ci/check_lazy_deps_imports.py
 
       # Every retired updater shim must be listed in tests/fixtures/retired_updater_shims.json,
-      # the data tests/hermes_cli/test_retired_shims_runtime.py calls for real (tests never read
+      # the data tests/synapse_cli/test_retired_shims_runtime.py calls for real (tests never read
       # source). AST-based; an empty scan fails.
       - name: Check the retired updater shim manifest
         if: ${{ !cancelled() }}
@@ -193,7 +193,7 @@ jobs:
         name: Reject PRs with no common ancestor on main
         if: ${{ !cancelled() && inputs.event_name == 'pull_request' }}
         env:
-          _HERMES_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          _SYNAPSE_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: python3 scripts/ci/check_common_ancestor.py
 
       - name: Upload review status artifact (history check)
@@ -310,8 +310,8 @@ jobs:
         if: ${{ !cancelled() && inputs.event_name == 'pull_request' && inputs.scan }}
         env:
           GH_TOKEN: ${{ github.token }}
-          _HERMES_PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          _HERMES_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          _SYNAPSE_PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          _SYNAPSE_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: python3 scripts/ci/scan_supply_chain.py patterns
 
       - name: Emit review_status (supply-chain scan)
@@ -331,8 +331,8 @@ jobs:
         id: bounds
         if: ${{ !cancelled() && inputs.event_name == 'pull_request' && inputs.deps }}
         env:
-          _HERMES_PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          _HERMES_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          _SYNAPSE_PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          _SYNAPSE_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: python3 scripts/ci/scan_supply_chain.py dependency-bounds
 
       - name: Emit review_status (dependency bounds)
@@ -381,9 +381,9 @@ jobs:
         if: ${{ !cancelled() && inputs.docker_meta }}
         run: scripts/ci/lint_docker.sh shellcheck
 
-      # ── Always: icon assets freshness (needs a Hermes runtime interpreter) ────────────────
+      # ── Always: icon assets freshness (needs a Synapse runtime interpreter) ────────────────
 
-      # The generator runs on a Hermes runtime interpreter; [] exports one as HERMES_PYTHON.
+      # The generator runs on a Synapse runtime interpreter; [] exports one as SYNAPSE_PYTHON.
       # Its dependency phase also runs the frozen-lock check, so a stale uv.lock fails this step;
       # the uv.lock step below still runs and says why.
       - uses: ./.github/actions/setup-pm
@@ -399,7 +399,7 @@ jobs:
 
       # Catalog plugins live in their own repos, so no test here sees a core PR remove a module or
       # name one of them imports. scripts/ci/catalog_core_imports/ records each pinned entry's
-      # Hermes imports (refreshed by catalog-core-imports.yml); this resolves them against the base
+      # Synapse imports (refreshed by catalog-core-imports.yml); this resolves them against the base
       # and the merge commit from git objects alone (no network, no plugin code, a few seconds).
       # Never blocking: it warns (annotation, job summary, CI review comment) with each core name
       # lost, whether it is private, and each plugin's catalog entry, repo, pin and file:line, so the
@@ -428,7 +428,7 @@ jobs:
       # here rather than in docker.yml on main. On PRs this runs against the MERGED state
       # (refs/pull/<N>/merge): main's pyproject.toml plus the PR's changes. A branch that passes
       # `python -m pm.build_env --source . --check-lock` locally but fails here is usually behind
-      # main; fix with `git fetch origin main && git rebase origin/main && hermes pm lock`.
+      # main; fix with `git fetch origin main && git rebase origin/main && synapse pm lock`.
       # Gated on uv_lock: only pyproject.toml / uv.lock can desync the lock, and the check
       # re-resolves against PyPI. Needs only the toolchain, so it runs even when setup-pm's
       # dependency phase failed on that same stale lock.
@@ -453,7 +453,7 @@ jobs:
       # The committed icon outputs must match what scripts/generate_icons.py renders from
       # assets/nous-girl-*.svg + assets/backgrounds/*.svg. Regular builds and user installs consume
       # the committed files and never render, so this is what keeps them honest. Fix a red run
-      # with `node scripts/generate-icons.mjs` on a Hermes runtime interpreter and commit.
+      # with `node scripts/generate-icons.mjs` on a Synapse runtime interpreter and commit.
       #
       # Byte-determinism note: resvg renders the same SVG to identical bytes on any host for
       # pure-shape artwork. If the master ever contains <text>, font rendering can differ across

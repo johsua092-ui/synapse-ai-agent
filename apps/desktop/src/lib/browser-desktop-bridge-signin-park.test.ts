@@ -10,10 +10,10 @@ import { clearWebappSession } from '@/test/webapp-session'
 import { installBrowserDesktopBridge } from './browser-desktop-bridge'
 
 type RelayWindow = Window & {
-  __HERMES_AUTH_REQUIRED__?: boolean
-  __HERMES_BASE_PATH__?: string
-  __HERMES_UI_SURFACE__?: string
-  hermesDesktop?: Window['hermesDesktop']
+  __SYNAPSE_AUTH_REQUIRED__?: boolean
+  __SYNAPSE_BASE_PATH__?: string
+  __SYNAPSE_UI_SURFACE__?: string
+  synapseDesktop?: Window['synapseDesktop']
 }
 
 const win = window as unknown as RelayWindow
@@ -44,13 +44,13 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { headers: { 'content-type': 'application/json' }, status })
 
 function install() {
-  win.__HERMES_AUTH_REQUIRED__ = true
-  win.__HERMES_BASE_PATH__ = '/hermes'
-  win.__HERMES_UI_SURFACE__ = 'webapp'
+  win.__SYNAPSE_AUTH_REQUIRED__ = true
+  win.__SYNAPSE_BASE_PATH__ = '/synapse'
+  win.__SYNAPSE_UI_SURFACE__ = 'webapp'
 
   expect(installBrowserDesktopBridge()).toBe(true)
 
-  return win.hermesDesktop!
+  return win.synapseDesktop!
 }
 
 beforeEach(() => {
@@ -58,11 +58,11 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  delete win.__HERMES_AUTH_REQUIRED__
-  delete win.__HERMES_BASE_PATH__
-  delete win.__HERMES_UI_SURFACE__
+  delete win.__SYNAPSE_AUTH_REQUIRED__
+  delete win.__SYNAPSE_BASE_PATH__
+  delete win.__SYNAPSE_UI_SURFACE__
   clearWebappSession()
-  Reflect.deleteProperty(win, 'hermesDesktop')
+  Reflect.deleteProperty(win, 'synapseDesktop')
   window.localStorage.clear()
   $connection.set(null)
   vi.unstubAllGlobals()
@@ -76,16 +76,16 @@ it('asks a re-pointed connection again in the background after its old target re
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: URL) => {
-      if (url.pathname === '/hermes/api/gateway-connections') {
+      if (url.pathname === '/synapse/api/gateway-connections') {
         return json(registryWith([row]))
       }
 
-      if (url.pathname === '/hermes/api/relay/owl-edit/api/profiles') {
+      if (url.pathname === '/synapse/api/relay/owl-edit/api/profiles') {
         polls.push(url.pathname)
 
         return refuses
           ? new Response(JSON.stringify({ connection_id: 'owl-edit', error: 'cloud_signin_required' }), {
-              headers: { 'X-Hermes-Relay-Refusal': 'cloud_signin_required' },
+              headers: { 'X-Synapse-Relay-Refusal': 'cloud_signin_required' },
               status: 409
             })
           : json({ profiles: [{ name: 'default' }] })

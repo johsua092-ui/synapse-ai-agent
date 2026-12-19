@@ -244,9 +244,9 @@ def test_exception_auth_status_routes_to_auth_layer():
 
 
 def test_exception_auth_error_marks_provider_and_auth_kind():
-    from hermes_cli.auth import AuthError
+    from synapse_cli.auth import AuthError
 
-    direct = AuthError("Hermes is not logged into Nous Portal.", provider="nous",
+    direct = AuthError("Synapse is not logged into Nous Portal.", provider="nous",
                        code="nous_auth_missing", relogin_required=True)
     surface = build_error_surface_from_exception(direct, model="google/gemini-4-neon")
     assert surface == {
@@ -302,11 +302,11 @@ def test_free_tier_block_gets_its_own_code_and_carries_the_sentence():
     """A free-tier refusal is never an OAuth re-login: its own ``free_tier_<kind>`` code on the
     provider layer, with the chat sentence riding along as the card body."""
     result = _failed_result("auth_permanent", error="HTTP 403: no permissions",
-                            free_tier={"kind": "disabled", "message": "Using Hermes without signing in is switched off."})
+                            free_tier={"kind": "disabled", "message": "Using Synapse without signing in is switched off."})
     surface = build_error_surface_from_result(result, provider="nous", model="nous/welcome")
     assert surface["layer"] == LAYER_PROVIDER and surface["code"] == "free_tier_disabled"
     assert surface["retryable"] is False and "auth_kind" not in surface
-    assert surface["message"] == "Using Hermes without signing in is switched off."
+    assert surface["message"] == "Using Synapse without signing in is switched off."
 
 
 @pytest.mark.parametrize("kind,retryable", [
@@ -356,8 +356,8 @@ def test_rate_limit_reset_rides_the_surface():
 def test_exception_rate_limited_and_transient_auth_errors_do_not_blame_credentials():
     import time
     import types
-    from hermes_cli.auth import AuthError
-    from hermes_cli.auth_constants import CODEX_RATE_LIMITED_CODE, MODEL_RATE_LIMITED_CODE
+    from synapse_cli.auth import AuthError
+    from synapse_cli.auth_constants import CODEX_RATE_LIMITED_CODE, MODEL_RATE_LIMITED_CODE
 
     before = time.time()
     cooling = AuthError(
@@ -411,7 +411,7 @@ def test_exception_rate_limited_and_transient_auth_errors_do_not_blame_credentia
     assert challenge_surface["provider"] == "nous" and "auth_kind" not in challenge_surface
 
     # Real Nous token-refresh HTTP 429 boundary (plain 429 without x-vercel-mitigated).
-    from hermes_cli.auth import _refresh_access_token
+    from synapse_cli.auth import _refresh_access_token
 
     class _RateLimitedRefreshClient:
         def post(self, *args, **kwargs):
@@ -425,7 +425,7 @@ def test_exception_rate_limited_and_transient_auth_errors_do_not_blame_credentia
         _refresh_access_token(
             client=_RateLimitedRefreshClient(),
             portal_base_url="https://portal.nousresearch.com",
-            client_id="hermes-cli",
+            client_id="synapse-cli",
             refresh_token="refresh-still-valid",
         )
     nous_429_surface = build_error_surface_from_exception(exc_info.value)

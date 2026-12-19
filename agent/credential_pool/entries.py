@@ -6,14 +6,14 @@ import uuid
 from dataclasses import dataclass, field, fields
 from typing import Any, Optional
 
-import hermes_cli.auth as auth_mod
+import synapse_cli.auth as auth_mod
 from agent.credential_persistence import sanitize_borrowed_credential_payload
 from agent.credential_pool_errors import (
     COOLDOWN_KIND_TRANSIENT,
     transient_bench_seconds,
 )
 from agent.credential_pool_timestamps import _parse_absolute_timestamp
-from hermes_cli.auth import _decode_jwt_claims
+from synapse_cli.auth import _decode_jwt_claims
 
 # --- Status and type constants ---
 
@@ -43,7 +43,7 @@ _TERMINAL_AUTH_REASONS = frozenset({
 CREDENTIAL_PERSIST_FAILED_REASON = "credential_persist_failed"
 
 # DEAD ``manual:*`` entries are pruned after this quiet window — they have no
-# singleton to re-seed from and the user can re-add via ``hermes auth add``.
+# singleton to re-seed from and the user can re-add via ``synapse auth add``.
 # Singleton-seeded entries (device_code, claude_code) are NOT pruned because
 # ``_seed_from_singletons`` would re-create them from the same stale tokens.
 DEAD_MANUAL_PRUNE_TTL_SECONDS = 24 * 60 * 60
@@ -90,10 +90,10 @@ FAILURE_REASON_BILLING_UNVERIFIED = "billing_unverified"
 
 # Throttle window for the "no available entries" INFO line. Credential selection runs on a hot path (every model call, plus auxiliary tasks like
 # compression/moa/titles), so when a pool is empty or fully exhausted the un-throttled log fires on *every*
-# selection. On Windows several Hermes processes share one rotating log guarded by concurrent-log-handler's
+# selection. On Windows several Synapse processes share one rotating log guarded by concurrent-log-handler's
 # cross-process lock; that per-selection volume storms the lock (``RuntimeError: Cannot acquire lock after
 # 20 attempts``), pegs a core, and stalls the asyncio event loop long enough to fail the Desktop backend
-# readiness handshake ("Timed out connecting to Hermes backend after 15000ms"). Logging the condition at
+# readiness handshake ("Timed out connecting to Synapse backend after 15000ms"). Logging the condition at
 # most once per window preserves the signal while removing the storm — same class of fix as the warn-once
 # dedup in #58265.
 NO_AVAILABLE_ENTRIES_LOG_THROTTLE_SECONDS = 60.0
@@ -161,7 +161,7 @@ class PooledCredential:
     last_error_reason: Optional[str] = None
     last_error_message: Optional[str] = None
     last_error_reset_at: Optional[float] = None
-    # Epoch of the last deliberate ``hermes auth reset`` of this entry. Sticky: a later exhaustion
+    # Epoch of the last deliberate ``synapse auth reset`` of this entry. Sticky: a later exhaustion
     # stamps a newer ``last_status_at``, so "reset postdates status" stays decidable across processes.
     status_cleared_at: Optional[float] = None
     base_url: Optional[str] = None
@@ -249,9 +249,9 @@ class PooledCredential:
         if self.provider == "nous":
             return self.inference_base_url or self.base_url
         if self.provider in ("openai-codex", "openrouter", "xai-oauth"):
-            # Rows keep the canonical URL; the profile's route override (HERMES_CODEX_BASE_URL, a regional
+            # Rows keep the canonical URL; the profile's route override (SYNAPSE_CODEX_BASE_URL, a regional
             # OpenRouter model.base_url) wins for every reader: first pick AND a 401/429 rotation (_swap_credential).
-            from hermes_cli.runtime_provider import pool_row_route_override
+            from synapse_cli.runtime_provider import pool_row_route_override
             return pool_row_route_override(self.provider, self.base_url) or self.base_url
         return self.base_url
 
@@ -267,7 +267,7 @@ def label_from_token(token: str, fallback: str) -> str:
 
 def _codex_principal_identity(access_token: Any) -> Optional[tuple[str, str]]:
     """``(chatgpt_account_id, principal)`` of a Codex access token, or None when either is missing.
-    Decoded without signature verification: this only decides whether two credentials Hermes
+    Decoded without signature verification: this only decides whether two credentials Synapse
     already holds belong to the same principal, never whether a token is valid. The member
     discriminator is ``chatgpt_user_id`` when present — unlike ``sub``, it survives an IdP
     change on re-login (#144236); ``sub`` stays for older tokens without it.
@@ -287,7 +287,7 @@ def _codex_entry_tracks_singleton(entry: PooledCredential, singleton_tokens: dic
 
     ``device_code`` IS the singleton. ``manual:device_code`` is ambiguous: a legacy alias of the
     singleton (same account, must follow its rotations) or an independent account added with
-    ``hermes auth add openai-codex`` (must never be overwritten — adopting turned two logins into
+    ``synapse auth add openai-codex`` (must never be overwritten — adopting turned two logins into
     one account, both hitting the same usage limit). Same principal proves the alias; unknown
     identity fails closed.
     """

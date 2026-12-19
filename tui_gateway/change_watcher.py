@@ -40,7 +40,7 @@ def skin_payload(config: dict) -> dict:
     """The ``skin.changed`` / ``gateway.ready`` skin for ``config``'s ``display.skin`` (``{}`` when the
     skin engine fails). Pure of server state: the shared owner calls it under the profile's scope."""
     try:
-        from hermes_cli.skin_engine import init_skin_from_config, get_active_skin
+        from synapse_cli.skin_engine import init_skin_from_config, get_active_skin
         init_skin_from_config(config)
         skin = get_active_skin()
         # light/dark are paired palettes: the TUI prefers the block matching terminal polarity.
@@ -125,8 +125,8 @@ _last_skin_sig: tuple[str, float | None] | None = None
 
 def _watcher_home() -> Path:
     """Active profile home for the change watcher's signature probes."""
-    override = get_hermes_home_override()
-    return Path(override if isinstance(override, str) and override else _hermes_home)
+    override = get_synapse_home_override()
+    return Path(override if isinstance(override, str) and override else _synapse_home)
 
 
 def _watcher_mtime_ns(path: Path):
@@ -163,7 +163,7 @@ def _files_sig(paths) -> tuple:
 def _skin_sig() -> tuple[str, float | None]:
     """(active skin name, its user-file mtime). Built-ins have no file, so only
     their name moves; a user skin's mtime lets an in-place color edit repaint too."""
-    from hermes_cli.skin_engine import configured_skin_name
+    from synapse_cli.skin_engine import configured_skin_name
 
     name = configured_skin_name(_load_cfg())
     try:
@@ -203,24 +203,24 @@ def _skin_home_for(profile_id) -> str | None:
     """The profile home a peer's skin follows, or None for the launch home (the ambient scope)."""
     with contextlib.suppress(Exception):
         home = Path(str(profile_id))
-        if home.is_absolute() and home.is_dir() and home.resolve() != Path(_hermes_home).resolve():
+        if home.is_absolute() and home.is_dir() and home.resolve() != Path(_synapse_home).resolve():
             return str(home)
     return None
 
 
 def _under_home(home: str, fn):
-    token = set_hermes_home_override(home)
+    token = set_synapse_home_override(home)
     try:
         return fn()
     finally:
-        reset_hermes_home_override(token)
+        reset_synapse_home_override(token)
 
 
 def _note_skin_broadcast() -> None:
     """Sync the baseline after the /skin RPC emits so the watcher doesn't re-broadcast it."""
     global _last_skin_sig
     with contextlib.suppress(Exception):
-        if home := _skin_home_for(get_hermes_home_override()):
+        if home := _skin_home_for(get_synapse_home_override()):
             sig = _skin_sig()
             key = _skin_sig_key(home)
             with _skin_seed_lock:
@@ -672,7 +672,7 @@ def _projects_sig():
     An empty WAL is skipped: every WAL-mode reader creates one and the last close deletes it, so
     counting it turned each projects.tree read into a projects.changed that triggered more reads.
     A commit still moves the signature, as WAL frames and then as the checkpointed DB file."""
-    from hermes_constants import profile_layout_root
+    from synapse_constants import profile_layout_root
 
     homes = _watched_profile_homes()
     shared: dict[Path, list[str]] = {}
@@ -751,7 +751,7 @@ def _pairing_roots(home: Path) -> list:
     cached = _pairing_roots_cache
     if cached is not None and cached[0] == home and cached[1] == dir_mtime and now - cached[2] < _PAIRING_ROOTS_TTL_S:
         return cached[3]
-    from hermes_constants import named_profile_is_live
+    from synapse_constants import named_profile_is_live
     roots = [home / "pairing", home / "platforms" / "pairing"]
     with contextlib.suppress(OSError):
         for profile_dir in profiles_dir.iterdir():
@@ -878,16 +878,16 @@ def _groups_changed_payload(before: dict, after: dict) -> dict:
 
 
 def _platforms_sig():
-    """What the Messaging page lists moved (:func:`hermes_cli.catalog_platform_listing.platform_list_signature`;
+    """What the Messaging page lists moved (:func:`synapse_cli.catalog_platform_listing.platform_list_signature`;
     the dashboard polls the same digest)."""
-    from hermes_cli.catalog_platform_listing import platform_list_signature
+    from synapse_cli.catalog_platform_listing import platform_list_signature
     return platform_list_signature(_watcher_home())
 
 
 def _skills_sig():
     """The skill roots' stat signature for every scope a session resolved commands in (each profile
     home and session repo, not only the launch one: ``agent.skill_commands.published_scopes_signature``):
-    a skill installed or removed from another terminal (``hermes skills install``, a dropped SKILL.md,
+    a skill installed or removed from another terminal (``synapse skills install``, a dropped SKILL.md,
     nested under a category) moves it, and attached clients refetch ``commands.catalog`` from this
     gateway instead of rescanning disk."""
     from agent.skill_commands import published_scopes_signature
@@ -1061,7 +1061,7 @@ def _broadcast_watched_changes(now: float | None = None) -> None:
 
 
 def _push_approval_mode_changes() -> None:
-    """A served profile's ``approvals.mode`` moved (a settings save, ``hermes config set``, a hand edit:
+    """A served profile's ``approvals.mode`` moved (a settings save, ``synapse config set``, a hand edit:
     any writer): the gateway owner in this process re-publishes ``session.info`` to that profile's open
     chats. One config signature read per served profile; nothing in a process that runs no owner."""
     import sys
@@ -1097,7 +1097,7 @@ def _ensure_skin_watcher() -> None:
             _broadcast_watched_changes()
             with contextlib.suppress(Exception):  # health: allow BLE001 -- the driver's own idle poll still runs
                 _wake_room_drivers()
-    threading.Thread(target=_loop, name="hermes-change-watcher", daemon=True).start()
+    threading.Thread(target=_loop, name="synapse-change-watcher", daemon=True).start()
 
 
 def register(server) -> None:

@@ -171,11 +171,11 @@ export function PortalPrimaryActions({
         <Tip
           delayDuration={PORTAL_TIP_DELAY}
           hoverable
-          label={<TipKeybindLabel actionId="composer.voice" text={c.talkToHermes} />}
+          label={<TipKeybindLabel actionId="composer.voice" text={c.talkToSynapse} />}
           placement="control"
         >
           <Button
-            aria-label={c.talkToHermes}
+            aria-label={c.talkToSynapse}
             className={cn(PRIMARY_ICON_BTN, 'portal-composer-talk')}
             disabled={disabled}
             onClick={event =>

@@ -12,13 +12,13 @@ test('the package update pauses its gateways after the app backends stop, and a 
   const events: string[] = []
 
   const run = (async (python: string, module: string, options: { args?: readonly string[]; env?: NodeJS.ProcessEnv; waitForExit?: boolean }) => {
-    events.push(`${module} ${(options.args ?? []).join(' ')} home=${options.env?.HERMES_HOME} wait=${options.waitForExit}`)
+    events.push(`${module} ${(options.args ?? []).join(' ')} home=${options.env?.SYNAPSE_HOME} wait=${options.waitForExit}`)
 
     return { code: 0, stdout: '{"gateways": []}' }
   }) as unknown as typeof runAppInstallerChecker
 
   const handoff = packageUpdateGateways({
-    python: 'python.exe', pythonPath: 'payload', env: {}, hermesHome: 'C:\\Users\\me\\.hermes', ownerPid: 77,
+    python: 'python.exe', pythonPath: 'payload', env: {}, synapseHome: 'C:\\Users\\me\\.synapse', ownerPid: 77,
     log: () => {}, run, record: 'C:\\Temp\\pause.json',
     teardown: () => { events.push('teardown') },
     restore: async () => { events.push('restore') }
@@ -29,8 +29,8 @@ test('the package update pauses its gateways after the app backends stop, and a 
 
   assert.deepEqual(events, [
     'teardown',
-    'hermes_cli.windows_package_update_gateways pause --owner-pid 77 --record C:\\Temp\\pause.json home=C:\\Users\\me\\.hermes wait=true',
-    'hermes_cli.windows_package_update_gateways cancel --record C:\\Temp\\pause.json home=C:\\Users\\me\\.hermes wait=true',
+    'synapse_cli.windows_package_update_gateways pause --owner-pid 77 --record C:\\Temp\\pause.json home=C:\\Users\\me\\.synapse wait=true',
+    'synapse_cli.windows_package_update_gateways cancel --record C:\\Temp\\pause.json home=C:\\Users\\me\\.synapse wait=true',
     'restore'
   ])
 })
@@ -45,7 +45,7 @@ test('Store rollback reconnects without either layer replacing the new owner', a
   }) as typeof runAppInstallerChecker
 
   const handoff = packageUpdateGateways({
-    python: 'python.exe', pythonPath: 'payload', env: {}, hermesHome: 'home', ownerPid: 77,
+    python: 'python.exe', pythonPath: 'payload', env: {}, synapseHome: 'home', ownerPid: 77,
     log: () => {}, run, waitForExitSeconds: 60, teardown: () => {},
     restore: async mode => {
       const launch = primaryGatewayLaunch(async () => { calls.push('restart'); return null }, mode)
@@ -75,7 +75,7 @@ test('each quitting app names its own pause record, so concurrent installs never
 
   for (const ownerPid of [77, 78]) {
     await packageUpdateGateways({
-      python: 'python.exe', pythonPath: 'payload', env: {}, hermesHome: 'home', ownerPid,
+      python: 'python.exe', pythonPath: 'payload', env: {}, synapseHome: 'home', ownerPid,
       log: () => {}, run, teardown: () => {}, restore: async () => {}
     }).teardown()
   }
@@ -95,7 +95,7 @@ test('a Store update installs only once the helper confirms the package released
     }) as unknown as typeof runAppInstallerChecker
 
     const teardown = packageUpdateGateways({
-      python: 'python.exe', pythonPath: 'payload', env: {}, hermesHome: 'home', ownerPid: 91,
+      python: 'python.exe', pythonPath: 'payload', env: {}, synapseHome: 'home', ownerPid: 91,
       log: () => {}, run, record: 'pause.json', waitForExitSeconds: 60, teardown: () => {}, restore: async () => {}
     }).teardown()
 
@@ -124,7 +124,7 @@ test('a cancel that leaves a paused gateway down still restores the app, then fa
     const run = (async () => ({ code, stdout })) as unknown as typeof runAppInstallerChecker
 
     const verdict = await packageUpdateGateways({
-      python: 'python.exe', pythonPath: 'payload', env: {}, hermesHome: 'home', ownerPid: 91,
+      python: 'python.exe', pythonPath: 'payload', env: {}, synapseHome: 'home', ownerPid: 91,
       log: () => {}, run, record: 'pause.json', teardown: () => {}, restore: async () => { restored = true }
     }).restore().then(() => 'resumed', (error: Error) => error.message)
 
@@ -155,7 +155,7 @@ test('a cancel that could not withdraw the update marker is retried before the a
 
   const [retried, retriedCalls] = outcomes('{"gateways": [], "marker_withdrawn": false}', '{"gateways": []}')
   await packageUpdateGateways({
-    python: 'python.exe', pythonPath: 'payload', env: {}, hermesHome: 'home', ownerPid: 77,
+    python: 'python.exe', pythonPath: 'payload', env: {}, synapseHome: 'home', ownerPid: 77,
     log: () => {}, run: retried, record: 'pause.json', teardown: () => {}, restore: async () => {}
   }).restore()
   assert.deepEqual(retriedCalls, ['cancel', 'cancel'])
@@ -163,9 +163,9 @@ test('a cancel that could not withdraw the update marker is retried before the a
   const [stuck] = outcomes('{"gateways": [], "marker_withdrawn": false}', '{"gateways": [], "marker_withdrawn": false}')
   let restored = false
   const verdict = await packageUpdateGateways({
-    python: 'python.exe', pythonPath: 'payload', env: {}, hermesHome: 'home', ownerPid: 77,
+    python: 'python.exe', pythonPath: 'payload', env: {}, synapseHome: 'home', ownerPid: 77,
     log: () => {}, run: stuck, record: 'pause.json', teardown: () => {}, restore: async () => { restored = true }
   }).restore().then(() => 'resumed', (error: Error) => error.message)
   assert.equal(restored, true)
-  assert.match(verdict, /Restart Hermes/)
+  assert.match(verdict, /Restart Synapse/)
 })

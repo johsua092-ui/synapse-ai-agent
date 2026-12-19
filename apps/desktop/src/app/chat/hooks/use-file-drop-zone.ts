@@ -3,7 +3,7 @@ import { type DragEvent as ReactDragEvent, useCallback, useEffect, useRef, useSt
 import { dragHasAttachments } from '@/app/chat/composer/inline-refs'
 import { ESCAPE_PRIORITY, pushEscapeLayer } from '@/lib/escape-layers'
 
-import { type DroppedFile, extractDroppedFiles, HERMES_PATHS_MIME } from './use-composer-actions'
+import { type DroppedFile, extractDroppedFiles, SYNAPSE_PATHS_MIME } from './use-composer-actions'
 
 /** `'session'` is set by callers from the pointer drag session's store —
  *  native drags only ever resolve to `'files'` here (sessions left native
@@ -11,7 +11,7 @@ import { type DroppedFile, extractDroppedFiles, HERMES_PATHS_MIME } from './use-
 export type DragKind = 'files' | 'session' | null
 
 const dragKindOf = (event: ReactDragEvent): DragKind =>
-  dragHasAttachments(event.dataTransfer, HERMES_PATHS_MIME) ? 'files' : null
+  dragHasAttachments(event.dataTransfer, SYNAPSE_PATHS_MIME) ? 'files' : null
 
 interface FileDropZoneOptions {
   /** When false the zone ignores drags entirely. */
@@ -44,7 +44,7 @@ export function useFileDropZone({ enabled = true, onDropFiles }: FileDropZoneOpt
   // DnD can't be cancelled at the OS level, so we drop the overlay and arm a
   // guard that swallows the trailing drop instead. Top escape layer + capture
   // stop so it doesn't also fire a handler behind the drag (see drag-session).
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
+  // eslint-disable-next-line synapse-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
   useEffect(() => {
     if (dragKind === null) {
       return

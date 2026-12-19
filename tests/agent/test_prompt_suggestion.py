@@ -91,7 +91,7 @@ def test_the_setting_turns_it_off(provider, monkeypatch):
 
 
 def test_the_setting_defaults_on_and_reads_the_real_file():
-    from hermes_cli.config import get_config_path
+    from synapse_cli.config import get_config_path
 
     assert prompt_suggestion.enabled() is True
     get_config_path().write_text("display:\n  prompt_suggestions: false\n", encoding="utf-8")
@@ -186,7 +186,7 @@ def test_word_prefix_collision_does_not_count_as_taken(provider):
 
 def test_finite_oneshot_turn_leaves_no_capture(provider, monkeypatch):
     parent = _local_parent()
-    monkeypatch.setenv("HERMES_SINGLE_QUERY_SESSION", "1")
+    monkeypatch.setenv("SYNAPSE_SINGLE_QUERY_SESSION", "1")
     _run_parent_turn(parent, provider)
     assert take_capture(parent) is None
 

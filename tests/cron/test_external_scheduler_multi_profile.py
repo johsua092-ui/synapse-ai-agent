@@ -34,7 +34,7 @@ class _FakeNas:
 
 @pytest.fixture
 def root():
-    return Path(os.environ["HERMES_HOME"])
+    return Path(os.environ["SYNAPSE_HOME"])
 
 
 @pytest.fixture
@@ -70,7 +70,7 @@ def test_multi_profile_host_arms_nothing_in_the_external_registry(root, chronos,
     _provider, nas = chronos
     worker = _add_profile(root, "worker")
     if launch == "worker":
-        monkeypatch.setenv("HERMES_HOME", str(worker))
+        monkeypatch.setenv("SYNAPSE_HOME", str(worker))
 
     _arm_every_way()
 
@@ -166,7 +166,7 @@ def test_standalone_and_parked_siblings_count_in_every_process(root, chronos, mo
     else:
         (worker / "gateway.parked").write_text("", encoding="utf-8")
     if launch == "worker":
-        monkeypatch.setenv("HERMES_HOME", str(worker))
+        monkeypatch.setenv("SYNAPSE_HOME", str(worker))
 
     _arm_every_way()
 

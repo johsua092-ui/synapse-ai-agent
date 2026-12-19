@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { DelegationRouting } from '@/api/delegation'
-import type { HermesApiRequest } from '@/global'
+import type { SynapseApiRequest } from '@/global'
 import { I18nProvider } from '@/i18n'
 import { queryClient } from '@/lib/query-client'
 import {
@@ -70,9 +70,9 @@ beforeEach(() => {
     profiles: ['default', 'work']
   }
 
-  window.hermesDesktop = {
-    ...window.hermesDesktop,
-    api: async (request: HermesApiRequest) => {
+  window.synapseDesktop = {
+    ...window.synapseDesktop,
+    api: async (request: SynapseApiRequest) => {
       if (request.path === '/api/delegation/routing') {
         return structuredClone(routing)
       }
@@ -83,7 +83,7 @@ beforeEach(() => {
 
       throw new Error('404: Not Found')
     }
-  } as typeof window.hermesDesktop
+  } as typeof window.synapseDesktop
 })
 
 afterEach(() => {
@@ -97,7 +97,7 @@ afterEach(() => {
 
 describe('DelegationRoutingSection plugin restart-required flow (HADESK-215)', () => {
   it.each([
-    { label: 'Portal Redesign', redesigned: true, restartBtn: 'Restart Hermes' },
+    { label: 'Portal Redesign', redesigned: true, restartBtn: 'Restart Synapse' },
     { label: 'Classic', redesigned: false, restartBtn: 'Restart gateway' }
   ])(
     'offers $restartBtn and warning toast after turning on Advanced Delegation returns restart_required: true ($label)',
@@ -134,9 +134,9 @@ describe('DelegationRoutingSection plugin restart-required flow (HADESK-215)', (
 
       fireEvent.click(await screen.findByRole('button', { name: 'Turn on' }))
 
-      await screen.findByText('Advanced Delegation is on, but Hermes has not loaded it yet. Restart Hermes to finish.')
+      await screen.findByText('Advanced Delegation is on, but Synapse has not loaded it yet. Restart Synapse to finish.')
       const restartButton = await screen.findByRole('button', { name: restartBtn })
-      expect($notifications.get().some(n => n.kind === 'warning' && n.message.includes('Restart Hermes'))).toBe(true)
+      expect($notifications.get().some(n => n.kind === 'warning' && n.message.includes('Restart Synapse'))).toBe(true)
 
       fireEvent.click(restartButton)
 
@@ -217,7 +217,7 @@ describe('DelegationRoutingSection plugin restart-required flow (HADESK-215)', (
     expect($notifications.get().some(n => n.kind === 'warning')).toBe(false)
   })
 
-  it('offers Restart Hermes inside the blocked banner when Advanced Delegation is enabled but not loaded', async () => {
+  it('offers Restart Synapse inside the blocked banner when Advanced Delegation is enabled but not loaded', async () => {
     routing = {
       ...routing,
       configured: 'model_map',
@@ -242,8 +242,8 @@ describe('DelegationRoutingSection plugin restart-required flow (HADESK-215)', (
       </I18nProvider>
     )
 
-    await screen.findByText('Subagents will not start until Hermes loads Advanced Delegation. Restart Hermes to finish.')
-    fireEvent.click(screen.getByRole('button', { name: 'Restart Hermes' }))
+    await screen.findByText('Subagents will not start until Synapse loads Advanced Delegation. Restart Synapse to finish.')
+    fireEvent.click(screen.getByRole('button', { name: 'Restart Synapse' }))
 
     await waitFor(() => expect(runGatewayRestart).toHaveBeenCalledWith('work'))
   })

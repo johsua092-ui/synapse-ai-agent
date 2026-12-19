@@ -17,7 +17,7 @@ export function usePluginProbe(unavailableMessage: string, gatewayProbe?: Gatewa
   // The newest door, read when an inspection starts: a fresh closure each render must not restart one.
   const gateway = useRef(gatewayProbe)
 
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
+  // eslint-disable-next-line synapse-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
   useEffect(() => {
     gateway.current = gatewayProbe
   }, [gatewayProbe])
@@ -26,7 +26,7 @@ export function usePluginProbe(unavailableMessage: string, gatewayProbe?: Gatewa
   const start = useCallback(
     (repo: string, ref?: string) => {
       const mine = ++token.current
-      const probeFn = window.hermesDesktop?.probePluginRepo
+      const probeFn = window.synapseDesktop?.probePluginRepo
       const viaGateway = gateway.current
 
       const nativeRun = probeFn?.(ref ? { identifier: repo, ref } : { identifier: repo })

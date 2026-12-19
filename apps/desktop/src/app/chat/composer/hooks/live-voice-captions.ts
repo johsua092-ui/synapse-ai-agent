@@ -6,7 +6,7 @@
  *   new reply item), a user line is one utterance (the transport's number, else its item). The
  *   other speaker talking meanwhile cuts neither (the call is full duplex).
  * - Who is speaking for whom decides, never the wording: a line the transport marks `relayed`
- *   (Hermes' answer, a card's question, a long answer's close: all in the chat already) is never
+ *   (Synapse' answer, a card's question, a long answer's close: all in the chat already) is never
  *   filed, however the voice rephrased it. Handed something mid-sentence, the voice finishes its
  *   own sentence first.
  * - A backchannel ("Uh-huh", "Sounds great!" while the user is still talking) is not a line: a
@@ -19,7 +19,7 @@
  *   a line said before it that is still open.
  * - Small talk: what the user says waits, with the voice's replies to it, until the voice has
  *   replied (plus `REPLY_GRACE_MS`, the time a delegation takes to arrive behind its "On it.") or,
- *   with no reply, `UNANSWERED_HOLD_MS` after the user stopped. Words a Hermes turn took meanwhile
+ *   with no reply, `UNANSWERED_HOLD_MS` after the user stopped. Words a Synapse turn took meanwhile
  *   (`delegated`: a request said in two breaths is one prompt row) are dropped; the rest become
  *   "You said" lines, each before the voice's reply to it (`filedHeard`: a question the voice
  *   answered there is never repeated in a later request).
@@ -211,7 +211,7 @@ export class LiveVoiceCaptions {
     }
   }
 
-  /** A Hermes turn took what the user just said: it has its own prompt row. */
+  /** A Synapse turn took what the user just said: it has its own prompt row. */
   delegated(): void {
     this.heard = null
     this.hearing = ''

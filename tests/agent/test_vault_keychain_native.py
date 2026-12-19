@@ -1,6 +1,6 @@
 """The vault key against the host's REAL OS keychain (macOS Keychain, Windows Credential Manager).
 
-Everything else in the vault suite uses an in-memory keyring, which proves Hermes' plumbing but not
+Everything else in the vault suite uses an in-memory keyring, which proves Synapse' plumbing but not
 that the platform store accepts, returns and deletes an entry the way ``agent.vault_keychain``
 expects. These run only on the macOS and Windows CI lanes (never on Linux, so a developer's Secret
 Service is never touched), use uniquely named dummy entries, and delete them in teardown.
@@ -15,7 +15,7 @@ from cryptography.fernet import Fernet
 
 from agent import vault_keychain as kc
 from agent.vault_store import VaultStore
-from hermes_platform.host.facts import os_family
+from synapse_platform.host.facts import os_family
 
 _LOGIN = {"identifier_type": "email", "identifier": "ci@example.com", "password": "dummy-pw-not-real-42"}
 _NO_SUCH_LOGON_SESSION = 1312
@@ -25,7 +25,7 @@ def _skip_without_logon_session(backend) -> None:
     """Skip when Credential Manager refuses a bare write with ERROR_NO_SUCH_LOGON_SESSION; any other write
     error fails setup, and read-back is left to the tests' own checks. A probe that was written is removed
     again, and one that cannot be removed fails setup."""
-    account = f"hermes-ci-probe-{uuid.uuid4().hex}"
+    account = f"synapse-ci-probe-{uuid.uuid4().hex}"
     try:
         backend.set_password(kc.SERVICE, account, "probe")
     except Exception as exc:  # health: allow BLE001 -- keyring backends raise their own types
@@ -42,7 +42,7 @@ def os_keychain():
 
     A Windows runner whose job session has no logon session (``ERROR_NO_SUCH_LOGON_SESSION``, 1312) has a
     Credential Manager backend that refuses every write: a property of that runner's session, not of
-    Hermes, so it skips too. Any other refusal still fails."""
+    Synapse, so it skips too. Any other refusal still fails."""
     try:
         backend = kc.os_keyring()
     except kc.KeychainUnavailable as exc:
@@ -83,7 +83,7 @@ def test_only_no_logon_session_skips_a_refused_probe_write(error):
 
 @pytest.mark.platforms("macos", "windows")
 def test_real_keychain_stores_reads_and_deletes_a_dummy_entry(os_keychain):
-    ref = {"storage": "keychain", "service": kc.SERVICE, "account": f"hermes-ci-smoke-{uuid.uuid4().hex}"}
+    ref = {"storage": "keychain", "service": kc.SERVICE, "account": f"synapse-ci-smoke-{uuid.uuid4().hex}"}
     os_keychain.append(ref)
     key = Fernet.generate_key()
     kc.store_key(ref, key)  # raises unless the store hands the same bytes back
@@ -94,10 +94,10 @@ def test_real_keychain_stores_reads_and_deletes_a_dummy_entry(os_keychain):
 
 @pytest.mark.platforms("macos", "windows")
 def test_keychain_mode_vault_round_trips_through_the_real_keychain(os_keychain, tmp_path, monkeypatch):
-    home = tmp_path / "hermes-home"
+    home = tmp_path / "synapse-home"
     home.mkdir()
     (home / "config.yaml").write_text("vault:\n  key_storage: keychain\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     vault = home / "vault"
 
     item = VaultStore().add_item("login", "Example", dict(_LOGIN), origin="https://example.com").id

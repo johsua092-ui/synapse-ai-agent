@@ -166,7 +166,7 @@ def test_failed_persistent_fetch_reports_unavailable_but_others_stay_silent(monk
 
 @pytest.fixture
 def signed_in(monkeypatch):
-    from hermes_cli import auth, models
+    from synapse_cli import auth, models
 
     monkeypatch.setattr(auth, "read_credential_pool", dict)
     monkeypatch.setattr(models, "_provider_has_credentials", lambda slug: slug == SLUG)
@@ -175,7 +175,7 @@ def signed_in(monkeypatch):
 
 def test_catalog_never_fetches_on_demand_rows_but_codex_path_is_unchanged(monkeypatch, signed_in):
     from agent import account_usage_cache
-    from hermes_cli import inventory
+    from synapse_cli import inventory
 
     refreshed = []
     monkeypatch.setattr(account_usage_cache, "refresh_account_usage_async", refreshed.extend)
@@ -191,8 +191,8 @@ def test_catalog_never_fetches_on_demand_rows_but_codex_path_is_unchanged(monkey
 
 
 def test_signed_out_or_multi_login_on_demand_rows_are_not_fetched(monkeypatch, signed_in):
-    from hermes_cli import auth, inventory
-    from hermes_cli.model_picker_usage import on_demand_usage_payload
+    from synapse_cli import auth, inventory
+    from synapse_cli.model_picker_usage import on_demand_usage_payload
 
     rows = [{"slug": SLUG, "authenticated": False}]
     inventory._apply_usage(rows)
@@ -202,7 +202,7 @@ def test_signed_out_or_multi_login_on_demand_rows_are_not_fetched(monkeypatch, s
 
 
 def test_explicit_picker_read_is_normalized_and_never_leaks_raw(signed_in):
-    from hermes_cli.inventory import build_model_options_payload, load_picker_context
+    from synapse_cli.inventory import build_model_options_payload, load_picker_context
     from tui_gateway.contracts.config_free_tier_control import ModelOptionsResult
 
     payload = build_model_options_payload(load_picker_context(), picker_usage=True)
@@ -221,7 +221,7 @@ def test_explicit_picker_read_is_normalized_and_never_leaks_raw(signed_in):
 
 @pytest.mark.parametrize("used", [None, math.nan, math.inf, -math.inf, 0.0])
 def test_explicit_picker_read_requires_a_finite_percent(signed_in, used):
-    from hermes_cli.model_picker_usage import on_demand_usage_payload
+    from synapse_cli.model_picker_usage import on_demand_usage_payload
 
     signed_in._snapshot = AccountUsageSnapshot(SLUG, "t", datetime.now(UTC), windows=(AccountUsageWindow("M", used),))
     usage = on_demand_usage_payload()["providers"][0]["usage"]
@@ -232,7 +232,7 @@ def test_explicit_picker_read_requires_a_finite_percent(signed_in, used):
 
 
 def test_background_providers_are_not_in_the_explicit_read(monkeypatch, signed_in):
-    from hermes_cli.model_picker_usage import on_demand_usage_payload
+    from synapse_cli.model_picker_usage import on_demand_usage_payload
 
     signed_in._policy = {"display_mode": "persistent"}
     assert on_demand_usage_payload() == {"providers": []} and signed_in.calls == 0
@@ -242,7 +242,7 @@ def test_background_providers_are_not_in_the_explicit_read(monkeypatch, signed_i
 
 
 def test_status_section_only_when_policy_opts_in(signed_in):
-    from hermes_cli.status_report import account_usage_status_lines
+    from synapse_cli.status_report import account_usage_status_lines
 
     lines = account_usage_status_lines(SLUG)
     assert lines[0] == "" and lines[1].startswith("Acme pooled allowance: 99.9% used (0.1% remaining)")
@@ -255,9 +255,9 @@ def test_status_section_only_when_policy_opts_in(signed_in):
 
 
 def test_an_overflowing_int_threshold_falls_back_on_every_surface(monkeypatch, signed_in):
-    from hermes_cli.inventory import build_model_options_payload, load_picker_context
-    from hermes_cli.model_picker_usage import on_demand_usage_payload
-    from hermes_cli.status_report import account_usage_status_lines
+    from synapse_cli.inventory import build_model_options_payload, load_picker_context
+    from synapse_cli.model_picker_usage import on_demand_usage_payload
+    from synapse_cli.status_report import account_usage_status_lines
 
     signed_in._policy = {**POLICY, "warn_used_percent": 10**400}
     assert declared_account_usage_policy(SLUG)["warn_used_percent"] == 80.0
@@ -277,7 +277,7 @@ def test_a_policy_that_breaks_normalization_fails_open(monkeypatch):
 
 
 def test_signed_out_oauth_status_hook_is_not_read_but_signed_in_is(monkeypatch, signed_in):
-    from hermes_cli.model_picker_usage import on_demand_usage_payload, on_demand_usage_providers
+    from synapse_cli.model_picker_usage import on_demand_usage_payload, on_demand_usage_providers
 
     status = {"logged_in": False, "configured": True}
     monkeypatch.setattr(signed_in, "account_status", lambda: status, raising=False)
@@ -296,8 +296,8 @@ def test_signed_out_oauth_status_hook_is_not_read_but_signed_in_is(monkeypatch, 
 
 
 def test_oauth_profile_without_status_hook_needs_a_real_login(monkeypatch, signed_in):
-    from hermes_cli import auth
-    from hermes_cli.model_picker_usage import on_demand_usage_providers
+    from synapse_cli import auth
+    from synapse_cli.model_picker_usage import on_demand_usage_providers
 
     signed_in.auth_type = "oauth_external"
     state = {"logged_in": False, "configured": True}
@@ -309,7 +309,7 @@ def test_oauth_profile_without_status_hook_needs_a_real_login(monkeypatch, signe
 
 def test_persistent_background_row_projects_display_and_shares_codex_unchanged(monkeypatch, signed_in):
     from agent import account_usage_cache
-    from hermes_cli import inventory
+    from synapse_cli import inventory
 
     signed_in._policy = {"display_mode": "persistent", "precision": 1, "summary_label": "Allowance"}
     monkeypatch.setattr(account_usage_cache, "refresh_account_usage_async", lambda slugs: None)
@@ -344,7 +344,7 @@ def test_persistent_background_row_projects_display_and_shares_codex_unchanged(m
 @pytest.mark.parametrize(("precision", "kept"), [(0, ["  ok: 60%", "  int: 40%"]),
                                                  (1, ["  ok: 60.0%", "  int: 40.0%"])])
 def test_status_drops_nonfinite_or_out_of_range_shares(monkeypatch, signed_in, precision, kept):
-    from hermes_cli import status_report
+    from synapse_cli import status_report
 
     monkeypatch.setattr(status_report, "egress_status_lines", list)
     signed_in._policy = {**POLICY, "precision": precision}
@@ -359,7 +359,7 @@ def test_status_drops_nonfinite_or_out_of_range_shares(monkeypatch, signed_in, p
 
 
 def test_on_demand_low_only_read_keeps_every_window(signed_in):
-    from hermes_cli.model_picker_usage import on_demand_usage_payload
+    from synapse_cli.model_picker_usage import on_demand_usage_payload
 
     signed_in._policy = {"fetch_mode": "on_demand"}
     reset = datetime.now(UTC) + timedelta(days=2)
@@ -373,8 +373,8 @@ def test_on_demand_low_only_read_keeps_every_window(signed_in):
 
 def test_low_only_on_demand_rows_carry_no_persistent_display_keys(monkeypatch, signed_in):
     from agent import account_usage_cache
-    from hermes_cli import inventory
-    from hermes_cli.model_picker_usage import on_demand_usage_payload
+    from synapse_cli import inventory
+    from synapse_cli.model_picker_usage import on_demand_usage_payload
 
     signed_in._policy = {"fetch_mode": "on_demand", "precision": 1, "summary_label": "x"}
     monkeypatch.setattr(account_usage_cache, "refresh_account_usage_async", lambda slugs: None)
@@ -388,7 +388,7 @@ def test_low_only_on_demand_rows_carry_no_persistent_display_keys(monkeypatch, s
 
 def test_failed_background_refresh_reports_unavailable_through_the_real_cache(monkeypatch, signed_in):
     from agent import account_usage_cache
-    from hermes_cli import inventory
+    from synapse_cli import inventory
 
     for name in ("_snapshots", "_started", "_last_try", "_failed"):
         monkeypatch.setattr(account_usage_cache, name, {}, raising=False)
@@ -438,9 +438,9 @@ def test_first_failed_saved_login_reports_unavailable_only_for_that_login(monkey
     import json
 
     from agent import account_usage_cache as cache
-    from hermes_cli import inventory
+    from synapse_cli import inventory
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     profile = _register(monkeypatch, _PolicyProfile(policy={"display_mode": "persistent", "show_unavailable": True},
                                                     error=RuntimeError("offline")))
 

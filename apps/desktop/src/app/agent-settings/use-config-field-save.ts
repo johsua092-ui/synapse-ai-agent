@@ -1,10 +1,10 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback } from 'react'
 
-import { saveHermesConfigRecord } from '@/hermes'
-import type { HermesConfigRecord } from '@/types/hermes'
+import { saveSynapseConfigRecord } from '@/synapse'
+import type { SynapseConfigRecord } from '@/types/synapse'
 
-import { hermesConfigKey, useHermesConfigRecord } from '../hooks/use-config-record'
+import { synapseConfigKey, useSynapseConfigRecord } from '../hooks/use-config-record'
 import { getNested, setNested } from '../settings/helpers'
 
 import type { AgentRouteOwner } from './data'
@@ -19,30 +19,30 @@ export interface ConfigFieldWrite {
  *  failure puts the previous record back, and the caller decides what to say. Choice sheets and
  *  collection switches both write through this, so a revert is the same operation everywhere. */
 export function useConfigFieldSave(owner: AgentRouteOwner) {
-  const config = useHermesConfigRecord(owner)
+  const config = useSynapseConfigRecord(owner)
   const client = useQueryClient()
-  const key = hermesConfigKey(owner)
+  const key = synapseConfigKey(owner)
 
   const saveFields = useCallback(
     async (writes: readonly ConfigFieldWrite[]) => {
-      const previous = client.getQueryData<HermesConfigRecord>(key)
+      const previous = client.getQueryData<SynapseConfigRecord>(key)
 
       if (!previous) {
         throw new Error('The agent config is still loading.')
       }
 
-      const next = writes.reduce<HermesConfigRecord>(
+      const next = writes.reduce<SynapseConfigRecord>(
         (current, write) => setNested(current, write.key, write.value),
         previous
       )
 
       await client.cancelQueries({ queryKey: key, exact: true })
-      client.setQueryData<HermesConfigRecord>(key, next)
+      client.setQueryData<SynapseConfigRecord>(key, next)
 
       try {
-        await saveHermesConfigRecord(next, owner)
+        await saveSynapseConfigRecord(next, owner)
       } catch (error) {
-        client.setQueryData<HermesConfigRecord>(key, previous)
+        client.setQueryData<SynapseConfigRecord>(key, previous)
         throw error
       }
 

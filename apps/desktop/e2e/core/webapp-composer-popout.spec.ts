@@ -6,9 +6,9 @@ import { composer, webappLaunchLink, withWebapp } from './harness'
 
 test('a floating composer re-grabs at its visible position after the window shrinks', async () => {
   await withWebapp('composer-popout', async (sandbox, _provider, browser) => {
-    seedUiPreferences(sandbox.hermesHome, {
-      'hermes.desktop.composerPopout.gesturesEnabled': 'true',
-      'hermes.desktop.guidance.v1': JSON.stringify({
+    seedUiPreferences(sandbox.synapseHome, {
+      'synapse.desktop.composerPopout.gesturesEnabled': 'true',
+      'synapse.desktop.guidance.v1': JSON.stringify({
         checkIn: 'dismissed',
         firstTimeSplash: 'seen',
         renameSplash: 'not_applicable',

@@ -33,7 +33,7 @@ _MEDIA_EXTENSION = (r'\.(?:png|jpe?g|gif|webp|'
                     r'txt|csv|apk|ipa)')
 # Extension-anchored MEDIA: matcher (mirrors the dispatch site); a bare ``MEDIA:`` in prose never auto-appends.
 _TOOL_MEDIA_RE = re.compile(r'MEDIA:(' + _ABS_PATH_PREFIX + r'\S+' + _MEDIA_EXTENSION + ')', re.IGNORECASE)
-# A JSON path field is already delimited, so spaces are legal there (a HERMES_HOME under "/Users/Jane Doe").
+# A JSON path field is already delimited, so spaces are legal there (a SYNAPSE_HOME under "/Users/Jane Doe").
 _JSON_MEDIA_PATH_RE = re.compile(_ABS_PATH_PREFIX + r'.+' + _MEDIA_EXTENSION, re.IGNORECASE)
 
 

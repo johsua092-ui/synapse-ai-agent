@@ -32,7 +32,7 @@ def _record(jobs: dict) -> dict:
         if argv[:3] == ["gh", "api", "--paginate"] and "/actions/runs/777/jobs" in argv[3]:
             return "".join(json.dumps({"name": name, "conclusion": result}) + "\n" for name, result in jobs.items())
         return base(argv)
-    (record,) = discover("example/hermes-agent", run, read_log=lambda job_id: "")
+    (record,) = discover("example/synapse-agent", run, read_log=lambda job_id: "")
     return record
 
 
@@ -88,12 +88,12 @@ def test_publish_prints_pending_and_failed_tests_and_needs_accept_pending():
     state = {"auto": [FAILED_LEG], "pending": [LEG], "report": "## Failure report\nStill running:\n- " + LEG}
     for flags in ({}, {"accept_waived": True}):
         with pytest.raises(ReleaseRefused, match="--accept-pending") as refused:
-            publish("0.22.1", repository="example/hermes-agent", dispatch=dispatched.append,
+            publish("0.22.1", repository="example/synapse-agent", dispatch=dispatched.append,
                     state=lambda: state, **flags)
         assert LEG in str(refused.value) and dispatched == []
-    result = publish("0.22.1", repository="example/hermes-agent", dispatch=dispatched.append,
+    result = publish("0.22.1", repository="example/synapse-agent", dispatch=dispatched.append,
                      state=lambda: state, accept_pending=True)
-    assert dispatched == [["gh", "workflow", "run", "stable-release-publication.yml", "--repo", "example/hermes-agent",
+    assert dispatched == [["gh", "workflow", "run", "stable-release-publication.yml", "--repo", "example/synapse-agent",
                            "--raw-field", "version=0.22.1", "--raw-field", "accept-pending=true"]]
     assert "Accepted 1 still-running test job(s) and 1 failed" in publish_steps({**result, "run_url": ""})
 
@@ -107,11 +107,11 @@ def test_accept_pending_refuses_while_another_publication_pass_is_unfinished():
     dispatched = []
     runs = [{"databaseId": 1, "status": "in_progress", "url": "https://example.test/runs/1"}]
     with pytest.raises(ReleaseRefused, match="is in_progress"):
-        publish("0.22.1", repository="example/hermes-agent", dispatch=dispatched.append,
+        publish("0.22.1", repository="example/synapse-agent", dispatch=dispatched.append,
                 inspect=lambda argv: json.dumps(runs), state=lambda: state, accept_pending=True)
     assert dispatched == []
     runs[0]["status"] = "completed"
-    publish("0.22.1", repository="example/hermes-agent", dispatch=dispatched.append,
+    publish("0.22.1", repository="example/synapse-agent", dispatch=dispatched.append,
             inspect=lambda argv: json.dumps(runs), state=lambda: state, accept_pending=True)
     assert len(dispatched) == 1
 

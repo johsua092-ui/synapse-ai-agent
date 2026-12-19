@@ -26,7 +26,7 @@ def test_stop_secondary_keeps_host_and_survives_host_restart(mux, peer):
         assert await asyncio.to_thread(peer.blocked.wait, 10), 'primary turn never reached model'
         try:
             stopped = await asyncio.to_thread(subprocess.run,
-                [sys.executable, '-m', 'hermes_cli.main', '-p', 'boot', 'gateway', 'stop'],
+                [sys.executable, '-m', 'synapse_cli.main', '-p', 'boot', 'gateway', 'stop'],
                 cwd=ROOT, env=mux['env'], capture_output=True, text=True, timeout=45, check=False)
             assert stopped.returncode == 0, (stopped.stdout, stopped.stderr)
             assert (boot / 'gateway.parked').exists(), (stopped.stdout, stopped.stderr)
@@ -44,7 +44,7 @@ def test_stop_secondary_keeps_host_and_survives_host_restart(mux, peer):
         proc, desc = _base.start_daemon(mux)
         assert _base.served_homes(desc) == {root.resolve()}
         started = subprocess.run(
-            [sys.executable, '-m', 'hermes_cli.main', '-p', 'boot', 'gateway', 'start'],
+            [sys.executable, '-m', 'synapse_cli.main', '-p', 'boot', 'gateway', 'start'],
             cwd=ROOT, env=mux['env'], capture_output=True, text=True, timeout=45, check=False,
         )
         assert started.returncode == 0, (started.stdout, started.stderr)
@@ -67,11 +67,11 @@ def test_standalone_secondary_stops_without_stopping_host(mux):
     child = None
     try:
         assert _base.served_homes(desc) == {root.resolve()}
-        standalone = {**mux, 'root': boot, 'env': {**mux['env'], 'HERMES_HOME': str(boot)},
+        standalone = {**mux, 'root': boot, 'env': {**mux['env'], 'SYNAPSE_HOME': str(boot)},
                       'log': mux['log'].with_name('standalone.log')}
         child, _ = _base.start_daemon(standalone)
         stopped = subprocess.run(
-            [sys.executable, '-m', 'hermes_cli.main', '-p', 'boot', 'gateway', 'stop'],
+            [sys.executable, '-m', 'synapse_cli.main', '-p', 'boot', 'gateway', 'stop'],
             cwd=ROOT, env=mux['env'], capture_output=True, text=True, timeout=45, check=False)
         assert stopped.returncode == 0, (stopped.stdout, stopped.stderr)
         child.wait(timeout=30)
@@ -88,7 +88,7 @@ def test_unsupervised_host_without_profile_flag_can_stop(mux):
     proc, _ = _base.start_daemon(mux, extra_args=('--no-supervise',))
     try:
         result = subprocess.run(
-            [sys.executable, '-m', 'hermes_cli.main', 'gateway', 'stop'],
+            [sys.executable, '-m', 'synapse_cli.main', 'gateway', 'stop'],
             cwd=ROOT, env=mux['env'], capture_output=True, text=True, timeout=45, check=False)
         assert result.returncode == 0, (result.stdout, result.stderr)
         assert 'Stopped gateway for this profile' in result.stdout, (result.stdout, result.stderr)

@@ -22,7 +22,7 @@ export interface UpdateChannelCopy {
   rollbackTitle: (version: string) => string
   /** Installing the older release moves the checkout back; says so plainly. */
   rollbackBody: (version: string) => string
-  /** A release `hermes update` refuses: this install keeps its build until a newer release ships. */
+  /** A release `synapse update` refuses: this install keeps its build until a newer release ships. */
   heldBody: (version: string) => string
   /** Updates overlay install button for that rollback. */
   rollbackAction: (version: string) => string

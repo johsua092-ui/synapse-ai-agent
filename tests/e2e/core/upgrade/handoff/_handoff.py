@@ -1,11 +1,11 @@
 """Staging for the hand-off suite: a real install at release N-1 (or HEAD), processes running
-from it, and the real ``hermes update`` to the next commit, all in one shared PID namespace.
+from it, and the real ``synapse update`` to the next commit, all in one shared PID namespace.
 
 Two columns, both git-mode installs over a local bare ``origin`` (the official URL rewritten to it,
 so the updater takes the normal non-fork path and never touches the network):
 
 * ``n1``: ``main`` parked at release N-1 (``_install_helpers.upgrade_base``, overridable with
-  ``HERMES_E2E_UPGRADE_BASE``), its venv built from N-1's own ``uv.lock`` (the installer's tier 0),
+  ``SYNAPSE_E2E_UPGRADE_BASE``), its venv built from N-1's own ``uv.lock`` (the installer's tier 0),
   then ``main`` moves to HEAD;
 * ``head``: HEAD's ``scripts/install.sh`` into an empty HOME, then ``main`` gets NEXT, a synthetic
   child commit adding a marker file.
@@ -33,7 +33,7 @@ import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
 
-import hermes_yaml as yaml
+import synapse_yaml as yaml
 
 from tests.e2e.core.upgrade import _helpers as H
 from tests.e2e.core.upgrade import _install_helpers as I
@@ -42,7 +42,7 @@ from tests.e2e.core.upgrade.handoff._nshost import NamespaceHost
 TRACEBACK = I.TRACEBACK
 UPDATE_TIMEOUT = 1500
 # ``agent.restart_after_turn_timeout`` in every cell. Since #155532 it never stops live work: the gateway
-# warns at each interval and keeps waiting, and ``hermes update`` waits about this long before it leaves
+# warns at each interval and keeps waiting, and ``synapse update`` waits about this long before it leaves
 # a busy gateway running with its restart pending (instead of the 30-minute default).
 RESTART_AFTER_TURN_S = 120
 API_KEY = "e2e-handoff-api-server-key"
@@ -97,30 +97,30 @@ class Install:
         return Path(self.env["HOME"])
 
     @property
-    def hermes_home(self) -> Path:
-        return Path(self.env["HERMES_HOME"])
+    def synapse_home(self) -> Path:
+        return Path(self.env["SYNAPSE_HOME"])
 
     @property
     def checkout(self) -> Path:
-        return self.hermes_home / "hermes-agent"
+        return self.synapse_home / "synapse-agent"
 
     @property
-    def hermes(self) -> str:
-        """The command on the user's PATH (``~/.local/bin/hermes``)."""
-        return str(self.home / ".local" / "bin" / "hermes")
+    def synapse(self) -> str:
+        """The command on the user's PATH (``~/.local/bin/synapse``)."""
+        return str(self.home / ".local" / "bin" / "synapse")
 
     def sha(self) -> str:
         return I.git("rev-parse", "HEAD", cwd=self.checkout)
 
     def cli(self, *args: str, timeout: float = 600, env: dict[str, str] | None = None) -> subprocess.CompletedProcess:
         assert self.host is not None
-        return self.host.run([self.hermes, *args], timeout=timeout, env=env)
+        return self.host.run([self.synapse, *args], timeout=timeout, env=env)
 
     def spawn(self, name: str, *args: str, env: dict[str, str] | None = None) -> int:
         assert self.host is not None
         log = self.root / f"{name}.log"
         self.logs.append(log)
-        return self.host.spawn([self.hermes, *args], log=log, env=env)
+        return self.host.spawn([self.synapse, *args], log=log, env=env)
 
     def update(self, *extra: str, timeout: float = UPDATE_TIMEOUT) -> subprocess.CompletedProcess:
         return self.cli("update", "--yes", "--branch", "main", *extra, timeout=timeout)
@@ -133,7 +133,7 @@ class Install:
         for log in self.logs:
             if log.exists():
                 parts.append(f"--- {log.name} (tail) ---\n{log.read_text(errors='replace')[-3000:]}")
-        logs = self.hermes_home / "logs"
+        logs = self.synapse_home / "logs"
         for name in ("gateway.log", "errors.log", "update.log", "agent.log"):
             p = logs / name
             if p.exists():
@@ -156,11 +156,11 @@ class Install:
         return self.host.close() if self.host is not None else []
 
 
-def _user_uv(env: dict[str, str], hermes_home: Path) -> None:
+def _user_uv(env: dict[str, str], synapse_home: Path) -> None:
     """Managed uv where the installer provisions it; ``uv self update`` is a no-op (no network)."""
     real = I.real_uv()
     assert real is not None
-    bin_dir = hermes_home / "bin"
+    bin_dir = synapse_home / "bin"
     bin_dir.mkdir(parents=True, exist_ok=True)
     uv = bin_dir / "uv"
     uv.write_text("#!/bin/sh\n" 'if [ "$1" = self ]; then exit 0; fi\n' f'exec "{real}" "$@"\n', encoding="utf-8")
@@ -176,9 +176,9 @@ def stage_n1(root: Path) -> Install:
     origin = I.make_origin(root, refs().base)
     sb = I.new_sandbox(root / "sb", origin)
     env = sb.env
-    hermes_home = Path(env["HERMES_HOME"])
-    hermes_home.mkdir(parents=True, exist_ok=True)
-    checkout = hermes_home / "hermes-agent"
+    synapse_home = Path(env["SYNAPSE_HOME"])
+    synapse_home.mkdir(parents=True, exist_ok=True)
+    checkout = synapse_home / "synapse-agent"
     # Local-path clone (objects shared, nothing packed), then the official URL as the remote; the
     # sandbox's ~/.gitconfig rewrites it to the local origin for every fetch the updater makes.
     I.git("clone", "-q", "--shared", "-b", "main", str(origin), str(checkout), cwd=root)
@@ -195,8 +195,8 @@ def stage_n1(root: Path) -> Install:
     assert cp.returncode == 0, f"N-1 venv install from its uv.lock failed:\n{cp.stderr[-4000:]}"
     local_bin = sb.home / ".local" / "bin"
     local_bin.mkdir(parents=True, exist_ok=True)
-    (local_bin / "hermes").symlink_to(checkout / "venv" / "bin" / "hermes")
-    _user_uv(env, hermes_home)
+    (local_bin / "synapse").symlink_to(checkout / "venv" / "bin" / "synapse")
+    _user_uv(env, synapse_home)
     env["PATH"] = os.pathsep.join([str(local_bin), env["PATH"]])
     return Install("n1", root, origin, env)
 
@@ -295,7 +295,7 @@ def health(port: int) -> dict | None:
 
 def chat(port: int, text: str) -> tuple[int, dict | str]:
     return http("POST", f"http://127.0.0.1:{port}/v1/chat/completions",
-                {"model": "hermes-agent", "messages": [{"role": "user", "content": text}]}, timeout=180)
+                {"model": "synapse-agent", "messages": [{"role": "user", "content": text}]}, timeout=180)
 
 
 def reply_text(body) -> str:
@@ -322,7 +322,7 @@ def gateway_pids(inst: Install) -> list[dict]:
         if p["state"] in ("Z", "X") or not argv:
             continue
         joined = " ".join(argv)
-        if "gateway" in argv and ("run" in argv or "start" in argv) and "hermes" in joined and "update" not in argv:
+        if "gateway" in argv and ("run" in argv or "start" in argv) and "synapse" in joined and "update" not in argv:
             out.append(p)
     pids = {p["pid"] for p in out}
     return [p for p in out if p["ppid"] not in pids]
@@ -367,7 +367,7 @@ def cell(column: str, root: Path, provider_url: str, *, extra: dict | None = Non
     sandbox took every process with it."""
     inst = stage(column, root / column)
     inst.port = free_port()
-    write_config(inst.hermes_home, provider_url, port=inst.port, extra=extra)
+    write_config(inst.synapse_home, provider_url, port=inst.port, extra=extra)
     start_host(inst)
     leaked: list[str] = []
     try:
@@ -381,11 +381,11 @@ def cell(column: str, root: Path, provider_url: str, *, extra: dict | None = Non
 
 
 def start_gateway(inst: Install, *args: str) -> dict:
-    """``hermes gateway run`` as a user starts it by hand; returns its ``identify`` answer."""
+    """``synapse gateway run`` as a user starts it by hand; returns its ``identify`` answer."""
     inst.spawn("gateway", "gateway", "run", *args)
     try:
         wait_for(lambda: health(inst.port), timeout=240, what="the gateway API server /health")
-        ident = wait_for(lambda: identify(inst.hermes_home), timeout=60, what="control-socket identify")
+        ident = wait_for(lambda: identify(inst.synapse_home), timeout=60, what="control-socket identify")
     except AssertionError as exc:
         raise AssertionError(f"premise: the gateway never came up: {exc}\n{inst.diagnostics()}") from None
     assert ident["code_sha"] == inst.sha(), f"premise: the gateway must serve the installed commit: {ident}"
@@ -394,7 +394,7 @@ def start_gateway(inst: Install, *args: str) -> dict:
 
 def gateway_starts(inst: Install) -> list[int]:
     """PIDs of every gateway boot recorded in ``logs/gateway-exit-diag.log`` (one ``gateway.start`` each)."""
-    p = inst.hermes_home / "logs" / "gateway-exit-diag.log"
+    p = inst.synapse_home / "logs" / "gateway-exit-diag.log"
     pids = []
     for line in (p.read_text(errors="replace").splitlines() if p.exists() else []):
         try:
@@ -407,8 +407,8 @@ def gateway_starts(inst: Install) -> list[int]:
 
 
 def pid_file_pid(inst: Install) -> int | None:
-    """The PID ``$HERMES_HOME/gateway.pid`` names (JSON record or a bare number)."""
-    p = inst.hermes_home / "gateway.pid"
+    """The PID ``$SYNAPSE_HOME/gateway.pid`` names (JSON record or a bare number)."""
+    p = inst.synapse_home / "gateway.pid"
     try:
         raw = p.read_text(encoding="utf-8").strip()
     except OSError:
@@ -423,10 +423,10 @@ def pid_file_pid(inst: Install) -> int | None:
 
 
 def receipt(inst: Install) -> dict:
-    return read_json(inst.hermes_home / "logs" / "update_receipts" / "latest.json") or {}
+    return read_json(inst.synapse_home / "logs" / "update_receipts" / "latest.json") or {}
 
 
-# ``hermes update`` on a gateway still doing live work when its wait runs out (#155532): the gateway is
+# ``synapse update`` on a gateway still doing live work when its wait runs out (#155532): the gateway is
 # left running with its restart pending, and the update says so and names each unit it waits on
 # (``update_cmd_drain_report.report_restart_left_pending``), then lists it in the fleet check.
 _LEFT_RUNNING = re.compile(r"↻ (?P<label>[^:\n]+): still running live work(?: \((?P<what>[^\n]*?)\))? — left running")
@@ -462,7 +462,7 @@ def settle_gateway(inst: Install, old_pid: int, *, timeout: float = 180) -> dict
     Serving means what ``start_gateway`` waits for: the control socket answers ``identify``
     (it does from early boot, ``state: starting``) AND the API server answers ``/health``."""
     def serving():
-        ident = identify(inst.hermes_home)
+        ident = identify(inst.synapse_home)
         if not (ident and ident.get("pid") != old_pid and ident.get("code_sha") == inst.target):
             return None
         return ident if health(inst.port) else None
@@ -502,7 +502,7 @@ def relaunch_verdict(inst: Install, old_pid: int, boots_before: int, ident: dict
                 f"(receipt gateway_restart={armed}, live gateways={alive})")
     if not alive:
         return f"relaunched gateway exited: boots {boots} after the update, none alive"
-    stale = identify(inst.hermes_home)
+    stale = identify(inst.synapse_home)
     return f"gateway alive ({alive}) but not serving {inst.target[:12]}: identify={stale}"
 
 

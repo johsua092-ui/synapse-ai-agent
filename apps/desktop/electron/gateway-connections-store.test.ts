@@ -53,10 +53,10 @@ import { createNativeAccessTokenCoordinator, NativeAuthChangedError } from './na
 import { createNativeTokenCache, loadNativeTokenSet, persistNativeTokenSet } from './native-token-store'
 import { parseAgentTokenResponse } from './portal-oauth'
 
-// Desktop (this module) and the Webapp's Python server (hermes_cli/gateway_connections.py)
+// Desktop (this module) and the Webapp's Python server (synapse_cli/gateway_connections.py)
 // keep ONE saved-gateways list. Existing Desktop users must keep everything on the move.
 const repo = path.resolve(import.meta.dirname, '../../..')
-const python = process.env.HERMES_PYTHON || 'python3'
+const python = process.env.SYNAPSE_PYTHON || 'python3'
 
 const fixture = JSON.parse(
   fs.readFileSync(path.join(repo, 'tests/fixtures/gateway_connections/normalize_cases.json'), 'utf8')
@@ -71,9 +71,9 @@ afterEach(() => {
 })
 
 function scratch() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hermes-gw-conns-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'synapse-gw-conns-'))
   dirs.push(dir)
-  const root = path.join(dir, 'hermes')
+  const root = path.join(dir, 'synapse')
   const userData = path.join(dir, 'userData')
   fs.mkdirSync(root, { recursive: true })
   fs.mkdirSync(userData, { recursive: true })
@@ -216,9 +216,9 @@ test('an adopted row loses the gateway machine pass on account detach', async ()
   assert.equal(cache.load(hand.url)?.accessToken, pass.accessToken)
   assert.equal(cache.load(other('legacy').url)?.accessToken, pass.accessToken)
 
-  const env = { HERMES_HOME: root, HOME: dir, PATH: process.env.PATH, PYTHONPATH: repo }
+  const env = { SYNAPSE_HOME: root, HOME: dir, PATH: process.env.PATH, PYTHONPATH: repo }
   await promisify(execFile)(python, [
-    '-c', 'from hermes_cli.cloud_agents.sync import detach_account; detach_account("u:o")'
+    '-c', 'from synapse_cli.cloud_agents.sync import detach_account; detach_account("u:o")'
   ], { env })
   // The gateway also cleans the shared file when Desktop is not running.
   assert.deepEqual(Object.keys(readJson(store.tokensFile).tokens).sort(), ['oauth', 'portal'])
@@ -572,7 +572,7 @@ test('a v2 user keeps every connection, field, secret, quarantined entry and sig
         user: 'alice',
         port: 2222,
         keyPath: '~/.ssh/id',
-        remoteHermesPath: '/opt/h',
+        remoteSynapsePath: '/opt/h',
         remoteProfile: 'coder',
         token: sealed('ssh-tok')
       }
@@ -719,10 +719,10 @@ test('the Python writer and this module share one file, one lock and each otherâ
   const seen = store.read()
   store.write({ ...seen, connections: [...seen.connections, { id: 'desk', kind: 'ssh', label: 'Desk', host: 'd' }] })
 
-  const env = { HERMES_HOME: root, HOME: dir, PATH: process.env.PATH, PYTHONPATH: repo }
+  const env = { SYNAPSE_HOME: root, HOME: dir, PATH: process.env.PATH, PYTHONPATH: repo }
 
   const script = [
-    'from hermes_cli import gateway_connections as g',
+    'from synapse_cli import gateway_connections as g',
     'g.save_connection({"kind": "remote", "label": "From web", "url": "http://web:1", "token": "t"})',
     'print(",".join(c["id"] for c in g.read_registry()["connections"]))'
   ].join('\n')
@@ -808,10 +808,10 @@ test('concurrent Electron remove preserves disconnectedCloudMachines alongside a
   )
   assert.deepEqual(merged.disconnectedCloudMachines, [{ accountId: 'u1:o1', machineId: 'm1' }])
 
-  const env = { HERMES_HOME: root, HOME: dir, PATH: process.env.PATH, PYTHONPATH: repo }
+  const env = { SYNAPSE_HOME: root, HOME: dir, PATH: process.env.PATH, PYTHONPATH: repo }
   const script = [
     'import json',
-    'from hermes_cli import gateway_connections as g',
+    'from synapse_cli import gateway_connections as g',
     'print(json.dumps(g.read_registry().get("disconnectedCloudMachines")))'
   ].join('\n')
   const { stdout } = await promisify(execFile)(python, ['-c', script], { env })

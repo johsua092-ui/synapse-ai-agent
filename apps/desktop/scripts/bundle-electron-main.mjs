@@ -19,10 +19,10 @@ function productIdentity(source, stamp) {
   }
   return execFileSync(process.execPath, ['-e', 'console.log(JSON.stringify(require(process.argv[1])))',
     join(source, 'apps/desktop/product-identity.cjs')], {
-    env: { ...process.env, HERMES_DESKTOP_VARIANT: variant, HERMES_PAYLOAD_TAG: stamp.tag || '',
+    env: { ...process.env, SYNAPSE_DESKTOP_VARIANT: variant, SYNAPSE_PAYLOAD_TAG: stamp.tag || '',
       // Commit builds stamp source='commit-build'; the display name carries
       // the short SHA (see product-identity.cjs). Tagged builds pass ''.
-      HERMES_BUILD_COMMIT: stamp.source === 'commit-build' ? (stamp.commit || '') : '' },
+      SYNAPSE_BUILD_COMMIT: stamp.source === 'commit-build' ? (stamp.commit || '') : '' },
     encoding: 'utf8',
   }).trim()
 }
@@ -55,7 +55,7 @@ export async function bundleElectronMain({ source, out, stamp, dev = false }) {
   // Dev bundles leave the environment alone so source-tree resolution keeps working.
   const envBanner = dev
     ? ''
-    : `\nif (!globalThis.__hermesBundleEnvApplied) { globalThis.__hermesBundleEnvApplied = true; ${environmentDefaultsBanner(process.env.HERMES_BUNDLE_ENV_JSON || '{}')} }`
+    : `\nif (!globalThis.__synapseBundleEnvApplied) { globalThis.__synapseBundleEnvApplied = true; ${environmentDefaultsBanner(process.env.SYNAPSE_BUNDLE_ENV_JSON || '{}')} }`
   const define = {}
   let bakedStamp = null
   if (!dev) {
@@ -65,9 +65,9 @@ export async function bundleElectronMain({ source, out, stamp, dev = false }) {
     // The baked bytes, and the clock the caller must record: re-reading the stamp
     // after this point would report a restamp the output never saw.
     bakedStamp = metadata.builtAt ?? null
-    define['process.env.HERMES_DESKTOP_IS_PACKAGED'] = JSON.stringify(true)
-    define.__HERMES_INSTALL_STAMP__ = raw
-    define.__HERMES_PRODUCT_IDENTITY__ = productIdentity(source, metadata)
+    define['process.env.SYNAPSE_DESKTOP_IS_PACKAGED'] = JSON.stringify(true)
+    define.__SYNAPSE_INSTALL_STAMP__ = raw
+    define.__SYNAPSE_PRODUCT_IDENTITY__ = productIdentity(source, metadata)
   }
   mkdirSync(out, { recursive: true })
   if (existsSync(out)) {
@@ -82,7 +82,7 @@ export async function bundleElectronMain({ source, out, stamp, dev = false }) {
     const data = readFileSync(file).toString('base64')
     return `@font-face { font-family: "${family}"; font-weight: 100 900; src: url(data:font/ttf;base64,${data}); }`
   }).join('\n')
-  define.__HERMES_CALLBACK_FONTS__ = JSON.stringify(callbackFonts)
+  define.__SYNAPSE_CALLBACK_FONTS__ = JSON.stringify(callbackFonts)
   const common = {
     absWorkingDir: join(source, 'apps/desktop'),
     bundle: true,

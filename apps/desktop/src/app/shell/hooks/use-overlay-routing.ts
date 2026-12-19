@@ -58,7 +58,7 @@ export function useOverlayRouting() {
   const lastRouteRef = useRef<null | OverlayReturn>(null)
   const closingRef = useRef(false)
 
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
+  // eslint-disable-next-line synapse-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
   useEffect(() => {
     const last = lastRouteRef.current
 

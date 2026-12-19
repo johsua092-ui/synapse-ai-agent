@@ -169,47 +169,47 @@ def _load_script(root: Path, mod_name: str, rel_path: str) -> ModuleType:
 
 
 def _run_footguns(root: Path, index: RepoIndex) -> tuple[int, str]:
-    mod = _load_script(root, "_hermes_guard_footguns", "scripts/check-windows-footguns.py")
+    mod = _load_script(root, "_synapse_guard_footguns", "scripts/check-windows-footguns.py")
     return mod.run_all(root, read_text=index.file_text_lossy)
 
 
 def _run_detached_spawns(root: Path, index: RepoIndex) -> tuple[int, str]:
-    mod = _load_script(root, "_hermes_guard_detached_spawns", "scripts/check_detached_spawns.py")
+    mod = _load_script(root, "_synapse_guard_detached_spawns", "scripts/check_detached_spawns.py")
     return mod.run_check(root, tracked=index.tracked_py(), read_text=index.file_text_lossy, parse_ast=index.parse_ast)
 
 
 def _run_install_root(root: Path, index: RepoIndex) -> tuple[int, str]:
-    mod = _load_script(root, "_hermes_guard_install_root", "scripts/install_root_lint.py")
+    mod = _load_script(root, "_synapse_guard_install_root", "scripts/install_root_lint.py")
     return mod.run_check(root, read_text=index.file_text_strict, parse_ast=index.parse_ast_strict)
 
 
 def _run_backend_imports(root: Path, index: RepoIndex) -> tuple[int, str]:
-    mod = _load_script(root, "_hermes_guard_backend_imports", "scripts/ci/check_backend_imports.py")
+    mod = _load_script(root, "_synapse_guard_backend_imports", "scripts/ci/check_backend_imports.py")
     return mod.run_check(root, read_text=index.file_text, parse_ast=index.parse_ast)
 
 
 def _run_config_writers(root: Path, index: RepoIndex) -> tuple[int, str]:
-    mod = _load_script(root, "_hermes_guard_config_writers", "scripts/check_config_yaml_writers.py")
+    mod = _load_script(root, "_synapse_guard_config_writers", "scripts/check_config_yaml_writers.py")
     return mod.run_check(read_text=index.file_text_strict, parse_ast=index.parse_ast)
 
 
 def _run_config_readers(root: Path, index: RepoIndex) -> tuple[int, str]:
-    mod = _load_script(root, "_hermes_guard_config_readers", "scripts/check_config_yaml_readers.py")
+    mod = _load_script(root, "_synapse_guard_config_readers", "scripts/check_config_yaml_readers.py")
     return mod.run_check(read_text=index.file_text_strict, parse_ast=index.parse_ast)
 
 
 def _run_profile_create_entry(root: Path, index: RepoIndex) -> tuple[int, str]:
-    mod = _load_script(root, "_hermes_guard_profile_create_entry", "scripts/check_profile_create_entry.py")
+    mod = _load_script(root, "_synapse_guard_profile_create_entry", "scripts/check_profile_create_entry.py")
     return mod.run_check(read_text=index.file_text_strict, parse_ast=index.parse_ast)
 
 
 def _run_tool_discovery(root: Path, index: RepoIndex) -> tuple[int, str]:
-    mod = _load_script(root, "_hermes_guard_tool_discovery", "scripts/check_tool_discovery.py")
+    mod = _load_script(root, "_synapse_guard_tool_discovery", "scripts/check_tool_discovery.py")
     return mod.run_check(tracked=index.tracked_py(), read_text=index.file_text, parse_ast=index.parse_ast)
 
 
 def _run_packaged_imports(root: Path, index: RepoIndex) -> tuple[int, str]:
-    mod = _load_script(root, "_hermes_guard_packaged_imports", "scripts/check_packaged_imports.py")
+    mod = _load_script(root, "_synapse_guard_packaged_imports", "scripts/check_packaged_imports.py")
     return mod.run_check(
         root, tracked=index.tracked_py(), read_text=index.file_text_strict, parse_ast=index.parse_ast_strict
     )
@@ -217,18 +217,18 @@ def _run_packaged_imports(root: Path, index: RepoIndex) -> tuple[int, str]:
 
 def _run_os_marker_fakes(root: Path, index: RepoIndex) -> tuple[int, str]:
     del index
-    mod = _load_script(root, "_hermes_guard_os_marker_fakes", "scripts/ci/check_os_marker_fakes.py")
+    mod = _load_script(root, "_synapse_guard_os_marker_fakes", "scripts/ci/check_os_marker_fakes.py")
     return mod.run_check(root / "tests", root)
 
 
 def _run_desktop_design_tokens(root: Path, index: RepoIndex) -> tuple[int, str]:
     del index
-    mod = _load_script(root, "_hermes_guard_desktop_design_tokens", "scripts/check_desktop_design_tokens.py")
+    mod = _load_script(root, "_synapse_guard_desktop_design_tokens", "scripts/check_desktop_design_tokens.py")
     return mod.run_check()
 
 
 def _run_shims(root: Path, index: RepoIndex) -> tuple[int, str]:
-    mod = _load_script(root, "_hermes_guard_shims", "scripts/move/generate_shims.py")
+    mod = _load_script(root, "_synapse_guard_shims", "scripts/move/generate_shims.py")
     return mod.run_check(tracked=index.tracked_py(), read_text=index.file_text_lossy, parse_ast=index.parse_ast)
 
 
@@ -397,7 +397,7 @@ def _in_trees(rel: str, trees: tuple[str, ...], *, skip_parts: frozenset[str]) -
 
 
 def _run_scoped_config_writers(root: Path, index: RepoIndex, files: list[str]) -> tuple[int, str]:
-    mod = _load_script(root, "_hermes_guard_config_writers", SCOPED_PY_GUARD_SCRIPTS["config-writers"])
+    mod = _load_script(root, "_synapse_guard_config_writers", SCOPED_PY_GUARD_SCRIPTS["config-writers"])
     trees = tuple(mod.current_path(t) for t in mod.DEFAULT_TREES)
     scoped = [f for f in files if _in_trees(f, trees, skip_parts=frozenset({"node_modules"}))]
     if not scoped:
@@ -406,7 +406,7 @@ def _run_scoped_config_writers(root: Path, index: RepoIndex, files: list[str]) -
 
 
 def _run_scoped_config_readers(root: Path, index: RepoIndex, files: list[str]) -> tuple[int, str]:
-    mod = _load_script(root, "_hermes_guard_config_readers", SCOPED_PY_GUARD_SCRIPTS["config-readers"])
+    mod = _load_script(root, "_synapse_guard_config_readers", SCOPED_PY_GUARD_SCRIPTS["config-readers"])
     trees = tuple(mod.current_path(t) for t in mod.DEFAULT_TREES)
     scoped = [f for f in files if _in_trees(f, trees, skip_parts=frozenset({"node_modules", "tests"}))]
     if not scoped:
@@ -415,7 +415,7 @@ def _run_scoped_config_readers(root: Path, index: RepoIndex, files: list[str]) -
 
 
 def _run_scoped_profile_create_entry(root: Path, index: RepoIndex, files: list[str]) -> tuple[int, str]:
-    mod = _load_script(root, "_hermes_guard_profile_create_entry", SCOPED_PY_GUARD_SCRIPTS["profile-create-entry"])
+    mod = _load_script(root, "_synapse_guard_profile_create_entry", SCOPED_PY_GUARD_SCRIPTS["profile-create-entry"])
     scoped = []
     for rel in files:
         parts = Path(rel).parts
@@ -431,12 +431,12 @@ def _run_scoped_profile_create_entry(root: Path, index: RepoIndex, files: list[s
 
 
 def _run_scoped_install_root(root: Path, index: RepoIndex, files: list[str]) -> tuple[int, str]:
-    mod = _load_script(root, "_hermes_guard_install_root", SCOPED_PY_GUARD_SCRIPTS["install-root"])
+    mod = _load_script(root, "_synapse_guard_install_root", SCOPED_PY_GUARD_SCRIPTS["install-root"])
     return mod.run_check(root, paths=files, read_text=index.file_text_strict, parse_ast=index.parse_ast_strict)
 
 
 def _run_scoped_packaged_imports(root: Path, index: RepoIndex, files: list[str]) -> tuple[int, str]:
-    mod = _load_script(root, "_hermes_guard_packaged_imports", SCOPED_PY_GUARD_SCRIPTS["packaged-imports"])
+    mod = _load_script(root, "_synapse_guard_packaged_imports", SCOPED_PY_GUARD_SCRIPTS["packaged-imports"])
     return mod.run_check(
         root,
         tracked=index.tracked_py(),
@@ -447,12 +447,12 @@ def _run_scoped_packaged_imports(root: Path, index: RepoIndex, files: list[str])
 
 
 def _run_scoped_backend_imports(root: Path, index: RepoIndex, files: list[str]) -> tuple[int, str]:
-    mod = _load_script(root, "_hermes_guard_backend_imports", SCOPED_PY_GUARD_SCRIPTS["backend-imports"])
+    mod = _load_script(root, "_synapse_guard_backend_imports", SCOPED_PY_GUARD_SCRIPTS["backend-imports"])
     return mod.run_check(root, paths=files, read_text=index.file_text, parse_ast=index.parse_ast)
 
 
 def _run_scoped_lazy_deps(root: Path, index: RepoIndex, files: list[str]) -> tuple[int, str]:
-    mod = _load_script(root, "_hermes_guard_lazy_deps", SCOPED_PY_GUARD_SCRIPTS["lazy-deps"])
+    mod = _load_script(root, "_synapse_guard_lazy_deps", SCOPED_PY_GUARD_SCRIPTS["lazy-deps"])
     return mod.run_check(root, paths=files, read_text=index.file_text_strict, parse_ast=index.parse_ast_strict)
 
 

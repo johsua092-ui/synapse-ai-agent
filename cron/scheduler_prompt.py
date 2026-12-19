@@ -11,7 +11,7 @@ from __future__ import annotations
 import json
 import logging
 import re
-from hermes_time import now as _hermes_now
+from synapse_time import now as _synapse_now
 from typing import Optional
 
 from cron.scheduler_failure_copy import script_failure_summary
@@ -301,8 +301,8 @@ def _run_time_line(job: Optional[dict] = None) -> str:
     cron sessions are fresh per fire. A pinned job reads its schedule in its own zone, so its run
     time is stated there too (a 09:00 New York job is not told 06:00 from a Los Angeles profile)."""
     from cron.jobs_time import zone_for_job
-    from hermes_time import safe_strftime
-    now = _hermes_now()
+    from synapse_time import safe_strftime
+    now = _synapse_now()
     pinned = zone_for_job(job or {})
     if pinned is not None:
         now = now.astimezone(pinned)
@@ -357,7 +357,7 @@ def _build_job_prompt(
             logger.warning("Cron job '%s': pre-run script failed: %s", job.get("id"), script_output)
             heading, intro, body = (
                 "Script Error", "The data-collection script failed. Report this to the user; its "
-                                "full output is in the Hermes log on this machine (`hermes logs errors`).",
+                                "full output is in the Synapse log on this machine (`synapse logs errors`).",
                 script_failure_summary(script_output))
         prompt = _prepend_context_block(prompt, heading, intro, body)
         has_injected_data = True
@@ -470,7 +470,7 @@ def _block_and_pause_job(
     except Exception:
         logger.exception("Job '%s': failed to auto-pause unrunnable job", job_id)
 
-    now_iso = _hermes_now().strftime("%Y-%m-%d %H:%M:%S")
+    now_iso = _synapse_now().strftime("%Y-%m-%d %H:%M:%S")
     doc = (
         f"# Cron Job: {job_name}\n\n"
         f"**Job ID:** {job_id}\n"

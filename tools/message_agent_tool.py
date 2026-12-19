@@ -54,7 +54,7 @@ def message_agent_tool_schema() -> dict:
                 "properties": {
                     "target": {
                         "type": "string",
-                        "description": (f"Who to message ('hermes' is the default agent). Up to {FAN_OUT_MAX} "
+                        "description": (f"Who to message ('synapse' is the default agent). Up to {FAN_OUT_MAX} "
                                         "comma-separated names fan out: one combined reply."),
                     },
                     "message": {
@@ -160,7 +160,7 @@ def message_agent_tool(target: str = "", message: str = "", task_id: Optional[st
     home = _agent_home(agent)
     try:
         from bots.roster_probe import (
-            BOT_CHAT_TITLE, NO_REPLY_MARKER, _display_name, _handle, _hermes_root, _peers,
+            BOT_CHAT_TITLE, NO_REPLY_MARKER, _display_name, _handle, _synapse_root, _peers,
             _profile_name as _self_profile_name, _roster, is_bot_mode_managed,
         )
 
@@ -172,10 +172,10 @@ def message_agent_tool(target: str = "", message: str = "", task_id: Optional[st
                         "message_agent is unavailable. Do not retry.")
     except Exception as exc:  # pragma: no cover — defensive
         return _err(f"Bot Mode gate check failed: {exc}")
-    from hermes_cli.observability.shared_metrics_signals import record_feature_used
-    record_feature_used("bot_mode", hermes_home=home)
+    from synapse_cli.observability.shared_metrics_signals import record_feature_used
+    record_feature_used("bot_mode", synapse_home=home)
 
-    root, me = _hermes_root(Path(home)), _self_profile_name(Path(home))
+    root, me = _synapse_root(Path(home)), _self_profile_name(Path(home))
     roster_homes = dict(_roster(root))
     peers = _peers(root)
     sender = Sender(home=home, root=root, me=me, roster_homes=roster_homes, peers=peers,

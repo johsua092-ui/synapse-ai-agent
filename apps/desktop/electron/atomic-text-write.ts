@@ -37,7 +37,7 @@ const errorCode = (error: unknown) =>
 // A fixed-size name: copying the target's basename in would overflow the
 // 255-byte name limit for a long (but valid) file name and fail every save.
 const tempPathFor = (target: string) =>
-  path.join(path.dirname(target), `.hermes-save-${process.pid}-${Math.random().toString(36).slice(2, 10)}.tmp`)
+  path.join(path.dirname(target), `.synapse-save-${process.pid}-${Math.random().toString(36).slice(2, 10)}.tmp`)
 
 // Owner-only (0600) unless it becomes a NEW file (`publishMode`): a copy with
 // the target's mode bits but not its ACL would let a user the ACL denies read

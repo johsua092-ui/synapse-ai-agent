@@ -1,5 +1,5 @@
 name: 1claw-provider
-repo: https://github.com/1clawAI/1claw-hermes-plugin
+repo: https://github.com/1clawAI/1claw-synapse-plugin
 sha: c0ecefb6ceae1f6e3ccb6b7212e174829c5f7731
 subdir: model-providers/1claw
 title: "1Claw (Shroud)"
@@ -7,8 +7,8 @@ description: "Model traffic through 1Claw Shroud: the provider's key (OpenAI, An
 maintainer: 1clawAI
 tier: community
 category: models
-requires_hermes: ">=0.23.0"
-docs_url: https://github.com/1clawAI/1claw-hermes-plugin#model-traffic-through-shroud
+requires_synapse: ">=0.23.0"
+docs_url: https://github.com/1clawAI/1claw-synapse-plugin#model-traffic-through-shroud
 version: "0.3.0"
 capabilities:
   provides_tools: []

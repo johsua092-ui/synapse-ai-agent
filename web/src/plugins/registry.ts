@@ -4,7 +4,7 @@
  * Exposes React, UI components, hooks, and utilities on the window so
  * that plugin bundles can use them without bundling their own copies.
  *
- * Plugins call window.__HERMES_PLUGINS__.register(name, Component)
+ * Plugins call window.__SYNAPSE_PLUGINS__.register(name, Component)
  * to register their tab component.
  */
 
@@ -84,7 +84,7 @@ export function getPluginProfile(): string {
 /** Whether the bundle now running was loaded for a profile no longer selected. */
 function _fromOtherProfile(): boolean {
   const script = typeof document === "undefined" ? null : document.currentScript;
-  const owner = script?.getAttribute("data-hermes-profile");
+  const owner = script?.getAttribute("data-synapse-profile");
   return owner != null && owner !== _profile;
 }
 
@@ -129,7 +129,7 @@ export function getRegisteredCount(): number {
  * Version of the plugin SDK contract (see ``plugins/sdk.d.ts``). Bump the
  * major on any backwards-incompatible change to the exposed surface;
  * additive changes (new optional fields / helpers) don't require a bump.
- * Exposed at runtime as ``window.__HERMES_PLUGIN_SDK__.sdkVersion`` so a
+ * Exposed at runtime as ``window.__SYNAPSE_PLUGIN_SDK__.sdkVersion`` so a
  * plugin (or a future host-side compatibility gate) can read it.
  */
 export const SDK_CONTRACT_VERSION = "1.1.0";
@@ -139,14 +139,14 @@ export const SDK_CONTRACT_VERSION = "1.1.0";
 // here (duplicate ambient declarations with differing modifiers conflict).
 
 export function exposePluginSDK() {
-  window.__HERMES_PLUGINS__ = {
+  window.__SYNAPSE_PLUGINS__ = {
     register: registerPlugin,
     registerSlot: (plugin, slot, component) => {
       if (!_fromOtherProfile()) registerSlot(plugin, slot, component);
     },
   };
 
-  window.__HERMES_PLUGIN_SDK__ = {
+  window.__SYNAPSE_PLUGIN_SDK__ = {
     // Contract version of the plugin SDK surface (see plugins/sdk.d.ts).
     // Bump on backwards-incompatible changes; additive changes don't need it.
     sdkVersion: SDK_CONTRACT_VERSION,
@@ -169,13 +169,13 @@ export function exposePluginSDK() {
       useConfirmDelete,
     },
 
-    // Hermes API client
+    // Synapse API client
     api,
     // Raw fetchJSON for plugin-specific JSON endpoints
     fetchJSON,
     // Authenticated fetch for non-JSON endpoints (uploads / blob downloads).
     // Handles loopback-token vs gated-cookie auth so plugins never read
-    // window.__HERMES_SESSION_TOKEN__ directly.
+    // window.__SYNAPSE_SESSION_TOKEN__ directly.
     authedFetch,
     // Build a ws(s):// URL with the correct auth param for the active mode
     // (single-use ticket in gated mode, token in loopback). Use this for any

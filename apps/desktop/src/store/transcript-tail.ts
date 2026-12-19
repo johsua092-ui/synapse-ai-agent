@@ -15,7 +15,7 @@
 
 import { atom } from 'nanostores'
 
-import type { SessionMessagesResponse } from '@/types/hermes'
+import type { SessionMessagesResponse } from '@/types/synapse'
 
 export interface TranscriptTailState {
   /** True when the recorded state came from a cursor-capable backend (`has_more` / `next_cursor`). */

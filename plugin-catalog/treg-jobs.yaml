@@ -5,7 +5,7 @@ description: "Job hunt through treg's job API: search live roles across companie
 maintainer: YAN-XBT
 tier: community
 category: tools
-requires_hermes: ">=0.22"
+requires_synapse: ">=0.22"
 version: "0.4.0"
 docs_url: https://github.com/YAN-XBT/treg-jobs/blob/main/README.md
 title: Treg Jobs

@@ -11,8 +11,8 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from agent.usage_pricing import CanonicalUsage, estimate_usage_cost, format_cost_label, format_duration_compact, has_known_pricing
-from hermes_cli.timefmt import coerce_epoch
-from hermes_time import safe_strftime
+from synapse_cli.timefmt import coerce_epoch
+from synapse_time import safe_strftime
 import itertools
 
 _TOKEN_KEYS = ("input_tokens", "output_tokens", "cache_read_tokens", "cache_write_tokens")
@@ -415,7 +415,7 @@ class InsightsEngine:
         lines = [
             "",
             "  ╔══════════════════════════════════════════════════════════╗",
-            "  ║                    📊 Hermes Insights                    ║",
+            "  ║                    📊 Synapse Insights                    ║",
             f"  ║{' ' * left_pad} {period_label} {' ' * (padding - left_pad)}║",
             "  ╚══════════════════════════════════════════════════════════╝",
             "",
@@ -486,7 +486,7 @@ class InsightsEngine:
             return f"No sessions found in the last {report.get('days', 30)} days."
         o = report["overview"]
         lines = [
-            f"📊 **Hermes Insights** — Last {report['days']} days\n",
+            f"📊 **Synapse Insights** — Last {report['days']} days\n",
             f"**Sessions:** {o['total_sessions']} | **Messages:** {o['total_messages']:,} | **Tool calls:** {o['total_tool_calls']:,}",
             f"**Tokens:** {o['total_tokens']:,} (in: {o['total_input_tokens']:,} / out: {o['total_output_tokens']:,})",
         ]

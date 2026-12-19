@@ -1,13 +1,13 @@
 name: provider-lens
 title: Provider Lens
-repo: https://github.com/ChrisDOE7/hermes-provider-lens
+repo: https://github.com/ChrisDOE7/synapse-provider-lens
 sha: 035c6c209e44777ca7d37ba7441f49e0201b2991
 version: "0.1.1"
 description: >-
-  A Hermes Desktop status-bar chip that names the provider actually serving
+  A Synapse Desktop status-bar chip that names the provider actually serving
   the focused chat (the payer, with (sub) or (API) where the provider ID says which, e.g. Claude (sub), ChatGPT (sub), OpenRouter (API)),
   confirmed from the running agent rather than guessed from the model name,
-  with the selected route shown muted until a turn confirms it. When Hermes
+  with the selected route shown muted until a turn confirms it. When Synapse
   reports a fallback the chip turns amber for 30 s to 5 min, and an in-app
   popup (off, 5 s or until dismissed) and an optional system
   notification show the route and the short reason. A confirmed provider
@@ -21,13 +21,13 @@ description: >-
 maintainer: ChrisDOE7
 tier: community
 category: desktop
-requires_hermes: ">=0.23.0"
-docs_url: https://github.com/ChrisDOE7/hermes-provider-lens#readme
-image: https://raw.githubusercontent.com/ChrisDOE7/hermes-provider-lens/035c6c209e44777ca7d37ba7441f49e0201b2991/docs/cover.png
+requires_synapse: ">=0.23.0"
+docs_url: https://github.com/ChrisDOE7/synapse-provider-lens#readme
+image: https://raw.githubusercontent.com/ChrisDOE7/synapse-provider-lens/035c6c209e44777ca7d37ba7441f49e0201b2991/docs/cover.png
 screenshots:
-  - https://raw.githubusercontent.com/ChrisDOE7/hermes-provider-lens/035c6c209e44777ca7d37ba7441f49e0201b2991/docs/settings.png
-  - https://raw.githubusercontent.com/ChrisDOE7/hermes-provider-lens/035c6c209e44777ca7d37ba7441f49e0201b2991/docs/fallback-popup.png
-  - https://raw.githubusercontent.com/ChrisDOE7/hermes-provider-lens/035c6c209e44777ca7d37ba7441f49e0201b2991/docs/tooltip.png
+  - https://raw.githubusercontent.com/ChrisDOE7/synapse-provider-lens/035c6c209e44777ca7d37ba7441f49e0201b2991/docs/settings.png
+  - https://raw.githubusercontent.com/ChrisDOE7/synapse-provider-lens/035c6c209e44777ca7d37ba7441f49e0201b2991/docs/fallback-popup.png
+  - https://raw.githubusercontent.com/ChrisDOE7/synapse-provider-lens/035c6c209e44777ca7d37ba7441f49e0201b2991/docs/tooltip.png
 platforms: []
 capabilities:
   provides_tools: []

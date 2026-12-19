@@ -2,7 +2,7 @@
 
 A profile created under the running multiplexer is served by it without a restart: ``identify``
 lists the new home, a ticket minted for it opens a session owned by this process, and ``profiles/``
-(not the boot-time reservation) is what the next restart reserves — so ``hermes -p new`` finds an
+(not the boot-time reservation) is what the next restart reserves — so ``synapse -p new`` finds an
 owner instead of spawning a stray per-profile daemon that would later collide with the
 multiplexer's all-or-nothing reserve. A secondary whose ``state.db`` is unusable parks only itself.
 """
@@ -21,7 +21,7 @@ import pytest
 from websockets.asyncio.client import connect
 
 from tests.waiting import wait_until
-from tests.fixtures.child_env import hermes_child_env
+from tests.fixtures.child_env import synapse_child_env
 
 ROOT = Path(__file__).resolve().parents[2]
 # The daemon is a foreground child of the test (never detached), boots a disposable custom root
@@ -93,18 +93,18 @@ def mux(tmp_path, peer):
     boot = root / 'profiles' / 'boot'
     boot.mkdir(parents=True, mode=0o700)
     (boot / 'config.yaml').write_text(json.dumps(config))
-    env = hermes_child_env(('PATH', 'LANG', 'TZ'))
-    env.update(HOME=str(user), USERPROFILE=str(user), HERMES_HOME=str(root), PYTHONPATH=str(ROOT),
+    env = synapse_child_env(('PATH', 'LANG', 'TZ'))
+    env.update(HOME=str(user), USERPROFILE=str(user), SYNAPSE_HOME=str(root), PYTHONPATH=str(ROOT),
                PYTHONUNBUFFERED='1', OPENAI_API_KEY='loopback-only', OPENAI_BASE_URL=url)
     return {'root': root, 'boot': boot, 'env': env, 'config': config, 'log': tmp_path / 'gateway.log'}
 
 
 def start_daemon(mux, timeout=90, *, extra_args=()):
-    """Boot the multiplexer the way ``hermes gateway run`` does; the canonical gateway command-line
+    """Boot the multiplexer the way ``synapse gateway run`` does; the canonical gateway command-line
     matcher (``gateway.status.looks_like_gateway_command_line``) is what the CLI's liveness probes
     apply to the recorded PID, so the fixture must spawn a recognisable launcher."""
     log = mux['log'].open('a+', encoding='utf-8', errors='replace')
-    proc = subprocess.Popen([sys.executable, '-m', 'hermes_cli.main', 'gateway', 'run', '--quiet', *extra_args], cwd=ROOT,
+    proc = subprocess.Popen([sys.executable, '-m', 'synapse_cli.main', 'gateway', 'run', '--quiet', *extra_args], cwd=ROOT,
                             env=mux['env'], stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
     desc = {}
     deadline = time.monotonic() + timeout
@@ -161,7 +161,7 @@ async def open_session_for(root, home, desc):
     grant = control(root, 'session-ticket', {'profile_id': str(home.resolve()),
                                              'instance_id': desc['instance_id'], 'purpose': 'interactive'})
     url = desc['api_origin'].replace('http:', 'ws:') + '/api/ws'
-    async with connect(url, subprotocols=['hermes-gateway-v1', 'hermes-gateway-ticket.' + grant['ticket']]) as ws:
+    async with connect(url, subprotocols=['synapse-gateway-v1', 'synapse-gateway-ticket.' + grant['ticket']]) as ws:
         await ws.send(json.dumps({'jsonrpc': '2.0', 'id': 1, 'method': 'session.create',
                                   'params': {'request_id': 'hot-served', 'source': 'cli'}}))
         async with asyncio.timeout(20):
@@ -177,8 +177,8 @@ def test_profile_created_under_live_multiplexer_is_served_and_owned(mux):
     proc, desc = start_daemon(mux)
     try:
         assert served_homes(desc) == {root.resolve(), mux['boot'].resolve()}
-        # ``hermes profile create`` under the multiplexer's root: the CLI signals the control socket.
-        created = subprocess.run([sys.executable, '-m', 'hermes_cli.main', 'profile', 'create', 'fresh'],
+        # ``synapse profile create`` under the multiplexer's root: the CLI signals the control socket.
+        created = subprocess.run([sys.executable, '-m', 'synapse_cli.main', 'profile', 'create', 'fresh'],
                                  cwd=ROOT, env=env, capture_output=True, text=True, timeout=120, check=False)
         assert created.returncode == 0, (created.stdout, created.stderr)
         fresh = root / 'profiles' / 'fresh'
@@ -195,8 +195,8 @@ def test_profile_created_under_live_multiplexer_is_served_and_owned(mux):
         with sqlite3.connect(f"file:{fresh / 'state.db'}?mode=ro", uri=True) as db:
             assert db.execute('SELECT instance_id FROM runtime_epoch').fetchone() == (desc['instance_id'],)
             assert db.execute('SELECT 1 FROM sessions WHERE id=?', (sid,)).fetchone()
-        # ``hermes -p fresh`` resolves to the multiplexer instead of spawning a daemon of its own.
-        ensured = subprocess.run([sys.executable, '-m', 'hermes_cli.main', '-p', 'fresh', 'gateway', 'ensure',
+        # ``synapse -p fresh`` resolves to the multiplexer instead of spawning a daemon of its own.
+        ensured = subprocess.run([sys.executable, '-m', 'synapse_cli.main', '-p', 'fresh', 'gateway', 'ensure',
                                   '--timeout', '15'], cwd=ROOT, env=env, capture_output=True, text=True, timeout=60, check=False)
         payload = json.loads(ensured.stdout.strip().splitlines()[-1])
         assert payload['state'] == 'ready' and payload['endpoint']['instance_id'] == desc['instance_id'], (payload, ensured.stderr)
@@ -231,7 +231,7 @@ def kill_recorded_gateway(root, timeout=45):
 
 @pytest.mark.live_system_guard_bypass
 def test_named_profile_ensure_during_multiplexer_downtime_starts_the_multiplexer(mux):
-    """The multiplexer is down (restart/update) and ``hermes -p boot gateway ensure`` runs: the client
+    """The multiplexer is down (restart/update) and ``synapse -p boot gateway ensure`` runs: the client
     must start the MULTIPLEXER, never a per-profile daemon (which would answer this client and then
     block the multiplexer's next all-or-nothing reserve with ``Cannot reserve gateway profiles``)."""
     root, env, boot = mux['root'], mux['env'], mux['boot']
@@ -239,7 +239,7 @@ def test_named_profile_ensure_during_multiplexer_downtime_starts_the_multiplexer
     stop(proc)
     assert recorded_served(root) == ['default', 'boot']
     try:
-        ensured = subprocess.run([sys.executable, '-m', 'hermes_cli.main', '-p', 'boot', 'gateway', 'ensure',
+        ensured = subprocess.run([sys.executable, '-m', 'synapse_cli.main', '-p', 'boot', 'gateway', 'ensure',
                                   '--json', '--timeout', '90'], cwd=ROOT, env=env, capture_output=True, text=True, timeout=120, check=False)
         payload = json.loads(ensured.stdout.strip().splitlines()[-1])
         assert payload['state'] == 'ready', (payload, ensured.stderr)
@@ -277,7 +277,7 @@ def test_broken_secondary_state_db_parks_only_that_profile(mux):
         recorded = json.loads((root / 'gateway_state.json').read_text(encoding='utf-8'))
         assert 'broken' in recorded.get('parked_profiles', {}), recorded
         started = time.monotonic()
-        ensured = subprocess.run([sys.executable, '-m', 'hermes_cli.main', '-p', 'broken', 'gateway', 'ensure',
+        ensured = subprocess.run([sys.executable, '-m', 'synapse_cli.main', '-p', 'broken', 'gateway', 'ensure',
                                   '--json', '--timeout', '30'], cwd=ROOT, env=mux['env'], capture_output=True,
                                  text=True, timeout=60, check=False)
         payload = json.loads(ensured.stdout.strip().splitlines()[-1])
@@ -334,7 +334,7 @@ async def chat_for(root, home, desc, *, during_turn=None):
     grant = control(root, 'session-ticket', {'profile_id': str(home.resolve()),
                     'instance_id': desc['instance_id'], 'purpose': 'interactive'})
     url = desc['api_origin'].replace('http:', 'ws:') + '/api/ws'
-    async with connect(url, subprotocols=['hermes-gateway-v1', 'hermes-gateway-ticket.' + grant['ticket']]) as ws:
+    async with connect(url, subprotocols=['synapse-gateway-v1', 'synapse-gateway-ticket.' + grant['ticket']]) as ws:
         async def until(predicate):
             async with asyncio.timeout(40):
                 while True:
@@ -413,7 +413,7 @@ def mint(root, home, desc):
 async def submit_turn(desc, ticket, *, during_turn=None):
     """One session.create + prompt.submit through *ticket*; returns ``(session_id, terminal event)``."""
     url = desc['api_origin'].replace('http:', 'ws:') + '/api/ws'
-    async with connect(url, subprotocols=['hermes-gateway-v1', 'hermes-gateway-ticket.' + ticket]) as ws:
+    async with connect(url, subprotocols=['synapse-gateway-v1', 'synapse-gateway-ticket.' + ticket]) as ws:
         async def until(predicate):
             async with asyncio.timeout(60):
                 while True:

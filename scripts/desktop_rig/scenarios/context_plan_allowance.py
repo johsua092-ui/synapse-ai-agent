@@ -18,7 +18,7 @@ VISIBLE = f"[...document.querySelectorAll('{EDITOR}')].find(e => e.getBoundingCl
 POPOVER = '[data-slot="context-usage-panel"]'
 SECTION = '[data-slot="context-allowance"]'
 
-# The staged route, in the exact shape ``hermes_cli/inventory.py::_apply_usage`` puts on a
+# The staged route, in the exact shape ``synapse_cli/inventory.py::_apply_usage`` puts on a
 # single-account provider row (``usage.windows``: label, used_percent, ISO resets_at).
 STAGE = """(async () => {
   const { queryClient } = await import('/src/lib/query-client.ts')

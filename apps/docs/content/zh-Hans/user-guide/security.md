@@ -6,7 +6,7 @@ description: "安全模型、危险命令审批、用户授权、容器隔离及
 
 # 安全
 
-Hermes Agent 采用纵深防御安全模型。本页涵盖所有安全边界——从命令审批到容器隔离，再到消息平台上的用户授权。
+Synapse Agent 采用纵深防御安全模型。本页涵盖所有安全边界——从命令审批到容器隔离，再到消息平台上的用户授权。
 
 ## 概述
 
@@ -22,11 +22,11 @@ Hermes Agent 采用纵深防御安全模型。本页涵盖所有安全边界—�
 
 ## 危险命令审批
 
-在执行任何命令之前，Hermes 会将其与一份精心维护的危险模式列表进行比对。若匹配，用户必须明确批准。
+在执行任何命令之前，Synapse 会将其与一份精心维护的危险模式列表进行比对。若匹配，用户必须明确批准。
 
 ### 审批模式
 
-审批系统支持三种模式，通过 `~/.hermes/config.yaml` 中的 `approvals.mode` 配置：
+审批系统支持三种模式，通过 `~/.synapse/config.yaml` 中的 `approvals.mode` 配置：
 
 ```yaml
 approvals:
@@ -48,9 +48,9 @@ approvals:
 
 YOLO 模式会绕过当前会话中**所有**危险命令审批提示。可通过以下三种方式激活：
 
-1. **CLI 标志**：使用 `hermes --yolo` 或 `hermes chat --yolo` 启动会话
+1. **CLI 标志**：使用 `synapse --yolo` 或 `synapse chat --yolo` 启动会话
 2. **斜杠命令**：在会话中输入 `/yolo` 以切换开/关
-3. **环境变量**：设置 `HERMES_YOLO_MODE=1`
+3. **环境变量**：设置 `SYNAPSE_YOLO_MODE=1`
 
 `/yolo` 命令是一个**切换开关**——每次使用都会翻转模式的开/关状态：
 
@@ -62,9 +62,9 @@ YOLO 模式会绕过当前会话中**所有**危险命令审批提示。可通�
   ⚠ YOLO mode OFF — dangerous commands will require approval.
 ```
 
-YOLO 模式在 CLI 和 gateway 会话中均可使用。在内部，它会设置 `HERMES_YOLO_MODE` 环境变量，该变量在每次命令执行前都会被检查。
+YOLO 模式在 CLI 和 gateway 会话中均可使用。在内部，它会设置 `SYNAPSE_YOLO_MODE` 环境变量，该变量在每次命令执行前都会被检查。
 
-当 YOLO 激活时，Hermes 会显示两个持久的视觉提醒，以确保用户不会忘记审批提示已被绕过：
+当 YOLO 激活时，Synapse 会显示两个持久的视觉提醒，以确保用户不会忘记审批提示已被绕过：
 
 - 当 YOLO 已激活时，会话开始时显示一条红色横幅：`⚠ YOLO mode — all approval prompts bypassed`。YOLO 关闭时隐藏，以保持默认横幅整洁。
 - 状态栏中所有宽度层级均显示 `⚠ YOLO` 片段，随着 YOLO 的切换实时更新（富文本渲染器和纯文本回退均支持）。
@@ -77,7 +77,7 @@ YOLO 模式会禁用会话中**所有**危险命令安全检查——**但硬性
 
 ### 硬性黑名单（始终生效的底线）
 
-某些命令极具破坏性——不可逆的文件系统清除、fork 炸弹、直接写入块设备——无论以下任何情况，Hermes 都**拒绝**执行：
+某些命令极具破坏性——不可逆的文件系统清除、fork 炸弹、直接写入块设备——无论以下任何情况，Synapse 都**拒绝**执行：
 
 - `--yolo` / `/yolo` 已开启
 - `approvals.mode: off`
@@ -101,7 +101,7 @@ YOLO 模式会禁用会话中**所有**危险命令安全检查——**但硬性
 
 当危险命令提示出现时，用户有一段可配置的时间来响应。若在超时内未响应，命令将**默认被拒绝**（故障关闭）。
 
-在 `~/.hermes/config.yaml` 中配置超时：
+在 `~/.synapse/config.yaml` 中配置超时：
 
 ```yaml
 approvals:
@@ -134,13 +134,13 @@ approvals:
 | `python -e` / `perl -e` / `ruby -e` / `node -c` | 通过 `-e`/`-c` 标志执行脚本 |
 | `curl ... \| sh` / `wget ... \| sh` | 将远程内容通过管道传给 shell |
 | `bash <(curl ...)` / `sh <(wget ...)` | 通过进程替换执行远程脚本 |
-| `tee` 写入 `/etc/`、`~/.ssh/`、`~/.hermes/.env` | 通过 tee 覆盖敏感文件 |
-| `>` / `>>` 写入 `/etc/`、`~/.ssh/`、`~/.hermes/.env` | 通过重定向覆盖敏感文件 |
+| `tee` 写入 `/etc/`、`~/.ssh/`、`~/.synapse/.env` | 通过 tee 覆盖敏感文件 |
+| `>` / `>>` 写入 `/etc/`、`~/.ssh/`、`~/.synapse/.env` | 通过重定向覆盖敏感文件 |
 | `xargs rm` | xargs 配合 rm |
 | `find -exec rm` / `find -delete` | find 配合破坏性操作 |
 | `cp`/`mv`/`install` 写入 `/etc/` | 复制/移动文件到系统配置目录 |
 | `sed -i` / `sed --in-place` 作用于 `/etc/` | 就地编辑系统配置 |
-| `pkill`/`killall` hermes/gateway | 防止自我终止 |
+| `pkill`/`killall` synapse/gateway | 防止自我终止 |
 | `gateway run` 配合 `&`/`disown`/`nohup`/`setsid` | 防止在服务管理器外启动 gateway |
 
 :::info
@@ -174,11 +174,11 @@ approvals:
 - 回复 **yes**、**y**、**approve**、**ok** 或 **go** 以批准
 - 回复 **no**、**n**、**deny** 或 **cancel** 以拒绝
 
-运行 gateway 时，`HERMES_EXEC_ASK=1` 环境变量会自动设置。
+运行 gateway 时，`SYNAPSE_EXEC_ASK=1` 环境变量会自动设置。
 
 ### 永久允许列表
 
-通过"always"批准的命令会保存到 `~/.hermes/config.yaml`：
+通过"always"批准的命令会保存到 `~/.synapse/config.yaml`：
 
 ```yaml
 # 永久允许的危险命令模式
@@ -190,12 +190,12 @@ command_allowlist:
 这些模式在启动时加载，并在所有后续会话中静默批准。
 
 :::tip
-使用 `hermes config edit` 查看或删除永久允许列表中的模式。
+使用 `synapse config edit` 查看或删除永久允许列表中的模式。
 :::
 
 ## 用户授权（Gateway）
 
-运行消息 gateway 时，Hermes 通过分层授权系统控制谁可以与机器人交互。
+运行消息 gateway 时，Synapse 通过分层授权系统控制谁可以与机器人交互。
 
 ### 授权检查顺序
 
@@ -210,7 +210,7 @@ command_allowlist:
 
 ### 平台允许列表
 
-在 `~/.hermes/.env` 中以逗号分隔的值设置允许的用户 ID：
+在 `~/.synapse/.env` 中以逗号分隔的值设置允许的用户 ID：
 
 ```bash
 # 平台专属允许列表
@@ -234,23 +234,23 @@ GATEWAY_ALLOW_ALL_USERS=true
 
 ```
 No user allowlists configured. All unauthorized users will be denied.
-Set GATEWAY_ALLOW_ALL_USERS=true in ~/.hermes/.env to allow open access,
+Set GATEWAY_ALLOW_ALL_USERS=true in ~/.synapse/.env to allow open access,
 or configure platform allowlists (e.g., TELEGRAM_ALLOWED_USERS=your_id).
 ```
 :::
 
 ### DM 配对系统
 
-为实现更灵活的授权，Hermes 提供了基于验证码的配对系统。无需预先提供用户 ID，未知用户会收到一次性配对码，由机器人所有者通过 CLI 批准。
+为实现更灵活的授权，Synapse 提供了基于验证码的配对系统。无需预先提供用户 ID，未知用户会收到一次性配对码，由机器人所有者通过 CLI 批准。
 
 **工作原理：**
 
 1. 未知用户向机器人发送 DM
 2. 机器人回复一个 8 位配对码
-3. 机器人所有者在 CLI 上运行 `hermes pairing approve <platform> <code>`
+3. 机器人所有者在 CLI 上运行 `synapse pairing approve <platform> <code>`
 4. 该用户在该平台上获得永久批准
 
-在 `~/.hermes/config.yaml` 中控制未授权私信的处理方式：
+在 `~/.synapse/config.yaml` 中控制未授权私信的处理方式：
 
 ```yaml
 unauthorized_dm_behavior: pair
@@ -280,26 +280,26 @@ whatsapp:
 
 ```bash
 # 列出待处理和已批准的用户
-hermes pairing list
+synapse pairing list
 
 # 批准配对码
-hermes pairing approve telegram ABC12DEF
+synapse pairing approve telegram ABC12DEF
 
 # 撤销用户访问权限
-hermes pairing revoke telegram 123456789
+synapse pairing revoke telegram 123456789
 
 # 清除所有待处理验证码
-hermes pairing clear-pending
+synapse pairing clear-pending
 ```
 
-**存储：** 配对数据存储于 `~/.hermes/pairing/`，按平台分为独立的 JSON 文件：
+**存储：** 配对数据存储于 `~/.synapse/pairing/`，按平台分为独立的 JSON 文件：
 - `{platform}-pending.json` — 待处理的配对请求
 - `{platform}-approved.json` — 已批准的用户
 - `_rate_limits.json` — 速率限制和锁定追踪
 
 ## 容器隔离
 
-使用 `docker` 终端后端时，Hermes 对每个容器应用严格的安全加固。
+使用 `docker` 终端后端时，Synapse 对每个容器应用严格的安全加固。
 
 ### Docker 安全标志
 
@@ -321,7 +321,7 @@ _SECURITY_ARGS = [
 
 ### 资源限制
 
-容器资源可在 `~/.hermes/config.yaml` 中配置：
+容器资源可在 `~/.synapse/config.yaml` 中配置：
 
 ```yaml
 terminal:
@@ -336,7 +336,7 @@ terminal:
 
 ### 文件系统持久化
 
-- **持久模式**（`container_persistent: true`）：从 `~/.hermes/sandboxes/docker/<task_id>/` 绑定挂载 `/workspace` 和 `/root`
+- **持久模式**（`container_persistent: true`）：从 `~/.synapse/sandboxes/docker/<task_id>/` 绑定挂载 `/workspace` 和 `/root`
 - **临时模式**（`container_persistent: false`）：工作区使用 tmpfs——清理后所有内容丢失
 
 :::tip
@@ -398,7 +398,7 @@ terminal:
 
 ### 凭据文件透传（OAuth token 等） [#credential-file-passthrough]
 
-某些技能需要在沙箱中访问**文件**（而非仅环境变量）——例如，Google Workspace 将 OAuth token 存储为活跃智能体的 `HERMES_HOME` 下的 `google_token.json`。技能在 frontmatter 中声明这些文件：
+某些技能需要在沙箱中访问**文件**（而非仅环境变量）——例如，Google Workspace 将 OAuth token 存储为活跃智能体的 `SYNAPSE_HOME` 下的 `google_token.json`。技能在 frontmatter 中声明这些文件：
 
 ```yaml
 required_credential_files:
@@ -408,7 +408,7 @@ required_credential_files:
     description: Google OAuth2 client credentials
 ```
 
-加载后，Hermes 会检查这些文件是否存在于活跃智能体的 `HERMES_HOME` 中，并将其注册为挂载：
+加载后，Synapse 会检查这些文件是否存在于活跃智能体的 `SYNAPSE_HOME` 中，并将其注册为挂载：
 
 - **Docker**：只读绑定挂载（`-v host:container:ro`）
 - **Modal**：在沙箱创建时挂载，并在每次命令前同步（处理会话中途的 OAuth 配置）
@@ -423,14 +423,14 @@ terminal:
     - my_custom_oauth_token.json
 ```
 
-路径相对于 `~/.hermes/`。文件在容器内挂载到 `/root/.hermes/`。
+路径相对于 `~/.synapse/`。文件在容器内挂载到 `/root/.synapse/`。
 
 ### 各沙箱的过滤规则
 
 | 沙箱 | 默认过滤 | 透传覆盖 |
 |---------|---------------|---------------------|
 | **execute_code** | 阻止名称中包含 `KEY`、`TOKEN`、`SECRET`、`PASSWORD`、`CREDENTIAL`、`PASSWD`、`AUTH` 的变量；仅允许安全前缀变量通过 | ✅ 透传变量绕过两项检查 |
-| **terminal**（本地） | 阻止明确的 Hermes 基础设施变量（提供商密钥、gateway token、工具 API 密钥） | ✅ 透传变量绕过黑名单 |
+| **terminal**（本地） | 阻止明确的 Synapse 基础设施变量（提供商密钥、gateway token、工具 API 密钥） | ✅ 透传变量绕过黑名单 |
 | **terminal**（Docker） | 默认不传入宿主机环境变量 | ✅ 透传变量 + `docker_forward_env` 通过 `-e` 转发 |
 | **terminal**（Modal） | 默认不传入宿主机环境/文件 | ✅ 凭据文件挂载；环境变量通过同步透传 |
 | **MCP** | 阻止所有变量，仅允许安全系统变量 + 显式配置的 `env` | ❌ 不受透传影响（改用 MCP `env` 配置） |
@@ -441,7 +441,7 @@ terminal:
 - 凭据文件以**只读**方式挂载到 Docker 容器中
 - Skills Guard 在安装前会扫描技能内容中的可疑环境变量访问模式
 - 缺失/未设置的变量永远不会被注册（不存在的内容无法泄露）
-- Hermes 基础设施密钥（提供商 API 密钥、gateway token）不应添加到 `env_passthrough`——它们有专用机制。声明此类名称时会被拒绝；已声明的名称若之后被某个平台适配器占用（例如在技能加载后才注册的插件适配器），从那时起便不再转发
+- Synapse 基础设施密钥（提供商 API 密钥、gateway token）不应添加到 `env_passthrough`——它们有专用机制。声明此类名称时会被拒绝；已声明的名称若之后被某个平台适配器占用（例如在技能加载后才注册的插件适配器），从那时起便不再转发
 
 ## MCP 凭据处理
 
@@ -457,7 +457,7 @@ PATH, HOME, USER, LANG, LC_ALL, TERM, SHELL, TMPDIR
 
 以及所有 `XDG_*` 变量。所有其他环境变量（API 密钥、token、密钥）均被**剥离**。
 
-由[外部密钥源](secrets/index.md)（Bitwarden、1Password、命令辅助程序）提供的变量也会传递，但 Hermes 管理的凭据除外：模型提供商密钥、Hermes 自身使用的工具密钥，以及机器人、网关和中继 token。这包括 Hermes 读取此类凭据时使用的所有名称：带编号的轮换密钥（`DEEPSEEK_API_KEY_2`）、[凭据池](features/credential-pools.md)条目所指向的任何变量（`source: env:MY_KEY`）、智能体的 `config.yaml` 作为提供商密钥指定的任何变量（`model`、`custom_providers`、`providers`、`auxiliary` 或 fallback 条目上的 `key_env` / `api_key_env`，或以 `${VAR}` / `${env:VAR}` 形式写入的 `api_key` 等凭据字段），以及当前智能体使用的带智能体后缀的形式（`TELEGRAM_BOT_TOKEN_<PROFILE>`）。无论这些凭据存放在哪里，都会被剥离。如果某个服务器需要其中之一，请在该服务器的 `env` 中显式声明（例如 `OPENAI_API_KEY: "${OPENAI_API_KEY}"`）。
+由[外部密钥源](secrets/index.md)（Bitwarden、1Password、命令辅助程序）提供的变量也会传递，但 Synapse 管理的凭据除外：模型提供商密钥、Synapse 自身使用的工具密钥，以及机器人、网关和中继 token。这包括 Synapse 读取此类凭据时使用的所有名称：带编号的轮换密钥（`DEEPSEEK_API_KEY_2`）、[凭据池](features/credential-pools.md)条目所指向的任何变量（`source: env:MY_KEY`）、智能体的 `config.yaml` 作为提供商密钥指定的任何变量（`model`、`custom_providers`、`providers`、`auxiliary` 或 fallback 条目上的 `key_env` / `api_key_env`，或以 `${VAR}` / `${env:VAR}` 形式写入的 `api_key` 等凭据字段），以及当前智能体使用的带智能体后缀的形式（`TELEGRAM_BOT_TOKEN_<PROFILE>`）。无论这些凭据存放在哪里，都会被剥离。如果某个服务器需要其中之一，请在该服务器的 `env` 中显式声明（例如 `OPENAI_API_KEY: "${OPENAI_API_KEY}"`）。
 
 在 MCP 服务器的 `env` 配置中显式定义的变量会被透传：
 
@@ -484,7 +484,7 @@ MCP 工具的错误消息在返回给 LLM 之前会经过清理。以下模式�
 你可以限制 Agent 通过其 Web 和浏览器工具可访问的网站。这对于防止 Agent 访问内部服务、管理面板或其他敏感 URL 非常有用。
 
 ```yaml
-# 在 ~/.hermes/config.yaml 中
+# 在 ~/.synapse/config.yaml 中
 security:
   website_blocklist:
     enabled: true
@@ -492,7 +492,7 @@ security:
       - "*.internal.company.com"
       - "admin.example.com"
     shared_files:
-      - "/etc/hermes/blocked-sites.txt"
+      - "/etc/synapse/blocked-sites.txt"
 ```
 
 当请求被阻止的 URL 时，工具会返回一条错误，说明该域名已被策略阻止。黑名单在 `web_search`、`web_extract`、`browser_exec` 及所有支持 URL 的工具中均强制执行。
@@ -577,19 +577,19 @@ security:
 1. **设置明确的允许列表** — 生产环境中切勿使用 `GATEWAY_ALLOW_ALL_USERS=true`
 2. **使用容器后端** — 在 config.yaml 中设置 `terminal.backend: docker`
 3. **限制资源上限** — 设置合适的 CPU、内存和磁盘限制
-4. **安全存储密钥** — 将 API 密钥保存在具有适当文件权限的 `~/.hermes/.env` 中
+4. **安全存储密钥** — 将 API 密钥保存在具有适当文件权限的 `~/.synapse/.env` 中
 5. **启用 DM 配对** — 尽可能使用配对码，而非硬编码用户 ID
 6. **审查命令允许列表** — 定期审计 config.yaml 中的 `command_allowlist`
 7. **设置 `MESSAGING_CWD`** — 不要让 Agent 在敏感目录中操作
 8. **以非 root 用户运行** — 切勿以 root 身份运行 gateway
-9. **监控日志** — 检查 `~/.hermes/logs/` 中的未授权访问尝试
-10. **保持更新** — 定期运行 `hermes update` 以获取安全补丁
+9. **监控日志** — 检查 `~/.synapse/logs/` 中的未授权访问尝试
+10. **保持更新** — 定期运行 `synapse update` 以获取安全补丁
 
 ### 保护 API 密钥
 
 ```bash
 # 为 .env 文件设置适当权限
-chmod 600 ~/.hermes/.env
+chmod 600 ~/.synapse/.env
 
 # 为不同服务使用独立密钥
 # 切勿将 .env 文件提交到版本控制
@@ -597,37 +597,37 @@ chmod 600 ~/.hermes/.env
 
 ### 网络隔离
 
-为获得最高安全性，请在独立的机器或虚拟机上运行 gateway。在 `config.yaml` 中设置 `terminal.backend: ssh`，然后通过 `~/.hermes/.env` 中的环境变量提供主机详情：
+为获得最高安全性，请在独立的机器或虚拟机上运行 gateway。在 `config.yaml` 中设置 `terminal.backend: ssh`，然后通过 `~/.synapse/.env` 中的环境变量提供主机详情：
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.synapse/config.yaml
 terminal:
   backend: ssh
 ```
 
 ```bash
-# ~/.hermes/.env
+# ~/.synapse/.env
 TERMINAL_SSH_HOST=agent-worker.local
-TERMINAL_SSH_USER=hermes
-TERMINAL_SSH_KEY=~/.ssh/hermes_agent_key
+TERMINAL_SSH_USER=synapse
+TERMINAL_SSH_KEY=~/.ssh/synapse_agent_key
 ```
 
 SSH 连接详情保存在 `.env`（而非 `config.yaml`）中，以避免随智能体导出时被检入或共享。这样可以将 gateway 的消息连接与 Agent 的命令执行分离。
 
 ## 供应链安全公告检查
 
-Hermes 内置了一个公告扫描器，用于标记活跃 venv 中与已知受损版本目录匹配的 Python 包（例如 2026 年 5 月的 `mistralai 2.4.6` 供应链投毒事件）。实现位于 `hermes_cli/security_advisories.py`。
+Synapse 内置了一个公告扫描器，用于标记活跃 venv 中与已知受损版本目录匹配的 Python 包（例如 2026 年 5 月的 `mistralai 2.4.6` 供应链投毒事件）。实现位于 `synapse_cli/security_advisories.py`。
 
 运行方式：
 
-- **CLI 启动横幅。** 若有任何公告匹配，会打印一行警告，并指向 `hermes doctor` 获取完整修复方案。
-- **`hermes doctor`。** 显示所有活跃公告的版本详情和 2-4 步修复说明。
+- **CLI 启动横幅。** 若有任何公告匹配，会打印一行警告，并指向 `synapse doctor` 获取完整修复方案。
+- **`synapse doctor`。** 显示所有活跃公告的版本详情和 2-4 步修复说明。
 - **Gateway 启动。** 记录到 `gateway.log`；第一条交互消息会附带简短的操作者横幅。
 
 每条公告都有一个稳定 ID。阅读并处理后，可以永久忽略它：
 
 ```bash
-hermes doctor --ack <advisory-id>
+synapse doctor --ack <advisory-id>
 ```
 
 确认信息持久化到 `config.security.acked_advisories`，重启后仍有效。旧公告**不会**从目录中删除——保留它们可以确保新安装的用户收到关于历史受损版本的警告，这些版本可能仍缓存在私有镜像中。
@@ -656,7 +656,7 @@ PM 通过 `pyproject.toml` 中的 extras 管理可选 Python 功能。
 关闭按需安装：
 
 ```bash
-hermes config set security.allow_lazy_installs false
+synapse config set security.allow_lazy_installs false
 ```
 
 已安装的依赖仍可使用。显式安装命令与按需安装不同。
@@ -664,5 +664,5 @@ hermes config set security.allow_lazy_installs false
 该设置不是禁止显式插件准入或手动包管理命令的沙箱。
 官方 Docker 镜像还通过内部策略关闭按需安装，仅更改配置不能覆盖它。
 
-用 `hermes tools` 和 `hermes doctor` 检查缺失需求。
+用 `synapse tools` 和 `synapse doctor` 检查缺失需求。
 不要向签名载荷或系统 Python 执行 pip 安装。详见[包管理](../reference/package-management.md)。

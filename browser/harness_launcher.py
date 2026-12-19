@@ -1,5 +1,5 @@
 """The interpreter browser_exec runs the harness in: it holds the harness to the workspace files a person approved,
-installs Hermes's screenshot and tab helpers, then runs ``browser_harness.run``.
+installs Synapse's screenshot and tab helpers, then runs ``browser_harness.run``.
 
 Two entry points, both called through :func:`bootstrap`:
 
@@ -7,9 +7,9 @@ Two entry points, both called through :func:`bootstrap`:
 - :func:`daemon`, the harness daemon that run spawns on a session's first call. It is a separate interpreter that
   reads the workspace ``.env`` again itself, so it gets the same ``.env`` pin.
 
-This file runs in the harness interpreter, which has no Hermes checkout on sys.path, so it imports nothing from
-Hermes. :func:`bootstrap` loads it by absolute path and compiles it from its source: no sys.path lookup (a module in
-the cwd cannot stand in for it) and no cached bytecode. Hermes imports it only to call :func:`bootstrap`.
+This file runs in the harness interpreter, which has no Synapse checkout on sys.path, so it imports nothing from
+Synapse. :func:`bootstrap` loads it by absolute path and compiles it from its source: no sys.path lookup (a module in
+the cwd cannot stand in for it) and no cached bytecode. Synapse imports it only to call :func:`bootstrap`.
 """
 
 from __future__ import annotations
@@ -39,7 +39,7 @@ def bootstrap(entry: str, *args: object) -> str:
     path = os.path.abspath(__file__)
     return (
         "import importlib.util\n"
-        f"spec = importlib.util.spec_from_file_location('hermes_browser_harness_launcher', {path!r})\n"
+        f"spec = importlib.util.spec_from_file_location('synapse_browser_harness_launcher', {path!r})\n"
         "launcher = importlib.util.module_from_spec(spec)\n"
         "with open(spec.origin, 'rb') as source:\n"
         "    exec(compile(source.read(), spec.origin, 'exec', dont_inherit=True), launcher.__dict__)\n"
@@ -57,7 +57,7 @@ def run(shot_path: str, activate: str, pins: Pins) -> None:
     if pins is not None:
         _pin_env(as_approved, harness_only=True)
         _pin_daemon(pins)
-    spec = importlib.util.spec_from_file_location("hermes_browser_use_shot", shot_path)
+    spec = importlib.util.spec_from_file_location("synapse_browser_use_shot", shot_path)
     if spec is None or spec.loader is None:
         raise ImportError(f"cannot load the screenshot helpers from {shot_path}")
     shot = importlib.util.module_from_spec(spec)
@@ -150,7 +150,7 @@ def _pin_env(as_approved: Callable[[str, bytes], bytes], harness_only: bool) -> 
 def _pin_daemon(pins: dict[str, Optional[str]]) -> None:
     """Start the harness daemon through :func:`daemon`, holding it to the approved ``.env`` too. The harness spawns
     it as ``[sys.executable, "-m", "browser_harness.daemon"]`` (``admin.ensure_daemon``); the argv keeps that tail,
-    which Hermes's ``_own_harness_daemon`` and the harness's own pid checks identify the daemon by."""
+    which Synapse's ``_own_harness_daemon`` and the harness's own pid checks identify the daemon by."""
     source = bootstrap("daemon", {".env": pins[".env"]})
 
     class PinnedDaemonPopen(subprocess.Popen):

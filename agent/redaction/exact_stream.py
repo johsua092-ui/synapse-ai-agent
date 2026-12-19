@@ -25,7 +25,7 @@ from agent import redact_vault_values as _vault
 _PREFIX_PROBE_CHARS = 16
 # Failed full compares on one value before the scan switches to a single KMP pass.
 _MAX_PROBE_MISSES = 32
-# A process that booted before ``hermes update`` (a kanban worker mid-turn) keeps the registry
+# A process that booted before ``synapse update`` (a kanban worker mid-turn) keeps the registry
 # modules it loaded then, and first reads this file from the pulled tree on its next tool call, via
 # the lazily imported tool executor. Registries that predate the value readers yield no values here:
 # that process cuts output unscrubbed, as its own release did, instead of failing the import.
@@ -34,9 +34,9 @@ _READERS = hasattr(_vault, "vault_values") and hasattr(_sources, "secret_source_
 
 def _scope() -> tuple[str, str]:
     """The current profile's (vault scope, home key)."""
-    from hermes_constants import hermes_home_key
+    from synapse_constants import synapse_home_key
 
-    return (_vault.vault_scope() if _READERS else ""), hermes_home_key()
+    return (_vault.vault_scope() if _READERS else ""), synapse_home_key()
 
 
 def _values(vault_home: str, home: str) -> tuple[tuple[str, ...], tuple[str, ...]]:

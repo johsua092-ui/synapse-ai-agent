@@ -1,9 +1,9 @@
-import type { PersistedTurn } from '@hermes/shared'
+import type { PersistedTurn } from '@synapse/shared'
 import { describe, expect, it } from 'vitest'
 
 import { graftRefreshedTailOntoBackfill } from '@/app/chat/transcript-backfill'
 import { type ChatMessage, chatMessageText, toChatMessages } from '@/lib/chat-messages'
-import type { SessionMessage } from '@/types/hermes'
+import type { SessionMessage } from '@/types/synapse'
 
 /**
  * A 90-step turn stores 183 rows, more than the newest 120-row page. When it

@@ -2,7 +2,7 @@
  * Whether this window has an update to tell the person about, for the target it would install (the
  * same choice as the palette's Update row): one derivation for every surface that signals it (the
  * rail's update row, the notifications tray). Null when there is nothing to say, so a surface that
- * reads it adds no chrome while the install is current. Hermes Cloud updates its own agents.
+ * reads it adds no chrome while the install is current. Synapse Cloud updates its own agents.
  */
 
 import { computed } from 'nanostores'

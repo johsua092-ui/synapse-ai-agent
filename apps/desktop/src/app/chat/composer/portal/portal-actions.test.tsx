@@ -50,10 +50,10 @@ describe('PortalPrimaryActions (Yuna pixel parity)', () => {
     expect(send.querySelector('svg, .codicon')).toBeTruthy()
   })
 
-  it('renders Talk to Hermes as a circle with the audio-waveform glyph, never a mic', () => {
+  it('renders Talk to Synapse as a circle with the audio-waveform glyph, never a mic', () => {
     wrap(<PortalPrimaryActions {...base} hasComposerPayload={false} />)
 
-    const talk = screen.getByRole('button', { name: 'Talk to Hermes' })
+    const talk = screen.getByRole('button', { name: 'Talk to Synapse' })
 
     expect(talk.className).toContain('portal-composer-talk')
     expect(talk.className).toContain('rounded-full')

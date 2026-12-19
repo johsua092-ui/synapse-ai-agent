@@ -1,4 +1,4 @@
-import { type PluginStorage, queryClient } from '@hermes/plugin-sdk'
+import { type PluginStorage, queryClient } from '@synapse/plugin-sdk'
 import { afterEach, expect, it, vi } from 'vitest'
 
 import { $boardSlug, bindApi, boardKey, boardKeyPrefix, boardsKey, taskKey } from './api'

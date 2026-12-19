@@ -10,7 +10,7 @@
  * multiplier or a tier from prices.
  *
  * Words are each client's own translated copy (desktop `t.modelPicker`, TUI `pickers.model.plan`).
- * Python twin: hermes_cli/model_picker_usage.py.
+ * Python twin: synapse_cli/model_picker_usage.py.
  */
 import type { ModelOptionProvider, PlanUsageGauge, UsageLimit } from './gateway-contract.generated.js'
 
@@ -73,7 +73,7 @@ export function usageChip(provider: PlanProvider, model: string): UsageChip | nu
 }
 
 /** `<0.1×` below 0.1, else the gateway's rounded value as sent (`0.4×`, `3×`, `15×`). Python twin:
- *  hermes_cli/model_picker_usage.py `format_usage_multiplier`. */
+ *  synapse_cli/model_picker_usage.py `format_usage_multiplier`. */
 export function formatUsageMultiplier(value: number): string {
   if (value < 0.1) {
     return '<0.1×'
@@ -218,7 +218,7 @@ export function blockingGauge(provider: PlanProvider | null | undefined, model: 
 }
 
 /** "5h", "2d 3h", "12m", "soon" until *resetsAtMs* — the picker's compact reset (Python twin:
- *  hermes_cli/model_picker_usage.py `format_resets_in`, without the "resets in" prefix). */
+ *  synapse_cli/model_picker_usage.py `format_resets_in`, without the "resets in" prefix). */
 export function formatResetsIn(resetsAtMs: null | number | undefined, nowMs: number = Date.now()): string {
   if (typeof resetsAtMs !== 'number' || resetsAtMs <= 0) {
     return ''

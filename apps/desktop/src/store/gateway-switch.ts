@@ -3,7 +3,7 @@ import { atom } from 'nanostores'
 import { clearLatestSessionMessagesPrefetch } from '@/api/sessions'
 import { resetPromptHistoryCache } from '@/app/chat/composer/prompt-history'
 import { resetLiveRuntimeTracking } from '@/app/contrib/hooks/use-background-sync'
-import { resetSidebarBatchCapability } from '@/hermes'
+import { resetSidebarBatchCapability } from '@/synapse'
 import { resetGithubPrPreviews } from '@/lib/github-pr-links'
 import { resetLinearIssuePreviews } from '@/lib/linear-issue-links'
 import { invalidateProfileScopedQueries } from '@/lib/query-client'
@@ -55,7 +55,7 @@ import { clearTranscriptTails } from '@/store/transcript-tail-cache'
 // Sessions is not a switch: every gateway stays connected and the pick is a
 // live activation (store/connections selectConnection). Lets the boot hook suppress the
 // backend-exit toast, keeps the cold-boot CONNECTING overlay from resurrecting
-// when startHermes re-emits boot progress, and tells the resume path that a
+// when startSynapse re-emits boot progress, and tells the resume path that a
 // "session not found" mid-switch means "retry once things settle", not "gone".
 export const $gatewaySwitching = atom(false)
 

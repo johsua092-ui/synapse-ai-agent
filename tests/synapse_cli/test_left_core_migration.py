@@ -1,0 +1,513 @@
+"""``synapse_cli.left_core_migration``: homes that used a feature that left core get its catalog plugin.
+
+Real config/.env files under a temp home; the catalog lookup and the network install are stand-ins
+(the live install is exercised end to end outside the unit suite).
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+import synapse_cli.left_core_migration as lcm
+from synapse_cli.left_core_migration import homes as lcm_homes
+from synapse_cli.left_core_migration import migrate as lcm_migrate
+from synapse_cli.left_core_migration import notices as lcm_notices
+
+
+@pytest.fixture(autouse=True)
+def _fresh(monkeypatch):
+    monkeypatch.setattr(lcm_migrate, "_attempted", set())
+    monkeypatch.delenv("HASS_TOKEN", raising=False)
+    # A catalog that lists every left-core plugin; never the network.
+    import synapse_cli.memory_provider_migration as mpm
+    monkeypatch.setattr(mpm, "catalog_source", lambda name: name)
+
+
+def _home(tmp_path: Path, name: str = "home", *, env: str = "", config: str = "") -> Path:
+    home = tmp_path / name
+    home.mkdir(parents=True)
+    if env:
+        (home / ".env").write_text(env, encoding="utf-8")
+    if config:
+        (home / "config.yaml").write_text(config, encoding="utf-8")
+    return home
+
+
+# The uncommented platform_toolsets block cli-config.yaml.example carried (the homeassistant row from
+# 1aa7badb3c until fb9fc8a3dd). The installers (install.sh, install.ps1, the Docker hook) and
+# `synapse doctor` seed config.yaml from that file, so the block alone says nothing about use.
+_EXAMPLE_PLATFORM_TOOLSETS = (
+    "platform_toolsets:\n"
+    "  cli: [synapse-cli]\n"
+    "  telegram: [synapse-telegram]\n"
+    "  discord: [synapse-discord]\n"
+    "  whatsapp: [synapse-whatsapp]\n"
+    "  slack: [synapse-slack]\n"
+    "  signal: [synapse-signal]\n"
+    "  homeassistant: [synapse-homeassistant]\n"
+    "  qqbot: [synapse-qqbot]\n"
+    "  yuanbao: [synapse-yuanbao]\n"
+    "  teams: [synapse-teams]\n"
+    "  google_chat: [synapse-google_chat]\n"
+)
+
+
+@pytest.mark.parametrize(("env", "config"), [
+    ("HASS_TOKEN=abc\n", ""),
+    ("", "platforms:\n  homeassistant:\n    enabled: true\n"),
+    ("", "gateway:\n  platforms:\n    homeassistant:\n      enabled: true\n"),
+    ("", "platforms:\n  homeassistant:\n    token: inline-token\n"),
+    ("", "platform_toolsets:\n  cli: [synapse-cli, homeassistant]\n"),
+    ("", "toolsets: [synapse-cli, homeassistant]\n"),
+    # The Home Assistant row counts once the platform itself is on.
+    ("", "platforms:\n  homeassistant:\n    enabled: true\n"
+         "platform_toolsets:\n  homeassistant: [synapse-homeassistant]\n"),
+])
+def test_homeassistant_in_use_matches_what_core_activated(tmp_path, env, config):
+    assert lcm.homeassistant_in_use(_home(tmp_path, env=env, config=config)) is True
+
+
+@pytest.mark.parametrize(("env", "config"), [
+    ("", ""),
+    ("HASS_TOKEN=\n", ""),
+    ("", "platforms:\n  homeassistant:\n    enabled: false\n    token: t\n"),
+    ("", "platform_toolsets:\n  cli: [synapse-cli]\n"),
+    ("OPENAI_API_KEY=sk\n", "platforms:\n  telegram:\n    enabled: true\n"),
+    # The platform's own row only scoped Home Assistant's own sessions, which need the platform on.
+    ("", "platform_toolsets:\n  homeassistant: [synapse-homeassistant]\n"),
+    ("", _EXAMPLE_PLATFORM_TOOLSETS),
+])
+def test_homeassistant_not_in_use(tmp_path, env, config):
+    assert lcm.homeassistant_in_use(_home(tmp_path, env=env, config=config)) is False
+
+
+_JSON_ON = '{"platforms": {"homeassistant": {"enabled": true, "token": "t"}}}'
+
+
+def test_a_malformed_platform_extra_falls_back_to_gateway_json_like_the_loader(tmp_path):
+    """Another platform's non-mapping ``extra`` makes the gateway drop config.yaml for gateway.json;
+    the migration reads the same layers instead of raising out of the home's whole migration."""
+    home = _home(tmp_path, config="platforms:\n  homeassistant:\n    enabled: false\n"
+                                    "  discord:\n    extra: null\n")
+    (home / "gateway.json").write_text(_JSON_ON, encoding="utf-8")
+    assert lcm.homeassistant_in_use(home) is True
+
+
+@pytest.mark.parametrize(("gateway_json", "config", "in_use"), [
+    (_JSON_ON, "", True),
+    ("", "gateway:\n  homeassistant:\n    enabled: true\n    token: t\n", True),
+    ("", "gateway:\n  platforms:\n    homeassistant:\n      enabled: true\n      token: t\n"
+         "platforms:\n  homeassistant:\n    extra:\n      url: http://ha.local\n", True),
+    (_JSON_ON, "platforms:\n  homeassistant:\n    enabled: false\n", False),
+])
+def test_in_use_reads_the_platform_config_the_gateway_loader_merged(tmp_path, gateway_json, config, in_use):
+    """legacy gateway.json, gateway.<platform> shorthand and nested+top-level blocks enabled core's
+    adapter; the last explicit ``enabled`` (here config.yaml over gateway.json) still wins."""
+    home = _home(tmp_path, config=config)
+    if gateway_json:
+        (home / "gateway.json").write_text(gateway_json, encoding="utf-8")
+    assert lcm.homeassistant_in_use(home) is in_use
+
+
+def test_process_env_token_counts_only_for_the_active_home(tmp_path, monkeypatch):
+    home = _home(tmp_path)
+    monkeypatch.setenv("HASS_TOKEN", "from-systemd")
+    assert lcm.homeassistant_in_use(home) is False
+    assert lcm.homeassistant_in_use(home, process_env=True) is True
+
+
+def test_migrate_home_installs_the_catalog_plugin_once(tmp_path):
+    home = _home(tmp_path, env="HASS_TOKEN=abc\n")
+    calls, said = [], []
+
+    def install(name):
+        calls.append(name)
+        (home / "plugins" / name).mkdir(parents=True)
+        return {"ok": True}
+
+    assert lcm.migrate_home(home, install=install, say=said.append) == ["homeassistant"]
+    assert calls == ["homeassistant"]
+    assert "✓ Home Assistant moved out of core" in said[0]
+    # Installed now: a second pass is a no-op and silent.
+    said.clear()
+    assert lcm.migrate_home(home, install=install, say=said.append) == []
+    assert calls == ["homeassistant"] and said == []
+
+
+def test_migration_keeps_a_toolset_off_where_core_had_it_off(tmp_path):
+    """Core's homeassistant toolset was on only where a platform's saved list (or default composite)
+    carried it; as a plugin toolset it is on everywhere not in known_plugin_toolsets."""
+    from tools.toolsets import _enabled_plugin_toolsets
+    home = _home(tmp_path, env="HASS_TOKEN=abc\n", config=(
+        "platform_toolsets:\n  telegram: [web, terminal, file]\n  discord: [synapse-discord]\n"
+        "  slack: [web, homeassistant]\n"))
+    lcm.migrate_home(home, install=lambda n: {"ok": True}, say=lambda m: None)
+    config = lcm_homes._read_config(home)
+    enabled = {p: bool(_enabled_plugin_toolsets(config, p, sel, {"homeassistant"})) for p, sel in {
+        "telegram": ["web", "terminal", "file"], "discord": ["synapse-discord"], "slack": ["web", "homeassistant"],
+        "cli": ["synapse-cli"], "webhook": ["synapse-webhook"], "acp": ["synapse-acp"]}.items()}
+    assert enabled == {"telegram": False, "discord": True, "slack": True, "cli": True,
+                       "webhook": False, "acp": False}
+
+
+def test_migrate_home_reports_a_failed_install_with_the_command(tmp_path):
+    home = _home(tmp_path, env="HASS_TOKEN=abc\n")
+    said = []
+    assert lcm.migrate_home(home, install=lambda n: {"ok": False, "error": "network down"}, say=said.append) == []
+    assert "could not be installed automatically: network down" in said[0]
+    assert "plugins install homeassistant" in said[0]
+
+
+def test_home_without_homeassistant_gets_nothing_and_no_notice(tmp_path):
+    home = _home(tmp_path, env="OPENAI_API_KEY=sk\n")
+    said = []
+    assert lcm.migrate_home(home, install=lambda n: pytest.fail("installed"), say=said.append) == []
+    assert said == []
+
+
+def test_a_disabled_or_present_plugin_is_left_alone(tmp_path):
+    home = _home(tmp_path, env="HASS_TOKEN=abc\n")
+    (home / "plugins" / "homeassistant").mkdir(parents=True)
+    assert lcm.migrate_home(home, install=lambda n: pytest.fail("reinstalled"), say=print) == []
+
+
+def test_a_preinstalled_plugin_gets_the_scope_conversion_once(tmp_path):
+    """A plugin installed before the update (inert while core shipped HA) is not proof the core-era
+    toolset scope was converted; the conversion runs once and never undoes a later user choice."""
+    from synapse_cli.config import read_user_config_raw, save_config
+    from synapse_cli.tools_config import _save_platform_tools
+    from tools.toolsets import _enabled_plugin_toolsets
+    home = _home(tmp_path, env="HASS_TOKEN=abc\n", config="platform_toolsets:\n  telegram: [web]\n")
+    (home / "plugins" / "homeassistant").mkdir(parents=True)
+    selections = {"telegram": ["web"], "acp": ["synapse-acp"], "webhook": ["synapse-webhook"]}
+
+    def ha_on() -> dict:
+        config = lcm_homes._read_config(home)
+        selections["telegram"] = config["platform_toolsets"]["telegram"]
+        return {p: bool(_enabled_plugin_toolsets(config, p, sel, {"homeassistant"})) for p, sel in selections.items()}
+
+    lcm.migrate_home(home, install=lambda n: pytest.fail("reinstalled"), say=print)
+    assert ha_on() == {"telegram": False, "acp": False, "webhook": False}
+
+    config = read_user_config_raw(home / "config.yaml")
+    _save_platform_tools(config, "telegram", {"web", "homeassistant"})  # the user's later choice
+    from synapse_constants import reset_synapse_home_override, set_synapse_home_override
+    token = set_synapse_home_override(home)
+    try:
+        save_config(config)
+    finally:
+        reset_synapse_home_override(token)
+    lcm.migrate_home(home, install=lambda n: pytest.fail("reinstalled"), say=print)
+    assert ha_on() == {"telegram": True, "acp": False, "webhook": False}
+
+
+def test_catalog_miss_is_reported_not_installed(tmp_path, monkeypatch):
+    import synapse_cli.memory_provider_migration as mpm
+    monkeypatch.setattr(mpm, "catalog_source", lambda name: None)
+    home = _home(tmp_path, env="HASS_TOKEN=abc\n")
+    said = []
+    assert lcm.migrate_home(home, install=lambda n: pytest.fail("installed"), say=said.append) == []
+    assert "cannot find in the plugin catalog" in said[0]
+
+
+def test_migrate_all_homes_migrates_only_the_profile_that_used_it(tmp_path, monkeypatch):
+    import pm.plugins_state as ps
+    a = _home(tmp_path, "a", env="HASS_TOKEN=abc\n")
+    b = _home(tmp_path, "b", env="OPENAI_API_KEY=sk\n")
+    monkeypatch.setattr(ps, "dependency_homes", lambda: [a, b])
+    installed_into = []
+
+    def install_into(home, **_kw):
+        def _install(name):
+            installed_into.append((home, name))
+            return {"ok": True}
+        return _install
+
+    monkeypatch.setattr(lcm_migrate, "_install_into", install_into)
+    said = []
+    assert lcm.migrate_all_homes(say=said.append) == ["homeassistant"]
+    assert installed_into == [(a, "homeassistant")]
+    assert len(said) == 1 and str(a) in said[0]
+
+
+def test_startup_honours_lazy_install_opt_out(tmp_path, monkeypatch):
+    home = _home(tmp_path, env="HASS_TOKEN=abc\n")
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
+    import pm.install
+    monkeypatch.setattr(pm.install, "lazy_installs_allowed", lambda: False)
+    monkeypatch.setattr(lcm_migrate, "_install_into", lambda h, **_kw: pytest.fail("installed"))
+    said = []
+    assert lcm.recover_at_startup(say=said.append) == []
+    assert "allow_lazy_installs is off" in said[0] and "plugins install homeassistant" in said[0]
+    # Once per process per home.
+    assert lcm.recover_at_startup(say=said.append) == [] and len(said) == 1
+
+
+def test_gateway_start_outcome_waits_for_the_first_agent(tmp_path, monkeypatch):
+    home = _home(tmp_path, env="HASS_TOKEN=abc\n")
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
+    import pm.install
+    monkeypatch.setattr(pm.install, "lazy_installs_allowed", lambda: True)
+    consents = []
+    monkeypatch.setattr(lcm_migrate, "_install_into",
+                        lambda h, consent=None: consents.append(consent) or (lambda name: {"ok": True}))
+    assert lcm.recover_at_startup() == ["homeassistant"]  # gateway start: nobody to tell yet
+    # Agent init cannot answer a dependency prompt (the chat input owns the terminal): the feature
+    # shipped in core, so its startup install carries consent.
+    assert consents == [True]
+    said = []
+    assert lcm.recover_at_startup(say=said.append) == []  # first agent: delivered, not re-attempted
+    assert len(said) == 1 and said[0].startswith("✓ Home Assistant moved out of core")
+    assert lcm.recover_at_startup(say=said.append) == [] and len(said) == 1
+
+
+@pytest.mark.parametrize("gateway_start", [False, True])
+def test_an_agent_start_install_of_a_platform_keeps_the_restart_hint(tmp_path, monkeypatch, gateway_start):
+    """An agent start keeps its outcome for the next turn someone sees, with the hint to restart the gateway
+    serving the home; the gateway's own start loads the platform right after, so it needs none."""
+    home = _home(tmp_path, env="HASS_TOKEN=abc\n")
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
+    import pm.install
+    monkeypatch.setattr(pm.install, "lazy_installs_allowed", lambda: True)
+    monkeypatch.setattr(lcm_migrate, "_install_into", lambda h, consent=None: lambda name: {"ok": True})
+    monkeypatch.setattr(lcm_migrate, "_gateway_serves", lambda h: True)
+    assert lcm.recover_at_startup(gateway_start=gateway_start) == ["homeassistant"]
+    kept = lcm_notices._claim_notices(home)
+    assert kept[0].startswith("✓ Home Assistant moved out of core")
+    assert any("synapse gateway restart" in message for message in kept) is not gateway_start
+
+
+
+def test_a_malformed_route_url_does_not_abort_the_home_migration(tmp_path, monkeypatch):
+    """`urlparse` raises on an unclosed IPv6 bracket: that one slot is at no host, and the home's other
+    features (Home Assistant here) still migrate."""
+    home = _home(tmp_path, env="HASS_TOKEN=abc\n", config="model:\n  provider: custom\n  base_url: http://[fe80::1/v1\n")
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
+    import pm.install
+    monkeypatch.setattr(pm.install, "lazy_installs_allowed", lambda: True)
+    monkeypatch.setattr(lcm_migrate, "_install_into", lambda h, consent=None: lambda name: {"ok": True})
+    assert lcm.recover_at_startup() == ["homeassistant"]
+
+
+def test_the_migration_installs_once_so_a_removal_sticks(tmp_path, monkeypatch):
+    """At most one automatic install per home: after `synapse plugins remove`, neither `synapse update`
+    nor startup reinstalls it. Until an install succeeds (catalog miss, failed install) it retries."""
+    import synapse_cli.memory_provider_migration as mpm
+    import pm.install
+    home = _home(tmp_path, env="HASS_TOKEN=abc\n")
+    plugin = home / "plugins" / "homeassistant"
+    calls = []
+
+    def install(name):
+        calls.append(name)
+        plugin.mkdir(parents=True)
+        return {"ok": True}
+
+    quiet = lambda message: None
+    monkeypatch.setattr(mpm, "catalog_source", lambda name: None)
+    assert lcm.migrate_home(home, install=install, say=quiet) == []
+    monkeypatch.setattr(mpm, "catalog_source", lambda name: name)
+    assert lcm.migrate_home(home, install=lambda n: {"ok": False, "error": "network down"}, say=quiet) == []
+    assert lcm.migrate_home(home, install=install, say=quiet) == ["homeassistant"]
+
+    import shutil
+    shutil.rmtree(plugin)  # `synapse plugins remove homeassistant`
+    assert lcm.migrate_home(home, install=install, say=quiet) == []
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
+    monkeypatch.setattr(pm.install, "lazy_installs_allowed", lambda: True)
+    monkeypatch.setattr(lcm_migrate, "_install_into", lambda h, **_kw: install)
+    assert lcm.recover_at_startup(say=quiet) == []
+    assert calls == ["homeassistant"] and not plugin.exists()
+
+
+def test_a_failed_startup_install_backs_off_and_reports_one_line(tmp_path, monkeypatch):
+    """With the catalog or git unreachable, only the first agent start in a while pays the network
+    round trip, and its notice is one line naming the cause; `synapse update` always retries."""
+    import synapse_cli.memory_provider_migration as mpm
+    import pm.install
+    home = _home(tmp_path, env="HASS_TOKEN=abc\n")
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
+    monkeypatch.setattr(pm.install, "lazy_installs_allowed", lambda: True)
+    lookups = []
+    monkeypatch.setattr(mpm, "catalog_source", lambda name: lookups.append(name) or name)
+    git_error = ("Could not download the plugin from https://github.com/x/y. Check the address.\n"
+                 "Details: Cloning into '/h/plugins/.install-1'...\n"
+                 "fatal: unable to access 'https://github.com/x/y/': Could not resolve host: github.com\n")
+    failing = lambda name: {"ok": False, "error": git_error}
+    monkeypatch.setattr(lcm_migrate, "_install_into", lambda h, **_kw: failing)
+    said = []
+    assert lcm.recover_at_startup(say=said.append) == []
+    assert len(said) == 1 and "\n" not in said[0] and "Could not resolve host: github.com" in said[0]
+    assert "plugins install homeassistant" in said[0]
+
+    lcm_migrate._attempted.clear()  # the next `synapse chat` process
+    assert lcm.recover_at_startup(say=said.append) == []
+    assert lookups == ["homeassistant"] and len(said) == 1
+    assert lcm.migrate_home(home, install=failing, say=said.append) == []
+    assert lookups == ["homeassistant", "homeassistant"]
+
+
+def test_repeated_startup_failures_back_off_exponentially(tmp_path, monkeypatch):
+    """A home whose install can never succeed (version gate, root-owned plugins dir, no route to
+    GitHub) is retried after 1h, 2h, 4h ... up to a week, not every hour forever."""
+    import os
+    import time
+
+    import synapse_cli.memory_provider_migration as mpm
+    import pm.install
+    home = _home(tmp_path, env="HASS_TOKEN=abc\n")
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
+    monkeypatch.setattr(pm.install, "lazy_installs_allowed", lambda: True)
+    attempts = []
+    monkeypatch.setattr(lcm_migrate, "_install_into", lambda h, **_kw: lambda n: attempts.append(n) or {"ok": False, "error": "x"})
+    stamp = mpm._failure_stamp(home, "homeassistant")
+
+    def start_after(hours: float) -> None:
+        then = time.time() - hours * 3600
+        os.utime(stamp, (then, then))
+        lcm_migrate._attempted.clear()  # a fresh agent/gateway process
+        lcm.recover_at_startup(say=lambda _m: None)
+
+    lcm.recover_at_startup(say=lambda _m: None)          # failure 1 → next try after 1h
+    start_after(1.5)                                     # failure 2 → next try after 2h
+    assert len(attempts) == 2
+    start_after(1.5)                                     # inside the 2h window: no network
+    assert len(attempts) == 2
+    start_after(2.5)                                     # failure 3 → 4h
+    start_after(3.5)
+    assert len(attempts) == 3
+    stamp.write_text("40", encoding="utf-8")             # capped at a week, never overflows
+    start_after(24 * 6.9)
+    assert len(attempts) == 3
+    start_after(24 * 7.1)
+    assert len(attempts) == 4
+    stamp.write_text("", encoding="utf-8")               # an older Synapse's empty stamp counts once
+    start_after(1.5)
+    assert len(attempts) == 5
+
+
+@pytest.mark.parametrize(("auth_json", "config", "in_use"), [
+    ('{"providers": {"spotify": {"refresh_token": "r"}}}', "", True),
+    ('{"providers": {"spotify": {"access_token": "a"}}}', "", True),
+    ("", "platform_toolsets:\n  cli: [synapse-cli, spotify]\n", True),
+    ('{"providers": {"spotify": {"client_id": "only-the-app"}}}', "", False),
+    ('{"providers": {"nous": {"access_token": "a"}}}', "platform_toolsets:\n  cli: [synapse-cli]\n", False),
+])
+def test_spotify_in_use_is_a_stored_login_or_the_toolset(tmp_path, auth_json, config, in_use):
+    """Core's Spotify tools were opt-in and login-gated: a login in auth.json or the toolset selected is
+    use; an app client id alone (or another provider's login) is not."""
+    home = _home(tmp_path, config=config)
+    if auth_json:
+        (home / "auth.json").write_text(auth_json, encoding="utf-8")
+    assert lcm.spotify_in_use(home) is in_use
+
+
+def test_old_spotify_commands_point_at_the_plugin(tmp_path, monkeypatch):
+    """`synapse auth spotify` / `synapse spotify` name the new command and how to get it for this home."""
+    home = _home(tmp_path)
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
+    hint = lcm.moved_command_hint("synapse auth", "spotify", "status")
+    assert "`synapse auth status spotify` is now `synapse spotify status`" in hint
+    assert "plugins install spotify" in hint
+    assert "plugins install spotify" in lcm.moved_command_hint("synapse", "spotify")
+    (home / "plugins" / "spotify").mkdir(parents=True)  # installed but disabled
+    assert "plugins enable spotify" in lcm.moved_command_hint("synapse", "spotify")
+    assert lcm.moved_command_hint("synapse", "honcho") == ""
+
+
+def test_old_mcp_serve_spelling_names_the_plugin_command(tmp_path, monkeypatch, capsys):
+    """`synapse mcp serve` (what MCP client configs launch) exits 2 with the new spelling and the install
+    line on stderr, never on stdout (the MCP wire); once the plugin is installed only the spelling."""
+    import sys
+
+    from synapse_cli import main as main_mod
+    home = _home(tmp_path)
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
+    monkeypatch.setattr(sys, "argv", ["synapse", "mcp", "serve", "--tools"])
+    parser, _ = main_mod._build_cli_parser()
+    with pytest.raises(SystemExit) as exc:
+        parser.parse_args(["mcp", "serve", "--tools"])
+    out, err = capsys.readouterr()
+    assert exc.value.code == 2 and out == ""
+    assert "`synapse mcp serve` is now `synapse mcp-serve`" in err
+    assert "plugins install mcp-serve" in err
+    (home / "plugins" / "mcp-serve").mkdir(parents=True)
+    hint = lcm.moved_command_hint("synapse mcp", "serve")
+    assert "is now `synapse mcp-serve`" in hint and "install" not in hint
+
+
+def test_mcp_serve_is_never_installed_automatically(tmp_path):
+    """MCP clients live outside Synapse, so no home shows the feature in use: hint only, no install."""
+    installs = []
+    home = _home(tmp_path, config="mcp_servers:\n  synapse:\n    command: synapse\n    args: [mcp, serve]\n")
+    assert lcm.migrate_home(home, install=lambda name: installs.append(name) or {"ok": True},
+                            say=lambda _m: None) == []
+    assert installs == []
+
+
+_LANGFUSE_KEYS_ENV = "SYNAPSE_LANGFUSE_PUBLIC_KEY=pk-lf-x\nSYNAPSE_LANGFUSE_SECRET_KEY=sk-lf-x\n"
+
+
+@pytest.mark.parametrize(("config", "managed", "in_use"), [
+    ("plugins:\n  enabled: [observability/langfuse]\n", "", True),
+    ("plugins:\n  enabled: [langfuse]\n", "", True),                   # legacy bare name the loader accepted
+    ("plugins:\n  enabled: [observability/langfuse]\n  disabled: [langfuse]\n", "", False),  # disabled wins
+    ("plugins:\n  enabled: [other]\n", "", False),
+    ("", "", False),                                                   # keys alone: it was opt-in
+    ("", "plugins:\n  enabled: [observability/langfuse]\n", True),     # an administrator's pinned list
+])
+def test_langfuse_in_use_is_the_bundled_plugin_enabled(tmp_path, monkeypatch, config, managed, in_use):
+    home = _home(tmp_path, env=_LANGFUSE_KEYS_ENV, config=config)
+    managed_dir = tmp_path / "managed"
+    managed_dir.mkdir()
+    if managed:
+        (managed_dir / "config.yaml").write_text(managed, encoding="utf-8")
+    monkeypatch.setenv("SYNAPSE_MANAGED_DIR", str(managed_dir))
+    assert lcm.langfuse_in_use(home) is in_use
+
+
+def test_old_langfuse_plugin_key_keeps_naming_the_catalog_plugin(tmp_path, monkeypatch):
+    """`observability/langfuse` (every pre-move doc, an administrator's pinned list) names the install
+    while the plugin is absent, and selects/resolves the installed plugin once it is there."""
+    from synapse_cli.plugins_cmd import _find_plugin_entry, _unknown_plugin_message
+    from synapse_cli.plugins_discovery import IN_BOTH_LISTS, gate_manifest
+    from synapse_cli.plugins_manifest import PluginManifest
+    home = _home(tmp_path)
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
+    for name in ("observability/langfuse", "langfuse"):
+        message = _unknown_plugin_message(name)
+        assert "moved out of core into the 'langfuse' plugin" in message
+        assert "synapse plugins install langfuse" in message
+    assert "moved out of core" not in _unknown_plugin_message("nonexistent")
+
+    plugin_dir = home / "plugins" / "langfuse"
+    plugin_dir.mkdir(parents=True)
+    (plugin_dir / "plugin.yaml").write_text("name: langfuse\nversion: 2.0.0\n", encoding="utf-8")
+    (plugin_dir / "__init__.py").write_text("def register(ctx):\n    pass\n", encoding="utf-8")
+    assert _find_plugin_entry("observability/langfuse")[5] == "langfuse"
+    manifest = PluginManifest(name="langfuse", source="user", path=str(plugin_dir), key="langfuse")
+    assert gate_manifest(manifest, set(), {"observability/langfuse"}).action == "load"
+    # The old key in plugins.disabled still names the plugin, so with the new key enabled both lists do.
+    assert gate_manifest(manifest, {"observability/langfuse"}, {"langfuse"}).error == IN_BOTH_LISTS
+    assert gate_manifest(manifest, {"observability/langfuse"}, None).error == "disabled via config"
+
+
+@pytest.mark.parametrize("watched", [False, True], ids=["gateway-start", "watched-start"])
+def test_a_start_reports_a_row_once_when_its_pass_repeats(tmp_path, monkeypatch, caplog, watched):
+    """A catalog miss stamps the row's failure marker, which changes the settings fingerprint, so the start
+    makes a second pass. That pass must not report the same row again: one line in the log and one for the user."""
+    import logging
+    import synapse_cli.memory_provider_migration as mpm
+    import pm.install
+    home = _home(tmp_path, env="HASS_TOKEN=abc\n")
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
+    monkeypatch.setattr(pm.install, "lazy_installs_allowed", lambda: True)
+    monkeypatch.setattr(mpm, "catalog_source", lambda name: None)
+    said = []
+    with caplog.at_level(logging.WARNING, logger=lcm.__name__):
+        assert lcm.recover_at_startup(say=said.append if watched else None, gateway_start=True) == []
+    told = said if watched else lcm_notices._claim_notices(home)
+    assert len(told) == 1 and "cannot find in the plugin catalog" in told[0]
+    assert len([r for r in caplog.records if "cannot find in the plugin catalog" in r.getMessage()]) == 1

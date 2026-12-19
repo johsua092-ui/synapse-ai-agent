@@ -77,12 +77,12 @@ def _build_nested_arch_bundle(
             f'<?xml version="1.0" encoding="utf-8"?>\n'
             f'<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"{ns_decl}{ign_attr}>\n'
             f'  <Identity Name="{identity}" Publisher="{publisher}" Version="{version}" ProcessorArchitecture="{arch}" />\n'
-            f'  <Properties><DisplayName>Hermes</DisplayName>{auto_upd}\n  </Properties>\n'
+            f'  <Properties><DisplayName>Synapse</DisplayName>{auto_upd}\n  </Properties>\n'
             f'</Package>\n',
         )
         if feed_uri:
             on_launch = '<UpdateSettings><OnLaunch HoursBetweenUpdateChecks="12" /></UpdateSettings>' if include_on_launch else ""
-            target_bundle_uri = bundle_uri or f'{feed_uri.rsplit("/", 1)[0]}/HermesBundled-{version}-win.msixbundle'
+            target_bundle_uri = bundle_uri or f'{feed_uri.rsplit("/", 1)[0]}/SynapseBundled-{version}-win.msixbundle'
             msix.writestr(
                 "app/resources/Update.appinstaller",
                 f'<?xml version="1.0" encoding="utf-8"?>\n'
@@ -92,7 +92,7 @@ def _build_nested_arch_bundle(
                 f'</AppInstaller>\n',
             )
 
-    manifest_msix = inner_manifest_filename or f"HermesBundled-win-{arch}.msix"
+    manifest_msix = inner_manifest_filename or f"SynapseBundled-win-{arch}.msix"
     zip_msix = inner_zip_member or manifest_msix
     bundle_manifest = (
         f'<Bundle><Identity Name="{identity}" Publisher="{publisher}" Version="{version}"/>'
@@ -106,11 +106,11 @@ def _build_nested_arch_bundle(
 
 def test_sideload_autoupdate_inspection_strict_namespace_ignorable_and_uri_checks(tmp_path: Path):
     stable_feed = "https://cdn.example/releases/win32/stable/stable.appinstaller"
-    stable_bundle_uri = "https://cdn.example/releases/tag/rc.1-v1.2.4/HermesBundled-2026.7988.2224.0-win.msixbundle"
+    stable_bundle_uri = "https://cdn.example/releases/tag/rc.1-v1.2.4/SynapseBundled-2026.7988.2224.0-win.msixbundle"
     canary_feed = "https://cdn.example/releases/win32/canary/canary.appinstaller"
-    canary_bundle_uri = "https://cdn.example/releases/win32/canary/HermesBundled-26.1130.14.414-win.msixbundle"
+    canary_bundle_uri = "https://cdn.example/releases/win32/canary/SynapseBundled-26.1130.14.414-win.msixbundle"
     common = dict(
-        identity="NousResearch.HermesBundled",
+        identity="NousResearch.SynapseBundled",
         publisher="CN=Test",
         version="2026.7988.2224.0",
         arch="x64",
@@ -145,20 +145,20 @@ def test_sideload_autoupdate_inspection_strict_namespace_ignorable_and_uri_check
     good_canary = tmp_path / "good-canary-arm64.msixbundle"
     _build_nested_arch_bundle(
         good_canary,
-        identity="NousResearch.HermesBundledCanary",
+        identity="NousResearch.SynapseBundledCanary",
         publisher="CN=Test",
         version="26.1130.14.414",
         arch="arm64",
         feed_uri=canary_feed,
         bundle_uri=canary_bundle_uri,
-        inner_manifest_filename="HermesBundled-0.23.5+canary.20261130T140414Z-win-arm64.msix",
-        inner_zip_member="HermesBundled-0.23.5%2Bcanary.20261130T140414Z-win-arm64.msix",
+        inner_manifest_filename="SynapseBundled-0.23.5+canary.20261130T140414Z-win-arm64.msix",
+        inner_zip_member="SynapseBundled-0.23.5%2Bcanary.20261130T140414Z-win-arm64.msix",
     )
     assert _carries(
         good_canary,
         expected_feed_uri=canary_feed,
         expected_bundle_uri=canary_bundle_uri,
-        expected_identity="NousResearch.HermesBundledCanary",
+        expected_identity="NousResearch.SynapseBundledCanary",
         expected_publisher="CN=Test",
         expected_version="26.1130.14.414",
         expected_arch="arm64",
@@ -202,7 +202,7 @@ def test_sideload_autoupdate_inspection_strict_namespace_ignorable_and_uri_check
         wrong_bundle_uri,
         **common,
         feed_uri=stable_feed,
-        bundle_uri="https://cdn.example/releases/win32/canary/HermesBundled-2026.7988.2224.0-win.msixbundle",
+        bundle_uri="https://cdn.example/releases/win32/canary/SynapseBundled-2026.7988.2224.0-win.msixbundle",
     )
     assert _carries(wrong_bundle_uri, **check_kwargs) is False
 
@@ -325,9 +325,9 @@ def _run_assemble(case_dir: Path, *, tag: str, archive: str, win_ver: str, feed_
     from scripts.releases import handoff
 
     commit = "a" * 40
-    identity = "NousResearch.HermesBundled"
+    identity = "NousResearch.SynapseBundled"
     publisher = "CN=Test"
-    universal_name = f"HermesBundled-{win_ver}-win.msixbundle"
+    universal_name = f"SynapseBundled-{win_ver}-win.msixbundle"
     case_dir.mkdir(parents=True, exist_ok=True)
     win_files: list[dict] = []
     uni = case_dir / universal_name
@@ -335,7 +335,7 @@ def _run_assemble(case_dir: Path, *, tag: str, archive: str, win_ver: str, feed_
     win_files.append({"path": universal_name, "size": uni.stat().st_size, "sha256": hashlib.sha256(uni.read_bytes()).hexdigest()})
 
     for arch in ("x64", "arm64"):
-        fname = f"HermesBundled-1.2.4-win-{arch}.msixbundle"
+        fname = f"SynapseBundled-1.2.4-win-{arch}.msixbundle"
         raw = _build_nested_arch_bundle(
             case_dir / fname,
             identity=identity,
@@ -357,7 +357,7 @@ def _run_assemble(case_dir: Path, *, tag: str, archive: str, win_ver: str, feed_
             "publisher": publisher,
             "version": win_ver,
             "executableVersion": win_ver,
-            "applicationId": "HermesAgent",
+            "applicationId": "SynapseAgent",
             "filename": universal_name,
         }).encode("utf-8")
         (case_dir / meta_name).write_bytes(meta_bytes)
@@ -415,11 +415,11 @@ def test_assemble_records_windows_autoupdate_only_when_both_arches_pass_without_
     public_base = "https://cdn.example"
     if channel == "stable":
         tag, archive, win_ver = "v1.2.4", "rc.1-v1.2.4", "2026.7937.1200.0"
-        bundle_uri = f"{public_base}/releases/tag/{archive}/HermesBundled-{win_ver}-win.msixbundle"
+        bundle_uri = f"{public_base}/releases/tag/{archive}/SynapseBundled-{win_ver}-win.msixbundle"
     else:  # A canary's archive is its tag, and its feed serves the bundle from the channel prefix.
         tag = archive = "canary.20261130T140414Z-v1.2.4"
         win_ver = canary_windows_version(tag)
-        bundle_uri = f"{public_base}/releases/win32/canary/HermesBundled-{win_ver}-win.msixbundle"
+        bundle_uri = f"{public_base}/releases/win32/canary/SynapseBundled-{win_ver}-win.msixbundle"
     claim = dict(
         tag=tag,
         archive=archive,
@@ -436,8 +436,8 @@ def test_assemble_records_windows_autoupdate_only_when_both_arches_pass_without_
         "channel": channel,
         "version": win_ver,
         "digests": {
-            "x64": by_name["HermesBundled-1.2.4-win-x64.msixbundle"]["sha256"],
-            "arm64": by_name["HermesBundled-1.2.4-win-arm64.msixbundle"]["sha256"],
+            "x64": by_name["SynapseBundled-1.2.4-win-x64.msixbundle"]["sha256"],
+            "arm64": by_name["SynapseBundled-1.2.4-win-arm64.msixbundle"]["sha256"],
         },
     }
     if channel == "stable":  # The stable download page is the surface PR 8b promotes; recording must not change it.
@@ -466,7 +466,7 @@ def test_assemble_trusts_verdict_facts_only_for_the_receipted_bundle_bytes(tmp_p
     manifest = _run_assemble(
         tmp_path / "case", tag="v1.2.4", archive=archive, win_ver=win_ver,
         feed_uri="https://cdn.example/releases/win32/stable/stable.appinstaller",
-        bundle_uri=f"https://cdn.example/releases/tag/{archive}/HermesBundled-{win_ver}-win.msixbundle",
+        bundle_uri=f"https://cdn.example/releases/tag/{archive}/SynapseBundled-{win_ver}-win.msixbundle",
         edit_verdict=edit,
     )
     assert "windowsAutoUpdate" not in manifest
@@ -483,7 +483,7 @@ def test_assemble_gives_a_commit_claim_no_windows_autoupdate_record(tmp_path: Pa
     monkeypatch.setattr(r2, "put", lambda *, tag, key, file, **kwargs: None)
     tag = "commit.20261130T120000Z-v1.2.4"
     win_ver = release_windows_version(tag, None)
-    universal = f"HermesBundled-{win_ver}-win.msixbundle"
+    universal = f"SynapseBundled-{win_ver}-win.msixbundle"
     manifest = _run_assemble(
         tmp_path / "commit-claim",
         tag=tag,
@@ -526,7 +526,7 @@ def _stage_universal_with_the_workflow_step(tmp_path: Path, server, base: str, *
         if "scripts.releases.handoff stage" in step.get("run", "")
     )
     staged = shell_step(tmp_path, server, "", "", dict(
-        HERMES_BUILD_COMMIT=build_commit, HERMES_PAYLOAD_TAG=tag, HERMES_ARCHIVE_TAG=archive,
+        SYNAPSE_BUILD_COMMIT=build_commit, SYNAPSE_PAYLOAD_TAG=tag, SYNAPSE_ARCHIVE_TAG=archive,
         RELEASE_COMMIT=RECEIPT_COMMIT, CLOUDFLARE_R2_PUBLIC_URL=base,
     ), script=bundle_stage["run"])
     receipt = server.store.get(f"releases/tag/{archive}/handoff-windows-universal.json")

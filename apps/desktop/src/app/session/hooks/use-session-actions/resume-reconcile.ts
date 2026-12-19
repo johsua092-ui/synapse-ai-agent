@@ -13,7 +13,7 @@
  */
 
 import { type ChatMessage, rearmRunningToolTail, toChatMessages } from '@/lib/chat-messages'
-import type { SessionMessage, SessionResumeResult } from '@/types/hermes'
+import type { SessionMessage, SessionResumeResult } from '@/types/synapse'
 
 import { reconcilePersistedLiveTurn } from './persisted-live-turn'
 import { turnSettledSince } from './settled-turns'

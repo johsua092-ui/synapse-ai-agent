@@ -1,5 +1,5 @@
 /**
- * Shared HTTP transport policy for the Electron main process's Hermes REST
+ * Shared HTTP transport policy for the Electron main process's Synapse REST
  * helpers (fetchJson / fetchPublicJson / downloadViaTokenToFile).
  *
  * Two concerns live here so they can be unit-tested without Electron:
@@ -246,7 +246,7 @@ function withRequestDeadline<T>(
     // Worded "connecting" on purpose: isCloudColdStart reads this exact prefix
     // off the IPC-crossed message to park a sleeping Cloud machine instead of
     // reporting a failed dial (cloud-cold-start.ts).
-    const error = new Error(`Timed out connecting to Hermes backend after ${timeoutMs}ms`)
+    const error = new Error(`Timed out connecting to Synapse backend after ${timeoutMs}ms`)
 
     req.destroy(error)
     fail(error)
@@ -332,7 +332,7 @@ function htmlResponseError(url: string, statusCode: unknown, location?: unknown)
   }
 
   return new Error(
-    `Expected JSON from ${url} but got HTML (status ${statusCode}). The endpoint is likely missing on the Hermes backend.`
+    `Expected JSON from ${url} but got HTML (status ${statusCode}). The endpoint is likely missing on the Synapse backend.`
   )
 }
 

@@ -67,7 +67,7 @@ def _fast_retry_backoff(request, monkeypatch):
 
 @pytest.fixture
 def fake_pool_store(monkeypatch):
-    """Stand in for ``~/.hermes/auth.json`` so separate CredentialPool instances (separate processes in
+    """Stand in for ``~/.synapse/auth.json`` so separate CredentialPool instances (separate processes in
     production) see each other's persisted writes without touching the real filesystem."""
     store: dict[str, list] = {}
 

@@ -10,21 +10,21 @@ from pathlib import Path
 import pytest
 
 from gateway.platforms._shared import bridged_env_digest
-from tests.fixtures.child_env import hermes_child_env
+from tests.fixtures.child_env import synapse_child_env
 
 
 _BOOT = """
 import json, os, sys
 from pathlib import Path
 sys.path[:] = json.loads(sys.argv[2])
-from hermes_cli.env_loader import load_hermes_dotenv
+from synapse_cli.env_loader import load_synapse_dotenv
 from gateway.platforms import _shared
 from gateway.config_loader import load_yaml_layer
 home = Path(sys.argv[1])
-load_hermes_dotenv(hermes_home=home, load_external_secrets=False)
+load_synapse_dotenv(synapse_home=home, load_external_secrets=False)
 load_yaml_layer(home, {})
 print(json.dumps({'value': os.environ.get('TELEGRAM_REACTIONS'),
-                  'marker': os.environ.get('HERMES_BRIDGED_TELEGRAM_REACTIONS'),
+                  'marker': os.environ.get('SYNAPSE_BRIDGED_TELEGRAM_REACTIONS'),
                   'module': _shared.__file__}))
 """
 
@@ -33,18 +33,18 @@ _CHAIN = """
 import json, os, subprocess, sys
 from pathlib import Path
 sys.path[:] = json.loads(sys.argv[2])
-from hermes_cli.env_loader import load_hermes_dotenv
+from synapse_cli.env_loader import load_synapse_dotenv
 from gateway.config_loader import load_yaml_layer
 from terminal_backends.local import served_profile_child_env
 home = Path(sys.argv[1])
-load_hermes_dotenv(hermes_home=home, load_external_secrets=False)
+load_synapse_dotenv(synapse_home=home, load_external_secrets=False)
 load_yaml_layer(home, {})
-first = {key: os.environ.get(key) for key in ('TELEGRAM_REACTIONS', 'HERMES_BRIDGED_TELEGRAM_REACTIONS')}
+first = {key: os.environ.get(key) for key in ('TELEGRAM_REACTIONS', 'SYNAPSE_BRIDGED_TELEGRAM_REACTIONS')}
 (home / 'config.yaml').write_text(sys.argv[3], encoding='utf-8')
 if sys.argv[4] == 'dotenv':
     (home / '.env').write_text('TELEGRAM_REACTIONS=false\\n', encoding='utf-8')
 elif sys.argv[4] == 'shell':
-    os.environ.pop('HERMES_BRIDGED_TELEGRAM_REACTIONS', None)
+    os.environ.pop('SYNAPSE_BRIDGED_TELEGRAM_REACTIONS', None)
 # Match spawn_unmanaged_gateway's builder arguments, including the target secret overlay.
 child_env = served_profile_child_env(base=dict(os.environ), target_home=home, inherit_credentials=True)
 child = subprocess.run([sys.executable, '-c', sys.argv[5], str(home), json.dumps(sys.path)],
@@ -80,13 +80,13 @@ def test_fresh_process_refreshes_only_bridge_owned_values(tmp_path, source):
     home.mkdir()
     config = home / "config.yaml"
     config.write_text("telegram:\n  reactions: false\n", encoding="utf-8")
-    env = hermes_child_env(lambda key: not key.startswith(("HERMES_", "TELEGRAM_", "DISCORD_")))
-    env.update({key: str(home) for key in ("HERMES_HOME", "HOME", "USERPROFILE", "TMP", "TEMP", "TMPDIR")})
+    env = synapse_child_env(lambda key: not key.startswith(("SYNAPSE_", "TELEGRAM_", "DISCORD_")))
+    env.update({key: str(home) for key in ("SYNAPSE_HOME", "HOME", "USERPROFILE", "TMP", "TEMP", "TMPDIR")})
     first = _boot(home, env)
     assert first["value"] == "false"
     env["TELEGRAM_REACTIONS"] = first["value"]
     if source != "shell" and first["marker"] is not None:
-        env["HERMES_BRIDGED_TELEGRAM_REACTIONS"] = first["marker"]
+        env["SYNAPSE_BRIDGED_TELEGRAM_REACTIONS"] = first["marker"]
     if source == "dotenv":
         (home / ".env").write_text("TELEGRAM_REACTIONS=false\n", encoding="utf-8")
     config.write_text("telegram:\n  reactions: true\n", encoding="utf-8")
@@ -105,13 +105,13 @@ def test_fresh_process_retracts_inherited_value_when_yaml_key_is_removed(tmp_pat
     home.mkdir()
     config = home / "config.yaml"
     config.write_text("telegram:\n  reactions: false\n", encoding="utf-8")
-    env = hermes_child_env(lambda key: not key.startswith(("HERMES_", "TELEGRAM_", "DISCORD_")))
-    env.update({key: str(home) for key in ("HERMES_HOME", "HOME", "USERPROFILE", "TMP", "TEMP", "TMPDIR")})
+    env = synapse_child_env(lambda key: not key.startswith(("SYNAPSE_", "TELEGRAM_", "DISCORD_")))
+    env.update({key: str(home) for key in ("SYNAPSE_HOME", "HOME", "USERPROFILE", "TMP", "TEMP", "TMPDIR")})
     first = _boot(home, env)
     assert first["value"] == "false"
     assert first["marker"] == bridged_env_digest("false")
     env["TELEGRAM_REACTIONS"] = first["value"]
-    env["HERMES_BRIDGED_TELEGRAM_REACTIONS"] = first["marker"]
+    env["SYNAPSE_BRIDGED_TELEGRAM_REACTIONS"] = first["marker"]
     config.write_text(replacement, encoding="utf-8")
 
     second = _boot(home, env)
@@ -126,12 +126,12 @@ def test_real_child_env_builder_preserves_refresh_retraction_and_operator_preced
     home = tmp_path / "profile"
     home.mkdir()
     (home / "config.yaml").write_text("telegram:\n  reactions: false\n", encoding="utf-8")
-    env = hermes_child_env(lambda key: not key.startswith(("HERMES_", "TELEGRAM_", "DISCORD_")))
-    env.update({key: str(home) for key in ("HERMES_HOME", "HOME", "USERPROFILE", "TMP", "TEMP", "TMPDIR")})
+    env = synapse_child_env(lambda key: not key.startswith(("SYNAPSE_", "TELEGRAM_", "DISCORD_")))
+    env.update({key: str(home) for key in ("SYNAPSE_HOME", "HOME", "USERPROFILE", "TMP", "TEMP", "TMPDIR")})
 
     observed = _boot(home, env, replacement=replacement, source=source)
 
-    assert observed["first"] == {"TELEGRAM_REACTIONS": "false", "HERMES_BRIDGED_TELEGRAM_REACTIONS": bridged_env_digest("false")}
+    assert observed["first"] == {"TELEGRAM_REACTIONS": "false", "SYNAPSE_BRIDGED_TELEGRAM_REACTIONS": bridged_env_digest("false")}
     assert Path(observed["builder_module"]).resolve() == (
         Path(__file__).resolve().parents[2] / "terminal_backends/local.py"
     )

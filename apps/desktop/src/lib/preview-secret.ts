@@ -63,7 +63,7 @@ export function secretKit(): SecretKit {
     }
 
     const store = view as unknown as Record<symbol, unknown>
-    const key = Symbol.for('hermes.preview.password-boxes')
+    const key = Symbol.for('synapse.preview.password-boxes')
 
     try {
       const found = store[key]

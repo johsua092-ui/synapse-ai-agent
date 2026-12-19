@@ -36,7 +36,7 @@ import {
 } from './machine-version-copy'
 import { Pill } from './primitives'
 
-/** "v1.0.3", "v1.0.3 · Updated by Hermes Cloud", or the honest checking/unknown state. */
+/** "v1.0.3", "v1.0.3 · Updated by Synapse Cloud", or the honest checking/unknown state. */
 export function machineVersionLine(version: MachineVersion | undefined, copy: MachineVersionCopy): string {
   if (!version || version.state === 'checking') {
     return copy.checking
@@ -53,7 +53,7 @@ export function machineVersionLine(version: MachineVersion | undefined, copy: Ma
 
 /** The waiting update, naming both ends when the machine's backend names its target. */
 export function machineUpdateBadge(version: MachineVersion | undefined, copy: MachineVersionCopy): null | string {
-  // Hermes Cloud replaces its machines' images itself: nothing waits on the user there.
+  // Synapse Cloud replaces its machines' images itself: nothing waits on the user there.
   if (version?.state !== 'known' || !version.behind || version.cloud) {
     return null
   }
@@ -175,7 +175,7 @@ export async function updateMachine(
     return
   }
 
-  const bridge = window.hermesDesktop?.connections
+  const bridge = window.synapseDesktop?.connections
 
   if (!bridge?.updateAll) {
     return
@@ -210,7 +210,7 @@ export async function updateMachine(
 
 /**
  * Update all: ask every machine for its version right before the confirm draws, then update only
- * the ones behind (Hermes Cloud updates its own); each result lands as its own toast so one dead
+ * the ones behind (Synapse Cloud updates its own); each result lands as its own toast so one dead
  * box doesn't hide the others. The plan the dialog names is the plan Electron runs: each listed id
  * rides with the endpoint it led to when the dialog drew, so a machine added meanwhile is not in it
  * and a listed id pointed elsewhere meanwhile is refused. Settings ▸ Machines and About & Updates
@@ -222,7 +222,7 @@ export function useUpdateAllMachines(connections: readonly DesktopRegistryConnec
   const versionCopy = useMachineVersionCopy()
   const redesign = usePortalShell()
   const [busy, setBusy] = useState(false)
-  const updateAll = window.hermesDesktop?.connections?.updateAll
+  const updateAll = window.synapseDesktop?.connections?.updateAll
 
   const run = useCallback(async () => {
     if (!updateAll) {

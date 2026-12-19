@@ -7,7 +7,7 @@
  * This drives the real dialog and the real hook together.
  */
 
-import type * as HermesSdk from '@hermes/plugin-sdk'
+import type * as SynapseSdk from '@synapse/plugin-sdk'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
@@ -15,9 +15,9 @@ import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import { $apiRequestScope } from '@/api/client'
 import { I18nProvider } from '@/i18n'
 import { registerPluginLocales } from '@/i18n/plugin-i18n'
-import { $botMeta } from '@/plugins/hermes-bots/data'
-import { EditProfileDialog } from '@/plugins/hermes-bots/edit-profile-dialog'
-import { BOTS_LOCALES } from '@/plugins/hermes-bots/i18n'
+import { $botMeta } from '@/plugins/synapse-bots/data'
+import { EditProfileDialog } from '@/plugins/synapse-bots/edit-profile-dialog'
+import { BOTS_LOCALES } from '@/plugins/synapse-bots/i18n'
 import { $fleetRoster } from '@/store/fleet-roster'
 import { $profiles } from '@/store/profile'
 
@@ -44,7 +44,7 @@ function configureNames(params: Record<string, unknown>) {
     return { applied: { ui_meta: false } }
   }
 
-  const meta = (params.ui_meta as Record<string, Record<string, unknown>> | undefined)?.['hermes-bots'] || {}
+  const meta = (params.ui_meta as Record<string, Record<string, unknown>> | undefined)?.['synapse-bots'] || {}
   entry.title = String(meta.title ?? entry.title)
   entry.revision += 1
 
@@ -55,14 +55,14 @@ function listNames() {
   return {
     profiles: [...server.profiles].map(([name, profile]) => ({
       name,
-      ui_meta: profile.title ? { 'hermes-bots': { title: profile.title } } : {},
-      ui_meta_revisions: { 'hermes-bots': profile.revision }
+      ui_meta: profile.title ? { 'synapse-bots': { title: profile.title } } : {},
+      ui_meta_revisions: { 'synapse-bots': profile.revision }
     }))
   }
 }
 
-vi.mock('@hermes/plugin-sdk', async importOriginal => {
-  const sdk = await importOriginal<typeof HermesSdk>()
+vi.mock('@synapse/plugin-sdk', async importOriginal => {
+  const sdk = await importOriginal<typeof SynapseSdk>()
 
   return {
     ...sdk,
@@ -98,7 +98,7 @@ function SessionsSidebarProbe() {
 let dispose: (() => void) | undefined
 
 function mount(profile: string) {
-  dispose = registerPluginLocales('hermes-bots', BOTS_LOCALES)
+  dispose = registerPluginLocales('synapse-bots', BOTS_LOCALES)
 
   return render(
     <I18nProvider configClient={null} initialLocale="en">
@@ -140,7 +140,7 @@ afterEach(() => {
 })
 
 it.each([
-  ['default', 'Hermes', 'Nova'],
+  ['default', 'Synapse', 'Nova'],
   ['research', 'research', 'Research Buddy']
 ])('edits %s from the sessions sidebar and shows the new name on Save', async (profile, before, after) => {
   server.profiles.set(profile, { revision: 0, title: '' })
@@ -163,7 +163,7 @@ it.each([
 
   // Persisted, not just painted: the backend holds the new title.
   const configure = mocks.configure.at(-1)
-  expect(configure).toMatchObject({ name: profile, ui_meta: { 'hermes-bots': { title: after } } })
+  expect(configure).toMatchObject({ name: profile, ui_meta: { 'synapse-bots': { title: after } } })
   expect(server.profiles.get(profile)?.title).toBe(after)
 })
 

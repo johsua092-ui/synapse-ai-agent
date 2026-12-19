@@ -1,6 +1,6 @@
 """Routing/authorization invariants for a multiplexed gateway (#104933, #103717).
 
-Every test builds a bare ``GatewayRunner`` with stub adapters against a temp ``HERMES_HOME`` and
+Every test builds a bare ``GatewayRunner`` with stub adapters against a temp ``SYNAPSE_HOME`` and
 exercises the real resolvers (no patched predicates).
 """
 
@@ -45,7 +45,7 @@ def mux(tmp_path, monkeypatch):
     (home / ".env").write_text("TELEGRAM_ALLOWED_USERS=777\n")
     (home / "profiles" / "team_b" / ".env").write_text("TELEGRAM_ALLOWED_USERS=72719239\n")
     (home / "profiles" / "ops" / ".env").write_text("")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     for key in ("TELEGRAM_ALLOWED_USERS", "GATEWAY_ALLOW_ALL_USERS", "GATEWAY_ALLOWED_USERS"):
         monkeypatch.delenv(key, raising=False)
     prev = secret_scope.is_multiplex_active()
@@ -65,9 +65,9 @@ def mux(tmp_path, monkeypatch):
     runner.adapters = {Platform.TELEGRAM: primary}
     runner._profile_adapters = {"team_b": {Platform.TELEGRAM: team_b}, "ops": {}}
     served = [("default", home), ("ops", home / "profiles" / "ops"), ("team_b", home / "profiles" / "team_b")]
-    with patch("hermes_cli.profiles.profiles_to_serve", return_value=served), \
-            patch("hermes_cli.profiles.get_profile_dir", side_effect=lambda n: home / "profiles" / n), \
-            patch("hermes_cli.profiles.profile_exists", return_value=True):
+    with patch("synapse_cli.profiles.profiles_to_serve", return_value=served), \
+            patch("synapse_cli.profiles.get_profile_dir", side_effect=lambda n: home / "profiles" / n), \
+            patch("synapse_cli.profiles.profile_exists", return_value=True):
         yield SimpleNamespace(runner=runner, home=home, primary=primary, team_b=team_b)
     secret_scope.set_multiplex_active(prev)
 
@@ -170,7 +170,7 @@ def test_raw_api_server_child_notice_follows_the_served_profile_policy(
     home = tmp_path / "home"
     served = home / "profiles" / "builder"
     served.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     policy = "delegation:\n  surface_child_process_notifications: {}\ndisplay:\n  background_process_notifications: all\n"
     (home / "config.yaml").write_text(policy.format(str(launch_policy).lower()))
     (served / "config.yaml").write_text(policy.format(str(served_policy).lower()))
@@ -242,7 +242,7 @@ def test_sender_authorization_never_waits_for_another_profiles_vault_pull(mux, t
     """#152902: team_b's sender check enters team_b's scope on the event loop while another profile's
     secret-source pull is in flight; it must finish without waiting for that pull."""
     from agent.secret_sources import registry
-    from hermes_cli import env_loader
+    from synapse_cli import env_loader
 
     vault = tmp_path / "vault_home"
     vault.mkdir()
@@ -280,7 +280,7 @@ def _vault_allowlist(mux, monkeypatch):
     """team_b's allowlist comes only from its secret source, which prints ``allow.txt`` (an operator edits
     it, then a reload re-pulls) after ``delay.txt`` seconds; every pull records its thread."""
     from agent.secret_sources import registry
-    from hermes_cli import env_loader
+    from synapse_cli import env_loader
 
     team_b = mux.home / "profiles" / "team_b"
     (team_b / "allow.txt").write_text("TELEGRAM_ALLOWED_USERS=99\n")
@@ -305,7 +305,7 @@ def _vault_allowlist(mux, monkeypatch):
 def test_platform_event_on_a_cold_profile_waits_off_loop_and_is_delivered(mux, monkeypatch):
     """#152902: the secondary platform-event wrapper on a cold profile pulls its secret source off the
     loop, then authorizes the vault-allowlisted sender and dispatches the hook (never on-loop, never dropped)."""
-    from hermes_cli import lifecycle
+    from synapse_cli import lifecycle
 
     _, source, pulls = _vault_allowlist(mux, monkeypatch)
     delivered = []
@@ -338,8 +338,8 @@ def test_sender_checks_never_deny_on_pending_policy_and_only_unawaited_entries_s
 
     from gateway import profile_scope_prefetch as prefetch
     from gateway.platforms.helpers import authorization_ready
-    from hermes_cli import env_loader
-    from hermes_cli.profile_env import invalidate_env_file_cache
+    from synapse_cli import env_loader
+    from synapse_cli.profile_env import invalidate_env_file_cache
 
     from tests.waiting import async_wait_until
 
@@ -459,9 +459,9 @@ def test_off_loop_refresh_config_backend_unavailable_does_not_crash_loop_and_cle
     """ConfigBackendUnavailable (a SystemExit) in a background refresh must neither terminate the
     shared gateway event loop nor leave a stale fallback policy cached forever."""
     from gateway import profile_scope_prefetch as prefetch
-    from hermes_cli import env_loader
-    from hermes_cli.config_backend import ConfigBackendUnavailable
-    from hermes_constants import hermes_home_key
+    from synapse_cli import env_loader
+    from synapse_cli.config_backend import ConfigBackendUnavailable
+    from synapse_constants import synapse_home_key
 
     team_b, _source, _pulls = _vault_allowlist(mux, monkeypatch)
 
@@ -477,7 +477,7 @@ def test_off_loop_refresh_config_backend_unavailable_does_not_crash_loop_and_cle
         monkeypatch.setattr(prefetch, "prepare_profile_scope", _boom)
         with prefetch.authorization_scope(team_b, hydrate_secrets=False):
             pass
-        task = prefetch._REFRESHING.get(hermes_home_key(team_b))
+        task = prefetch._REFRESHING.get(synapse_home_key(team_b))
         assert task is not None
         await asyncio.wait_for(task, timeout=5)
         # Event loop survived (SystemExit did not escape) and stale policy was cleared.
@@ -492,8 +492,8 @@ def test_async_auth_does_not_admit_on_stale_policy_when_preparation_fails(mux, m
     """When async preparation fails with ConfigBackendUnavailable, authorize_prepared clears
     _LAST_PREPARED and fails closed (returns False) without hydrating inline on the event loop."""
     from gateway import profile_scope_prefetch as prefetch
-    from hermes_cli import env_loader
-    from hermes_cli.config_backend import ConfigBackendUnavailable
+    from synapse_cli import env_loader
+    from synapse_cli.config_backend import ConfigBackendUnavailable
 
     team_b, source, _pulls = _vault_allowlist(mux, monkeypatch)
 

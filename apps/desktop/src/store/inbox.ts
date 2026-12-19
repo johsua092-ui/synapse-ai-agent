@@ -131,7 +131,7 @@ function announce(fresh: InboxItem[]): void {
   const body = single ? first.preview || translateNow('inbox.noPreview') : translateNow('inbox.newResultsBody')
 
   notify({ icon: 'inbox', kind: 'info', message: body, title })
-  // Global: a cron result belongs to no open chat. Fires only while Hermes is
+  // Global: a cron result belongs to no open chat. Fires only while Synapse is
   // in the background; a click lands on the Inbox page via the activate path.
   dispatchNativeNotification({
     activate: INBOX_ROUTE,

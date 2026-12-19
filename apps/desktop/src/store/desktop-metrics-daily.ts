@@ -1,4 +1,4 @@
-import { JsonRpcGatewayError, type SharedMetricsDesktopDailyParams } from '@hermes/shared'
+import { JsonRpcGatewayError, type SharedMetricsDesktopDailyParams } from '@synapse/shared'
 
 import type { SharedMetricsRequester } from './shared-metrics'
 

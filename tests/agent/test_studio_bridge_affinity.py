@@ -1,7 +1,7 @@
-"""Affinity contract on Hermes Studio's group-chat bridge shape (#96811).
+"""Affinity contract on Synapse Studio's group-chat bridge shape (#96811).
 
 Studio's group chat is the reproduction reported on #96811, and it reaches
-Hermes as a LIBRARY rather than through the gateway: its Python bridge
+Synapse as a LIBRARY rather than through the gateway: its Python bridge
 constructs ``AIAgent(...)`` directly with a fresh physical ``session_id`` for
 every reply, and only then persists the session row.
 
@@ -50,7 +50,7 @@ from tests.fixtures.storage_seed import seed_session
 # not match.  Keeping them different here is deliberate — the scope has to
 # resolve under the source the row actually landed on.
 BRIDGE_ROW_SOURCE = "api_server"
-BRIDGE_PLATFORM = "hermes_bridge"
+BRIDGE_PLATFORM = "synapse_bridge"
 
 ROOM = "room-7c1f"
 PROFILE = "default"

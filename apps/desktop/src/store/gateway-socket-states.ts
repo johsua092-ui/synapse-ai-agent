@@ -1,6 +1,6 @@
 import { atom } from 'nanostores'
 
-const SOCKET_STATES_KEY = Symbol.for('hermes.desktop.gatewaySocketStates')
+const SOCKET_STATES_KEY = Symbol.for('synapse.desktop.gatewaySocketStates')
 
 // Same dev-HMR rule as the gateway registry state: a re-evaluated module must hand back the SAME
 // atom, or existing subscribers are orphaned. Production has no `import.meta.hot`.

@@ -7,7 +7,7 @@ export const zhHantSessionCommands = {
   retryNothing: '沒有可重試的內容',
   retryUnsupported: '/retry：無法重試包含媒體或未知內容的訊息',
   busy: (command: string) =>
-    `會話忙碌中 — Hermes 仍在回覆。請先停止目前回覆（Stop 按鈕，或在終端機中按 Ctrl+C），然後再執行 /${command}。`,
+    `會話忙碌中 — Synapse 仍在回覆。請先停止目前回覆（Stop 按鈕，或在終端機中按 Ctrl+C），然後再執行 /${command}。`,
   titleSet: (title: string, queued: boolean) => `已設定工作階段標題：${title}${queued ? '（工作階段初始化後生效）' : ''}`,
   titleCleared: '已清除工作階段標題。',
   busyCompressing: (command: string) =>
@@ -23,5 +23,5 @@ export const zhHantSessionCommands = {
   queueEditKeptTitle: '排隊訊息未變更',
   queueEditKept: '在儲存編輯之前它已開始或被拒絕。編輯後的文字仍在輸入框中。',
   queueEditUnconfirmedTitle: '編輯未確認',
-  queueEditUnconfirmed: 'Hermes 無法確認你的編輯。再次儲存將重試同一編輯，不會重複排隊。'
+  queueEditUnconfirmed: 'Synapse 無法確認你的編輯。再次儲存將重試同一編輯，不會重複排隊。'
 }

@@ -25,7 +25,7 @@ import { I18nProvider } from '@/i18n'
 import { $shellChoice } from '@/store/shell-variant'
 
 document.documentElement.dataset.shell = 'portal'
-document.documentElement.dataset.hermesDesktopHost = 'browser'
+document.documentElement.dataset.synapseDesktopHost = 'browser'
 
 $shellChoice.set(true)
 

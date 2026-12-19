@@ -13,9 +13,9 @@ const identityModule = fileURLToPath(new URL('../../../apps/desktop/product-iden
 
 function admitChannelRequest(request, commit, tag) {
   if (tag || request?.commit !== commit) throw new Error('Channel request conflicts with commit or tag')
-  return channelBuildRequest({ ...process.env, HERMES_DESKTOP_VARIANT: 'bundled',
-    HERMES_BUILD_COMMIT: '', HERMES_PAYLOAD_TAG: '', HERMES_PAYLOAD_VERSION: '',
-    _HERMES_CHANNEL_REQUEST_JSON: JSON.stringify(request) })
+  return channelBuildRequest({ ...process.env, SYNAPSE_DESKTOP_VARIANT: 'bundled',
+    SYNAPSE_BUILD_COMMIT: '', SYNAPSE_PAYLOAD_TAG: '', SYNAPSE_PAYLOAD_VERSION: '',
+    _SYNAPSE_CHANNEL_REQUEST_JSON: JSON.stringify(request) })
 }
 
 export function bundleIdentity(commit, tag = '', channelRequest = null) {
@@ -31,8 +31,8 @@ export function bundleIdentity(commit, tag = '', channelRequest = null) {
   // mutating the driver's environment or returning a cached variant identity.
   const identity = JSON.parse(execFileSync(process.execPath, ['-e',
     'console.log(JSON.stringify(require(process.argv[1])))', identityModule], {
-    encoding: 'utf8', env: { ...process.env, HERMES_DESKTOP_VARIANT: 'bundled',
-      HERMES_PAYLOAD_TAG: tag, HERMES_BUILD_COMMIT: !tag || COMMIT_TAG_RE.test(tag) ? commit : '', _HERMES_CHANNEL_REQUEST_JSON: '' },
+    encoding: 'utf8', env: { ...process.env, SYNAPSE_DESKTOP_VARIANT: 'bundled',
+      SYNAPSE_PAYLOAD_TAG: tag, SYNAPSE_BUILD_COMMIT: !tag || COMMIT_TAG_RE.test(tag) ? commit : '', _SYNAPSE_CHANNEL_REQUEST_JSON: '' },
   }))
   return { appId: identity.appId, msixIdentity: identity.msixAppIdWithOrg,
     applicationId: identity.appNamePascal, publisher: OUT_OF_STORE_PUBLISHER }
@@ -187,14 +187,14 @@ export function verifyLinuxMetadata(desktopText, stamp, { commit, tag = '', chan
   if (entry.StartupWMClass !== expected.appId) throw new Error('Desktop StartupWMClass disagrees with product identity')
   if (entry['X-AppImage-Version'] !== version) throw new Error('X-AppImage-Version disagrees with stamp/tag')
   if (!/^AppRun(?:\s|$)/.test(entry.Exec || '')) throw new Error('Desktop Exec does not invoke AppRun')
-  const hermesCommand = stamp?.runtime?.commands?.hermes
-  if (typeof hermesCommand !== 'string' || !hermesCommand || hermesCommand.startsWith('/')
-      || hermesCommand.split('/').includes('..')) {
-    throw new Error('Invalid stamp.runtime.commands.hermes')
+  const synapseCommand = stamp?.runtime?.commands?.synapse
+  if (typeof synapseCommand !== 'string' || !synapseCommand || synapseCommand.startsWith('/')
+      || synapseCommand.split('/').includes('..')) {
+    throw new Error('Invalid stamp.runtime.commands.synapse')
   }
   const payloadKey = payloadCopyKey(stamp)
   if (!payloadKey) throw new Error('Install stamp cannot produce a stable AppImage payload copy key')
-  return { version, bundleIdentifier: expected.appId, cliName: path.posix.basename(hermesCommand), payloadKey }
+  return { version, bundleIdentifier: expected.appId, cliName: path.posix.basename(synapseCommand), payloadKey }
 }
 
 function verifyLinux(appimage, commit, tag, arch, channelRequest, stampOut) {
@@ -260,8 +260,8 @@ function main() {
     // Preserve the raw JSON for the protocol decoder's duplicate-key checks.
     const raw = fs.readFileSync(values['channel-request'], 'utf8')
     if (!raw) throw new Error('Empty channel request')
-    values.channelRequest = channelBuildRequest({ ...process.env, HERMES_DESKTOP_VARIANT: 'bundled',
-      HERMES_BUILD_COMMIT: '', HERMES_PAYLOAD_TAG: '', HERMES_PAYLOAD_VERSION: '', _HERMES_CHANNEL_REQUEST_JSON: raw })
+    values.channelRequest = channelBuildRequest({ ...process.env, SYNAPSE_DESKTOP_VARIANT: 'bundled',
+      SYNAPSE_BUILD_COMMIT: '', SYNAPSE_PAYLOAD_TAG: '', SYNAPSE_PAYLOAD_VERSION: '', _SYNAPSE_CHANNEL_REQUEST_JSON: raw })
   }
   const commands = {
     identity: () => bundleIdentity(values.commit, values.tag, values.channelRequest),

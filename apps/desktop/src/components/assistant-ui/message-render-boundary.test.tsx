@@ -330,7 +330,7 @@ describe('MessageRenderBoundary', () => {
   it('reports a row that first throws during a structural change once, and recovers on the next one', () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined)
     const reportRendererError = vi.fn()
-    vi.stubGlobal('hermesDesktop', { reportRendererError })
+    vi.stubGlobal('synapseDesktop', { reportRendererError })
 
     let failing = false
 

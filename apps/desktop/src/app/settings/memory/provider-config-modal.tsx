@@ -11,13 +11,13 @@ import {
   DialogHeader,
   DialogTitle
 } from '@/components/ui/dialog'
-import type { ProfileScope } from '@/hermes'
-import { saveMemoryProviderConfig } from '@/hermes'
+import type { ProfileScope } from '@/synapse'
+import { saveMemoryProviderConfig } from '@/synapse'
 import { ExternalLink, Loader2, Save, SlidersHorizontal } from '@/lib/icons'
 import { shellCopy } from '@/lib/shell-copy'
 import { notify, notifyError } from '@/store/notifications'
 import { $activeGatewayProfile } from '@/store/profile'
-import type { MemoryProviderConfig, MemoryProviderField } from '@/types/hermes'
+import type { MemoryProviderConfig, MemoryProviderField } from '@/types/synapse'
 
 import { ListRow } from '../primitives'
 
@@ -112,7 +112,7 @@ export function ProviderConfigModal({
               href={config.docs_url}
               onClick={event => {
                 event.preventDefault()
-                void window.hermesDesktop?.openExternal?.(config.docs_url)
+                void window.synapseDesktop?.openExternal?.(config.docs_url)
               }}
               rel="noreferrer"
               target="_blank"

@@ -15,7 +15,7 @@ export function fakeSsh(rules: any[] = []) {
       // use explicit SSH doubles to exercise live/uncertain transitions.
       const mutexWrapped = /setsid|nohup/.test(cmd) // spawn payloads run under the relaunch probe's marker gate
 
-      if (cmd.includes('.hermes-update-in-progress') && !mutexWrapped) {
+      if (cmd.includes('.synapse-update-in-progress') && !mutexWrapped) {
         return 'CLEAR'
       }
 

@@ -1,4 +1,4 @@
-import { LOCAL_CONNECTION_ID } from '@hermes/shared'
+import { LOCAL_CONNECTION_ID } from '@synapse/shared'
 import { useStore } from '@nanostores/react'
 import { useState } from 'react'
 
@@ -8,7 +8,7 @@ import { hostHas } from '@/lib/host-capabilities'
 import { $connectionsRegistry } from '@/store/connection-registry-state'
 import { $defaultProfileRoute, setDefaultProfile } from '@/store/default-profile'
 import { notify, notifyError } from '@/store/notifications'
-import type { ProfileInfo } from '@/types/hermes'
+import type { ProfileInfo } from '@/types/synapse'
 
 import { settingsScopeLabel } from '../settings/profile-scope'
 
@@ -60,7 +60,7 @@ export function useDefaultAgent(owner: AgentSettingsOwner, profile?: ProfileInfo
   const isDefault = useIsDefaultAgent(owner, profile)
 
   const canSetDefault =
-    Boolean(window.hermesDesktop?.profile?.setDefault) &&
+    Boolean(window.synapseDesktop?.profile?.setDefault) &&
     (!hostHas('servingOriginConnection') || !route.connectionId || route.connectionId === LOCAL_CONNECTION_ID)
 
   async function makeDefault() {

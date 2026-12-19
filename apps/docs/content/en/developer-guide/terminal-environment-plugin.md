@@ -1,12 +1,12 @@
 # Terminal Environment Provider Plugins
 
-Hermes runs shell commands through a pluggable set of **terminal backends**.
+Synapse runs shell commands through a pluggable set of **terminal backends**.
 The built-in backends (local, Docker, Modal, Daytona, Vercel Sandbox, SSH)
 live in the core repo under `terminal_backends/`. The official
-[Singularity/Apptainer plugin](https://github.com/NousResearch/hermes-official-plugins/tree/main/singularity)
+[Singularity/Apptainer plugin](https://github.com/NousResearch/synapse-official-plugins/tree/main/singularity)
 is a complete worked example of this page. Third-party
 sandbox vendors integrate as **plugins** instead — a standalone plugin repo
-installed under `~/.hermes/plugins/`, registering a backend the user selects
+installed under `~/.synapse/plugins/`, registering a backend the user selects
 exactly like a built-in one via `terminal.backend` in `config.yaml`.
 
 This page mirrors the [Browser Provider Plugins](./browser-provider-plugin.md)
@@ -19,9 +19,9 @@ A registered backend automatically participates in every core surface:
 | Surface | Driven by |
 |---|---|
 | Command dispatch (`terminal`, `execute_code`, file tools) | `create_environment()` |
-| `hermes setup` backend picker | `display_name`, `description`, `setup_instructions()`, `post_setup()` |
+| `synapse setup` backend picker | `display_name`, `description`, `setup_instructions()`, `post_setup()` |
 | Dashboard terminal-backend picker (probe status) | `probe()` |
-| `hermes status` / `hermes doctor` | `doctor_checks()` |
+| `synapse status` / `synapse doctor` | `doctor_checks()` |
 | System-prompt environment hints | `is_remote`, `env_description` |
 | Dangerous-command approval skipping | `skip_container_guards` |
 | Container path/cwd handling | `is_container` |
@@ -42,10 +42,10 @@ returns a `TerminalEnvironment`. Existing providers can keep their environments.
 
 - For a host sandbox, implement `HostSandbox.prefix(launch)`. Return a nonempty
   tuple of argv words to run before the host command, or raise to refuse the
-  launch. Hermes applies it to login shells, commands and long-lived services.
+  launch. Synapse applies it to login shells, commands and long-lived services.
   `launch.cwd` is the host spawn directory. When `launch.secret_handoff` is
   true, the launcher must preserve inherited descriptors through to Bash.
-  Hermes owns those pipes, shell snapshots, timeouts and process cleanup.
+  Synapse owns those pipes, shell snapshots, timeouts and process cleanup.
 - For Bash on a separate filesystem, implement `ScriptBackend.start(request)`.
   Run `request.script` as written, honor `login`, `timeout` and `stdin`, and
   return a `ProcessHandle` with merged text output. Provide private scratch
@@ -61,7 +61,7 @@ safe to repeat. Neither adapter grants permission to bypass command approval.
 
 ## Minimal provider
 
-```python title="~/.hermes/plugins/acmebox/__init__.py"
+```python title="~/.synapse/plugins/acmebox/__init__.py"
 from agent.terminal_env_provider import TerminalEnvironmentProvider
 
 
@@ -94,7 +94,7 @@ class AcmeBoxProvider(TerminalEnvironmentProvider):
 
     @property
     def cache_path_base(self):
-        return "~/.hermes"    # where synced cache files land, or None
+        return "~/.synapse"    # where synced cache files land, or None
 
     @property
     def strip_env_keys(self):
@@ -116,7 +116,7 @@ def register(ctx):
     ctx.register_terminal_environment_provider(AcmeBoxProvider())
 ```
 
-```yaml title="~/.hermes/plugins/acmebox/plugin.yaml"
+```yaml title="~/.synapse/plugins/acmebox/plugin.yaml"
 name: acmebox
 version: 0.1.0
 description: AcmeBox cloud sandbox terminal backend
@@ -126,8 +126,8 @@ kind: backend
 Enable it, select it, run:
 
 ```bash
-hermes plugins enable acmebox
-hermes config set terminal.backend acmebox
+synapse plugins enable acmebox
+synapse config set terminal.backend acmebox
 ```
 
 ## Rules
@@ -164,7 +164,7 @@ use the shell contracts above without subclassing core implementations.
 ## Background processes and `cleanup()`
 
 A background command (`terminal(background=true)`) on a non-local backend is
-polled through the environment object that spawned it. When Hermes tears that
+polled through the environment object that spawned it. When Synapse tears that
 environment down (`cleanup()` on session close, idle reaping, or eviction after
 a connection failure), it marks those processes `lost` so their pollers stop.
 It does that only after `cleanup()` returned without raising (or reported the
@@ -195,7 +195,7 @@ The one exception is an environment that declares
 `uses_host_filesystem = True` (only the built-in `LocalEnvironment` does): there
 the file tools read, write and search the host directly, run the bundled
 ripgrep, stat paths on the host, write oversized tool output straight to
-`~/.hermes/cache/spillover` and enable LSP diagnostics.
+`~/.synapse/cache/spillover` and enable LSP diagnostics.
 
 For a new sandbox backend, implement the environment contract above and leave
 `uses_host_filesystem` unset (the default is `False`). File tools then run
@@ -206,17 +206,17 @@ paths, mount them read-only or give commands their own `$TMPDIR`, explicitly
 set `uses_host_filesystem = False` on the subclass. Otherwise it inherits `True`
 and file tools bypass the sandbox. `terminal_backends.local.LocalEnvironment`
 (formerly `tools.environments.local.LocalEnvironment`) is an internal class,
-not part of the [published plugin API](plugins/public-api.md). `hermes plugins validate`
-warns about importing it. Pin `requires_hermes` tightly if you depend on it.
+not part of the [published plugin API](plugins/public-api.md). `synapse plugins validate`
+warns about importing it. Pin `requires_synapse` tightly if you depend on it.
 
-Hermes v0.22.5 and earlier ignore the attribute and use the host
-fast path for every `LocalEnvironment` subclass, so pin `requires_hermes` past
+Synapse v0.22.5 and earlier ignore the attribute and use the host
+fast path for every `LocalEnvironment` subclass, so pin `requires_synapse` past
 that.
 
 ## Images
 
 Your backend reads its own image setting (a `config_schema` key, or a
-`terminal.<name>_image` key you document). Hermes passes `image=` only for a
+`terminal.<name>_image` key you document). Synapse passes `image=` only for a
 per-task override: a batch run (`batch_runner.py`) giving each prompt its own
 container registers it as `<name>_image` for the active backend, and that value
 reaches `create_environment(image=...)`. Otherwise `image` is `""`; fall back to
@@ -235,7 +235,7 @@ absolute in-sandbox path to start somewhere else:
 ```
 
 When the home directory is only known once the sandbox is up, return `"~"`
-instead. Hermes then passes `cwd="~"` to `create_environment()` (it never
+instead. Synapse then passes `cwd="~"` to `create_environment()` (it never
 expands it on the host), and your environment sets `self.cwd` to the absolute
 home it resolved:
 
@@ -247,7 +247,7 @@ class AcmeBoxEnvironment(BaseEnvironment):
         super().__init__(cwd=cwd, timeout=timeout)
 ```
 
-Hermes keeps `~` as the backend default, so every new sandbox resolves its
+Synapse keeps `~` as the backend default, so every new sandbox resolves its
 own home, and records the path each environment resolved on that environment.
 Commands can also arrive with `cwd="~"`; `BaseEnvironment` already `cd`s
 there correctly. A `cd` anywhere under that home is kept for later commands
@@ -256,7 +256,7 @@ sandbox path like `/home/acme/project` would be discarded as if it were a
 host path.
 
 `default_cwd` is read on every command, so keep it cheap (no network calls).
-Relative paths are ignored, because Hermes would anchor them on the host.
+Relative paths are ignored, because Synapse would anchor them on the host.
 
 ## Agent screen and `computer_use` [#bot-desktop-and-computer_use]
 
@@ -269,7 +269,7 @@ stdout left open. A plugin backend can opt in the same way:
 2. Give the environment an `exec_prefix(*, user=None, interactive=True)` method.
    It returns a local argv that runs whatever follows it inside the sandbox,
    with stdin and stdout open (the shape of `docker exec -i <container>`), or
-   `None` when it can't right now. Hermes appends `bash -c <script>` as
+   `None` when it can't right now. Synapse appends `bash -c <script>` as
    separate words, so the client must pass them through unchanged and the
    sandbox needs `bash`. `user` names the account to run as; ignore it if your
    backend can't switch users. Return a list, not a single command string.
@@ -281,7 +281,7 @@ class AcmeBoxEnvironment:
 ```
 
 The sandbox image still needs the desktop stack (Xvnc, Xfce, Chromium,
-`cua-driver`); `nousresearch/hermes-sandbox:desktop` has it. The agent screen and
+`cua-driver`); `nousresearch/synapse-sandbox:desktop` has it. The agent screen and
 the browser keep their scratch files under the environment's
 `get_temp_dir()`. An environment that doesn't subclass `BaseEnvironment` and
 has no such method gets the same default `BaseEnvironment` uses.
@@ -304,12 +304,12 @@ other.
 
 ## Hosted scopes
 
-A hosted deployment runs many tenants' agents in one Hermes process, and each
+A hosted deployment runs many tenants' agents in one Synapse process, and each
 agent's commands, code, background processes and files live in that agent's
 own remote sandbox. A backend that provides those sandboxes sets
-`serves_hosted_scopes = True`. With a hosted `hermes_scope.Scope` bound
-(a tenant other than `local`), Hermes refuses every backend without it, the
-built-ins included, so nothing a hosted agent runs ever runs on the Hermes host.
+`serves_hosted_scopes = True`. With a hosted `synapse_scope.Scope` bound
+(a tenant other than `local`), Synapse refuses every backend without it, the
+built-ins included, so nothing a hosted agent runs ever runs on the Synapse host.
 
 **Identity.** The sandbox is the agent's, not the task's or the session's:
 `SandboxIdentity(scope.tenant, scope.agent)` from
@@ -320,7 +320,7 @@ additionally receives `scope=` (the bound scope) and `sandbox=` (the
 identity), and `task_id` is `sandbox.key`. Create or resume the sandbox that
 `sandbox` names and nothing else.
 
-**The guard.** Hermes wraps the environment you return in
+**The guard.** Synapse wraps the environment you return in
 `ScopedEnvironment`. Every call made through it first checks that the bound
 scope names the same agent, and raises `CrossAgentHandleRefused` otherwise
 (including when no scope is bound), then passes that scope to your method as
@@ -366,7 +366,7 @@ def stop_process(self, name, *, scope): ...                          # -> bool
 ```
 
 `ProcessStream` (from `sandbox_scope`) holds byte pipes `stdin` and `stdout`
-and a `poll()` that returns the exit status or `None`. The stream Hermes hands
+and a `poll()` that returns the exit status or `None`. The stream Synapse hands
 back wraps yours: every pipe operation and `poll()` checks the bound scope, so
 a stream acquired by one agent is refused to any other holder. A later call in the same
 session attaches with the `ProcessRef` from the first stream; a reference that
@@ -377,10 +377,10 @@ their exec prefix). Suspending a sandbox once its processes are idle-stopped,
 and network isolation between sandboxes, are yours.
 
 **Credentials** never reach a hosted sandbox as values from the secret store.
-No credential broker exists yet, so Hermes passes none.
+No credential broker exists yet, so Synapse passes none.
 
 **Conformance.** `terminal_backends/conformance.py` holds the
-isolation checks Hermes runs against its recording stub backend
+isolation checks Synapse runs against its recording stub backend
 (`tests/tools/test_sandbox_scope_conformance.py`): A's tools only address A's
 sandbox; a handle naming another agent is refused; no file tool or media read
 touches the host filesystem (checked with a planted host file and symlink, an

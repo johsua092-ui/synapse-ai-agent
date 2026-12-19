@@ -23,14 +23,14 @@ test('Webapp startup skips onboarding.state, omits desktop_local, and clears the
 
   const provider = await startScriptedProvider()
   const sandbox = createCoreSandbox('webapp-no-onb')
-  writeProviderHome(sandbox.hermesHome, provider.url)
+  writeProviderHome(sandbox.synapseHome, provider.url)
   const port = await freePort()
-  fs.appendFileSync(path.join(sandbox.hermesHome, 'config.yaml'), `\nwebapp:\n  enabled: true\n  port: ${port}\n`)
+  fs.appendFileSync(path.join(sandbox.synapseHome, 'config.yaml'), `\nwebapp:\n  enabled: true\n  port: ${port}\n`)
   let browser: Browser | null = null
 
   try {
     const link = webappLaunchLink(sandbox)
-    browser = await chromium.launch({ executablePath: process.env.HERMES_E2E_CHROMIUM || undefined })
+    browser = await chromium.launch({ executablePath: process.env.SYNAPSE_E2E_CHROMIUM || undefined })
 
     const context = await browser.newContext({
       reducedMotion: 'reduce',
@@ -66,8 +66,8 @@ test('Webapp startup skips onboarding.state, omits desktop_local, and clears the
     await expect(connectingOverlay).toHaveCount(0, { timeout: 15_000 })
 
     const status = await page.evaluate(async () => {
-      const desktop = (window as unknown as { hermesDesktop: { api: (req: { path: string }) => Promise<unknown> } })
-        .hermesDesktop
+      const desktop = (window as unknown as { synapseDesktop: { api: (req: { path: string }) => Promise<unknown> } })
+        .synapseDesktop
 
       return desktop.api({ path: '/api/status' })
     })

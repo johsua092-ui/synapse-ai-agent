@@ -1,5 +1,5 @@
 /**
- * HADESK-420 / #164243 & HADESK-380 / #164498: Hermes Market → Skills detail
+ * HADESK-420 / #164243 & HADESK-380 / #164498: Synapse Market → Skills detail
  * dialog exposes a real working lock/unlock toggle (no inert lock glyph beside
  * Close) and opens the SKILL.md editor visibly inside the dialog viewport on
  * Edit click, even for a 250-line skill, across Dark/Light themes, Layer 2
@@ -39,8 +39,8 @@ function buildLongSkillMarkdown(): string {
   ].join('\n')
 }
 
-function seedLockedLongSkill(hermesHome: string): { skillMdPath: string; usagePath: string } {
-  const skillsDir = path.join(hermesHome, 'skills')
+function seedLockedLongSkill(synapseHome: string): { skillMdPath: string; usagePath: string } {
+  const skillsDir = path.join(synapseHome, 'skills')
   const skillDir = path.join(skillsDir, SKILL_NAME)
   fs.mkdirSync(skillDir, { recursive: true })
   const skillMdPath = path.join(skillDir, 'SKILL.md')
@@ -183,7 +183,7 @@ async function verifyMarketDialogLockAndEdit(page: Page, usagePath: string, skil
 
 async function verifyAgentSkillsAndClassicList(page: Page, configPath: string) {
   // Agent → Skills (HADESK-380 Layer 2): save-on-change switch collection + "Find more" hand-off
-  // into agent-scoped Hermes Market for detail, lock toggle, and visible inline SKILL.md editor.
+  // into agent-scoped Synapse Market for detail, lock toggle, and visible inline SKILL.md editor.
   await page.evaluate(() => {
     window.location.hash = '#/settings?agentProfile=default&panel=capabilities&tab=skills'
   })
@@ -240,7 +240,7 @@ async function verifyAgentSkillsAndClassicList(page: Page, configPath: string) {
   classicUrl.searchParams.set('shell', 'classic')
   classicUrl.hash = '#/capabilities?tab=skills'
   await page.evaluate(() => {
-    localStorage.setItem('hermes.desktop.capabilities.catalogCardView', 'false')
+    localStorage.setItem('synapse.desktop.capabilities.catalogCardView', 'false')
   })
   await page.goto(classicUrl.toString())
 
@@ -269,14 +269,14 @@ async function verifyAgentSkillsAndClassicList(page: Page, configPath: string) {
   expect(classicBox!.y + classicBox!.height).toBeLessThanOrEqual(860)
 }
 
-test('Hermes Market skill detail toggles lock and opens SKILL.md editor visibly across themes, Agent Settings, and Classic', async () => {
+test('Synapse Market skill detail toggles lock and opens SKILL.md editor visibly across themes, Agent Settings, and Classic', async () => {
   test.setTimeout(180_000)
 
   await withWebapp('market-skill-lock-edit', async (sandbox, _provider, browser) => {
-    const { skillMdPath, usagePath } = seedLockedLongSkill(sandbox.hermesHome)
+    const { skillMdPath, usagePath } = seedLockedLongSkill(sandbox.synapseHome)
     seedUiPreferences(
-      sandbox.hermesHome,
-      { ...DISCOVERY_SPLASHES_SEEN, 'hermes-desktop-mode-v1': 'dark' },
+      sandbox.synapseHome,
+      { ...DISCOVERY_SPLASHES_SEEN, 'synapse-desktop-mode-v1': 'dark' },
       { overwrite: true }
     )
 
@@ -287,9 +287,9 @@ test('Hermes Market skill detail toggles lock and opens SKILL.md editor visibly 
     })
 
     await context.addInitScript(() => {
-      localStorage.setItem('hermes:update-toast-snooze-until', String(Date.now() + 86_400_000))
+      localStorage.setItem('synapse:update-toast-snooze-until', String(Date.now() + 86_400_000))
     })
-    await context.route('https://nousresearch.github.io/hermes-agent/docs/api/**', route =>
+    await context.route('https://nousresearch.github.io/synapse-agent/docs/api/**', route =>
       route.fulfill({ body: '[]', contentType: 'application/json', status: 200 })
     )
 
@@ -322,7 +322,7 @@ test('Hermes Market skill detail toggles lock and opens SKILL.md editor visibly 
       await page.keyboard.press('Escape')
       await expect(lightDialog).toHaveCount(0)
 
-      await verifyAgentSkillsAndClassicList(page, path.join(sandbox.hermesHome, 'config.yaml'))
+      await verifyAgentSkillsAndClassicList(page, path.join(sandbox.synapseHome, 'config.yaml'))
     } finally {
       await context.close()
     }

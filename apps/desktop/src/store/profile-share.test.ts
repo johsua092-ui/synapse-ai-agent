@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { DesktopTheme } from '@/themes/types'
-import type { ProfileDesktopOverlay } from '@/types/hermes'
+import type { ProfileDesktopOverlay } from '@/types/synapse'
 
 // Keep side-effecting transitive imports inert (gateway sockets, REST).
 vi.mock('@/store/gateway', async () => {
@@ -14,7 +14,7 @@ vi.mock('@/store/gateway', async () => {
     openGatewayForProfile: vi.fn(async () => undefined)
   }
 })
-vi.mock('@/hermes', () => ({
+vi.mock('@/synapse', () => ({
   exportProfileArchive: vi.fn(async () => ({ archive: '/tmp/out.tar.gz', ok: true })),
   getProfiles: vi.fn(async () => ({ profiles: [] })),
   importProfileArchive: vi.fn(async () => ({ desktop: null, name: 'imported', ok: true, path: '/tmp/p' })),
@@ -28,7 +28,7 @@ const { $profileColors, setProfileColor } = await import('./profile')
 const { modePref, skinPref } = await import('@/themes/context')
 const { $userThemes } = await import('@/themes/user-themes')
 const { $layoutTree } = await import('@/components/pane-shell/tree/store')
-const { exportProfileArchive } = await import('@/hermes')
+const { exportProfileArchive } = await import('@/synapse')
 
 // isValidTheme only requires background/foreground/primary at runtime; the
 // static type wants the full palette, hence the cast.
@@ -136,12 +136,12 @@ describe('runExportProfileFlow', () => {
 
     try {
       expect(installBrowserDesktopBridge()).toBe(true)
-      expect(window.hermesDesktop.selectSavePath).toBeUndefined()
+      expect(window.synapseDesktop.selectSavePath).toBeUndefined()
       await run({ clickSpy, createObjectUrl, fetchMock, revokeObjectUrl })
     } finally {
       clearWebappSession()
-      Reflect.deleteProperty(window, 'hermesDesktop')
-      document.documentElement.removeAttribute('data-hermes-desktop-host')
+      Reflect.deleteProperty(window, 'synapseDesktop')
+      document.documentElement.removeAttribute('data-synapse-desktop-host')
       $notifications.set([])
       vi.restoreAllMocks()
       vi.unstubAllGlobals()
@@ -173,7 +173,7 @@ describe('runExportProfileFlow', () => {
         expect(String(url)).not.toContain('served-token')
         expect(init.method).toBe('POST')
         const headers = new Headers(init.headers)
-        expect(headers.get('X-Hermes-Session-Token')).toBe('served-token')
+        expect(headers.get('X-Synapse-Session-Token')).toBe('served-token')
         const sentBody = JSON.parse(String(init.body)) as { extra_files?: Record<string, string> }
         const overlay = JSON.parse(sentBody.extra_files?.['desktop.json'] ?? '{}') as ProfileDesktopOverlay
         expect(overlay.skin).toBe('mono')
@@ -201,7 +201,7 @@ describe('runExportProfileFlow', () => {
         expect(clickSpy).not.toHaveBeenCalled()
         expect(exportProfileArchive).not.toHaveBeenCalled()
         expect($notifications.get().at(-1)?.kind).toBe('error')
-        expect($notifications.get().at(-1)?.message).toContain('hermes profile export glam')
+        expect($notifications.get().at(-1)?.message).toContain('synapse profile export glam')
       }
     )
   })
@@ -222,7 +222,7 @@ describe('runExportProfileFlow', () => {
         expect(clickSpy).not.toHaveBeenCalled()
         expect($notifications.get().at(-1)?.kind).toBe('error')
         expect($notifications.get().at(-1)?.message).toContain("Profile 'ghost' does not exist.")
-        expect($notifications.get().at(-1)?.message).not.toContain('hermes profile export')
+        expect($notifications.get().at(-1)?.message).not.toContain('synapse profile export')
       }
     )
   })
@@ -231,14 +231,14 @@ describe('runExportProfileFlow', () => {
     const { runExportProfileFlow } = await import('./profile-share')
     const { $notifications } = await import('./notifications')
     $notifications.set([])
-    window.hermesDesktop = {} as Window['hermesDesktop']
+    window.synapseDesktop = {} as Window['synapseDesktop']
 
     try {
       await expect(runExportProfileFlow('glam')).resolves.toBeNull()
       expect($notifications.get().at(-1)?.kind).toBe('error')
-      expect($notifications.get().at(-1)?.message).toContain('hermes profile export glam')
+      expect($notifications.get().at(-1)?.message).toContain('synapse profile export glam')
     } finally {
-      Reflect.deleteProperty(window, 'hermesDesktop')
+      Reflect.deleteProperty(window, 'synapseDesktop')
       $notifications.set([])
     }
   })
@@ -249,10 +249,10 @@ describe('runExportProfileFlow', () => {
     $notifications.set([])
     const selectSavePath = vi.fn(async () => '/tmp/chosen-glam.tar.gz')
     const downloadArchive = vi.fn()
-    window.hermesDesktop = {
+    window.synapseDesktop = {
       profile: { downloadArchive },
       selectSavePath
-    } as unknown as Window['hermesDesktop']
+    } as unknown as Window['synapseDesktop']
 
     try {
       await expect(runExportProfileFlow('glam')).resolves.toBe('/tmp/out.tar.gz')
@@ -262,15 +262,15 @@ describe('runExportProfileFlow', () => {
       expect($notifications.get().at(-1)?.kind).toBe('success')
       expect($notifications.get().at(-1)?.message).toBe('/tmp/out.tar.gz')
     } finally {
-      Reflect.deleteProperty(window, 'hermesDesktop')
+      Reflect.deleteProperty(window, 'synapseDesktop')
       $notifications.set([])
     }
   })
 })
 
 describe('importProfileBundle', () => {
-  const folderKey = (profile: string) => `hermes:browser:default-project-dir:${JSON.stringify(['/hermes', profile])}`
-  const startupKey = 'hermes:webapp:default-profile:/hermes'
+  const folderKey = (profile: string) => `synapse:browser:default-project-dir:${JSON.stringify(['/synapse', profile])}`
+  const startupKey = 'synapse:webapp:default-profile:/synapse'
 
   function seedLeftovers() {
     window.localStorage.setItem(folderKey('imported'), '/srv/deleted-imported')
@@ -279,16 +279,16 @@ describe('importProfileBundle', () => {
   }
 
   afterEach(() => {
-    document.documentElement.removeAttribute('data-hermes-desktop-host')
-    Reflect.deleteProperty(window, '__HERMES_BASE_PATH__')
+    document.documentElement.removeAttribute('data-synapse-desktop-host')
+    Reflect.deleteProperty(window, '__SYNAPSE_BASE_PATH__')
   })
 
   // An import never lands on a live profile's name, so prefs stored under it were left by a deleted one.
   it('drops what a deleted profile of the same name left, only once the import succeeded', async () => {
     const { importProfileBundle } = await import('./profile-share')
-    const { importProfileArchive } = await import('@/hermes')
-    document.documentElement.dataset.hermesDesktopHost = 'browser'
-    Object.assign(window, { __HERMES_BASE_PATH__: '/hermes' })
+    const { importProfileArchive } = await import('@/synapse')
+    document.documentElement.dataset.synapseDesktopHost = 'browser'
+    Object.assign(window, { __SYNAPSE_BASE_PATH__: '/synapse' })
     seedLeftovers()
     vi.mocked(importProfileArchive).mockRejectedValueOnce(new Error('bad archive'))
 
@@ -304,7 +304,7 @@ describe('importProfileBundle', () => {
 
   it('keeps browser prefs in native Desktop', async () => {
     const { importProfileBundle } = await import('./profile-share')
-    Object.assign(window, { __HERMES_BASE_PATH__: '/hermes' })
+    Object.assign(window, { __SYNAPSE_BASE_PATH__: '/synapse' })
     seedLeftovers()
 
     await expect(importProfileBundle('/tmp/in.tar.gz')).resolves.toBe('imported')

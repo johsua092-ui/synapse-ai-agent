@@ -11,9 +11,9 @@ afterEach(() => {
 
 it('asks only at the decision, using the page host and a cookie, not the selected gateway', async () => {
   vi.stubGlobal('fetch', request)
-  vi.stubGlobal('__HERMES_AUTH_REQUIRED__', true)
-  vi.stubGlobal('__HERMES_UI_SURFACE__', 'webapp')
-  vi.stubGlobal('__HERMES_BASE_PATH__', '/team')
+  vi.stubGlobal('__SYNAPSE_AUTH_REQUIRED__', true)
+  vi.stubGlobal('__SYNAPSE_UI_SURFACE__', 'webapp')
+  vi.stubGlobal('__SYNAPSE_BASE_PATH__', '/team')
   expect(request).not.toHaveBeenCalled()
   request.mockResolvedValueOnce(Response.json({ variants: { offer: 'trial', other: 'b' } }))
   expect(await evaluateExperiments(['offer', 'banner'])).toEqual({ offer: 'trial', banner: 'control' })
@@ -31,13 +31,13 @@ it('asks only at the decision, using the page host and a cookie, not the selecte
 it('does not contact a gateway from a missing bridge or a private Webapp', async () => {
   vi.stubGlobal('fetch', request)
   expect(await evaluateExperiments(['offer'])).toEqual({ offer: 'control' })
-  vi.stubGlobal('__HERMES_UI_SURFACE__', 'webapp')
+  vi.stubGlobal('__SYNAPSE_UI_SURFACE__', 'webapp')
   expect(await evaluateExperiments(['offer'])).toEqual({ offer: 'control' })
   expect(request).not.toHaveBeenCalled()
 })
 
 it('uses only the local native bridge even with a remote gateway selected', async () => {
-  vi.stubGlobal('hermesDesktop', { api: request })
+  vi.stubGlobal('synapseDesktop', { api: request })
   request.mockResolvedValueOnce({ variants: { offer: 'trial', other: 'extra' } })
   expect(await evaluateExperiments(['offer'])).toEqual({ offer: 'trial' })
   expect(request).toHaveBeenCalledWith({
@@ -50,7 +50,7 @@ it('uses only the local native bridge even with a remote gateway selected', asyn
   })
   request.mockRejectedValueOnce(new Error('offline'))
   expect(await evaluateExperiments(['offer'])).toEqual({ offer: 'control' })
-  vi.stubGlobal('__HERMES_UI_SURFACE__', 'webapp')
+  vi.stubGlobal('__SYNAPSE_UI_SURFACE__', 'webapp')
   expect(await evaluateExperiments(['offer'])).toEqual({ offer: 'control' })
   expect(request).toHaveBeenCalledTimes(2)
 })

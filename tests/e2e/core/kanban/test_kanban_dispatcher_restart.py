@@ -1,8 +1,8 @@
 """Dispatcher SIGKILLed mid-tick and restarted: the board keeps every real task row (#119003 class).
 
-A real ``hermes kanban dispatch`` process is SIGKILLed at three points of a tick — right after it
+A real ``synapse kanban dispatch`` process is SIGKILLed at three points of a tick — right after it
 claimed a card (before the spawn), right after it spawned a worker, and immediately after launch —
-then plain ticks run until the board drains. Workers are real ``hermes chat -q`` processes (they
+then plain ticks run until the board drains. Workers are real ``synapse chat -q`` processes (they
 survive the dispatcher: own session) and the model is the recording fake.
 
 Invariants, read from kanban.db and the provider's request log:
@@ -70,7 +70,7 @@ def _kill_dispatcher_after(board: Board, kind: str | None) -> None:
     """Launch one real dispatch tick and SIGKILL it once a new ``kind`` event lands (None: at once)."""
     before = _event_count(board, kind) if kind else 0
     proc = subprocess.Popen(
-        [PY, "-m", "hermes_cli.main", "kanban", "dispatch", "--json"], cwd=str(board.root),
+        [PY, "-m", "synapse_cli.main", "kanban", "dispatch", "--json"], cwd=str(board.root),
         env=board.env(), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
     )
     try:
@@ -94,7 +94,7 @@ def _overlapping_runs(runs: list[dict]) -> list[tuple[int, int]]:
 def test_dispatcher_sigkill_mid_tick_never_destroys_or_duplicates_cards(tmp_path) -> None:
     completer = Completer()
     with FakeLLMServer(completer) as srv:
-        board = Board(tmp_path, srv.base_url, env_extra={"HERMES_KANBAN_CLAIM_TTL_SECONDS": "3"})
+        board = Board(tmp_path, srv.base_url, env_extra={"SYNAPSE_KANBAN_CLAIM_TTL_SECONDS": "3"})
         try:
             created = {}
             for i in range(N_CARDS):
@@ -156,7 +156,7 @@ def test_ttl_expiry_extends_a_live_hung_workers_claim_instead_of_respawning(tmp_
     ttl = 2
     model = SlowModel()
     with FakeLLMServer(model) as srv:
-        board = Board(tmp_path, srv.base_url, env_extra={"HERMES_KANBAN_CLAIM_TTL_SECONDS": str(ttl)})
+        board = Board(tmp_path, srv.base_url, env_extra={"SYNAPSE_KANBAN_CLAIM_TTL_SECONDS": str(ttl)})
         try:
             tid = board.create("slow model card")
             board.dispatch()
@@ -197,11 +197,11 @@ def test_unrecorded_spawn_survives_ttl_expiry_without_duplicate_execution(tmp_pa
     ttl = 2
     model = SlowModel()
     with FakeLLMServer(model) as srv:
-        board = Board(tmp_path, srv.base_url, env_extra={"HERMES_KANBAN_CLAIM_TTL_SECONDS": str(ttl)})
+        board = Board(tmp_path, srv.base_url, env_extra={"SYNAPSE_KANBAN_CLAIM_TTL_SECONDS": str(ttl)})
         try:
             tid = board.create("unrecorded spawn card")
             spawn_without_pid_record = (
-                "from hermes_cli import kanban_db as kb, kanban_db_connect as kbc, "
+                "from synapse_cli import kanban_db as kb, kanban_db_connect as kbc, "
                 "kanban_db_dispatch as kbd, kanban_db_workspace as kbw\n"
                 "with kbc.connect_closing() as conn:\n"
                 f"    claimed = kb.claim_task(conn, {tid!r}, ttl_seconds={ttl})\n"

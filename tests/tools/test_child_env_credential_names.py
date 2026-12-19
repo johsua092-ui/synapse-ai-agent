@@ -1,4 +1,4 @@
-"""Credentials Hermes itself consumes never reach the children it spawns: each child-env builder is
+"""Credentials Synapse itself consumes never reach the children it spawns: each child-env builder is
 driven with sentinel values and the child (or the env handed to it) is observed."""
 
 import json
@@ -12,9 +12,9 @@ from terminal_backends import local, local_env_policy
 
 # 1Password vault access: Connect server credentials and ``op signin`` session tokens.
 OP_VAULT_AUTH = ["OP_SESSION", "OP_SESSION_myacct", "OP_CONNECT_TOKEN", "OP_CONNECT_HOST"]
-# Hermes' own non-provider secrets: no child gets them, credentialed CLIs included.
-ALWAYS_WITHHELD = ["SLACK_SIGNING_SECRET", "HERMES_DASHBOARD_BASIC_AUTH_PASSWORD_HASH", *OP_VAULT_AUTH]
-# Inference / upload keys Hermes reads in code: withheld unless the child runs with the profile's
+# Synapse' own non-provider secrets: no child gets them, credentialed CLIs included.
+ALWAYS_WITHHELD = ["SLACK_SIGNING_SECRET", "SYNAPSE_DASHBOARD_BASIC_AUTH_PASSWORD_HASH", *OP_VAULT_AUTH]
+# Inference / upload keys Synapse reads in code: withheld unless the child runs with the profile's
 # provider credentials (``inherit_credentials=True``).
 PROVIDER_KEYS = ["HUGGING_FACE_HUB_TOKEN", "HUGGINGFACE_HUB_TOKEN", "HUGGINGFACE_TOKEN",
                  "AZURE_ANTHROPIC_KEY", "CUSTOM_API_KEY", "HINDSIGHT_LLM_API_KEY"]
@@ -39,7 +39,7 @@ def sentinels(child_env, monkeypatch):  # health: allow F811 -- pytest injects t
     return child_env
 
 
-def test_terminal_foreground_child_never_sees_hermes_credentials(sentinels):
+def test_terminal_foreground_child_never_sees_synapse_credentials(sentinels):
     env = local.LocalEnvironment(cwd=str(sentinels), timeout=30)
     try:
         observed = observe_terminal(env, NAMES)
@@ -49,12 +49,12 @@ def test_terminal_foreground_child_never_sees_hermes_credentials(sentinels):
 
 
 @pytest.mark.parametrize("builder", ["foreground", "background", "nonterminal", "credentialed"])
-def test_child_env_builders_withhold_hermes_credentials(sentinels, builder):
+def test_child_env_builders_withhold_synapse_credentials(sentinels, builder):
     factories = {
         "foreground": lambda: local._make_run_env({}),
         "background": lambda: local._sanitize_subprocess_env(dict(os.environ)),
-        "nonterminal": local.hermes_subprocess_env,
-        "credentialed": lambda: local.hermes_subprocess_env(inherit_credentials=True),
+        "nonterminal": local.synapse_subprocess_env,
+        "credentialed": lambda: local.synapse_subprocess_env(inherit_credentials=True),
     }
     observed = observe_child(factories[builder](), NAMES)
     provider = {k: _sentinel(k) for k in PROVIDER_KEYS} if builder == "credentialed" else dict.fromkeys(PROVIDER_KEYS)
@@ -74,12 +74,12 @@ def test_env_passthrough_cannot_forward_always_withheld_names(sentinels):
     for child in (local._make_run_env({}), local._sanitize_subprocess_env(dict(os.environ)),
                   _scrub_child_env(dict(os.environ))):
         assert {k: child.get(k) for k in expected} == expected
-    forwarded, _unset = resolve_passthrough_env(hermes_env_loader=dict)
+    forwarded, _unset = resolve_passthrough_env(synapse_env_loader=dict)
     assert {k: forwarded.get(k) for k in expected} == expected
 
 
-def test_mcp_stdio_child_withholds_source_supplied_hermes_credentials(sentinels, monkeypatch):
-    from hermes_cli import env_loader
+def test_mcp_stdio_child_withholds_source_supplied_synapse_credentials(sentinels, monkeypatch):
+    from synapse_cli import env_loader
     from tools.mcp.transport import _build_safe_env
 
     for name in NAMES:
@@ -92,11 +92,11 @@ def test_mcp_stdio_child_withholds_source_supplied_hermes_credentials(sentinels,
 def test_launch_profile_gateway_restart_keeps_an_env_only_dashboard_login(sentinels, monkeypatch):
     """The verifier is Tier 1, but a restart of the launch profile's own gateway keeps the login it
     was started with; another profile's gateway and a terminal command never get it."""
-    login = {"HERMES_DASHBOARD_BASIC_AUTH_USERNAME": "operator",
-             "HERMES_DASHBOARD_BASIC_AUTH_PASSWORD_HASH": _sentinel("verifier")}
+    login = {"SYNAPSE_DASHBOARD_BASIC_AUTH_USERNAME": "operator",
+             "SYNAPSE_DASHBOARD_BASIC_AUTH_PASSWORD_HASH": _sentinel("verifier")}
     for name, value in login.items():
         monkeypatch.setenv(name, value)
-    other = sentinels / "hermes" / "profiles" / "other"
+    other = sentinels / "synapse" / "profiles" / "other"
     other.mkdir(parents=True)
     assert observe_child(local.host_gateway_child_env(), login) == login
     withheld = dict.fromkeys(login)
@@ -104,8 +104,8 @@ def test_launch_profile_gateway_restart_keeps_an_env_only_dashboard_login(sentin
     assert observe_child(local._make_run_env({}), login) == withheld
 
 
-def test_hermes_own_vault_children_keep_1password_access(sentinels):
-    """Hermes' own ``op`` (secret source), a ``key_cmd`` helper and a restart of the launch profile's
+def test_synapse_own_vault_children_keep_1password_access(sentinels):
+    """Synapse' own ``op`` (secret source), a ``key_cmd`` helper and a restart of the launch profile's
     gateway keep the 1Password session/Connect credentials they authenticate with; another
     profile's gateway and a credentialed CLI never get them."""
     from agent.secret_sources.onepassword import _op_child_env
@@ -113,33 +113,33 @@ def test_hermes_own_vault_children_keep_1password_access(sentinels):
     session_and_connect = {k: _sentinel(k) for k in OP_VAULT_AUTH if k != "OP_SESSION"}
     assert observe_child(_op_child_env(""), session_and_connect) == session_and_connect
     kept = {k: _sentinel(k) for k in OP_VAULT_AUTH}
-    other = sentinels / "hermes" / "profiles" / "other"
+    other = sentinels / "synapse" / "profiles" / "other"
     other.mkdir(parents=True)
     assert observe_child(local.served_profile_child_env(inherit_credentials=True), kept) == kept
     assert observe_child(local.host_gateway_child_env(), kept) == kept
     withheld = dict.fromkeys(OP_VAULT_AUTH)
     assert observe_child(local.gateway_child_env(other), kept) == withheld
-    assert observe_child(local.hermes_subprocess_env(inherit_credentials=True), kept) == withheld
+    assert observe_child(local.synapse_subprocess_env(inherit_credentials=True), kept) == withheld
 
 
 @pytest.mark.parametrize(("profile", "kept"), [("work", True), ("other", False)])
 def test_dashboard_gateway_action_keeps_1password_access_for_its_own_profile_only(
         sentinels, monkeypatch, profile, kept):
-    """A ``hermes -p work dashboard`` restarting its own gateway hands the replacement the
+    """A ``synapse -p work dashboard`` restarting its own gateway hands the replacement the
     1Password session/Connect credentials, as a direct restart of that gateway does; an action
     for another profile's gateway never gets them."""
-    import hermes_constants
-    from hermes_cli.web_server_gateway import _profile_action_environment
+    import synapse_constants
+    from synapse_cli.web_server_gateway import _profile_action_environment
 
-    root = sentinels / "hermes"
+    root = sentinels / "synapse"
     for name in ("work", "other"):
         (root / "profiles" / name).mkdir(parents=True)
         (root / "profiles" / name / "config.yaml").write_text("{}\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(root / "profiles" / "work"))
-    monkeypatch.setattr(hermes_constants, "_default_hermes_root_memo", None)
+    monkeypatch.setenv("SYNAPSE_HOME", str(root / "profiles" / "work"))
+    monkeypatch.setattr(synapse_constants, "_default_synapse_root_memo", None)
     names = [*OP_VAULT_AUTH, *LOOKALIKES]
     env = _profile_action_environment(["-p", profile, "gateway", "restart"])
-    assert env["HERMES_HOME"] == str(root / "profiles" / profile)
+    assert env["SYNAPSE_HOME"] == str(root / "profiles" / profile)
     vault = {k: _sentinel(k) for k in OP_VAULT_AUTH} if kept else dict.fromkeys(OP_VAULT_AUTH)
     assert observe_child(env, names) == {**vault, **_ordinary(LOOKALIKES)}
 
@@ -160,14 +160,14 @@ def test_vault_token_under_its_configured_name_stays_withheld_while_config_canno
         (home / "config.yaml").write_text(text, encoding="utf-8")
 
     def passed():
-        children = (local._make_run_env({}), local.hermes_subprocess_env(inherit_credentials=True),
+        children = (local._make_run_env({}), local.synapse_subprocess_env(inherit_credentials=True),
                     _scrub_child_env(dict(os.environ), toolchain=frozenset(names)))
         return [sorted(k for k in names if k in child) for child in children]
 
     def vault(name):
         return f"secrets:\n  onepassword:\n    service_account_token_env: {name}\n"
 
-    work, other = sentinels / "hermes", sentinels / "hermes" / "profiles" / "other"
+    work, other = sentinels / "synapse", sentinels / "synapse" / "profiles" / "other"
     configure(work, vault("VAULT_SESSION"))
     assert passed() == [["NEXT_VAULT_SESSION", "VAULT_SESSIONX"]] * 3
     configure(work, vault("VAULT_SESSION") + "  broken: [\n")
@@ -175,7 +175,7 @@ def test_vault_token_under_its_configured_name_stays_withheld_while_config_canno
     configure(work, vault("NEXT_VAULT_SESSION"))
     assert passed() == [["VAULT_SESSION", "VAULT_SESSIONX"]] * 3
     configure(other, "secrets: [\n")
-    monkeypatch.setenv("HERMES_HOME", str(other))
+    monkeypatch.setenv("SYNAPSE_HOME", str(other))
     assert passed() == [sorted(names)] * 3
 
 
@@ -189,7 +189,7 @@ def test_vault_token_name_from_the_newer_config_read_survives_an_older_concurren
     names = ("VAULT_SESSION", "NEXT_VAULT_SESSION")
     for name in names:
         monkeypatch.setenv(name, _sentinel(name))
-    home = sentinels / "hermes"
+    home = sentinels / "synapse"
     home.mkdir(exist_ok=True)
     config = home / "config.yaml"
 
@@ -247,22 +247,22 @@ def test_vault_token_name_from_the_newer_config_read_survives_an_older_concurren
     assert not older.is_alive() and not newer.is_alive()
 
     config.write_text("secrets: [\n", encoding="utf-8")
-    children = (local._make_run_env({}), local.hermes_subprocess_env(inherit_credentials=True),
+    children = (local._make_run_env({}), local.synapse_subprocess_env(inherit_credentials=True),
                 _scrub_child_env(dict(os.environ), toolchain=frozenset(names)))
     assert [sorted(k for k in names if k in child) for child in children] == [["VAULT_SESSION"]] * 3
 
 
-def test_execute_code_client_toolchain_never_carries_hermes_credentials(
+def test_execute_code_client_toolchain_never_carries_synapse_credentials(
         sentinels, project_python):  # health: allow F811 -- pytest injects the imported project_python fixture by parameter name
     """A local shell session's opted-in toolchain names reach the interpreter probe and the kernel
-    unless Hermes withholds the name from every child (a vault token under the name the profile's
+    unless Synapse withholds the name from every child (a vault token under the name the profile's
     config gives it included); look-alike names still travel."""
     from agent.session_client_env import accept_client_env, client_env_scope
 
     _python, prefix = project_python
     site = next(prefix.rglob("project_only_probe.py")).parent
     record = sentinels / "startup-env.jsonl"
-    home = sentinels / "hermes"
+    home = sentinels / "synapse"
     home.mkdir(exist_ok=True)
     (home / "config.yaml").write_text(
         "secrets:\n  onepassword:\n    service_account_token_env: VAULT_SESSION\n", encoding="utf-8")
@@ -280,9 +280,9 @@ def test_execute_code_client_toolchain_never_carries_hermes_credentials(
     assert len(seen) >= 2 and all(names == sorted(LOOKALIKES) for names in seen), seen
 
 
-def test_execute_code_project_interpreter_startup_never_sees_hermes_credentials(
+def test_execute_code_project_interpreter_startup_never_sees_synapse_credentials(
         sentinels, project_python, monkeypatch):  # health: allow F811 -- pytest injects the imported project_python fixture by parameter name
-    """The project venv's own startup code (``sitecustomize``) runs in Hermes' interpreter probe
+    """The project venv's own startup code (``sitecustomize``) runs in Synapse' interpreter probe
     and in the kernel; every run gets the kernel's environment: no credential, ordinary names kept."""
     _python, prefix = project_python
     site = next(prefix.rglob("project_only_probe.py")).parent

@@ -9,9 +9,9 @@ import { $installGatewayService, startInstall } from '../store'
 
 // Same words as the desktop's `gatewayAutostart` copy (apps/desktop/src/i18n/en_gateway_autostart.ts);
 // the desktop this installs opens in the redesigned shell, where the switch lives under System → Startup.
-const AUTOSTART_TITLE = 'Run Hermes in the background at login'
+const AUTOSTART_TITLE = 'Run Synapse in the background at login'
 const AUTOSTART_TOOLTIP =
-  'Routines and phone connections work without opening the app. If this is off, open Hermes after you log in to use them. You can change this anytime in Settings → System → Startup.'
+  'Routines and phone connections work without opening the app. If this is off, open Synapse after you log in to use them. You can change this anytime in Settings → System → Startup.'
 
 /*
  * Welcome screen.
@@ -20,7 +20,7 @@ const AUTOSTART_TOOLTIP =
  * the brand wing in the surface's ink, over one line of copy.
  *
  * No install-path footer. The default install location is correct for
- * 99% of users; the rest will use the CLI installer with a -HermesHome
+ * 99% of users; the rest will use the CLI installer with a -SynapseHome
  * flag. Showing %LOCALAPPDATA% to grandma is developer-brain.
  *
  * The one option is a single quiet line under Install with its why in an ⓘ tooltip, so the
@@ -31,7 +31,7 @@ export default function Welcome() {
   const autostartId = useId()
 
   return (
-    <div className="hermes-fade-in flex h-full flex-col items-center justify-center px-12 py-10">
+    <div className="synapse-fade-in flex h-full flex-col items-center justify-center px-12 py-10">
       {/* Hero — same recipe the desktop's chat/intro.tsx uses */}
       <div className="w-full max-w-lg min-w-0 text-center">
         <Wing className="mb-6" />
@@ -70,7 +70,7 @@ export default function Welcome() {
           <Tooltip.Root>
             <Tooltip.Trigger asChild>
               <button
-                aria-label="About running Hermes in the background"
+                aria-label="About running Synapse in the background"
                 className="inline-flex size-4 shrink-0 cursor-help items-center justify-center rounded-full text-muted-foreground/70 transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary/60"
                 type="button"
               >

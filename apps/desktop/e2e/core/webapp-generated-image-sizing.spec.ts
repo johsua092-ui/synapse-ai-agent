@@ -67,7 +67,7 @@ function svgMarkup(width: number, height: number, fill: string, stroke: string, 
   ].join('')
 }
 
-function seedGeneratedImageSession(hermesHome: string, sandboxRoot: string, env: Record<string, string>): void {
+function seedGeneratedImageSession(synapseHome: string, sandboxRoot: string, env: Record<string, string>): void {
   const files = {
     landscape: path.join(sandboxRoot, 'landscape.svg'),
     mdSquare: path.join(sandboxRoot, 'md-square.svg'),
@@ -80,7 +80,7 @@ function seedGeneratedImageSession(hermesHome: string, sandboxRoot: string, env:
   fs.writeFileSync(files.landscape, svgMarkup(1600, 900, '#164d3b', '#7ef0c2', 'GEN 16:9'))
   fs.writeFileSync(files.mdSquare, svgMarkup(1024, 1024, '#1d3c52', '#a8d8ff', 'MD 1:1'))
 
-  const python = process.env.HERMES_E2E_PYTHON || 'python3'
+  const python = process.env.SYNAPSE_E2E_PYTHON || 'python3'
 
   const script = `
 import json, sys
@@ -121,7 +121,7 @@ with open_persistence(profile_scope(home=home)) as db:
     ]])
 `
 
-  execFileSync(python, ['-c', script, hermesHome, SESSION_ID, SESSION_TITLE, JSON.stringify(files)], {
+  execFileSync(python, ['-c', script, synapseHome, SESSION_ID, SESSION_TITLE, JSON.stringify(files)], {
     cwd: REPO_ROOT,
     encoding: 'utf8',
     env,
@@ -356,7 +356,7 @@ async function assertDesktopFitAndLightbox(page: Page, geometry: ViewportGeometr
 
 test('generated and inline images fit inside the chat viewport across viewports and expand in the lightbox', async () => {
   await withWebapp('generated-image-sizing', async (sandbox, _provider, browser) => {
-    seedGeneratedImageSession(sandbox.hermesHome, sandbox.root, coreAppEnv(sandbox))
+    seedGeneratedImageSession(sandbox.synapseHome, sandbox.root, coreAppEnv(sandbox))
     const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { height: 800, width: 1280 } })
 
     try {

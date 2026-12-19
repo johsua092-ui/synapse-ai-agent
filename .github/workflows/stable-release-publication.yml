@@ -105,7 +105,7 @@ jobs:
           password: ${{ secrets.DOCKERHUB_TOKEN }}
       - name: Reconcile stable drafts and protected heads
         id: sequencer
-        # The macOS feed merge parses YAML (hermes_yaml -> ruamel); the node toolchain has none.
+        # The macOS feed merge parses YAML (synapse_yaml -> ruamel); the node toolchain has none.
         run: python -m scripts.ci.python_packages ruamel.yaml==0.18.17 -- -m scripts.releases.sequencer
         env:
           GH_TOKEN: ${{ github.token }}

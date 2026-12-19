@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { LOCAL_CONNECTION_ID } from '@hermes/shared'
+import { LOCAL_CONNECTION_ID } from '@synapse/shared'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { installBrowserDesktopBridge } from '@/lib/browser-desktop-bridge'
@@ -18,9 +18,9 @@ import { clearWebappSession, seedWebappSession } from '@/test/webapp-session'
 // Every socket the store builds besides the tab's own (the primary each test installs).
 const sockets: Array<{ connect: ReturnType<typeof vi.fn> }> = []
 
-vi.mock('@/hermes', async importOriginal => ({
+vi.mock('@/synapse', async importOriginal => ({
   ...(await importOriginal<Record<string, unknown>>()),
-  HermesGateway: class {
+  SynapseGateway: class {
     connectionState = 'closed'
     connect = vi.fn(async () => {
       this.connectionState = 'open'
@@ -36,7 +36,7 @@ vi.mock('@/hermes', async importOriginal => ({
   }
 }))
 
-type ServedWindow = Window & { __HERMES_DASHBOARD_PROFILE__?: string; hermesDesktop?: Window['hermesDesktop'] }
+type ServedWindow = Window & { __SYNAPSE_DASHBOARD_PROFILE__?: string; synapseDesktop?: Window['synapseDesktop'] }
 
 const win = window as unknown as ServedWindow
 
@@ -81,10 +81,10 @@ const callsTo = (fetchMock: ReturnType<typeof stubGateway>, path: string) =>
 // and the tab's own socket open as the primary.
 async function openTab(gateway: Gateway) {
   const fetchMock = stubGateway(gateway)
-  win.__HERMES_DASHBOARD_PROFILE__ = 'default'
+  win.__SYNAPSE_DASHBOARD_PROFILE__ = 'default'
   seedWebappSession('served-token')
   expect(installBrowserDesktopBridge()).toBe(true)
-  await win.hermesDesktop!.getProfileRoutes?.(gateway.profiles)
+  await win.synapseDesktop!.getProfileRoutes?.(gateway.profiles)
 
   const primary = { connectionState: 'open', request: vi.fn(async () => ({})) }
   setPrimaryGateway(primary as never, 'default')
@@ -93,10 +93,10 @@ async function openTab(gateway: Gateway) {
 }
 
 afterEach(() => {
-  delete win.__HERMES_DASHBOARD_PROFILE__
+  delete win.__SYNAPSE_DASHBOARD_PROFILE__
   clearWebappSession()
-  Reflect.deleteProperty(win, 'hermesDesktop')
-  document.documentElement.removeAttribute('data-hermes-desktop-host')
+  Reflect.deleteProperty(win, 'synapseDesktop')
+  document.documentElement.removeAttribute('data-synapse-desktop-host')
   vi.useRealTimers()
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
@@ -127,7 +127,7 @@ describe('selecting a profile in a Webapp tab', () => {
 
     // Created from another process: a roster read sees it on disk before the gateway serves it.
     gateway.profiles = ['default', 'fresh']
-    await win.hermesDesktop!.getAgentRoster?.()
+    await win.synapseDesktop!.getAgentRoster?.()
 
     // Adopted a moment later; its first chat starts within the set's 30 s reuse.
     gateway.served = ['default', 'fresh']
@@ -142,7 +142,7 @@ describe('selecting a profile in a Webapp tab', () => {
   // Each test names its own agent: the store's socket pool outlives a test.
   async function adoptAfterRosterRead(gateway: Gateway, agent: string) {
     gateway.profiles = [...gateway.profiles, agent]
-    await win.hermesDesktop!.getAgentRoster?.()
+    await win.synapseDesktop!.getAgentRoster?.()
     gateway.served = [...gateway.served, agent]
   }
 

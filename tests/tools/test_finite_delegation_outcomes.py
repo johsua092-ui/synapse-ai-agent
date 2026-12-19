@@ -79,8 +79,8 @@ class _Child:
 
 @pytest.fixture
 def harness(monkeypatch, tmp_path):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-    monkeypatch.setenv("HERMES_SINGLE_QUERY_SESSION", "1")
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_SINGLE_QUERY_SESSION", "1")
     tokens = [(v, v.set(sc._UNSET)) for v in sc._VAR_MAP.values()]
     tokens += [(v, v.set(sc._UNSET)) for v in
                (sc._SESSION_ASYNC_DELIVERY, sc._SESSION_HISTORY_DELIVERY)]
@@ -223,9 +223,9 @@ def test_finite_marker_overrides_api_history_continuation(harness):
 def test_nonfinite_marker_preserves_background_dispatch(harness, monkeypatch, marker, api_history):
     _parent, children, dispatch = harness
     if marker is None:
-        monkeypatch.delenv("HERMES_SINGLE_QUERY_SESSION")
+        monkeypatch.delenv("SYNAPSE_SINGLE_QUERY_SESSION")
     else:
-        monkeypatch.setenv("HERMES_SINGLE_QUERY_SESSION", marker)
+        monkeypatch.setenv("SYNAPSE_SINGLE_QUERY_SESSION", marker)
     if api_history:
         sc.set_session_vars(platform="api_server", chat_id="history-session",
                             session_key="history-session", session_id="history-session",
@@ -246,7 +246,7 @@ def test_owner_finite_scope_overrides_history_without_leaking(harness, monkeypat
     from gateway.session_finite import finite_turn_scope, finite_turn_required
     from agent.subagents.batch import _resolve_async_wake_sid
 
-    monkeypatch.setenv("HERMES_SINGLE_QUERY_SESSION", "1")
+    monkeypatch.setenv("SYNAPSE_SINGLE_QUERY_SESSION", "1")
     gate = threading.Barrier(2)
     before = dict(os.environ)
 
@@ -272,7 +272,7 @@ def test_oneshot_started_session_joins_children_on_an_interactive_turn(harness, 
     from gateway.session_policy import build_policy, policy_scope
 
     parent, _children, dispatch = harness
-    monkeypatch.delenv("HERMES_SINGLE_QUERY_SESSION")
+    monkeypatch.delenv("SYNAPSE_SINGLE_QUERY_SESSION")
     with policy_scope(build_policy({"source": "oneshot", "cwd": str(os.getcwd()), "model": "m"}, {})):
         assert agent_is_oneshot(parent)  # the pin the tool build froze for this session
     sc.set_session_vars(async_delivery=True)

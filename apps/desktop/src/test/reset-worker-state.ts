@@ -174,15 +174,15 @@ export function restoreDescriptors(target: object, descriptors: Map<string, Save
   }
 }
 
-export function clearHermesGlobalKeys(target: object): void {
+export function clearSynapseGlobalKeys(target: object): void {
   for (const sym of Object.getOwnPropertySymbols(target)) {
-    if (sym.description?.startsWith('hermes.')) {
+    if (sym.description?.startsWith('synapse.')) {
       Reflect.deleteProperty(target, sym)
     }
   }
 
   for (const key of Object.getOwnPropertyNames(target)) {
-    if (key.startsWith('__HERMES_') || key.startsWith('__hermes')) {
+    if (key.startsWith('__SYNAPSE_') || key.startsWith('__synapse')) {
       Reflect.deleteProperty(target, key)
     }
   }

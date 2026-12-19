@@ -1,5 +1,5 @@
 import { $apiRequestScope, resolveOwnerNow } from '@/api/client'
-import { getHermesConfigRecord, getProfileSoul, getSkills, getToolsets } from '@/hermes'
+import { getSynapseConfigRecord, getProfileSoul, getSkills, getToolsets } from '@/synapse'
 import { queryClient } from '@/lib/query-client'
 import { $activeConnectionId } from '@/store/connections'
 import { $defaultProfileRoute } from '@/store/default-profile'
@@ -9,7 +9,7 @@ import { $portalShell } from '@/store/shell-variant'
 
 import { skillsQueryKey } from '../capabilities/skills/skills-data'
 import { toolsetsQueryKey } from '../capabilities/toolsets/toolsets-data'
-import { hermesConfigKey } from '../hooks/use-config-record'
+import { synapseConfigKey } from '../hooks/use-config-record'
 
 import {
   type AgentRouteOwner,
@@ -90,8 +90,8 @@ export async function prefetchLandingAgentOverview(): Promise<void> {
       queryClient.prefetchQuery<unknown>({ ...query(owner), staleTime: PREFETCH_STALE_MS })
     ),
     queryClient.prefetchQuery({
-      queryFn: () => getHermesConfigRecord(owner),
-      queryKey: hermesConfigKey(owner),
+      queryFn: () => getSynapseConfigRecord(owner),
+      queryKey: synapseConfigKey(owner),
       staleTime: PREFETCH_STALE_MS
     }),
     queryClient.prefetchQuery({

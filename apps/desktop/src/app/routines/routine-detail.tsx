@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Codicon } from '@/components/ui/codicon'
 import { Tip } from '@/components/ui/tooltip'
-import type { CronJob, SessionInfo } from '@/hermes'
+import type { CronJob, SessionInfo } from '@/synapse'
 import { useI18n } from '@/i18n'
 
 import { jobIsScriptOnly } from '../cron/cron-job-model'

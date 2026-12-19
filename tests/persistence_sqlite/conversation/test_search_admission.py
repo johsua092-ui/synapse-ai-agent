@@ -175,7 +175,7 @@ def test_slow_search_line_times_the_search_not_the_admission_wait(tmp_path, monk
 
     from persistence.sqlite.conversation._store import search as search_module
 
-    monkeypatch.setenv("HERMES_SEARCH_SLOW_MS", "200")
+    monkeypatch.setenv("SYNAPSE_SEARCH_SLOW_MS", "200")
     clock = [1000.0]
     monkeypatch.setattr(search_module, "time", SimpleNamespace(time=lambda: clock[0]))
     holder = StoreHolder(tmp_path / "state.db")

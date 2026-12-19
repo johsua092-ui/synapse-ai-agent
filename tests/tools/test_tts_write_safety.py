@@ -9,7 +9,7 @@ from tools.tts_tool import text_to_speech_tool
 def _assert_safe_root_error(result: str, safe_root: Path) -> None:
     data = json.loads(result)
     assert data["success"] is False
-    assert "outside HERMES_WRITE_SAFE_ROOT" in data["error"]
+    assert "outside SYNAPSE_WRITE_SAFE_ROOT" in data["error"]
     assert str(safe_root) in data["error"]
     assert "credential" not in data["error"]
 
@@ -17,7 +17,7 @@ def _assert_safe_root_error(result: str, safe_root: Path) -> None:
 def test_tts_reports_safe_root_denial(tmp_path, monkeypatch):
     safe_root = tmp_path / "allowed"
     safe_root.mkdir()
-    monkeypatch.setenv("HERMES_WRITE_SAFE_ROOT", str(safe_root))
+    monkeypatch.setenv("SYNAPSE_WRITE_SAFE_ROOT", str(safe_root))
 
     result = text_to_speech_tool("hello", output_path=str(tmp_path / "outside.mp3"))
 
@@ -25,7 +25,7 @@ def test_tts_reports_safe_root_denial(tmp_path, monkeypatch):
 
 
 def test_tts_reports_approval_required_path(monkeypatch):
-    monkeypatch.delenv("HERMES_WRITE_SAFE_ROOT", raising=False)
+    monkeypatch.delenv("SYNAPSE_WRITE_SAFE_ROOT", raising=False)
 
     result = text_to_speech_tool("hello", output_path=str(Path.home() / ".ssh" / "config"))
 

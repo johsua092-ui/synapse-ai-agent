@@ -1,4 +1,4 @@
-import { randomUuid } from '@hermes/shared'
+import { randomUuid } from '@synapse/shared'
 import type { WebglAddon } from '@xterm/addon-webgl'
 import type { Terminal } from '@xterm/xterm'
 import { atom, computed, type ReadableAtom } from 'nanostores'
@@ -101,11 +101,11 @@ export function redrawAllTerminals(skipTerm?: Terminal): void {
 // An OS resume can evict the GPU's glyph textures without ever firing
 // 'webglcontextlost' (common on macOS after sleep/wake): every terminal then
 // paints from an empty atlas. The main process broadcasts powerMonitor
-// 'resume'/'unlock-screen' as 'hermes:power-resume'; rebuild every registered
+// 'resume'/'unlock-screen' as 'synapse:power-resume'; rebuild every registered
 // terminal's atlas + render model when it arrives. Import-for-side-effect,
 // same pattern as store/power.ts.
 if (typeof window !== 'undefined') {
-  window.hermesDesktop?.onPowerResume?.(() => {
+  window.synapseDesktop?.onPowerResume?.(() => {
     redrawAllTerminals()
   })
 }
@@ -169,7 +169,7 @@ interface PersistedTerminalState {
   terminals: PersistedTerminalEntry[]
 }
 
-const TERMINALS_STORAGE_KEY = 'hermes.desktop.terminals.v1'
+const TERMINALS_STORAGE_KEY = 'synapse.desktop.terminals.v1'
 
 // Cap a single tab's replayed history so the persisted layout can't blow the
 // localStorage quota. Roughly mirrors VS Code's persistentSessionScrollback

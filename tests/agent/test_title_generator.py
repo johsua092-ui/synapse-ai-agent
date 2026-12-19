@@ -52,7 +52,7 @@ class TestGenerateTitle:
         """The titler receives the opener AFTER @-reference expansion: the generated ref carries a
         `--- Context Warnings ---` (or `--- Attached Context ---`) footer, which must not turn a
         paste-only opener into "instruction + trailing preview" (live wire finding on #114984)."""
-        ref = "@file:/home/u/.hermes/attachments/pasted_content_2026-09-18_14-09-43-735_d0ee85.txt"
+        ref = "@file:/home/u/.synapse/attachments/pasted_content_2026-09-18_14-09-43-735_d0ee85.txt"
         preview = "Quarterly incident analysis for the database cluster"
         for footer in (f"\n\n--- Context Warnings ---\n- {ref}: path is outside the allowed workspace",
                        "\n\n--- Attached Context ---\n\n### file: pasted_content.txt\n" + preview):
@@ -67,7 +67,7 @@ class TestGenerateTitle:
         ``@file:``) sends NO Desktop paste preview, so the build_title_input
         ref-only shortcut cannot rescue it. The titler must still refuse to
         name the session after the truncated file path."""
-        msg = "@file:AppData/Local/hermes/profiles/local/attachments/report.pdf"
+        msg = "@file:AppData/Local/synapse/profiles/local/attachments/report.pdf"
 
         assert is_titleable_user_message(msg) is False
         assert derive_title(msg) is None
@@ -85,8 +85,8 @@ class TestGenerateTitle:
         assert generate_title(msg) is None
 
     @pytest.mark.parametrize("ref", [
-        "@file:.hermes/composer-pastes/pasted_content_2026-12-14_12-17-09-272_a6ce08.txt",
-        "@file:`.hermes/attachments/Pasted content (4.3 KB)`",
+        "@file:.synapse/composer-pastes/pasted_content_2026-12-14_12-17-09-272_a6ce08.txt",
+        "@file:`.synapse/attachments/Pasted content (4.3 KB)`",
     ])
     def test_paste_only_opener_is_titled_from_its_preview(self, tmp_path, ref):
         """A Desktop large paste with nothing typed arrives as an attachment-only opener (expanded,
@@ -130,14 +130,14 @@ class TestGenerateTitle:
         # No preview => an ordinary manual attachment ref is never read for titling.
         assert build_title_input("Summarize @file:notes.txt", None) == "Summarize @file:notes.txt"
 
-    def test_title_language_reads_config(self, hermes_home):
-        hermes_home.write_config({"auxiliary": {"title_generation": {"language": "  French "}}})
+    def test_title_language_reads_config(self, synapse_home):
+        synapse_home.write_config({"auxiliary": {"title_generation": {"language": "  French "}}})
         assert _title_language() == "French"
 
-        hermes_home.write_config({}, merge=False)
+        synapse_home.write_config({}, merge=False)
         assert _title_language() == ""
 
-        with patch("hermes_cli.config.load_config_readonly", side_effect=RuntimeError("bad config")):
+        with patch("synapse_cli.config.load_config_readonly", side_effect=RuntimeError("bad config")):
             assert _title_language() == ""
 
     def test_generate_title_disables_reasoning(self, fake_llm):
@@ -286,10 +286,10 @@ class TestGenerateTitle:
     @pytest.mark.parametrize("answer", [
         # The four persisted titles from the report: Chinese replies of 32-80 characters that
         # `len(title.split())` counts as 1-8 "words" because CJK has no inter-word spaces.
-        "好的，这个可以做。不过我现在看不到 hermesbubble 的代码（这条对话里没带仓库/文件），所以先把改造方案列出来…",
+        "好的，这个可以做。不过我现在看不到 synapsebubble 的代码（这条对话里没带仓库/文件），所以先把改造方案列出来…",
         "可以，直接在这说。先判断一个关键点：登录页本身能打开吗？",
         "我是 ChatGPT，由 OpenAI 开发。当前对话里没有提供可披露的具体模型版本号…",
-        "先确认一下：你说的 **Hermes** 是哪个项目/镜像？（很多 App 都叫 Hermes…",
+        "先确认一下：你说的 **Synapse** 是哪个项目/镜像？（很多 App 都叫 Synapse…",
         # Japanese takes the same path: kana carries no inter-word spaces. Korean keeps spaces, so it
         # already trips the word guard; it is here to pin that the character budget changes nothing there.
         "まず、どのリポジトリの話か教えてもらえますか。この会話にはコードが含まれていないので、確認が必要です。",
@@ -510,7 +510,7 @@ class TestMaybeAutoTitle:
         ],
     )
     def test_title_call_waits_for_the_turn_when_it_shares_a_self_hosted_endpoint(
-        self, hermes_home, main_runtime, title_cfg, deferred
+        self, synapse_home, main_runtime, title_cfg, deferred
     ):
         """#117296: a self-hosted server serving the main turn and the concurrent json_schema title request
         can decode the title into the main reply. The upgrade must not go on the wire until the caller starts
@@ -518,7 +518,7 @@ class TestMaybeAutoTitle:
         import threading
         from agent import title_generator as tg
 
-        hermes_home.write_config({"auxiliary": {"title_generation": title_cfg}})
+        synapse_home.write_config({"auxiliary": {"title_generation": title_cfg}})
         db = MagicMock()
         db.get_session_title.return_value = None
         started = threading.Event()
@@ -554,7 +554,7 @@ class TestMaybeAutoTitle:
         ],
     )
     def test_title_pin_naming_the_same_self_hosted_route_still_waits_for_the_turn(
-        self, hermes_home, main_provider, title_cfg, deferred
+        self, synapse_home, main_provider, title_cfg, deferred
     ):
         """#120558: a ``/model`` switch to a named custom provider runs the turn as ``custom:<name>``. A title pin
         spelled as that route (``custom:<name>``, the bare config name or its display name) is the same single-slot
@@ -562,7 +562,7 @@ class TestMaybeAutoTitle:
         from agent import title_generator as tg
 
         main_runtime = {"provider": main_provider, "base_url": "http://127.0.0.1:8080/v1"}
-        hermes_home.write_config({
+        synapse_home.write_config({
             "auxiliary": {"title_generation": title_cfg},
             "providers": {"gptoss": {"name": "GPTOSS Local", "base_url": "http://127.0.0.1:8080/v1"}},
         })
@@ -570,12 +570,12 @@ class TestMaybeAutoTitle:
 
     def test_kanban_worker_is_named_after_its_card_without_the_llm_thread(self, tmp_path, monkeypatch):
         """A worker's session takes the board card's title synchronously; no auxiliary model call (#111166)."""
-        from hermes_cli import kanban_db, kanban_db_connect
+        from synapse_cli import kanban_db, kanban_db_connect
 
         with kanban_db_connect.connect_closing(board="default") as conn:
             task_id = kanban_db.create_task(conn, title="Fix flaky worker startup", board="default")
             conn.commit()
-        monkeypatch.setenv("HERMES_KANBAN_TASK", task_id)
+        monkeypatch.setenv("SYNAPSE_KANBAN_TASK", task_id)
         db = storage_handle(tmp_path)
         seed_session(db, "sess-1", "kanban")
 
@@ -588,14 +588,14 @@ class TestMaybeAutoTitle:
 
     def test_kanban_worker_with_an_overlong_card_title_is_still_named(self, tmp_path, monkeypatch):
         """Cards have no length cap; the store rejects past MAX_TITLE_LENGTH, so the card title is trimmed, not dropped."""
-        from hermes_cli import kanban_db, kanban_db_connect
+        from synapse_cli import kanban_db, kanban_db_connect
 
         card = "Investigate why the swap modal intermittently fails to render its confirmation step on mobile Safari after a retry"
         assert len(card) > MAX_TITLE_LENGTH
         with kanban_db_connect.connect_closing(board="default") as conn:
             task_id = kanban_db.create_task(conn, title=card, board="default")
             conn.commit()
-        monkeypatch.setenv("HERMES_KANBAN_TASK", task_id)
+        monkeypatch.setenv("SYNAPSE_KANBAN_TASK", task_id)
         db = storage_handle(tmp_path)
         for sid in ("sess-1", "sess-2"):  # a retried card must still get the ``#N`` suffix within the cap
             seed_session(db, sid, "kanban")
@@ -608,7 +608,7 @@ class TestMaybeAutoTitle:
         assert len(second) <= MAX_TITLE_LENGTH
 
     def test_kanban_worker_with_unreadable_card_falls_back_to_the_task_id(self, tmp_path, monkeypatch):
-        monkeypatch.setenv("HERMES_KANBAN_TASK", "t_missing")
+        monkeypatch.setenv("SYNAPSE_KANBAN_TASK", "t_missing")
         db = storage_handle(tmp_path)
         seed_session(db, "sess-1", "kanban")
 
@@ -619,11 +619,11 @@ class TestMaybeAutoTitle:
         mock_auto.assert_not_called()
 
     def test_delegated_child_of_a_worker_is_not_named_after_the_card(self, tmp_path, monkeypatch):
-        """A delegate_task child inherits ``HERMES_KANBAN_TASK`` but is not the card's session;
+        """A delegate_task child inherits ``SYNAPSE_KANBAN_TASK`` but is not the card's session;
         it takes the ordinary title path instead of the parent's card title (#112817)."""
         from agent.delegation_context import delegated_child_context
 
-        monkeypatch.setenv("HERMES_KANBAN_TASK", "t_parent")
+        monkeypatch.setenv("SYNAPSE_KANBAN_TASK", "t_parent")
         db = storage_handle(tmp_path)
         seed_session(db, "child-1", "kanban")
 
@@ -645,11 +645,11 @@ class TestMaybeAutoTitle:
         assert session_row(db, "sess-1")["title_source"] == "derived"
 
     def test_model_upgrade_disabled_keeps_derived_title_and_spawns_no_thread(
-        self, tmp_path, hermes_home, fake_llm
+        self, tmp_path, synapse_home, fake_llm
     ):
         db = storage_handle(tmp_path)
         seed_session(db, "sess-1", "cli")
-        hermes_home.write_config({
+        synapse_home.write_config({
             "auxiliary": {"title_generation": {"enabled": True, "model_upgrade_enabled": False}},
         })
         with patch("agent.memory_provider.spawn_context_thread") as thread:
@@ -659,16 +659,16 @@ class TestMaybeAutoTitle:
         thread.assert_not_called()
         assert fake_llm.aux_requests() == []
         # The toggle only silences the automatic upgrade: an explicit ``generate_title`` call
-        # (``hermes sessions retitle-skills``) still asks the model.
+        # (``synapse sessions retitle-skills``) still asks the model.
         fake_llm.push_aux(Text('{"title": "Repair startup memory routing"}'))
         assert generate_title("repair startup memory routing") == "Repair startup memory routing"
 
     def test_enabled_false_still_disables_derived_and_model_titles(
-        self, tmp_path, hermes_home, fake_llm
+        self, tmp_path, synapse_home, fake_llm
     ):
         db = storage_handle(tmp_path)
         seed_session(db, "sess-1", "cli")
-        hermes_home.write_config({
+        synapse_home.write_config({
             "auxiliary": {"title_generation": {"enabled": False, "model_upgrade_enabled": True}},
         })
         with patch("agent.memory_provider.spawn_context_thread") as thread:

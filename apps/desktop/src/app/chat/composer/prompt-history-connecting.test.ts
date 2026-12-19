@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest'
 
-import type { HermesGateway } from '@/hermes'
+import type { SynapseGateway } from '@/synapse'
 import {
   activeGateway,
   closeSecondaryGateways,
@@ -44,14 +44,14 @@ it.each([
     token: 't',
     wsUrl: 'wss://work.example.com/api/ws?token=t'
   }
-  vi.stubGlobal('hermesDesktop', {
+  vi.stubGlobal('synapseDesktop', {
     getConnection: async () => remote,
     getConnectionFor: async () => remote,
     getGatewayWsUrl: async () => remote.wsUrl,
     getGatewayWsUrlFor: async () => remote.wsUrl
   })
   configureGatewayRegistry({ onEvent: vi.fn() })
-  const primary = { connectionState: 'open', socketIdentity: {} } as HermesGateway
+  const primary = { connectionState: 'open', socketIdentity: {} } as SynapseGateway
   setPrimaryGateway(primary)
   setPrimaryGatewayConnectionId('local', 'local')
   const owner = exact ? { connectionId: remote.connectionId, profile: 'work' } : 'work'

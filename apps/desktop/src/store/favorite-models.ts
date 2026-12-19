@@ -1,11 +1,11 @@
-import type { ModelOptionProvider } from '@hermes/shared'
+import type { ModelOptionProvider } from '@synapse/shared'
 import { atom } from 'nanostores'
 
 import { persistStringArray, storedStringArray } from '@/lib/storage'
 
 import { collapseModelFamilies, modelVisibilityKey } from './model-visibility'
 
-const STORAGE_KEY = 'hermes.desktop.favorite-models'
+const STORAGE_KEY = 'synapse.desktop.favorite-models'
 
 /** Stable `provider::model` key for a favorite. Reuses the visibility-store
  *  format so every model identity in the app is written the same way. */

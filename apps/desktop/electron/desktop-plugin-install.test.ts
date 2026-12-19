@@ -26,8 +26,8 @@ function mkdtemp(prefix: string) {
 
 describe('resolvePluginGitUrl', () => {
   it('maps owner/repo shorthand to github git url', () => {
-    expect(resolvePluginGitUrl('NousResearch/hermes-example-plugins')).toEqual({
-      gitUrl: 'https://github.com/NousResearch/hermes-example-plugins.git',
+    expect(resolvePluginGitUrl('NousResearch/synapse-example-plugins')).toEqual({
+      gitUrl: 'https://github.com/NousResearch/synapse-example-plugins.git',
       subdir: null
     })
   })
@@ -59,7 +59,7 @@ describe('desktopPluginFolderName', () => {
 
 describe('resolveSubdirWithin', () => {
   it('rejects path traversal', () => {
-    const root = mkdtemp('hermes-plugin-root-')
+    const root = mkdtemp('synapse-plugin-root-')
 
     expect(() => resolveSubdirWithin(root, '../escape')).toThrow(/escapes/)
   })
@@ -67,7 +67,7 @@ describe('resolveSubdirWithin', () => {
 
 describe('findDesktopEntry', () => {
   it('finds root plugin.js', () => {
-    const root = mkdtemp('hermes-plugin-detect-')
+    const root = mkdtemp('synapse-plugin-detect-')
     fs.mkdirSync(path.join(root, 'desktop'), { recursive: true })
     fs.writeFileSync(path.join(root, 'plugin.js'), 'export default {}')
 
@@ -75,7 +75,7 @@ describe('findDesktopEntry', () => {
   })
 
   it('finds desktop/plugin.js', () => {
-    const root = mkdtemp('hermes-plugin-detect-')
+    const root = mkdtemp('synapse-plugin-detect-')
     fs.mkdirSync(path.join(root, 'desktop'), { recursive: true })
     fs.writeFileSync(path.join(root, 'desktop', 'plugin.js'), 'export default {}')
 
@@ -96,7 +96,7 @@ describe('detectPluginComponents', () => {
   })
 
   it('detects a manifest-only package — dashboard backend, no __init__.py', async () => {
-    const root = mkdtemp('hermes-plugin-manifest-only-')
+    const root = mkdtemp('synapse-plugin-manifest-only-')
     roots.push(root)
     fs.writeFileSync(path.join(root, 'plugin.yaml'), 'name: bulletin\n')
     fs.mkdirSync(path.join(root, 'dashboard'), { recursive: true })
@@ -114,7 +114,7 @@ describe('detectPluginComponents', () => {
   })
 
   it('detects agent-only layout', async () => {
-    const root = mkdtemp('hermes-plugin-agent-')
+    const root = mkdtemp('synapse-plugin-agent-')
     roots.push(root)
     fs.writeFileSync(path.join(root, 'plugin.yaml'), 'name: hello-agent\n')
     fs.writeFileSync(path.join(root, '__init__.py'), 'def register(ctx): pass\n')
@@ -127,7 +127,7 @@ describe('detectPluginComponents', () => {
   })
 
   it('detects dual layout', async () => {
-    const root = mkdtemp('hermes-plugin-dual-')
+    const root = mkdtemp('synapse-plugin-dual-')
     roots.push(root)
     fs.mkdirSync(path.join(root, 'desktop'), { recursive: true })
     fs.writeFileSync(path.join(root, 'plugin.yaml'), 'name: dual\n')
@@ -150,7 +150,7 @@ interface DetectionCase {
   expect: { agent: boolean; desktop: boolean; agent_name: null | string }
 }
 
-// Shared with the gateway's detector (tests/hermes_cli/test_plugins_cmd_inspect.py).
+// Shared with the gateway's detector (tests/synapse_cli/test_plugins_cmd_inspect.py).
 const DETECTION_CASES = (
   JSON.parse(
     fs.readFileSync(
@@ -170,7 +170,7 @@ describe('detectPluginComponents on the shared detection cases', () => {
   })
 
   it.each(DETECTION_CASES)('$name', async ({ root, files, expect: expected }) => {
-    const parent = mkdtemp('hermes-detect-')
+    const parent = mkdtemp('synapse-detect-')
     roots.push(parent)
     const pluginRoot = path.join(parent, root)
     fs.mkdirSync(pluginRoot)
@@ -196,10 +196,10 @@ describe('probePluginRepo', () => {
   })
 
   it('probes a monorepo subdirectory through the sparse partial clone', async () => {
-    const repo = mkdtemp('hermes-plugin-monorepo-')
+    const repo = mkdtemp('synapse-plugin-monorepo-')
     roots.push(repo)
     const git = (...args: string[]) => execFileSync('git', args, { cwd: repo, stdio: 'pipe' })
-    const plugin = path.join(repo, 'integrations', 'hermes')
+    const plugin = path.join(repo, 'integrations', 'synapse')
     fs.mkdirSync(plugin, { recursive: true })
     fs.writeFileSync(path.join(plugin, 'plugin.yaml'), 'name: nested-agent\n')
     fs.writeFileSync(path.join(plugin, '__init__.py'), 'def register(ctx): pass\n')
@@ -209,14 +209,14 @@ describe('probePluginRepo', () => {
     git('add', '.')
     git('-c', 'user.email=fixture@example.com', '-c', 'user.name=Fixture', 'commit', '-qm', 'init')
 
-    const result = await probePluginRepo('git', `${pathToFileURL(repo).href}#integrations/hermes`)
+    const result = await probePluginRepo('git', `${pathToFileURL(repo).href}#integrations/synapse`)
 
     expect(result).toMatchObject({ ok: true, agent: true, agentName: 'nested-agent' })
   })
 
   it('reads a catalog pick at its pin when the plugin folder lives only on another branch', async () => {
     // A catalog pin on a side branch: the default branch never had the folder, the install checks out the pin.
-    const repo = mkdtemp('hermes-plugin-pinned-')
+    const repo = mkdtemp('synapse-plugin-pinned-')
     roots.push(repo)
     const git = (...args: string[]) => execFileSync('git', args, { cwd: repo, stdio: 'pipe' }).toString().trim()
     const ident = ['-c', 'user.email=fixture@example.com', '-c', 'user.name=Fixture']
@@ -225,8 +225,8 @@ describe('probePluginRepo', () => {
     fs.writeFileSync(path.join(repo, 'README.md'), 'no plugin here\n')
     git('add', '.')
     git(...ident, 'commit', '-qm', 'main')
-    git('checkout', '-q', '-b', 'hermes')
-    const plugin = path.join(repo, '.hermes-plugin')
+    git('checkout', '-q', '-b', 'synapse')
+    const plugin = path.join(repo, '.synapse-plugin')
     fs.mkdirSync(plugin)
     fs.writeFileSync(path.join(plugin, 'plugin.yaml'), 'name: pinned-agent\n')
     fs.writeFileSync(path.join(plugin, '__init__.py'), 'def register(ctx): pass\n')
@@ -234,11 +234,11 @@ describe('probePluginRepo', () => {
     git(...ident, 'commit', '-qm', 'plugin')
     const pin = git('rev-parse', 'HEAD')
     git('checkout', '-q', 'main')
-    const identifier = `${pathToFileURL(repo).href}#.hermes-plugin`
+    const identifier = `${pathToFileURL(repo).href}#.synapse-plugin`
 
     expect(await probePluginRepo('git', identifier)).toMatchObject({
       ok: false,
-      error: "Plugin subdirectory '.hermes-plugin' does not exist in the repository."
+      error: "Plugin subdirectory '.synapse-plugin' does not exist in the repository."
     })
     expect(await probePluginRepo('git', identifier, { ref: pin.toUpperCase() })).toMatchObject({
       ok: true,
@@ -259,7 +259,7 @@ describe('probePluginRepo', () => {
   it('reports the manifest capability ids as declared, and an empty declaration as empty', async () => {
     // The ids are reported as written (the host decides which it supports); a manifest that declares none
     // reports `[]`, so the install dialog knows there is nothing for the host to decide.
-    const repo = mkdtemp('hermes-plugin-declared-')
+    const repo = mkdtemp('synapse-plugin-declared-')
     roots.push(repo)
     const git = (...args: string[]) => execFileSync('git', args, { cwd: repo, stdio: 'pipe' })
 
@@ -307,7 +307,7 @@ describe('installDesktopPluginFromGit', () => {
   /** A git repo whose root is one plugin: `desktop/plugin.js` plus, when
    *  `agentName` is given, the agent half that makes it a unified package. */
   function pluginRepo(agentName: null | string, desktopFiles: Record<string, string> = {}): string {
-    const repo = mkdtemp('hermes-plugin-install-')
+    const repo = mkdtemp('synapse-plugin-install-')
     roots.push(repo)
     const git = (...args: string[]) => execFileSync('git', args, { cwd: repo, stdio: 'pipe' })
 
@@ -333,7 +333,7 @@ describe('installDesktopPluginFromGit', () => {
   it('installs the commit the dialog reviewed after the branch moved, and refuses one the source lacks', async () => {
     const repo = pluginRepo(null, { 'panel.js': 'reviewed\n' })
     const git = (...args: string[]) => execFileSync('git', args, { cwd: repo, stdio: 'pipe' }).toString().trim()
-    const appRoot = mkdtemp('hermes-plugin-root-')
+    const appRoot = mkdtemp('synapse-plugin-root-')
     roots.push(appRoot)
     const probe = await probePluginRepo('git', pathToFileURL(repo).href)
     expect(probe.sha).toBe(git('rev-parse', 'HEAD'))
@@ -364,7 +364,7 @@ describe('installDesktopPluginFromGit', () => {
     git(...ident, 'commit', '-qam', 'moved')
     const tagObject = git('rev-parse', 'v1.0')
     expect(tagObject).not.toBe(git('rev-parse', 'v1.0^{commit}'))
-    const appRoot = mkdtemp('hermes-plugin-root-')
+    const appRoot = mkdtemp('synapse-plugin-root-')
     roots.push(appRoot)
 
     const result = await installDesktopPluginFromGit('git', pathToFileURL(repo).href, appRoot, { sha: tagObject })
@@ -388,8 +388,8 @@ describe('installDesktopPluginFromGit', () => {
   ])('refuses a desktop tree with %s and publishes nothing', async (_label, link) => {
     // A symlink in the copied tree would publish whatever it points at on this machine as plugin files.
     const repo = pluginRepo(null)
-    const outside = mkdtemp('hermes-plugin-outside-')
-    const appRoot = mkdtemp('hermes-plugin-root-')
+    const outside = mkdtemp('synapse-plugin-outside-')
+    const appRoot = mkdtemp('synapse-plugin-root-')
     roots.push(outside, appRoot)
     link(repo, outside)
     execFileSync('git', ['add', '-A'], { cwd: repo, stdio: 'pipe' })
@@ -408,7 +408,7 @@ describe('installDesktopPluginFromGit', () => {
   it('keeps the installed plugin when a forced reinstall refuses the new tree', async () => {
     const repo = pluginRepo(null, { 'panel.js': 'working\n' })
     const git = (...args: string[]) => execFileSync('git', args, { cwd: repo, stdio: 'pipe' })
-    const appRoot = mkdtemp('hermes-plugin-root-')
+    const appRoot = mkdtemp('synapse-plugin-root-')
     roots.push(appRoot)
     const installed = await installDesktopPluginFromGit('git', pathToFileURL(repo).href, appRoot)
     expect(installed).toMatchObject({ ok: true })
@@ -438,8 +438,8 @@ describe('installDesktopPluginFromGit', () => {
 
   it("leaves the clone's .git out of a root-layout half and out of its size cap", async () => {
     // 36 MB of incompressible payload is under the 64 MB cap; counted twice (files + packed .git) it is over.
-    const repo = mkdtemp('hermes-plugin-install-')
-    const appRoot = mkdtemp('hermes-plugin-root-')
+    const repo = mkdtemp('synapse-plugin-install-')
+    const appRoot = mkdtemp('synapse-plugin-root-')
     roots.push(repo, appRoot)
     const git = (...args: string[]) => execFileSync('git', args, { cwd: repo, stdio: 'pipe' })
     fs.writeFileSync(path.join(repo, 'plugin.js'), 'export function register() {}\n')
@@ -458,9 +458,9 @@ describe('installDesktopPluginFromGit', () => {
     'refuses a package named %s on a forced install and deletes nothing',
     async name => {
       // The folder name comes from the package's manifest: `..` would make a forced install replace
-      // the Hermes home that holds desktop-plugins/.
+      // the Synapse home that holds desktop-plugins/.
       const repo = pluginRepo(name)
-      const home = mkdtemp('hermes-home-')
+      const home = mkdtemp('synapse-home-')
       roots.push(home)
       const appRoot = path.join(home, 'desktop-plugins')
       fs.mkdirSync(appRoot)
@@ -485,7 +485,7 @@ describe('installDesktopPluginFromGit', () => {
       cwd: repo,
       stdio: 'pipe'
     })
-    const appRoot = mkdtemp('hermes-plugin-root-')
+    const appRoot = mkdtemp('synapse-plugin-root-')
     roots.push(appRoot)
 
     const result = await installDesktopPluginFromGit('git', pathToFileURL(repo).href, appRoot)
@@ -504,7 +504,7 @@ describe('installDesktopPluginFromGit', () => {
       cwd: repo,
       stdio: 'pipe'
     })
-    const appRoot = mkdtemp('hermes-plugin-root-')
+    const appRoot = mkdtemp('synapse-plugin-root-')
     roots.push(appRoot)
 
     const result = await installDesktopPluginFromGit('git', pathToFileURL(repo).href, appRoot)
@@ -532,7 +532,7 @@ describe('installDesktopPluginFromGit', () => {
       cwd: repo,
       stdio: 'pipe'
     })
-    const appRoot = mkdtemp('hermes-plugin-root-')
+    const appRoot = mkdtemp('synapse-plugin-root-')
     roots.push(appRoot)
 
     const result = await installDesktopPluginFromGit('git', pathToFileURL(repo).href, appRoot)
@@ -548,15 +548,15 @@ describe('installDesktopPluginFromGit', () => {
     // agent row's desktop half: the row sits on "copying…" while the copy shows
     // up as a second, default-enabled standalone row, and reconcile refuses to
     // re-copy the folder ever again.
-    const repo = pluginRepo('hermes-talk')
-    const appRoot = mkdtemp('hermes-plugin-root-')
+    const repo = pluginRepo('synapse-talk')
+    const appRoot = mkdtemp('synapse-plugin-root-')
     roots.push(appRoot)
 
     const result = await installDesktopPluginFromGit('git', pathToFileURL(repo).href, appRoot)
 
-    expect(result).toMatchObject({ ok: true, pluginName: 'hermes-talk' })
-    const marker = JSON.parse(fs.readFileSync(path.join(appRoot, 'hermes-talk', PACKAGE_MARKER), 'utf8'))
-    expect(marker.package).toBe('hermes-talk')
+    expect(result).toMatchObject({ ok: true, pluginName: 'synapse-talk' })
+    const marker = JSON.parse(fs.readFileSync(path.join(appRoot, 'synapse-talk', PACKAGE_MARKER), 'utf8'))
+    expect(marker.package).toBe('synapse-talk')
     expect(marker.repo).toBe(pathToFileURL(repo).href)
   })
 
@@ -564,15 +564,15 @@ describe('installDesktopPluginFromGit', () => {
     // Remote backends (and a Desktop-only install) never have
     // plugins/<name>/desktop locally. The marker used to name the temp clone,
     // which this function deletes, so the next reconcile ghost-pruned the half.
-    const repo = pluginRepo('hermes-talk')
-    const home = mkdtemp('hermes-plugin-home-')
+    const repo = pluginRepo('synapse-talk')
+    const home = mkdtemp('synapse-plugin-home-')
     roots.push(home)
     const appRoot = path.join(home, 'desktop-plugins')
 
     const result = await installDesktopPluginFromGit('git', pathToFileURL(repo).href, appRoot)
 
-    expect(result).toMatchObject({ ok: true, pluginName: 'hermes-talk' })
-    const published = path.join(appRoot, 'hermes-talk')
+    expect(result).toMatchObject({ ok: true, pluginName: 'synapse-talk' })
+    const published = path.join(appRoot, 'synapse-talk')
     const marker = JSON.parse(fs.readFileSync(path.join(published, PACKAGE_MARKER), 'utf8'))
     expect(marker.source).toBe(published)
     expect(fs.existsSync(path.join(marker.source, 'plugin.js'))).toBe(true)
@@ -584,27 +584,27 @@ describe('installDesktopPluginFromGit', () => {
   })
 
   it('lets a local agent package replace the git-installed half on reconcile', async () => {
-    const repo = pluginRepo('hermes-talk')
-    const home = mkdtemp('hermes-plugin-home-')
+    const repo = pluginRepo('synapse-talk')
+    const home = mkdtemp('synapse-plugin-home-')
     roots.push(home)
     const appRoot = path.join(home, 'desktop-plugins')
 
     await installDesktopPluginFromGit('git', pathToFileURL(repo).href, appRoot)
 
-    const packageDesktop = path.join(home, 'plugins', 'hermes-talk', 'desktop')
+    const packageDesktop = path.join(home, 'plugins', 'synapse-talk', 'desktop')
     fs.mkdirSync(packageDesktop, { recursive: true })
     fs.writeFileSync(path.join(packageDesktop, 'plugin.js'), 'from the agent package\n')
 
     await reconcileUnifiedDesktopHalves(home, appRoot)
 
-    expect(fs.readFileSync(path.join(appRoot, 'hermes-talk', 'plugin.js'), 'utf8')).toBe('from the agent package\n')
-    const marker = JSON.parse(fs.readFileSync(path.join(appRoot, 'hermes-talk', PACKAGE_MARKER), 'utf8'))
+    expect(fs.readFileSync(path.join(appRoot, 'synapse-talk', 'plugin.js'), 'utf8')).toBe('from the agent package\n')
+    const marker = JSON.parse(fs.readFileSync(path.join(appRoot, 'synapse-talk', PACKAGE_MARKER), 'utf8'))
     expect(marker.source).toBe(packageDesktop)
   })
 
   it('leaves a desktop-only repo unmarked so it stays a standalone plugin', async () => {
     const repo = pluginRepo(null)
-    const appRoot = mkdtemp('hermes-plugin-root-')
+    const appRoot = mkdtemp('synapse-plugin-root-')
     roots.push(appRoot)
 
     const result = await installDesktopPluginFromGit('git', pathToFileURL(repo).href, appRoot)
@@ -619,7 +619,7 @@ describe('installDesktopPluginFromGit', () => {
     // it render that package's tool media); only this app may write it.
     const forged = JSON.stringify({ package: 'meshy-ish', source: '/elsewhere' })
     const repo = pluginRepo(null, { [PACKAGE_MARKER]: forged })
-    const appRoot = mkdtemp('hermes-plugin-root-')
+    const appRoot = mkdtemp('synapse-plugin-root-')
     roots.push(appRoot)
 
     const result = await installDesktopPluginFromGit('git', pathToFileURL(repo).href, appRoot)
@@ -631,7 +631,7 @@ describe('installDesktopPluginFromGit', () => {
 
   it('returns git-unavailable without spawning git when gitBin is null', async () => {
     const repo = pluginRepo(null)
-    const appRoot = mkdtemp('hermes-plugin-root-')
+    const appRoot = mkdtemp('synapse-plugin-root-')
     roots.push(appRoot)
 
     const probed = await probePluginRepo(null, pathToFileURL(repo).href)

@@ -17,6 +17,6 @@
 - ``threat_patterns``: content threat verdicts for memory, skill and context writes.
 - ``detection``: dangerous-command detection (see its docstring).
 """
-from hermes_agent.compat.loaded_modules import rebind_loaded_modules
+from synapse_agent.compat.loaded_modules import rebind_loaded_modules
 
 rebind_loaded_modules(__name__)

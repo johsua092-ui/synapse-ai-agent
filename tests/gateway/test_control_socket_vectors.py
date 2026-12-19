@@ -30,7 +30,7 @@ _WILDCARDS = {
 
 
 def _layout(tmp_path: Path) -> dict[str, str]:
-    root = tmp_path / "mux" / ".hermes"
+    root = tmp_path / "mux" / ".synapse"
     (root / "profiles" / "work").mkdir(parents=True)
     (root / "config.yaml").write_text("model: {default: m}\n", encoding="utf-8")
     solo = tmp_path / "solo"
@@ -74,7 +74,7 @@ def _server(spec: dict) -> GatewayControlServer:
         server.resolve_handler = resolve_profile_handler(lambda: dict(spec["identify"]))
     if spec.get("update_marker"):
         # A marker still being written fences for its grace period (update_lock.EMPTY_MARKER_GRACE_SECONDS).
-        (Path(spec["home"]) / ".hermes-update-in-progress").touch()
+        (Path(spec["home"]) / ".synapse-update-in-progress").touch()
     return server
 
 
@@ -116,7 +116,7 @@ def test_a_resolved_endpoint_mints_one_single_use_ticket_over_the_real_socket(tm
     """The client sequence end to end: resolve-profile, then session-ticket with the answer's
     identity on the socket that answered, then the WebSocket admission's one redeem."""
     from gateway.control_resolve import resolve_profile_handler
-    from hermes_cli.gateway_client import private_control_query
+    from synapse_cli.gateway_client import private_control_query
 
     names = _layout(tmp_path)
     home = names["$HOME"]

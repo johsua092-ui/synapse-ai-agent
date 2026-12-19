@@ -1,4 +1,4 @@
-// Tell the user, once, when Hermes recovered from something they did not ask for.
+// Tell the user, once, when Synapse recovered from something they did not ask for.
 //
 // Two cases end in an app that looks fine but quietly lost state, with nothing
 // on screen explaining why:

@@ -12,7 +12,7 @@ import websockets.sync.client as ws_client
 
 from agent import runtime_session_store
 from agent.managed_worker_detach import channel as managed_worker_detach
-from hermes_cli import gateway_client, gateway_runtime, gateway_runtime_discovery
+from synapse_cli import gateway_client, gateway_runtime, gateway_runtime_discovery
 from agent.managed_worker_detach.channel import DetachedRPC
 from agent.runtime_session_store import WorkerRPC
 

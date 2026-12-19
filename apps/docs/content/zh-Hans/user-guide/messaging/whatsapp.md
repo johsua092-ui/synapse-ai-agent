@@ -1,12 +1,12 @@
 ---
 sidebar_position: 5
 title: "WhatsApp"
-description: "通过内置 Baileys 桥接将 Hermes Agent 设置为 WhatsApp 机器人"
+description: "通过内置 Baileys 桥接将 Synapse Agent 设置为 WhatsApp 机器人"
 ---
 
 # WhatsApp 配置
 
-Hermes 通过基于 **Baileys** 的内置桥接连接到 WhatsApp。其工作原理是模拟 WhatsApp Web 会话——**而非**通过官方 WhatsApp Business API。无需 Meta 开发者账号或 Business 认证。
+Synapse 通过基于 **Baileys** 的内置桥接连接到 WhatsApp。其工作原理是模拟 WhatsApp Web 会话——**而非**通过官方 WhatsApp Business API。无需 Meta 开发者账号或 Business 认证。
 
 :::warning[非官方 API — 封号风险]
 WhatsApp **不**官方支持 Business API 以外的第三方机器人。使用第三方桥接存在账号受限的小概率风险。为降低风险：
@@ -17,8 +17,8 @@ WhatsApp **不**官方支持 Business API 以外的第三方机器人。使用�
 
 :::warning[WhatsApp Web 协议更新]
 WhatsApp 会定期更新其 Web 协议，这可能导致第三方桥接暂时失效。
-发生这种情况时，Hermes 会更新桥接依赖。如果机器人在 WhatsApp 更新后停止工作，
-请拉取最新版 Hermes 并重新配对。
+发生这种情况时，Synapse 会更新桥接依赖。如果机器人在 WhatsApp 更新后停止工作，
+请拉取最新版 Synapse 并重新配对。
 :::
 
 ## 两种模式
@@ -42,7 +42,7 @@ WhatsApp 会定期更新其 Web 协议，这可能导致第三方桥接暂时失
 ## 第一步：运行配置向导
 
 ```bash
-hermes whatsapp
+synapse whatsapp
 ```
 
 向导将：
@@ -82,13 +82,13 @@ hermes whatsapp
 
 1. 在手机上安装 WhatsApp（或使用支持双 SIM 的 WhatsApp Business 应用）
 2. 用新号码注册 WhatsApp
-3. 运行 `hermes whatsapp` 并从该 WhatsApp 账号扫描二维码
+3. 运行 `synapse whatsapp` 并从该 WhatsApp 账号扫描二维码
 
 ---
 
-## 第三步：配置 Hermes
+## 第三步：配置 Synapse
 
-在 `~/.hermes/.env` 文件中添加以下内容：
+在 `~/.synapse/.env` 文件中添加以下内容：
 
 ```bash
 # 必填
@@ -108,7 +108,7 @@ WHATSAPP_ALLOWED_USERS=15551234567         # 逗号分隔的手机号（含国�
 [私信配对系统](../security.md#dm-pairing-system)。
 :::
 
-在 `~/.hermes/config.yaml` 中可选的行为设置：
+在 `~/.synapse/config.yaml` 中可选的行为设置：
 
 ```yaml
 unauthorized_dm_behavior: pair
@@ -123,9 +123,9 @@ whatsapp:
 然后启动 gateway（网关）：
 
 ```bash
-hermes gateway              # 前台运行
-hermes gateway install      # 安装为用户服务
-sudo hermes gateway install --system   # 仅 Linux：开机启动系统服务
+synapse gateway              # 前台运行
+synapse gateway install      # 安装为用户服务
+sudo synapse gateway install --system   # 仅 Linux：开机启动系统服务
 ```
 
 Gateway 会使用已保存的会话自动启动 WhatsApp 桥接。
@@ -146,10 +146,10 @@ Gateway 会使用已保存的会话自动启动 WhatsApp 桥接。
 | `WHATSAPP_REQUIRE_MENTION` | `false` | 在群组中只回复 @提及、对机器人的回复或 `/命令` |
 | `WHATSAPP_MENTION_PATTERNS` | — | 群组唤醒词正则的 JSON 数组 |
 | `WHATSAPP_FREE_RESPONSE_CHATS` | — | 免于提及要求的群组 JID（逗号分隔） |
-| `WHATSAPP_REPLY_PREFIX` | `☤ **Hermes Agent**` 标头 | 每条回复的前缀；留空则禁用 |
+| `WHATSAPP_REPLY_PREFIX` | `☤ **Synapse Agent**` 标头 | 每条回复的前缀；留空则禁用 |
 | `WHATSAPP_SEND_READ_RECEIPTS` | `false` | 将已接受的入站消息标记为已读（蓝色对勾） |
 | `WHATSAPP_WEB_VERSION` | 自动 | 固定 WhatsApp Web 版本 |
-| `WHATSAPP_FORWARD_OWNER_MESSAGES` | `false` | 机器人模式：将你在关联手机上于白名单聊天中输入的消息作为所有者消息转发给 Hermes，而不是丢弃 |
+| `WHATSAPP_FORWARD_OWNER_MESSAGES` | `false` | 机器人模式：将你在关联手机上于白名单聊天中输入的消息作为所有者消息转发给 Synapse，而不是丢弃 |
 | `WHATSAPP_MAX_MESSAGE_LENGTH` | `4096` | 每个外发分块的字符数 |
 | `WHATSAPP_CHUNK_DELAY_MS` | `300` | 长回复各分块之间的延迟 |
 | `WHATSAPP_SEND_TIMEOUT_MS` | `60000` | 桥接中每条消息的发送超时 |
@@ -158,10 +158,10 @@ Gateway 会使用已保存的会话自动启动 WhatsApp 桥接。
 
 ### 在脚本中发送带 @提及的消息
 
-`hermes send` 可以原生提及群组成员。每个要提及的人重复一次 `--mention`（手机号或成员 JID），并在文本开头附近写上对应的 `@<号码>`：
+`synapse send` 可以原生提及群组成员。每个要提及的人重复一次 `--mention`（手机号或成员 JID），并在文本开头附近写上对应的 `@<号码>`：
 
 ```bash
-hermes send --to whatsapp:120363001234567890@g.us --mention 15551234567 "@15551234567 构建已通过"
+synapse send --to whatsapp:120363001234567890@g.us --mention 15551234567 "@15551234567 构建已通过"
 ```
 
 `--mention` 仅适用于 WhatsApp 目标。
@@ -170,7 +170,7 @@ hermes send --to whatsapp:120363001234567890@g.us --mention 15551234567 "@155512
 
 ## 会话持久化
 
-Baileys 桥接将会话保存在 `~/.hermes/platforms/whatsapp/session` 目录下。这意味着：
+Baileys 桥接将会话保存在 `~/.synapse/platforms/whatsapp/session` 目录下。这意味着：
 
 - **会话在重启后仍然有效**——无需每次重新扫描二维码
 - 会话数据包含加密密钥和设备凭证
@@ -183,7 +183,7 @@ Baileys 桥接将会话保存在 `~/.hermes/platforms/whatsapp/session` 目录�
 如果会话中断（手机重置、WhatsApp 更新、手动取消关联），你将在 gateway 日志中看到连接错误。修复方法：
 
 ```bash
-hermes whatsapp
+synapse whatsapp
 ```
 
 这将生成新的二维码。重新扫描后会话即恢复。Gateway 会通过重连逻辑自动处理**临时**断线（网络抖动、手机短暂离线）。
@@ -192,14 +192,14 @@ hermes whatsapp
 
 ## 语音消息
 
-Hermes 支持 WhatsApp 上的语音功能：
+Synapse 支持 WhatsApp 上的语音功能：
 
 - **接收：** 语音消息（`.ogg` opus 格式）会使用已配置的 STT 提供商自动转录：本地 `faster-whisper`、Groq Whisper（`GROQ_API_KEY`）或 OpenAI Whisper（`VOICE_TOOLS_OPENAI_KEY`）
 - **发送：** TTS 响应以 MP3 音频文件附件形式发送
-- Agent 响应默认以"☤ **Hermes Agent**"为前缀。可在 `config.yaml` 中自定义或禁用：
+- Agent 响应默认以"☤ **Synapse Agent**"为前缀。可在 `config.yaml` 中自定义或禁用：
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.synapse/config.yaml
 whatsapp:
   reply_prefix: ""                          # 空字符串禁用标题
   # reply_prefix: "🤖 *My Bot*\n──────\n"  # 自定义前缀（支持 \n 换行）
@@ -240,7 +240,7 @@ AI 响应中的标准 Markdown 会自动转换为 WhatsApp 的原生格式：
 `WHATSAPP_ALLOW_ALL_USERS=true`，或一组客户号码），白名单上的每个人都享有相同的信任，上线前请加固网关：
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.synapse/config.yaml
 display:
   platforms:
     whatsapp:
@@ -249,7 +249,7 @@ display:
 
 platforms:
   whatsapp:
-    home_channel:                       # 或在 ~/.hermes/.env 中设置 WHATSAPP_HOME_CHANNEL
+    home_channel:                       # 或在 ~/.synapse/.env 中设置 WHATSAPP_HOME_CHANNEL
       platform: whatsapp
       chat_id: "15551234567@s.whatsapp.net"   # 你的运营者聊天，而非客户的
       name: Operator
@@ -269,7 +269,7 @@ platforms:
   客户只保留 `/help` 和 `/whoami`（以及 `user_allowed_commands` 中列出的命令），无法运行 `/sethome`，
   也不会收到 `/sethome` 提示。用你自己的手机发送 `/whoami` 获取要填写的准确 ID。
 
-当机器人模式允许所有人且未设置主频道时，`hermes whatsapp` 会打印指向本节的警告。
+当机器人模式允许所有人且未设置主频道时，`synapse whatsapp` 会打印指向本节的警告。
 
 ---
 
@@ -278,14 +278,14 @@ platforms:
 | 问题 | 解决方案 |
 |------|---------|
 | **二维码无法扫描** | 确保终端宽度足够（60 列以上）。尝试换用其他终端。确保从正确的 WhatsApp 账号（机器人号码，而非个人号码）扫描。 |
-| **二维码过期** | 二维码约每 20 秒刷新一次。如果超时，重新运行 `hermes whatsapp`。 |
-| **会话未持久化** | 检查 `~/.hermes/platforms/whatsapp/session` 是否存在且可写。如在容器中运行，请将其挂载为持久卷。 |
-| **意外退出登录** | WhatsApp 会在长时间不活跃后取消关联设备。保持手机开机并连接网络，如有需要使用 `hermes whatsapp` 重新配对。 |
-| **桥接崩溃或重连循环** | 重启 gateway，更新 Hermes，如会话因 WhatsApp 协议变更而失效则重新配对。 |
-| **WhatsApp 更新后机器人停止工作** | 更新 Hermes 以获取最新桥接版本，然后重新配对。 |
-| **macOS："Node.js not installed"但终端中 node 可用** | launchd 服务不继承你的 shell PATH。运行 `hermes gateway install` 将当前 PATH 重新快照到 plist 中，然后运行 `hermes gateway start`。详见 [Gateway 服务文档](./index.md#macos-launchd)。 |
+| **二维码过期** | 二维码约每 20 秒刷新一次。如果超时，重新运行 `synapse whatsapp`。 |
+| **会话未持久化** | 检查 `~/.synapse/platforms/whatsapp/session` 是否存在且可写。如在容器中运行，请将其挂载为持久卷。 |
+| **意外退出登录** | WhatsApp 会在长时间不活跃后取消关联设备。保持手机开机并连接网络，如有需要使用 `synapse whatsapp` 重新配对。 |
+| **桥接崩溃或重连循环** | 重启 gateway，更新 Synapse，如会话因 WhatsApp 协议变更而失效则重新配对。 |
+| **WhatsApp 更新后机器人停止工作** | 更新 Synapse 以获取最新桥接版本，然后重新配对。 |
+| **macOS："Node.js not installed"但终端中 node 可用** | launchd 服务不继承你的 shell PATH。运行 `synapse gateway install` 将当前 PATH 重新快照到 plist 中，然后运行 `synapse gateway start`。详见 [Gateway 服务文档](./index.md#macos-launchd)。 |
 | **未收到消息** | 确认 `WHATSAPP_ALLOWED_USERS` 包含发送者号码（含国家代码，不含 `+` 或空格），或将其设为 `*` 允许所有人。在 `.env` 中设置 `WHATSAPP_DEBUG=true` 并重启 gateway，可在 `bridge.log` 中查看原始消息事件。 |
-| **机器人向陌生人回复配对码** | 如需对未授权私信静默处理，在 `~/.hermes/config.yaml` 中设置 `whatsapp.unauthorized_dm_behavior: ignore`。 |
+| **机器人向陌生人回复配对码** | 如需对未授权私信静默处理，在 `~/.synapse/config.yaml` 中设置 `whatsapp.unauthorized_dm_behavior: ignore`。 |
 
 ---
 
@@ -304,8 +304,8 @@ whatsapp:
   unauthorized_dm_behavior: ignore
 ```
 
-- `~/.hermes/platforms/whatsapp/session` 目录包含完整会话凭证——请像保护密码一样保护它
-- 设置文件权限：`chmod 700 ~/.hermes/platforms/whatsapp/session`
+- `~/.synapse/platforms/whatsapp/session` 目录包含完整会话凭证——请像保护密码一样保护它
+- 设置文件权限：`chmod 700 ~/.synapse/platforms/whatsapp/session`
 - 为机器人使用**专用手机号**，将风险与个人账号隔离
 - 如怀疑账号被入侵，在 WhatsApp → 设置 → 已关联设备中取消关联该设备
 - 日志中的手机号已部分脱敏，但请审查你的日志保留策略

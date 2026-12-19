@@ -23,13 +23,13 @@ from pathlib import Path
 
 import pytest
 
-import hermes_yaml as yaml
+import synapse_yaml as yaml
 from gateway.config import Platform, PlatformConfig, StreamingConfig
 from gateway.platforms.base import BasePlatformAdapter, SendResult
 from gateway.platforms.event import MessageEvent, MessageType
 from gateway.session import SessionSource
 from tests.e2e.core.history._helpers import NO_BACKGROUND_REVIEW, OFFLINE_CONFIG
-from tests.fakes.fake_llm_provider import FakeLLMServer, Hang, Text, ToolCall, write_hermes_home
+from tests.fakes.fake_llm_provider import FakeLLMServer, Hang, Text, ToolCall, write_synapse_home
 from tests.fixtures.storage_read import session_row
 from tests.fixtures.storage_seed import seed_session
 from tests.gateway.fixtures.storage_handles import close_storage_handles, storage_handle
@@ -121,7 +121,7 @@ async def _turn(monkeypatch, config: dict, *, platform=Platform.WHATSAPP, model=
     import gateway.run as gateway_run
     from agent.subagents import background as async_delegation
 
-    home = Path(os.environ["HERMES_HOME"])
+    home = Path(os.environ["SYNAPSE_HOME"])
     chat = _Chat(platform)
     source = SessionSource(platform=platform, chat_id="c1", chat_type="dm", user_id="u1")
     event = MessageEvent(text="How is billing doing?", source=source, message_type=MessageType.TEXT)
@@ -134,9 +134,9 @@ async def _turn(monkeypatch, config: dict, *, platform=Platform.WHATSAPP, model=
     # Tool progress lines are their own operator knob (display.tool_progress); a quiet chat turns them off.
     merged = {**base, **config, "display": {"tool_progress": "off", **config.get("display", {})}}
     with FakeLLMServer(respond, aux=aux) as srv:
-        write_hermes_home(home, srv.base_url, extra_config=OFFLINE_CONFIG + NO_BACKGROUND_REVIEW
+        write_synapse_home(home, srv.base_url, extra_config=OFFLINE_CONFIG + NO_BACKGROUND_REVIEW
                           + yaml.safe_dump(merged))
-        monkeypatch.setattr(gateway_run, "_hermes_home", home)
+        monkeypatch.setattr(gateway_run, "_synapse_home", home)
         monkeypatch.setattr(gateway_run, "_resolve_runtime_agent_kwargs", lambda: {
             "api_key": "sk-fake-e2e", "base_url": srv.base_url, "provider": "custom", "api_mode": "chat_completions"})
         runner = _make_runner(chat)
@@ -287,13 +287,13 @@ def test_each_profile_resolves_its_own_mode_under_the_multiplexer(monkeypatch, t
     from agent import secret_scope
     from agent.subagents.config import gateway_delegation_inline
 
-    root = tmp_path / "hermes"
+    root = tmp_path / "synapse"
     beta = root / "profiles" / "beta"
     beta.mkdir(parents=True)
     (root / "config.yaml").write_text(yaml.safe_dump(_interim(False)))
     (beta / "config.yaml").write_text(yaml.safe_dump(_interim(True)))
-    monkeypatch.setenv("HERMES_HOME", str(root))
-    monkeypatch.setattr("hermes_constants.get_default_hermes_root", lambda: root)
+    monkeypatch.setenv("SYNAPSE_HOME", str(root))
+    monkeypatch.setattr("synapse_constants.get_default_synapse_root", lambda: root)
     prev = secret_scope.is_multiplex_active()
     secret_scope.set_multiplex_active(True)
     try:
@@ -314,7 +314,7 @@ def test_each_profile_resolves_its_own_mode_under_the_multiplexer(monkeypatch, t
 
 async def _two_turns(monkeypatch, config: dict, *, first_heartbeat: bool, restart_between=False):
     """Two turns on one Telegram chat through a runner WITH an agent cache (the second turn reuses the first turn's
-    agent) and a real store in the temp HERMES_HOME (the tools[] pin is persisted). ``restart_between`` drops
+    agent) and a real store in the temp SYNAPSE_HOME (the tools[] pin is persisted). ``restart_between`` drops
     the cache between the turns, so the second turn builds a fresh agent that restores the session's pin.
     Returns (chat, the delegate_task definition of each parent request, the persisted pin)."""
     import json
@@ -323,7 +323,7 @@ async def _two_turns(monkeypatch, config: dict, *, first_heartbeat: bool, restar
     from gateway.run import _SESSION_DB_UNPINNED
     from agent.subagents import background as async_delegation
 
-    home = Path(os.environ["HERMES_HOME"])
+    home = Path(os.environ["SYNAPSE_HOME"])
     platform = Platform.TELEGRAM
     chat = _Chat(platform)
     source = SessionSource(platform=platform, chat_id="c1", chat_type="dm", user_id="u1")
@@ -332,9 +332,9 @@ async def _two_turns(monkeypatch, config: dict, *, first_heartbeat: bool, restar
     merged = {"tools": {"tool_search": {"enabled": "off"}}, "platform_toolsets": {platform.value: ["delegation", "todo"]},
               **config, "display": {"tool_progress": "off", **config.get("display", {})}}
     with FakeLLMServer(respond, aux=aux) as srv:
-        write_hermes_home(home, srv.base_url, extra_config=OFFLINE_CONFIG + NO_BACKGROUND_REVIEW
+        write_synapse_home(home, srv.base_url, extra_config=OFFLINE_CONFIG + NO_BACKGROUND_REVIEW
                           + yaml.safe_dump(merged))
-        monkeypatch.setattr(gateway_run, "_hermes_home", home)
+        monkeypatch.setattr(gateway_run, "_synapse_home", home)
         monkeypatch.setattr(gateway_run, "_resolve_runtime_agent_kwargs", lambda: {
             "api_key": "sk-fake-e2e", "base_url": srv.base_url, "provider": "custom", "api_mode": "chat_completions"})
         runner = _make_runner(chat)

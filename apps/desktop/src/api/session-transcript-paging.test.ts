@@ -8,7 +8,7 @@ import {
 } from '@/app/chat/transcript-backfill'
 import { toChatMessages } from '@/lib/chat-messages'
 import { $transcriptTailBySessionId, createTranscriptTailRefresh, transcriptTailState } from '@/store/transcript-tail'
-import type { SessionMessagesResponse } from '@/types/hermes'
+import type { SessionMessagesResponse } from '@/types/synapse'
 
 import { setApiRequestConnection, setApiRequestLocalMode, setApiRequestProfile } from './client'
 import { getLatestSessionMessages, LATEST_SESSION_MESSAGES_LIMIT, TOOL_OUTPUT_PREVIEW_CHARS } from './sessions'
@@ -29,7 +29,7 @@ describe('session transcript pagination ownership', () => {
   beforeEach(() => {
     api.mockReset()
     $transcriptTailBySessionId.set({})
-    Object.defineProperty(window, 'hermesDesktop', { configurable: true, value: { api } })
+    Object.defineProperty(window, 'synapseDesktop', { configurable: true, value: { api } })
     setApiRequestProfile('default')
     setApiRequestLocalMode(true)
   })
@@ -38,7 +38,7 @@ describe('session transcript pagination ownership', () => {
     setApiRequestLocalMode(false)
     setApiRequestConnection(null)
     setApiRequestProfile(null)
-    Reflect.deleteProperty(window, 'hermesDesktop')
+    Reflect.deleteProperty(window, 'synapseDesktop')
   })
 
   it.each(['local', null])(

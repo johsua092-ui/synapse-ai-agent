@@ -23,8 +23,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from hermes_cli.config_backend import ConfigBackendUnavailable
-from hermes_cli.sqlite_safe_read import UntrackableConnectionError
+from synapse_cli.config_backend import ConfigBackendUnavailable
+from synapse_cli.sqlite_safe_read import UntrackableConnectionError
 from persistence.core.errors import PersistenceError
 from persistence.housekeeping.maintenance import SessionChangeWindow, SessionFingerprint
 

@@ -23,7 +23,7 @@ const owner = { connectionId: 'remote-b', profile: 'research' }
 const remote = makeSessionInfo({ id: 'search-only', connection_id: owner.connectionId, profile: owner.profile, title: 'Search-only remote' })
 
 const noop = () => {}
-const originalBridge = window.hermesDesktop
+const originalBridge = window.synapseDesktop
 
 function mountRow(redesign: boolean) {
   setPortalPreferred(redesign)
@@ -57,7 +57,7 @@ afterEach(() => {
   $sessions.set([])
   $layoutTree.set(null)
   noteActiveTreeGroup(null)
-  window.hermesDesktop = originalBridge
+  window.synapseDesktop = originalBridge
   $apiRequestScope.set({ connectionId: null, profile: null })
   setPortalPreferred(false)
   vi.restoreAllMocks()
@@ -73,7 +73,7 @@ describe.each([false, true])('session row navigation, redesign=%s', redesign => 
 
   it('carries an uncached remote search result into the native window request', async () => {
     const open = vi.fn().mockResolvedValue({ ok: true })
-    window.hermesDesktop = { ...originalBridge, openSessionWindow: open }
+    window.synapseDesktop = { ...originalBridge, openSessionWindow: open }
     mountRow(redesign)
     fireEvent.click(screen.getByText(remote.title!), { ctrlKey: true, shiftKey: true })
     await waitFor(() => expect(open).toHaveBeenCalledWith(remote.id, {
@@ -86,7 +86,7 @@ describe.each([false, true])('session row navigation, redesign=%s', redesign => 
   // (src/store/session-open-owner-guard.test.ts pins both).
   it.runIf(redesign)('rejects a different-owner same-ID tab before touching its existing surface', () => {
     vi.spyOn(notifications, 'notifyError').mockReturnValue('owner-conflict')
-    const request = vi.spyOn(apiClient, 'hermesApi')
+    const request = vi.spyOn(apiClient, 'synapseApi')
     const otherOwner = { connectionId: 'local', profile: 'default' }
     const tile = { storedSessionId: remote.id, dir: 'center' as const, ownerRoute: otherOwner, runtimeId: 'local-runtime' }
     $sessionTiles.set([tile])

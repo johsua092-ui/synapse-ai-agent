@@ -1,12 +1,12 @@
 import type { Translations } from './types'
 
 export const enOnboarding: Translations['onboarding'] = {
-  headerTitle: "Let's get you setup with Hermes Agent",
+  headerTitle: "Let's get you setup with Synapse Agent",
   headerDesc: 'Connect a model provider to start chatting. Most options take one click.',
-  preparingInstall: 'Hermes is finishing install. This usually takes under a minute on first run.',
-  starting: 'Starting Hermes…',
+  preparingInstall: 'Synapse is finishing install. This usually takes under a minute on first run.',
+  starting: 'Starting Synapse…',
   setupSlowTitle: 'Setup is taking longer than usual.',
-  setupSlowBody: 'Hermes is still starting in the background.',
+  setupSlowBody: 'Synapse is still starting in the background.',
   continueWithoutSetup: 'Continue without setup',
   lookingUpProviders: 'Looking up providers...',
   collapse: 'Collapse',
@@ -15,7 +15,7 @@ export const enOnboarding: Translations['onboarding'] = {
   chooseLater: "I'll choose a provider later",
   recommended: 'Recommended',
   connected: 'Connected',
-  featuredPitch: 'One subscription, 300+ frontier models — the recommended way to run Hermes',
+  featuredPitch: 'One subscription, 300+ frontier models — the recommended way to run Synapse',
   fireworksPitch: 'Direct model API — Fireworks-hosted frontier models',
   localModelsTitle: 'Run models locally',
   localModelsPitch: 'No account needed — download a model and run it on this machine',
@@ -34,7 +34,7 @@ export const enOnboarding: Translations['onboarding'] = {
     xai: { short: 'Grok models', description: 'Direct access to xAI Grok models.' },
     local: {
       short: 'self-hosted',
-      description: 'Point Hermes at a local or self-hosted OpenAI-compatible endpoint (vLLM, llama.cpp, Ollama, etc).'
+      description: 'Point Synapse at a local or self-hosted OpenAI-compatible endpoint (vLLM, llama.cpp, Ollama, etc).'
     }
   },
   backToSignIn: 'Back to sign in',
@@ -48,7 +48,7 @@ export const enOnboarding: Translations['onboarding'] = {
   update: 'Update',
   flowSubtitles: {
     pkce: 'Opens your browser to sign in, then continues here',
-    device_code: 'Opens a verification page in your browser — Hermes connects automatically',
+    device_code: 'Opens a verification page in your browser — Synapse connects automatically',
     external: 'Sign in once in your terminal, then come back to chat'
   },
   startingSignIn: provider => `Starting sign-in for ${provider}...`,
@@ -66,7 +66,7 @@ export const enOnboarding: Translations['onboarding'] = {
   pickDifferentProvider: 'Pick a different provider',
   signInWith: provider => `Sign in with ${provider}`,
   openedBrowser: provider => `We opened ${provider} in your browser.`,
-  authorizeThere: 'Authorize Hermes there.',
+  authorizeThere: 'Authorize Synapse there.',
   copyAuthCode: "If the browser doesn't return here automatically, copy the authorization code or the full callback URL from the browser's address bar and paste it below.",
   pasteAuthCode: 'Paste authorization code or callback URL',
   reopenAuthPage: 'Re-open authorization page',
@@ -88,7 +88,7 @@ export const enOnboarding: Translations['onboarding'] = {
   startChatting: 'Begin',
   docs: provider => `${provider} docs`,
   cliSignIn: {
-    intro: 'Your browser opens the sign-in page. Approve it there and Hermes finishes the rest.',
+    intro: 'Your browser opens the sign-in page. Approve it there and Synapse finishes the rest.',
     runYourself: 'Prefer the terminal? Run the command yourself',
     starting: 'Opening the sign-in page…',
     opened:
@@ -102,10 +102,10 @@ export const enOnboarding: Translations['onboarding'] = {
     accountAddedTitle: 'Account added',
     signedInAgainTitle: 'Signed in',
     accountAdded: provider =>
-      `Added another ${provider} account. Hermes switches to the next account when one reaches its plan limit.`,
+      `Added another ${provider} account. Synapse switches to the next account when one reaches its plan limit.`,
     signedInAgain: provider => `${provider} account signed in again.`,
     accountsTitle: 'Accounts',
-    accountsIntro: 'Hermes uses one account at a time and moves to the next when it reaches its plan limit.',
+    accountsIntro: 'Synapse uses one account at a time and moves to the next when it reaches its plan limit.',
     addAccount: provider => `Add another ${provider} account`,
     stateActive: 'In use',
     stateReady: 'Ready',
@@ -114,6 +114,6 @@ export const enOnboarding: Translations['onboarding'] = {
     signInAgain: 'Sign in again',
     remove: label => `Remove ${label}`,
     removeDetail:
-      'Hermes stops using this account and forgets its sign-in on this computer. The account itself is not changed.'
+      'Synapse stops using this account and forgets its sign-in on this computer. The account itself is not changed.'
   }
 }

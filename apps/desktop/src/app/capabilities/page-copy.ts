@@ -6,43 +6,43 @@ import { redesignCopy } from '@/i18n/redesign-copy'
 // inline "Agent settings" link, so each locale supplies what surrounds it.
 const DESCRIPTION: Record<BundledLocale, readonly [what: string, before: string, after: string]> = {
   en: [
-    'Everything Hermes can use: what exists, what’s allowed, and what’s signed in.',
+    'Everything Synapse can use: what exists, what’s allowed, and what’s signed in.',
     ' To turn something on or off for one agent, open ',
     '.'
   ],
   fr: [
-    'Tout ce que Hermes peut utiliser : ce qui existe, ce qui est autorisé et ce qui est connecté.',
+    'Tout ce que Synapse peut utiliser : ce qui existe, ce qui est autorisé et ce qui est connecté.',
     ' Pour activer ou désactiver un élément pour un agent, ouvrez ',
     '.'
   ],
   de: [
-    'Alles, was Hermes nutzen kann: was es gibt, was erlaubt und wo du angemeldet bist.',
+    'Alles, was Synapse nutzen kann: was es gibt, was erlaubt und wo du angemeldet bist.',
     ' Um etwas für einen Agenten ein- oder auszuschalten, öffne ',
     '.'
   ],
   es: [
-    'Todo lo que Hermes puede usar: lo que existe, lo que está permitido y dónde has iniciado sesión.',
+    'Todo lo que Synapse puede usar: lo que existe, lo que está permitido y dónde has iniciado sesión.',
     ' Para activar o desactivar algo en un agente, abre ',
     '.'
   ],
   ja: [
-    'Hermes が使えるもの：存在するもの、許可されているもの、サインイン済みのもの。',
+    'Synapse が使えるもの：存在するもの、許可されているもの、サインイン済みのもの。',
     '特定のエージェントでオン・オフするには、',
     ' を開いてください。'
   ],
-  zh: ['Hermes 能使用的一切：现有的、已允许的和已登录的。', '要为某个智能体开启或关闭某项内容，请打开', '。'],
+  zh: ['Synapse 能使用的一切：现有的、已允许的和已登录的。', '要为某个智能体开启或关闭某项内容，请打开', '。'],
   'zh-hant': [
-    'Hermes 能使用的一切：現有的、已允許的和已登入的。',
+    'Synapse 能使用的一切：現有的、已允許的和已登入的。',
     '若要為某個智慧體開啟或關閉某項內容，請開啟',
     '。'
   ],
   ru: [
-    'Всё, что может использовать Hermes: что есть, что разрешено и где выполнен вход.',
+    'Всё, что может использовать Synapse: что есть, что разрешено и где выполнен вход.',
     ' Чтобы включить или выключить что-то для одного агента, откройте ',
     '.'
   ],
   ar: [
-    'كل ما يمكن لـ Hermes استخدامه: ما هو موجود، وما هو مسموح، وما تم تسجيل الدخول إليه.',
+    'كل ما يمكن لـ Synapse استخدامه: ما هو موجود، وما هو مسموح، وما تم تسجيل الدخول إليه.',
     ' لتشغيل شيء أو إيقافه لوكيل واحد، افتح ',
     '.'
   ]

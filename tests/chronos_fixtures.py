@@ -1,4 +1,4 @@
-"""A hosted-shaped Hermes root whose named profile carries a stale copy of the Chronos keys.
+"""A hosted-shaped Synapse root whose named profile carries a stale copy of the Chronos keys.
 
 NAS seeds ``cron.chronos.*`` into the root ``config.yaml`` (``/opt/data`` on hosted agents); a
 profile cloned or imported from another agent keeps that agent's values in its own config.yaml.
@@ -38,8 +38,8 @@ def root_and_stale_profile(tmp_path: Path) -> tuple[Path, Path]:
 
 
 def enter_stale_profile(tmp_path: Path, monkeypatch) -> Path:
-    """Run as the stale profile (``HERMES_HOME=<root>/profiles/jack``), as a process launched with
+    """Run as the stale profile (``SYNAPSE_HOME=<root>/profiles/jack``), as a process launched with
     ``-p jack`` does."""
     _root, profile = root_and_stale_profile(tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(profile))
+    monkeypatch.setenv("SYNAPSE_HOME", str(profile))
     return profile

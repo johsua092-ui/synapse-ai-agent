@@ -21,7 +21,7 @@ beforeAll(() => {
 
 beforeEach(() => {
   $shellChoice.set(false)
-  Object.defineProperty(window, 'hermesDesktop', {
+  Object.defineProperty(window, 'synapseDesktop', {
     configurable: true,
     value: { chatOnboarding: { size } }
   })

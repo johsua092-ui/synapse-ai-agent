@@ -1,8 +1,8 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { HermesConnection } from '@/global'
-import { type SessionInfo, setApiRequestConnection, type SidebarSessionsResponse } from '@/hermes'
+import type { SynapseConnection } from '@/global'
+import { type SessionInfo, setApiRequestConnection, type SidebarSessionsResponse } from '@/synapse'
 import { setCronJobs } from '@/store/cron'
 import { resetLiveSync } from '@/store/live-sync'
 import { $portalProjectSessions, portalProjectCacheKey } from '@/store/portal-projects'
@@ -70,7 +70,7 @@ const getCronJobs = vi.fn()
 const getSession = vi.fn()
 const gatewayScope = vi.hoisted(() => ({ epoch: 0 }))
 
-vi.mock('@/hermes', async importOriginal => ({
+vi.mock('@/synapse', async importOriginal => ({
   ...(await importOriginal<Record<string, unknown>>()),
   getCronJobs: (...args: unknown[]) => getCronJobs(...args),
   getSession: (...args: unknown[]) => getSession(...args),
@@ -142,7 +142,7 @@ afterEach(() => {
 describe('session-list refresh delta watermarks (HADESK-357)', () => {
   it('invalidates an older in-flight delta GET when refreshSessions runs directly (e.g. turn complete)', async () => {
     setApiRequestConnection('local')
-    setConnection({ id: 'local', mode: 'local', name: 'This device' } as unknown as HermesConnection)
+    setConnection({ id: 'local', mode: 'local', name: 'This device' } as unknown as SynapseConnection)
     setSessions([row('s-direct', { title: 'Initial title' })])
 
     const staleDelta = deferred<SessionInfo>()
@@ -182,7 +182,7 @@ describe('session-list refresh delta watermarks (HADESK-357)', () => {
 
   it('fences unified all-profiles refreshSessions across spliced secondary rows without discarding project-cache updates', async () => {
     setApiRequestConnection('local')
-    setConnection({ id: 'local', mode: 'local', name: 'This device' } as unknown as HermesConnection)
+    setConnection({ id: 'local', mode: 'local', name: 'This device' } as unknown as SynapseConnection)
     const primaryRow = row('s-pri-proj', { profile: 'default', project_id: 'p-pri', title: 'Primary old' })
     const secondaryRow = row('s-sec-1', { connection_id: 'homelab', profile: 'default', title: 'Secondary old' })
     const priCacheKey = portalProjectCacheKey({ connectionId: null, profile: 'default' }, 'p-pri')
@@ -270,7 +270,7 @@ describe('session-list refresh delta watermarks (HADESK-357)', () => {
 
   it('limits refreshMessagingSessions fencing to the messaging slice so in-flight desktop renames still land', async () => {
     setApiRequestConnection('local')
-    setConnection({ id: 'local', mode: 'local', name: 'This device' } as unknown as HermesConnection)
+    setConnection({ id: 'local', mode: 'local', name: 'This device' } as unknown as SynapseConnection)
     setSessions([row('s-desk-1', { source: 'desktop', title: 'Desktop old' })])
     setMessagingSessions([row('s-msg-1', { source: 'telegram', title: 'Telegram old' })])
 
@@ -325,7 +325,7 @@ describe('session-list refresh delta watermarks (HADESK-357)', () => {
 
   it('keeps an in-flight secondary delta rename when a unified refreshSessions marks that connection uncovered', async () => {
     setApiRequestConnection('local')
-    setConnection({ id: 'local', mode: 'local', name: 'This device' } as unknown as HermesConnection)
+    setConnection({ id: 'local', mode: 'local', name: 'This device' } as unknown as SynapseConnection)
     setSessions([
       row('s-loc-1', { profile: 'default', title: 'Local old' }),
       row('s-sec-uncov', { connection_id: 'homelab', profile: 'default', title: 'Secondary before' })
@@ -379,7 +379,7 @@ describe('session-list refresh delta watermarks (HADESK-357)', () => {
 
   it('still evicts an unarchived secondary chat from $archivedSessions even after a unified recents refresh fences recents', async () => {
     setApiRequestConnection('local')
-    setConnection({ id: 'local', mode: 'local', name: 'This device' } as unknown as HermesConnection)
+    setConnection({ id: 'local', mode: 'local', name: 'This device' } as unknown as SynapseConnection)
     const archivedSec = row('s-sec-unarch', {
       archived: true,
       connection_id: 'homelab',
@@ -444,7 +444,7 @@ describe('session-list refresh delta watermarks (HADESK-357)', () => {
 
   it('excludes structured { profile, error } failed profiles from recents watermark commits', async () => {
     setApiRequestConnection('local')
-    setConnection({ id: 'local', mode: 'local', name: 'This device' } as unknown as HermesConnection)
+    setConnection({ id: 'local', mode: 'local', name: 'This device' } as unknown as SynapseConnection)
     setSessions([
       row('s-def-1', { profile: 'default', title: 'Default initial' }),
       row('s-cod-1', { profile: 'coder', title: 'Coder initial' })
@@ -507,7 +507,7 @@ describe('session-list refresh delta watermarks (HADESK-357)', () => {
 
   it('keeps older open-tile chats carried forward by mergeSessionPage eligible for pending delta renames', async () => {
     setApiRequestConnection('local')
-    setConnection({ id: 'local', mode: 'local', name: 'This device' } as unknown as HermesConnection)
+    setConnection({ id: 'local', mode: 'local', name: 'This device' } as unknown as SynapseConnection)
     $sessionTiles.set([{ runtimeId: 'rt-old-open', storedSessionId: 's-old-open' }])
     setSessions([
       row('s-recent-1', { last_active: 5000, profile: 'default', title: 'Recent initial' }),
@@ -591,7 +591,7 @@ describe('session-list refresh delta watermarks (HADESK-357)', () => {
 
   it('keeps older Load-more messaging chats carried forward by publishMessagingRefresh eligible for pending delta renames', async () => {
     setApiRequestConnection('local')
-    setConnection({ id: 'local', mode: 'local', name: 'This device' } as unknown as HermesConnection)
+    setConnection({ id: 'local', mode: 'local', name: 'This device' } as unknown as SynapseConnection)
     const seed = Array.from({ length: MESSAGING_SECTION_LIMIT }, (_, i) =>
       row(`tg-${i}`, { last_active: 5000 - i, profile: 'default', source: 'telegram', started_at: 4000 - i })
     )
@@ -654,7 +654,7 @@ describe('session-list refresh delta watermarks (HADESK-357)', () => {
 
   it('qualifies carried-forward session exclusions by owner so same-ID chats in different profiles do not collide', async () => {
     setApiRequestConnection('local')
-    setConnection({ id: 'local', mode: 'local', name: 'This device' } as unknown as HermesConnection)
+    setConnection({ id: 'local', mode: 'local', name: 'This device' } as unknown as SynapseConnection)
     // Direction 1 (recents): default/s-shared is returned fresh on the page while coder/s-shared is
     // carried forward as an open tile. Bare-ID matching would falsely mark coder/s-shared covered.
     $sessionTiles.set([{ runtimeId: 'rt-coder-shared', storedSessionId: 's-shared' }])
@@ -781,7 +781,7 @@ describe('session-list refresh delta watermarks (HADESK-357)', () => {
 
   it('still fences a fetched row when mergeSessionPage carries a non-local connection_id onto an untagged refresh row', async () => {
     setApiRequestConnection('local')
-    setConnection({ id: 'local', mode: 'local', name: 'This device' } as unknown as HermesConnection)
+    setConnection({ id: 'local', mode: 'local', name: 'This device' } as unknown as SynapseConnection)
     // Previous row carries a non-local connection_id tag; server returns the same row untagged with a fresher title.
     setSessions([
       row('s-tagged', {
@@ -840,7 +840,7 @@ describe('session-list refresh delta watermarks (HADESK-357)', () => {
 
   it('keeps pending cron and messaging renames eligible when a refresh reports a wildcard all-profiles scan error', async () => {
     setApiRequestConnection('local')
-    setConnection({ id: 'local', mode: 'local', name: 'This device' } as unknown as HermesConnection)
+    setConnection({ id: 'local', mode: 'local', name: 'This device' } as unknown as SynapseConnection)
     setCronSessions([row('s-cron-1', { last_active: 1000, profile: 'default', source: 'cron', title: 'Cron old' })])
     setMessagingSessions([
       row('s-tg-1', { last_active: 1000, profile: 'default', source: 'telegram', title: 'TG old' })
@@ -903,7 +903,7 @@ describe('session-list refresh delta watermarks (HADESK-357)', () => {
 
   it('fences fresh secondary gateway rows while keeping carried primary rows eligible on a primary profile:all scan error', async () => {
     setApiRequestConnection('local')
-    setConnection({ id: 'local', mode: 'local', name: 'This device' } as unknown as HermesConnection)
+    setConnection({ id: 'local', mode: 'local', name: 'This device' } as unknown as SynapseConnection)
     setSessions([
       row('s-pri-carried', { last_active: 1000, profile: 'default', title: 'Primary old' }),
       row('s-sec-fresh', { connection_id: 'homelab', last_active: 1000, profile: 'default', title: 'Secondary old' })
@@ -978,7 +978,7 @@ describe('session-list refresh delta watermarks (HADESK-357)', () => {
 
   it('fences fresh untagged per-profile remote-override rows while keeping carried primary rows eligible on a primary profile:all scan error', async () => {
     setApiRequestConnection('local')
-    setConnection({ id: 'local', mode: 'local', name: 'This device' } as unknown as HermesConnection)
+    setConnection({ id: 'local', mode: 'local', name: 'This device' } as unknown as SynapseConnection)
     setSessions([
       row('s-pri-carried', { last_active: 1000, profile: 'default', title: 'Primary old' }),
       row('s-remote-override', { last_active: 1000, profile: 'remote-box', title: 'Remote override old' })

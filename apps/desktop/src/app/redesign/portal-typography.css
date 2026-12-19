@@ -11,7 +11,7 @@
     [data-slot='select-content'],
     [data-slot='popover-content'],
     [data-slot='tooltip-content'],
-    .hermes-floating-surface
+    .synapse-floating-surface
   ) {
   font-family: var(--portal-font-body);
   font-weight: var(--portal-weight-regular);

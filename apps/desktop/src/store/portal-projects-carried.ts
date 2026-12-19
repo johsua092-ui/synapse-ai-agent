@@ -1,6 +1,6 @@
 import { atom } from 'nanostores'
 
-import type { SessionInfo } from '@/hermes'
+import type { SessionInfo } from '@/synapse'
 import { Codecs, persistentAtom } from '@/lib/persisted'
 import { agentSidebarKey, type AgentSidebarOwner } from '@/store/agent-sidebar-preferences'
 import { sessionMatchesStoredId } from '@/store/session'
@@ -31,7 +31,7 @@ export const $portalCarriedSessions = atom<Readonly<Record<string, CarriedPortal
  *  removed from a project that falls past both `$sessions` and `__no_project__` page 1 can be
  *  revalidated by id after reload instead of vanishing from the sidebar. */
 export const $portalDetachedSessionIds = persistentAtom<Readonly<Record<string, string[]>>>(
-  'hermes.desktop.portalSidebar.detachedSessions.v1',
+  'synapse.desktop.portalSidebar.detachedSessions.v1',
   {},
   Codecs.json(value => {
     if (!value || typeof value !== 'object' || Array.isArray(value)) {

@@ -46,9 +46,9 @@ export const frProjects: NonNullable<TranslationOverrides['sidebar']>['projects'
   undoHide: 'Annuler',
   createFailed: 'Impossible de créer le projet',
   staleBackend:
-    'Mettez à jour le backend Hermes pour créer des projets — votre backend est plus ancien que cette application de bureau (Paramètres → Mises à jour → Backend).',
+    'Mettez à jour le backend Synapse pour créer des projets — votre backend est plus ancien que cette application de bureau (Paramètres → Mises à jour → Backend).',
   deleteConfirm:
-    'Cela supprime le projet enregistré de Hermes. Les fichiers, dépôts git et worktrees restent inchangés.',
+    'Cela supprime le projet enregistré de Synapse. Les fichiers, dépôts git et worktrees restent inchangés.',
   startWork: 'Nouveau worktree',
   newWorktreeTitle: 'Nouveau worktree',
   newWorktreeDesc: 'Nommez la branche pour ce worktree.',
@@ -58,10 +58,10 @@ export const frProjects: NonNullable<TranslationOverrides['sidebar']>['projects'
   baseBranchNone: 'Aucune branche trouvée',
   startWorkFailed: 'Impossible de créer le worktree',
   worktreeStaleBackend:
-    'Mettez à jour le backend Hermes pour créer des worktrees depuis Desktop — votre backend est plus ancien que cette application (Paramètres → Mises à jour → Backend).',
+    'Mettez à jour le backend Synapse pour créer des worktrees depuis Desktop — votre backend est plus ancien que cette application (Paramètres → Mises à jour → Backend).',
   lowDiskTitle: 'Espace disque insuffisant pour un nouveau worktree',
   lowDiskBody: (free, need) =>
-    `Un nouveau worktree a besoin de ${need} libres sur ce disque et il ne reste que ${free}. Libérez de l’espace avec \`hermes worktree prune --emergency\`, ou mettez \`worktree_min_free_gb: 0\` dans config.yaml pour désactiver cette vérification.`,
+    `Un nouveau worktree a besoin de ${need} libres sur ce disque et il ne reste que ${free}. Libérez de l’espace avec \`synapse worktree prune --emergency\`, ou mettez \`worktree_min_free_gb: 0\` dans config.yaml pour désactiver cette vérification.`,
   lowDiskFree: 'Libre',
   lowDiskNeeded: 'Nécessaire',
   lowDiskRepo: 'Dépôt',

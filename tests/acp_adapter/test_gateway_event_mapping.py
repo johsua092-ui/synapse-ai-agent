@@ -122,7 +122,7 @@ async def test_an_answered_clarify_card_is_closed():
     ('clarify', {'question': 'Which?', 'choices': ['A', 'B']}),
 ])
 async def test_a_card_settled_elsewhere_is_closed(kind, prompt):
-    """A prompt answered by another viewer or by Hermes's timeout settles while the editor's card is
+    """A prompt answered by another viewer or by Synapse's timeout settles while the editor's card is
     still waiting: the card closes as ``failed`` instead of staying pending with dead buttons."""
     editor = agent()
     shown = asyncio.Event()

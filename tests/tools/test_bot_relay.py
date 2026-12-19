@@ -36,9 +36,9 @@ def _rows():
     return [
         {
             "profile": "default",
-            "handle": "hermes",
+            "handle": "synapse",
             "connection_id": "cloud-1",
-            "connection_label": "Hermes Cloud",
+            "connection_label": "Synapse Cloud",
             "title": "Moxie",
             "description": "Main cloud agent",
         },
@@ -59,7 +59,7 @@ def test_roster_roundtrip_and_validation(root):
         {"profile": "", "handle": "x", "connection_id": "c"},  # no profile
         {"profile": "bad name!", "connection_id": "c"},  # bad charset
         "not-a-dict",
-        {"profile": "default", "handle": "hermes", "connection_id": "cloud-1"},  # dupe
+        {"profile": "default", "handle": "synapse", "connection_id": "cloud-1"},  # dupe
     ]
     count = bot_relay.write_remote_roster(root, rows)
     assert count == 2
@@ -80,15 +80,15 @@ def test_resolve_remote_target_forms(root):
     bot_relay.write_remote_roster(root, _rows())
     roster = bot_relay.read_remote_roster(root)
     assert bot_relay.resolve_remote_target("researcher", roster)["connection_id"] == "ssh-vps"
-    assert bot_relay.resolve_remote_target("@hermes", roster)["profile"] == "default"
+    assert bot_relay.resolve_remote_target("@synapse", roster)["profile"] == "default"
     # profile name resolves too
     assert bot_relay.resolve_remote_target("default", roster)["connection_id"] == "cloud-1"
     # exact connection-qualified form
-    assert bot_relay.resolve_remote_target("hermes@cloud-1", roster)["profile"] == "default"
+    assert bot_relay.resolve_remote_target("synapse@cloud-1", roster)["profile"] == "default"
     # profile@connection — the form Desktop's mention middleware annotates
     # for remote bots (#97678); the UI alias form must not be required
     assert bot_relay.resolve_remote_target("default@cloud-1", roster)["profile"] == "default"
-    assert bot_relay.resolve_remote_target("hermes@nope", roster) is None
+    assert bot_relay.resolve_remote_target("synapse@nope", roster) is None
     assert bot_relay.resolve_remote_target("ghost", roster) is None
 
 
@@ -103,7 +103,7 @@ def test_resolve_ambiguous_handle_across_connections(root):
     assert match["connection_id"] == "ssh-vps"
     forms = bot_relay.remote_target_forms(roster)
     assert "researcher@ssh-vps" in forms and "researcher@cloud-1" in forms
-    assert "hermes" in forms  # unique handle stays bare
+    assert "synapse" in forms  # unique handle stays bare
 
 
 DESKTOP_A = "a" * 32
@@ -112,7 +112,7 @@ DESKTOP_B = "b" * 32
 
 def _local_row(title):
     """What every Desktop publishes for its OWN machine: the id is the registry constant `local`."""
-    return {"profile": "default", "handle": "hermes", "connection_id": "local",
+    return {"profile": "default", "handle": "synapse", "connection_id": "local",
             "connection_label": "This device", "title": title}
 
 
@@ -127,7 +127,7 @@ def test_two_desktops_on_one_gateway_keep_their_own_rosters_and_envelopes(root):
     bot_relay.write_remote_roster(root, [_local_row("B's Mac")], DESKTOP_B)
     roster = bot_relay.read_remote_roster(root)
 
-    assert sorted(r["title"] for r in roster if r["handle"] == "hermes" and r["connection_id"] == "local") == [
+    assert sorted(r["title"] for r in roster if r["handle"] == "synapse" and r["connection_id"] == "local") == [
         "A's Mac", "B's Mac"], "one Desktop's sync erased the other's"
 
     for desktop, title in ((DESKTOP_A, "A's Mac"), (DESKTOP_B, "B's Mac")):
@@ -162,11 +162,11 @@ def test_one_name_published_by_two_desktops_is_ambiguous_not_a_guess(root):
     bot_relay.write_remote_roster(root, [_local_row("B's Mac")], DESKTOP_B)
     roster = bot_relay.read_remote_roster(root)
 
-    assert bot_relay.resolve_remote_target("hermes", roster) == "ambiguous"
-    assert bot_relay.resolve_remote_target("hermes@local", roster) == "ambiguous"
+    assert bot_relay.resolve_remote_target("synapse", roster) == "ambiguous"
+    assert bot_relay.resolve_remote_target("synapse@local", roster) == "ambiguous"
     # One Desktop alone still resolves, exactly as before.
     only_a = [r for r in roster if r["desktop"] == DESKTOP_A]
-    assert bot_relay.resolve_remote_target("hermes", only_a)["title"] == "A's Mac"
+    assert bot_relay.resolve_remote_target("synapse", only_a)["title"] == "A's Mac"
 
 
 def test_a_desktop_that_starts_naming_itself_keeps_its_targets_addressable(root):
@@ -190,7 +190,7 @@ def test_two_desktops_reaching_one_machine_share_the_target(root):
     bot_relay.write_remote_roster(root, [row], DESKTOP_A)
     bot_relay.write_remote_roster(root, [row], DESKTOP_B)
 
-    target = bot_relay.resolve_remote_target("hermes@cloud-1", bot_relay.read_remote_roster(root))
+    target = bot_relay.resolve_remote_target("synapse@cloud-1", bot_relay.read_remote_roster(root))
     env = bot_relay.enqueue_envelope(root, target=target, message="hi", sender_profile="ops", sender_handle="ops")
 
     assert env["target_desktops"] == [DESKTOP_A, DESKTOP_B]
@@ -202,7 +202,7 @@ def test_two_desktops_reaching_one_machine_share_the_target(root):
     assert [e["id"] for e in bot_relay.claim_pending_envelopes(root, DESKTOP_B)] == [env["id"]]
 
     bot_relay.write_remote_roster(root, [{**row, "install": "e" * 32}], DESKTOP_B)
-    assert bot_relay.resolve_remote_target("hermes@cloud-1", bot_relay.read_remote_roster(root)) == "ambiguous"
+    assert bot_relay.resolve_remote_target("synapse@cloud-1", bot_relay.read_remote_roster(root)) == "ambiguous"
 
     # A third Desktop reaching A's machine folds with A; B's different machine stays its own row.
     bot_relay.write_remote_roster(root, [row], "d" * 32)
@@ -217,7 +217,7 @@ def test_a_claim_cut_short_is_finished_by_the_next_of_its_desktops(root):
     row = {**_rows()[0], "install": "c" * 32}
     bot_relay.write_remote_roster(root, [row], DESKTOP_A)
     bot_relay.write_remote_roster(root, [row], DESKTOP_B)
-    target = bot_relay.resolve_remote_target("hermes@cloud-1", bot_relay.read_remote_roster(root))
+    target = bot_relay.resolve_remote_target("synapse@cloud-1", bot_relay.read_remote_roster(root))
     env = bot_relay.enqueue_envelope(root, target=target, message="hi", sender_profile="ops", sender_handle="ops")
     base = Path(root) / "bot_relay"
     (base / "outbox" / f"{env['id']}.json").rename(base / "claimed" / f"{env['id']}.json")
@@ -228,17 +228,17 @@ def test_a_claim_cut_short_is_finished_by_the_next_of_its_desktops(root):
 
 
 def test_a_reply_stamp_two_desktops_rows_share_names_neither(root):
-    """Two Desktops each publish `hermes@local` for their own machine. A DM relayed from one is
+    """Two Desktops each publish `synapse@local` for their own machine. A DM relayed from one is
     stamped for the reply; picking either row's form would address the other Desktop's bot."""
     bot_relay.write_remote_roster(root, [_local_row("Ana's Mac")], DESKTOP_A)
-    message = "Message from 🤖 Hermes (@hermes): hi"
+    message = "Message from 🤖 Synapse (@synapse): hi"
 
-    one = bot_relay.qualify_sender_stamp(message, "hermes", "local", bot_relay.read_remote_roster(root), {"hermes"})
+    one = bot_relay.qualify_sender_stamp(message, "synapse", "local", bot_relay.read_remote_roster(root), {"synapse"})
     bot_relay.write_remote_roster(root, [_local_row("Bo's Mac")], DESKTOP_B)
-    two = bot_relay.qualify_sender_stamp(message, "hermes", "local", bot_relay.read_remote_roster(root), {"hermes"})
+    two = bot_relay.qualify_sender_stamp(message, "synapse", "local", bot_relay.read_remote_roster(root), {"synapse"})
 
     assert "(@ana-s-mac)" in one
-    assert "(@hermes@local)" in two
+    assert "(@synapse@local)" in two
 
 
 def test_a_desktop_that_stopped_syncing_leaves_the_roster(root, monkeypatch):
@@ -272,7 +272,7 @@ def test_a_claim_its_desktop_abandoned_still_times_out_for_the_sender(root, monk
     now = [1_000_000.0]
     monkeypatch.setattr(bot_relay.time, "time", lambda: now[0])
     bot_relay.write_remote_roster(root, [_local_row("A's Mac")], DESKTOP_A)
-    target = bot_relay.resolve_remote_target("hermes", bot_relay.read_remote_roster(root))
+    target = bot_relay.resolve_remote_target("synapse", bot_relay.read_remote_roster(root))
     env = bot_relay.enqueue_envelope(root, target=target, message="hi", sender_profile="ops", sender_handle="ops")
     assert [e["id"] for e in bot_relay.claim_pending_envelopes(root, DESKTOP_A)] == [env["id"]]
 
@@ -467,7 +467,7 @@ import textwrap
 
 
 def _managed_home(tmp_path, *, legacy_soul=False):
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".synapse"
     home.mkdir(exist_ok=True)
     d = home / "profiles" / "researcher"
     d.mkdir(parents=True, exist_ok=True)
@@ -476,7 +476,7 @@ def _managed_home(tmp_path, *, legacy_soul=False):
             """\
             description: teammate for tests
             ui_meta:
-              hermes-bots:
+              synapse-bots:
                 shape: cloud
             """
         ),
@@ -540,8 +540,8 @@ def test_tool_injects_despite_legacy_soul_protocol(tmp_path):
 def test_relay_route_queues_envelope_and_spawns_waiter(tmp_path, monkeypatch):
     home = _managed_home(tmp_path)
     bot_relay.write_remote_roster(home, [
-        {"profile": "default", "handle": "hermes", "connection_id": "cloud-1",
-         "connection_label": "Hermes Cloud", "title": "Moxie"},
+        {"profile": "default", "handle": "synapse", "connection_id": "cloud-1",
+         "connection_label": "Synapse Cloud", "title": "Moxie"},
     ])
 
     spawned = {}
@@ -553,15 +553,15 @@ def test_relay_route_queues_envelope_and_spawns_waiter(tmp_path, monkeypatch):
 
     monkeypatch.setattr("bots.dm_delivery._spawn_delivery", _fake_spawn)
     agent = _FakeAgent(home)
-    out = json.loads(message_agent_tool(target="hermes", message="ping", agent=agent))
+    out = json.loads(message_agent_tool(target="synapse", message="ping", agent=agent))
     assert out.get("status") == "queued"
-    assert "Hermes Cloud" in spawned["label"]
+    assert "Synapse Cloud" in spawned["label"]
     # envelope landed in the outbox with attribution prefixed
     pending = bot_relay.claim_pending_envelopes(home)
     assert len(pending) == 1
     assert pending[0]["target_connection"] == "cloud-1"
     assert pending[0]["target_profile"] == "default"
-    assert pending[0]["message"].startswith("Message from 🤖 hermes (@hermes): ping")
+    assert pending[0]["message"].startswith("Message from 🤖 synapse (@synapse): ping")
     # waiter watches this envelope's reply file
     assert pending[0]["id"] in spawned["command"]
 
@@ -595,14 +595,14 @@ def test_two_desktops_rows_for_one_name_are_told_apart_by_the_bots_own_names(tmp
     bot_relay.write_remote_roster(home, [_local_row("Mac")], DESKTOP_A)
     bot_relay.write_remote_roster(home, [_local_row("Mac")], DESKTOP_B)
 
-    alike = json.loads(message_agent_tool(target="hermes@local", message="hi", agent=agent))["error"]
+    alike = json.loads(message_agent_tool(target="synapse@local", message="hi", agent=agent))["error"]
 
     assert "different name" in alike and "disambiguate" not in alike
 
     bot_relay.write_remote_roster(home, [{**_local_row("Ana's Mac"), "online": True}], DESKTOP_A)
     bot_relay.write_remote_roster(home, [{**_local_row("Bo's Mac"), "online": False}], DESKTOP_B)
 
-    apart = json.loads(message_agent_tool(target="hermes@local", message="hi", agent=agent))["error"]
+    apart = json.loads(message_agent_tool(target="synapse@local", message="hi", agent=agent))["error"]
 
     assert "ana-s-mac" in apart and "bo-s-mac" in apart
     assert json.loads(message_agent_tool(target="ana-s-mac", message="hi", agent=agent)).get("status") == "queued"
@@ -622,17 +622,17 @@ def test_two_desktops_rows_for_one_name_are_told_apart_by_the_bots_own_names(tmp
     bot_relay.write_remote_roster(home, [_local_row("Mac"), {**_rows()[0], "title": "Cloud"}], DESKTOP_A)
     bot_relay.write_remote_roster(home, [_local_row("Mac")], DESKTOP_B)
 
-    mixed = json.loads(message_agent_tool(target="hermes", message="hi", agent=agent))["error"]
+    mixed = json.loads(message_agent_tool(target="synapse", message="hi", agent=agent))["error"]
 
     assert "different name" in mixed and "cloud" in mixed
 
-    # One named, one not: the unnamed row's `hermes@local` matches both, so it is not offered.
+    # One named, one not: the unnamed row's `synapse@local` matches both, so it is not offered.
     bot_relay.write_remote_roster(home, [_local_row("Alpha")], DESKTOP_A)
     bot_relay.write_remote_roster(home, [_local_row("")], DESKTOP_B)
 
-    half = json.loads(message_agent_tool(target="hermes@local", message="hi", agent=agent))["error"]
+    half = json.loads(message_agent_tool(target="synapse@local", message="hi", agent=agent))["error"]
 
-    assert "different name" in half and "alpha" in half and "hermes@local." not in half
+    assert "different name" in half and "alpha" in half and "synapse@local." not in half
 
 
 def test_a_mailbox_lock_that_cannot_be_taken_says_why(root, monkeypatch):
@@ -665,15 +665,15 @@ def test_a_mailbox_lock_that_cannot_be_taken_says_why(root, monkeypatch):
 
 
 def test_remote_default_is_addressable_by_its_title_slug(tmp_path, monkeypatch):
-    """A remote ``default`` is ``@hermes`` like every gateway's own, so its Bot Mode title is the only
+    """A remote ``default`` is ``@synapse`` like every gateway's own, so its Bot Mode title is the only
     bare form that singles it out: ``message_agent`` accepts the slug, the prompt roster offers it
-    (never bare ``@hermes``, which is the LOCAL default), and the form does not depend on roster order."""
+    (never bare ``@synapse``, which is the LOCAL default), and the form does not depend on roster order."""
     from bots import roster_probe as bot_mode_probe
 
     home = _managed_home(tmp_path)
     rows = [
-        {"profile": "default", "handle": "hermes", "connection_id": "vps-1", "title": "CoS Bot"},
-        {"profile": "default", "handle": "hermes", "connection_id": "cloud-1", "title": "Ops Bot"},
+        {"profile": "default", "handle": "synapse", "connection_id": "vps-1", "title": "CoS Bot"},
+        {"profile": "default", "handle": "synapse", "connection_id": "cloud-1", "title": "Ops Bot"},
         {"profile": "cos-bot", "handle": "cos-bot", "connection_id": "cloud-1", "title": "Other"},
     ]
     monkeypatch.setattr("bots.dm_delivery._spawn_delivery", lambda *a, **k: json.dumps({"status": "queued"}))
@@ -684,17 +684,17 @@ def test_remote_default_is_addressable_by_its_title_slug(tmp_path, monkeypatch):
         forms = dict(zip((r["connection_id"] + "/" + r["profile"] for r in roster),
                          bot_relay.remote_target_forms(roster, bot_mode_probe.local_taken_forms(home))))
         # an exact handle beats a colliding title slug; the collided title falls back to the qualified form
-        assert forms == {"cloud-1/cos-bot": "cos-bot", "vps-1/default": "hermes@vps-1", "cloud-1/default": "ops-bot"}
+        assert forms == {"cloud-1/cos-bot": "cos-bot", "vps-1/default": "synapse@vps-1", "cloud-1/default": "ops-bot"}
         assert bot_relay.resolve_remote_target("cos-bot", roster)["profile"] == "cos-bot"
     out = json.loads(message_agent_tool(target="@ops-bot", message="ping", agent=agent))
     assert out.get("status") == "queued"
     [env] = bot_relay.claim_pending_envelopes(home)
     assert (env["target_connection"], env["target_profile"]) == ("cloud-1", "default")
-    # a bare @hermes from the local default is the two remote defaults — offered under their reply-safe forms
-    err = json.loads(message_agent_tool(target="hermes", message="ping", agent=agent))["error"]
-    assert "hermes@vps-1" in err and "ops-bot" in err
+    # a bare @synapse from the local default is the two remote defaults — offered under their reply-safe forms
+    err = json.loads(message_agent_tool(target="synapse", message="ping", agent=agent))["error"]
+    assert "synapse@vps-1" in err and "ops-bot" in err
     section = bot_mode_probe.get_bot_mode_protocol_section(home)
-    assert "`@ops-bot`" in section and "`@hermes@vps-1`" in section and "- `@hermes` —" not in section
+    assert "`@ops-bot`" in section and "`@synapse@vps-1`" in section and "- `@synapse` —" not in section
 
 
 
@@ -704,12 +704,12 @@ def test_protocol_section_lists_remote_teammates(tmp_path):
 
     home = _managed_home(tmp_path)
     bot_relay.write_remote_roster(home, [
-        {"profile": "default", "handle": "hermes", "connection_id": "cloud-1",
-         "connection_label": "Hermes Cloud", "title": "Moxie"},
+        {"profile": "default", "handle": "synapse", "connection_id": "cloud-1",
+         "connection_label": "Synapse Cloud", "title": "Moxie"},
     ])
     section = bot_mode_probe.get_bot_mode_protocol_section(home, force_refresh=True)
-    # Offered under its title slug: bare `@hermes` is THIS gateway's own default (#103731).
-    assert "`@moxie`" in section and "Hermes Cloud" in section
+    # Offered under its title slug: bare `@synapse` is THIS gateway's own default (#103731).
+    assert "`@moxie`" in section and "Synapse Cloud" in section
 
 
 def test_capability_fingerprint_changes_with_relay_roster(tmp_path):
@@ -718,7 +718,7 @@ def test_capability_fingerprint_changes_with_relay_roster(tmp_path):
     home = _managed_home(tmp_path)
     before = bot_mode_probe.capability_fingerprint(home)
     bot_relay.write_remote_roster(home, [
-        {"profile": "default", "handle": "hermes", "connection_id": "cloud-1"},
+        {"profile": "default", "handle": "synapse", "connection_id": "cloud-1"},
     ])
     after = bot_mode_probe.capability_fingerprint(home)
     assert before != after  # eternal Bot Chats refresh once on roster change
@@ -731,16 +731,16 @@ def test_cleanup_bot_relay_artifacts_sweeps_stale_plaintext(tmp_path, monkeypatc
     import os as _os
     import time as _time
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     target = {"profile": "scout", "handle": "scout", "connection_id": "cloud-1",
               "connection_label": "", "title": "", "description": ""}
     stale_env = bot_relay.enqueue_envelope(
         tmp_path, target=target, message="old secret",
-        sender_profile="default", sender_handle="hermes",
+        sender_profile="default", sender_handle="synapse",
     )
     fresh_env = bot_relay.enqueue_envelope(
         tmp_path, target=target, message="new secret",
-        sender_profile="default", sender_handle="hermes",
+        sender_profile="default", sender_handle="synapse",
     )
     base = bot_relay.relay_root(tmp_path)
     stale_reply = bot_relay.write_reply(tmp_path, stale_env["id"], reply="done")
@@ -757,7 +757,7 @@ def test_cleanup_bot_relay_artifacts_sweeps_stale_plaintext(tmp_path, monkeypatc
 
 
 def test_cleanup_bot_relay_artifacts_missing_dir_is_zero(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "nope"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / "nope"))
     assert bot_relay.cleanup_bot_relay_artifacts() == 0
 
 
@@ -782,7 +782,7 @@ def test_enqueue_fails_fast_when_row_explicitly_offline(root):
     with pytest.raises(bot_relay.EnvelopeRefusedError) as ei:
         bot_relay.enqueue_envelope(
             root, target=roster[0], message="hi",
-            sender_profile="default", sender_handle="hermes",
+            sender_profile="default", sender_handle="synapse",
         )
     assert ei.value.reason == "runtime_offline"
     assert "offline" in str(ei.value)
@@ -796,7 +796,7 @@ def test_enqueue_fails_fast_when_target_absent_from_fresh_roster(root):
     with pytest.raises(bot_relay.EnvelopeRefusedError) as ei:
         bot_relay.enqueue_envelope(
             root, target=_target(), message="hi",
-            sender_profile="default", sender_handle="hermes",
+            sender_profile="default", sender_handle="synapse",
         )
     assert ei.value.reason == "runtime_offline"
 
@@ -805,7 +805,7 @@ def test_enqueue_fails_open_when_liveness_unknown(root):
     # 1. no roster ever synced → unknown → enqueue
     env = bot_relay.enqueue_envelope(
         root, target=_target(), message="hi",
-        sender_profile="default", sender_handle="hermes",
+        sender_profile="default", sender_handle="synapse",
     )
     assert (bot_relay.relay_root(root) / bot_relay.OUTBOX_DIR / f"{env['id']}.json").exists()
     # 2. fresh roster listing the target without an online flag → enqueue
@@ -813,7 +813,7 @@ def test_enqueue_fails_open_when_liveness_unknown(root):
     target = bot_relay.read_remote_roster(root)[1]  # researcher@ssh-vps
     env2 = bot_relay.enqueue_envelope(
         root, target=target, message="hello",
-        sender_profile="default", sender_handle="hermes",
+        sender_profile="default", sender_handle="synapse",
     )
     assert (bot_relay.relay_root(root) / bot_relay.OUTBOX_DIR / f"{env2['id']}.json").exists()
 
@@ -821,7 +821,7 @@ def test_enqueue_fails_open_when_liveness_unknown(root):
 def test_drain_expires_old_envelope_with_queued_expired_reply(root):
     env = bot_relay.enqueue_envelope(
         root, target=_target(), message="too late",
-        sender_profile="default", sender_handle="hermes",
+        sender_profile="default", sender_handle="synapse",
     )
     base = bot_relay.relay_root(root)
     out_path = base / bot_relay.OUTBOX_DIR / f"{env['id']}.json"
@@ -849,11 +849,11 @@ def test_the_outbox_is_claimed_oldest_first(root):
     deterministically, which random ids reproduce half the time."""
     first = bot_relay.enqueue_envelope(
         root, target=_target(), message="do this first",
-        sender_profile="default", sender_handle="hermes",
+        sender_profile="default", sender_handle="synapse",
     )
     second = bot_relay.enqueue_envelope(
         root, target=_target(), message="then this",
-        sender_profile="default", sender_handle="hermes",
+        sender_profile="default", sender_handle="synapse",
     )
     outbox = bot_relay.relay_root(root) / bot_relay.OUTBOX_DIR
     now = _time2.time()
@@ -874,7 +874,7 @@ def test_replayed_unanswered_dm_precedes_mail_queued_after_it(root):
     claimed-but-unanswered one (sent first) must come first — not after the fresh outbox row."""
     first = bot_relay.enqueue_envelope(
         root, target=_target(), message="do this first",
-        sender_profile="default", sender_handle="hermes",
+        sender_profile="default", sender_handle="synapse",
     )
     base = bot_relay.relay_root(root)
     now = _time2.time()
@@ -882,7 +882,7 @@ def test_replayed_unanswered_dm_precedes_mail_queued_after_it(root):
     assert [e["id"] for e in bot_relay.claim_pending_envelopes(root)] == [first["id"]]
     second = bot_relay.enqueue_envelope(
         root, target=_target(), message="then this",
-        sender_profile="default", sender_handle="hermes",
+        sender_profile="default", sender_handle="synapse",
     )
     _os2.utime(base / bot_relay.OUTBOX_DIR / f"{second['id']}.json", (now - 1, now - 1))
 
@@ -900,8 +900,8 @@ def test_pre_upgrade_claim_settles_unknown_instead_of_stranding_its_waiter(root)
 
     base = bot_relay._ensure_dirs(root)
     legacy = {"id": "a" * 32, "created_at": int(_time2.time()) - 60, "from_profile": "default",
-              "from_handle": "hermes", "target_connection": "cloud-1", "target_profile": "default",
-              "target_handle": "hermes", "message": "legacy"}
+              "from_handle": "synapse", "target_connection": "cloud-1", "target_profile": "default",
+              "target_handle": "synapse", "message": "legacy"}
     path = base / bot_relay.CLAIMED_DIR / f"{legacy['id']}.json"
     path.write_text(json.dumps(legacy), encoding="utf-8")
     reply_path = base / bot_relay.REPLIES_DIR / f"{legacy['id']}.json"
@@ -921,7 +921,7 @@ def test_pre_upgrade_claim_settles_unknown_instead_of_stranding_its_waiter(root)
 def test_drain_delivers_fresh_envelope_under_ttl(root):
     env = bot_relay.enqueue_envelope(
         root, target=_target(), message="on time",
-        sender_profile="default", sender_handle="hermes",
+        sender_profile="default", sender_handle="synapse",
     )
     claimed = bot_relay.claim_pending_envelopes(root)
     assert [e["id"] for e in claimed] == [env["id"]]
@@ -934,7 +934,7 @@ def test_drain_ttl_zero_disables_expiry(root, monkeypatch):
     monkeypatch.setattr(bot_relay, "_envelope_ttl_seconds", lambda: 0)
     env = bot_relay.enqueue_envelope(
         root, target=_target(), message="never expires",
-        sender_profile="default", sender_handle="hermes",
+        sender_profile="default", sender_handle="synapse",
     )
     base = bot_relay.relay_root(root)
     out_path = base / bot_relay.OUTBOX_DIR / f"{env['id']}.json"
@@ -955,15 +955,15 @@ def test_invalid_ttl_config_falls_back_instead_of_breaking_drain(monkeypatch):
 def test_message_agent_surfaces_runtime_offline_refusal(tmp_path, monkeypatch):
     home = _managed_home(tmp_path)
     bot_relay.write_remote_roster(home, [
-        {"profile": "default", "handle": "hermes", "connection_id": "cloud-1",
-         "connection_label": "Hermes Cloud", "online": False},
+        {"profile": "default", "handle": "synapse", "connection_id": "cloud-1",
+         "connection_label": "Synapse Cloud", "online": False},
     ])
     monkeypatch.setattr(
         "bots.dm_delivery._spawn_delivery",
         lambda *a, **k: json.dumps({"status": "queued"}),
     )
     agent = _FakeAgent(home)
-    out = json.loads(message_agent_tool(target="hermes", message="ping", agent=agent))
+    out = json.loads(message_agent_tool(target="synapse", message="ping", agent=agent))
     assert out.get("reason") == "runtime_offline"
     assert "offline" in out.get("error", "")
     # fail-fast means no envelope was queued
@@ -1001,7 +1001,7 @@ def test_message_agent_refuses_a_stale_roster_instead_of_queueing_undrained(tmp_
     assert not outdir.exists() or list(outdir.glob("*.json")) == []
 
 
-# ── delivery turn author (HERMES_TURN_AUTHOR on the recipient turn) ──────────
+# ── delivery turn author (SYNAPSE_TURN_AUTHOR on the recipient turn) ──────────
 
 
 def test_delivery_turn_author_from_envelope_sender_fields():
@@ -1024,46 +1024,46 @@ def test_delivery_turn_author_qualifies_a_remote_sender_by_its_connection():
 
 
 def test_delivery_env_carries_only_the_given_author(monkeypatch):
-    """The dispatcher's own HERMES_TURN_AUTHOR never reaches the child: dropped without an author, replaced with one."""
+    """The dispatcher's own SYNAPSE_TURN_AUTHOR never reaches the child: dropped without an author, replaced with one."""
     from agent.turn_author import TURN_AUTHOR_ENV
 
-    monkeypatch.setenv("HERMES_RELAY_TEST_MARKER", "kept")
+    monkeypatch.setenv("SYNAPSE_RELAY_TEST_MARKER", "kept")
     monkeypatch.setenv(TURN_AUTHOR_ENV, json.dumps({"id": "bot:previous", "name": "previous", "is_bot": True}))
-    monkeypatch.setenv("HERMES_SESSION_KEY", "session-A")
-    monkeypatch.setenv("HERMES_UI_SESSION_ID", "ui-A")
-    monkeypatch.setenv("HERMES_SESSION_ID", "session-A")
-    monkeypatch.setenv("HERMES_SESSION_PROFILE", "profile-A")
+    monkeypatch.setenv("SYNAPSE_SESSION_KEY", "session-A")
+    monkeypatch.setenv("SYNAPSE_UI_SESSION_ID", "ui-A")
+    monkeypatch.setenv("SYNAPSE_SESSION_ID", "session-A")
+    monkeypatch.setenv("SYNAPSE_SESSION_PROFILE", "profile-A")
     # A session-* knob, not identity: stripping it would break the child's watcher tuning.
-    monkeypatch.setenv("HERMES_SESSION_STALL_TIMEOUT", "97")
+    monkeypatch.setenv("SYNAPSE_SESSION_STALL_TIMEOUT", "97")
 
     assert TURN_AUTHOR_ENV not in bot_relay.delivery_env(None)
     env = bot_relay.delivery_env(bot_relay.delivery_turn_author("ops", "ops"))
     assert json.loads(env[TURN_AUTHOR_ENV]) == {"id": "bot:ops", "name": "ops", "is_bot": True}
-    assert env["HERMES_RELAY_TEST_MARKER"] == "kept"
-    assert "HERMES_SESSION_KEY" not in env
-    assert "HERMES_UI_SESSION_ID" not in env
-    assert "HERMES_SESSION_ID" not in env
-    assert "HERMES_SESSION_PROFILE" not in env
-    assert env["HERMES_SESSION_STALL_TIMEOUT"] == "97"
+    assert env["SYNAPSE_RELAY_TEST_MARKER"] == "kept"
+    assert "SYNAPSE_SESSION_KEY" not in env
+    assert "SYNAPSE_UI_SESSION_ID" not in env
+    assert "SYNAPSE_SESSION_ID" not in env
+    assert "SYNAPSE_SESSION_PROFILE" not in env
+    assert env["SYNAPSE_SESSION_STALL_TIMEOUT"] == "97"
 
 
 def test_delivery_env_under_multiplex_names_the_pinned_launch_home(tmp_path, monkeypatch):
     """A relayed DM into the launch profile spawns with the launch home and its secrets, even after a
-    host mirrors another home into HERMES_HOME; a bound scope or home override still wins."""
+    host mirrors another home into SYNAPSE_HOME; a bound scope or home override still wins."""
     from agent.secret_scope import reset_secret_scope, set_multiplex_active, set_secret_scope
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from synapse_constants import reset_synapse_home_override, set_synapse_home_override
 
     launch, mirrored = tmp_path / "launch", tmp_path / "mirrored"
     launch.mkdir()
     mirrored.mkdir()
     (launch / ".env").write_text("OPENROUTER_API_KEY=sk-launch\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("SYNAPSE_HOME", str(launch))
     monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
     set_multiplex_active(True)  # pins the launch home
-    monkeypatch.setenv("HERMES_HOME", str(mirrored))
+    monkeypatch.setenv("SYNAPSE_HOME", str(mirrored))
 
     env = bot_relay.delivery_env(None, None)
-    assert env["HERMES_HOME"] == str(launch)
+    assert env["SYNAPSE_HOME"] == str(launch)
     assert env["OPENROUTER_API_KEY"] == "sk-launch"
 
     token = set_secret_scope({"OPENROUTER_API_KEY": "sk-bound"})
@@ -1073,18 +1073,18 @@ def test_delivery_env_under_multiplex_names_the_pinned_launch_home(tmp_path, mon
         reset_secret_scope(token)
 
     (mirrored / ".env").write_text("OPENROUTER_API_KEY=sk-override\n", encoding="utf-8")
-    home_token = set_hermes_home_override(str(mirrored))
+    home_token = set_synapse_home_override(str(mirrored))
     try:
         env = bot_relay.delivery_env(None, None)
-        assert (env["HERMES_HOME"], env["OPENROUTER_API_KEY"]) == (str(mirrored), "sk-override")
+        assert (env["SYNAPSE_HOME"], env["OPENROUTER_API_KEY"]) == (str(mirrored), "sk-override")
     finally:
-        reset_hermes_home_override(home_token)
+        reset_synapse_home_override(home_token)
 
 
 def test_delivery_env_single_profile_host_passes_the_process_env_through(tmp_path, monkeypatch):
     """Without multiplex nothing is pinned or overlaid: the child sees the process env as before."""
     (tmp_path / ".env").write_text("OPENROUTER_API_KEY=from-dotenv\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     monkeypatch.setenv("OPENROUTER_API_KEY", "from-shell")
 
     assert bot_relay.delivery_env(None, None)["OPENROUTER_API_KEY"] == "from-shell"

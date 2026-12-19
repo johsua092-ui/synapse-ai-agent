@@ -7,7 +7,7 @@ import { connectionsCopy } from '@/app/capabilities/connectors/redesign/connecti
 import { group, split } from '@/components/pane-shell/tree/model'
 import { $layoutTree, noteActiveTreeGroup } from '@/components/pane-shell/tree/store'
 import { RootTooltipProvider } from '@/components/ui/tooltip'
-import type { CronJob } from '@/hermes'
+import type { CronJob } from '@/synapse'
 import { en } from '@/i18n/en'
 import { $cronJobs } from '@/store/cron'
 import {
@@ -81,7 +81,7 @@ function mount(route = '/', page?: ReactNode) {
 it.each([
   [en.profiles.title, '/profiles'],
   [CONNECTIONS, '/connections'],
-  ['Hermes Market', '/capabilities'],
+  ['Synapse Market', '/capabilities'],
   [en.simplifiedAgents.library, '/artifacts'],
   [en.cron.title, '/cron']
 ])('opens %s using its existing destination', (label, route) => {
@@ -131,19 +131,19 @@ it('keeps the default destinations in order when Inbox is unavailable', () => {
     en.simplifiedAgents.chats,
     en.profiles.title,
     CONNECTIONS,
-    'Hermes Market',
+    'Synapse Market',
     en.simplifiedAgents.library,
     en.cron.title
   ])
   expect(screen.getByRole('button', { name: CONNECTIONS }).querySelector('.codicon-symbol-misc')).toBeTruthy()
-  expect(screen.getByRole('button', { name: 'Hermes Market' }).querySelector('.codicon-plug')).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Synapse Market' }).querySelector('.codicon-plug')).toBeTruthy()
 })
 
 it.each(['skills', 'plugins'])(
-  'keeps Hermes Market active for its %s tab without a dropdown',
+  'keeps Synapse Market active for its %s tab without a dropdown',
   tab => {
     const navigate = mount(`/capabilities?tab=${tab}`)
-    const button = screen.getByRole('button', { name: 'Hermes Market' })
+    const button = screen.getByRole('button', { name: 'Synapse Market' })
     expect(button.getAttribute('aria-current')).toBe('page')
     expect(screen.queryByRole('button', { name: 'Skills' })).toBeNull()
     fireEvent.click(button)
@@ -156,7 +156,7 @@ it.each(['connectors', 'messaging'])('keeps Connections active for its %s tab', 
   const navigate = mount(`/connections?tab=${tab}`)
   const button = screen.getByRole('button', { name: CONNECTIONS })
   expect(button.getAttribute('aria-current')).toBe('page')
-  expect(screen.getByRole('button', { name: 'Hermes Market' }).hasAttribute('aria-current')).toBe(false)
+  expect(screen.getByRole('button', { name: 'Synapse Market' }).hasAttribute('aria-current')).toBe(false)
   fireEvent.click(button)
   expect(navigate).toHaveBeenCalledWith(expect.objectContaining({ route: '/connections' }))
 })
@@ -273,7 +273,7 @@ it('follows the focused chat tile instead of the workspace page underneath it', 
   )
   noteActiveTreeGroup('workspace-group')
   mount('/capabilities?tab=skills')
-  const capabilities = screen.getByRole('button', { name: 'Hermes Market' })
+  const capabilities = screen.getByRole('button', { name: 'Synapse Market' })
   const chats = screen.getByRole('button', { name: 'Chats' })
   expect(capabilities.getAttribute('aria-current')).toBe('page')
   act(() => noteActiveTreeGroup('chat-group'))
@@ -364,7 +364,7 @@ describe('the open destination folds its own panel (Figma 1054:20985 / 1054:2166
     en.simplifiedAgents.library,
     en.profiles.title,
     CONNECTIONS,
-    'Hermes Market',
+    'Synapse Market',
     en.cron.title
   ])('keeps a hidden chat list hidden after a trip to %s and back', label => {
     $widthClass.set('wide')
@@ -424,7 +424,7 @@ describe('the open destination folds its own panel (Figma 1054:20985 / 1054:2166
   it('re-picks non-chat destinations directly without a page panel (HADESK-265)', () => {
     $widthClass.set('wide')
     const navigate = mount('/capabilities', <PanelPage />)
-    const capabilities = screen.getByRole('button', { name: 'Hermes Market' })
+    const capabilities = screen.getByRole('button', { name: 'Synapse Market' })
 
     expect(capabilities.hasAttribute('aria-expanded')).toBe(false)
     fireEvent.click(capabilities)

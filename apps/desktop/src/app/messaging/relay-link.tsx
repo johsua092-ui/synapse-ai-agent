@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ErrorBanner } from '@/components/ui/error-state'
-import type { ProfileScope } from '@/hermes'
+import type { ProfileScope } from '@/synapse'
 import {
   getRelayLinks,
   getRelayLinkState,
@@ -12,7 +12,7 @@ import {
   type RelayLinkedAccount,
   requestRelayLink,
   unlinkRelayAccount
-} from '@/hermes'
+} from '@/synapse'
 import { useI18n } from '@/i18n'
 import { openExternalLink } from '@/lib/external-link'
 import { Copy, ExternalLink, QrCode } from '@/lib/icons'
@@ -40,7 +40,7 @@ async function renderQr(payload: string): Promise<string> {
   return QRCode.toDataURL(payload, { errorCorrectionLevel: 'M', margin: 1, width: 192 })
 }
 
-// The IPC bridge hands a router refusal over as "Error invoking remote method 'hermes:api': Error:
+// The IPC bridge hands a router refusal over as "Error invoking remote method 'synapse:api': Error:
 // 409: {"detail":{"code":…,"message":…}}"; the card shows the connector's sentence, not the envelope.
 function relayErrorText(error: unknown): string {
   const raw = error instanceof Error ? error.message : String(error)

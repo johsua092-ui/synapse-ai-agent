@@ -162,8 +162,8 @@ describe('ProjectTree context-menu clicks', () => {
 
       return {}
     })
-    vi.stubGlobal('hermesDesktop', { api })
-    globalThis.document.documentElement.dataset.hermesDesktopHost = 'browser'
+    vi.stubGlobal('synapseDesktop', { api })
+    globalThis.document.documentElement.dataset.synapseDesktopHost = 'browser'
     $connection.set({ connectionId: 'web-local', mode: 'local', profile: 'default' } as never)
 
     try {
@@ -203,7 +203,7 @@ describe('ProjectTree context-menu clicks', () => {
       fireEvent.keyDown(screen.getByText('a.ts'), { key: 'F2' })
       expect($renamingPath.get()).toBe('/w/a.ts')
     } finally {
-      delete globalThis.document.documentElement.dataset.hermesDesktopHost
+      delete globalThis.document.documentElement.dataset.synapseDesktopHost
       $connection.set(null)
       $renamingPath.set(null)
       resetRemoteFsRenameSupport()
@@ -230,8 +230,8 @@ describe('ProjectTree context-menu clicks', () => {
       return {}
     })
 
-    globalThis.document.documentElement.dataset.hermesDesktopHost = 'browser'
-    vi.stubGlobal('hermesDesktop', { api })
+    globalThis.document.documentElement.dataset.synapseDesktopHost = 'browser'
+    vi.stubGlobal('synapseDesktop', { api })
     $connection.set({ connectionId: 'ssh-slow-gw', mode: 'remote', profile: 'default' } as never)
     resetRemoteFsRenameSupport()
     $renamingPath.set(null)
@@ -261,7 +261,7 @@ describe('ProjectTree context-menu clicks', () => {
         failCalls += 1
         throw new Error('network down')
       })
-      vi.stubGlobal('hermesDesktop', { api: failApi })
+      vi.stubGlobal('synapseDesktop', { api: failApi })
       $connection.set({ connectionId: 'flaky-gw', mode: 'remote', profile: 'default' } as never)
       resetRemoteFsRenameSupport()
 
@@ -271,7 +271,7 @@ describe('ProjectTree context-menu clicks', () => {
       failRendered.unmount()
     } finally {
       vi.useRealTimers()
-      delete globalThis.document.documentElement.dataset.hermesDesktopHost
+      delete globalThis.document.documentElement.dataset.synapseDesktopHost
       $connection.set(null)
       $renamingPath.set(null)
       resetRemoteFsRenameSupport()

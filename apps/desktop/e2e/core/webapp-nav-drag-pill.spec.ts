@@ -217,10 +217,10 @@ async function verifyRtlTrailingEdge(page: Page): Promise<void> {
 
 test('global nav Release to collapse pill tracks pointer Y beside the dragged rail edge', async () => {
   await withWebapp('nav-drag-pill', async (sandbox, _provider, browser) => {
-    seedUiPreferences(sandbox.hermesHome, {
-      'hermes-desktop-mode-v1': 'dark',
-      'hermes-desktop-tips-enabled-v1': 'false',
-      'hermes.desktop.guidance.v1': JSON.stringify(GUIDANCE)
+    seedUiPreferences(sandbox.synapseHome, {
+      'synapse-desktop-mode-v1': 'dark',
+      'synapse-desktop-tips-enabled-v1': 'false',
+      'synapse.desktop.guidance.v1': JSON.stringify(GUIDANCE)
     })
     const context = await browser.newContext({ viewport: { height: 860, width: 1280 } })
     try {

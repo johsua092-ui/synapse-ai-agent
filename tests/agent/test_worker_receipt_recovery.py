@@ -25,8 +25,8 @@ def stalling_owner(monkeypatch):
     """A real loopback owner behind real ``WorkerRPC``: it commits the first request it reads but never
     replies (like a frozen loop), and answers a resend with the receipt it already stored."""
     from websockets.sync.server import serve
-    from hermes_cli import gateway_client, gateway_runtime
-    import hermes_cli.gateway_runtime_discovery as discovery
+    from synapse_cli import gateway_client, gateway_runtime
+    import synapse_cli.gateway_runtime_discovery as discovery
 
     state = SimpleNamespace(connections=0, committed=[], receipts={}, swallow=1)
 
@@ -43,7 +43,7 @@ def stalling_owner(monkeypatch):
                 continue
             ws.send(json.dumps({'jsonrpc': '2.0', 'id': request['id'], 'result': state.receipts[sequence]}))
 
-    with serve(handler, '127.0.0.1', 0, subprotocols=['hermes-gateway-v1']) as server:
+    with serve(handler, '127.0.0.1', 0, subprotocols=['synapse-gateway-v1']) as server:
         threading.Thread(target=server.serve_forever, daemon=True).start()
         endpoint = SimpleNamespace(api_origin=f'http://127.0.0.1:{server.socket.getsockname()[1]}', control_home=None)
         monkeypatch.setattr(gateway_runtime, 'discover_gateway_endpoint',

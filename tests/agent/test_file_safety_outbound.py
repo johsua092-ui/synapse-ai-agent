@@ -25,7 +25,7 @@ def test_directory_scan_uploads_ordinary_files_and_reports_every_exclusion(tmp_p
     outer = tmp_path / "outer"
     root = outer / "site"
     kept = {"index.html": "<h1>hi</h1>", "keep_me.txt": "plain", "img/logo.png": PNG, "src/app.py": "print('ok')\n",
-            ".gitignore": "build/\n*.log\n", "docs/.hermesignore": "draft.md\n", "docs/guide.md": "# Guide\n"}
+            ".gitignore": "build/\n*.log\n", "docs/.synapseignore": "draft.md\n", "docs/guide.md": "# Guide\n"}
     _write(root, kept)
     _write(root, {".env": "A=1", ".netrc": "machine x", "id_rsa": "k", "deploy.pem": "k", ".bash_history": "ls",
                   ".git/config": "[core]", "node_modules/x.js": "x", "build/out.js": "x", "debug.log": "x",

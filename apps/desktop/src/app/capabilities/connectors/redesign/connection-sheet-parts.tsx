@@ -15,7 +15,7 @@ import { Input } from '@/components/ui/input'
 import { SheetCloseButton, SheetTitle } from '@/components/ui/sheet'
 import { Switch } from '@/components/ui/switch'
 import { Tip } from '@/components/ui/tooltip'
-import type { McpToolAnnotations, ProfileScope } from '@/hermes'
+import type { McpToolAnnotations, ProfileScope } from '@/synapse'
 import { useI18n } from '@/i18n'
 import { connectorIconUrl } from '@/lib/connector-tools'
 import type { McpServerEntry } from '@/lib/mcp-servers'
@@ -866,7 +866,7 @@ export function WaitingCard({
 
   const reopen = () => {
     if (link) {
-      void window.hermesDesktop?.openExternal?.(link)
+      void window.synapseDesktop?.openExternal?.(link)
 
       return
     }
@@ -1348,7 +1348,7 @@ export function DisconnectModal({
   /** Offered when several accounts are connected: go remove just one of them instead. */
   onChooseOne?: () => void
   onConfirm: () => void
-  /** Say what disconnecting leaves behind (Hermes deletes nothing; the app keeps its own grant list). */
+  /** Say what disconnecting leaves behind (Synapse deletes nothing; the app keeps its own grant list). */
   showKeeps?: boolean
 }) {
   const copy = useConnectionsCopy()

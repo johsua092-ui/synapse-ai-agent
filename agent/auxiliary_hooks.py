@@ -208,7 +208,7 @@ def _note_attempt_route(base_url: str) -> None:
     attempt's class (after retries and fallback) is the one its route row reports. Class only."""
     try:
         from agent.auxiliary_client import _RELAY_AUX_CALL_CONTEXT
-        from hermes_cli.observability.shared_metrics.route import provider_kind, route_class
+        from synapse_cli.observability.shared_metrics.route import provider_kind, route_class
 
         context = _RELAY_AUX_CALL_CONTEXT.get()
         if context is not None:
@@ -223,7 +223,7 @@ def _note_attempt_route(base_url: str) -> None:
 
 def _has_hook(name: str) -> bool:
     try:
-        from hermes_cli.lifecycle import has_hook
+        from synapse_cli.lifecycle import has_hook
 
         return has_hook(name)
     except Exception:
@@ -234,7 +234,7 @@ def _fire(name: str, **payload: Any) -> None:
     """Dispatch one event; a failing subscriber is logged, never propagated (the aux task's
     result must not depend on an observer)."""
     try:
-        from hermes_cli.lifecycle import invoke_hook
+        from synapse_cli.lifecycle import invoke_hook
 
         invoke_hook(name, **payload)
     except Exception:

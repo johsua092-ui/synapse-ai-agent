@@ -1,5 +1,5 @@
-#ifndef HERMES_HUD_MODIFIER_GESTURE_H
-#define HERMES_HUD_MODIFIER_GESTURE_H
+#ifndef SYNAPSE_HUD_MODIFIER_GESTURE_H
+#define SYNAPSE_HUD_MODIFIER_GESTURE_H
 #include <stdbool.h>
 #include <stdint.h>
 

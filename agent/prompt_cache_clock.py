@@ -6,7 +6,7 @@ proved (Anthropic ``ephemeral_5m/1h_input_tokens``, OpenAI Responses ``ttl_30m/1
 the resulting COVERAGE: one deadline per tier the cached prefix holds. Every consumer (``/context``
 today; keep-alive, cold-cache pruning and idle compaction later) reads :func:`cache_window` (or
 :func:`stored_cache_window` with no live agent) instead of re-deriving a TTL.
-On Hermes' own managed llama-server every reply is recorded, cached tokens or none: its prompt
+On Synapse' own managed llama-server every reply is recorded, cached tokens or none: its prompt
 stays in the slot that answered until the idle model is unloaded.
 
 The cache spec follows the API spec the request was sent on, not the vendor (two specs, no
@@ -17,7 +17,7 @@ per-vendor lifetime table):
   declared, clamped by the route's ceiling (``prompt_caching.route_ttl_ceilings``, else the provider's
   ``prompt_cache_max_ttl``); a read restarts the tier, so ``deadline = read + tier``. A provider whose
   own runtime places the markers (Claude Code behind DirectSDK) declares this spec instead
-  (``prompt_cache_spec``): Hermes asked for no tier there, so only a reply's split proves one.
+  (``prompt_cache_spec``): Synapse asked for no tier there, so only a reply's split proves one.
 - OpenAI spec: every other request with no marker on a cached route (OpenAI of any generation, DeepSeek,
   Qwen's implicit cache, GLM, Gemini, xAI, any OpenAI-compatible endpoint) is one automatic prefix
   cache treated as 30 minutes, renewed by a read: ``deadline = max(existing, read + 30m)``. A proven
@@ -53,7 +53,7 @@ response, so a first pure read keeps the saved proof.
 
 Confidence: ``proven`` (the response named the tier), ``declared`` (what we sent, on a route known
 to honour it), ``assumed`` (no guarantee), ``unknown`` (no published retention, or the cache moved:
-route switch, fallback, compaction, or a runtime whose requests Hermes does not build, including a
+route switch, fallback, compaction, or a runtime whose requests Synapse does not build, including a
 runtime that places its own markers and whose reply named no tier).
 """
 
@@ -310,15 +310,15 @@ def _estimated_end(coverage: dict[str, float], *, provider: str, base_url: str, 
 
 
 def _managed_unload_end(base_url: str, idle_from: float) -> Optional[float]:
-    """When Hermes' own managed llama-server has certainly unloaded an idle model (and its prompt cache):
+    """When Synapse' own managed llama-server has certainly unloaded an idle model (and its prompt cache):
     the idle-unload limit plus two sweeps after the model went idle (the last request finished). A
     user's own local server has no time-based expiry (None)."""
-    from hermes_cli.local_runtime.growth import is_managed_endpoint
+    from synapse_cli.local_runtime.growth import is_managed_endpoint
 
     if not is_managed_endpoint(base_url):
         return None
-    from hermes_cli.local_runtime.bootstrap import _SWEEP_EVERY_S
-    from hermes_cli.local_runtime.supervisor import LlamaServerSupervisor
+    from synapse_cli.local_runtime.bootstrap import _SWEEP_EVERY_S
+    from synapse_cli.local_runtime.supervisor import LlamaServerSupervisor
 
     return idle_from + LlamaServerSupervisor.IDLE_UNLOAD_S + 2 * _SWEEP_EVERY_S
 
@@ -361,7 +361,7 @@ def _confidence(verdict: _Verdict, previous: Optional[CacheEvent], carried: bool
 
 
 def _route_key(provider: Any, base_url: Any, model: Any) -> tuple[str, str, str]:
-    from hermes_cli.route_identity import normalize_route_base_url
+    from synapse_cli.route_identity import normalize_route_base_url
     return (str(provider or ""), normalize_route_base_url(str(base_url or "")), str(model or ""))
 
 
@@ -552,7 +552,7 @@ def record_cache_response(agent: Any, usage: Any, *, model: str, provider: str, 
     that request was built from, so a rewrite committed meanwhile leaves the window unknown.
     ``upstream`` is :func:`response_upstream` of the reply. Called as the response completes.
     Returns the new event, or None when the response touched no cache (the previous window stands).
-    A reply from Hermes' managed server always counts, cached tokens or none: it leaves its prompt in
+    A reply from Synapse' managed server always counts, cached tokens or none: it leaves its prompt in
     the slot that answered and restarts the model's idle wait."""
     read, write = int(getattr(usage, "cache_read_tokens", 0) or 0), int(getattr(usage, "cache_write_tokens", 0) or 0)
     touched = read + write > 0
@@ -645,7 +645,7 @@ def _declared_tier(route_class: str, requested_ttl: Optional[str], write_tokens:
 
 
 def record_unobserved_cache_response(agent: Any, usage: Any, *, reason: str) -> Optional[CacheEvent]:
-    """A runtime whose requests Hermes does not build (the Codex app-server sets its own cache
+    """A runtime whose requests Synapse does not build (the Codex app-server sets its own cache
     options): the cache moved but its window cannot be known, so it is recorded ``unknown`` and no
     older window outlives it."""
     read, write = int(getattr(usage, "cache_read_tokens", 0) or 0), int(getattr(usage, "cache_write_tokens", 0) or 0)
@@ -909,7 +909,7 @@ _REWRITTEN_REASONS = frozenset({"compacted", "route_changed", "session_rotated"}
 def prompt_cache_warm_until(agent: Any) -> Optional[float]:
     """When the session's prompt cache goes cold (epoch seconds), for the live/cold indicator the status
     bars and ``/usage`` show: the window's estimated end, where ``/context`` says expired, pushed on by a
-    keep-alive still awaiting its reply, or by a request out on Hermes' managed server
+    keep-alive still awaiting its reply, or by a request out on Synapse' managed server
     (:func:`request_out_end`). ``0.0`` when the next request certainly rewrites the prefix
     (compaction, route switch, new session); None when no cache was touched or its lifetime is unknown
     (an unknown route, a local server with no expiry), so surfaces show nothing rather than guess."""

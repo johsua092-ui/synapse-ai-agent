@@ -26,7 +26,7 @@ async function openWith(status: Partial<DesktopUpdateStatus>): Promise<void> {
   $desktopVersion.set({
     appVersion: '0.21.6',
     electronVersion: '37',
-    hermesRoot: '/h',
+    synapseRoot: '/h',
     nodeVersion: '22',
     platform: 'linux'
   })
@@ -79,7 +79,7 @@ it("titles each update window with the version it updates: the backend's or the 
     appVersion: '1.0.3',
     backendVersion: '1.0.2',
     electronVersion: '37',
-    hermesRoot: '/h',
+    synapseRoot: '/h',
     nodeVersion: '22',
     platform: 'linux'
   })

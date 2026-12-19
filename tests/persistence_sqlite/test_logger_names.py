@@ -1,5 +1,5 @@
 """Every logger the SQLite backend writes to carries a name main's own modules log under for the same code, so the
-per-component log views (``hermes logs --component``, gateway.log), which select records by logger name, show the
+per-component log views (``synapse logs --component``, gateway.log), which select records by logger name, show the
 backend's records where they show main's.
 
 Each backend module holds the loggers it writes to as module globals; the case imports every module of the package
@@ -21,16 +21,16 @@ _MAIN_LOGGER_NAMES = frozenset({
     "gateway.lifecycle_ledger",
     "gateway.session",
     "gateway.session_api",
-    "hermes_cli.backup_restore",
-    "hermes_cli.backup_sqlite",
-    "hermes_cli.session_lost_and_found",
-    "hermes_cli.timefmt",
-    "hermes_state",
-    "hermes_state_health",
-    "hermes_state_holders",
-    "hermes_state_lockowners",
-    "hermes_state_reconcile",
-    "hermes_state_registry",
+    "synapse_cli.backup_restore",
+    "synapse_cli.backup_sqlite",
+    "synapse_cli.session_lost_and_found",
+    "synapse_cli.timefmt",
+    "synapse_state",
+    "synapse_state_health",
+    "synapse_state_holders",
+    "synapse_state_lockowners",
+    "synapse_state_reconcile",
+    "synapse_state_registry",
     "agent.subagents.background",
     "agent.subagents.spawn",
 })

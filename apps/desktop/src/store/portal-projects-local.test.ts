@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type * as SessionsApi from '@/api/sessions'
 import { useSyncPortalBackendProjects } from '@/app/chat/sidebar/portal/use-sync-portal-backend-projects'
-import type { SessionInfo } from '@/hermes'
+import type { SessionInfo } from '@/synapse'
 import type * as GatewayStore from '@/store/gateway'
 import { notifySessionsChanged, resetLiveSync } from '@/store/live-sync'
 import { patchPortalProjectSessionRow, removePortalProjectSessionRow } from '@/store/portal-project-delta'
@@ -584,7 +584,7 @@ describe('a local-only project after a reload', () => {
       connectionId: null,
       id: 'default',
       key: '[null,"default"]',
-      label: 'Hermes',
+      label: 'Synapse',
       profile: 'default'
     } as Parameters<typeof useSyncPortalBackendProjects>[1][number]
 
@@ -734,7 +734,7 @@ describe('a local-only project after a reload', () => {
       connectionId: null,
       id: 'default',
       key: '[null,"default"]',
-      label: 'Hermes',
+      label: 'Synapse',
       profile: 'default'
     } as Parameters<typeof useSyncPortalBackendProjects>[1][number]
 

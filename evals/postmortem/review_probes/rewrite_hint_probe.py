@@ -8,7 +8,7 @@ import sys, os, pathlib, tempfile, json, time, signal
 from unittest.mock import patch
 root=pathlib.Path(tempfile.mkdtemp(prefix='hint-probe-'))
 sys.path.insert(0, sys.argv[1] if len(sys.argv)>1 else os.getcwd())  # repo root under test
-os.environ['HERMES_HOME']=tempfile.mkdtemp(dir=root)
+os.environ['SYNAPSE_HOME']=tempfile.mkdtemp(dir=root)
 os.environ['TERMINAL_ENV']='local'
 from tools.builtin.files import tool as f
 from tools.builtin.files.operations import WriteResult

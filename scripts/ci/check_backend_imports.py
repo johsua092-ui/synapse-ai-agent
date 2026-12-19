@@ -18,7 +18,7 @@ is reported so it can be dropped.
 Inside the backend (``persistence/sqlite/``) a store reads only beside its own profile folder, so
 the guard also flags each import or attribute read of a process or task home reader
 (``_HOME_READERS``) that ``_HOME_READS`` does not list for that file with its reason, and every
-import of the ``hermes_state`` stand-in. A listed read no longer present is reported so its entry
+import of the ``synapse_state`` stand-in. A listed read no longer present is reported so its entry
 can be dropped.
 
 The same files may not reach state.db around the contracts either (``state_db_access_lines``): a
@@ -51,24 +51,24 @@ _BACKEND = "persistence.sqlite"
 _OWNERS = ("persistence/", "persistence_assembly.py")
 _SKIP_DIRS = {".git", ".venv", "venv", "node_modules", "__pycache__", "tests"}
 _ALLOWED: dict[str, str] = {
-    "hermes_state_loop_guard.py": "the debug loop guard wraps the backend holder's two choke points",
+    "synapse_state_loop_guard.py": "the debug loop guard wraps the backend holder's two choke points",
 }
 _BACKEND_DIR = "persistence/sqlite"
 _HOME_READERS = frozenset({
-    "get_hermes_home", "get_hermes_home_override", "get_process_hermes_home", "profile_cli_selector",
-    "display_hermes_home", "get_default_hermes_root", "load_config_readonly",
+    "get_synapse_home", "get_synapse_home_override", "get_process_synapse_home", "profile_cli_selector",
+    "display_synapse_home", "get_default_synapse_root", "load_config_readonly",
 })
 _HOME_READS: dict[tuple[str, str], str] = {
-    ("persistence/sqlite/conversation/_store/sessions.py", "get_default_hermes_root"):
+    ("persistence/sqlite/conversation/_store/sessions.py", "get_default_synapse_root"):
         "the owner name the store stamps: default for the install root, the profile name under <root>/profiles",
-    ("persistence/sqlite/admin/_reconcile.py", "get_default_hermes_root"):
+    ("persistence/sqlite/admin/_reconcile.py", "get_default_synapse_root"):
         "the repair command the reconciler prints targets the install the operator's shell resolves",
     ("persistence/sqlite/_state/holders.py", "profile_cli_selector"):
         "the held-store refusal's -p guidance names the process's active profile",
     ("persistence/sqlite/_state/repair.py", "profile_cli_selector"):
         "the exhausted-repair error's -p guidance names the process's active profile",
-    ("persistence/sqlite/_state/repair.py", "get_hermes_home"): "the writability preflight checks the process home",
-    ("persistence/sqlite/_backend.py", "get_hermes_home"):
+    ("persistence/sqlite/_state/repair.py", "get_synapse_home"): "the writability preflight checks the process home",
+    ("persistence/sqlite/_backend.py", "get_synapse_home"):
         "a store's open binds its own profile folder as the home only when it differs from the current one",
 }
 
@@ -148,7 +148,7 @@ def find_backend_imports(
 
 
 def home_read_lines(source: str, *, tree: ast.Module | None = None) -> list[tuple[int, str]]:
-    """``(line, name)`` of each home reader ``source`` imports or reads as an attribute, and ``(line, "hermes_state")``
+    """``(line, name)`` of each home reader ``source`` imports or reads as an attribute, and ``(line, "synapse_state")``
     of each import of the stand-in."""
     if tree is None:
         try:
@@ -158,10 +158,10 @@ def home_read_lines(source: str, *, tree: ast.Module | None = None) -> list[tupl
     found = set()
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
-            found |= {(node.lineno, "hermes_state") for alias in node.names if alias.name.startswith("hermes_state")}
+            found |= {(node.lineno, "synapse_state") for alias in node.names if alias.name.startswith("synapse_state")}
         elif isinstance(node, ast.ImportFrom):
-            if node.level == 0 and (node.module or "").startswith("hermes_state"):
-                found.add((node.lineno, "hermes_state"))
+            if node.level == 0 and (node.module or "").startswith("synapse_state"):
+                found.add((node.lineno, "synapse_state"))
             found |= {(node.lineno, alias.name) for alias in node.names if alias.name in _HOME_READERS}
         elif isinstance(node, ast.Attribute) and node.attr in _HOME_READERS:
             found.add((node.lineno, node.attr))
@@ -192,7 +192,7 @@ def find_backend_home_reads(root: Path, *, read_text=None, parse_ast=None) -> tu
 
 _REPO = Path(__file__).resolve().parents[2]
 _STATE_ALLOWLIST = "scripts/ci/state_db_access_allowlist.tsv"
-_STORAGE_DOC = "https://hermes-agent.nousresearch.com/docs/developer-guide/session-storage#making-storage-changes"
+_STORAGE_DOC = "https://synapse-agent.nousresearch.com/docs/developer-guide/session-storage#making-storage-changes"
 # Eval and rig harnesses inspect a store from outside on purpose: they are not moved onto the contracts.
 _HARNESS_DIRS = ("evals/", "scripts/desktop_rig/")
 # Tables whose CREATE statement builds the name at run time, which the literal scan cannot read, and SQLite's own
@@ -558,7 +558,7 @@ def run_check(
         lines.append("Open storage through persistence_assembly (open_persistence, open_persistence_reader,"
                      " open_store_admin) and use the contracts in persistence/.")
     if home_reads:
-        lines.append("::error::the SQLite backend reads the process or task home, or imports hermes_state, where "
+        lines.append("::error::the SQLite backend reads the process or task home, or imports synapse_state, where "
                      "_HOME_READS lists no reason")
         lines.extend(f"  {rel}:{line} {name}" for rel, line, name in home_reads)
         lines.append("A store reads beside its own profile folder (its ProfileScope); a process-home read the backend"

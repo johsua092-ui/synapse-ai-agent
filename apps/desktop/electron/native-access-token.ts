@@ -9,11 +9,11 @@ export interface NativeAccessTokenOptions {
 export interface NativeAccessTokenCoordinatorDeps {
   /**
    * Whether a stored set can be renewed at all. Defaults to "has a refresh
-   * token"; Hermes Cloud agent bearers carry none but renew by re-exchange.
+   * token"; Synapse Cloud agent bearers carry none but renew by re-exchange.
    */
   canRefresh?: (tokens: NativeTokenSet, baseUrl: string) => boolean
   /**
-   * Mint a token set for a host with nothing stored (Hermes Cloud: a
+   * Mint a token set for a host with nothing stored (Synapse Cloud: a
    * discovered agent re-exchanges from the live portal session). Resolving
    * null — or an auth rejection — means "not signed in". Shares the host's
    * single refresh flight and epoch fence.

@@ -1,6 +1,6 @@
 """Tests for exposing PM's installed git on PATH in ``pm.environment.managed_environment``.
 
-Standalone processes (e.g. ``python -m hermes_cli.default_plugins``) can invoke
+Standalone processes (e.g. ``python -m synapse_cli.default_plugins``) can invoke
 ``Venv.apply`` -> ``managed_environment`` before ``pm.activate()`` runs. On stock
 Windows with no system Git, ``uv lock`` must still find the bundled Git from PM's
 tool store to resolve git-sourced requirements in ``pyproject.toml``.

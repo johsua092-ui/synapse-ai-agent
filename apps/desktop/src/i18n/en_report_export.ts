@@ -9,14 +9,14 @@ export const enReportExport: Translations['preview']['reportExport'] = {
   checking: 'Checking what this computer can export…',
   formats: { md: 'Markdown (.md)', docx: 'Word (.docx)', pdf: 'PDF (.pdf)' },
   reasons: {
-    documents_env_missing: 'Needs the documents environment. Ask Hermes to set it up.',
+    documents_env_missing: 'Needs the documents environment. Ask Synapse to set it up.',
     python_docx_missing: 'python-docx is not installed',
     needs_word: 'Needs Word export, which is unavailable',
     libreoffice_missing: 'LibreOffice is not installed',
-    remote_workspace: 'This file is on an SSH workspace; export runs on the computer running Hermes',
+    remote_workspace: 'This file is on an SSH workspace; export runs on the computer running Synapse',
     not_written: 'The export did not write this format'
   },
-  unsupported: 'This backend cannot export reports. Update Hermes to enable it.',
+  unsupported: 'This backend cannot export reports. Update Synapse to enable it.',
   preflightFailed: 'Could not check which formats are available',
   exportAction: count => `Export ${count} format${count === 1 ? '' : 's'}`,
   exporting: 'Exporting…',

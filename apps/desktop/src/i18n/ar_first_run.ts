@@ -2,10 +2,10 @@ import type { FirstRunCopy } from './types_first_run'
 
 export const arFirstRun: FirstRunCopy = {
   guide: {
-    title: 'إعداد Hermes',
+    title: 'إعداد Synapse',
     resume: 'استئناف الإعداد',
     upgradeRequired:
-      'يحتاج Hermes على هذا الجهاز إلى تحديث للإعداد دون جلسة. شغّل hermes update على ذلك الجهاز، وأعد تشغيل Hermes، ثم أعد المحاولة. محادثاتك لم تتغير.',
+      'يحتاج Synapse على هذا الجهاز إلى تحديث للإعداد دون جلسة. شغّل synapse update على ذلك الجهاز، وأعد تشغيل Synapse، ثم أعد المحاولة. محادثاتك لم تتغير.',
     intro: 'بعض التفضيلات الاختيارية، ثم محادثتك المعتادة. لا يؤدي الإعداد إلى إنشاء محادثة.',
     appearance: 'المظهر',
     model: 'اختر نموذجًا',
@@ -57,7 +57,7 @@ export const arFirstRun: FirstRunCopy = {
     notNow: 'ليس الآن'
   },
   intro: {
-    greeting: 'مرحبًا، أنا Hermes.',
+    greeting: 'مرحبًا، أنا Synapse.',
     plan: 'لنجهّز كل شيء لك، ثم ننجز معًا شيئًا رائعًا.'
   },
   rerun: {

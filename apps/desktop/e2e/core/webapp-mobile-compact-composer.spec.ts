@@ -22,10 +22,10 @@ test('Portal shell replaces the compact sheet with the simplified single-row com
   test.setTimeout(180_000)
 
   await withWebapp('webapp-portal-mobile-composer', async (sandbox, _provider, browser) => {
-    seedUiPreferences(sandbox.hermesHome, {
-      'hermes.desktop.agentShell.v1': 'true',
-      'hermes.desktop.guidance.v1': JSON.stringify(GUIDANCE_SEEN),
-      'hermes.desktop.interfaceMode.v1': 'advanced'
+    seedUiPreferences(sandbox.synapseHome, {
+      'synapse.desktop.agentShell.v1': 'true',
+      'synapse.desktop.guidance.v1': JSON.stringify(GUIDANCE_SEEN),
+      'synapse.desktop.interfaceMode.v1': 'advanced'
     })
 
     const context = await browser.newContext({
@@ -36,7 +36,7 @@ test('Portal shell replaces the compact sheet with the simplified single-row com
     })
 
     await context.addInitScript(() => {
-      localStorage.setItem('hermes:update-toast-snooze-until', String(Date.now() + 86_400_000))
+      localStorage.setItem('synapse:update-toast-snooze-until', String(Date.now() + 86_400_000))
     })
 
     const page = await context.newPage()

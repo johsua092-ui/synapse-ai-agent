@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-import hermes_yaml as yaml
+import synapse_yaml as yaml
 from gateway.plugin_cards import model_line
 from persistence_assembly import close_stores_under
 from tests.gateway.fixtures.storage_handles import storage_handle
@@ -23,7 +23,7 @@ PLUGINS = ('cwplug', 'otherplug')
 
 def _plugin(home, name='cwplug'):
     """A plugin of the profile at *home*, with ``conversation.cards`` granted in that home."""
-    from hermes_cli.plugins import PluginContext, PluginManager, PluginManifest
+    from synapse_cli.plugins import PluginContext, PluginManager, PluginManifest
     config = yaml.safe_load((home / 'config.yaml').read_text()) if (home / 'config.yaml').exists() else {}
     entries = config.setdefault('plugins', {}).setdefault('entries', {})
     entries[name] = {'granted_capabilities': ['conversation.cards']}
@@ -54,10 +54,10 @@ async def _two_profiles(tmp_path, monkeypatch):
     from gateway.session_local import create_local_session
     from plugins.platforms.discord.adapter import DiscordAdapter
 
-    launch = tmp_path / '.hermes'
+    launch = tmp_path / '.synapse'
     beta = launch / 'profiles' / 'beta'
     beta.mkdir(parents=True)
-    monkeypatch.setenv('HERMES_HOME', str(launch))
+    monkeypatch.setenv('SYNAPSE_HOME', str(launch))
     monkeypatch.setenv('DISCORD_ALLOWED_USERS', '42')
     monkeypatch.setattr(SessionAuthority, '_schedule', lambda self, ref: None)  # admitted rows stay queued
     monkeypatch.setattr('gateway.session_bot._watch_reply', lambda *args: None)

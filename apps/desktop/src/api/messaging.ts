@@ -11,7 +11,7 @@ import type {
   TelegramOnboardingApplyResponse,
   TelegramOnboardingStartResponse,
   TelegramOnboardingStatusResponse
-} from '@/types/hermes'
+} from '@/types/synapse'
 import type {
   WebhookCreatePayload,
   WebhookCreateResponse,
@@ -19,10 +19,10 @@ import type {
   WebhooksResponse
 } from '@/types/webhooks'
 
-import { capabilityScoped, hermesApi, type ProfileScope } from './client'
+import { capabilityScoped, synapseApi, type ProfileScope } from './client'
 
 export function getMessagingPlatforms(profile?: ProfileScope): Promise<MessagingPlatformsResponse> {
-  return hermesApi<MessagingPlatformsResponse>({
+  return synapseApi<MessagingPlatformsResponse>({
     ...capabilityScoped(profile),
     path: '/api/messaging/platforms'
   })
@@ -37,7 +37,7 @@ export function installMessagingCatalogPlatform(
   name: string,
   profile?: ProfileScope
 ): Promise<MessagingCatalogInstallResponse> {
-  return hermesApi<MessagingCatalogInstallResponse>({
+  return synapseApi<MessagingCatalogInstallResponse>({
     ...capabilityScoped(profile),
     path: `/api/messaging/catalog/${encodeURIComponent(name)}/install`,
     method: 'POST',
@@ -69,7 +69,7 @@ export function updateMessagingPlatform(
   body: MessagingPlatformUpdate,
   profile?: ProfileScope
 ): Promise<MessagingPlatformUpdateResponse> {
-  return hermesApi<MessagingPlatformUpdateResponse>({
+  return synapseApi<MessagingPlatformUpdateResponse>({
     ...capabilityScoped(profile),
     path: `/api/messaging/platforms/${encodeURIComponent(platformId)}`,
     method: 'PUT',
@@ -81,7 +81,7 @@ export function testMessagingPlatform(
   platformId: string,
   profile?: ProfileScope
 ): Promise<MessagingPlatformTestResponse> {
-  return hermesApi<MessagingPlatformTestResponse>({
+  return synapseApi<MessagingPlatformTestResponse>({
     ...capabilityScoped(profile),
     path: `/api/messaging/platforms/${encodeURIComponent(platformId)}/test`,
     method: 'POST'
@@ -94,11 +94,11 @@ export function testMessagingPlatform(
 // backend (a profile may point at another host); the relay itself serves that gateway's own profile.
 
 export function getRelayLinks(profile?: ProfileScope): Promise<RelayLinksResponse> {
-  return hermesApi<RelayLinksResponse>({ ...capabilityScoped(profile), path: '/api/messaging/relay' })
+  return synapseApi<RelayLinksResponse>({ ...capabilityScoped(profile), path: '/api/messaging/relay' })
 }
 
 export function requestRelayLink(platform: string, profile?: ProfileScope): Promise<RelayLinkCode> {
-  return hermesApi<RelayLinkCode>({
+  return synapseApi<RelayLinkCode>({
     ...capabilityScoped(profile),
     path: `/api/messaging/relay/${encodeURIComponent(platform)}/link`,
     method: 'POST'
@@ -106,7 +106,7 @@ export function requestRelayLink(platform: string, profile?: ProfileScope): Prom
 }
 
 export function getRelayLinkState(code: string, profile?: ProfileScope): Promise<RelayLinkCodeState> {
-  return hermesApi<RelayLinkCodeState>({
+  return synapseApi<RelayLinkCodeState>({
     ...capabilityScoped(profile),
     path: `/api/messaging/relay/link/${encodeURIComponent(code)}`
   })
@@ -117,7 +117,7 @@ export function unlinkRelayAccount(
   platformUserId: string,
   profile?: ProfileScope
 ): Promise<{ unlinked: boolean }> {
-  return hermesApi<{ unlinked: boolean }>({
+  return synapseApi<{ unlinked: boolean }>({
     ...capabilityScoped(profile),
     path: `/api/messaging/relay/${encodeURIComponent(platform)}/accounts/${encodeURIComponent(platformUserId)}`,
     method: 'DELETE'
@@ -133,7 +133,7 @@ export function startTelegramOnboarding(
   botName?: string,
   profile?: ProfileScope
 ): Promise<TelegramOnboardingStartResponse> {
-  return hermesApi<TelegramOnboardingStartResponse>({
+  return synapseApi<TelegramOnboardingStartResponse>({
     ...capabilityScoped(profile),
     path: '/api/messaging/telegram/onboarding/start',
     method: 'POST',
@@ -145,7 +145,7 @@ export function getTelegramOnboardingStatus(
   pairingId: string,
   profile?: ProfileScope
 ): Promise<TelegramOnboardingStatusResponse> {
-  return hermesApi<TelegramOnboardingStatusResponse>({
+  return synapseApi<TelegramOnboardingStatusResponse>({
     ...capabilityScoped(profile),
     path: `/api/messaging/telegram/onboarding/${encodeURIComponent(pairingId)}`
   })
@@ -158,7 +158,7 @@ export function applyTelegramOnboarding(
 ): Promise<TelegramOnboardingApplyResponse> {
   const scope = capabilityScoped(profile)
 
-  return hermesApi<TelegramOnboardingApplyResponse>({
+  return synapseApi<TelegramOnboardingApplyResponse>({
     ...scope,
     path: `/api/messaging/telegram/onboarding/${encodeURIComponent(pairingId)}/apply`,
     method: 'POST',
@@ -167,7 +167,7 @@ export function applyTelegramOnboarding(
 }
 
 export function cancelTelegramOnboarding(pairingId: string, profile?: ProfileScope): Promise<{ ok: boolean }> {
-  return hermesApi<{ ok: boolean }>({
+  return synapseApi<{ ok: boolean }>({
     ...capabilityScoped(profile),
     path: `/api/messaging/telegram/onboarding/${encodeURIComponent(pairingId)}`,
     method: 'DELETE'
@@ -182,7 +182,7 @@ export function cancelTelegramOnboarding(pairingId: string, profile?: ProfileSco
 // a row they can already see.
 
 export function getPairing(profile?: ProfileScope): Promise<PairingResponse> {
-  return hermesApi<PairingResponse>({
+  return synapseApi<PairingResponse>({
     ...capabilityScoped(profile),
     path: '/api/pairing'
   })
@@ -195,7 +195,7 @@ export function approvePairing(
 ): Promise<{ ok: boolean; user: PairingUser }> {
   const scope = capabilityScoped(profile)
 
-  return hermesApi<{ ok: boolean; user: PairingUser }>({
+  return synapseApi<{ ok: boolean; user: PairingUser }>({
     ...scope,
     path: '/api/pairing/approve',
     method: 'POST',
@@ -208,7 +208,7 @@ export function approvePairing(
 export function revokePairing(platform: string, userId: string, profile?: ProfileScope): Promise<{ ok: boolean }> {
   const scope = capabilityScoped(profile)
 
-  return hermesApi<{ ok: boolean }>({
+  return synapseApi<{ ok: boolean }>({
     ...scope,
     path: '/api/pairing/revoke',
     method: 'POST',
@@ -225,14 +225,14 @@ export function revokePairing(platform: string, userId: string, profile?: Profil
  *  ambient request scope. Keyed explicitly so a view that survives an active
  *  profile switch keeps talking to the profile it belongs to (#71352). */
 export function getWebhooks(profile?: ProfileScope): Promise<WebhooksResponse> {
-  return hermesApi<WebhooksResponse>({
+  return synapseApi<WebhooksResponse>({
     ...capabilityScoped(profile),
     path: '/api/webhooks'
   })
 }
 
 export function enableWebhooks(profile?: ProfileScope): Promise<WebhookEnableResponse> {
-  return hermesApi<WebhookEnableResponse>({
+  return synapseApi<WebhookEnableResponse>({
     ...capabilityScoped(profile),
     path: '/api/webhooks/enable',
     method: 'POST'
@@ -240,7 +240,7 @@ export function enableWebhooks(profile?: ProfileScope): Promise<WebhookEnableRes
 }
 
 export function createWebhook(body: WebhookCreatePayload, profile?: ProfileScope): Promise<WebhookCreateResponse> {
-  return hermesApi<WebhookCreateResponse>({
+  return synapseApi<WebhookCreateResponse>({
     ...capabilityScoped(profile),
     path: '/api/webhooks',
     method: 'POST',
@@ -249,7 +249,7 @@ export function createWebhook(body: WebhookCreatePayload, profile?: ProfileScope
 }
 
 export function deleteWebhook(name: string, profile?: ProfileScope): Promise<{ ok: boolean }> {
-  return hermesApi<{ ok: boolean }>({
+  return synapseApi<{ ok: boolean }>({
     ...capabilityScoped(profile),
     path: `/api/webhooks/${encodeURIComponent(name)}`,
     method: 'DELETE'
@@ -261,7 +261,7 @@ export function setWebhookEnabled(
   enabled: boolean,
   profile?: ProfileScope
 ): Promise<{ enabled: boolean; name: string; ok: boolean }> {
-  return hermesApi<{ enabled: boolean; name: string; ok: boolean }>({
+  return synapseApi<{ enabled: boolean; name: string; ok: boolean }>({
     ...capabilityScoped(profile),
     path: `/api/webhooks/${encodeURIComponent(name)}/enabled`,
     method: 'PUT',

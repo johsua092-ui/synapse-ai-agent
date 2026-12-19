@@ -1,33 +1,33 @@
 ---
 sidebar_label: "Desktop Plugin SDK"
-title: "Desktop Plugin SDK (@hermes/plugin-sdk)"
-description: "Extend the native Hermes Desktop app — panes, pages, sidebar nav, status bar, palette commands, keybinds, themes, and a scoped backend namespace, with one import and no build step."
+title: "Desktop Plugin SDK (@synapse/plugin-sdk)"
+description: "Extend the native Synapse Desktop app — panes, pages, sidebar nav, status bar, palette commands, keybinds, themes, and a scoped backend namespace, with one import and no build step."
 ---
 
 # Desktop Plugin SDK
 
-The native [Hermes Desktop](../user-guide/desktop.md) app is contribution-driven: every
+The native [Synapse Desktop](../user-guide/desktop.md) app is contribution-driven: every
 surface in the window — panes, routes, sidebar nav, status-bar items, palette
 entries, keybinds, themes — registers into one central registry. Core registers
 its surfaces exactly the way a plugin does, so the plugin story is the real one,
 not a bolted-on afterthought.
 
-A **desktop plugin** is a single ESM file that default-exports a `HermesPlugin`.
-It imports one module — `@hermes/plugin-sdk` — and gets everything: the app's
+A **desktop plugin** is a single ESM file that default-exports a `SynapsePlugin`.
+It imports one module — `@synapse/plugin-sdk` — and gets everything: the app's
 live state, the gateway JSON-RPC door, a scoped REST/socket backend namespace,
 React Query, and the app's own UI kit so plugin UI looks native by default. No
 repo clone, no `pnpm run build`, no patching app source. Drop the file in
-`$HERMES_HOME/desktop-plugins/<id>/plugin.js` and the app loads it within seconds
+`$SYNAPSE_HOME/desktop-plugins/<id>/plugin.js` and the app loads it within seconds
 and hot-reloads every save.
 
 :::warning[This is not the web-dashboard plugin SDK]
-"Plugin" means several unrelated things across Hermes. This page is the **native
-desktop app** (`hermes desktop`) SDK — the `@hermes/plugin-sdk` module and
-`$HERMES_HOME/desktop-plugins/`. The **web dashboard** (`hermes dashboard`) has
-its own, unrelated plugin system on `window.__HERMES_PLUGIN_SDK__` with a
+"Plugin" means several unrelated things across Synapse. This page is the **native
+desktop app** (`synapse desktop`) SDK — the `@synapse/plugin-sdk` module and
+`$SYNAPSE_HOME/desktop-plugins/`. The **web dashboard** (`synapse dashboard`) has
+its own, unrelated plugin system on `window.__SYNAPSE_PLUGIN_SDK__` with a
 `manifest.json` — documented at
 [Extending the Dashboard](../user-guide/features/extending-the-dashboard.md). Python
-CLI/gateway plugins are documented at [Build a Hermes Plugin](./plugins/index.md).
+CLI/gateway plugins are documented at [Build a Synapse Plugin](./plugins/index.md).
 The three do not share code, APIs, or delivery. Only the backend `plugin_api.py`
 namespace (`/api/plugins/<id>`) is shared between the desktop and dashboard SDKs.
 :::
@@ -69,11 +69,11 @@ plugin, and fail to resolve in a disk plugin). Capability comes in tiers:
 
 | Mode | Where | Who | Build step |
 |------|-------|-----|------------|
-| **Disk** (recommended) | `$HERMES_HOME/desktop-plugins/<id>/plugin.js` | users, agents | none — plain ESM, loaded uncompiled |
-| **Unified package** | `$HERMES_HOME/plugins/<id>/desktop/plugin.js` | plugins that also ship agent-side code | none — same disk pipeline |
+| **Disk** (recommended) | `$SYNAPSE_HOME/desktop-plugins/<id>/plugin.js` | users, agents | none — plain ESM, loaded uncompiled |
+| **Unified package** | `$SYNAPSE_HOME/plugins/<id>/desktop/plugin.js` | plugins that also ship agent-side code | none — same disk pipeline |
 | **Bundled** | `apps/desktop/src/plugins/<id>/plugin.tsx` | in-tree, shipped with the app | the app's own Vite build |
 
-All three take the same `HermesPlugin` contract, appear in **Capabilities → Plugins**,
+All three take the same `SynapsePlugin` contract, appear in **Capabilities → Plugins**,
 and enable/disable live. A unified package is just the disk door scanning inside
 your agent plugin's folder — see
 [One package, both SDKs](#one-package-both-sdks). Everything on this page is
@@ -83,7 +83,7 @@ differences. Radio ships as a bundled SDK-only plugin, off by default. Enable it
 in **Capabilities → Plugins** for free live streams, station search, and status-bar
 playback controls with an audio-reactive waveform. It uses the existing plugin
 toggle and contributes nothing while disabled. Reference demos live in the companion
-[`hermes-example-plugins`](https://github.com/NousResearch/hermes-example-plugins)
+[`synapse-example-plugins`](https://github.com/NousResearch/synapse-example-plugins)
 repo.
 
 ## Two shells — classic and the redesign [#two-shells]
@@ -116,7 +116,7 @@ Contracts that do not change with the shell:
 - `host.state.viewport.narrow` is true below 640px in both.
 - `ctx.runAction` runs the same handlers; an action with nothing to act on in this
   shell (the status-bar toggle in the redesign) answers `{ ok: false, reason: 'unavailable' }`.
-- **Hermes Market → Plugins** (redesign; e.g., **Agents** for the Agents plugin) / **Capabilities → Plugins** (classic; **Bots** for the same plugin): one switch turns a package on or off whole — its
+- **Synapse Market → Plugins** (redesign; e.g., **Agents** for the Agents plugin) / **Capabilities → Plugins** (classic; **Bots** for the same plugin): one switch turns a package on or off whole — its
   desktop half and its agent half for the selected agent (and Kanban's agent
   tools with its panel). In the redesign an agent's own
   settings page can switch the agent half for that agent alone.
@@ -130,13 +130,13 @@ contribution cannot claim it.
 
 ## Quick start — your first plugin
 
-Create `$HERMES_HOME/desktop-plugins/hello/plugin.js` (that's `~/.hermes/...`
+Create `$SYNAPSE_HOME/desktop-plugins/hello/plugin.js` (that's `~/.synapse/...`
 by default). Desktop plugins are app-level — one root for every agent, local
 or remote machine the window connects to. The folder name must equal the plugin `id`.
 
 ```javascript
-// ~/.hermes/desktop-plugins/hello/plugin.js
-import { host, haptic, useValue } from '@hermes/plugin-sdk'
+// ~/.synapse/desktop-plugins/hello/plugin.js
+import { host, haptic, useValue } from '@synapse/plugin-sdk'
 import { jsx, jsxs } from 'react/jsx-runtime'
 
 function HelloPane() {
@@ -145,7 +145,7 @@ function HelloPane() {
   return jsxs('div', {
     className: 'flex h-full flex-col gap-2 p-3 text-sm',
     children: [
-      jsx('div', { className: 'font-medium', children: 'Hello, Hermes' }),
+      jsx('div', { className: 'font-medium', children: 'Hello, Synapse' }),
       jsx('div', {
         className: 'text-(--ui-text-tertiary)',
         children: `gateway: ${gateway}`
@@ -192,16 +192,16 @@ save again.
 :::note[No JSX, no build]
 The disk file is loaded **uncompiled**, so JSX syntax will not parse. Write UI
 with `jsx()` / `jsxs()` calls from `react/jsx-runtime` (or `React.createElement`).
-The only importable specifiers are `@hermes/plugin-sdk`, `react`, and
+The only importable specifiers are `@synapse/plugin-sdk`, `react`, and
 `react/jsx-runtime` — everything else fails to resolve, on purpose.
 :::
 
 ## The plugin contract
 
-A plugin default-exports a `HermesPlugin`:
+A plugin default-exports a `SynapsePlugin`:
 
 ```ts
-interface HermesPlugin {
+interface SynapsePlugin {
   /** Stable slug — becomes the `plugin:<id>` source and the id namespace. */
   id: string
   /** Human name for Settings / about UI. Defaults to `id`. */
@@ -254,7 +254,7 @@ interface PluginContext {
   /** Script in the preview Browser page — declared capability + per-origin user consent
    *  (see "Preview page scripts"). */
   preview: PluginPreview
-  /** Plugin-scoped JSON persistence (keys live under `hermes.plugin.<id>.`). */
+  /** Plugin-scoped JSON persistence (keys live under `synapse.plugin.<id>.`). */
   storage: PluginStorage
 }
 ```
@@ -344,7 +344,7 @@ A route mounts a full page in the workspace pane, like any built-in view. Pair i
 with a sidebar nav row (and/or a palette command) to make it reachable.
 
 ```javascript
-import { ROUTES_AREA, SIDEBAR_NAV_AREA } from '@hermes/plugin-sdk'
+import { ROUTES_AREA, SIDEBAR_NAV_AREA } from '@synapse/plugin-sdk'
 
 ctx.registerMany([
   {
@@ -371,7 +371,7 @@ Simplest is a `render` function; for a plain button use `data` as a
 `StatusbarItem` (`{ id, label?, icon?, detail?, variant?, menuItems?, … }`).
 
 ```javascript
-import { STATUSBAR_AREAS, TITLEBAR_AREAS } from '@hermes/plugin-sdk'
+import { STATUSBAR_AREAS, TITLEBAR_AREAS } from '@synapse/plugin-sdk'
 
 ctx.register({
   id: 'count',
@@ -403,7 +403,7 @@ shows up in the workspace pane.
 ### Palette commands and keybinds
 
 ```javascript
-import { PALETTE_AREA, KEYBINDS_AREA } from '@hermes/plugin-sdk'
+import { PALETTE_AREA, KEYBINDS_AREA } from '@synapse/plugin-sdk'
 
 ctx.registerMany([
   {
@@ -443,7 +443,7 @@ A theme contribution ships a full `DesktopTheme` as its `data` (name, label,
 colors, …). It appears in the theme picker like a built-in.
 
 ```javascript
-import { THEMES_AREA } from '@hermes/plugin-sdk'
+import { THEMES_AREA } from '@synapse/plugin-sdk'
 
 ctx.register({ id: 'noir', area: THEMES_AREA, data: myDesktopTheme })
 ```
@@ -453,7 +453,7 @@ painted appearance (`theme`, `themeName`, `availableThemes`, `resolvedMode`) and
 changes it (`setTheme`, `setMode`, `previewTheme`) from a component:
 
 ```javascript
-import { Button, useTheme } from '@hermes/plugin-sdk'
+import { Button, useTheme } from '@synapse/plugin-sdk'
 
 function ThemePicker() {
   const { availableThemes, setTheme, themeName } = useTheme()
@@ -473,7 +473,7 @@ coerced to the default skin, so the return value doubles as the availability
 check and a wrong name can never silently reset someone's appearance:
 
 ```javascript
-import { host, requestTheme } from '@hermes/plugin-sdk'
+import { host, requestTheme } from '@synapse/plugin-sdk'
 
 host.onEvent('gateway.ready', () => {
   if (!requestTheme('noir')) {
@@ -485,7 +485,7 @@ host.onEvent('gateway.ready', () => {
 Both doors persist per agent, so a plugin-driven switch sticks exactly like a
 manual pick. To tint the *active* theme rather than replace it, use
 `setAccentOverride(hex)` and clear it in `ctx.onDispose` — the official
-[Accent Picker](https://github.com/NousResearch/hermes-official-plugins/tree/main/accent-picker)
+[Accent Picker](https://github.com/NousResearch/synapse-official-plugins/tree/main/accent-picker)
 plugin is the worked example (it is also a complete, installable disk plugin).
 
 #### Styling the chat switch — `data-session-switching`
@@ -500,10 +500,10 @@ then removes it.
 
 ```css
 /* Hide the transcript while it is being placed, fade it in when it lands. */
-:root[data-hermes-theme="noir"] [data-chat-surface] [data-slot="aui_thread-viewport"] {
+:root[data-synapse-theme="noir"] [data-chat-surface] [data-slot="aui_thread-viewport"] {
   transition: opacity 0.12s ease-out;
 }
-:root[data-hermes-theme="noir"] [data-chat-surface][data-session-switching] [data-slot="aui_thread-viewport"] {
+:root[data-synapse-theme="noir"] [data-chat-surface][data-session-switching] [data-slot="aui_thread-viewport"] {
   opacity: 0;
   transition: none;
 }
@@ -535,7 +535,7 @@ for each visible chat with a docked composer. The layer unmounts when the tab
 hides, the composer floats, or the session changes. A tile gets its own instance.
 
 ```javascript
-import { CHAT_OVERLAY_AREA, useChatOverlay } from '@hermes/plugin-sdk'
+import { CHAT_OVERLAY_AREA, useChatOverlay } from '@synapse/plugin-sdk'
 import { jsx } from 'react/jsx-runtime'
 
 function Marker() {
@@ -619,7 +619,7 @@ style and keyboard-navigate like the built-in ones; a plugin never touches the
 menu's DOM.
 
 ```javascript
-import { COMPOSER_AREAS, host } from '@hermes/plugin-sdk'
+import { COMPOSER_AREAS, host } from '@synapse/plugin-sdk'
 
 ctx.register({
   id: 'spelling',
@@ -704,7 +704,7 @@ composer, in the primary pane or a tile; `'new'` = the fresh draft that has no
 session id yet.
 
 ```javascript
-import { host } from '@hermes/plugin-sdk'
+import { host } from '@synapse/plugin-sdk'
 
 // Append to the active composer (modes: 'block' | 'inline' | 'prefix';
 // 'prefix' seats a slash command at the start). Acknowledged like setDraft:
@@ -764,8 +764,8 @@ and its siblings; the pet-wallet row uses the [pet bubble](#pet-bubble) door):
 
 | Plugin | Was | Now |
 |---|---|---|
-| next-prompt (#120660) | `window.dispatchEvent(new CustomEvent('hermes:composer-insert', …))` + a `setTimeout` `hermes:composer-focus`; `[data-composer-target]`/`[data-pane-hidden]` scan for the visible target | `await host.composer.insertText(null, suggestion.text, { mode: 'block' })`, then `host.composer.focus(null)` if the pill lost the caret |
-| prompt-snippets (#116030) | same `hermes:composer-insert` event; `[data-slot="composer-input"]`/ProseMirror `textContent` + synthetic `InputEvent` fallback; `surfaceEditorEl().focus()` | `host.composer.insertText(sid, text, { mode: 'block' })`; `setDraft(sid, (await getDraft(sid) ?? '') + '\n' + text)` replaces the fallback; `host.composer.focus(sid)` — `sid = host.state.focusedSessionId.get()` |
+| next-prompt (#120660) | `window.dispatchEvent(new CustomEvent('synapse:composer-insert', …))` + a `setTimeout` `synapse:composer-focus`; `[data-composer-target]`/`[data-pane-hidden]` scan for the visible target | `await host.composer.insertText(null, suggestion.text, { mode: 'block' })`, then `host.composer.focus(null)` if the pill lost the caret |
+| prompt-snippets (#116030) | same `synapse:composer-insert` event; `[data-slot="composer-input"]`/ProseMirror `textContent` + synthetic `InputEvent` fallback; `surfaceEditorEl().focus()` | `host.composer.insertText(sid, text, { mode: 'block' })`; `setDraft(sid, (await getDraft(sid) ?? '') + '\n' + text)` replaces the fallback; `host.composer.focus(sid)` — `sid = host.state.focusedSessionId.get()` |
 | prompt-enhancer (#116031) | walks the editor's child nodes to serialize, rebuilds chip DOM, `replaceChildren` + synthetic `InputEvent` | `const draft = await host.composer.getDraft(sid)` → transform → `await host.composer.setDraft(sid, enhanced)` (chips hydrate app-side); revert is another `setDraft` |
 | memory-review (#115966) | `host.request('slash.exec', { session_id, command })` for `/memory …` — already SDK-only | optional: `host.composer.insertText(sid, '/memory pending', { mode: 'prefix' })` to seat the command for the user instead of executing it |
 | intelligent-tool-break (#115964) | "Message" button only toasts "type /break" (no composer write) | `host.composer.setDraft(host.state.focusedSessionId.get(), '/break ')` then `host.composer.focus(null)` restores the intended behaviour |
@@ -782,7 +782,7 @@ type-to-focus, the focus and dictation keys, `host.composer` verbs addressed to 
 unfocused image pastes.
 
 ```tsx
-import { DictationStrip, useActiveComposerClaim, useSurfaceDictation } from '@hermes/plugin-sdk'
+import { DictationStrip, useActiveComposerClaim, useSurfaceDictation } from '@synapse/plugin-sdk'
 
 // owner: the connection and profile your surface belongs to (recording, STT settings, transcription)
 const dictation = useSurfaceDictation({ focusInput, onTranscript: text => append(text), owner })
@@ -824,7 +824,7 @@ returns a small element (a badge, a swatch, a tag) or `null` for rows you don't
 own — registering costs nothing on every other row:
 
 ```ts
-import { SESSION_ROW_AREAS, type SessionRowSlotContribution } from '@hermes/plugin-sdk'
+import { SESSION_ROW_AREAS, type SessionRowSlotContribution } from '@synapse/plugin-sdk'
 
 ctx.register({
   area: SESSION_ROW_AREAS.trailing,
@@ -889,7 +889,7 @@ Migration for the held catalog plugins:
   within the Pinned section, and `host.sessions.reorder([])` for its
   "reset manual order" path.
 - **better-session-appearance** — replace the `localStorage`
-  `hermes.desktop.sessionColors` write and the fiber-harvested `onChange` with
+  `synapse.desktop.sessionColors` write and the fiber-harvested `onChange` with
   `host.sessions.setColor(sessionId, hex)` (`null` clears), and render its
   per-row glyph through `SESSION_ROW_AREAS.leading` instead of mutating the
   row's status dot (the durable id it needed from `_lineage_root_id` is the
@@ -905,7 +905,7 @@ MutationObserver text-rewriting plugins do today.
 #### Model pill label providers
 
 ```ts
-import { COMPOSER_AREAS, type ComposerModelPillContext, type ComposerModelPillProvider } from '@hermes/plugin-sdk'
+import { COMPOSER_AREAS, type ComposerModelPillContext, type ComposerModelPillProvider } from '@synapse/plugin-sdk'
 
 interface ComposerModelPillContext {
   model: string            // the model slug the pill would show
@@ -974,7 +974,7 @@ and a **trailing badge** after core's own chips. The row's markup, name,
 star, submenu and click stay core's.
 
 ```ts
-import { MODEL_MENU_ROW_AREA, type ModelMenuRowContribution } from '@hermes/plugin-sdk'
+import { MODEL_MENU_ROW_AREA, type ModelMenuRowContribution } from '@synapse/plugin-sdk'
 
 interface ModelMenuRowContext {
   provider: string  // provider slug: 'anthropic', 'openrouter', …
@@ -1031,7 +1031,7 @@ import {
   KANBAN_CARD_AREAS,
   KANBAN_CARD_BADGE_HUES,
   type KanbanCardBadgeContribution
-} from '@hermes/plugin-sdk'
+} from '@synapse/plugin-sdk'
 
 interface KanbanCard {            // frozen; identity and routing fields only
   id: string                      // task id (t_…): key your own per-card data by it
@@ -1150,7 +1150,7 @@ Migrations for the plugins that motivated this slot:
   card renders `<ColorSwatches swatches={PROFILE_SWATCHES} value onChange />`
   plus its bold/glyph/auto-rule controls; drop the `data-better-session-appearance`
   attribute writes and the dropdown `max-height` overrides.
-* **hermes-appearance-hub** — mount its paper-texture / font / intro-copy
+* **synapse-appearance-hub** — mount its paper-texture / font / intro-copy
   controls as an `APPEARANCE_AREAS.extra` card instead of a status-bar menu
   that reaches into Settings; the settings *values* still go through
   `host.settings` (allowlisted keys) and `THEMES_AREA`.
@@ -1243,7 +1243,7 @@ and sandbox tokens) instead of being navigated to directly. Scripts run as on
 native Desktop; messages the guest posts to `parent` arrive with
 `event.source === ref.current.contentWindow`, messages posted to that window
 reach the guest, and `onLoad` fires when the guest document has loaded (the
-shell announces that with one `{type: 'hermes-guest-loaded'}` message from the
+shell announces that with one `{type: 'synapse-guest-loaded'}` message from the
 same window, so filter guest messages by type). Post
 to `parent`, not `top`: the shell sits between them. Changing `sandbox` after
 mount gives the Webapp a fresh frame (a new `ref.current`, the guest restarts
@@ -1284,7 +1284,7 @@ Register a named directive and the agent can render your component inline in
 an assistant message by emitting a paragraph of the form `::name{key="value"}`:
 
 ```javascript
-import { TRANSCRIPT_DIRECTIVE_AREA } from '@hermes/plugin-sdk'
+import { TRANSCRIPT_DIRECTIVE_AREA } from '@synapse/plugin-sdk'
 
 ctx.register({
   id: 'task-card',
@@ -1345,13 +1345,13 @@ opens the file only when the user clicks it. Tell the agent about your directive
 how it learns to emit it).
 
 Previewed widgets can also **talk back**. Inside the frame,
-`window.hermes.send('get-price eth')` (or a declarative
-`<button data-hermes-send="get-price eth">` — no script needed) hands that
+`window.synapse.send('get-price eth')` (or a declarative
+`<button data-synapse-send="get-price eth">` — no script needed) hands that
 prompt to the agent as a user turn, off-screen: no bubble takes up the
 transcript, the widget updating is the visible response. The turn is still
 real — it wakes the agent, rides the composer's steer/queue rules, and
 persists (typed `hidden`) so resume and the session DB keep the full record.
-Prompts are trimmed, capped at 500 chars (`window.hermes.maxLength`), and
+Prompts are trimmed, capped at 500 chars (`window.synapse.maxLength`), and
 throttled to one per second per frame. Nothing is truncated or dropped
 silently: `send()` returns a Promise that resolves `{ ok: true }` once the
 prompt reaches the chat's composer, or `{ ok: false, error }` where `error` is
@@ -1368,7 +1368,7 @@ the path, earlier in the transcript. If the plugin that owns that tool registere
 the tool's name, your component replaces the built-in player:
 
 ```javascript
-import * as sdk from '@hermes/plugin-sdk'
+import * as sdk from '@synapse/plugin-sdk'
 import { useEffect, useState } from 'react'
 import { jsx, jsxs } from 'react/jsx-runtime'
 
@@ -1443,7 +1443,7 @@ What the host guarantees:
   backoff while a claimed tool has no owner, and after `reload.mcp` or a
   plugin-list change, so the card appears once the server is up.
 - **Only this app pairs a desktop half with a package.** The
-  `.hermes-package.json` marker is written by the installer and the reconcile
+  `.synapse-package.json` marker is written by the installer and the reconcile
   pass; one shipped inside a desktop-only repository is dropped on install.
 - **Other surfaces are unchanged.** Tools keep emitting plain `MEDIA:` lines;
   the CLI, the TUI and messaging platforms deliver the file as before.
@@ -1461,7 +1461,7 @@ die with a component that's already on screen (a page's own header control
 leaves when the page unmounts), render `<Contribute>` inside it instead:
 
 ```javascript
-import { Contribute, WORKSPACE_PAGE_HEADER_AREA } from '@hermes/plugin-sdk'
+import { Contribute, WORKSPACE_PAGE_HEADER_AREA } from '@synapse/plugin-sdk'
 
 jsx(Contribute, {
   area: WORKSPACE_PAGE_HEADER_AREA,
@@ -1479,7 +1479,7 @@ tile) it renders its children in place. Put it where the control should sit
 when inline:
 
 ```javascript
-import { WorkspacePageHeaderControl } from '@hermes/plugin-sdk'
+import { WorkspacePageHeaderControl } from '@synapse/plugin-sdk'
 
 jsx(WorkspacePageHeaderControl, {
   id: 'my-page:switcher', // namespace with your slug
@@ -1490,7 +1490,7 @@ jsx(WorkspacePageHeaderControl, {
 `WorkspacePageHeaderControl` is new in this release. Older desktop builds don't
 export it, and a named import of a missing SDK export stops the plugin module
 from loading. A plugin that must also run on older builds either feature-detects
-through a namespace import (`import * as sdk from '@hermes/plugin-sdk'`, then
+through a namespace import (`import * as sdk from '@synapse/plugin-sdk'`, then
 `sdk.WorkspacePageHeaderControl ?? …`) or keeps the raw `Contribute` form above.
 
 ### Sidebar nav visibility and order (`SIDEBAR_NAV_PREFS_AREA`)
@@ -1501,7 +1501,7 @@ contribution at render and applies the result to the rows it would otherwise
 show; the default list itself never changes.
 
 ```ts
-import { SIDEBAR_NAV_PREFS_AREA, type SidebarNavPrefsContribution } from '@hermes/plugin-sdk'
+import { SIDEBAR_NAV_PREFS_AREA, type SidebarNavPrefsContribution } from '@synapse/plugin-sdk'
 
 // Payload (`data`) of a sidebarNav.prefs contribution
 interface SidebarNavPrefsContribution {
@@ -1602,7 +1602,7 @@ turns its own sidebar and page panels into sheets below 1024px; that is shell ch
 this contract, so a plugin that adapts its layout to `narrow` sees the same breakpoint
 whichever shell hosts it.
 
-`gatewayActivationEpoch` is a named SDK export: `import { gatewayActivationEpoch } from '@hermes/plugin-sdk'`.
+`gatewayActivationEpoch` is a named SDK export: `import { gatewayActivationEpoch } from '@synapse/plugin-sdk'`.
 It reads the canonical activation counter, which changes on every active route
 selection, including same-agent source swaps. Capture `const epoch = gatewayActivationEpoch()`
 alongside the route before asynchronous work, then check both the captured route
@@ -1731,7 +1731,7 @@ already connects to a remote host or runs through another plugin. It resolves
 - The app skips that home's desktop plugins only while the agent is routed
   to your backend or marked. After the switch back the home is this computer's
   again and is read like any other agent's: desktop plugins found in it are
-  copied out and loaded, and Hermes's own backend uses its `config.yaml`,
+  copied out and loaded, and Synapse's own backend uses its `config.yaml`,
   hooks, cron jobs and skills. If your sandbox can write the home, grant
   `plugins/` and `desktop-plugins/` read-only inside it, and treat whatever
   else it can write there as input the user's own backend will trust.
@@ -1783,7 +1783,7 @@ is the registry routing identity;
 pair it with `profile` for keys and persistence. Endpoint, token, SSH host/key, and
 other raw connection fields never cross the plugin IPC boundary. `profile` is the
 source-local route used
-for requests; `targetProfile` is the backend Hermes agent served by that route.
+for requests; `targetProfile` is the backend Synapse agent served by that route.
 They differ when a route explicitly maps to another backend agent (for example an
 SSH `remoteProfile` override or a legacy per-agent URL alias). This distinction
 preserves backend identity without exposing connection secrets.
@@ -1821,7 +1821,7 @@ rejection your `.catch()` sees, never an error-boundary crash.
 #### Live tool progress — `tool.progress` [#tool-progress-event]
 
 While a tool call runs, an MCP server that sends `notifications/progress` (the
-MCP spec's progress channel; Hermes opts in by sending `_meta.progressToken` on
+MCP spec's progress channel; Synapse opts in by sending `_meta.progressToken` on
 every `tools/call`) reaches the renderer as a `tool.progress` event. The native
 tool row shows it as `42% · <message>` next to its timer; a plugin can render
 its own view:
@@ -1850,7 +1850,7 @@ transcript, so a reopened session shows only the finished row.
 `ctx.os` is the curated OS door — every way a plugin reaches outside the app
 window, in one namespace attributed to your plugin. `ctx.os.notify` posts a
 **native OS notification** — the same Electron pipeline the app's own
-approval/turn alerts use. It fires only while the user is away from Hermes
+approval/turn alerts use. It fires only while the user is away from Synapse
 (backgrounded / unfocused); use `host.notify` for the in-app toast when
 they're looking at the app. Users can silence it per device under Settings ▸
 Notifications ▸ "Plugin notifications", and repeats from the same plugin are
@@ -1863,21 +1863,21 @@ ctx.os.notify({
   title: 'New match found',
   body: 'Someone matched your signal',
   icon: '/abs/path/to/icon.png', // Electron Notification icon
-  // Body click → focus Hermes + navigate. Same vocabulary as OS deep links:
-  activate: 'hermes://index-network/intent/1',
+  // Body click → focus Synapse + navigate. Same vocabulary as OS deep links:
+  activate: 'synapse://index-network/intent/1',
   // or: activate: '/index-network/intent/1'
   // or: activate: { path: '/index-network/intent/1' }
   onActivate: () => focusLocalState('1'), // optional renderer callback
   actions: [
-    { id: 'open', label: 'Open', activate: 'hermes://index-network/intent/1' },
+    { id: 'open', label: 'Open', activate: 'synapse://index-network/intent/1' },
     { id: 'dismiss', label: 'Dismiss', onAction: () => dismiss('1') },
   ],
 })
 ```
 
-`activate` is deeplink-compatible: `hermes://index-network/intent/1` and the
+`activate` is deeplink-compatible: `synapse://index-network/intent/1` and the
 hash path `/index-network/intent/1` resolve to the same in-app route (and the
-same `hermes://…` URL works as an OS deep link). Action buttons only render on
+same `synapse://…` URL works as an OS deep link). Action buttons only render on
 signed macOS builds; elsewhere the body click still activates. Navigation only
 happens on user click — never from a background event alone.
 
@@ -1902,9 +1902,9 @@ computer running Desktop. A plugin reaches exactly two kinds of folder:
 Every call names a folder handle and a path **relative to that folder**. The
 app's main process checks each call: `..`, absolute paths, drive letters and
 symlinks that resolve outside the folder are refused, never normalized, and
-nothing inside Hermes' own data (the Hermes home with `config.yaml`, `.env`,
+nothing inside Synapse' own data (the Synapse home with `config.yaml`, `.env`,
 auth and agents; the app data folder with every plugin's data and the grants
-record) is reachable. A folder that holds or sits inside Hermes data (however
+record) is reachable. A folder that holds or sits inside Synapse data (however
 it is spelled: a bind mount, a macOS firmlink, a WSL share or a
 `\\localhost\C$` share counts), a key folder such as `~/.ssh`, or a kernel
 filesystem such as `/proc` (wherever it is mounted) cannot be granted at all;
@@ -2024,7 +2024,7 @@ runs, so the user rebinding (or unbinding) that shortcut in Settings ▸ Keyboar
 Shortcuts changes nothing for you:
 
 ```ts
-import { TITLEBAR_AREAS } from '@hermes/plugin-sdk'
+import { TITLEBAR_AREAS } from '@synapse/plugin-sdk'
 import { jsx } from 'react/jsx-runtime'
 
 register(ctx) {
@@ -2200,26 +2200,26 @@ Deliberately **not** keys, and why:
 
 | Wanted | Use instead | Why not a raw key |
 |--------|-------------|-------------------|
-| keybind map (`hermes.desktop.keybinds`) | `KEYBINDS_AREA` contribution | a raw map write rebinds every other plugin's shortcuts; the area merges per plugin and is torn down with it |
+| keybind map (`synapse.desktop.keybinds`) | `KEYBINDS_AREA` contribution | a raw map write rebinds every other plugin's shortcuts; the area merges per plugin and is torn down with it |
 | active theme / mode record | `THEMES_AREA` (register a theme; the user selects it) | theme selection is per window/agent and arbitrated by the app, not a flat preference |
 | `pluginDecisions` (desktop plugin on/off) | the app's Plugins tab (a read-only view is a separate SDK hook) | a plugin toggling another plugin's enable state is plugins interfering with each other |
 | chat / composer width, turn spacing, session-row geometry | nothing yet — these become keys only once they exist as core Appearance preferences (chat width: #55287) | layout is host-owned; a plugin-owned geometry contract would make every theme a layout contract |
-| `toolView.technical`, `embed-mode`, `titlebarAppActions`, `translucency.v2`, `user-bubble-transparency.v1`, `hermesDesktop.zoom.*` | follow-up keys after each store is audited | some drive the main process or window chrome; each needs its own guard and ownership review before it becomes plugin-writable |
+| `toolView.technical`, `embed-mode`, `titlebarAppActions`, `translucency.v2`, `user-bubble-transparency.v1`, `synapseDesktop.zoom.*` | follow-up keys after each store is audited | some drive the main process or window chrome; each needs its own guard and ownership review before it becomes plugin-writable |
 
-Migration — `hermes-appearance-hub`, which today does
-`localStorage.setItem('hermes.desktop.sessionListDensity', id)` followed by
+Migration — `synapse-appearance-hub`, which today does
+`localStorage.setItem('synapse.desktop.sessionListDensity', id)` followed by
 `window.dispatchEvent(new StorageEvent('storage', …))` to wake the app's store
 (`readSimpleKey`/`writeSimpleKey`, `readBoolKey`/`writeBoolKey`):
 
 ```ts
 // before
-localStorage.setItem('hermes.desktop.backdrop.v1', String(on))
-window.dispatchEvent(new StorageEvent('storage', { key: 'hermes.desktop.backdrop.v1', newValue: String(on) }))
+localStorage.setItem('synapse.desktop.backdrop.v1', String(on))
+window.dispatchEvent(new StorageEvent('storage', { key: 'synapse.desktop.backdrop.v1', newValue: String(on) }))
 // after — the store notifies its own subscribers; no synthetic StorageEvent
 host.settings.set('backdrop.v1', on)
-host.settings.set('sessionListDensity', id)          // was hermes.desktop.sessionListDensity
-host.settings.set('tabStripDefault', id)             // was hermes.desktop.tabStripDefault
-host.settings.set('reasoning.collapsedByDefault', on) // was hermes.desktop.reasoning.collapsedByDefault
+host.settings.set('sessionListDensity', id)          // was synapse.desktop.sessionListDensity
+host.settings.set('tabStripDefault', id)             // was synapse.desktop.tabStripDefault
+host.settings.set('reasoning.collapsedByDefault', on) // was synapse.desktop.reasoning.collapsedByDefault
 host.settings.set('composerPopout.gesturesEnabled', on)
 host.settings.set('intro-splash.v1', mode !== 'off') // replaces clicking #setting-field-appearance.intro-splash
 ```
@@ -2227,7 +2227,7 @@ host.settings.set('intro-splash.v1', mode !== 'off') // replaces clicking #setti
 Reads become `host.settings.get(key)`; its `MutationObserver` on the Settings
 page's intro-splash switch becomes `host.settings.subscribe('intro-splash.v1', fn)`
 (disposer → `ctx.onDispose`). `prompt-snippets` reads
-`localStorage.getItem('hermes.desktop.keybinds')` to back up its shortcut — that
+`localStorage.getItem('synapse.desktop.keybinds')` to back up its shortcut — that
 is the keybind-map row above: contribute the default through `KEYBINDS_AREA` and
 keep the user's override in `ctx.storage`, not in the app's map.
 
@@ -2251,7 +2251,7 @@ scoping. Omit `profile` to act on the app-wide active agent; pass a name or a
 `{ connectionId, profile }` route to configure another agent without swapping
 the foreground one. Nothing new is arbitrated: every call is already reachable
 through `host.request` — the value is typing plus agent scoping, so stop
-calling `window.hermesDesktop.api` raw.
+calling `window.synapseDesktop.api` raw.
 
 `host.pluginDecisions` mirrors the app's plugin enable/disable map (plugin id →
 `true`/`false`; an absent id means the user never chose and the plugin's own
@@ -2283,8 +2283,8 @@ desktopApi({ path: `/api/tools/toolsets/${name}`,          host.toolsets.setEnab
   method: 'PUT', body: { enabled } })
 desktopApi({ path: '/api/profiles' })                      host.profiles.list()
 JSON.parse(localStorage.getItem(                           host.pluginDecisions.get()
-  'hermes.desktop.pluginDecisions.v2'))                    ctx.onDispose(host.pluginDecisions.subscribe(fn))
-localStorage.setItem('hermes.desktop.pluginDecisions.v2')  // declined — host.navigate('/capabilities?tab=plugins')
+  'synapse.desktop.pluginDecisions.v2'))                    ctx.onDispose(host.pluginDecisions.subscribe(fn))
+localStorage.setItem('synapse.desktop.pluginDecisions.v2')  // declined — host.navigate('/capabilities?tab=plugins')
 row.querySelector('[data-slot="switch"]').click()          // same: the app's Plugins tab owns the toggle
 ```
 
@@ -2309,7 +2309,7 @@ ctx.i18n.register(
 ```
 
 `usePluginI18n` re-renders on a shell flip as it does on a locale switch;
-`ctx.i18n.t` reads the shell at call time. The Agents plugin (`src/plugins/hermes-bots`,
+`ctx.i18n.t` reads the shell at call time. The Agents plugin (`src/plugins/synapse-bots`,
 `redesign-wording.ts`) is the reference consumer.
 
 ### Language packs — `host.i18n.registerAppLocale` / `ctx.i18n.registerAppLocale`
@@ -2325,7 +2325,7 @@ whatever the user chose: registering is not selecting.
 
 ```ts
 export default {
-  id: 'hermes-lang-pl',
+  id: 'synapse-lang-pl',
   register(ctx) {
     // Attributed to this plugin and dropped on unload/disable.
     ctx.i18n.registerAppLocale('pl', {
@@ -2352,7 +2352,7 @@ Where English has a **function** entry (``results: n => `${n} results` ``), a pa
 gives a plain string with POSITIONAL placeholders — `{0}`, `{1}` in argument
 order — and the merge wraps it into the same call shape. The full key set is
 published in `locales/_keys.desktop.json` (regenerate with `pnpm run i18n:keys`
-in `apps/desktop` and commit it; CI pins the file to `en.ts`), which is what `hermes plugins
+in `apps/desktop` and commit it; CI pins the file to `en.ts`), which is what `synapse plugins
 validate` checks a pack's `<lang>.desktop.yaml` against.
 
 `host.i18n.registerAppLocale` is the same call for code with no `ctx` in reach;
@@ -2371,7 +2371,7 @@ Plugins share the app's single `QueryClient`, so plugin queries cache, dedupe,
 poll, and invalidate exactly like core screens — never hand-roll a fetch loop.
 
 ```javascript
-import { useQuery, useMutation, useQueryClient, atom, computed, useValue } from '@hermes/plugin-sdk'
+import { useQuery, useMutation, useQueryClient, atom, computed, useValue } from '@synapse/plugin-sdk'
 
 function MyPanel() {
   const { data, isLoading } = useQuery({
@@ -2388,7 +2388,7 @@ renders the value with `useValue`. To invalidate a query from **outside** React
 (e.g. a `ctx.socket` frame arriving), import the shared `queryClient`:
 
 ```javascript
-import { queryClient } from '@hermes/plugin-sdk'
+import { queryClient } from '@synapse/plugin-sdk'
 
 ctx.socket('/events', () => {
   queryClient.invalidateQueries({ queryKey: ['my-plugin', 'items'] })
@@ -2434,12 +2434,12 @@ A feature that needs a desktop UI **and** agent-side code (a Python plugin, its
 backend routes, skills) doesn't have to ship as two co-dependent installs. Put a
 `desktop/plugin.js` inside the agent package. When the package lands in any
 local `plugins/` root (default home or an agent), the Electron main process
-copies that half into `$HERMES_HOME/desktop-plugins/<id>/` beside a
-`.hermes-package.json` marker, and the renderer loads it through the exact same
+copies that half into `$SYNAPSE_HOME/desktop-plugins/<id>/` beside a
+`.synapse-package.json` marker, and the renderer loads it through the exact same
 pipeline as the standalone disk door (hot reload included):
 
 ```
-~/.hermes/plugins/<id>/           # ONE installable folder
+~/.synapse/plugins/<id>/           # ONE installable folder
 ├── plugin.yaml                   # the agent half: tools, hooks, commands
 ├── skills/…
 ├── dashboard/
@@ -2457,7 +2457,7 @@ package folder is copied as the desktop half (without `.git` and
 `__pycache__`). It must hold no symlinks and stay under 64 MB, or nothing is
 copied.
 Installing, sharing, or removing the feature is one folder: the app-root copy
-is refreshed when the source `plugin.js` changes (`hermes plugins update`, or
+is refreshed when the source `plugin.js` changes (`synapse plugins update`, or
 **Rescan**) and removed when the package folder disappears. The copy is what
 makes the desktop half **app-level**: it exists once, however many agents
 carry the package, and it never appears or disappears when the user switches
@@ -2479,11 +2479,11 @@ installed package (catalog, Git URL, `file://` path) is refreshed only when any
 file of its desktop half differs from the copy, or its `plugin.yaml` version
 changed, and something asks — **Rescan** in
 **Capabilities → Plugins**, an install/update through the app, or a restart —
-so editing `~/.hermes/plugins/<id>/desktop/plugin.js` in place does nothing
+so editing `~/.synapse/plugins/<id>/desktop/plugin.js` in place does nothing
 on screen until then. Develop from a checkout linked into `plugins/` instead:
 
 ```bash
-ln -s ~/src/my-plugin ~/.hermes/plugins/my-plugin
+ln -s ~/src/my-plugin ~/.synapse/plugins/my-plugin
 ```
 
 A linked package's copy is marked `"linked": true`. The app watches the
@@ -2492,11 +2492,11 @@ mtime, so `git stash pop` counts) and hot-reloads the plugin. Catalog and Git
 installs compare the whole half the same way whenever a pass runs; only the
 live file watch stays linked-only.
 
-`hermes plugins doctor <path-or-id>` warns when the copy differs from your
+`synapse plugins doctor <path-or-id>` warns when the copy differs from your
 source and names the copy it found:
 
 ```text
-WARN: Desktop runs a stale copy of desktop/plugin.js (~/.hermes/desktop-plugins/my-plugin);
+WARN: Desktop runs a stale copy of desktop/plugin.js (~/.synapse/desktop-plugins/my-plugin);
 your edits are not loaded. Refresh it with Capabilities → Plugins → Rescan …
 ```
 
@@ -2504,13 +2504,13 @@ Two enable switches still apply, on purpose, and both default to **off**: the
 desktop half ships opt-in — it inventories in **Capabilities → Plugins** but stays
 disabled until the user toggles it — matching the Python half's
 `plugins.enabled` gate in `config.yaml` (the security boundary below). Dropping
-a package into `~/.hermes/plugins` is inert on every surface until the user
+a package into `~/.synapse/plugins` is inert on every surface until the user
 says otherwise. The desktop half degrades gracefully when the backend half is
 off — `ctx.rest` returns errors, not crashes.
 
 :::note
 The copy is local to the machine the desktop app runs on. Against a remote
-backend, the remote box's `~/.hermes/plugins` is not reachable as a filesystem —
+backend, the remote box's `~/.synapse/plugins` is not reachable as a filesystem —
 only locally installed packages contribute a desktop half this way. For a
 remote backend the install dialog clones the desktop half separately into
 `desktop-plugins/`, the same as a desktop-only repo. A package whose agent half
@@ -2522,26 +2522,26 @@ and the tooltip points at **Install from Git** with the Desktop target checked.
 ### Distributing with an install link [#install-link]
 
 Ship your plugin repo (agent half, desktop half, or both) and link to it with
-the `hermes://` scheme — a plain anchor on your website or README:
+the `synapse://` scheme — a plain anchor on your website or README:
 
 ```html
-<a href="hermes://plugin/install?repo=owner/repo&enable=1">Install in Hermes</a>
+<a href="synapse://plugin/install?repo=owner/repo&enable=1">Install in Synapse</a>
 ```
 
 The user gets a confirmation dialog (repo id, source links, a probe of what
 the repo ships) and picks components before anything is installed — deep links
 never auto-install. `force=1` replaces an existing install; dev builds use
-`hermes-dev://`. Full link reference:
+`synapse-dev://`. Full link reference:
 [One-click install links](../user-guide/features/plugins.md#one-click-install-links-desktop).
 
 ### The Python side
 
 Desktop plugins reuse the dashboard plugin backend mount. Put the backend in a
-`dashboard/` subfolder of a regular Hermes plugin and declare it in a
+`dashboard/` subfolder of a regular Synapse plugin and declare it in a
 `manifest.json`:
 
 ```
-~/.hermes/plugins/<id>/
+~/.synapse/plugins/<id>/
 └── dashboard/
     ├── manifest.json      # { "name": "<id>", "api": "plugin_api.py" }
     └── plugin_api.py      # exports `router = APIRouter()`
@@ -2564,7 +2564,7 @@ async def action(body: dict):
 
 Routes mount under `/api/plugins/<id>/` (`GET /api/plugins/<id>/board`, …).
 Backend code runs inside the gateway process, so it can import from the
-hermes-agent codebase directly (`persistence_assembly`, `hermes_cli.config`, …). See
+synapse-agent codebase directly (`persistence_assembly`, `synapse_cli.config`, …). See
 [Extending the Dashboard → Backend API routes](../user-guide/features/extending-the-dashboard.md#backend-api-routes)
 for the full backend reference — the mount is identical.
 
@@ -2572,7 +2572,7 @@ for the full backend reference — the mount is identical.
 Enabling a plugin in the desktop **Capabilities → Plugins** panel is a renderer-side
 choice; it does **not** import Python. A user plugin's `plugin_api.py` is
 imported only when the plugin is in the `plugins.enabled` allow-list in
-`config.yaml` (and not in `plugins.disabled`). Project plugins (`./.hermes/`)
+`config.yaml` (and not in `plugins.disabled`). Project plugins (`./.synapse/`)
 never auto-import Python. This is a security boundary, not an oversight
 (GHSA-mcfc-hp25-cjv7).
 :::
@@ -2582,7 +2582,7 @@ never auto-import Python. This is a security boundary, not an oversight
 A plugin TOOL sometimes needs its desktop half to act and report back (drive an
 embedded editor, read a pane the plugin draws). The Python half calls
 `ctx.request_client(session_id, name, payload, timeout=60)` (see "Asking your
-desktop half" in [Build a Hermes Plugin](./plugins/index.md)); the backend
+desktop half" in [Build a Synapse Plugin](./plugins/index.md)); the backend
 asks the windows viewing that chat **one at a time** with a `plugin.request`
 for **your** plugin, and each routes it to the handler you registered:
 
@@ -2605,7 +2605,7 @@ register(ctx) {
   `PluginClientRequestError(reason="failed")` carrying the message.
 - One call runs your handler in at most one window: a window that returns
   `request.decline()` (or has no handler for the name: the desktop half is off
-  there) passes it to the next. A terminal running `hermes chat` always
+  there) passes it to the next. A terminal running `synapse chat` always
   declines. Once every window declined, the Python side gets
   `reason="unanswered"` at once instead of waiting out its deadline. A window
   that disconnects AFTER receiving the request may still be running it, so the
@@ -2630,7 +2630,7 @@ own desktop half over the app's global event stream — the same stream
 `host.onEvent` subscribes to:
 
 ```python
-from hermes_cli.plugin_events import broadcast_plugin_event
+from synapse_cli.plugin_events import broadcast_plugin_event
 
 broadcast_plugin_event("rss-reader", "feed.updated", {"count": 3})
 # → event "plugin.rss-reader.feed.updated" reaches every connected desktop client
@@ -2654,16 +2654,16 @@ your handler). Where it lands depends on the process the call runs in:
 
 | Caller runs in | Reaches |
 |---|---|
-| the process Desktop is connected to — the host gateway a local Desktop attaches to, or a remote `hermes serve`: `plugin_api.py` routers, plugin slash commands, tools and hooks in the agent turn | every Desktop window connected to that process |
+| the process Desktop is connected to — the host gateway a local Desktop attaches to, or a remote `synapse serve`: `plugin_api.py` routers, plugin slash commands, tools and hooks in the agent turn | every Desktop window connected to that process |
 | the `dashboard.turn_isolation` compute-host child (tools/hooks of an isolated turn) | relayed over the host pipe to its parent process, then every connected window |
-| the stdio TUI (`hermes` in a terminal) | that terminal's client |
-| `hermes chat`, cron, `hermes plugins validate`, or a gateway with no Desktop window connected | nobody — no Desktop client is attached to that process; the call is a logged no-op |
+| the stdio TUI (`synapse` in a terminal) | that terminal's client |
+| `synapse chat`, cron, `synapse plugins validate`, or a gateway with no Desktop window connected | nobody — no Desktop client is attached to that process; the call is a logged no-op |
 
 Use this instead of importing `tui_gateway.server` internals; for plugin-scoped frames
 with a payload tailored per connection, `ctx.socket('/events')` remains the
 richer door.
 
-Migration (rss-reader): drop the `~/.hermes/rss-reader/commands.jsonl` queue,
+Migration (rss-reader): drop the `~/.synapse/rss-reader/commands.jsonl` queue,
 `GET /commands` and the 3 s `ctx.rest('/commands')` poll — the Python side
 calls `broadcast_plugin_event('rss-reader', 'feed.updated', payload)` where it
 used to enqueue, and the desktop side replaces the timer with
@@ -2737,7 +2737,7 @@ choice is remembered:
   stays disabled — don't fight it; the user turned you off.
 
 Persist your own state with `ctx.storage`, namespaced to your plugin
-(`hermes.plugin.<id>.*`) so plugins can't read or clobber each other:
+(`synapse.plugin.<id>.*`) so plugins can't read or clobber each other:
 
 ```javascript
 ctx.storage.set('lastTab', 'board')
@@ -2751,25 +2751,25 @@ your own data folder plus folders the user grants you.
 ## Bundled plugins
 
 A plugin can ship in-tree at `apps/desktop/src/plugins/<id>/plugin.tsx` (default
-export a `HermesPlugin`). It's discovered by `discoverBundledPlugins()` at boot —
+export a `SynapsePlugin`). It's discovered by `discoverBundledPlugins()` at boot —
 no import, no registry edit — and shares the exact inventory + live
 enable/disable contract as a disk plugin. The two differences:
 
 1. It goes through the app's Vite build, so you can write **real JSX** and import
-   the SDK by its `@hermes/plugin-sdk` alias.
-2. It's still lint-fenced to `@hermes/plugin-sdk` + `react` only — no `@/…` app
+   the SDK by its `@synapse/plugin-sdk` alias.
+2. It's still lint-fenced to `@synapse/plugin-sdk` + `react` only — no `@/…` app
    internals.
 
 No desktop plugins ship in the core tree today; the shipped app stays uncluttered
 and demos live in the
-[`hermes-example-plugins`](https://github.com/NousResearch/hermes-example-plugins)
+[`synapse-example-plugins`](https://github.com/NousResearch/synapse-example-plugins)
 companion repo.
 
 ## Security model
 
 A loaded plugin is evaluated as ESM in the renderer realm with **full app
 authority** — the React singleton, the whole SDK (`host.request` gateway RPC,
-`ctx.rest`, storage, `navigate`) and the `window.hermesDesktop` native bridge
+`ctx.rest`, storage, `navigate`) and the `window.synapseDesktop` native bridge
 (files, git, terminal, installs). The isolation the loader provides is **error
 isolation only**: a plugin can't crash the app (contributions are error-bounded,
 listeners isolated, a throwing `register()` is rolled back and reported on the
@@ -2781,14 +2781,14 @@ your machine — which is why the disk door only loads local files you (or your
 agent) wrote. For [catalog](../user-guide/features/plugin-catalog.md#trust-model)
 installs the trust comes from admission — a human reviewed the exact pinned
 commit — backed by two tripwires: the `desktop surface` lint at admission and
-the loader's import allowlist (`@hermes/plugin-sdk` and `react*` only; a static
+the loader's import allowlist (`@synapse/plugin-sdk` and `react*` only; a static
 or dynamic `import` of anything else, including `https:` URLs, fails the load).
 Neither is a sandbox. Doors that touch user data outside the app are gated
 on top of that: `ctx.preview.executeJavaScript` needs a declared capability
 and the user's per-origin consent ([Preview page scripts](#preview-page-scripts)).
 File access follows the same rule: a catalog plugin
 should read and write through [`ctx.files`](#plugin-files), not the raw
-`window.hermesDesktop` file bridge. `ctx.files` is enforced in the main
+`window.synapseDesktop` file bridge. `ctx.files` is enforced in the main
 process, so a plugin that uses it (or untrusted text it handles, such as a
 note name from the model) cannot leave the folders the user granted; the raw
 bridge has no such limit, which is why catalog review asks for `ctx.files`. A future remote-source door will need a real boundary
@@ -2800,7 +2800,7 @@ pipeline as a trust boundary.
 - **JSX won't parse in a disk plugin.** The file loads uncompiled — use `jsx()` /
   `jsxs()` (or `React.createElement`), not JSX syntax. (Bundled plugins are built,
   so JSX is fine there.)
-- **Only three specifiers resolve:** `@hermes/plugin-sdk`, `react`,
+- **Only three specifiers resolve:** `@synapse/plugin-sdk`, `react`,
   `react/jsx-runtime`. Any other import surfaces an up-front load error.
 - **Never hardcode colors** (`#000`, `black`, `rgb(...)`). Leave the background
   alone; use theme variables (`var(--ui-*)`) for everything.
@@ -2834,7 +2834,7 @@ pipeline as a trust boundary.
 | Category | Exports |
 |----------|---------|
 | Host | `host` (`.state.*`, `.settings`, `.notify`, `.notifyError`, `.navigate`, `.onEvent`, `.logs`, `.status`, `.restartGateway`, `.request`, `.composer`, `.spellcheck`, `.sessions`, `.skills`, `.toolsets`, `.profiles`, `.pluginDecisions`) |
-| Plugin contract | `HermesPlugin`, `PluginContext`, `PluginContribution`, `PluginStorage`, `PluginFiles`, `PluginFolder`, `PluginFileEntry`, `PluginFilesResult`, `PluginOs`, `PluginPet`, `PetSayOptions`, `PetMessageTone`, `PluginAppActionId`, `PluginAppActionInfo`, `PluginRunActionResult`, `PLUGIN_APP_ACTIONS`, `PluginRestOptions`, `PluginNativeNotificationInput`, `PluginNotificationAction`, `HermesOpenTarget`, `Contribution` |
+| Plugin contract | `SynapsePlugin`, `PluginContext`, `PluginContribution`, `PluginStorage`, `PluginFiles`, `PluginFolder`, `PluginFileEntry`, `PluginFilesResult`, `PluginOs`, `PluginPet`, `PetSayOptions`, `PetMessageTone`, `PluginAppActionId`, `PluginAppActionInfo`, `PluginRunActionResult`, `PLUGIN_APP_ACTIONS`, `PluginRestOptions`, `PluginNativeNotificationInput`, `PluginNotificationAction`, `SynapseOpenTarget`, `Contribution` |
 | Area constants | `PANES_AREA`, `ROUTES_AREA`, `SIDEBAR_NAV_AREA`, `STATUSBAR_AREAS`, `TITLEBAR_AREAS`, `WORKSPACE_PAGE_HEADER_AREA`, `PALETTE_AREA`, `KEYBINDS_AREA`, `THEMES_AREA`, `COMPOSER_AREAS`, `MODEL_MENU_ROW_AREA`, `KANBAN_CARD_AREAS`, `SESSION_ROW_AREAS`, `SIDEBAR_NAV_PREFS_AREA`, `APPEARANCE_AREAS`, `SETTINGS_PLUGINS_AREA` |
 | Area payloads | `PluginSettingsPage`, `PluginSettingsSubpage` (+ `pluginSettingsHref`), `RouteContribution`, `SidebarNavContribution`, `StatusbarItem`, `TitlebarTool`, `PaletteContribution`, `KeybindContribution`, `ComposerMiddleware`, `ComposerAttachmentProvider`, `ComposerContextMenuProvider` (+ `ComposerContextMenuItem`, `ComposerContextMenuContext`, `ComposerContextMenuAction`), `SessionRowSlotContribution`, `KanbanCardBadgeContribution` (+ `KanbanCard`, `KanbanCardBoard`, `KanbanCardBadge`, `KanbanCardBadgeTone`, `KANBAN_CARD_BADGE_HUES`, `KANBAN_CARD_BADGE_LIMITS`), `SidebarNavPrefsContribution` |
 | React / state | `useValue`, `atom`, `computed`, `useQuery`, `useMutation`, `useQueryClient`, `queryClient`, `Contribute`, `WorkspacePageHeaderControl` |
@@ -2844,30 +2844,30 @@ pipeline as a trust boundary.
 
 The canonical, always-current export list is `apps/desktop/src/sdk/index.ts`.
 
-### Agents: the `hermes-desktop-plugins` skill
+### Agents: the `synapse-desktop-plugins` skill
 
 When an agent writes a desktop plugin, it should load the bundled
-**`hermes-desktop-plugins`** skill — it carries the same contract as this page in
+**`synapse-desktop-plugins`** skill — it carries the same contract as this page in
 agent-facing form, with a ready-to-copy `templates/plugin.js`. This page is the
 human/developer reference; the skill is the working checklist.
 
 ## Troubleshooting
 
 **My plugin doesn't appear.** Confirm the file is at
-`$HERMES_HOME/desktop-plugins/<id>/plugin.js` and the folder name matches the
+`$SYNAPSE_HOME/desktop-plugins/<id>/plugin.js` and the folder name matches the
 export `id`. Run ⌘K → **Reload desktop plugins**. Check the app for an error
-toast naming the failure, and tail `hermes logs gui -f`.
+toast naming the failure, and tail `synapse logs gui -f`.
 
 **"unsupported import" on load.** A disk plugin may only import
-`@hermes/plugin-sdk`, `react`, and `react/jsx-runtime`. Remove any other import.
+`@synapse/plugin-sdk`, `react`, and `react/jsx-runtime`. Remove any other import.
 
 **A `jsx` element renders nothing / throws `ReferenceError`.** An identifier used
 in a `jsx()` call isn't imported. Add it to the import line.
 
 **`ctx.rest` returns 404.** The backend isn't mounted: confirm
-`~/.hermes/plugins/<id>/dashboard/manifest.json` has `"api": "plugin_api.py"`,
+`~/.synapse/plugins/<id>/dashboard/manifest.json` has `"api": "plugin_api.py"`,
 that the plugin is in `plugins.enabled` in `config.yaml`, and restart the gateway
-(backend routes mount at startup). Tail `~/.hermes/logs/errors.log` for
+(backend routes mount at startup). Tail `~/.synapse/logs/errors.log` for
 `Failed to load plugin <id> API routes`.
 
 **`ctx.socket` never fires.** On an OAuth remote it's a no-op by design — use your

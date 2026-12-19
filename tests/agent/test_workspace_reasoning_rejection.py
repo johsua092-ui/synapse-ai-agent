@@ -37,13 +37,13 @@ def test_workspace_refusal_is_a_terminal_configuration_failure(status, shape):
 def test_main_failure_keeps_settings_and_configured_fallback_unused(tmp_path, monkeypatch, enabled):
     from agent.error_surface import build_error_surface_from_result
     from run_agent import AIAgent
-    from tests.fakes.fake_llm_provider import FakeLLMServer, Raw, Text, write_hermes_home
+    from tests.fakes.fake_llm_provider import FakeLLMServer, Raw, Text, write_synapse_home
 
     config = {"enabled": enabled, "effort": "high" if enabled else "none"}
     with FakeLLMServer([Raw(body=json.dumps(BODY), status=403), Text("configured level works")]) as primary, \
          FakeLLMServer([Text("must not fall back")]) as fallback:
-        home = write_hermes_home(tmp_path / ".hermes", primary.base_url)
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        home = write_synapse_home(tmp_path / ".synapse", primary.base_url)
+        monkeypatch.setenv("SYNAPSE_HOME", str(home))
         agent = AIAgent(model="test-model", provider="custom", base_url=primary.base_url, api_key="fake-key",
                         quiet_mode=True, skip_context_files=True, skip_memory=True, enabled_toolsets=["memory"],
                         reasoning_config=config, fallback_model={"provider": "custom", "model": "fallback-model",

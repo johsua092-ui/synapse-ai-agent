@@ -24,7 +24,7 @@ import traceback
 from functools import lru_cache
 from pathlib import Path
 
-from hermes_cli._startup_fast import project_root_str
+from synapse_cli._startup_fast import project_root_str
 
 logger = logging.getLogger(__name__)
 

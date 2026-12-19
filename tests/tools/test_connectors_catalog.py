@@ -35,7 +35,7 @@ def _clean_live():
 def _entry(name, *, platforms=(), requires_env=()):
     return SimpleNamespace(
         name=name, repo=f"https://github.com/example/{name}", sha="a" * 40, subdir="", tier="official",
-        description=f"Drives {name}. More text.", requires_hermes="", platforms=list(platforms),
+        description=f"Drives {name}. More text.", requires_synapse="", platforms=list(platforms),
         capabilities=SimpleNamespace(requires_env=list(requires_env)),
     )
 
@@ -57,10 +57,10 @@ class FakeInstaller:
             raise RuntimeError(self.refusal[entry.name])
 
     def install_plugin(self, name, *, force, enable, ref, on_step):
-        from hermes_constants import get_hermes_home
+        from synapse_constants import get_synapse_home
 
         self.installs.append({"name": name, "force": force, "enable": enable, "ref": ref,
-                              "home": Path(get_hermes_home())})
+                              "home": Path(get_synapse_home())})
         if self.install_error:
             return {"ok": False, "error": self.install_error}
         tools = [f"mcp__{name}__status", f"mcp__{name}__launch"]
@@ -107,7 +107,7 @@ def _approve(env=None):
 def test_only_a_desktop_session_carries_the_tool():
     import model_tools
     from tools import toolsets
-    from hermes_cli.config_defaults import DEFAULT_CONFIG
+    from synapse_cli.config_defaults import DEFAULT_CONFIG
     from tools.deferral import is_deferrable_tool_name
 
     # A config may name the toolset; `all` never brings it in.
@@ -135,7 +135,7 @@ def test_a_session_off_the_desktop_never_hears_of_the_tool_even_through_tool_sea
     from tools import calls as call_path
     from agent.agent_init import _load_tools
 
-    monkeypatch.setattr("hermes_cli.plugins.discover_plugins", lambda: None)
+    monkeypatch.setattr("synapse_cli.plugins.discover_plugins", lambda: None)
     enabled, disabled = _desktop_child_toolsets() if platform == "subagent" else (["catalog", "web"], None)
     assert "catalog" in enabled
     agent = SimpleNamespace(quiet_mode=True, platform=platform, enabled_toolsets=enabled, disabled_toolsets=disabled)
@@ -187,17 +187,17 @@ def test_unknown_and_unsupported_ids_fail_at_once_with_the_reason_and_are_never_
 
 
 def test_an_approved_row_installs_into_the_chats_profile_and_lists_the_live_tools():
-    from hermes_cli.profiles import create_profile
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from synapse_cli.profiles import create_profile
+    from synapse_constants import reset_synapse_home_override, set_synapse_home_override
 
     b_home = Path(create_profile("b", no_alias=True))
     installer = FakeInstaller([_entry("blender")])
     card = _card(_approve(), profile_home=str(b_home))
-    token = set_hermes_home_override(str(b_home))
+    token = set_synapse_home_override(str(b_home))
     try:
         out = _install([{"kind": "plugin", "id": "blender"}], installer, card)
     finally:
-        reset_hermes_home_override(token)
+        reset_synapse_home_override(token)
     (row,) = out["targets"]
     assert card.seen[0]["targets"][0]["state"] == TargetState.pending.value  # nothing ran before the card
     assert row["state"] == TargetState.connected.value and row["target_profile"] == "b"
@@ -208,7 +208,7 @@ def test_an_approved_row_installs_into_the_chats_profile_and_lists_the_live_tool
 
 
 def test_advanced_values_pick_the_profile_force_and_pin(tmp_path):
-    from hermes_cli.profiles import create_profile
+    from synapse_cli.profiles import create_profile
 
     work = create_profile("work", no_alias=True)
     installer = FakeInstaller([_entry("blender")])
@@ -316,7 +316,7 @@ def test_a_clawhub_install_is_read_back_through_its_card_id(monkeypatch):
             install_path="agent-git-oracle", files=["SKILL.md"])
         return True
 
-    monkeypatch.setattr("hermes_cli.skills_hub.do_install", do_install)
+    monkeypatch.setattr("synapse_cli.skills_hub.do_install", do_install)
     installer = HostInstaller()
 
     assert installer.install_skill("agent-git-oracle", force=False, source="clawhub") == {

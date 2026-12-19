@@ -1,4 +1,4 @@
-"""The terminal runs the user's own tools first and Hermes's after them (pm.user_facing)."""
+"""The terminal runs the user's own tools first and Synapse's after them (pm.user_facing)."""
 from __future__ import annotations
 
 import os
@@ -16,7 +16,7 @@ def test_unsealed_node_subprocess_context_preserves_pm_environment(tmp_path, mon
     assert not (tmp_path / "tools").exists()
 
 
-def test_user_tools_come_before_hermes_and_python_stops_at_the_store_stub(tmp_path, monkeypatch):
+def test_user_tools_come_before_synapse_and_python_stops_at_the_store_stub(tmp_path, monkeypatch):
     monkeypatch.setattr(pm.install.paths, "store_root", lambda: tmp_path / "store")
     npm, node, python, rg = (str(tmp_path / "store" / name) for name in ("npm", "node", "python", "rg"))
     stub = tmp_path / "AppData" / "Local" / "Microsoft" / "WindowsApps"

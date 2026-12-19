@@ -53,7 +53,7 @@
           "id": "cloud-1",
           "kind": "cloud",
           "label": "My Cloud",
-          "url": "https://agent.example.hermes.cloud",
+          "url": "https://agent.example.synapse.cloud",
           "org": " acme ",
           "name": "inst-1"
         },
@@ -83,7 +83,7 @@
           "label": "Box",
           "host": "ssh alice@box.lan:2222",
           "keyPath": " ~/.ssh/id ",
-          "remoteHermesPath": "/opt/hermes",
+          "remoteSynapsePath": "/opt/synapse",
           "remoteProfile": "coder",
           "token": {
             "encoding": "plain",
@@ -256,9 +256,9 @@
           "label": "This device"
         },
         {
-          "id": "hermes-1",
+          "id": "synapse-1",
           "kind": "cloud",
-          "label": "Hermes 1",
+          "label": "Synapse 1",
           "url": "https://a1.agents.nousresearch.com",
           "authMode": "oauth",
           "org": "team-a",
@@ -577,7 +577,7 @@
           "id": "cloud-1",
           "kind": "cloud",
           "label": "My Cloud",
-          "url": "https://agent.example.hermes.cloud",
+          "url": "https://agent.example.synapse.cloud",
           "authMode": "oauth",
           "name": "inst-1",
           "org": "acme"
@@ -608,7 +608,7 @@
           "user": "alice",
           "port": 2222,
           "keyPath": "~/.ssh/id",
-          "remoteHermesPath": "/opt/hermes",
+          "remoteSynapsePath": "/opt/synapse",
           "remoteProfile": "coder",
           "token": {
             "encoding": "plain",
@@ -807,9 +807,9 @@
           "label": "This device"
         },
         {
-          "id": "hermes-1",
+          "id": "synapse-1",
           "kind": "cloud",
-          "label": "Hermes 1",
+          "label": "Synapse 1",
           "url": "https://a1.agents.nousresearch.com",
           "authMode": "oauth",
           "org": "team-a",

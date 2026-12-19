@@ -412,7 +412,7 @@ describe('voice spoken lines are shown where they were said', () => {
     const request = { id: 'user-s2', role: 'user' as const, text: 'Just your top pick' }
     $sessionStates.set({ rt: chatState('chat', answered) })
 
-    // "Going with just the top pick." begins with the hand-off; Hermes answers before it is filed.
+    // "Going with just the top pick." begins with the hand-off; Synapse answers before it is filed.
     const show = voiceSpokenLineRecorder('chat')
     $sessionStates.set({
       rt: chatState('chat', [...answered, request, { id: 'a2', role: 'assistant', text: 'My top pick is Shinjuku.' }])

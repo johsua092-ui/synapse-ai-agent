@@ -1,4 +1,4 @@
-"""`hermes config set <key> []` / `{}` must not delete the comment block that introduces the *next* key.
+"""`synapse config set <key> []` / `{}` must not delete the comment block that introduces the *next* key.
 
 ruamel stores the comment lines that follow a collection's last entry (blank line, a section banner,
 the next key's own description) on that last entry. Emptying or truncating the collection drops the
@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-import hermes_yaml as yaml
+import synapse_yaml as yaml
 
 from utils import atomic_roundtrip_yaml_save, atomic_roundtrip_yaml_update
 

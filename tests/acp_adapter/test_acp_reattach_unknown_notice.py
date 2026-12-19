@@ -13,7 +13,7 @@ from websockets.asyncio.server import serve
 
 import acp_adapter.gateway_server as server
 from acp_adapter.gateway_server import GatewayACPAgent
-from hermes_cli.gateway_client import GatewayClient
+from synapse_cli.gateway_client import GatewayClient
 
 
 def _owner(profile_id, epoch, pending, calls=None):

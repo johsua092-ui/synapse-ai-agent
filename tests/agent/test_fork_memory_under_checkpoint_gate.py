@@ -67,8 +67,8 @@ def _capture_fork_kwargs(site, *, checkpoint_required):
 
     cfg = _fork_config(checkpoint_required)
     with ExitStack() as stack:
-        stack.enter_context(patch("hermes_cli.config.load_config", return_value=cfg))
-        stack.enter_context(patch("hermes_cli.config.load_config_readonly", return_value=cfg))
+        stack.enter_context(patch("synapse_cli.config.load_config", return_value=cfg))
+        stack.enter_context(patch("synapse_cli.config.load_config_readonly", return_value=cfg))
         stack.enter_context(patch.object(binding, "AIAgent", _recorder))
         for extra in extra_patches:
             stack.enter_context(extra)
@@ -101,7 +101,7 @@ def test_checkpoint_required_from_config_reads_the_armed_key():
     from agent.conversation_compression_checkpoint import checkpoint_required_from_config
 
     def _with(cfg):
-        with patch("hermes_cli.config.load_config_readonly", return_value=cfg):
+        with patch("synapse_cli.config.load_config_readonly", return_value=cfg):
             return checkpoint_required_from_config()
 
     assert _with({"compression": {"checkpoint_required": True}}) is True
@@ -113,7 +113,7 @@ def test_checkpoint_required_from_config_reads_the_armed_key():
     assert _with({"compression": "nonsense"}) is False
     assert _with(None) is False
     # An unreadable config reads as "not armed", matching init_agent.
-    with patch("hermes_cli.config.load_config_readonly", side_effect=RuntimeError("config unreadable")):
+    with patch("synapse_cli.config.load_config_readonly", side_effect=RuntimeError("config unreadable")):
         assert checkpoint_required_from_config() is False
 
 
@@ -146,8 +146,8 @@ def _build_agent_with_recording_provider(seen, builtin_memory=False, **extra):
     cfg = {"compression": {}, "agent": {}, "memory": {"provider": "recording", "memory_enabled": builtin_memory,
                                                       "user_profile_enabled": builtin_memory}}
     with (
-        patch("hermes_cli.config.load_config", return_value=cfg),
-        patch("hermes_cli.config.load_config_readonly", return_value=cfg),
+        patch("synapse_cli.config.load_config", return_value=cfg),
+        patch("synapse_cli.config.load_config_readonly", return_value=cfg),
         patch("plugins.memory.load_memory_provider", return_value=_RecordingProvider(seen)),
         patch("agent.model_metadata.get_model_context_length", return_value=204_800),
         patch("tools.schemas.get_tool_definitions", return_value=[]),
@@ -189,9 +189,9 @@ def test_fork_keeps_builtin_memory_out_of_its_prompt():
     """The fork loads the provider for the checkpoint only: MEMORY.md and USER.md stay out of its
     system prompt, as with ``skip_memory=True``. The same config without the fork label loads them."""
     from agent.system_prompt import build_system_prompt
-    from hermes_constants import get_hermes_home
+    from synapse_constants import get_synapse_home
 
-    memories = get_hermes_home() / "memories"
+    memories = get_synapse_home() / "memories"
     memories.mkdir(parents=True, exist_ok=True)
     (memories / "MEMORY.md").write_text("parent-only agent note\n")
     (memories / "USER.md").write_text("parent-only user profile\n")

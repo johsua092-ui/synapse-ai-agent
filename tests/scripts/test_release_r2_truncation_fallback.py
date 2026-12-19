@@ -124,7 +124,7 @@ def test_ranged_download_falls_back_to_single_stream_after_part_truncation(tmp_p
         target.write_bytes(b"prior verified bytes")
         active_parent[:] = [target.parent]
         r2.download_public_object(
-            f"http://127.0.0.1:{port}/hermes-releases",
+            f"http://127.0.0.1:{port}/synapse-releases",
             key,
             target,
             expected_size=len(payload),
@@ -156,7 +156,7 @@ def test_ranged_download_falls_back_to_single_stream_after_part_truncation(tmp_p
             r2.download_object(
                 {"access_key_id": AKID, "secret_key": SECRET},
                 f"http://127.0.0.1:{port}",
-                "hermes-releases",
+                "synapse-releases",
                 key,
                 signed_target,
                 NOW,
@@ -246,7 +246,7 @@ def test_ranged_truncation_fallback_respects_outer_budget_cancellation_and_integ
             mp.setattr(r2, "_wait_for_retry", expire_during_retry)
             with pytest.raises(ValueError, match="Ranged part truncated"), r2.time_budget(30.0):
                 r2.download_public_object(
-                    f"http://127.0.0.1:{port}/hermes-releases",
+                    f"http://127.0.0.1:{port}/synapse-releases",
                     key,
                     tmp_path / "budget" / "out.AppImage",
                     expected_size=len(payload),
@@ -274,7 +274,7 @@ def test_ranged_truncation_fallback_respects_outer_budget_cancellation_and_integ
             try:
                 with pytest.raises(r2._DownloadCancelled):
                     r2.download_public_object(
-                        f"http://127.0.0.1:{port}/hermes-releases",
+                        f"http://127.0.0.1:{port}/synapse-releases",
                         key,
                         tmp_path / "cancelled" / "out.AppImage",
                         expected_size=len(payload),
@@ -294,7 +294,7 @@ def test_ranged_truncation_fallback_respects_outer_budget_cancellation_and_integ
             guarded.write_bytes(b"keep verified")
             with pytest.raises(ValueError, match="checksum mismatch"):
                 r2.download_public_object(
-                    f"http://127.0.0.1:{port}/hermes-releases",
+                    f"http://127.0.0.1:{port}/synapse-releases",
                     key,
                     guarded,
                     expected_size=len(payload),
@@ -355,7 +355,7 @@ def test_ranged_non_truncation_transfer_mismatches_do_not_fall_back(request, tmp
         target.write_bytes(b"existing verified")
         with pytest.raises(ValueError, match=pattern):
             r2.download_public_object(
-                f"http://127.0.0.1:{server.server_port}/hermes-releases",
+                f"http://127.0.0.1:{server.server_port}/synapse-releases",
                 key,
                 target,
                 expected_size=len(payload),
@@ -424,7 +424,7 @@ def test_ranged_non_truncation_transfer_mismatches_do_not_fall_back(request, tmp
             chunked_target.write_bytes(b"existing verified")
             with pytest.raises(ValueError, match="exceeded expected length"):
                 r2.download_public_object(
-                    f"http://127.0.0.1:{port}/hermes-releases",
+                    f"http://127.0.0.1:{port}/synapse-releases",
                     f"releases/tag/v1.2.3/{mode_name}.AppImage",
                     chunked_target,
                     expected_size=len(chunked_payload),

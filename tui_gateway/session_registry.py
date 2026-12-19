@@ -74,7 +74,7 @@ def _wait_agent_for_prompt(session: dict, rid: str, sid: str) -> dict | None:
 
 
 def _bind_build_profile_scopes(profile_home: str | None):
-    """Bind a session profile's HERMES_HOME / secret / terminal scopes for an agent build, as one change;
+    """Bind a session profile's SYNAPSE_HOME / secret / terminal scopes for an agent build, as one change;
     returns its token. ``None`` is the launch profile: its own launch-env secret scope (live env while
     single-profile, frozen once multiplexing is active — a hosted-room turn for a default member
     otherwise died at build with ``UnscopedSecretError`` because the launch profile was treated as
@@ -255,7 +255,7 @@ def _start_agent_build(sid: str, session: dict) -> None:
         try:
             # Before the profile's scope is bound or its MCP servers are started: ``AIAgent`` refuses
             # a profile a plugin runs elsewhere, but only after discovery has spawned them.
-            from hermes_cli.profiles_run_elsewhere import require_home_runs_here
+            from synapse_cli.profiles_run_elsewhere import require_home_runs_here
             require_home_runs_here(profile_home or None)
             if not _await_resume_history(sid, current):
                 # Replaced mid-build: the finally still sets ``agent_ready`` with ``agent`` None, so record
@@ -264,7 +264,7 @@ def _start_agent_build(sid: str, session: dict) -> None:
                 current["agent_error_surface"] = None
                 return
             tokens = _set_session_context(key, cwd=_session_cwd(current))
-            # Global-remote: bind the session profile's HERMES_HOME and hand the agent that profile's db —
+            # Global-remote: bind the session profile's SYNAPSE_HOME and hand the agent that profile's db —
             # DEDICATED and ours until _transfer_db_to_agent in the finally; FAIL CLOSED rather than
             # binding the launch DB and bleeding rows into the wrong state.db.
             scopes = _bind_build_profile_scopes(profile_home)
@@ -374,7 +374,7 @@ def _init_session(
             "explicit_cwd": bool(explicit_cwd), "cols": cols, "slash_worker": None,
             "show_reasoning": _load_show_reasoning(), "source": _resolve_session_source(source),
             "tool_progress_mode": _load_tool_progress_mode(), "edit_snapshots": {}, "tool_started_at": {},
-            # Profile-scoped HERMES_HOME (None = launch); SessionBranch copies the parent's (same state.db).
+            # Profile-scoped SYNAPSE_HOME (None = launch); SessionBranch copies the parent's (same state.db).
             "profile_home": profile_home,
             # In-session /model switch, honored on rebuild (/new, resume) — never leaks to siblings via env vars.
             "model_override": None,
@@ -398,9 +398,9 @@ def _maybe_notify_auto_prune(sid: str, profile_home: str | None) -> None:
     """Low disk + auto-prune never decided: a sticky notice (TUI status line / Desktop toast) per
     profile per snooze window, on session create and cold resume. The cheap gate runs inline;
     the DB estimate runs off-thread."""
-    from hermes_cli import prune_advisor
-    from hermes_constants import get_hermes_home
-    home = Path(profile_home) if profile_home else get_hermes_home()
+    from synapse_cli import prune_advisor
+    from synapse_constants import get_synapse_home
+    home = Path(profile_home) if profile_home else get_synapse_home()
     if not prune_advisor.notice_due(home, _AUTO_PRUNE_NOTIFIED):
         return
     _AUTO_PRUNE_NOTIFIED[str(home)] = time.time()
@@ -450,7 +450,7 @@ def _any_live_session_claims_key(target: str) -> bool:
 
 def _with_checkpoints(session, fn):
     """``fn(mgr, cwd)`` under the session's profile scope: the store is ``<profile home>/checkpoints``
-    (``_resolve_checkpoint_base`` reads the bound HERMES_HOME), the one the session's turns wrote to."""
+    (``_resolve_checkpoint_base`` reads the bound SYNAPSE_HOME), the one the session's turns wrote to."""
     with _session_profile_runtime_scope(session, hydrate_secrets=False):
         return fn(session["agent"]._checkpoint_mgr, _session_cwd(session))
 

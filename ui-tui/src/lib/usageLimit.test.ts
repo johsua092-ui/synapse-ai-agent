@@ -1,4 +1,4 @@
-import type { ModelOptionProvider } from '@hermes/shared/gateway-events'
+import type { ModelOptionProvider } from '@synapse/shared/gateway-events'
 import {
   blockingGauge,
   formatResetsIn,
@@ -9,7 +9,7 @@ import {
   usageBasis,
   usageChip,
   usageTone
-} from '@hermes/shared/plan-usage'
+} from '@synapse/shared/plan-usage'
 import { describe, expect, it } from 'vitest'
 
 import { usageLimitDialog } from './billingDialog.js'

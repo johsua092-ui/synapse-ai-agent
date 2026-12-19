@@ -5,13 +5,13 @@ export interface PrimaryGatewayRoute {
   /** Registry source the primary socket serves, when known. */
   connectionId: null | string
   /** Resolved mode of the primary's descriptor: a `local` primary is ONE
-   *  `hermes serve --profile <primary>` child and can never stand in for a
+   *  `synapse serve --profile <primary>` child and can never stand in for a
    *  pooled profile's own backend. */
   mode: 'local' | 'remote' | null
 }
 
-const ROUTE_KEY = Symbol.for('hermes.desktop.primaryGatewayRoute')
-const GENERATION_KEY = Symbol.for('hermes.desktop.primaryGatewayGeneration')
+const ROUTE_KEY = Symbol.for('synapse.desktop.primaryGatewayRoute')
+const GENERATION_KEY = Symbol.for('synapse.desktop.primaryGatewayGeneration')
 
 // Same dev-HMR rule as the gateway registry state: a re-evaluated module must
 // hand back the SAME atom, or existing subscribers are orphaned. Production has

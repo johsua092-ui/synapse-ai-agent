@@ -9,16 +9,16 @@ import pytest
 from agent.prepared_compaction import _Miss
 from gateway.runtime_footer import FooteredReply
 from gateway.session_events import SessionEvents
-from hermes_cli.active_sessions import ActiveSessionRefusal
-from hermes_cli.cli_backtrack import BacktrackResend
-from hermes_cli.plugins_cmd_install import _ConsentRefusal
+from synapse_cli.active_sessions import ActiveSessionRefusal
+from synapse_cli.cli_backtrack import BacktrackResend
+from synapse_cli.plugins_cmd_install import _ConsentRefusal
 from persistence.sqlite._state.repair import _ProbeFailure
 from agent.completion_notices.rendering import TimelineNotification
 
 _db_error = sqlite3.OperationalError("disk I/O error")
 _db_error.sqlite_errorcode = 778
 REPLIES = [
-    FooteredReply("Here it is", "gpt-5.4 · 68% · ~/projects/hermes"),
+    FooteredReply("Here it is", "gpt-5.4 · 68% · ~/projects/synapse"),
     TimelineNotification("job done", "Job finished", "background_result", "diagnostic"),
     _ConsentRefusal("dependency install declined", "deps_declined"),
     _Miss("head_moved", "head moved (3 -> 5)"),

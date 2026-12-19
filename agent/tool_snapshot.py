@@ -209,8 +209,8 @@ def reprobe_tool_availability() -> None:
 def tool_pin_version() -> str:
     """The code identity a tools[] pin was built by (checkout/build sha, else the release version).
     Cached per process: an updated checkout only reaches a process through a restart."""
-    from hermes_cli import __version__
-    from hermes_cli.build_info import get_code_identity
+    from synapse_cli import __version__
+    from synapse_cli.build_info import get_code_identity
     identity = get_code_identity()
     return identity.get("sha") or identity.get("version") or __version__
 
@@ -240,8 +240,8 @@ def persist_agent_tool_names(agent) -> None:
 
 
 def _pinned_snapshot_key(session_id) -> tuple:
-    from hermes_constants import hermes_home_key
-    return hermes_home_key(), str(session_id)
+    from synapse_constants import synapse_home_key
+    return synapse_home_key(), str(session_id)
 
 
 def _record_pinned_snapshot(agent, session_id) -> None:
@@ -300,7 +300,7 @@ def _drop_gated_carried_tools(merged: list, carried: set) -> list:
 
 def _pinned_tool_defs(saved, fresh, keep_bytes=False) -> tuple:
     """(pinned, same_code, definitions) for a tools[] pin, either shape: a pin from the SAME code keeps
-    its bytes; otherwise (``hermes update``, a legacy name list) each tool takes this process's
+    its bytes; otherwise (``synapse update``, a legacy name list) each tool takes this process's
     definition (``fresh``, else its registry schema)."""
     pinned, version = (saved.get("tools") or [], saved.get("version")) if isinstance(saved, dict) else (saved, None)
     if not isinstance(pinned, list):
@@ -362,7 +362,7 @@ def restore_agent_tool_prefix(agent, saved) -> bool:
     predecessor to preserve, so the pin stands in. Pinned by the SAME code, a tool still available
     here keeps its pinned BYTES, whatever this process derives for it (tool_search's per-surface
     catalog, per-surface dynamic parameters, the ``-q`` footprint): tools[] heads every request.
-    Pinned by other code (``hermes update``, a legacy name list) a tool's contract may have moved,
+    Pinned by other code (``synapse update``, a legacy name list) a tool's contract may have moved,
     so each takes its current definition. A pinned tool this process did not build is carried
     only while its toolset config allows it here; deregistered tools drop, new tools append. In the
     process that wrote the pin a pinned Tool Search bridge tool keeps its slot (it is synthesized, never

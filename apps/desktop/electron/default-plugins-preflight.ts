@@ -1,8 +1,8 @@
 /**
- * Foreground default-plugins preflight before spawning a local Hermes backend.
+ * Foreground default-plugins preflight before spawning a local Synapse backend.
  *
- * Runs `<backend python/runtime> -m hermes_cli.default_plugins ensure --json --timeout <secs>`
- * (or `<launcher> --run-module hermes_cli.default_plugins ensure --json --timeout <secs>` for
+ * Runs `<backend python/runtime> -m synapse_cli.default_plugins ensure --json --timeout <secs>`
+ * (or `<launcher> --run-module synapse_cli.default_plugins ensure --json --timeout <secs>` for
  * PM-managed CLI launchers) using the exact same runtime and environment as `runGatewayEnsure`.
  *
  * Bounded (default 120 s on primary boot; 5 s on pooled local dials so they stay well inside
@@ -28,7 +28,7 @@ export const DEFAULT_PLUGINS_LOG_PREFIX = '[default-plugins]'
 export const DEFAULT_PLUGINS_BOOT_PHASE = 'backend.default-plugins'
 export const DEFAULT_PLUGINS_BOOT_MESSAGE = 'Installing default plugins...'
 
-const DEFAULT_PLUGINS_MODULE = 'hermes_cli.default_plugins'
+const DEFAULT_PLUGINS_MODULE = 'synapse_cli.default_plugins'
 const DEFAULT_PLUGINS_MAX_STDOUT_BYTES = 65_536
 const DEFAULT_PLUGINS_MAX_STDERR_BYTES = 4_096
 const DEFAULT_PLUGINS_MAX_ERROR_CHARS = 512
@@ -117,8 +117,8 @@ export function isLocalPreflightBackend(
  * Resolve the exact command, argv, shell flag and environment used to run the
  * default-plugins ensure preflight for a local backend descriptor.
  *
- * Mirrors `runGatewayEnsure` env construction (`mountFreeEnv`, `HERMES_HOME`,
- * stripping `HERMES_DESKTOP_DEV_SERVER`, `windowsShellCommand` quoting), and
+ * Mirrors `runGatewayEnsure` env construction (`mountFreeEnv`, `SYNAPSE_HOME`,
+ * stripping `SYNAPSE_DESKTOP_DEV_SERVER`, `windowsShellCommand` quoting), and
  * picks the Python interpreter for bundled payloads (`ticketCommand` + `ticketEnv`)
  * and source checkouts (`kind === 'python'`), or `--run-module` for PM-managed
  * installation launchers (`kind === 'command'`).
@@ -150,12 +150,12 @@ export function buildDefaultPluginsPreflightInvocation(
 
   const merged: NodeJS.ProcessEnv = {
     ...parentEnv,
-    HERMES_HOME: options.home,
+    SYNAPSE_HOME: options.home,
     ...backend.env,
     ...(useBundledPython ? backend.ticketEnv : undefined)
   }
 
-  const { HERMES_DESKTOP_DEV_SERVER: _devServer, ...env } = mountFreeEnv(merged, rawCommand, execPath)
+  const { SYNAPSE_DESKTOP_DEV_SERVER: _devServer, ...env } = mountFreeEnv(merged, rawCommand, execPath)
   const timeoutSeconds = resolveDefaultPluginsTimeoutSeconds(options.timeoutSeconds)
   const ensureArgs = ['ensure', '--json', '--timeout', String(timeoutSeconds)]
 
@@ -518,7 +518,7 @@ export async function runDefaultPluginsPreflight(
 }
 
 export interface PreflightGatewayRunnerDeps<TResult> {
-  hermesHome: string
+  synapseHome: string
   resolveCwd: () => string
   buildSpawnEnv: (env: NodeJS.ProcessEnv) => NodeJS.ProcessEnv
   buildParentEnv: (profile: string) => NodeJS.ProcessEnv
@@ -537,7 +537,7 @@ export interface PreflightGatewayRunnerDeps<TResult> {
 export interface PreflightGatewayCallOptions {
   once?: { ran: boolean }
   /** Run the preflight even after one settled in this app run (a restarted gateway may have
-   * outlived `hermes update`, so its defaults may have changed). */
+   * outlived `synapse update`, so its defaults may have changed). */
   recheck?: boolean
   onBefore?: () => Promise<void> | void
   onAfter?: () => Promise<void> | void
@@ -566,7 +566,7 @@ const SETTLED_PREFLIGHT_EXIT_CODES = new Set([0])
  * preflight-before-ensure sequence without duplicating env assembly.
  *
  * Once a preflight in this app run settles, later starts (a reconnect re-running the
- * boot, each pooled profile dial) skip it: the defaults are installed for this Hermes,
+ * boot, each pooled profile dial) skip it: the defaults are installed for this Synapse,
  * and a profile created later runs its own ensure. A gateway restart passes `recheck`.
  */
 export function createPreflightGatewayRunner<TResult>(deps: PreflightGatewayRunnerDeps<TResult>) {
@@ -595,7 +595,7 @@ export function createPreflightGatewayRunner<TResult>(deps: PreflightGatewayRunn
 
         const result = await preflight(spawnBackend, {
           cwd,
-          home: deps.hermesHome,
+          home: deps.synapseHome,
           parentEnv,
           log: deps.log,
           signal,
@@ -612,7 +612,7 @@ export function createPreflightGatewayRunner<TResult>(deps: PreflightGatewayRunn
     return () => {
       throwIfPreflightAborted(deps.getSignal())
 
-      return deps.runEnsure(spawnBackend, cwd, deps.hermesHome, parentEnv, options.ensureOptions)
+      return deps.runEnsure(spawnBackend, cwd, deps.synapseHome, parentEnv, options.ensureOptions)
     }
   }
 

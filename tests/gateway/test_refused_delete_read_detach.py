@@ -23,7 +23,7 @@ async def _owner(tmp_path, monkeypatch):
     from gateway.session import SessionStore
     from gateway.session_authority import initialize_session_authority
 
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SYNAPSE_HOME', str(tmp_path))
     monkeypatch.setattr(run, '_load_gateway_config', lambda: {'platform_toolsets': {'cli': []}})
     store = SessionStore(tmp_path / 'sessions', GatewayConfig())
     runner = SimpleNamespace(session_store=store, _session_db=store.persistence, adapters={}, _draining=False,
@@ -110,7 +110,7 @@ async def test_releasing_a_refused_deletes_read_leaves_a_live_messaging_chat_unf
     from gateway.session_controls import AuthorityConnection
     from tests.gateway.test_authority_cold_route_recovery import _cold, _seed, _source
     from agent.subagents import background as async_delegation
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SYNAPSE_HOME', str(tmp_path))
     route = _seed(tmp_path, 'lane', _source())
     cold = await _cold(tmp_path)
     picker = AuthorityConnection(cold.authority, SimpleNamespace(write=lambda frame: None), {

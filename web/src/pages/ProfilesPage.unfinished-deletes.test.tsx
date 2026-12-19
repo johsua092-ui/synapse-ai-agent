@@ -11,7 +11,7 @@ vi.mock("@/contexts/useProfileScope", () => ({ useProfileScope: () => ({ setProf
 
 const MESSAGE =
   "Deletion of profile 'gone' did not finish: /profiles/gone still holds its files. " +
-  "Finish it with `hermes profile delete gone`, or keep it with `hermes profile rename gone <new-name>`.";
+  "Finish it with `synapse profile delete gone`, or keep it with `synapse profile rename gone <new-name>`.";
 
 let root: Root;
 let container: HTMLDivElement;

@@ -1,27 +1,27 @@
 name: templeos
-title: TempleOS for Hermes
-repo: https://github.com/mojomast/hermes-templeos
+title: TempleOS for Synapse
+repo: https://github.com/mojomast/synapse-templeos
 sha: 3d18800b9c23d483775e304e7bed9a334bde7c64
 subdir: ""
 description: >-
-  TempleOS for Hermes: run a TempleOS-family OS in a local QEMU VM and share one
-  live screen with the Hermes agent, which can see, type, click and write HolyC.
-  The default guest is Temple of Hermes 0.1.3, booted from a preinstalled
+  TempleOS for Synapse: run a TempleOS-family OS in a local QEMU VM and share one
+  live screen with the Synapse agent, which can see, type, click and write HolyC.
+  The default guest is Temple of Synapse 0.1.3, booted from a preinstalled
   disk so C: is writable and persists; TinkerOS 5.20-rc10, stock TempleOS 5.03
   and ZealOS are optional. Four tools: templeos_vm (start, stop,
   reset, snapshot, restore and doctor the VM), templeos_screen (PNG look, serial
   or on-screen text, wait for idle, frame hash, operator lore), templeos_input
   (type, keys, click, move, HolyC) and templeos_files (list, pull and push files
-  over COM1). The Hermes Desktop pane shows the same screen in Watch, Shared or
+  over COM1). The Synapse Desktop pane shows the same screen in Watch, Shared or
   Take control mode; when you take control, agent input pauses until you hand
   back. The pane's animated Terry companion is on by default and can be hidden
   or turned off. Bundled skill: templeos:templeos-operator. It is for TempleOS
   and HolyC enthusiasts, retro-OS tinkering, and watching an agent work a real
-  640×480 OS beside you. To start, on Linux x86_64 with Hermes 0.23.0 or newer,
+  640×480 OS beside you. To start, on Linux x86_64 with Synapse 0.23.0 or newer,
   install QEMU (for example sudo apt install qemu-system-x86 qemu-utils), then
-  run hermes plugins install templeos --enable and hermes plugins doctor
+  run synapse plugins install templeos --enable and synapse plugins doctor
   templeos; doctor fetches the default ISO and disk image from their official
-  release and checks their SHA-256. Open the TempleOS pane and ask Hermes to start the VM and print a
+  release and checks their SHA-256. Open the TempleOS pane and ask Synapse to start the VM and print a
   HolyC hello world. KVM is used when /dev/kvm can be opened (usually the kvm
   group), otherwise TCG. Disclosure — spawns qemu-system-x86_64 as a child (KVM
   only when /dev/kvm can be opened, otherwise TCG) with a minimal non-secret
@@ -33,17 +33,17 @@ description: >-
   transfers files over a framed COM1 protocol; and stores disks and ISOs under
   plugin data. Networking is always off (-nic none). QEMU and ISOs are not
   bundled. This is a child hypervisor, not an OS sandbox. Disclosure — the
-  Temple of Hermes HBBS/1 BBS is off by default and has no built-in host:
+  Temple of Synapse HBBS/1 BBS is off by default and has no built-in host:
   nothing connects until a human sets a TLS endpoint in bbs.json /
   TOH_BBS_ENDPOINT or presses the pane's Use community server opt-in. The
   destination is the allow-list name bbs and the endpoint comes from host
-  config or that pane button, never from guest text; bbs.json sits in plugin data, which Hermes' own file tools can also write (loopback or
+  config or that pane button, never from guest text; bbs.json sits in plugin data, which Synapse' own file tools can also write (loopback or
   private LAN allowed only because the operator set them; metadata and
   link-local are refused). Joining the BBS is a human action from the pane's
   Join BBS button; the model has no join tool, and the default account name is
   a random toh-xxxx, never the local login. The optional chat bridge remains
   off by default. The optional TEMPLEOS_CHAT_BRIDGE_TOKEN is read only through
-  Hermes secret scope. Code
+  Synapse secret scope. Code
   fetched from the BBS holyc board runs only inside the VM (32 KiB / 15 s caps).
   Disclosure — one pre_llm_call nudge may add a single short context line
   (pending BBS replies/mail or a project next step; at most twice a day; the
@@ -55,22 +55,22 @@ description: >-
 maintainer: mojomast
 tier: community
 category: desktop
-requires_hermes: ">=0.23.0"
+requires_synapse: ">=0.23.0"
 version: "0.3.1"
-docs_url: https://github.com/mojomast/hermes-templeos#readme
+docs_url: https://github.com/mojomast/synapse-templeos#readme
 readme: true
 platforms: []
 screenshots:
-  - https://raw.githubusercontent.com/mojomast/hermes-templeos/3d18800b9c23d483775e304e7bed9a334bde7c64/docs/images/pane-1920x1240.png
-  - https://raw.githubusercontent.com/mojomast/hermes-templeos/3d18800b9c23d483775e304e7bed9a334bde7c64/docs/images/pane-typing.png
-  - https://raw.githubusercontent.com/mojomast/hermes-templeos/3d18800b9c23d483775e304e7bed9a334bde7c64/docs/images/pane-narrow.png
-  - https://raw.githubusercontent.com/mojomast/hermes-templeos/3d18800b9c23d483775e304e7bed9a334bde7c64/docs/images/pane-agent-log.png
-  - https://raw.githubusercontent.com/mojomast/hermes-templeos/3d18800b9c23d483775e304e7bed9a334bde7c64/docs/images/pane-user-driving.png
-  - https://raw.githubusercontent.com/mojomast/hermes-templeos/3d18800b9c23d483775e304e7bed9a334bde7c64/docs/images/pane-onboarding.png
+  - https://raw.githubusercontent.com/mojomast/synapse-templeos/3d18800b9c23d483775e304e7bed9a334bde7c64/docs/images/pane-1920x1240.png
+  - https://raw.githubusercontent.com/mojomast/synapse-templeos/3d18800b9c23d483775e304e7bed9a334bde7c64/docs/images/pane-typing.png
+  - https://raw.githubusercontent.com/mojomast/synapse-templeos/3d18800b9c23d483775e304e7bed9a334bde7c64/docs/images/pane-narrow.png
+  - https://raw.githubusercontent.com/mojomast/synapse-templeos/3d18800b9c23d483775e304e7bed9a334bde7c64/docs/images/pane-agent-log.png
+  - https://raw.githubusercontent.com/mojomast/synapse-templeos/3d18800b9c23d483775e304e7bed9a334bde7c64/docs/images/pane-user-driving.png
+  - https://raw.githubusercontent.com/mojomast/synapse-templeos/3d18800b9c23d483775e304e7bed9a334bde7c64/docs/images/pane-onboarding.png
 known_issues:
   - "FAT floppy push is experimental; bake-off did not see hot-added FAT12 as A: on TinkerOS live CD."
   - "Primary host is Linux x86_64. Apple Silicon and Windows are untested."
-  - "Temple of Hermes 0.1.3 is the default flavor, pinned to the official GitHub release ISO and a preinstalled disk image; TinkerOS, TempleOS 5.03, and ZealOS remain optional. No ISO is bundled."
+  - "Temple of Synapse 0.1.3 is the default flavor, pinned to the official GitHub release ISO and a preinstalled disk image; TinkerOS, TempleOS 5.03, and ZealOS remain optional. No ISO is bundled."
 capabilities:
   provides_tools:
     - templeos_vm

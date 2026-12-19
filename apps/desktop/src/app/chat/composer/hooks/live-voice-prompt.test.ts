@@ -102,7 +102,7 @@ describe('delegationPrompt: request boundaries', () => {
   })
 
   // GPT-Live's input transcript ends a spoken question with no question mark: live takes voc7 and
-  // ack1-04 handed Hermes every exchange the voice had already answered, shown again in its row.
+  // ack1-04 handed Synapse every exchange the voice had already answered, shown again in its row.
   it('live repro: a question GPT-Live transcribed without "?" and answered in full is not this request', () => {
     const { prompt } = delegationPrompt([
       user("Hey, quick question. What's the tallest mountain in Japan", 0),
@@ -160,7 +160,7 @@ describe('delegationPrompt: request boundaries', () => {
     }
   })
 
-  it("consecutive hand-offs each carry only their own question, with Hermes' spoken answers between", () => {
+  it("consecutive hand-offs each carry only their own question, with Synapse' spoken answers between", () => {
     const QUESTIONS = [
       "Hey, quick question. What's the tallest mountain in Japan",
       'Nice. How tall is it in feet',

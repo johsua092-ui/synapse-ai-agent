@@ -763,7 +763,7 @@ jobs:
             --version "$RELEASE_VERSION"
           actual="$(cargo metadata --no-deps --format-version 1 \
             --manifest-path "$tree/apps/bootstrap-installer/src-tauri/Cargo.toml" \
-            | jq -r '.packages[] | select(.name == "hermes-bootstrap") | .version')"
+            | jq -r '.packages[] | select(.name == "synapse-bootstrap") | .version')"
           test "$actual" = "$RELEASE_VERSION" || {
             echo "::error::Bootstrap Cargo version $actual != $RELEASE_VERSION"
             exit 1
@@ -940,7 +940,7 @@ jobs:
       RELEASE_TAG: ${{ needs.admit.outputs.tag }}
       RELEASE_TAG_OBJECT: ${{ needs.admit.outputs.claim-object }}
       RELEASE_COMMIT: ${{ needs.admit.outputs.commit }}
-      HERMES_ARCHIVE_TAG: ${{ needs.admit.outputs.claim-tag }}
+      SYNAPSE_ARCHIVE_TAG: ${{ needs.admit.outputs.claim-tag }}
       CANDIDATE_MANIFEST_URL: ${{ needs.candidate-manifest.outputs.manifest-url }}
       CANDIDATE_MANIFEST_SHA256: ${{ needs.candidate-manifest.outputs.manifest-sha256 }}
       RELEASE_NEEDS: ${{ toJSON(needs) }}
@@ -970,7 +970,7 @@ jobs:
       - name: Verify the accepted packages and stage the Termux pool
         run: python -m scripts.bundles.release_artifacts publish --root verified
       - name: Publish the canary and advance its channels
-        # The macOS feed merge parses YAML (hermes_yaml -> ruamel); the node toolchain has none.
+        # The macOS feed merge parses YAML (synapse_yaml -> ruamel); the node toolchain has none.
         run: python -m scripts.ci.python_packages ruamel.yaml==0.18.17 -- -m scripts.releases.channel_releases canary --verified-root verified
         env:
           GH_TOKEN: ${{ github.token }}
@@ -985,7 +985,7 @@ jobs:
           args=()
           if [ "$DESKTOP_CHANNEL" != true ]; then args+=(--no-channel-page); fi
           python scripts/render-builds-table.py --tag "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
-            --archive "$HERMES_ARCHIVE_TAG" \
+            --archive "$SYNAPSE_ARCHIVE_TAG" \
             --candidate-manifest-sha256 "$CANDIDATE_MANIFEST_SHA256" --candidate-commit "$RELEASE_COMMIT" \
             "${args[@]}"
 
@@ -1027,7 +1027,7 @@ jobs:
         with:
           cache-python: false
       - name: Publish Linux canary updater feeds when both arches passed
-        # Feed parsing/rewriting uses hermes_yaml (ruamel); bootstrap Python has none.
+        # Feed parsing/rewriting uses synapse_yaml (ruamel); bootstrap Python has none.
         run: python -m scripts.ci.python_packages ruamel.yaml==0.18.17 -- -m scripts.releases.linux publish
 
   stage-linux-evidence:
@@ -1073,7 +1073,7 @@ jobs:
         with:
           cache-python: false
       - name: Record Linux stable smoke evidence receipt
-        # Feed validation uses hermes_yaml (ruamel); bootstrap Python has none.
+        # Feed validation uses synapse_yaml (ruamel); bootstrap Python has none.
         run: python -m scripts.ci.python_packages ruamel.yaml==0.18.17 -- -m scripts.releases.linux record-evidence
 
   publish-commit:
@@ -1267,7 +1267,7 @@ jobs:
       - name: Reconcile ordered stable publication
         id: sequencer
         if: needs.admit.outputs.policy == 'stable'
-        # The macOS feed merge parses YAML (hermes_yaml -> ruamel); the node toolchain has none.
+        # The macOS feed merge parses YAML (synapse_yaml -> ruamel); the node toolchain has none.
         run: python -m scripts.ci.python_packages ruamel.yaml==0.18.17 -- -m scripts.releases.sequencer
         env:
           GH_TOKEN: ${{ github.token }}

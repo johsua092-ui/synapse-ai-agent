@@ -26,7 +26,7 @@ finish gracefully re-flush nothing.
 
 These tests exercise BOTH a lightweight unit path (the flush hook is invoked
 with the in-flight messages) AND a true E2E path (a real ``AIAgent`` flush
-against a real store in a temp ``HERMES_HOME``, read back through the
+against a real store in a temp ``SYNAPSE_HOME``, read back through the
 real ``SessionStore.load_transcript``).
 """
 
@@ -121,7 +121,7 @@ class TestShutdownTranscriptSurvivesResumeE2E:
         in-flight turn is readable back through SessionStore.load_transcript —
         the exact path the resume logic reads on the next message."""
         # Isolated state.db.
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+        monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / ".synapse"))
 
         from run_agent import AIAgent
 

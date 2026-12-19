@@ -1,4 +1,4 @@
-"""Behavior contracts for the shared DI fixtures (``hermes_home``, ``fake_llm``, ``fake_clock``)."""
+"""Behavior contracts for the shared DI fixtures (``synapse_home``, ``fake_llm``, ``fake_clock``)."""
 
 from __future__ import annotations
 
@@ -10,15 +10,15 @@ import pytest
 from tests.fakes.fake_llm_provider import Error, Text
 
 
-def test_hermes_home_writes_real_config_and_invalidates_readonly_cache(hermes_home):
-    from hermes_cli.config import load_config_readonly
+def test_synapse_home_writes_real_config_and_invalidates_readonly_cache(synapse_home):
+    from synapse_cli.config import load_config_readonly
 
-    hermes_home.write_config({"compression": {"enabled": False, "threshold": 0.42}})
+    synapse_home.write_config({"compression": {"enabled": False, "threshold": 0.42}})
     cfg = load_config_readonly()
     assert cfg["compression"]["enabled"] is False
     assert cfg["compression"]["threshold"] == 0.42
 
-    hermes_home.write_config({"compression": {"threshold": 0.77}})
+    synapse_home.write_config({"compression": {"threshold": 0.77}})
     assert load_config_readonly()["compression"]["threshold"] == 0.77
 
 
@@ -45,17 +45,17 @@ def test_fake_llm_next_test_starts_clean_on_shared_module_server(fake_llm):
     assert getattr(resp.choices[0].message, "reasoning_content", None) == "thinking only"
 
 
-def test_fake_clock_freezes_hermes_time_and_keeps_asyncio_real(fake_clock, hermes_home):
+def test_fake_clock_freezes_synapse_time_and_keeps_asyncio_real(fake_clock, synapse_home):
     import cron.jobs as cron_jobs
-    import hermes_time
+    import synapse_time
 
-    hermes_home.set_timezone("America/New_York", via_env=True)
+    synapse_home.set_timezone("America/New_York", via_env=True)
     fake_clock.freeze(datetime(2026, 11, 1, 5, 30, tzinfo=UTC))
-    # Bound imports (`from hermes_time import now as _hermes_now`) see the frozen wall clock.
-    assert cron_jobs._hermes_now().isoformat() == "2026-11-01T01:30:00-04:00"
+    # Bound imports (`from synapse_time import now as _synapse_now`) see the frozen wall clock.
+    assert cron_jobs._synapse_now().isoformat() == "2026-11-01T01:30:00-04:00"
 
     fake_clock.advance(3600)
-    assert hermes_time.now().isoformat() == "2026-11-01T01:30:00-05:00"
+    assert synapse_time.now().isoformat() == "2026-11-01T01:30:00-05:00"
 
     fake_clock.install(cron_jobs)
     assert cron_jobs.time.monotonic() == 4600.0
@@ -71,14 +71,14 @@ def test_fake_clock_freezes_hermes_time_and_keeps_asyncio_real(fake_clock, herme
     assert asyncio.run(_check_loop_clock()) != cron_jobs.time.monotonic()
 
 
-def test_fake_clock_advance_moves_elapsed_seconds_across_zoneinfo_dst_fold(fake_clock, hermes_home):
+def test_fake_clock_advance_moves_elapsed_seconds_across_zoneinfo_dst_fold(fake_clock, synapse_home):
     from zoneinfo import ZoneInfo
-    import hermes_time
+    import synapse_time
 
     ny = ZoneInfo("America/New_York")
-    hermes_home.set_timezone("America/New_York", via_env=True)
+    synapse_home.set_timezone("America/New_York", via_env=True)
     fake_clock.freeze(datetime(2026, 11, 1, 1, 30, tzinfo=ny, fold=0))
-    assert hermes_time.now().isoformat() == "2026-11-01T01:30:00-04:00"
+    assert synapse_time.now().isoformat() == "2026-11-01T01:30:00-04:00"
 
     fake_clock.advance(3600)
-    assert hermes_time.now().isoformat() == "2026-11-01T01:30:00-05:00"
+    assert synapse_time.now().isoformat() == "2026-11-01T01:30:00-05:00"

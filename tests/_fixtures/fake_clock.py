@@ -1,6 +1,6 @@
-"""Opt-in ``fake_clock`` fixture unifying ``hermes_time.now()`` freezing and module-scoped ``time``.
+"""Opt-in ``fake_clock`` fixture unifying ``synapse_time.now()`` freezing and module-scoped ``time``.
 
-Freezing ``hermes_time.datetime`` intercepts every ``from hermes_time import now`` binding without
+Freezing ``synapse_time.datetime`` intercepts every ``from synapse_time import now`` binding without
 patching individual modules. Swapping only ``module.time`` via :class:`tests.module_clock.ModuleClock`
 leaves ``asyncio``'s event-loop clock on real monotonic time.
 """
@@ -56,8 +56,8 @@ class FakeClock:
         self._wall_installed = False
 
     def freeze(self, when: datetime | str) -> datetime:
-        """Freeze ``hermes_time.now()`` at ``when`` (ISO string or ``datetime``)."""
-        import hermes_time
+        """Freeze ``synapse_time.now()`` at ``when`` (ISO string or ``datetime``)."""
+        import synapse_time
 
         dt = datetime.fromisoformat(when) if isinstance(when, str) else when
         if dt.tzinfo is None:
@@ -75,9 +75,9 @@ class FakeClock:
                         return real_dt.now(tz)
                     return current.astimezone(tz) if tz is not None else current.replace(tzinfo=None)
 
-            self._monkeypatch.setattr(hermes_time, "datetime", _FrozenDateTime)
+            self._monkeypatch.setattr(synapse_time, "datetime", _FrozenDateTime)
             self._wall_installed = True
-        hermes_time.reset_cache()
+        synapse_time.reset_cache()
         return dt
 
     def set_monotonic(self, value: float) -> float:

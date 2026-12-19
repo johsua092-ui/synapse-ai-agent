@@ -8,7 +8,7 @@ import { ListRow } from './primitives'
 
 type GatewayCopy = Translations['settings']['gateway']
 
-// Mounted only while a Hermes Cloud browser sign-in is pending, so the
+// Mounted only while a Synapse Cloud browser sign-in is pending, so the
 // authorize-URL poll runs exactly as long as the flow does.
 function CloudSignInActions({ copy, focusCancel }: { copy: GatewayCopy; focusCancel?: boolean }) {
   const url = useCloudSignInLink(true)

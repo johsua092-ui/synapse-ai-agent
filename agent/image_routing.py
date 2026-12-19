@@ -217,7 +217,7 @@ def _inference_entries(cfg: dict[str, Any], provider: str) -> list[dict[str, Any
     """Enabled ``providers:`` then legacy ``custom_providers:`` entries named by the provider or
     ``model.provider`` (bare or ``custom:``-prefixed, any case, as the runtime matches them), in a
     fixed order so one config always resolves the same entry."""
-    from hermes_cli.config import is_provider_enabled
+    from synapse_cli.config import is_provider_enabled
 
     names: list[str] = []
     for p in filter(None, (provider, _clean_str(_dict_or_empty(cfg.get("model")).get("provider")))):
@@ -261,7 +261,7 @@ def _resolve_inference_api_key(cfg: Optional[dict[str, Any]], provider: str) -> 
             return runtime_key
     if not isinstance(cfg, dict):
         return ""
-    from hermes_cli.runtime_provider_custom import _is_model_base_url, main_endpoint_key_for
+    from synapse_cli.runtime_provider_custom import _is_model_base_url, main_endpoint_key_for
     base_url, model_cfg = _resolve_inference_base_url(cfg, provider), _dict_or_empty(cfg.get("model"))
     if _is_model_base_url(model_cfg, base_url):
         return main_endpoint_key_for(model_cfg, base_url)
@@ -269,7 +269,7 @@ def _resolve_inference_api_key(cfg: Optional[dict[str, Any]], provider: str) -> 
     owner = next((e for e in _inference_entries(cfg, provider) if _clean_str(e.get("base_url"))), None)
     if owner is not None and _clean_str(owner.get("base_url")) == base_url:
         from agent.model_metadata_auth import ProbeAuth
-        from hermes_cli.config_providers import normalize_extra_headers
+        from synapse_cli.config_providers import normalize_extra_headers
 
         return ProbeAuth(_entry_probe_key(cfg, owner, base_url), normalize_extra_headers(owner.get("extra_headers")))
     return _config_inference_value(cfg, provider, "api_key")
@@ -277,13 +277,13 @@ def _resolve_inference_api_key(cfg: Optional[dict[str, Any]], provider: str) -> 
 
 def _entry_probe_key(cfg: dict[str, Any], owner: dict[str, Any], base_url: str) -> str:
     """Keep the named route's pool and host-paired defaults without borrowing a sibling's key."""
-    from hermes_cli.runtime_provider_custom import _named_entry_key, _named_entry_probe_key, _owning_entry, _rp
+    from synapse_cli.runtime_provider_custom import _named_entry_key, _named_entry_probe_key, _owning_entry, _rp
 
     rp = _rp()
     slug = next((k for k, row in _dict_or_empty(cfg.get("providers")).items() if row is owner), None)
     name = _clean_str(slug or owner.get("name"))
-    from hermes_cli.config import is_provider_enabled
-    from hermes_cli.config_providers import _normalize_custom_provider_entry
+    from synapse_cli.config import is_provider_enabled
+    from synapse_cli.config_providers import _normalize_custom_provider_entry
 
     owner = _normalize_custom_provider_entry(owner, provider_key=slug or "") or owner
     legacy = [row for row in _custom_provider_list(cfg) if is_provider_enabled(row)]
@@ -340,7 +340,7 @@ def _probe_managed_runtime(provider: str, model: str, cfg: Optional[dict[str, An
     on whether it can see (its /props reports modalities). Cloud catalogs have never
     heard of a local GGUF, so without this every local model reads as text-only and
     screenshots detour to a cloud auxiliary."""
-    from hermes_cli.local_runtime.capabilities import is_managed_provider, managed_model_supports_vision
+    from synapse_cli.local_runtime.capabilities import is_managed_provider, managed_model_supports_vision
 
     managed = is_managed_provider(provider, _resolve_inference_base_url(cfg, provider) or "")
     return managed_model_supports_vision(model) if managed else None
@@ -361,7 +361,7 @@ def _probe_models_dev(provider: str, model: str, cfg: Optional[dict[str, Any]]) 
     raw = _clean_str(provider)
     canonical = _canonical_provider(provider)
     if canonical == "openai-codex":
-        # A Codex ``-900k`` id is a Hermes-side alias of its base slug; the catalog only knows the
+        # A Codex ``-900k`` id is a Synapse-side alias of its base slug; the catalog only knows the
         # base, so look that up. The runtime model id stays untouched (the transport owns wire
         # normalization); only the context budget needs evidence that the base extends (#102189).
         from agent.model_metadata import strip_codex_context_variant_suffix
@@ -385,7 +385,7 @@ def _probe_nous_catalog(provider: str, model: str, cfg: Optional[dict[str, Any]]
     :func:`_probe_models_dev`; the catalog is cached in memory and mirrored to disk."""
     if _canonical_provider(provider) != "nous":
         return None
-    from hermes_cli.models_reasoning_caps import nous_catalog_url, nous_model_supports_vision
+    from synapse_cli.models_reasoning_caps import nous_catalog_url, nous_model_supports_vision
 
     # The catalog describes the Portal the saved credentials name; a run pointed at another
     # endpoint (``--base-url`` to staging or a proxy) gets no verdict from it, so it stays unknown.
@@ -425,7 +425,7 @@ _NOUS_PROVIDER_ALIASES = frozenset({"nous", "nous-portal", "nousresearch"})
 
 def _canonical_provider(provider: str) -> str:
     """Resolve config/CLI provider aliases (``claude-oauth``, ``aws-bedrock``, ``google-vertex``,
-    ``commandcode-claude``, ``nous-portal``, mixed case) to the canonical Hermes provider id so
+    ``commandcode-claude``, ``nous-portal``, mixed case) to the canonical Synapse provider id so
     downstream capability probes do not silently return unknown."""
     clean = _clean_str(provider)
     if not clean:
@@ -573,7 +573,7 @@ def _transcode_to_png(raw: bytes) -> Optional[bytes]:
     except ImportError:
         logger.info(
             "image_routing: Pillow not installed; cannot transcode "
-            "non-standard image format to PNG. Run `hermes pm repair` to restore Pillow, "
+            "non-standard image format to PNG. Run `synapse pm repair` to restore Pillow, "
             "or convert the image to PNG before sending it."
         )
         return None
@@ -618,7 +618,7 @@ def _accepted_mimes() -> frozenset:
     confabulates a description), so its narrower set transcodes those here."""
     try:
         from agent.auxiliary_client import _runtime_main_value
-        from hermes_cli.local_runtime.capabilities import ACCEPTED_IMAGE_MIMES, is_managed_provider
+        from synapse_cli.local_runtime.capabilities import ACCEPTED_IMAGE_MIMES, is_managed_provider
 
         if is_managed_provider(str(_runtime_main_value("provider") or ""), str(_runtime_main_value("base_url") or "")):
             return ACCEPTED_IMAGE_MIMES

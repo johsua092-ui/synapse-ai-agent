@@ -108,9 +108,9 @@ describe('useComposerMetrics — published clearance survives an effect replay',
   afterEach(() => {
     cleanup()
     window.document.documentElement.style.removeProperty('--browser-ui-scale')
-    Reflect.deleteProperty(window, 'hermesDesktop')
+    Reflect.deleteProperty(window, 'synapseDesktop')
     vi.unstubAllGlobals()
-    delete window.document.documentElement.dataset.hermesDesktopHost
+    delete window.document.documentElement.dataset.synapseDesktopHost
   })
 
   // Native Desktop collapses its composer at main's fixed widths and never
@@ -136,7 +136,7 @@ describe('useComposerMetrics — published clearance survives an effect replay',
   })
 
   it('uses a single control column below the two-touch-target budget', () => {
-    window.document.documentElement.dataset.hermesDesktopHost = 'browser'
+    window.document.documentElement.dataset.synapseDesktopHost = 'browser'
     vi.spyOn(window, 'getComputedStyle').mockReturnValue({ getPropertyValue: () => '44px' } as unknown as CSSStyleDeclaration)
     const { getByTestId } = render(<Harness dockHeight={200} surfaceHeight={120} width={80} />)
     expect(JSON.parse(getByTestId('fit').textContent!)).toMatchObject({ minimal: true, singleColumn: true })
@@ -144,7 +144,7 @@ describe('useComposerMetrics — published clearance survives an effect replay',
   })
 
   it('collapses extra controls earlier when touch targets consume more width', () => {
-    window.document.documentElement.dataset.hermesDesktopHost = 'browser'
+    window.document.documentElement.dataset.synapseDesktopHost = 'browser'
 
     const minimalAt = (controlPx: number) => {
       const style = vi.spyOn(window, 'getComputedStyle').mockReturnValue({
@@ -213,7 +213,7 @@ describe('useComposerMetrics — published clearance survives an effect replay',
     let onZoomChanged: (() => void) | undefined
     const unsubscribe = vi.fn()
     Object.assign(window, {
-      hermesDesktop: {
+      synapseDesktop: {
         zoom: {
           onChanged: (callback: () => void) => {
             onZoomChanged = callback

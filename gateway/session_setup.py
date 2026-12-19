@@ -17,7 +17,7 @@ def _authorize(connection):
 
 
 async def _retire(connection):
-    from hermes_cli.onboarding_run import retire_conversational_runs
+    from synapse_cli.onboarding_run import retire_conversational_runs
     from gateway.session_runtime_workers import tracked_write
     from gateway.session_server_requests import withdraw
     try:
@@ -41,7 +41,7 @@ async def _retire(connection):
 
 
 def _state(connection, assume_fresh=False):
-    from hermes_cli.onboarding_run import guide_progress, should_run
+    from synapse_cli.onboarding_run import guide_progress, should_run
     return {'run': should_run(assume_fresh=assume_fresh), **guide_progress(),
             'eligible': bool(getattr(connection.transport, 'desktop_local', False))}
 
@@ -58,7 +58,7 @@ async def state(connection, ref, params):
 
 async def set_run(connection, ref, params):
     _authorize(connection)
-    from hermes_cli.onboarding_run import set_run as persist
+    from synapse_cli.onboarding_run import set_run as persist
     from tui_gateway.contracts.profiles_vault_complete_foreign_subagents import OnboardingSetRunParams
     from pydantic import ValidationError
     try:

@@ -1,4 +1,4 @@
-/** Settings → Gateway: the Hermes Cloud sign-in pending in the system browser. */
+/** Settings → Gateway: the Synapse Cloud sign-in pending in the system browser. */
 export interface CloudBrowserSignInCopy {
   cloudBrowserPendingTitle: string
   cloudBrowserPendingDesc: string

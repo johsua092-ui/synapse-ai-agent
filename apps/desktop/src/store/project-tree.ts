@@ -1,7 +1,7 @@
 import { atom } from 'nanostores'
 
 import type { SidebarProjectTree } from '@/app/chat/sidebar/projects/workspace-groups'
-import type { SessionInfo } from '@/hermes'
+import type { SessionInfo } from '@/synapse'
 
 // The project tree atom lives in this leaf so store/session-states.ts can
 // read it (a focused tile's session is often older than the paginated recents

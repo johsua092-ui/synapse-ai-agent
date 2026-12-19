@@ -145,7 +145,7 @@ describe('each chat keeps its own tool panel (redesign)', () => {
   })
 
   it('reads an empty saved entry back after a reload as a chat with its panel closed', async () => {
-    const key = 'hermes.desktop.chatToolPanels.v1'
+    const key = 'synapse.desktop.chatToolPanels.v1'
     localStorage.setItem(key, JSON.stringify({ 'chat-b': [], 'chat-c': ['files', 'nope'] }))
 
     try {
@@ -392,7 +392,7 @@ describe('no page shows the chat tool panel (redesign)', () => {
     mount('/')
     expect([...$routeCollapsedPanes.get()].filter(id => id !== 'sessions')).toEqual([])
 
-    fireEvent.click(screen.getByRole('button', { name: 'Hermes Market' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Synapse Market' }))
     expect($routeCollapsedPanes.get()).toEqual(new Set(['sessions', 'files', 'terminal', 'preview-tile:web']))
     // Not the user's hide: nothing is unmounted and the chat's choice stands.
     expect($hiddenTreePanes.get().size).toBe(0)

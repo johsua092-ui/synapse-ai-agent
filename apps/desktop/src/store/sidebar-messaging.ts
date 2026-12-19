@@ -1,4 +1,4 @@
-import { backendScopeKey } from '@hermes/shared'
+import { backendScopeKey } from '@synapse/shared'
 import { atom, computed } from 'nanostores'
 
 import { $apiRequestScope, type ProfileScope } from '@/api/client'
@@ -10,7 +10,7 @@ import {
   registerMessagingPlatformSources,
   resetDiscoveredMessagingSourcesForTests
 } from '@/lib/session-source'
-import type { SessionInfo } from '@/types/hermes'
+import type { SessionInfo } from '@/types/synapse'
 
 import {
   type DesktopActionVia,

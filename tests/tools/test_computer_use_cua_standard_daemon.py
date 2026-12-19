@@ -1,7 +1,7 @@
 """macOS standard mode starts the shared cua-driver daemon from the pinned CuaDriver.app (#159687, #142314).
 
 The driver's own fallback launches a hardcoded /Applications/CuaDriver.app when no daemon is running, which does
-not exist when Hermes installed the bundle under ~/.hermes/tools/ and may be another version when it does.
+not exist when Synapse installed the bundle under ~/.synapse/tools/ and may be another version when it does.
 """
 
 from __future__ import annotations
@@ -180,7 +180,7 @@ def test_standard_session_starts_the_pinned_daemon_before_spawning_mcp(tmp_path,
     from tools.computer_use.cua_backend_session import _AsyncBridge, _CuaDriverSession
 
     reset_backend()
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     order: list[str] = []
     monkeypatch.setattr(cua_backend_daemon, "ensure_standard_daemon_from_pinned_app",
                         lambda cmd: order.append(f"ensure {cmd}") or False)
@@ -225,7 +225,7 @@ def test_standard_session_starts_the_pinned_daemon_before_spawning_mcp(tmp_path,
 
 
 def _bundled_nous_mac(monkeypatch, tmp_path, *, applications_copy=False):
-    """A Mac with only the CuaDriver.app bundled in Hermes Agent.app (re-signed by Nous, team 763K57MW7Z):
+    """A Mac with only the CuaDriver.app bundled in Synapse Agent.app (re-signed by Nous, team 763K57MW7Z):
     the real signature check reads this codesign output; /Applications/CuaDriver.app exists only if asked."""
     monkeypatch.setattr(cua_backend_daemon.facts, "os_family", lambda: "darwin")
     monkeypatch.setattr(cua_backend_daemon.shutil, "which", lambda name: "/usr/bin/codesign")
@@ -286,7 +286,7 @@ def test_a_bundled_nous_signed_driver_runs_standard_mode_without_an_applications
 @pytest.mark.parametrize("case", ["bundled-only", "final-accessibility-off", "failed-polls", "applications-copy"])
 def test_permissions_grant_on_a_bundled_only_mac_runs_the_bundled_permission_host(monkeypatch, tmp_path, case):
     """#167160: `cua-driver permissions grant` (0.52.0 through 0.76.3) always opens /Applications/CuaDriver.app
-    as its permission host. With only the bundled app, Hermes runs that host from the bundled app itself
+    as its permission host. With only the bundled app, Synapse runs that host from the bundled app itself
     (`open -n -W -g <app> --args __permissions-host-request --result-file <getconf DARWIN_USER_TEMP_DIR>/...`,
     whatever this process's TMPDIR), in the CLI's order: request, poll, request Screen Recording once
     Accessibility is on, then the test screenshot, judged as cli.rs `permission_grant_is_ready` judges it (all
@@ -299,7 +299,7 @@ def test_permissions_grant_on_a_bundled_only_mac_runs_the_bundled_permission_hos
     monkeypatch.setattr(permissions.sys, "platform", "darwin")
     darwin_temp = tmp_path / "var-folders-T"
     darwin_temp.mkdir()
-    monkeypatch.setenv("TMPDIR", str(tmp_path))  # Hermes' own TMPDIR differs from the host's
+    monkeypatch.setenv("TMPDIR", str(tmp_path))  # Synapse' own TMPDIR differs from the host's
     driver, app = _pinned_driver(tmp_path)
     monkeypatch.setattr("tools.computer_use.cua_backend_driver.resolve_cua_driver_cmd", lambda cmd=None: driver)
     fake = _FakeDriver(running=True)

@@ -55,8 +55,8 @@ def _finish(home: Path, finished_at: str, stamp: dict | None = None) -> Path:
     record = json.loads(receipt.read_text(encoding="utf-8"))
     receipt.write_text(json.dumps({**record, "finished_at": finished_at}), encoding="utf-8")
     if stamp is not None:
-        (home / "hermes-agent").mkdir(exist_ok=True)
-        (home / "hermes-agent" / "install-stamp.json").write_text(json.dumps(stamp), encoding="utf-8")
+        (home / "synapse-agent").mkdir(exist_ok=True)
+        (home / "synapse-agent" / "install-stamp.json").write_text(json.dumps(stamp), encoding="utf-8")
     return home
 
 

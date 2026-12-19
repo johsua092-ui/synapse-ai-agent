@@ -9,21 +9,21 @@ from approval import gate as approval
 from approval.gate import request_tool_approval
 
 _CONTEXTS = {
-    "single_query": ({"HERMES_SINGLE_QUERY_SESSION": "1", "HERMES_INTERACTIVE": "1"}, "single-query"),
-    "cron": ({"HERMES_CRON_SESSION": "1"}, "cron"),
-    "unattended": ({"HERMES_SESSION_PLATFORM": "webhook", "HERMES_EXEC_ASK": "1"}, "unattended platform"),
+    "single_query": ({"SYNAPSE_SINGLE_QUERY_SESSION": "1", "SYNAPSE_INTERACTIVE": "1"}, "single-query"),
+    "cron": ({"SYNAPSE_CRON_SESSION": "1"}, "cron"),
+    "unattended": ({"SYNAPSE_SESSION_PLATFORM": "webhook", "SYNAPSE_EXEC_ASK": "1"}, "unattended platform"),
 }
 
 
 @pytest.mark.parametrize("ctx", sorted(_CONTEXTS))
 def test_unattended_plugin_escalation_points_at_the_user(monkeypatch, ctx):
-    for var in ("HERMES_SINGLE_QUERY_SESSION", "HERMES_INTERACTIVE", "HERMES_CRON_SESSION", "HERMES_GATEWAY_SESSION",
-                "HERMES_SESSION_PLATFORM", "HERMES_EXEC_ASK", "HERMES_YOLO_MODE"):
+    for var in ("SYNAPSE_SINGLE_QUERY_SESSION", "SYNAPSE_INTERACTIVE", "SYNAPSE_CRON_SESSION", "SYNAPSE_GATEWAY_SESSION",
+                "SYNAPSE_SESSION_PLATFORM", "SYNAPSE_EXEC_ASK", "SYNAPSE_YOLO_MODE"):
         monkeypatch.delenv(var, raising=False)
     env, clause = _CONTEXTS[ctx]
     for var, value in env.items():
         monkeypatch.setenv(var, value)
-    monkeypatch.setenv("HERMES_SESSION_KEY", f"plugin-escalation-{ctx}")
+    monkeypatch.setenv("SYNAPSE_SESSION_KEY", f"plugin-escalation-{ctx}")
     monkeypatch.setattr(approval, "_YOLO_MODE_FROZEN", False)
     monkeypatch.setattr(approval_context, "_get_approval_mode", lambda: "manual")
     monkeypatch.setattr(approval, "_human_decision", lambda *a, **k: pytest.fail("nobody can answer this prompt"))

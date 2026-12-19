@@ -29,7 +29,7 @@ const config = withMDX({
   async headers() {
     return [{
       source: '/docs/:path*',
-      missing: [{ type: 'host', value: 'hermesagent\\.com' }],
+      missing: [{ type: 'host', value: 'synapseagent\\.com' }],
       headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
     }, {
       source: '/docs/:path*',
@@ -41,7 +41,7 @@ const config = withMDX({
           "script-src 'self' 'unsafe-inline' https://vercel.live",
           "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
           "img-src 'self' data: blob: https:", "font-src 'self' data: https:",
-          "media-src 'self' https://nousresearch.github.io https://hermes-assets.nousresearch.com",
+          "media-src 'self' https://nousresearch.github.io https://synapse-assets.nousresearch.com",
           "connect-src 'self' https://nousresearch.github.io https://*.algolia.net https://*.algolianet.com https://vercel.live",
           "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://vercel.live",
           "worker-src 'self' blob:",
@@ -52,5 +52,5 @@ const config = withMDX({
 });
 
 export default process.env.VERCEL || process.env.VC_MICROFRONTENDS_CONFIG
-  ? withMicrofrontends(config, { appName: 'hermes-docs' })
+  ? withMicrofrontends(config, { appName: 'synapse-docs' })
   : { ...config, assetPrefix: '/docs' };

@@ -15,9 +15,9 @@ _wire_desktop_sinks`` and ``tui_gateway/agent_callbacks.py::_agent_cbs``):
   (``terminal.close``).
 
 On the session authority none was installed, so every ``desktop_ui`` tool the session policy
-still offers a GUI session failed with "only available in the Hermes desktop app". Here the
+still offers a GUI session failed with "only available in the Synapse desktop app". Here the
 emitter and the process sinks are installed once per process; the emitter routes each event to the
-turn that raised it (by the turn's bound ``HERMES_SESSION_ID``) through the generation-fenced
+turn that raised it (by the turn's bound ``SYNAPSE_SESSION_ID``) through the generation-fenced
 execution stream, and the process sinks route by the process's ``session_key`` to the owning
 session's event stream (a background process outlives the turn that started it). The callbacks
 are installed per turn on the cached agent and restored with the other turn sinks.
@@ -54,27 +54,27 @@ _PREVIEW_ACTION_PROBE_TIMEOUT_S = 10
 _PREVIEW_ACTION_REPROBE_COOLDOWN_S = 30
 _PREVIEW_ACTION_BRIDGE_UNAVAILABLE = json.dumps({
     "success": False,
-    "error": ("No Hermes Desktop window answered the preview action request. The drive_preview / "
+    "error": ("No Synapse Desktop window answered the preview action request. The drive_preview / "
               "annotate_preview bridge is served by the desktop app's renderer, which updates "
               "separately from this backend, so an app build older than the tool has nothing "
-              "listening. Update the Hermes Desktop app, open a page with open_preview, and try "
+              "listening. Update the Synapse Desktop app, open a page with open_preview, and try "
               "again in this session after a short cooldown.")})
 
 # main: tui_gateway/theme_bridge.py and tui_gateway/server.py's tour ladder.
 _THEME_TIMEOUT_S = 15
 _THEME_PICK_TIMEOUT_S = 300
-_THEME_UNANSWERED = {"success": False, "error": "No Hermes Desktop window answered the theme request."}
+_THEME_UNANSWERED = {"success": False, "error": "No Synapse Desktop window answered the theme request."}
 _TOUR_TIMEOUT_S = 45
 _TOUR_PROBE_TIMEOUT_S = 10
 _TOUR_BRIDGE_UNAVAILABLE = json.dumps({
     "success": False,
-    "error": ("No Hermes Desktop window answered the tour request. The tour is driven by the desktop app's "
+    "error": ("No Synapse Desktop window answered the tour request. The tour is driven by the desktop app's "
               "renderer, which updates separately from this backend, so an app build older than the tour tool "
-              "has nothing listening. Update the Hermes Desktop app and start a new session. Do not retry tour "
+              "has nothing listening. Update the Synapse Desktop app and start a new session. Do not retry tour "
               "in this session.")})
 
 _lock = threading.Lock()
-# turn key (the turn's bound HERMES_SESSION_ID) -> publish(event_type, payload) of the live turn
+# turn key (the turn's bound SYNAPSE_SESSION_ID) -> publish(event_type, payload) of the live turn
 _turns: dict[str, Callable[[str, dict[str, Any]], None]] = {}
 # canonical session id -> {"state": "answered"|"unanswered", "retry_at": monotonic}
 _preview_bridge: dict[str, dict] = {}
@@ -91,12 +91,12 @@ _process_sinks_installed = False
 def _emit(sid, event, payload) -> None:
     """``desktop_ui`` sink: publish *event* on the stream of the turn that raised it."""
     from gateway.session_context import get_session_env
-    keys = [str(sid or ""), get_session_env("HERMES_SESSION_ID", "")]
+    keys = [str(sid or ""), get_session_env("SYNAPSE_SESSION_ID", "")]
     with _lock:
         publish = next((_turns[key] for key in keys if key and key in _turns), None)
     if publish is None:
         # Raised outside a local-viewer turn (a messaging route, a background thread): no window.
-        raise RuntimeError("no Hermes desktop window is attached to this turn")
+        raise RuntimeError("no Synapse desktop window is attached to this turn")
     publish(event, dict(payload or {}))
 
 
@@ -115,7 +115,7 @@ def _publish_process(session, event_type, payload) -> None:
     with _lock:
         route = _process_routes.get(key) if key else None
     if route is None:
-        raise RuntimeError("no Hermes desktop window owns this process")
+        raise RuntimeError("no Synapse desktop window owns this process")
     authority, session_id = route
     live = authority.sessions.get(session_id)
     if live is None:
@@ -146,11 +146,11 @@ def _install_connection_hook() -> None:
         return
 
     def on_change(operation, change, snapshot):
-        from hermes_constants import hermes_home_key
+        from synapse_constants import synapse_home_key
         with _lock:
             route = _process_routes.get(operation.session_key)
         live = route[0].sessions.get(route[1]) if route is not None else None
-        if route is None or live is None or hermes_home_key(route[0].profile_id) != operation.profile_key:
+        if route is None or live is None or synapse_home_key(route[0].profile_id) != operation.profile_key:
             if previous is not None:
                 previous(operation, change, snapshot)
             return

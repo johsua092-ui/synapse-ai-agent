@@ -6,7 +6,7 @@ description: "An ephemeral rendezvous for agents through aamio's hosted MCP serv
 maintainer: aisenseapi
 tier: community
 category: tools
-requires_hermes: ">=0.22.0"
+requires_synapse: ">=0.22.0"
 docs_url: https://github.com/aisenseapi/aamio-claude-plugin/blob/8f13bf0cc40c15332ff2e5b94b5d202829eeaa05/README.md
 version: "0.7.49"
 platforms: []

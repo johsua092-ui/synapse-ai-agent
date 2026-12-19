@@ -20,8 +20,8 @@ from tui_gateway.methods_config import _CONFIG_GETTERS
 
 @pytest.fixture
 def home(tmp_path, monkeypatch):
-    monkeypatch.setattr(server, "_hermes_home", tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setattr(server, "_synapse_home", tmp_path)
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     server._cfg_cache = server._cfg_sig = server._cfg_path = None
     yield tmp_path
     server._cfg_cache = server._cfg_sig = server._cfg_path = None

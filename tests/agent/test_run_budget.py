@@ -8,7 +8,7 @@ Covers:
      reasoning floors like deepseek's 600s) at ``max(60, remaining * 0.5)``;
    - the cap never RAISES the timeout above what it would otherwise be;
    - explicit user configuration (provider ``stale_timeout_seconds`` or the
-     ``HERMES_API_CALL_STALE_TIMEOUT`` env var) always wins untouched;
+     ``SYNAPSE_API_CALL_STALE_TIMEOUT`` env var) always wins untouched;
    - no budget => completely unchanged behavior.
 
 2. One-time-ness of the 80% wrap-up notice injection in
@@ -34,11 +34,11 @@ def _write_config(tmp_path: Path, body: str) -> None:
     (tmp_path / "config.yaml").write_text(body or "{}\n", encoding="utf-8")
 
 def _make_agent(tmp_path, monkeypatch, config_body: str = "", **overrides):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     (tmp_path / ".env").write_text("", encoding="utf-8")
-    monkeypatch.delenv("HERMES_API_CALL_STALE_TIMEOUT", raising=False)
-    monkeypatch.delenv("HERMES_STREAM_STALE_TIMEOUT", raising=False)
-    monkeypatch.delenv("HERMES_LOCAL_STREAM_STALE_TIMEOUT", raising=False)
+    monkeypatch.delenv("SYNAPSE_API_CALL_STALE_TIMEOUT", raising=False)
+    monkeypatch.delenv("SYNAPSE_STREAM_STALE_TIMEOUT", raising=False)
+    monkeypatch.delenv("SYNAPSE_LOCAL_STREAM_STALE_TIMEOUT", raising=False)
     _write_config(tmp_path, config_body)
 
     from run_agent import AIAgent
@@ -149,11 +149,11 @@ def test_explicit_provider_config_wins_over_budget_cap(monkeypatch, tmp_path):
     assert agent._compute_non_stream_stale_timeout({"input": "hi"}) == 1800.0
 
 def test_explicit_env_var_wins_over_budget_cap(monkeypatch, tmp_path):
-    """HERMES_API_CALL_STALE_TIMEOUT is explicit config — never capped."""
+    """SYNAPSE_API_CALL_STALE_TIMEOUT is explicit config — never capped."""
     import run_agent
     monkeypatch.setattr(run_agent, "get_provider_stale_timeout", lambda *a, **k: None)
     agent = _make_agent(tmp_path, monkeypatch, run_budget_seconds=900)
-    monkeypatch.setenv("HERMES_API_CALL_STALE_TIMEOUT", "1200")
+    monkeypatch.setenv("SYNAPSE_API_CALL_STALE_TIMEOUT", "1200")
     agent._run_budget_started_at = time.time() - 800
     assert agent._compute_non_stream_stale_timeout({"input": "hi"}) == 1200.0
 
@@ -193,7 +193,7 @@ def test_cloud_stream_budget_preserves_explicit_deadlines(
         run_budget_seconds=900,
     )
     if env_value is not None:
-        monkeypatch.setenv("HERMES_STREAM_STALE_TIMEOUT", env_value)
+        monkeypatch.setenv("SYNAPSE_STREAM_STALE_TIMEOUT", env_value)
     monkeypatch.setattr(helpers.time, "time", lambda: 1000.0)
     agent._run_budget_started_at = 1000.0 - 800
     payload = {"model": agent.model, "messages": [{"role": "user", "content": "hi"}]}
@@ -373,5 +373,5 @@ def test_gemini_long_decode_scales_implicit_stale_timeout_by_hops(monkeypatch, t
     assert agent._compute_non_stream_stale_timeout(payload) == 600.0
     long_decode = {**payload, "extra_body": {"max_output_tokens": 262_144}}
     assert agent._compute_non_stream_stale_timeout(long_decode) == 600.0 * 8
-    monkeypatch.setenv("HERMES_API_CALL_STALE_TIMEOUT", "120")
+    monkeypatch.setenv("SYNAPSE_API_CALL_STALE_TIMEOUT", "120")
     assert agent._compute_non_stream_stale_timeout(long_decode) == 120.0

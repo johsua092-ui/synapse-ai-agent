@@ -81,7 +81,7 @@ test('success (exit 0) parses JSON payload and logs a single [default-plugins] l
   }
 
   const fakeLauncher = await writeFakeScript(
-    'hermes-ok',
+    'synapse-ok',
     `#!/bin/sh\nprintf '%s\\n' '${JSON.stringify(payload)}'\nexit 0\n`
   )
 
@@ -111,7 +111,7 @@ test.each([
   const payload = { state, pending_before: owed, installed: [], owed, elapsed_ms: 15 }
 
   const fakeLauncher = await writeFakeScript(
-    `hermes-exit-${code}`,
+    `synapse-exit-${code}`,
     `#!/bin/sh\nprintf '%s\\n' '${JSON.stringify(payload)}'\nexit ${code}\n`
   )
 
@@ -133,7 +133,7 @@ test.each([
 
 test('crash (non-zero exit without JSON) logs error tail and continues', async () => {
   const fakeLauncher = await writeFakeScript(
-    'hermes-crash',
+    'synapse-crash',
     '#!/bin/sh\necho "Traceback (most recent call last):" >&2\necho "ModuleNotFoundError: No module named broken" >&2\nexit 1\n'
   )
 
@@ -153,7 +153,7 @@ test('crash (non-zero exit without JSON) logs error tail and continues', async (
 })
 
 test('spawn ENOENT and throwing log callback never throw into startup', async () => {
-  const missing = path.join(tmpDir, 'does-not-exist-hermes')
+  const missing = path.join(tmpDir, 'does-not-exist-synapse')
   const logs: string[] = []
 
   const result = await runDefaultPluginsPreflight(
@@ -201,7 +201,7 @@ test('timeout kills a hanging child process and resolves cleanly', async () => {
   const pidFile = path.join(tmpDir, 'hung.pid')
 
   const hanger = await writeFakeScript(
-    'hermes-hang',
+    'synapse-hang',
     `#!/bin/sh\necho $$ > "${pidFile}"\nexec "${process.execPath}" -e "setInterval(() => {}, 1000)"\n`
   )
 
@@ -291,7 +291,7 @@ test('remote backends and bootstrap-needed skip preflight without spawning', asy
     null,
     undefined,
     { kind: 'python', command: '/usr/bin/python3', mode: 'remote', env: {}, shell: false },
-    { kind: 'command', command: '/usr/bin/hermes', mode: 'ssh', env: {}, shell: false },
+    { kind: 'command', command: '/usr/bin/synapse', mode: 'ssh', env: {}, shell: false },
     { kind: 'bootstrap-needed', command: null, env: {}, shell: false }
   ]) {
     expect(buildDefaultPluginsPreflightInvocation(backend, { home: tmpDir, parentEnv: {} })).toBeNull()
@@ -404,7 +404,7 @@ test('createPreflightGatewayRunner runs preflight once per token and orders hook
   const controller = new AbortController()
 
   const runner = createPreflightGatewayRunner({
-    hermesHome: tmpDir,
+    synapseHome: tmpDir,
     resolveCwd: () => tmpDir,
     buildSpawnEnv: env => ({ ...env, SPAWN_ENV: '1' }),
     buildParentEnv: profile => ({ PROFILE: profile }),
@@ -519,7 +519,7 @@ test('bundled payload uses storePython + ticketEnv and keeps backend env parity'
       toolsDir: 'tools',
       storePython: 'tools/python/bin/python3',
       sitePackages: 'venv/site-packages',
-      commands: { hermes: 'bin/hermes' }
+      commands: { synapse: 'bin/synapse' }
     }
   } as unknown as InstallStamp
 
@@ -532,17 +532,17 @@ test('bundled payload uses storePython + ticketEnv and keeps backend env parity'
     command: payload.shim,
     env: desktopBackendSpawnEnv({
       ...buildDesktopBackendEnv({ currentEnv: { PATH: '/custom/bin' }, platform: 'linux', homedir: userHome }),
-      HERMES_RUNTIME_DIR: payload.toolsDir
+      SYNAPSE_RUNTIME_DIR: payload.toolsDir
     }),
     ...payloadTicketRuntime(payload, { HOME: userHome }, 'linux'),
     shell: false
   }
 
   const inv = buildDefaultPluginsPreflightInvocation(backend, {
-    home: path.join(tmpDir, 'hermes-home'),
+    home: path.join(tmpDir, 'synapse-home'),
     parentEnv: {
       HOME: userHome,
-      HERMES_DESKTOP_DEV_SERVER: 'http://127.0.0.1:5174'
+      SYNAPSE_DESKTOP_DEV_SERVER: 'http://127.0.0.1:5174'
     },
     timeoutSeconds: 180,
     isWindows: false
@@ -550,14 +550,14 @@ test('bundled payload uses storePython + ticketEnv and keeps backend env parity'
 
   expect(inv.command).toBe(payload.storePython)
   expect(inv.shell).toBe(false)
-  expect(inv.args).toEqual(['-P', '-m', 'hermes_cli.default_plugins', 'ensure', '--json', '--timeout', '180'])
-  expect(inv.env.HERMES_HOME).toBe(path.join(tmpDir, 'hermes-home'))
-  expect(inv.env.HERMES_RUNTIME_DIR).toBe(payload.toolsDir)
+  expect(inv.args).toEqual(['-P', '-m', 'synapse_cli.default_plugins', 'ensure', '--json', '--timeout', '180'])
+  expect(inv.env.SYNAPSE_HOME).toBe(path.join(tmpDir, 'synapse-home'))
+  expect(inv.env.SYNAPSE_RUNTIME_DIR).toBe(payload.toolsDir)
   expect(inv.env.PYTHONPATH).toBe(payloadPythonPath(payload))
-  expect(inv.env.PYTHONPYCACHEPREFIX).toBe(path.posix.join(userHome, '.cache', 'hermes-pycache'))
+  expect(inv.env.PYTHONPYCACHEPREFIX).toBe(path.posix.join(userHome, '.cache', 'synapse-pycache'))
   expect(inv.env.GATEWAY_ON_ALL_ADAPTERS_DOWN).toBe('stay_alive')
   expect(inv.env.PATH).toContain('/custom/bin')
-  expect(inv.env.HERMES_DESKTOP_DEV_SERVER).toBeUndefined()
+  expect(inv.env.SYNAPSE_DESKTOP_DEV_SERVER).toBeUndefined()
 })
 
 test('source checkout backend uses its python interpreter and exact PYTHONPATH/env', () => {
@@ -572,41 +572,41 @@ test('source checkout backend uses its python interpreter and exact PYTHONPATH/e
 
   const inv = buildDefaultPluginsPreflightInvocation(spawnBackend, {
     home: path.join(tmpDir, 'home'),
-    parentEnv: { CUSTOM_FLAG: 'yes', HERMES_DESKTOP_DEV_SERVER: 'http://127.0.0.1:5174' },
+    parentEnv: { CUSTOM_FLAG: 'yes', SYNAPSE_DESKTOP_DEV_SERVER: 'http://127.0.0.1:5174' },
     isWindows: false
   })!
 
   expect(inv.command).toBe('/opt/python/bin/python3')
   expect(inv.shell).toBe(false)
-  expect(inv.args).toEqual(['-P', '-m', 'hermes_cli.default_plugins', 'ensure', '--json', '--timeout', '120'])
-  expect(inv.env.HERMES_HOME).toBe(path.join(tmpDir, 'home'))
+  expect(inv.args).toEqual(['-P', '-m', 'synapse_cli.default_plugins', 'ensure', '--json', '--timeout', '120'])
+  expect(inv.env.SYNAPSE_HOME).toBe(path.join(tmpDir, 'home'))
   expect(inv.env.PYTHONPATH).toBe(root)
   expect(inv.env.PATH).toContain('/dev/bin')
   expect(inv.env.CUSTOM_FLAG).toBe('yes')
   expect(inv.env.GATEWAY_ON_ALL_ADAPTERS_DOWN).toBe('stay_alive')
-  expect(inv.env.HERMES_DESKTOP_DEV_SERVER).toBeUndefined()
+  expect(inv.env.SYNAPSE_DESKTOP_DEV_SERVER).toBeUndefined()
 })
 
 test('installed launcher backend uses --run-module and quotes Windows .cmd commands', () => {
-  const cmdPath = 'C:\\Users\\John Doe\\AppData\\Local\\hermes\\bin\\hermes.cmd'
+  const cmdPath = 'C:\\Users\\John Doe\\AppData\\Local\\synapse\\bin\\synapse.cmd'
 
   const inv = buildDefaultPluginsPreflightInvocation(
-    { kind: 'command', command: cmdPath, shell: true, env: { HERMES_RUNTIME_DIR: 'C:\\tools' } },
-    { home: 'C:\\Users\\John Doe\\.hermes', parentEnv: {}, isWindows: true }
+    { kind: 'command', command: cmdPath, shell: true, env: { SYNAPSE_RUNTIME_DIR: 'C:\\tools' } },
+    { home: 'C:\\Users\\John Doe\\.synapse', parentEnv: {}, isWindows: true }
   )!
 
   expect(inv.command).toBe(`"${cmdPath}"`)
   expect(inv.shell).toBe(true)
   expect(inv.args).toEqual([
     '--run-module',
-    'hermes_cli.default_plugins',
+    'synapse_cli.default_plugins',
     'ensure',
     '--json',
     '--timeout',
     '120'
   ])
-  expect(inv.env.HERMES_HOME).toBe('C:\\Users\\John Doe\\.hermes')
-  expect(inv.env.HERMES_RUNTIME_DIR).toBe('C:\\tools')
+  expect(inv.env.SYNAPSE_HOME).toBe('C:\\Users\\John Doe\\.synapse')
+  expect(inv.env.SYNAPSE_RUNTIME_DIR).toBe('C:\\tools')
 })
 
 test('preflight child observes the exact same env as runGatewayEnsure', async () => {
@@ -615,12 +615,12 @@ test('preflight child observes the exact same env as runGatewayEnsure', async ()
     `#!${process.execPath}
 const out = {
   argv: process.argv.slice(2),
-  HERMES_HOME: process.env.HERMES_HOME,
-  HERMES_RUNTIME_DIR: process.env.HERMES_RUNTIME_DIR,
+  SYNAPSE_HOME: process.env.SYNAPSE_HOME,
+  SYNAPSE_RUNTIME_DIR: process.env.SYNAPSE_RUNTIME_DIR,
   PATH: process.env.PATH,
   PYTHONUTF8: process.env.PYTHONUTF8,
   GATEWAY_ON_ALL_ADAPTERS_DOWN: process.env.GATEWAY_ON_ALL_ADAPTERS_DOWN,
-  HERMES_DESKTOP_DEV_SERVER: process.env.HERMES_DESKTOP_DEV_SERVER ?? null,
+  SYNAPSE_DESKTOP_DEV_SERVER: process.env.SYNAPSE_DESKTOP_DEV_SERVER ?? null,
   CUSTOM_VAR: process.env.CUSTOM_VAR
 }
 console.log(JSON.stringify(out))
@@ -631,14 +631,14 @@ console.log(JSON.stringify(out))
 
   const backendEnv = desktopBackendSpawnEnv({
     ...buildDesktopBackendEnv({ currentEnv: { PATH: process.env.PATH } }),
-    HERMES_RUNTIME_DIR: path.join(tmpDir, 'tools')
+    SYNAPSE_RUNTIME_DIR: path.join(tmpDir, 'tools')
   })
 
   const parentEnv = {
     PATH: process.env.PATH,
     CUSTOM_VAR: 'preserved',
-    HERMES_DESKTOP_DEV_SERVER: 'http://127.0.0.1:5174',
-    HERMES_HOME: '/wrong-inherited-home'
+    SYNAPSE_DESKTOP_DEV_SERVER: 'http://127.0.0.1:5174',
+    SYNAPSE_HOME: '/wrong-inherited-home'
   }
 
   const backend = { kind: 'command', command: dumpBin, args: ['gateway', 'ensure', '--json'], env: backendEnv, shell: false }
@@ -653,7 +653,7 @@ console.log(JSON.stringify(out))
   const { argv: preflightArgv, ...preflightEnv } = preflight.payload as Record<string, unknown>
   const { argv: gatewayArgv, ...gatewayEnv } = gatewayDump as Record<string, unknown>
 
-  expect(preflightArgv).toEqual(['--run-module', 'hermes_cli.default_plugins', 'ensure', '--json', '--timeout', '120'])
+  expect(preflightArgv).toEqual(['--run-module', 'synapse_cli.default_plugins', 'ensure', '--json', '--timeout', '120'])
   expect(gatewayArgv).toEqual(['gateway', 'ensure', '--json'])
   expect(preflightEnv).toEqual(gatewayEnv)
 })
@@ -668,7 +668,7 @@ test('createPreflightGatewayRunner aborts cleanly without calling runEnsure when
   const onAfter = vi.fn()
 
   const runner = createPreflightGatewayRunner({
-    hermesHome: tmpDir,
+    synapseHome: tmpDir,
     resolveCwd: () => tmpDir,
     buildSpawnEnv: env => env,
     buildParentEnv: () => ({}),
@@ -690,7 +690,7 @@ test('createPreflightGatewayRunner aborts cleanly without calling runEnsure when
   const midFlight = new AbortController()
 
   const midRunner = createPreflightGatewayRunner({
-    hermesHome: tmpDir,
+    synapseHome: tmpDir,
     resolveCwd: () => tmpDir,
     buildSpawnEnv: env => env,
     buildParentEnv: () => ({}),
@@ -734,7 +734,7 @@ test('pooled local dial preflight budget fits inside renderer dial timeouts and 
   const runEnsure = vi.fn(async () => ({ code: 0, stdout: '{}', stderr: '' }))
 
   const runner = createPreflightGatewayRunner({
-    hermesHome: tmpDir,
+    synapseHome: tmpDir,
     resolveCwd: () => tmpDir,
     buildSpawnEnv: env => env,
     buildParentEnv: () => ({}),
@@ -769,7 +769,7 @@ test('a settled preflight is not paid again by later starts in the same app run 
   const exitCodes: Array<number | null> = [2, 0]
 
   const runner = createPreflightGatewayRunner({
-    hermesHome: tmpDir,
+    synapseHome: tmpDir,
     resolveCwd: () => tmpDir,
     buildSpawnEnv: env => env,
     buildParentEnv: () => ({}),
@@ -809,7 +809,7 @@ test('a settled preflight is not paid again by later starts in the same app run 
   await boot() // owed (offline): the next start retries
   await boot() // settles
   await boot() // a reconnect re-running the boot: no second preflight
-  await boot(true) // a gateway that outlived `hermes update` is restarted
+  await boot(true) // a gateway that outlived `synapse update` is restarted
 
   expect(order).toEqual([
     'before', 'preflight:2', 'after', 'ensure',
@@ -824,7 +824,7 @@ test('a preflight skipped by policy is run again by the next start, once install
   const exitCodes = [4, 0]
 
   const runner = createPreflightGatewayRunner({
-    hermesHome: tmpDir,
+    synapseHome: tmpDir,
     resolveCwd: () => tmpDir,
     buildSpawnEnv: env => env,
     buildParentEnv: () => ({}),

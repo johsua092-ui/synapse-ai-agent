@@ -7,7 +7,7 @@ export const zhSessionCommands = {
   retryNothing: '没有可重试的内容',
   retryUnsupported: '/retry：无法重试包含媒体或未知内容的消息',
   busy: (command: string) =>
-    `会话忙碌中 — Hermes 仍在回复。请先停止当前回复（Stop 按钮，或在终端中按 Ctrl+C），然后再运行 /${command}。`,
+    `会话忙碌中 — Synapse 仍在回复。请先停止当前回复（Stop 按钮，或在终端中按 Ctrl+C），然后再运行 /${command}。`,
   titleSet: (title: string, queued: boolean) => `已设置会话标题：${title}${queued ? '（会话初始化完成后生效）' : ''}`,
   titleCleared: '已清除会话标题。',
   busyCompressing: (command: string) =>
@@ -23,5 +23,5 @@ export const zhSessionCommands = {
   queueEditKeptTitle: '排队消息未更改',
   queueEditKept: '在保存编辑之前它已开始或被拒绝。编辑后的文本仍在输入框中。',
   queueEditUnconfirmedTitle: '编辑未确认',
-  queueEditUnconfirmed: 'Hermes 无法确认你的编辑。再次保存将重试同一编辑，不会重复排队。'
+  queueEditUnconfirmed: 'Synapse 无法确认你的编辑。再次保存将重试同一编辑，不会重复排队。'
 }

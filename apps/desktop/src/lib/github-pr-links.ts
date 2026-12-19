@@ -1,5 +1,5 @@
 // GitHub pull-request links in chat: parse the URL, decide the visible label, and read the backend's
-// live preview (`GET /api/git/github-pr`, hermes_cli/github_pr_preview.py) through the query layer.
+// live preview (`GET /api/git/github-pr`, synapse_cli/github_pr_preview.py) through the query layer.
 //
 // The backend owns the GitHub call and its credentials (public and private repositories, per
 // profile); the query cache holds its answer keyed by the owning (connection, profile) and the PR,
@@ -15,7 +15,7 @@ import {
   getApiRequestConnection,
   getApiRequestProfile
 } from '@/api/client'
-import { hermesApi } from '@/hermes'
+import { synapseApi } from '@/synapse'
 import { queryClient } from '@/lib/query-client'
 import { useStoresSelector } from '@/lib/use-session-slice'
 
@@ -317,7 +317,7 @@ async function fetchPreview(
   ref: Pick<GithubPrRef, 'number' | 'owner' | 'repo'>,
   signal?: AbortSignal
 ): Promise<FetchResult> {
-  if (typeof window === 'undefined' || !window.hermesDesktop?.api) {
+  if (typeof window === 'undefined' || !window.synapseDesktop?.api) {
     return { entry: ERROR, transient: false }
   }
 
@@ -332,7 +332,7 @@ async function fetchPreview(
         throw abortError(signal)
       }
 
-      return hermesApi<unknown>({
+      return synapseApi<unknown>({
         ...(owner.connectionId ? { connectionId: owner.connectionId } : {}),
         ...(owner.profile ? { profile: owner.profile } : {}),
         passive: true,

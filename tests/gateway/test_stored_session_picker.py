@@ -16,7 +16,7 @@ async def test_stored_picker_survives_upgrade_and_resumes_without_copying(tmp_pa
     from persistence.conversation.lineage import CompressionChild
     from persistence.conversation.messages import NewMessage
 
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SYNAPSE_HOME', str(tmp_path))
     monkeypatch.setattr(run, '_load_gateway_config', lambda: {'platform_toolsets': {'cli': []}})
     store = SessionStore(tmp_path / 'sessions', GatewayConfig())
     db = store.persistence

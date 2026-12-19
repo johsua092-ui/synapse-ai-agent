@@ -3,16 +3,16 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { MemoryRouter, useLocation } from 'react-router'
 import { afterEach, expect, it, vi } from 'vitest'
 
-import type * as HermesApi from '@/hermes'
-import { listAllProfileSessions, type SessionInfo } from '@/hermes'
+import type * as SynapseApi from '@/synapse'
+import { listAllProfileSessions, type SessionInfo } from '@/synapse'
 import { $commandPaletteOpen, closeCommandPalette } from '@/store/command-palette'
 import { stubMenuDomApis } from '@/test/jsdom'
 
 import { CommandPalette } from './index'
 
-vi.mock('@/hermes', async importOriginal => ({
-  ...(await importOriginal<typeof HermesApi>()),
-  getHermesConfigRecord: vi.fn(async () => ({})),
+vi.mock('@/synapse', async importOriginal => ({
+  ...(await importOriginal<typeof SynapseApi>()),
+  getSynapseConfigRecord: vi.fn(async () => ({})),
   listAllProfileSessions: vi.fn()
 }))
 vi.mock('@/themes/context', () => ({

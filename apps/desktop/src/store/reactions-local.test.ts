@@ -14,7 +14,7 @@ import {
   setLocalReaction
 } from '@/store/reactions-local'
 import { $messages } from '@/store/session'
-import type { MessageReaction } from '@/types/hermes'
+import type { MessageReaction } from '@/types/synapse'
 
 vi.mock('@/store/profile', async () => {
   const { atom: nanoAtom } = await import('nanostores')
@@ -74,7 +74,7 @@ vi.mock('@/store/pane-focus', () => ({
 }))
 vi.mock('@/store/tips', () => ({ $tipsEnabled: { get: () => false }, agentTipId: vi.fn(), showTip: vi.fn() }))
 vi.mock('@/app/contrib/hooks/use-background-sync', () => ({ resetLiveRuntimeTracking: vi.fn() }))
-vi.mock('@/hermes', () => ({ resetSidebarBatchCapability: vi.fn() }))
+vi.mock('@/synapse', () => ({ resetSidebarBatchCapability: vi.fn() }))
 vi.mock('@/lib/github-pr-links', () => ({ resetGithubPrPreviews: vi.fn() }))
 vi.mock('@/lib/linear-issue-links', () => ({ resetLinearIssuePreviews: vi.fn() }))
 vi.mock('@/lib/query-client', () => ({ invalidateProfileScopedQueries: vi.fn() }))

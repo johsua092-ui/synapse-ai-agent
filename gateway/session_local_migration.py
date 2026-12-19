@@ -129,7 +129,7 @@ def legacy_launch_params(row):
     if isinstance(reasoning, dict):
         reasoning = 'none' if reasoning.get('enabled') is False else reasoning.get('effort')
     if isinstance(reasoning, str):
-        from hermes_constants import parse_reasoning_effort
+        from synapse_constants import parse_reasoning_effort
         if parse_reasoning_effort(reasoning) is not None:
             params['reasoning'] = reasoning
     tier = saved.get('service_tier')
@@ -360,7 +360,7 @@ def adopt_legacy_session(authority, actor, row):
     from gateway.session_local import commit_local_session
     from gateway.session_policy import build_policy, bind_launch_key
     from gateway.session_local_recovery import restore_local_session
-    from hermes_cli.active_sessions import (
+    from synapse_cli.active_sessions import (
         ActiveSessionRegistryError, active_session_holders_guard, is_authority_lease)
 
     request_id = 'legacy:' + row.session_id
@@ -380,7 +380,7 @@ def adopt_legacy_session(authority, actor, row):
     if 'provider' not in params and params.get('model') and params['model'] != _profile_default(model_cfg):
         # A row with a model but no provider would run on the profile's slot, which serves another model
         # (#132648); its saved URL/wire may be stamps of exactly those misrouted turns.
-        from hermes_cli.runtime_provider_custom import empty_provider_identity
+        from synapse_cli.runtime_provider_custom import empty_provider_identity
         if healed := empty_provider_identity(params.get('base_url'), params['model']):
             params['provider'] = healed
             params.pop('base_url', None)
@@ -467,7 +467,7 @@ class WriterHeldRefusal(AuthorityRefusal):
 
 def writer_held(entry):
     """The refusal for a live lease on the session, naming its holder (never its metadata)."""
-    from hermes_cli.active_sessions import lease_holder_facts
+    from synapse_cli.active_sessions import lease_holder_facts
     return WriterHeldRefusal(lease_holder_facts(entry))
 
 

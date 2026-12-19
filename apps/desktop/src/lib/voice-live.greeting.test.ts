@@ -50,7 +50,7 @@ async function startWith(greeting: string | undefined) {
     transport: { sdp: 'answer', type: 'answer' }
   }))
 
-  Object.defineProperty(window, 'hermesDesktop', { configurable: true, value: { api } })
+  Object.defineProperty(window, 'synapseDesktop', { configurable: true, value: { api } })
 
   const session = new VoiceLiveSession(handlers)
   await session.start([])
@@ -59,7 +59,7 @@ async function startWith(greeting: string | undefined) {
 }
 
 afterEach(() => {
-  Reflect.deleteProperty(window, 'hermesDesktop')
+  Reflect.deleteProperty(window, 'synapseDesktop')
   Reflect.deleteProperty(globalThis, 'RTCPeerConnection')
   Reflect.deleteProperty(window.navigator, 'mediaDevices')
 })

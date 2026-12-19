@@ -12,8 +12,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 root, n = sys.argv[1], int(sys.argv[2])
 sys.path.insert(0, root)
-os.environ["HERMES_HOME"] = tempfile.mkdtemp(prefix="hh-")
-os.environ["HERMES_STREAM_RETRIES"] = "0"
+os.environ["SYNAPSE_HOME"] = tempfile.mkdtemp(prefix="hh-")
+os.environ["SYNAPSE_STREAM_RETRIES"] = "0"
 
 
 def jwt(exp, sub="acct-A"):
@@ -52,9 +52,9 @@ class H(BaseHTTPRequestHandler):
 srv = ThreadingHTTPServer(("127.0.0.1", 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
 base = f"http://127.0.0.1:{srv.server_address[1]}/v1"
 
-import hermes_cli.auth as auth_mod
+import synapse_cli.auth as auth_mod
 auth_mod.resolve_nous_runtime_credentials = lambda **kw: {"api_key": FRESH, "base_url": base}
-import hermes_cli.nous_auth_keepalive as ka
+import synapse_cli.nous_auth_keepalive as ka
 ka.start_nous_auth_keepalive = lambda **kw: None  # thread itself is out of scope here; we test adoption
 
 from run_agent import AIAgent

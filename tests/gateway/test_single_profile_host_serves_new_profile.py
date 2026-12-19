@@ -1,5 +1,5 @@
 """A host gateway that booted with ONE profile comes up standalone (``SINGLE_PROFILE_REASON``), and
-multiplexing is settled once per boot. A profile created afterwards (Desktop's New Agent, ``hermes
+multiplexing is settled once per boot. A profile created afterwards (Desktop's New Agent, ``synapse
 profile create``) was then never served: every ticket the Desktop minted for it through the host's
 control socket was refused, so its sessions, chat and Delete all failed with "Invalid gateway ticket
 response" (#141623). The creator's ``rescan-profiles`` signal (and the 30 s watcher) must start serving
@@ -14,24 +14,24 @@ from types import SimpleNamespace
 
 import pytest
 
-import hermes_constants
+import synapse_constants
 from agent.secret_scope import is_multiplex_active
 from gateway.config import GatewayConfig
 from gateway.run import GatewayRunner
 from gateway.run_bootstrap import _start_gateway_start_cron_and_housekeeping
 from gateway.status import flush_runtime_status, write_runtime_status
-from hermes_cli import gateway_migrate as gm
-from hermes_cli.gateway_multiplex_mode import SINGLE_PROFILE_REASON
+from synapse_cli import gateway_migrate as gm
+from synapse_cli.gateway_multiplex_mode import SINGLE_PROFILE_REASON
 
 
 @pytest.fixture
 def standalone_host(tmp_path, monkeypatch):
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".synapse"
     (home / "profiles").mkdir(parents=True)
     (home / "config.yaml").write_text("model: {default: m}\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     monkeypatch.delenv("GATEWAY_MULTIPLEX_PROFILES", raising=False)
-    monkeypatch.setattr(hermes_constants, "_default_hermes_root_memo", None)
+    monkeypatch.setattr(synapse_constants, "_default_synapse_root_memo", None)
     # The migration preflight's service-manager probes: nothing else on this host runs a gateway.
     monkeypatch.setattr(gm, "_installed_services", lambda _home: [])
     monkeypatch.setattr(gm, "_live_gateway_pid", lambda _home: None)
@@ -262,7 +262,7 @@ async def test_a_blocked_new_profile_is_served_once_the_blocker_clears(standalon
     _mkprofile(home, "coder")
     own = {"coder": True}
     monkeypatch.setattr(gm, "_live_gateway_pid", lambda h: os.getpid() if own.get(
-        hermes_constants.profile_name_for_home(h)) else None)
+        synapse_constants.profile_name_for_home(h)) else None)
     result = await runner.reconcile_served_profiles(reason="watcher")
     assert result["multiplex"] is False and not is_multiplex_active()
 
@@ -312,7 +312,7 @@ async def test_the_single_profile_switch_hashes_the_launch_profile_off_the_loop(
     """The switch hashes the launch profile before it arms multiplexing, off the loop (#153063), and
     counts the profiles (a ``config.yaml`` stat each) off the loop too (#165417)."""
     from gateway import run_profile_reconcile as reconcile_mod
-    from hermes_cli import profiles
+    from synapse_cli import profiles
 
     runner, home, _restarts = standalone_host
     loop_thread = threading.get_ident()

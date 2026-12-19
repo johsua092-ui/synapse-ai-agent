@@ -5,8 +5,8 @@ in ``tools.connectors.disabled_connectors`` is the layer that scopes an app to s
 
 import json
 
-import hermes_scope
-import hermes_yaml as yaml
+import synapse_scope
+import synapse_yaml as yaml
 import pytest
 
 from tools.connectors.gateway.names import parse_connector_name
@@ -79,7 +79,7 @@ def test_app_off_for_one_agent_is_hidden_and_refused_there_only(tmp_path):
     listing = {"items": [{"connector": "gmail", "enabled": True, "connected": True},
                          {"connector": "notion", "enabled": True, "connected": True}]}
 
-    with hermes_scope.push_state(home=personal):
+    with synapse_scope.push_state(home=personal):
         transport = _Transport(search, executed, listing)
         found = _client(transport).search([{"use_case": "mail"}])
         results = execute_with_files(_client(transport), list(plans), None)
@@ -99,9 +99,9 @@ def test_app_off_for_one_agent_is_hidden_and_refused_there_only(tmp_path):
     assert [body["call"]["connector"] for body in transport.sent[1:2]] == ["notion"]  # gmail never sent
     assert [row["enabled"] for row in rows] == [False, True]
 
-    assert "hermes connectors" not in results[0]["error"]["hint"]  # never tells the agent how to undo it
+    assert "synapse connectors" not in results[0]["error"]["hint"]  # never tells the agent how to undo it
 
-    with hermes_scope.push_state(home=work):
+    with synapse_scope.push_state(home=work):
         transport = _Transport(search, executed, executed)
         found = _client(transport).search([{"use_case": "mail"}])
         results = execute_with_files(_client(transport), list(plans), None)
@@ -142,7 +142,7 @@ def test_desktop_app_switch_writes_this_agent_and_never_turns_it_off_account_wid
     home = _profile(tmp_path, "work", [])
 
     def switch(connector, enabled):
-        with hermes_scope.push_state(home=home):
+        with synapse_scope.push_state(home=home):
             reply = server.handle_request({"jsonrpc": "2.0", "id": 1, "method": "connectors.policy.set", "params": {
                 "change": {"type": "connector", "connector": connector, "enabled": enabled},
                 "expected_revision": "01J0000000000000000000000A"}})
@@ -157,7 +157,7 @@ def test_desktop_app_switch_writes_this_agent_and_never_turns_it_off_account_wid
     switch("slack", False)
     monkeypatch.setattr(Portal, "set_policy", lambda self, body: (_ for _ in ()).throw(
         __import__("tools.connectors.gateway.errors", fromlist=["x"]).ToolGatewayError("down", code="HTTP_503")))
-    with hermes_scope.push_state(home=home):
+    with synapse_scope.push_state(home=home):
         reply = server.handle_request({"jsonrpc": "2.0", "id": 1, "method": "connectors.policy.set", "params": {
             "change": {"type": "connector", "connector": "slack", "enabled": True},
             "expected_revision": "01J0000000000000000000000A"}})
@@ -173,14 +173,14 @@ def test_switch_keeps_connectors_off_and_concurrent_switches_keep_every_entry(tm
     home = tmp_path / "off"
     home.mkdir()
     (home / "config.yaml").write_text(yaml.safe_dump({"tools": {"connectors": False}}))
-    with hermes_scope.push_state(home=str(home)):
+    with synapse_scope.push_state(home=str(home)):
         set_connector_allowed("gmail", False)
         assert load_config().enabled is False and load_config().disabled_connectors == {"gmail"}
 
     apps = [f"app{n}" for n in range(16)]
 
     def turn_off(app):
-        with hermes_scope.push_state(home=str(home)):
+        with synapse_scope.push_state(home=str(home)):
             set_connector_allowed(app, False)
 
     threads = [threading.Thread(target=turn_off, args=(app,)) for app in apps]
@@ -188,7 +188,7 @@ def test_switch_keeps_connectors_off_and_concurrent_switches_keep_every_entry(tm
         thread.start()
     for thread in threads:
         thread.join()
-    with hermes_scope.push_state(home=str(home)):
+    with synapse_scope.push_state(home=str(home)):
         assert load_config().disabled_connectors == {"gmail", *apps}
 
 

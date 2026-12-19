@@ -22,7 +22,7 @@ const HINT = 'Run with VITEST_MAX_WORKERS=<n> to skip the pool.'
 
 // Vite bundles and re-imports a config each time it loads one, so module state does not survive a
 // second load in the same process; the process global does, and a run holds one set of slots.
-const MEMO = Symbol.for('hermes.vitestWorkerSlots')
+const MEMO = Symbol.for('synapse.vitestWorkerSlots')
 
 const isSet = value => Boolean(value) && !['0', 'false'].includes(String(value).trim().toLowerCase())
 

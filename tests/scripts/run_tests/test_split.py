@@ -96,7 +96,7 @@ def _run(root: Path, probe: Path, *extra: str) -> subprocess.CompletedProcess:
         [sys.executable, str(root / "scripts" / "run_tests_parallel.py"), str(probe), "-j", "4",
          "--file-timeout", "60", *extra],
         cwd=root, capture_output=True, text=True, encoding="utf-8", timeout=120, check=False,
-        env={**os.environ, "HERMES_TEST_FILE_RETRIES": "0"},
+        env={**os.environ, "SYNAPSE_TEST_FILE_RETRIES": "0"},
     )
 
 

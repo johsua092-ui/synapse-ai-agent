@@ -1,4 +1,4 @@
-"""Wake-word ("Hey Hermes") detection — hands-free session trigger.
+"""Wake-word ("Hey Synapse") detection — hands-free session trigger.
 
 One always-on hotword listener shared by CLI, TUI and desktop GUI (a single owner,
 gated by ``wake_surface_enabled``). Engines live in :mod:`speech.wake_word.engines`;
@@ -35,7 +35,7 @@ logger = logging.getLogger(__name__)
 
 SAMPLE_RATE = 16000  # 16 kHz mono int16 — Whisper-native and what every engine expects.
 
-# Minimum gap between two wake fires, so one "hey hermes" can't retrigger across
+# Minimum gap between two wake fires, so one "hey synapse" can't retrigger across
 # several frames while the caller is still reacting.
 _FIRE_COOLDOWN_SECONDS = 2.0
 _START_TIMEOUT_SECONDS = 5.0
@@ -76,19 +76,19 @@ class WakeWordInUse(RuntimeError):
 # frames via wake.feed), or "auto" (local when a device exists, else client).
 _DEFAULTS: dict[str, Any] = {
     "enabled": False, "surface": "auto", "input_device": None, "capture": "auto",
-    "provider": "auto", "phrase": "hey hermes", "sensitivity": 0.6,
+    "provider": "auto", "phrase": "hey synapse", "sensitivity": 0.6,
     # detached-spawn: ok — not a spawn: the wake-word config key (fresh chat session on wake)
     "confirmation_frames": _DEFAULT_CONFIRMATION_FRAMES, "start_new_session": True,
 }
 
-# Bundled "hey hermes" model (speech/wake_word/wakewords/) — the default; alias names resolve
+# Bundled "hey synapse" model (speech/wake_word/wakewords/) — the default; alias names resolve
 # to it, not to an openWakeWord built-in.
-_BUNDLED_MODEL_NAME = "hey_hermes"
-_BUNDLED_MODEL_ALIASES = frozenset({"", "hey_hermes", "hey hermes", "hermes"})
+_BUNDLED_MODEL_NAME = "hey_synapse"
+_BUNDLED_MODEL_ALIASES = frozenset({"", "hey_synapse", "hey synapse", "synapse"})
 
 
 def _bundled_wakeword_path() -> str:
-    """Path to the shipped hey_hermes.tflite — pyopen-wakeword runs TFLite only."""
+    """Path to the shipped hey_synapse.tflite — pyopen-wakeword runs TFLite only."""
     return os.path.join(os.path.dirname(__file__), "wakewords", f"{_BUNDLED_MODEL_NAME}.tflite")
 
 
@@ -96,7 +96,7 @@ def load_wake_word_config() -> dict[str, Any]:
     """Return the ``wake_word`` config section, shape-guarded to a dict."""
     cfg = None
     with suppress(Exception):
-        from hermes_cli.config import load_config
+        from synapse_cli.config import load_config
         cfg = load_config().get("wake_word")
     return cfg if isinstance(cfg, dict) else {}
 
@@ -142,13 +142,13 @@ def _confirmation_frames(cfg: dict[str, Any]) -> int:
 
 def wake_phrase(cfg: Optional[dict[str, Any]] = None) -> str:
     """Human-facing wake phrase label. The open-vocabulary sherpa engine spots the agent's own
-    phrase (``hey <name>`` by default, not the merged config's "hey hermes"), so that is what it
+    phrase (``hey <name>`` by default, not the merged config's "hey synapse"), so that is what it
     advertises; the fixed-model engines keep the configured label."""
     cfg = cfg if cfg is not None else load_wake_word_config()
     if str(_get(cfg, "provider")).strip().lower() == "sherpa":
         from speech.wake_word.phrases import own_wake_phrase
         return own_wake_phrase()
-    return str(_get(cfg, "phrase")) or "hey hermes"
+    return str(_get(cfg, "phrase")) or "hey synapse"
 
 
 def resolve_capture_mode(cfg: Optional[dict[str, Any]] = None, *, prefer_client: bool = False,
@@ -257,7 +257,7 @@ def _resample_audio_frame(np, frame, output_length: int):
 def silent_audio_hint(details: dict[str, Any]) -> str:
     """Platform-specific remediation for an armed stream delivering silence."""
     if sys.platform == "darwin":
-        return ("Microphone delivers only silence. Grant the Hermes backend "
+        return ("Microphone delivers only silence. Grant the Synapse backend "
                 "microphone access in System Settings > Privacy & Security > "
                 "Microphone, then toggle the wake word.")
     fix = ("Set wake_word.input_device to a different PortAudio input device"
@@ -379,7 +379,7 @@ def check_wake_word_requirements(cfg: Optional[dict[str, Any]] = None, *,
         missing = " and ".join(
             name for name, ok in (("speech-to-text", stt_ok), ("text-to-speech", tts_ok)) if not ok
         )
-        hint = (f"Wake word needs {missing} configured — run `hermes tools` "
+        hint = (f"Wake word needs {missing} configured — run `synapse tools` "
                 f"(Voice section) or see the voice-mode docs.")
 
     capture_mode = resolve_capture_mode(cfg)
@@ -749,7 +749,7 @@ class WakeWordDetector:
                 self.on_failure(self)
 
 
-# ── Process-wide singleton (mirrors hermes_cli.voice's continuous API) ──
+# ── Process-wide singleton (mirrors synapse_cli.voice's continuous API) ──
 
 _detector: Optional[WakeWordDetector] = None
 _detector_owner: object | None = None
@@ -758,8 +758,8 @@ _detector_lock = threading.Lock()
 
 
 def _lock_path() -> Path:
-    from hermes_constants import get_default_hermes_root
-    return get_default_hermes_root() / "runtime" / "wake-word.lock"
+    from synapse_constants import get_default_synapse_root
+    return get_default_synapse_root() / "runtime" / "wake-word.lock"
 
 
 def _flock(handle, acquire: bool) -> None:

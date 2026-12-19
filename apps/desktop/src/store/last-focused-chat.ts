@@ -1,6 +1,6 @@
 import { activeConnectionScopeSuffix } from '@/lib/connection-scoped'
 import { readJson, storedString, writeJson } from '@/lib/storage'
-import type { SessionInfo } from '@/types/hermes'
+import type { SessionInfo } from '@/types/synapse'
 
 import { sessionMatchesStoredId, sessionOwnerRouteFromRow } from './session'
 import type { SessionOwnerRoute } from './session-request-router'
@@ -16,7 +16,7 @@ import type { SessionOwnerRoute } from './session-request-router'
 // an active-profile-only rule). Untagged rows have no owner route to resume
 // through, so they are never written here; their profile's own key covers them.
 // Scoped by the window's connection like the per-profile keys (#77318).
-const LAST_FOCUSED_CHAT_KEY = 'hermes.desktop.lastFocusedChat'
+const LAST_FOCUSED_CHAT_KEY = 'synapse.desktop.lastFocusedChat'
 
 export interface FocusedChat {
   id: string

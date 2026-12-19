@@ -45,11 +45,11 @@ const UPDATE_AVAILABLE_CHECK = {
   install_method: 'git',
   message: '3 updates available.',
   update_available: true,
-  update_command: 'hermes update'
+  update_command: 'synapse update'
 }
 
 async function installBackendUpdateRoutes(page: Page, state: MockUpdateState): Promise<void> {
-  await page.route('**/api/hermes/update/check*', route => {
+  await page.route('**/api/synapse/update/check*', route => {
     const checkBase = state.checkVersion
       ? { ...UPDATE_AVAILABLE_CHECK, current_version: state.checkVersion }
       : UPDATE_AVAILABLE_CHECK
@@ -63,7 +63,7 @@ async function installBackendUpdateRoutes(page: Page, state: MockUpdateState): P
     })
   })
 
-  await page.route('**/api/hermes/update/active-work*', route => {
+  await page.route('**/api/synapse/update/active-work*', route => {
     if (state.activeWorkError) {
       return route.fulfill({
         body: JSON.stringify({ detail: state.activeWorkError }),
@@ -79,7 +79,7 @@ async function installBackendUpdateRoutes(page: Page, state: MockUpdateState): P
     })
   })
 
-  await page.route('**/api/hermes/update/cancel*', route => {
+  await page.route('**/api/synapse/update/cancel*', route => {
     state.cancelCalls += 1
     state.running = false
     state.waitingForIdle = false
@@ -93,7 +93,7 @@ async function installBackendUpdateRoutes(page: Page, state: MockUpdateState): P
   })
 
   await page.route(
-    url => url.pathname === '/api/hermes/update',
+    url => url.pathname === '/api/synapse/update',
     async route => {
     if (route.request().method() !== 'POST') {
       return route.continue()
@@ -116,7 +116,7 @@ async function installBackendUpdateRoutes(page: Page, state: MockUpdateState): P
       state.completed = true
 
       return route.fulfill({
-        body: JSON.stringify({ action_id: 'act-e2e-wait', forced: true, name: 'hermes-update', ok: true, pid: 4242 }),
+        body: JSON.stringify({ action_id: 'act-e2e-wait', forced: true, name: 'synapse-update', ok: true, pid: 4242 }),
         contentType: 'application/json',
         status: 200
       })
@@ -129,13 +129,13 @@ async function installBackendUpdateRoutes(page: Page, state: MockUpdateState): P
     state.completed = false
 
     return route.fulfill({
-      body: JSON.stringify({ action_id: 'act-e2e-wait', forced: false, name: 'hermes-update', ok: true, pid: 4242 }),
+      body: JSON.stringify({ action_id: 'act-e2e-wait', forced: false, name: 'synapse-update', ok: true, pid: 4242 }),
       contentType: 'application/json',
       status: 200
     })
   })
 
-  await page.route('**/api/actions/hermes-update/status*', route => {
+  await page.route('**/api/actions/synapse-update/status*', route => {
     if (state.running) {
       return route.fulfill({
         body: JSON.stringify({
@@ -144,10 +144,10 @@ async function installBackendUpdateRoutes(page: Page, state: MockUpdateState): P
           can_cancel: state.canCancel,
           exit_code: null,
           lines: [
-            '=== hermes-update started 2026-12-06 00:00:00 act-e2e-wait ===',
+            '=== synapse-update started 2026-12-06 00:00:00 act-e2e-wait ===',
             `  ⏳ still waiting for idle — ${state.waitRemainingS}s left of this wait`
           ],
-          name: 'hermes-update',
+          name: 'synapse-update',
           pid: 4242,
           running: true,
           wait_remaining_s: state.waitRemainingS,
@@ -164,7 +164,7 @@ async function installBackendUpdateRoutes(page: Page, state: MockUpdateState): P
         can_cancel: false,
         exit_code: state.completed ? 0 : null,
         lines: state.completed ? ['✓ Update complete!'] : [],
-        name: 'hermes-update',
+        name: 'synapse-update',
         pid: null,
         running: false,
         waiting_for_idle: false
@@ -185,12 +185,12 @@ async function openAbout(page: Page): Promise<void> {
 test('Portal Webapp backend update wait flow: pre-flight, waiting, open chat, tray/reload rejoin, cancel, force', async () => {
   await withWebapp('backend-update-wait', async (sandbox, provider, browser) => {
     seedUiPreferences(
-      sandbox.hermesHome,
+      sandbox.synapseHome,
       {
         ...DISCOVERY_SPLASHES_SEEN,
-        'hermes.desktop.guidance.v1': JSON.stringify(GUIDANCE_SEEN),
-        'hermes-desktop-mode-v1': 'dark',
-        'hermes-desktop-tips-enabled-v1': 'false'
+        'synapse.desktop.guidance.v1': JSON.stringify(GUIDANCE_SEEN),
+        'synapse-desktop-mode-v1': 'dark',
+        'synapse-desktop-tips-enabled-v1': 'false'
       },
       { overwrite: true }
     )
@@ -335,12 +335,12 @@ test('Portal Webapp backend update wait flow: pre-flight, waiting, open chat, tr
 test('Portal Webapp backend update waiting pill stays visible when /api/status reports version "unknown"', async () => {
   await withWebapp('backend-update-wait-unknown-ver', async (sandbox, _provider, browser) => {
     seedUiPreferences(
-      sandbox.hermesHome,
+      sandbox.synapseHome,
       {
         ...DISCOVERY_SPLASHES_SEEN,
-        'hermes.desktop.guidance.v1': JSON.stringify(GUIDANCE_SEEN),
-        'hermes-desktop-mode-v1': 'dark',
-        'hermes-desktop-tips-enabled-v1': 'false'
+        'synapse.desktop.guidance.v1': JSON.stringify(GUIDANCE_SEEN),
+        'synapse-desktop-mode-v1': 'dark',
+        'synapse-desktop-tips-enabled-v1': 'false'
       },
       { overwrite: true }
     )
@@ -422,7 +422,7 @@ test('Portal Webapp backend update waiting pill stays visible when /api/status r
       await dialog.getByRole('button', { name: 'Continue in background' }).click()
       await expect(page.getByRole('dialog')).toHaveCount(0, { timeout: 15_000 })
 
-      // 1) Falls back to /api/hermes/update/check current_version while /api/status says "unknown"
+      // 1) Falls back to /api/synapse/update/check current_version while /api/status says "unknown"
       //    (ahead of the /api/health version, which is known too).
       const waitingPill = page.getByRole('button', { name: /backend .*waiting · 1/i })
       await expect(waitingPill).toBeVisible({ timeout: 15_000 })
@@ -432,7 +432,7 @@ test('Portal Webapp backend update waiting pill stays visible when /api/status r
       await dialog.getByRole('button', { name: 'Continue in background' }).click()
       await expect(page.getByRole('dialog')).toHaveCount(0, { timeout: 15_000 })
 
-      // 2) Reload rejoin when BOTH /api/status and /api/hermes/update/check report "unknown":
+      // 2) Reload rejoin when BOTH /api/status and /api/synapse/update/check report "unknown":
       //    the pill falls back to the gateway's running version from /api/health.
       state.checkVersion = 'unknown'
       await page.reload()
@@ -618,12 +618,12 @@ async function assertBoxContainedInDialog(
 test('long active chat titles truncate without pushing Open chat buttons past dialog bounds (Portal & Classic)', async () => {
   await withWebapp('backend-update-wait-overflow', async (sandbox, provider, browser) => {
     seedUiPreferences(
-      sandbox.hermesHome,
+      sandbox.synapseHome,
       {
         ...DISCOVERY_SPLASHES_SEEN,
-        'hermes.desktop.guidance.v1': JSON.stringify(GUIDANCE_SEEN),
-        'hermes-desktop-mode-v1': 'dark',
-        'hermes-desktop-tips-enabled-v1': 'false'
+        'synapse.desktop.guidance.v1': JSON.stringify(GUIDANCE_SEEN),
+        'synapse-desktop-mode-v1': 'dark',
+        'synapse-desktop-tips-enabled-v1': 'false'
       },
       { overwrite: true }
     )

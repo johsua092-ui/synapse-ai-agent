@@ -7,13 +7,13 @@ description: 'One post in, every platform out. Fixes and rewrites your draft for
   stays in frame; when two people talk, the choice is a split screen, a cut to whoever is talking or the whole wide
   shot. Burns captions from an .srt or .vtt file inside the platform''s safe area. Checks every file against the
   platform''s published limits and repairs failures before a file is marked ready. /postkitty doctor checks the
-  setup, and the hermes postkitty terminal command runs the same steps from a script. Covers Instagram, TikTok,
+  setup, and the synapse postkitty terminal command runs the same steps from a script. Covers Instagram, TikTok,
   YouTube Shorts, X, LinkedIn, Threads, Bluesky and Facebook. Runs locally with ffmpeg and OpenCV; no API keys.'
 maintainer: mertkayacs
 tier: community
 category: tools
 version: "1.0.1"
-requires_hermes: ">=0.22.7"
+requires_synapse: ">=0.22.7"
 docs_url: https://postkitty.mertkayacs.com
 image: https://raw.githubusercontent.com/mertkayacs/postkitty/06a80a50a445cc8eaf223cb334eb3fd28fc2ba22/docs/banner.png
 screenshots:

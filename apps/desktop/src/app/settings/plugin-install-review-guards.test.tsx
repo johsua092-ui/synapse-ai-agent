@@ -1,4 +1,4 @@
-import { JsonRpcGatewayError } from '@hermes/shared'
+import { JsonRpcGatewayError } from '@synapse/shared'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
@@ -23,7 +23,7 @@ vi.mock('@/lib/plugin-catalog', async importOriginal => ({
   ...(await importOriginal<Record<string, unknown>>()),
   lookupPluginCatalogEntry
 }))
-vi.mock('@/hermes', async importOriginal => ({
+vi.mock('@/synapse', async importOriginal => ({
   ...(await importOriginal<Record<string, unknown>>()),
   getProfiles: async () => ({ profiles: [] })
 }))
@@ -46,7 +46,7 @@ const REPO = 'https://github.com/example/pkg'
 
 const ADMISSION_REFUSAL =
   'invalid params for plugins.manage: inspected_sha: Extra inputs are not permitted — the client and the ' +
-  'Hermes backend are out of sync (different versions); run `hermes update` and restart both'
+  'Synapse backend are out of sync (different versions); run `synapse update` and restart both'
 
 const callsFor = (action: string) =>
   requestGateway.mock.calls.filter(([method, params]) => method === 'plugins.manage' && params?.action === action)
@@ -75,7 +75,7 @@ afterEach(() => {
   cleanup()
   closePluginInstallRequest()
   vi.unstubAllGlobals()
-  delete window.document.documentElement.dataset.hermesDesktopHost
+  delete window.document.documentElement.dataset.synapseDesktopHost
 })
 
 describe('a backend that predates inspected_sha', () => {
@@ -101,7 +101,7 @@ describe('a backend that predates inspected_sha', () => {
     })
 
   it('explains the missing guarantee and installs nothing until the user confirms', async () => {
-    window.document.documentElement.dataset.hermesDesktopHost = 'browser'
+    window.document.documentElement.dataset.synapseDesktopHost = 'browser'
     olderBackend()
 
     renderModal()
@@ -124,7 +124,7 @@ describe('a backend that predates inspected_sha', () => {
   })
 
   it('Cancel leaves nothing installed', async () => {
-    window.document.documentElement.dataset.hermesDesktopHost = 'browser'
+    window.document.documentElement.dataset.synapseDesktopHost = 'browser'
     olderBackend()
 
     renderModal()
@@ -173,7 +173,7 @@ describe('native Desktop on a remote backend: the desktop half cannot follow the
       })
       .mockResolvedValue({ ok: true, pluginName: 'pkg' })
 
-    vi.stubGlobal('hermesDesktop', { installDesktopPlugin, probePluginRepo })
+    vi.stubGlobal('synapseDesktop', { installDesktopPlugin, probePluginRepo })
 
     renderModal()
     act(() => openPluginInstallRequest({ repo: REPO }))
@@ -228,7 +228,7 @@ describe('a catalog pick is held to the pin the dialog showed', () => {
   const openCatalog = () => act(() => openPluginInstallRequest({ catalogName: 'pkg', repo: REPO, sha: V1 }))
 
   it('browser-hosted: the commit the backend read at the catalog pin', async () => {
-    window.document.documentElement.dataset.hermesDesktopHost = 'browser'
+    window.document.documentElement.dataset.synapseDesktopHost = 'browser'
     catalogBackend()
 
     renderModal()
@@ -243,7 +243,7 @@ describe('a catalog pick is held to the pin the dialog showed', () => {
   it("native Desktop: the reviewed pin, never the branch tip Electron's probe read", async () => {
     catalogBackend()
     const probePluginRepo = vi.fn(async () => ({ ok: true, agent: true, desktop: false, sha: V2, warnings: [] }))
-    vi.stubGlobal('hermesDesktop', { probePluginRepo })
+    vi.stubGlobal('synapseDesktop', { probePluginRepo })
 
     renderModal()
     openCatalog()
@@ -259,7 +259,7 @@ describe('a catalog pick is held to the pin the dialog showed', () => {
     catalogBackend(() => pin.current)
     lookupPluginCatalogEntry.mockImplementation(async () => ({ ok: true, entry: { name: 'pkg', sha: pin.current } }))
     const probePluginRepo = vi.fn(async () => ({ ok: true, agent: true, desktop: false, sha: V2, warnings: [] }))
-    vi.stubGlobal('hermesDesktop', { probePluginRepo })
+    vi.stubGlobal('synapseDesktop', { probePluginRepo })
 
     renderModal()
     openCatalog()
@@ -286,7 +286,7 @@ describe('a catalog pick is held to the pin the dialog showed', () => {
         })
     )
     const probePluginRepo = vi.fn(async () => ({ ok: true, agent: true, desktop: false, sha: V2, warnings: [] }))
-    vi.stubGlobal('hermesDesktop', { probePluginRepo })
+    vi.stubGlobal('synapseDesktop', { probePluginRepo })
 
     renderModal()
     openCatalog()

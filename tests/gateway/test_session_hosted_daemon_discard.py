@@ -35,7 +35,7 @@ def test_room_unknown_discard_releases_only_its_followers(tmp_path):
     # opt-out (`multiplex_profiles: false` is retired and rewritten to true at boot).
     (target / 'config.yaml').write_text(json.dumps(json.loads((home / 'config.yaml').read_text())
                                                    | {'gateway': {'standalone': True}}))
-    env = child_env() | dict(HOME=str(user), USERPROFILE=str(user), HERMES_HOME=str(home),
+    env = child_env() | dict(HOME=str(user), USERPROFILE=str(user), SYNAPSE_HOME=str(home),
         PYTHONPATH=str(root), OPENAI_API_KEY='loopback-only', OPENAI_BASE_URL=base, PYTHONUNBUFFERED='1')
     members = [{'member_id': 'one', 'profile': 'default', 'handle': 'one'},
                {'member_id': 'two', 'profile': 'two', 'handle': 'two'}]
@@ -106,10 +106,10 @@ def test_room_unknown_discard_releases_only_its_followers(tmp_path):
             assert snapshot['counts'].get('cancelled') == 1, snapshot
             assert len(model.requests) == 3, model.requests
     try:
-        with daemon(root, target, env | {'HERMES_HOME': str(target)}, barrier=False), daemon(root, home, env, barrier=False) as (proc, desc):
+        with daemon(root, target, env | {'SYNAPSE_HOME': str(target)}, barrier=False), daemon(root, home, env, barrier=False) as (proc, desc):
             asyncio.run(first(proc, desc))
         model.release.set()
-        with daemon(root, target, env | {'HERMES_HOME': str(target)}, barrier=False), daemon(root, home, env, barrier=False) as (_, desc):
+        with daemon(root, target, env | {'SYNAPSE_HOME': str(target)}, barrier=False), daemon(root, home, env, barrier=False) as (_, desc):
             asyncio.run(recovered(desc))
     finally:
         model.release.set()

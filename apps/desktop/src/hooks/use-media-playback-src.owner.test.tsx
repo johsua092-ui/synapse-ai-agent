@@ -1,4 +1,4 @@
-import { LOCAL_CONNECTION_ID } from '@hermes/shared'
+import { LOCAL_CONNECTION_ID } from '@synapse/shared'
 import { renderHook, waitFor } from '@testing-library/react'
 import { atom } from 'nanostores'
 import type { ReactNode } from 'react'
@@ -18,7 +18,7 @@ const win = window
 afterEach(() => {
   setSessionOwnerResolver(null)
   clearWebappSession()
-  Reflect.deleteProperty(win, 'hermesDesktop')
+  Reflect.deleteProperty(win, 'synapseDesktop')
   setApiRequestConnection(null)
   setApiRequestProfile(null)
   $connection.set(null)
@@ -63,27 +63,27 @@ it.each([
 it.each([
   {
     connection: { connectionId: LOCAL_CONNECTION_ID, mode: 'local', profile: 'default' },
-    expected: 'hermes-media://remote/%2Fhome%2Fuser%2Fclip.mp4?connectionId=vps&profile=research',
+    expected: 'synapse-media://remote/%2Fhome%2Fuser%2Fclip.mp4?connectionId=vps&profile=research',
     name: 'remote tile while foreground is local',
     path: '/home/user/clip.mp4',
     scope: { ...MAIN_COMPOSER_SCOPE, connectionId: 'vps', profile: 'research', target: 'tile:remote' as const }
   },
   {
     connection: { connectionId: 'vps', mode: 'remote', profile: 'default' },
-    expected: 'hermes-media://remote/%2Ftmp%2Fclip.mp4?connectionId=local&profile=default',
+    expected: 'synapse-media://remote/%2Ftmp%2Fclip.mp4?connectionId=local&profile=default',
     name: 'local tile while foreground is remote',
     path: '/tmp/clip.mp4',
     scope: { ...MAIN_COMPOSER_SCOPE, connectionId: LOCAL_CONNECTION_ID, profile: 'default', target: 'tile:local' as const }
   },
   {
     connection: { connectionId: 'vps', mode: 'remote', profile: 'default' },
-    expected: 'hermes-media://remote/%2Fhome%2Fuser%2Fclip.mp4?connectionId=vps&profile=research',
+    expected: 'synapse-media://remote/%2Fhome%2Fuser%2Fclip.mp4?connectionId=vps&profile=research',
     name: 'non-foreground remote profile tile',
     path: '/home/user/clip.mp4',
     scope: { ...MAIN_COMPOSER_SCOPE, connectionId: 'vps', profile: 'research', target: 'tile:profile' as const }
   }
 ])('Electron transcript video routes by scope owner: $name', async ({ connection, expected, path, scope }) => {
-  Object.assign(win, { hermesDesktop: {} })
+  Object.assign(win, { synapseDesktop: {} })
   $connection.set(connection as never)
 
   const wrapper = ({ children }: { children: ReactNode }) => (
@@ -97,7 +97,7 @@ it.each([
 })
 
 it('routes an Electron local tile through its owner backend on an untagged remote primary with a known local session', async () => {
-  Object.assign(win, { hermesDesktop: {} })
+  Object.assign(win, { synapseDesktop: {} })
   $connection.set({ authMode: 'oauth', mode: 'remote', profile: 'default' } as never)
   setSessionOwnerResolver(id => (id === 'sess-local' ? { connectionId: LOCAL_CONNECTION_ID, profile: 'laptop' } : null))
 
@@ -118,5 +118,5 @@ it('routes an Electron local tile through its owner backend on an untagged remot
   const { result } = renderHook(() => useMediaPlaybackSrc('/tmp/clip.mp4'), { wrapper })
 
   await waitFor(() => expect(result.current.src).not.toBe(''))
-  expect(result.current.src).toBe('hermes-media://remote/%2Ftmp%2Fclip.mp4?connectionId=local&profile=laptop')
+  expect(result.current.src).toBe('synapse-media://remote/%2Ftmp%2Fclip.mp4?connectionId=local&profile=laptop')
 })

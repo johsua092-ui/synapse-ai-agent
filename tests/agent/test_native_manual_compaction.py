@@ -88,8 +88,8 @@ def _make_agent(
 
 def _sample_messages() -> list[dict[str, Any]]:
     return [
-        {"role": "user", "content": "Remember canary code DELTA-42 and inspect hermes_state.py."},
-        {"role": "assistant", "content": "Inspecting hermes_state.py now."},
+        {"role": "user", "content": "Remember canary code DELTA-42 and inspect synapse_state.py."},
+        {"role": "assistant", "content": "Inspecting synapse_state.py now."},
         {"role": "user", "content": "Check WAL checkpoints too — canary SECOND-ASK-99."},
         {"role": "assistant", "content": "Checked WAL checkpoints."},
     ]

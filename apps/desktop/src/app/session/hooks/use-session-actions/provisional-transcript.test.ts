@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 
-import type { SessionMessagesResponse } from '@/hermes'
+import type { SessionMessagesResponse } from '@/synapse'
 import { $messages, setMessages } from '@/store/session'
 
 import { paintEarlyRead, provisionalTranscriptPaint } from './provisional-transcript'

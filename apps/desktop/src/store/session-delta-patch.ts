@@ -1,4 +1,4 @@
-import { getSession, type ProfileScope, type SessionInfo } from '@/hermes'
+import { getSession, type ProfileScope, type SessionInfo } from '@/synapse'
 import { sameCronSignature } from '@/lib/session-signatures'
 import { isMessagingSource, normalizeSessionSource } from '@/lib/session-source'
 import {

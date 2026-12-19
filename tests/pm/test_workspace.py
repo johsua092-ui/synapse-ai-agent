@@ -61,7 +61,7 @@ def test_missing_explicit_seed_cannot_silently_resolve_new_versions(layout):
 
 
 def test_plugin_workspace_trusts_core_lock_instead_of_rechecking_release_age(layout, locked_project):  # health: allow F811 -- pytest injects the imported locked_project fixture by parameter name
-    """Release age is checked when Hermes locks, never on the user's machine (#135589).
+    """Release age is checked when Synapse locks, never on the user's machine (#135589).
 
     The generated root carries no ``exclude-newer`` (a mirror without upload times makes
     uv reject every file it cannot date) and adds no constraints of its own: core's ranges
@@ -291,7 +291,7 @@ def test_base_self_reference_gated_on_a_selected_extra_keeps_its_extra(layout):
 
 
 def test_virtual_plugin_self_reference_installs_its_own_extra_after_the_rename(layout):
-    """A virtual member is renamed ``hermes-plugin-<key>``; its ``own-name[extra]`` reference
+    """A virtual member is renamed ``synapse-plugin-<key>``; its ``own-name[extra]`` reference
     must follow, or uv resolves the declared name as some other package from the index and
     the extra the plugin asked for is never installed."""
     import tomllib
@@ -328,7 +328,7 @@ def test_virtual_plugin_self_references_follow_the_rename_everywhere(layout):
     member = ws._workspace_member(plugin, tmp / "virtual", identity=plugin)
     document = tomllib.loads((member / "pyproject.toml").read_text())
     name = document["project"]["name"]
-    assert name.startswith("hermes-plugin-member-")
+    assert name.startswith("synapse-plugin-member-")
     assert document["project"]["dependencies"] == ["member-dep==1.0", f"{name}[a]"]
     assert document["project"]["optional-dependencies"] == {
         "a": [f"{name}[b] ; python_version >= '3'"], "b": ["chosen-dep==1.0"]}
@@ -349,7 +349,7 @@ def test_profiles_sharing_metadata_only_plugins_lock_one_member_each(layout):
         weixin.mkdir()
         (qqbot / "plugin.yaml").write_text("name: qqbot\n")
         (qqbot / "pyproject.toml").write_text(
-            '[project]\nname="hermes-qqbot"\nversion="2.0.0"\nreadme="README.md"\nrequires-python=">=3.11"\n'
+            '[project]\nname="synapse-qqbot"\nversion="2.0.0"\nreadme="README.md"\nrequires-python=">=3.11"\n'
             'dependencies=["member-dep==1.0"]\n[project.optional-dependencies]\nsilk=["other-dep==1.0"]\n')
         (qqbot / "README.md").write_text(f"profile {index}\n")
         (qqbot / "adapter.py").write_text(f"PROFILE = {index}\n")
@@ -367,13 +367,13 @@ def test_profiles_sharing_metadata_only_plugins_lock_one_member_each(layout):
     assert [path.name for path in snapshot.iterdir()] == ["pyproject.toml"]
     locked = {p["name"] for p in tomllib.loads((root / "uv.lock").read_text())["package"]}
     assert {"member-dep", "chosen-dep", "other-dep"} <= locked
-    assert sum(name.startswith("hermes-plugin-") for name in locked) == 2
+    assert sum(name.startswith("synapse-plugin-") for name in locked) == 2
 
 
 def test_manifest_only_plugins_differing_only_in_separators_lock_as_one_member(layout):
     """``acme-tools`` in one profile and ``acme_tools`` in another, with the same requirements: uv
     reads both member names as one PEP 503 name, so they must be one member, not two that
-    collide (``Two workspace members are both named hermes-plugin-acme-tools-…``)."""
+    collide (``Two workspace members are both named synapse-plugin-acme-tools-…``)."""
     import tomllib
 
     from tests.pm._fixtures import _wheel
@@ -395,7 +395,7 @@ def test_manifest_only_plugins_differing_only_in_separators_lock_as_one_member(l
     assert len(members) == 1, members
     locked = {p["name"] for p in tomllib.loads((root / "uv.lock").read_text())["package"]}
     assert "vendorlib" in locked
-    assert sum(name.startswith("hermes-plugin-acme-tools-") for name in locked) == 1, locked
+    assert sum(name.startswith("synapse-plugin-acme-tools-") for name in locked) == 1, locked
     assert ws.members_stamp(plugins) == ws.members_stamp(plugins[:1])
 
 
@@ -407,7 +407,7 @@ def test_classify_network_failure_stays_generic():
 
 
 def test_core_only_generation_carries_no_release_age_cutoff(layout):
-    """A core-only install (hermes update) is a frozen sync: the cutoff there only gates the build
+    """A core-only install (synapse update) is a frozen sync: the cutoff there only gates the build
     tools uv fetches, and a mirror without upload times rejects every one of them (#135589)."""
     tmp, core, _, _ = layout
     manifest = core / "pyproject.toml"
@@ -423,8 +423,8 @@ def test_undated_index_failure_names_the_index_not_a_conflict():
     from pm.workspace import ResolutionConflict, classify_uv_failure
 
     seeded = ("  x No solution found when resolving dependencies:\n"
-              "  Because resvg-py==0.4.0 has no publish time and hermes-agent depends on resvg-py==0.4.0, "
-              "we can conclude that hermes-agent's requirements are unsatisfiable.")
+              "  Because resvg-py==0.4.0 has no publish time and synapse-agent depends on resvg-py==0.4.0, "
+              "we can conclude that synapse-agent's requirements are unsatisfiable.")
     cold = ("warning: cffi-2.0.0.tar.gz is missing an upload date, but user provided: 2026-09-25T00:00:00Z\n"
             "  x No solution found when resolving dependencies:\n"
             "  Because there are no versions of cffi and you require cffi>=2.0.0, we can conclude that "
@@ -479,7 +479,7 @@ def test_staging_root_and_env_are_honored_without_live_mutation(layout, monkeypa
 
 
 def test_selected_plugin_extra_naming_core_installs_the_workspace_core(layout):
-    """A plugin extra pinning core (``hermes-agent[x] @ git+…``) resolves to this checkout.
+    """A plugin extra pinning core (``synapse-agent[x] @ git+…``) resolves to this checkout.
 
     The generated root IS core, so uv refuses any member requirement naming it without a
     ``{ workspace = true }`` source ("is included as a workspace member, but is missing an
@@ -492,7 +492,7 @@ def test_selected_plugin_extra_naming_core_installs_the_workspace_core(layout):
     (plugin / "pyproject.toml").write_text(
         '[project]\nname="core-pinning-plugin"\nversion="1"\nrequires-python=">=3.11"\n'
         'dependencies=["member-dep==1.0"]\n[project.optional-dependencies]\n'
-        'chosen=["Construction_Root[other] @ git+https://example.invalid/hermes-agent'
+        'chosen=["Construction_Root[other] @ git+https://example.invalid/synapse-agent'
         '@0000000000000000000000000000000000000000"]\n[tool.uv]\npackage=false\n', encoding="utf-8")
     environment = managed_environment(tmp / "env")
     ws.lock_and_sync([plugin], ["chosen"], root=tmp / "workspace", source=core, seed_lock=None,

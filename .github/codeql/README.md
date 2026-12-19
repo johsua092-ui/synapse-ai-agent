@@ -5,8 +5,8 @@ honest. The workflow is `.github/workflows/codeql.yml`.
 
 | Path | What it is |
 |---|---|
-| `queries/hermes-python/` | Local queries that replace noisy stock ones, each with a help file |
-| `extensions/hermes-path-validators/` | Model pack: tells CodeQL which functions validate a path |
+| `queries/synapse-python/` | Local queries that replace noisy stock ones, each with a help file |
+| `extensions/synapse-path-validators/` | Model pack: tells CodeQL which functions validate a path |
 | `suites/` | Extra stock queries selected by id, per language |
 | `canaries/` | Code that is wrong on purpose, to test that the scan still catches it |
 | `trusted-functions.json` | Hashes of the functions the queries trust by name |

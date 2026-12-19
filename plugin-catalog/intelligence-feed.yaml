@@ -1,7 +1,7 @@
 name: intelligence-feed
 repo: https://github.com/bit-RGB/briefnest
 sha: 833d0dfecabc7f8b9a6be6799a4b1696abce205c
-description: "BriefNest (讯集), a multi-channel news dashboard for Hermes Desktop with search, bookmarks, GitHub Trending, and webpage previews. Disclosure — BriefNest fetches headlines over HTTPS from configured third-party sites, including Weibo's hot-search endpoint with a browser-like User-Agent and Referer, and fetches GitHub Trending. It stores article metadata and bookmarks in a local SQLite database. On supported local Windows setups it can start a dedicated Edge process for article previews; page images and keyboard/pointer input pass through the local plugin backend, and that browser's login data persists in a dedicated local profile until cleared. It does not import the user's ordinary browser profile. SDK sandboxed previews and external links are also available."
+description: "BriefNest (讯集), a multi-channel news dashboard for Synapse Desktop with search, bookmarks, GitHub Trending, and webpage previews. Disclosure — BriefNest fetches headlines over HTTPS from configured third-party sites, including Weibo's hot-search endpoint with a browser-like User-Agent and Referer, and fetches GitHub Trending. It stores article metadata and bookmarks in a local SQLite database. On supported local Windows setups it can start a dedicated Edge process for article previews; page images and keyboard/pointer input pass through the local plugin backend, and that browser's login data persists in a dedicated local profile until cleared. It does not import the user's ordinary browser profile. SDK sandboxed previews and external links are also available."
 maintainer: bit-RGB
 tier: community
 category: desktop

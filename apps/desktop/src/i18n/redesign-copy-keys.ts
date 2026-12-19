@@ -1,11 +1,11 @@
 /**
  * Every redesigned-shell copy module's resolver (`./redesign-copy`), so the key export
  * (`scripts/i18n-keys.mjs`) can list their keys under `redesign.<namespace>.*` beside the catalog's
- * for `hermes plugins validate`. A new `redesignCopy(...)` module belongs here too; the module
+ * for `synapse plugins validate`. A new `redesignCopy(...)` module belongs here too; the module
  * itself works with packs either way, this list only feeds the validator.
  */
 
-import { isRecord } from '@hermes/shared/i18n'
+import { isRecord } from '@synapse/shared/i18n'
 
 import { agentSettingsCopy } from '@/app/agent-settings/copy'
 import { agentDirectoryCopy } from '@/app/agent-settings/directory-copy'

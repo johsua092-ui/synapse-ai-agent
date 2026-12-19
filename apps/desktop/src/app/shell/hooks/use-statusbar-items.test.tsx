@@ -1,4 +1,4 @@
-import type { ModelOptionsResult, PlanUsage } from '@hermes/shared'
+import type { ModelOptionsResult, PlanUsage } from '@synapse/shared'
 import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react'
 import type { WritableAtom } from 'nanostores'
 import { isValidElement, type ReactNode } from 'react'
@@ -45,7 +45,7 @@ import {
   $updateStatus,
   resetUpdateApplyState
 } from '@/store/updates'
-import type { ContextBreakdown, FreeTierStatus, StatusResponse, UsageStats } from '@/types/hermes'
+import type { ContextBreakdown, FreeTierStatus, StatusResponse, UsageStats } from '@/types/synapse'
 
 import { useStatusbarItems } from './use-statusbar-items'
 
@@ -171,7 +171,7 @@ describe('statusbar update channel vocabulary', () => {
       $desktopVersion.set({
         appVersion: '0.21.6',
         electronVersion: '37',
-        hermesRoot: '/h',
+        synapseRoot: '/h',
         nodeVersion: '22',
         platform: 'linux'
       })
@@ -195,7 +195,7 @@ describe('statusbar update channel vocabulary', () => {
       $desktopVersion.set({
         appVersion: '0.21.7',
         electronVersion: '37',
-        hermesRoot: '/h',
+        synapseRoot: '/h',
         nodeVersion: '22',
         platform: 'linux'
       })
@@ -303,11 +303,11 @@ describe('statusbar workspace menu — rows on the gateway in front', () => {
 
   afterEach(() => {
     $projectTree.set([])
-    delete window.document.documentElement.dataset.hermesDesktopHost
+    delete window.document.documentElement.dataset.synapseDesktopHost
   })
 
   it('offers projects and Change working directory for a row tagged with the gateway in front', () => {
-    window.document.documentElement.dataset.hermesDesktopHost = 'browser'
+    window.document.documentElement.dataset.synapseDesktopHost = 'browser'
     $connection.set({ connectionId: 'local', mode: 'remote' } as never)
     $sessions.set([{ connection_id: 'local', cwd: '/srv/atlas', id: 'existing' }] as never)
 
@@ -320,7 +320,7 @@ describe('statusbar workspace menu — rows on the gateway in front', () => {
     expect(workspaceMenuIds()).not.toContain('change-workspace-path')
 
     // Electron: This device foregrounded beside a remote primary tags its rows `local`.
-    delete window.document.documentElement.dataset.hermesDesktopHost
+    delete window.document.documentElement.dataset.synapseDesktopHost
     $connection.set({ connectionId: 'local', mode: 'local' } as never)
     $sessions.set([{ connection_id: 'local', cwd: '/srv/atlas', id: 'existing' }] as never)
     expect(projectIds()).toEqual(['workspace-project:proj-1'])
@@ -680,7 +680,7 @@ describe('backend statusbar pill when /api/status reports an unknown version', (
         appVersion: '0.23.6',
         backendVersion: 'git.f035e45',
         electronVersion: '40',
-        hermesRoot: '/h',
+        synapseRoot: '/h',
         nodeVersion: '26',
         platform: 'linux'
       })
@@ -733,7 +733,7 @@ describe('backend statusbar pill when /api/status reports an unknown version', (
         appVersion: '0.23.6',
         backendVersion: '0.23.6+10',
         electronVersion: '40',
-        hermesRoot: '/h',
+        synapseRoot: '/h',
         nodeVersion: '26',
         platform: 'linux'
       })

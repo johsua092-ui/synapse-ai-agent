@@ -1,6 +1,6 @@
 """voice.output_device on audio worker threads follows the SESSION's profile, not the launch one.
 
-One gateway process serves every profile: the session's profile is a ContextVar HERMES_HOME
+One gateway process serves every profile: the session's profile is a ContextVar SYNAPSE_HOME
 override, so a playback thread started without the spawner's context reads the launch
 profile's config.yaml and plays on that profile's speaker.
 """
@@ -12,7 +12,7 @@ import types
 
 import pytest
 
-from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+from synapse_constants import reset_synapse_home_override, set_synapse_home_override
 
 
 @pytest.fixture
@@ -24,12 +24,12 @@ def session_profile(tmp_path, monkeypatch):
         home.mkdir()
         (home / "config.yaml").write_text(f"voice:\n  output_device: {name}-speaker\n  thinking_sound: true\n")
         homes[name] = home
-    monkeypatch.setenv("HERMES_HOME", str(homes["A"]))
-    token = set_hermes_home_override(homes["B"])
+    monkeypatch.setenv("SYNAPSE_HOME", str(homes["A"]))
+    token = set_synapse_home_override(homes["B"])
     try:
         yield
     finally:
-        reset_hermes_home_override(token)
+        reset_synapse_home_override(token)
 
 
 def test_thinking_sound_blips_on_the_session_profiles_speaker(session_profile, monkeypatch):

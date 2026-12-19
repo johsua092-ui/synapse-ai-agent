@@ -16,7 +16,7 @@ import { arraysEqual, persistString, storedString, type WriteOptions } from '@/l
 import { $portalPreferred, $portalShell } from './shell-variant'
 import { $profileRailAvailable } from './statusbar-strip'
 
-const STORAGE_KEY = 'hermes.desktop.keybinds'
+const STORAGE_KEY = 'synapse.desktop.keybinds'
 
 // The user's raw stored overrides. Kept verbatim so an action CONTRIBUTED
 // after module init (plugins register late) still resolves its saved rebind —

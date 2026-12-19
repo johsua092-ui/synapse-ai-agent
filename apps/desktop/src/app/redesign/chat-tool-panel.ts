@@ -69,7 +69,7 @@ function decodePanels(raw: string): Record<string, ChatTool[]> {
  *  entry; one with no entry was never recorded and borrows the last layout. Keyed by the stored id alone (unique across
  *  profiles and machines: a timestamp and a random suffix), so a profile rename keeps every entry and
  *  a deleted profile's entries age out under the bound. */
-export const $chatToolPanels = persistentAtom<Record<string, ChatTool[]>>('hermes.desktop.chatToolPanels.v1', {}, {
+export const $chatToolPanels = persistentAtom<Record<string, ChatTool[]>>('synapse.desktop.chatToolPanels.v1', {}, {
   decode: decodePanels,
   encode: value => (Object.keys(value).length ? JSON.stringify(value) : null)
 })

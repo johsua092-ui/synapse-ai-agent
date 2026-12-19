@@ -1,14 +1,14 @@
 name: freshdesk
-repo: https://github.com/aedelgod/hermes-plugin-freshdesk
+repo: https://github.com/aedelgod/synapse-plugin-freshdesk
 sha: "86d2f5312c1a1184516bef649ecb16f3fccc9011"
-description: "Generic Freshdesk API v2 tools for Hermes Agent. Unaffiliated community connector, not a Freshworks product. Disclosure — calls the account's native Freshdesk HTTPS origin with profile-scoped secrets FRESHDESK_DOMAIN and FRESHDESK_API_KEY; downloads an attachment into the Hermes cache only from that ticket's own attachment hosts; the five write tools (private note, create ticket, public reply that Freshdesk emails to the ticket's requester, time entry, status/priority update) escalate to Hermes human approval and fail closed when no person is present. No third-party dependencies, shell commands, telemetry, or self-updater."
+description: "Generic Freshdesk API v2 tools for Synapse Agent. Unaffiliated community connector, not a Freshworks product. Disclosure — calls the account's native Freshdesk HTTPS origin with profile-scoped secrets FRESHDESK_DOMAIN and FRESHDESK_API_KEY; downloads an attachment into the Synapse cache only from that ticket's own attachment hosts; the five write tools (private note, create ticket, public reply that Freshdesk emails to the ticket's requester, time entry, status/priority update) escalate to Synapse human approval and fail closed when no person is present. No third-party dependencies, shell commands, telemetry, or self-updater."
 maintainer: GFORGOV
 tier: community
 category: tools
-requires_hermes: ">=0.21.4"
+requires_synapse: ">=0.21.4"
 version: "0.2.0"
 readme: true
-docs_url: https://github.com/aedelgod/hermes-plugin-freshdesk#readme
+docs_url: https://github.com/aedelgod/synapse-plugin-freshdesk#readme
 platforms: []
 capabilities:
   provides_tools:

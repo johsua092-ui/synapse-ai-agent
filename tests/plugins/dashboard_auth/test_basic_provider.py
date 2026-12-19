@@ -18,7 +18,7 @@ import pytest
 
 import plugins.dashboard_auth._shared as dashboard_auth_shared
 import plugins.dashboard_auth.basic as basic_plugin
-from hermes_cli.dashboard_auth import (
+from synapse_cli.dashboard_auth import (
     InvalidCredentialsError,
     RefreshExpiredError,
     assert_protocol_compliance,
@@ -35,11 +35,11 @@ def basic():
 @pytest.fixture(autouse=True)
 def _clear_basic_env(monkeypatch):
     for var in (
-        "HERMES_DASHBOARD_BASIC_AUTH_USERNAME",
-        "HERMES_DASHBOARD_BASIC_AUTH_PASSWORD",
-        "HERMES_DASHBOARD_BASIC_AUTH_PASSWORD_HASH",
-        "HERMES_DASHBOARD_BASIC_AUTH_SECRET",
-        "HERMES_DASHBOARD_BASIC_AUTH_TTL_SECONDS",
+        "SYNAPSE_DASHBOARD_BASIC_AUTH_USERNAME",
+        "SYNAPSE_DASHBOARD_BASIC_AUTH_PASSWORD",
+        "SYNAPSE_DASHBOARD_BASIC_AUTH_PASSWORD_HASH",
+        "SYNAPSE_DASHBOARD_BASIC_AUTH_SECRET",
+        "SYNAPSE_DASHBOARD_BASIC_AUTH_TTL_SECONDS",
     ):
         monkeypatch.delenv(var, raising=False)
     monkeypatch.setattr(dashboard_auth_shared, "_PROCESS_FALLBACK_SECRETS", {})
@@ -184,8 +184,8 @@ class TestRegister:
 
 
     def test_registers_with_env_plaintext_password(self, basic, monkeypatch):
-        monkeypatch.setenv("HERMES_DASHBOARD_BASIC_AUTH_USERNAME", "admin")
-        monkeypatch.setenv("HERMES_DASHBOARD_BASIC_AUTH_PASSWORD", "hunter2")
+        monkeypatch.setenv("SYNAPSE_DASHBOARD_BASIC_AUTH_USERNAME", "admin")
+        monkeypatch.setenv("SYNAPSE_DASHBOARD_BASIC_AUTH_PASSWORD", "hunter2")
         monkeypatch.setattr(basic, "_load_config_basic_auth_section", dict)
         ctx = MagicMock()
         basic.register(ctx)
@@ -206,7 +206,7 @@ class TestRegister:
             lambda: {"username": "admin", "password_hash": cfg_hash},
         )
         # Env plaintext should win over the config hash.
-        monkeypatch.setenv("HERMES_DASHBOARD_BASIC_AUTH_PASSWORD", "env-pw")
+        monkeypatch.setenv("SYNAPSE_DASHBOARD_BASIC_AUTH_PASSWORD", "env-pw")
         ctx = MagicMock()
         basic.register(ctx)
         provider = ctx.register_dashboard_auth_provider.call_args.args[0]
@@ -223,9 +223,9 @@ class TestRegister:
         # other's tokens (the restart-/multi-worker-survival contract).
         shared = secrets.token_bytes(32).hex()
         monkeypatch.setattr(basic, "_load_config_basic_auth_section", dict)
-        monkeypatch.setenv("HERMES_DASHBOARD_BASIC_AUTH_USERNAME", "admin")
-        monkeypatch.setenv("HERMES_DASHBOARD_BASIC_AUTH_PASSWORD", "hunter2")
-        monkeypatch.setenv("HERMES_DASHBOARD_BASIC_AUTH_SECRET", shared)
+        monkeypatch.setenv("SYNAPSE_DASHBOARD_BASIC_AUTH_USERNAME", "admin")
+        monkeypatch.setenv("SYNAPSE_DASHBOARD_BASIC_AUTH_PASSWORD", "hunter2")
+        monkeypatch.setenv("SYNAPSE_DASHBOARD_BASIC_AUTH_SECRET", shared)
 
         ctx1, ctx2 = MagicMock(), MagicMock()
         basic.register(ctx1)
@@ -239,8 +239,8 @@ class TestRegister:
         # Plugin re-discovery runs register() again in the same process; with no secret
         # configured the per-process key must survive it, or every session is dropped.
         monkeypatch.setattr(basic, "_load_config_basic_auth_section", dict)
-        monkeypatch.setenv("HERMES_DASHBOARD_BASIC_AUTH_USERNAME", "admin")
-        monkeypatch.setenv("HERMES_DASHBOARD_BASIC_AUTH_PASSWORD", "hunter2")
+        monkeypatch.setenv("SYNAPSE_DASHBOARD_BASIC_AUTH_USERNAME", "admin")
+        monkeypatch.setenv("SYNAPSE_DASHBOARD_BASIC_AUTH_PASSWORD", "hunter2")
 
         ctx1, ctx2 = MagicMock(), MagicMock()
         basic.register(ctx1)
@@ -252,15 +252,15 @@ class TestRegister:
         assert p2.refresh_session(refresh_token=s.refresh_token).user_id == "admin"
 
     def test_forced_discover_plugins_without_secret_keeps_sessions(self, tmp_path, monkeypatch):
-        # Real forced re-discovery evicts and re-execs ``hermes_plugins.dashboard_auth__basic``.
+        # Real forced re-discovery evicts and re-execs ``synapse_plugins.dashboard_auth__basic``.
         # The fallback signing key must survive module eviction, not just a second register() call.
-        import hermes_cli.plugins as plugins_mod
+        import synapse_cli.plugins as plugins_mod
 
-        home = tmp_path / "hermes"
+        home = tmp_path / "synapse"
         home.mkdir()
-        monkeypatch.setenv("HERMES_HOME", str(home))
-        monkeypatch.setenv("HERMES_DASHBOARD_BASIC_AUTH_USERNAME", "admin")
-        monkeypatch.setenv("HERMES_DASHBOARD_BASIC_AUTH_PASSWORD", "hunter2")
+        monkeypatch.setenv("SYNAPSE_HOME", str(home))
+        monkeypatch.setenv("SYNAPSE_DASHBOARD_BASIC_AUTH_USERNAME", "admin")
+        monkeypatch.setenv("SYNAPSE_DASHBOARD_BASIC_AUTH_PASSWORD", "hunter2")
         clear_providers()
         try:
             with patch.object(plugins_mod, "_plugin_manager", None):
@@ -284,13 +284,13 @@ class TestRegister:
         # If saving the revocation file fails (e.g. disk full / read-only), forced re-discovery
         # keeps the same fallback signing key, so the unsaved logout must survive provider
         # replacement and keep both access and refresh tokens rejected.
-        import hermes_cli.plugins as plugins_mod
+        import synapse_cli.plugins as plugins_mod
 
-        home = tmp_path / "hermes"
+        home = tmp_path / "synapse"
         home.mkdir()
-        monkeypatch.setenv("HERMES_HOME", str(home))
-        monkeypatch.setenv("HERMES_DASHBOARD_BASIC_AUTH_USERNAME", "admin")
-        monkeypatch.setenv("HERMES_DASHBOARD_BASIC_AUTH_PASSWORD", "hunter2")
+        monkeypatch.setenv("SYNAPSE_HOME", str(home))
+        monkeypatch.setenv("SYNAPSE_DASHBOARD_BASIC_AUTH_USERNAME", "admin")
+        monkeypatch.setenv("SYNAPSE_DASHBOARD_BASIC_AUTH_PASSWORD", "hunter2")
         clear_providers()
         try:
             with patch.object(plugins_mod, "_plugin_manager", None):
@@ -338,7 +338,7 @@ class TestRegister:
     def test_fallback_key_is_per_home(self, basic, monkeypatch, tmp_path):
         keys = {}
         for name in ("a", "b", "a"):
-            monkeypatch.setenv("HERMES_HOME", str(tmp_path / name))
+            monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / name))
             keys.setdefault(name, basic._resolve_secret({}))
             assert basic._resolve_secret({}) == keys[name]
         assert keys["a"] != keys["b"]
@@ -346,8 +346,8 @@ class TestRegister:
     def test_configured_secret_wins_and_rotates_on_rediscovery(self, basic, monkeypatch):
         cfg = {}
         monkeypatch.setattr(basic, "_load_config_basic_auth_section", lambda: cfg)
-        monkeypatch.setenv("HERMES_DASHBOARD_BASIC_AUTH_USERNAME", "admin")
-        monkeypatch.setenv("HERMES_DASHBOARD_BASIC_AUTH_PASSWORD", "hunter2")
+        monkeypatch.setenv("SYNAPSE_DASHBOARD_BASIC_AUTH_USERNAME", "admin")
+        monkeypatch.setenv("SYNAPSE_DASHBOARD_BASIC_AUTH_PASSWORD", "hunter2")
         cfg_key, env_key = secrets.token_bytes(32), secrets.token_bytes(32)
 
         def register_and_login():
@@ -359,7 +359,7 @@ class TestRegister:
         _, old = register_and_login()  # random fallback key
         for set_secret, expected in (
             (lambda: cfg.update(secret=base64.b64encode(cfg_key).decode()), cfg_key),
-            (lambda: monkeypatch.setenv("HERMES_DASHBOARD_BASIC_AUTH_SECRET", base64.b64encode(env_key).decode()),
+            (lambda: monkeypatch.setenv("SYNAPSE_DASHBOARD_BASIC_AUTH_SECRET", base64.b64encode(env_key).decode()),
              env_key),  # env wins over config
         ):
             set_secret()

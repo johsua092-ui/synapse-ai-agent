@@ -25,7 +25,7 @@ test.beforeAll(async () => {
                 await vite.transformIndexHtml(
                   '/webapp-scaled-chat-test',
                   `<!doctype html>
-<html lang="en" data-hermes-desktop-host="browser" style="height:100%">
+<html lang="en" data-synapse-desktop-host="browser" style="height:100%">
 <head><meta name="viewport" content="width=device-width, initial-scale=1"></head>
 <body style="margin:0;height:100%;overflow:hidden"><div id="root" style="height:100%"></div>
 <script type="module" src="/src/test/webapp-scaled-chat.fixture.tsx"></script></body></html>`
@@ -41,7 +41,7 @@ test.beforeAll(async () => {
   })
   await server.listen()
   url = `${server.resolvedUrls!.local[0]}webapp-scaled-chat-test`
-  browser = await chromium.launch({ executablePath: process.env.HERMES_E2E_CHROMIUM || undefined })
+  browser = await chromium.launch({ executablePath: process.env.SYNAPSE_E2E_CHROMIUM || undefined })
 })
 
 test.afterAll(async () => {

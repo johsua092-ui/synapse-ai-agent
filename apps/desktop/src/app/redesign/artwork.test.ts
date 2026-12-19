@@ -89,7 +89,7 @@ describe('installArtworkAttributes', () => {
   beforeEach(() => {
     root = document.createElement('html')
     localStorage.clear()
-    localStorage.setItem('hermes-boot-color-scheme', 'dark')
+    localStorage.setItem('synapse-boot-color-scheme', 'dark')
     // Rotation tests explicitly opt into launch rotation (null); fresh installs default to NO_ARTWORK.
     $artworkChoice.set(null)
   })
@@ -136,7 +136,7 @@ describe('installArtworkAttributes', () => {
   })
 
   it('advances in the theme the window opens in', () => {
-    localStorage.setItem('hermes-boot-color-scheme', 'light')
+    localStorage.setItem('synapse-boot-color-scheme', 'light')
     localStorage.setItem(ARTWORK_KEY, JSON.stringify({ launch: 'previous-launch', artwork: 'vanilla' }))
     dispose = installArtworkAttributes(root)
 

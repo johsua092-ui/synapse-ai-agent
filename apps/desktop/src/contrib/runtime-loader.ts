@@ -2,9 +2,9 @@
  * Runtime plugin loader — plugins as CODE, not registry edits, loaded after
  * build time. The pipeline every non-bundled plugin takes:
  *
- *   source (plain ESM js) -> import allowlist (`@hermes/plugin-sdk` / `react*`
+ *   source (plain ESM js) -> import allowlist (`@synapse/plugin-sdk` / `react*`
  *   only) -> bare-specifier rewrite to live shim blobs (see sdk/runtime.ts)
- *   -> blob `import()` -> validate default HermesPlugin -> register(ctx)
+ *   -> blob `import()` -> validate default SynapsePlugin -> register(ctx)
  *
  * Loading the same plugin id again disposes the previous registrations first
  * (agent rewrites a plugin file -> clean reload) — everything taken out
@@ -14,8 +14,8 @@
  * down, and a module whose evaluation never settles times out on its own row.
  *
  * Sources today: the in-repo runtime example (`?raw`, proves the pipeline)
- * and the two on-disk doors — `<hermes home>/desktop-plugins/<name>/plugin.js`
- * and the unified agent-plugin half `<hermes home>/plugins/<name>/desktop/
+ * and the two on-disk doors — `<synapse home>/desktop-plugins/<name>/plugin.js`
+ * and the unified agent-plugin half `<synapse home>/plugins/<name>/desktop/
  * plugin.js` — the doors the agent writes through.
  *
  * SECURITY — this is NOT a capability boundary. A loaded plugin is evaluated
@@ -25,7 +25,7 @@
  * listeners) — a plugin can't crash the app, but it can do anything the app
  * can. That's acceptable for local sources (disk files can already run code),
  * and for catalog installs the trust comes from admission (human review of
- * an exact pinned SHA + the static lint in hermes_cli/plugin_validate_desktop.py),
+ * an exact pinned SHA + the static lint in synapse_cli/plugin_validate_desktop.py),
  * not from this loader. The import allowlist below is the one runtime tripwire:
  * a plugin cannot pull a second stage from a URL. The Webapp's HTTP door
  * (`/api/desktop-plugins/*`, browser-desktop-plugins.ts) counts as local: it is
@@ -35,7 +35,7 @@
  * (iframe/worker + CSP + capability gating) before it can land.
  */
 
-import { INSTALL_ORIGIN, PACKAGE_MARKER } from '@hermes/shared'
+import { INSTALL_ORIGIN, PACKAGE_MARKER } from '@synapse/shared'
 import { atom } from 'nanostores'
 
 import { isReadFileErrorResult } from '@/lib/desktop-fs'
@@ -44,7 +44,7 @@ import { notifyError } from '@/store/notifications'
 import { forgetPluginPreviewAccess } from '@/store/plugin-preview-grants'
 
 import { trackGatewayEventDisposers } from './events'
-import { createPluginContext, declaredCapabilities, type HermesPlugin } from './plugin'
+import { createPluginContext, declaredCapabilities, type SynapsePlugin } from './plugin'
 import {
   $pluginRecords,
   dropPlugin,
@@ -57,7 +57,7 @@ import {
 interface LoadOptions {
   /** Root-level default-enable CAP: `false` ships the plugin opt-in (inventory
    *  row, off until the user toggles) even if the plugin says otherwise. The
-   *  unified agent-plugin root sets this so `~/.hermes/plugins` keeps its
+   *  unified agent-plugin root sets this so `~/.synapse/plugins` keeps its
    *  installed-but-inert posture (GHSA-mcfc-hp25-cjv7) on the desktop side too. */
   defaultEnabled?: boolean
   /** Absolute plugin.js path (disk plugins) — recorded for reveal/inventory. */
@@ -331,7 +331,7 @@ function inCode(ranges: Array<[number, number]>, at: number): boolean {
   return false
 }
 
-/** Rewrite ONLY mapped import specifiers (@hermes/plugin-sdk, react*) to their
+/** Rewrite ONLY mapped import specifiers (@synapse/plugin-sdk, react*) to their
  *  live shim blob URLs — never occurrences inside strings/comments. */
 function rewriteSpecifiers(source: string): string {
   const map = sdkImportMap()
@@ -343,7 +343,7 @@ function rewriteSpecifiers(source: string): string {
 }
 
 /** Import specifiers outside the SDK map. Everything that is not
- *  `@hermes/plugin-sdk` / `react*` is refused up-front: a bare package would
+ *  `@synapse/plugin-sdk` / `react*` is refused up-front: a bare package would
  *  only fail later as a cryptic native "Failed to resolve module specifier",
  *  a relative path cannot resolve against the blob: base the module is
  *  evaluated from, and a URL scheme (`import 'https://…'`) is a second stage
@@ -404,18 +404,18 @@ export async function loadRuntimePlugin(
     if (unsupported.length > 0) {
       throw new Error(
         `unsupported import${unsupported.length > 1 ? 's' : ''}: ${unsupported.join(', ')} — ` +
-          `runtime plugins may only import @hermes/plugin-sdk and react`
+          `runtime plugins may only import @synapse/plugin-sdk and react`
       )
     }
 
     const url = URL.createObjectURL(new Blob([rewriteSpecifiers(source)], { type: 'text/javascript' }))
 
-    let mod: { default?: HermesPlugin }
+    let mod: { default?: SynapsePlugin }
     let deadline: ReturnType<typeof setTimeout> | undefined
 
     try {
       mod = await Promise.race([
-        import(/* @vite-ignore */ url) as Promise<{ default?: HermesPlugin }>,
+        import(/* @vite-ignore */ url) as Promise<{ default?: SynapsePlugin }>,
         new Promise<never>((_, reject) => {
           deadline = setTimeout(
             () =>
@@ -434,11 +434,11 @@ export async function loadRuntimePlugin(
     const plugin = mod.default
 
     if (!plugin?.id || typeof plugin.register !== 'function') {
-      throw new Error(`${origin} has no valid default HermesPlugin export`)
+      throw new Error(`${origin} has no valid default SynapsePlugin export`)
     }
 
     // A disk/runtime copy of a plugin that now ships BUNDLED (e.g. a
-    // standalone install of hermes-bots predating its adoption in-tree) must
+    // standalone install of synapse-bots predating its adoption in-tree) must
     // not register a second time: contributions would double up and the two
     // copies would fight over storage. The bundled copy wins; the disk copy
     // is skipped — but VISIBLY: a silent skip left the stale folder
@@ -562,9 +562,9 @@ export async function loadRuntimePlugin(
 }
 
 // ---------------------------------------------------------------------------
-// The on-disk plugin door — ONE app-level root, `<hermes home>/desktop-plugins/`:
+// The on-disk plugin door — ONE app-level root, `<synapse home>/desktop-plugins/`:
 //  - `<id>/plugin.js` — a standalone desktop plugin (agent- or user-written);
-//  - `<package>/plugin.js` + `.hermes-package.json` — the desktop HALF of a
+//  - `<package>/plugin.js` + `.synapse-package.json` — the desktop HALF of a
 //    unified agent+desktop package, COPIED here by Electron from the package's
 //    `plugins/<package>/desktop/` folder (electron/desktop-plugins-root.ts).
 //    The agent half stays in its profile; the desktop half lives with the app,
@@ -589,10 +589,10 @@ interface DiskRoot {
 }
 
 /** The app-level root, resolved fresh each pass (Electron-local, never the
- *  backend's hermes_home — #66899). Resolving it also runs Electron's
+ *  backend's synapse_home — #66899). Resolving it also runs Electron's
  *  reconcile, so unified packages' desktop halves are current before we scan. */
 async function diskRoots(): Promise<DiskRoot[]> {
-  const root = await window.hermesDesktop?.desktopPluginsRoot?.()
+  const root = await window.synapseDesktop?.desktopPluginsRoot?.()
 
   return root ? [{ dir: root, entrySegments: ['plugin.js'] }] : []
 }
@@ -613,11 +613,11 @@ interface PackageMarker {
 /** The installer-written JSON files in a plugin folder, parsed (`null` when absent or unreadable), from one
  *  listing of the folder. */
 async function readFolderJson(
-  desktop: Window['hermesDesktop'],
+  desktop: Window['synapseDesktop'],
   folder: string,
   names: readonly string[]
 ): Promise<(null | Record<string, unknown>)[]> {
-  let entries: Awaited<ReturnType<Window['hermesDesktop']['readDir']>>['entries']
+  let entries: Awaited<ReturnType<Window['synapseDesktop']['readDir']>>['entries']
 
   try {
     ;({ entries } = await desktop.readDir(folder))
@@ -674,7 +674,7 @@ function packageMarker(parsed: null | Record<string, unknown>): null | PackageMa
  *  standalone plugin, which carries the catalog entry it was installed from, if any. A scan reads this for a
  *  new folder and, on a reload, again for a known one: an install can change what a loaded folder is. */
 async function readFolderIdentity(
-  desktop: Window['hermesDesktop'],
+  desktop: Window['synapseDesktop'],
   folder: string
 ): Promise<Pick<DiskPlugin, 'defaultEnabled' | 'packageName' | 'packageOrigin' | 'packageVersion' | 'sourceFile'>> {
   const [markerJson, originJson] = await readFolderJson(desktop, folder, [PACKAGE_MARKER, INSTALL_ORIGIN])
@@ -741,7 +741,7 @@ class PluginSourceOversizeError extends Error {}
  *  the preview read, which silently truncates at 512 KiB — there the read
  *  fails loudly instead of handing a partial file to the evaluator. */
 async function readPluginSourceText(file: string): Promise<string> {
-  const desktop = window.hermesDesktop!
+  const desktop = window.synapseDesktop!
 
   if (desktop.readPluginSource) {
     return (await desktop.readPluginSource(file)).text
@@ -755,7 +755,7 @@ async function readPluginSourceText(file: string): Promise<string> {
 
   if (result.truncated) {
     throw new PluginSourceOversizeError(
-      "plugin.js exceeds this shell's 512 KiB read limit — update Hermes Desktop to load larger plugins"
+      "plugin.js exceeds this shell's 512 KiB read limit — update Synapse Desktop to load larger plugins"
     )
   }
 
@@ -825,7 +825,7 @@ async function loadDiskPlugin(entry: DiskPlugin): Promise<boolean> {
 }
 
 async function resolveDiskPluginEntry(
-  desktop: Window['hermesDesktop'],
+  desktop: Window['synapseDesktop'],
   folderPath: string,
   segments: readonly string[]
 ): Promise<string | null> {
@@ -858,7 +858,7 @@ async function resolveDiskPluginEntry(
 /** Bind (or, on a manual reload, re-bind) the hot-reload watch for one entry.
  *  An atomic directory replacement leaves the old watch attached to the
  *  unlinked inode, so a forced reload must drop it and watch the current file. */
-async function watchDiskPluginFile(desktop: NonNullable<Window['hermesDesktop']>, record: DiskPlugin): Promise<void> {
+async function watchDiskPluginFile(desktop: NonNullable<Window['synapseDesktop']>, record: DiskPlugin): Promise<void> {
   if (record.watchId) {
     void desktop.stopPreviewFileWatch(record.watchId)
     record.watchId = null
@@ -879,7 +879,7 @@ async function watchDiskPluginFile(desktop: NonNullable<Window['hermesDesktop']>
 /** Watch a linked dev package's SOURCE `plugin.js`. Without it the developer
  *  edits their checkout while the app keeps running the copy in
  *  `desktop-plugins/` — the copy is only refreshed on Rescan or restart. */
-async function watchDiskPluginSource(desktop: NonNullable<Window['hermesDesktop']>, record: DiskPlugin): Promise<void> {
+async function watchDiskPluginSource(desktop: NonNullable<Window['synapseDesktop']>, record: DiskPlugin): Promise<void> {
   if (record.sourceWatchId && record.sourceWatchFile === record.sourceFile) {
     return
   }
@@ -909,7 +909,7 @@ async function watchDiskPluginSource(desktop: NonNullable<Window['hermesDesktop'
  *  reconcile — the one writer of that folder), then reload every copy that
  *  pass replaced and re-bind its watch, which the folder swap orphaned. */
 async function resyncLinkedDiskPlugins(): Promise<void> {
-  const desktop = window.hermesDesktop
+  const desktop = window.synapseDesktop
 
   if (!desktop?.reconcileDesktopPlugins) {
     return
@@ -937,7 +937,7 @@ async function resyncLinkedDiskPlugins(): Promise<void> {
  *  same path, so the fs watch on the old inode never fires and the stale
  *  module would otherwise stay live until restart (#91503). */
 async function scanDiskPlugins(reloadKnown = false): Promise<void> {
-  const desktop = window.hermesDesktop
+  const desktop = window.synapseDesktop
 
   if (!desktop) {
     return
@@ -961,7 +961,7 @@ async function scanDiskPlugins(reloadKnown = false): Promise<void> {
   return scanInFlight
 }
 
-async function scanOnce(desktop: NonNullable<Window['hermesDesktop']>, reloadKnown: boolean): Promise<void> {
+async function scanOnce(desktop: NonNullable<Window['synapseDesktop']>, reloadKnown: boolean): Promise<void> {
   try {
     const roots = await diskRoots()
 
@@ -1065,11 +1065,11 @@ function retireDiskPlugin(file: string, record: DiskPlugin): void {
   dropOriginRecord(record.origin, record)
 
   if (record.watchId) {
-    void window.hermesDesktop?.stopPreviewFileWatch(record.watchId)
+    void window.synapseDesktop?.stopPreviewFileWatch(record.watchId)
   }
 
   if (record.sourceWatchId) {
-    void window.hermesDesktop?.stopPreviewFileWatch(record.sourceWatchId)
+    void window.synapseDesktop?.stopPreviewFileWatch(record.sourceWatchId)
   }
 
   disk.delete(file)
@@ -1093,10 +1093,10 @@ export async function uninstallDiskPlugin(
   }
 
   const [file, record] = found
-  const remove = removeDesktop ?? window.hermesDesktop?.removeDesktopPlugin
+  const remove = removeDesktop ?? window.synapseDesktop?.removeDesktopPlugin
 
   if (!remove) {
-    return { ok: false, error: 'this Hermes Desktop build cannot remove desktop plugins — delete the folder by hand' }
+    return { ok: false, error: 'this Synapse Desktop build cannot remove desktop plugins — delete the folder by hand' }
   }
 
   const result = await remove({ name: record.origin })
@@ -1112,7 +1112,7 @@ export async function uninstallDiskPlugin(
   // could not revoke it there any more.
   if (record.id) {
     try {
-      await window.hermesDesktop?.pluginFiles?.revoke(record.id)
+      await window.synapseDesktop?.pluginFiles?.revoke(record.id)
     } catch (error) {
       return {
         ok: false,
@@ -1136,7 +1136,7 @@ export const $diskPluginsScanPending = atom(false)
 /** Start the self-maintaining disk door: initial scan, per-file hot reload,
  *  fs-watched folder reconciliation (poll fallback on older shells). Idempotent. */
 export function watchRuntimePlugins(): void {
-  const desktop = window.hermesDesktop
+  const desktop = window.synapseDesktop
 
   if (watching || !desktop) {
     return

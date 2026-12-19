@@ -74,8 +74,8 @@ def _served_profile_scope(target_profile: str):
     for ``target_profile``, so its config and credentials must be read there, never from the
     launch profile's env or whatever home happens to be active (#116900)."""
     from contextlib import nullcontext
-    from hermes_cli.profiles import get_profile_dir, normalize_profile_name, profile_exists, profile_matches_home
-    # "default" is the launch home (a `-p x` multiplexer hosts it too), never a switch to ~/.hermes.
+    from synapse_cli.profiles import get_profile_dir, normalize_profile_name, profile_exists, profile_matches_home
+    # "default" is the launch home (a `-p x` multiplexer hosts it too), never a switch to ~/.synapse.
     if normalize_profile_name(target_profile) == "default" or profile_matches_home(target_profile):
         return nullcontext()
     if not profile_exists(target_profile):
@@ -94,7 +94,7 @@ def execution_policy_mapping(*, target_profile: str, config: Mapping[str, Any] |
             return execution_policy_mapping(target_profile=target_profile, config=config)
     if not isinstance(config, Mapping):
         raise RoomExecutionPolicyError("gateway config is invalid")
-    from hermes_cli.config import resolve_turn_limit
+    from synapse_cli.config import resolve_turn_limit
     from tools.toolsets import _get_platform_tools
     from approval.gate import _YOLO_MODE_FROZEN
     from approval.context import _normalize_approval_mode

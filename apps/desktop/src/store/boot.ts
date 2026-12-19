@@ -14,7 +14,7 @@ export interface DesktopBootState extends DesktopBootProgress {
 const INITIAL_BOOT_STATE: DesktopBootState = {
   error: null,
   fakeMode: false,
-  message: bootStepCopy('startingHermesDesktop'),
+  message: bootStepCopy('startingSynapseDesktop'),
   phase: 'renderer.init',
   progress: 2,
   running: true,
@@ -35,7 +35,7 @@ function logBootTiming(label: string) {
 
   // Diagnostics only: a failing log bridge must never change boot.
   try {
-    window.hermesDesktop?.logLine?.(`[boot] ${label} +${now - bootLogPhaseStart}ms (${now - bootLogAttemptStart}ms)`)
+    window.synapseDesktop?.logLine?.(`[boot] ${label} +${now - bootLogPhaseStart}ms (${now - bootLogAttemptStart}ms)`)
   } catch {
     // ignore
   }

@@ -31,8 +31,8 @@ it('shows a rejected loader’s cause and reloads only when the user clicks Relo
 
   await bootRenderer(() => Promise.reject(error)).catch(error => showBootFailure(error, reload))
 
-  expect(console.error).toHaveBeenCalledWith('Hermes failed to load', error)
-  expect(within(root).getByRole('heading', { level: 1 }).textContent).toBe('Hermes couldn’t load')
+  expect(console.error).toHaveBeenCalledWith('Synapse failed to load', error)
+  expect(within(root).getByRole('heading', { level: 1 }).textContent).toBe('Synapse couldn’t load')
   expect(within(root).getByRole('alert').textContent).toContain(
     'Part of the app didn’t load; reloading usually fixes it.'
   )
@@ -47,20 +47,20 @@ it('shows a rejected loader’s cause and reloads only when the user clicks Relo
 
 it('starts in classic through the shared store, the local cache and a forced reload query', () => {
   const write = vi.fn(async () => ({ exists: true, revision: 1, values: {} }))
-  vi.stubGlobal('hermesDesktop', { uiPreferences: { write } })
+  vi.stubGlobal('synapseDesktop', { uiPreferences: { write } })
   const reload = vi.fn()
 
   showBootFailure(new Error('Chunk failed'), reload)
   within(root).getByRole('button', { name: 'Start in classic' }).click()
 
   expect(reload).toHaveBeenCalledTimes(1)
-  expect(localStorage.getItem('hermes.desktop.agentShell.v1')).toBe('false')
-  expect(write).toHaveBeenCalledWith({ values: { 'hermes.desktop.agentShell.v1': 'false' } })
+  expect(localStorage.getItem('synapse.desktop.agentShell.v1')).toBe('false')
+  expect(write).toHaveBeenCalledWith({ values: { 'synapse.desktop.agentShell.v1': 'false' } })
   expect(new URL(String(reload.mock.calls[0][0])).searchParams.get('shell')).toBe('classic')
 })
 
 it('still reloads into forced classic when the shared store cannot be written', () => {
-  vi.stubGlobal('hermesDesktop', {
+  vi.stubGlobal('synapseDesktop', {
     uiPreferences: {
       write: async () => {
         throw new Error('IPC unavailable')
@@ -73,7 +73,7 @@ it('still reloads into forced classic when the shared store cannot be written', 
   within(root).getByRole('button', { name: 'Start in classic' }).click()
 
   expect(reload).toHaveBeenCalledTimes(1)
-  expect(localStorage.getItem('hermes.desktop.agentShell.v1')).toBe('false')
+  expect(localStorage.getItem('synapse.desktop.agentShell.v1')).toBe('false')
   expect(new URL(String(reload.mock.calls[0][0])).searchParams.get('shell')).toBe('classic')
 })
 
@@ -89,7 +89,7 @@ it.each(['element', 'text'])('leaves mounted %s content untouched and still logs
 
   expect([...root.childNodes]).toEqual([content])
   expect(root.textContent).toBe('Already mounted')
-  expect(console.error).toHaveBeenCalledWith('Hermes failed to load', error)
+  expect(console.error).toHaveBeenCalledWith('Synapse failed to load', error)
   expect(reload).not.toHaveBeenCalled()
 })
 
@@ -111,7 +111,7 @@ it.each(['hud', 'overlay', 'quick', 'wake'])(
     showBootFailure(error, vi.fn())
 
     expect(root.childNodes).toHaveLength(0)
-    expect(console.error).toHaveBeenCalledWith('Hermes failed to load', error)
+    expect(console.error).toHaveBeenCalledWith('Synapse failed to load', error)
   }
 )
 
@@ -124,7 +124,7 @@ it('shows the notice in an opaque secondary window', () => {
 it('shows a decorative wing above the accessible heading without app CSS', () => {
   showBootFailure(new Error('CSS failed'), vi.fn())
 
-  const heading = within(root).getByRole('heading', { level: 1, name: 'Hermes couldn’t load' })
+  const heading = within(root).getByRole('heading', { level: 1, name: 'Synapse couldn’t load' })
   const alert = within(root).getByRole('alert')
   const wing = wingOf(alert)
   expect(wing.getAttribute('aria-hidden')).toBe('true')
@@ -160,7 +160,7 @@ const palette = {
 }
 
 it('paints its own background and ink from the theme snapshot, whatever the page behind it shows', () => {
-  localStorage.setItem('hermes-boot-palette', JSON.stringify(palette))
+  localStorage.setItem('synapse-boot-palette', JSON.stringify(palette))
   // The app's stylesheet loaded without the theme (its JS failed) and painted a light page.
   document.body.style.background = 'rgb(248, 249, 254)'
   showBootFailure(new Error('JS chunk failed'), vi.fn())
@@ -192,7 +192,7 @@ it.each([
       }
     })
   } else if (stored !== null) {
-    localStorage.setItem('hermes-boot-palette', stored)
+    localStorage.setItem('synapse-boot-palette', stored)
   }
 
   expect(() => showBootFailure(new Error('CSS failed'), vi.fn())).not.toThrow()

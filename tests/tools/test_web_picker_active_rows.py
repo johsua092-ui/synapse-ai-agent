@@ -11,7 +11,7 @@ import types
 
 import pytest
 
-from hermes_cli.tools_config_providers import _is_provider_active
+from synapse_cli.tools_config_providers import _is_provider_active
 
 
 @pytest.fixture(autouse=True)
@@ -49,7 +49,7 @@ def test_row_active_iff_it_serves_a_capability(web, active, inactive):
 def test_managed_row_active_for_a_nous_capability_pin(monkeypatch):
     """``extract_backend: nous`` (Desktop "Use for Extract" on Nous Subscription): the managed row serves
     extract and must be active alongside the BYOK row serving search; a vendor-only config leaves it off."""
-    from hermes_cli import tools_config
+    from synapse_cli import tools_config
 
     monkeypatch.setattr(tools_config, "get_nous_subscription_features", lambda *a, **k: types.SimpleNamespace(
         features={"web": types.SimpleNamespace(managed_by_nous=True)}))
@@ -61,7 +61,7 @@ def test_managed_row_active_for_a_nous_capability_pin(monkeypatch):
 
 
 def _web_rows():
-    from hermes_cli.tools_config import TOOL_CATEGORIES, _visible_providers
+    from synapse_cli.tools_config import TOOL_CATEGORIES, _visible_providers
 
     return {p["name"]: p for p in _visible_providers(TOOL_CATEGORIES["web"], {"web": {}})}
 
@@ -74,7 +74,7 @@ def _web_rows():
 def test_firecrawl_rows_split_by_the_credential_set(monkeypatch, env, active):
     """Cloud and Self-Hosted rows share ``web_backend: firecrawl``; only the one whose env var is set
     is the configured provider (#112022), so the picker cursor does not land on an unconfigured row."""
-    from hermes_cli import tools_config
+    from synapse_cli import tools_config
 
     monkeypatch.setattr(tools_config, "get_env_value", env.get)
     rows = _web_rows()
@@ -86,8 +86,8 @@ def test_firecrawl_rows_split_by_the_credential_set(monkeypatch, env, active):
 def test_keyless_capable_web_rows_are_ready_without_a_key(monkeypatch):
     """Firecrawl/Tavily mark their key optional: selecting the row runs keyless, so readiness
     must not demand the display key. The self-hosted Firecrawl row still needs its URL."""
-    from hermes_cli import tools_config
-    from hermes_cli.tools_config_providers import provider_readiness_status
+    from synapse_cli import tools_config
+    from synapse_cli.tools_config_providers import provider_readiness_status
 
     monkeypatch.setattr(tools_config, "get_env_value", lambda _k: None)
     rows = _web_rows()
@@ -100,11 +100,11 @@ def test_keyless_capable_web_rows_are_ready_without_a_key(monkeypatch):
 def test_optional_web_key_is_required_when_keyless_access_is_off(monkeypatch):
     """``web.keyless_fallback: false`` turns Tavily/Firecrawl's optional key back into a requirement:
     the runtime's own chokepoint refuses keyless there, so readiness must not report ready."""
-    from hermes_cli import tools_config
-    from hermes_cli.tools_config_providers import provider_readiness_status
+    from synapse_cli import tools_config
+    from synapse_cli.tools_config_providers import provider_readiness_status
 
     monkeypatch.setattr(tools_config, "get_env_value", lambda _k: None)
-    monkeypatch.setattr("hermes_cli.config.load_config", lambda: {"web": {"keyless_fallback": False}})
+    monkeypatch.setattr("synapse_cli.config.load_config", lambda: {"web": {"keyless_fallback": False}})
     rows = _web_rows()
 
     assert provider_readiness_status(rows["Tavily"], {"web": {}}) == "needs_keys"
@@ -115,7 +115,7 @@ def test_keyless_row_readiness_follows_registry_availability(monkeypatch):
     """No-key rows used to read "ready" vacuously (#132526): OpenAI Native needs an openai-codex login,
     while free-tier keyless rows really run on the public ring."""
     import plugins.web.openai_native.provider as native
-    from hermes_cli.tools_config_providers import provider_readiness_status
+    from synapse_cli.tools_config_providers import provider_readiness_status
 
     rows = _web_rows()
     native_row = next(p for name, p in rows.items() if p.get("web_backend") == "openai-native")
@@ -131,7 +131,7 @@ def test_keyless_row_readiness_follows_registry_availability(monkeypatch):
 def test_keyless_auto_tier_uses_the_vendors_own_key(monkeypatch):
     """Auto (no ``provider_tier`` pin) must mirror runtime ``use_keyless`` for every keyless-ring
     member — Keenable's ``KEENABLE_API_KEY`` included, not just the Exa/Parallel pair (HADESK-656)."""
-    from hermes_cli.tools_config_providers import _is_provider_active, _web_tier_matches
+    from synapse_cli.tools_config_providers import _is_provider_active, _web_tier_matches
     from plugins.web.keenable.provider import KeenableWebSearchProvider
 
     monkeypatch.setattr(
@@ -149,7 +149,7 @@ def test_keyless_auto_tier_uses_the_vendors_own_key(monkeypatch):
         "agent.web_search_provider.get_provider_env",
         lambda name: "sk-keenable" if name == "KEENABLE_API_KEY" else "",
     )
-    monkeypatch.setattr("hermes_cli.tools_config.get_env_value",
+    monkeypatch.setattr("synapse_cli.tools_config.get_env_value",
                         lambda name: "sk-keenable" if name == "KEENABLE_API_KEY" else "")
     config = {"web": {"search_backend": "keenable"}}
     assert _is_provider_active(paid, config) is True

@@ -1,6 +1,6 @@
 name: funky
 title: Funky Inference
-repo: https://github.com/funkyhq/hermes-funky-inference
+repo: https://github.com/funkyhq/synapse-funky-inference
 sha: 8ef4761132045678da464c920b52788007b87789
 description: >-
   Funky Inference model provider for work that can wait, such as cron tasks, at the upstream
@@ -9,14 +9,14 @@ description: >-
   threads or processes). Its own HTTP client sends your prompts, conversation, tool
   definitions and FUNKY_API_KEY to api.funky.dev (or FUNKY_BASE_URL), then polls the job until
   it ends; funky forwards each request to the model's upstream provider (OpenAI for the gpt-6
-  models). A job cannot be stopped: if Hermes gives up on a call, the job still runs and is
-  charged. Hermes reads FUNKY_API_KEY and FUNKY_BASE_URL; the plugin reads and writes no
+  models). A job cannot be stopped: if Synapse gives up on a call, the job still runs and is
+  charged. Synapse reads FUNKY_API_KEY and FUNKY_BASE_URL; the plugin reads and writes no
   files, keeps only an in-memory table of running calls, and sends no telemetry.
 maintainer: funkyhq
 tier: community
 category: models
-requires_hermes: ">=0.23.3"
-docs_url: https://github.com/funkyhq/hermes-funky-inference#readme
+requires_synapse: ">=0.23.3"
+docs_url: https://github.com/funkyhq/synapse-funky-inference#readme
 version: "0.1.0"
 capabilities:
   provides_tools: []

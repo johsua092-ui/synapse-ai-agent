@@ -14,7 +14,7 @@ export const zhHantPersonalities: PersonalitiesTranslations = {
   descriptionPlaceholder: '在個性清單中顯示的簡短說明',
   optional: '選填',
   systemPrompt: '系統提示詞',
-  systemPromptPlaceholder: '描述 Hermes 應如何說話與行事。',
+  systemPromptPlaceholder: '描述 Synapse 應如何說話與行事。',
   errors: {
     nameRequired: '請輸入名稱。',
     nameInvalid: '請使用一個詞：字母、數字、- 或 _。',
@@ -27,5 +27,5 @@ export const zhHantPersonalities: PersonalitiesTranslations = {
   deleteTitle: name => `刪除個性 ${name}？`,
   deleteDescription: '如果它已被選取，新對話會恢復為無個性。',
   deleteUnsupported:
-    '此代理無法在這裡刪除個性：它的 Hermes 版本較舊，或其設定由套件管理員管理。請在儲存其設定的位置移除該項目。'
+    '此代理無法在這裡刪除個性：它的 Synapse 版本較舊，或其設定由套件管理員管理。請在儲存其設定的位置移除該項目。'
 }

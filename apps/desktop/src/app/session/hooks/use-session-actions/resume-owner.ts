@@ -1,5 +1,5 @@
 import { NEW_CHAT_ROUTE, sessionRoute } from '@/app/routes'
-import type { SessionInfo } from '@/hermes'
+import type { SessionInfo } from '@/synapse'
 import { sessionRouteOwnerForWindow } from '@/lib/browser-session-url'
 import { isActivePrimary, openGatewayForAgent, openGatewayForProfile } from '@/store/gateway'
 import { $showAllProfiles, ensureGatewayAgent, ensureGatewayProfile, normalizeProfileKey } from '@/store/profile'

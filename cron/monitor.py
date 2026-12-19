@@ -103,7 +103,7 @@ def _fetch_monitor_url(url: str) -> tuple[bool, str]:
         return False, f"monitor_url must be http(s): {url!r}"
     try:
         with create_ssrf_safe_client(timeout=URL_TIMEOUT_SECONDS, follow_redirects=False,
-                                     headers={"User-Agent": "hermes-cron-monitor",
+                                     headers={"User-Agent": "synapse-cron-monitor",
                                               "Accept-Encoding": "identity"}) as client:
             for _ in range(MAX_URL_REDIRECTS + 1):
                 if not is_safe_url(current_url):
@@ -212,7 +212,7 @@ def commit_staged_monitor_state(job_id: str, staged: dict, claim_by: Optional[st
     import os
     import uuid
 
-    from cron.jobs import _ensure_cron_dir, _hermes_now, _jobs_lock, get_job, update_job
+    from cron.jobs import _ensure_cron_dir, _synapse_now, _jobs_lock, get_job, update_job
 
     path = _snapshot_path(job_id)
     temp = path.with_name(f"{path.name}.{uuid.uuid4().hex}.tmp")
@@ -241,7 +241,7 @@ def commit_staged_monitor_state(job_id: str, staged: dict, claim_by: Optional[st
                         logger.warning("Monitor: failed to persist last output for %r: %s", job_id, exc)
                 try:  # best-effort, as _persist_monitor_state: a jobs.json write failure still alerts
                     update_job(job_id, {"monitor_state": {"last_output_hash": staged["hash"],
-                                                          "last_changed_at": _hermes_now().isoformat()}})
+                                                          "last_changed_at": _synapse_now().isoformat()}})
                 except Exception as exc:  # same boundary as _persist_monitor_state, traceback logged
                     logger.warning("Monitor: failed to persist state for %r: %s", job_id, exc, exc_info=True)
     finally:  # outside the lock: a rejected (or unrenamed) temp is discarded
@@ -252,7 +252,7 @@ def commit_staged_monitor_state(job_id: str, staged: dict, claim_by: Optional[st
 
 
 def _persist_monitor_state(job_id: str, new_hash: str, output: str) -> None:
-    from cron.jobs import _hermes_now, update_job
+    from cron.jobs import _synapse_now, update_job
 
     _write_last_output(job_id, output)
     try:
@@ -261,7 +261,7 @@ def _persist_monitor_state(job_id: str, new_hash: str, output: str) -> None:
             {
                 "monitor_state": {
                     "last_output_hash": new_hash,
-                    "last_changed_at": _hermes_now().isoformat(),
+                    "last_changed_at": _synapse_now().isoformat(),
                 }
             },
         )

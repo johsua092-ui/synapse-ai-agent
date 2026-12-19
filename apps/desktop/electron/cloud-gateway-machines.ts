@@ -1,7 +1,7 @@
 /**
  * cloud-gateway-machines.ts
  *
- * Hermes Cloud rows the LOCAL gateway saved (V2: the gateway holds every Nous account, its
+ * Synapse Cloud rows the LOCAL gateway saved (V2: the gateway holds every Nous account, its
  * machine listings and the auto-saved rows; Electron only dials them):
  *
  *   - LISTING: `GET /api/cloud/machines` on the local gateway, cached and fetched at most

@@ -49,7 +49,7 @@ def test_non_bot_chat_tokens_pass_through():
 
 
 def test_unknown_profile_resolves_to_none():
-    with mock.patch("hermes_cli.profiles.profile_exists", return_value=False):
+    with mock.patch("synapse_cli.profiles.profile_exists", return_value=False):
         assert _resolve_bot_chat_target({"id": "j1"}, "ghost") is None
 
 
@@ -85,7 +85,7 @@ def test_preflight_still_blocks_unknown_platforms():
 def test_create_validation_rejects_unknown_profile():
     from tools.cronjob_tools import _validate_bot_chat_deliver
 
-    with mock.patch("hermes_cli.profiles.profile_exists", return_value=False):
+    with mock.patch("synapse_cli.profiles.profile_exists", return_value=False):
         err = _validate_bot_chat_deliver("bot-chat:ghost")
     assert err is not None
 
@@ -96,7 +96,7 @@ def test_create_validation_accepts_bare_and_existing():
     assert _validate_bot_chat_deliver("bot-chat") is None
     assert _validate_bot_chat_deliver(None) is None
     assert _validate_bot_chat_deliver("telegram:-100") is None
-    with mock.patch("hermes_cli.profiles.profile_exists", return_value=True):
+    with mock.patch("synapse_cli.profiles.profile_exists", return_value=True):
         assert _validate_bot_chat_deliver("bot-chat:research") is None
 
 
@@ -106,7 +106,7 @@ def test_deliver_message_carries_cron_attribution(tmp_path, monkeypatch):
     """The admitted turn self-identifies as scheduled output, not the user."""
     from bots import live_delivery as mailbox
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     captured = {}
 
     def fake_deliver(home, owner, message, *, delivery_id, notification_category="result"):
@@ -126,7 +126,7 @@ def test_failure_notice_reaches_the_owner_as_a_diagnostic(tmp_path, monkeypatch)
     the owner transport (R1/R2 minor: the category was accepted but dropped)."""
     from bots import live_delivery as mailbox
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     seen = []
 
     def fake_deliver(home, owner, message, *, delivery_id, notification_category="result"):
@@ -148,7 +148,7 @@ def test_deliver_without_authority_is_parked_not_a_second_writer(tmp_path, monke
     import subprocess
     from bots import live_delivery as mailbox
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     monkeypatch.setattr(subprocess, "run", mock.Mock(side_effect=AssertionError("no local inference fallback")))
     monkeypatch.setattr(mailbox, "find_canonical_live_owner",
                         mock.Mock(side_effect=ValueError("profile authority is not ready")))
@@ -162,10 +162,10 @@ def test_busy_owner_refusal_defers_instead_of_failing(tmp_path, monkeypatch):
     tick drains — it must not end in the failed lane (#141890)."""
     import json
 
-    from hermes_cli.gateway_client import GatewayRPCError
+    from synapse_cli.gateway_client import GatewayRPCError
     from bots import live_delivery as mailbox
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     monkeypatch.setattr(mailbox, "find_canonical_live_owner", lambda home: {"session_id": "bot"})
     monkeypatch.setattr(mailbox, "deliver_to_live_owner", mock.Mock(
         side_effect=GatewayRPCError("runtime_coordination_required")))
@@ -186,10 +186,10 @@ def test_busy_owner_refusal_defers_instead_of_failing(tmp_path, monkeypatch):
 def test_terminal_refusal_stays_unverified_and_defers_nothing(tmp_path, monkeypatch):
     """Every other RPC refusal (permission_denied, admission_conflict, ...) is final for the
     delivery: today's unverified outcome, never a parked record."""
-    from hermes_cli.gateway_client import GatewayRPCError
+    from synapse_cli.gateway_client import GatewayRPCError
     from bots import live_delivery as mailbox
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     monkeypatch.setattr(mailbox, "find_canonical_live_owner", lambda home: {"session_id": "bot"})
     monkeypatch.setattr(mailbox, "deliver_to_live_owner", mock.Mock(
         side_effect=GatewayRPCError("permission_denied")))
@@ -205,10 +205,10 @@ def test_dial_failure_before_the_send_is_parked_but_a_later_one_is_not(tmp_path,
     """The authority vanishing between discovery and the dial (a gateway restart) is a definite
     no-send: parked like an absent authority. A transport failure after the RPC went out may have
     been admitted, so it keeps the unverified outcome and parks nothing."""
-    from hermes_cli.gateway_client import GatewayClientError
+    from synapse_cli.gateway_client import GatewayClientError
     from bots import live_delivery as mailbox
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     monkeypatch.setattr(mailbox, "find_canonical_live_owner", lambda home: {"session_id": "bot"})
     pending = tmp_path / "cron" / "bot_chat_pending"
     monkeypatch.setattr(mailbox, "deliver_to_live_owner", mock.Mock(
@@ -234,7 +234,7 @@ def test_failure_notice_to_a_profile_hiding_warnings_is_suppressed_not_sent(tmp_
     requested (non-failure) result is never gated."""
     from bots import live_delivery as mailbox
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     (tmp_path / "config.yaml").write_text("display: {suppress_warning_notifications: true}\n")
     admitted = []
 
@@ -261,7 +261,7 @@ def test_failure_notice_to_a_profile_hiding_warnings_is_suppressed_not_sent(tmp_
 # ── delivery-targets listing (UI pickers) ────────────────────────────────────
 
 def test_delivery_targets_include_local_profiles():
-    with mock.patch("hermes_cli.profiles.list_profile_names",
+    with mock.patch("synapse_cli.profiles.list_profile_names",
                     return_value=["default", "research"]):
         targets = sched_delivery.cron_delivery_targets()
     ids = [t["id"] for t in targets]
@@ -285,12 +285,12 @@ def test_tick_hands_legacy_pending_records_to_the_live_owner_once(tmp_path, monk
     from cron import scheduler_authority
     from bots import live_delivery as mailbox
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-    monkeypatch.setattr(J, "HERMES_DIR", tmp_path)
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
+    monkeypatch.setattr(J, "SYNAPSE_DIR", tmp_path)
     monkeypatch.setattr(J, "CRON_DIR", tmp_path / "cron")
     monkeypatch.setattr(J, "JOBS_FILE", tmp_path / "cron" / "jobs.json")
     monkeypatch.setattr(J, "OUTPUT_DIR", tmp_path / "cron" / "output")
-    monkeypatch.setattr(S, "_hermes_home", tmp_path)
+    monkeypatch.setattr(S, "_synapse_home", tmp_path)
     monkeypatch.setattr(S, "_sweep_mcp_orphans", lambda: None)
     monkeypatch.setattr(scheduler_authority, "reconcile_pending", lambda *, allow_connect=True: None)
     (tmp_path / "state.db").write_text("")

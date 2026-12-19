@@ -23,11 +23,11 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  Reflect.deleteProperty(win, 'hermesDesktop')
+  Reflect.deleteProperty(win, 'synapseDesktop')
   clearWebappSession()
   document.documentElement.style.removeProperty('zoom')
   document.documentElement.style.removeProperty('--browser-ui-scale')
-  delete document.documentElement.dataset.hermesDesktopHost
+  delete document.documentElement.dataset.synapseDesktopHost
   localStorage.clear()
   vi.unstubAllGlobals()
 })
@@ -35,7 +35,7 @@ afterEach(() => {
 describe('browser UI scale', () => {
   it('reports app scale independently of display density and applies preset changes before notifying', async () => {
     expect(installBrowserDesktopBridge()).toBe(true)
-    const zoom = win.hermesDesktop!.zoom!
+    const zoom = win.synapseDesktop!.zoom!
     expect((await zoom.get()).percent).toBe(100)
 
     const onChanged = vi.fn(({ percent }: { percent: number }) => {
@@ -153,7 +153,7 @@ describe('browser UI scale', () => {
       const hits = vi.fn()
       const stop = onBrowserZoomSettled(hits)
 
-      win.hermesDesktop!.zoom!.setPercent(150)
+      win.synapseDesktop!.zoom!.setPercent(150)
       expect(hits).toHaveBeenCalledTimes(1)
       expect(rafQueue).toHaveLength(1)
 
@@ -166,11 +166,11 @@ describe('browser UI scale', () => {
       expect(rafQueue).toHaveLength(0)
 
       // Unsubscribing while a settle frame is queued cancels it and stops future notifications.
-      win.hermesDesktop!.zoom!.setPercent(125)
+      win.synapseDesktop!.zoom!.setPercent(125)
       expect(hits).toHaveBeenCalledTimes(4)
       stop()
       expect(cancelSpy).toHaveBeenCalled()
-      win.hermesDesktop!.zoom!.setPercent(100)
+      win.synapseDesktop!.zoom!.setPercent(100)
       expect(hits).toHaveBeenCalledTimes(4)
     } finally {
       rafSpy.mockRestore()

@@ -133,7 +133,7 @@
     -webkit-app-region: drag;
   }
   /* Browser host has no native window drag strip; hiding ::before keeps header controls clickable. */
-  html[data-hermes-desktop-host='browser']:root[data-shell='portal'] [data-slot='global-nav']::before {
+  html[data-synapse-desktop-host='browser']:root[data-shell='portal'] [data-slot='global-nav']::before {
     display: none;
   }
   :root[data-shell='portal'] [data-slot='layout-cover']::before,
@@ -319,7 +319,7 @@
   padding: max(3.5rem, var(--window-native-top, 0px)) 0.75rem 1rem;
 }
 
-html[data-hermes-desktop-host='browser']:root[data-shell='portal'] [data-slot='global-nav'].portal-rail {
+html[data-synapse-desktop-host='browser']:root[data-shell='portal'] [data-slot='global-nav'].portal-rail {
   min-inline-size: 0;
   padding-block-start: 1.25rem;
 }
@@ -327,7 +327,7 @@ html[data-hermes-desktop-host='browser']:root[data-shell='portal'] [data-slot='g
 :root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='true'].portal-rail {
   min-inline-size: var(--window-native-start, 0px);
 }
-html[data-hermes-desktop-host='browser']:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='true'].portal-rail {
+html[data-synapse-desktop-host='browser']:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='true'].portal-rail {
   min-inline-size: 0;
   padding-block-start: 1.25rem;
 }
@@ -392,7 +392,7 @@ html[data-hermes-desktop-host='browser']:root[data-shell='portal'] [data-slot='g
 
 :root[data-shell='portal'] .portal-nav-wing-glyph {
   position: absolute;
-  /* Figma 2676:31924: 12×24 Hermes wing centred cleanly inside the 20×28 blue badge.
+  /* Figma 2676:31924: 12×24 Synapse wing centred cleanly inside the 20×28 blue badge.
      catalog-wing-retro.svg carries intrinsic 78.1×156.92 with no viewBox, so scale(0.155)
      maps it to 12.1×24.3px without mask-size clipping or edge cropping. */
   top: 50%;
@@ -1261,7 +1261,7 @@ html[data-hermes-desktop-host='browser']:root[data-shell='portal'] [data-slot='g
   [data-tree-group]:is(
     [data-zone-pane='portal-overview'],
     [data-zone-pane^='preview-tile'],
-    [data-zone-pane^='plugin-workspace:hermes-bots:screen:'],
+    [data-zone-pane^='plugin-workspace:synapse-bots:screen:'],
     [data-zone-pane='files'],
     [data-zone-pane='review'],
     [data-zone-pane='terminal']
@@ -1672,7 +1672,7 @@ html[data-hermes-desktop-host='browser']:root[data-shell='portal'] [data-slot='g
   anchor-name: --portal-toast-floor;
 }
 
-:where(:root[data-shell='portal']) .hermes-toast-region {
+:where(:root[data-shell='portal']) .synapse-toast-region {
   /* Inside the stage, never across a seam: a narrow window's stage is narrower than a toast. */
   right: calc(var(--workspace-right, 0px) + 1rem + var(--portal-safe-end));
   bottom: calc(var(--portal-workspace-inset-bottom) + 0.75rem + var(--portal-safe-bottom));
@@ -1680,7 +1680,7 @@ html[data-hermes-desktop-host='browser']:root[data-shell='portal'] [data-slot='g
 }
 
 @supports (bottom: anchor(--a top, 0px)) {
-  :where(:root[data-shell='portal']) .hermes-toast-region {
+  :where(:root[data-shell='portal']) .synapse-toast-region {
     /* The dock's own floor band is stage-coloured padding: rest on the card, not on that band. */
     bottom: calc(anchor(--portal-toast-floor top, var(--portal-workspace-inset-bottom)) + 0.75rem);
   }
@@ -1689,14 +1689,14 @@ html[data-hermes-desktop-host='browser']:root[data-shell='portal'] [data-slot='g
 /* A sheet's action row sits in that corner, portalled after the toast region, so it cannot be the
    anchor: it publishes its height instead (lib/toast-floor.ts) and toasts rest on it, clear of Save
    and Cancel. The row's own padding already covers the safe area. */
-:root[data-shell='portal'][data-toast-floor] .hermes-toast-region {
+:root[data-shell='portal'][data-toast-floor] .synapse-toast-region {
   bottom: calc(var(--toast-floor-height, 0px) + 0.75rem);
 }
 
 /* A toast arrives with a short rise on the shared motion scale; it leaves at once (a dismissal is the
    user's own act, and a fading toast would linger over what they returned to). */
 @media (prefers-reduced-motion: no-preference) {
-  :where(:root[data-shell='portal']) .hermes-toast-region .hermes-toast-surface {
+  :where(:root[data-shell='portal']) .synapse-toast-region .synapse-toast-surface {
     animation: portal-toast-in var(--portal-motion-base) var(--portal-ease) both;
   }
 }
@@ -1885,11 +1885,11 @@ html[data-hermes-desktop-host='browser']:root[data-shell='portal'] [data-slot='g
    the containing block of everything fixed inside it (band clusters, route pages, sheets), so no
    surface needs its own inset; the canvas paints the areas around it. Only where a device reports
    one: every other window lays out exactly as before. */
-html[data-hermes-desktop-host='browser'][data-shell='portal'][data-portal-safe-area] body {
+html[data-synapse-desktop-host='browser'][data-shell='portal'][data-portal-safe-area] body {
   background-color: var(--portal-surface-canvas);
 }
 
-html[data-hermes-desktop-host='browser'][data-shell='portal'][data-portal-safe-area]
+html[data-synapse-desktop-host='browser'][data-shell='portal'][data-portal-safe-area]
   #root:not([data-browser-viewport]) {
   position: fixed;
   inset: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px)
@@ -1901,14 +1901,14 @@ html[data-hermes-desktop-host='browser'][data-shell='portal'][data-portal-safe-a
    [data-browser-viewport]; it ends at the keyboard, with no home-indicator gap above it. The root's
    100% height (styles.css) would otherwise win over its bottom inset and run it past the keyboard by
    the top inset, so only this state sizes it from its insets. */
-html[data-hermes-desktop-host='browser'][data-shell='portal'][data-portal-safe-area][data-virtual-keyboard='open']
+html[data-synapse-desktop-host='browser'][data-shell='portal'][data-portal-safe-area][data-virtual-keyboard='open']
   #root:not([data-browser-viewport]) {
   height: auto;
   inset-block-end: 0;
 }
 
 /* ── Bot Screen viewer & live thumbnail (HADESK-196) ───────────────────────────────────────────
-   Redesign-only styling for plugins/hermes-bots/screen-pane.tsx and screen-hero.tsx; classic keeps
+   Redesign-only styling for plugins/synapse-bots/screen-pane.tsx and screen-hero.tsx; classic keeps
    its own utility styling untouched. */
 :root[data-shell='portal'] [data-slot='bot-screen-header'] {
   gap: 0.5rem;
@@ -2045,7 +2045,7 @@ html[data-hermes-desktop-host='browser'][data-shell='portal'][data-portal-safe-a
   font-weight: var(--portal-weight-medium);
 }
 
-/* Bot Mode empty chat screen (plugins/hermes-bots/chat-empty.tsx): align the bot avatar,
+/* Bot Mode empty chat screen (plugins/synapse-bots/chat-empty.tsx): align the bot avatar,
    display title, and prompt subtitle to the Nous redesign's display/mono hierarchy and spacing
    instead of inheriting Classic's oversized Collapse serif fit-text wordmark. Classic untouched. */
 :root[data-shell='portal'] [data-slot='bot_chat_empty'] {

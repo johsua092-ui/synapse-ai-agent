@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fail when a user ``config.yaml`` is read by anything but the config backend.
 
-Every read of ``<hermes home>/config.yaml`` must go through ``hermes_cli.config_backend``
+Every read of ``<synapse home>/config.yaml`` must go through ``synapse_cli.config_backend``
 (``get_config_backend()`` / the path helpers there) so a non-file backend (design §4.1, D10) sees
 every reader. A direct ``open`` / ``read_text`` / ``yaml.safe_load`` / ``fast_safe_load`` /
 ``load_yaml_file_readonly`` / ``stat`` of a config path silently keeps reading the local file —
@@ -40,14 +40,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.append(str(ROOT))
-from hermes_agent.compat.paths import current_path, original_path
+from synapse_agent.compat.paths import current_path, original_path
 DEFAULT_TREES = (
-    "hermes_cli", "agent", "gateway", "tui_gateway", "cron", "plugins", "tools", "browser", "speech", "approval", "bots", "terminal_backends", "acp_adapter", "pm",
-    "cli.py", "utils", "hermes_constants.py", "hermes_logging.py", "hermes_time.py", "run_agent.py",
+    "synapse_cli", "agent", "gateway", "tui_gateway", "cron", "plugins", "tools", "browser", "speech", "approval", "bots", "terminal_backends", "acp_adapter", "pm",
+    "cli.py", "utils", "synapse_constants.py", "synapse_logging.py", "synapse_time.py", "run_agent.py",
     "model_tools.py", "batch_runner.py")
 # The backend module itself, and the on-disk primitives it wraps.
-ALLOWED_FILES = {ROOT / current_path("hermes_cli/config_backend.py"), ROOT / current_path("utils/files.py")}
-# Modules whose ``config_path`` / ``path`` names are their OWN config file, never a hermes
+ALLOWED_FILES = {ROOT / current_path("synapse_cli/config_backend.py"), ROOT / current_path("utils/files.py")}
+# Modules whose ``config_path`` / ``path`` names are their OWN config file, never a synapse
 # config.yaml (the name heuristic would flag every line of them).
 FOREIGN_CONFIG_FILES = {
     "plugins/memory/openviking": "OpenViking's own ovcli config",
@@ -222,7 +222,7 @@ class _Scanner:
             return
         if SUPPRESS in line:
             why = f"{why}; the escape needs a reason (`{SUPPRESS} — <why>`)"
-        self.problems.append(f"{self.rel}:{node.lineno}: {why} — go through hermes_cli.config_backend")
+        self.problems.append(f"{self.rel}:{node.lineno}: {why} — go through synapse_cli.config_backend")
 
     def check_call(self, node: ast.Call, names: set[str]) -> None:
         name = _func_name(node.func)
@@ -321,7 +321,7 @@ def run_check(
         tree = parse_ast(f) if parse_ast is not None else None
         problems.extend(_Scanner(f, src=src, tree=tree).scan())
     if problems:
-        lines = ["config.yaml must only be read through hermes_cli.config_backend:", *(f"  {p}" for p in problems)]
+        lines = ["config.yaml must only be read through synapse_cli.config_backend:", *(f"  {p}" for p in problems)]
         return 1, "\n".join(lines)
     return 0, f"check_config_yaml_readers: OK ({len(files)} files)"
 

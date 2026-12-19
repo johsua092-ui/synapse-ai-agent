@@ -15,7 +15,7 @@ function machineGateway(
   profile: null | string | undefined,
   registry: DesktopConnectionsRegistry | null | undefined
 ): TerminalGateway | undefined {
-  if (!window.hermesDesktop?.terminal) {
+  if (!window.synapseDesktop?.terminal) {
     return undefined
   }
 
@@ -38,8 +38,8 @@ export function terminalReaches(
 }
 
 /** Open the terminal pane and run a command on `connectionId`'s machine. Used to disconnect
- *  external (CLI-managed) providers, which Hermes can't clear via the API: the user sees exactly
- *  what runs instead of Hermes silently deleting their creds. A tab already on that machine runs
+ *  external (CLI-managed) providers, which Synapse can't clear via the API: the user sees exactly
+ *  what runs instead of Synapse silently deleting their creds. A tab already on that machine runs
  *  it, else a new one opens there; only that tab runs it, never one on another machine or the
  *  tab that happens to be in front. False when no shell on that machine is reachable from here. */
 export function runInTerminal(command: string, connectionId: string, profile?: null | string): boolean {

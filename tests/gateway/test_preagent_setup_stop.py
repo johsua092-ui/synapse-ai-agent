@@ -39,7 +39,7 @@ class _Adapter(BasePlatformAdapter):
 
 
 def _wedged_turn(monkeypatch, timeout: str, step: str = "_hmwa_resolve_session"):
-    monkeypatch.setenv("HERMES_AGENT_TIMEOUT", timeout)
+    monkeypatch.setenv("SYNAPSE_AGENT_TIMEOUT", timeout)
     adapter = _Adapter()
     runner = GatewayRunner(config=GatewayConfig(platforms={Platform.TELEGRAM: PlatformConfig(enabled=True, token="x")}))
     runner.adapters = {Platform.TELEGRAM: adapter}
@@ -187,7 +187,7 @@ async def test_a_stalled_setup_is_a_failed_turn_so_goal_never_grades_the_resend_
 @pytest.mark.asyncio
 @pytest.mark.parametrize("stop", [False, True])
 async def test_ended_setup_never_reenters_stalled_session_lookup(monkeypatch, stop):
-    monkeypatch.setenv("HERMES_AGENT_TIMEOUT", "600" if stop else "0.2")
+    monkeypatch.setenv("SYNAPSE_AGENT_TIMEOUT", "600" if stop else "0.2")
     monkeypatch.setenv("TELEGRAM_ALLOWED_USERS", "42")
     runner = GatewayRunner(config=GatewayConfig())
     runner.adapters = {Platform.TELEGRAM: _Adapter()}
@@ -236,8 +236,8 @@ async def test_stop_during_setup_ack_fences_the_waiting_followup(monkeypatch):
 
     from gateway.session_authority import initialize_session_authority
 
-    monkeypatch.setenv("HERMES_SESSION_STALL_TIMEOUT", "60")
-    monkeypatch.setenv("HERMES_GATEWAY_BUSY_ACK_ENABLED", "true")
+    monkeypatch.setenv("SYNAPSE_SESSION_STALL_TIMEOUT", "60")
+    monkeypatch.setenv("SYNAPSE_GATEWAY_BUSY_ACK_ENABLED", "true")
     runner = GatewayRunner(config=GatewayConfig())
     authority = await initialize_session_authority(runner, profile_id="default", instance_id="owner")
     source = SessionSource(platform=Platform.TELEGRAM, chat_id="42", chat_type="dm", user_id="42")

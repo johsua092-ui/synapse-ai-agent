@@ -23,7 +23,7 @@ const agentSet = (overrides: Partial<NativeTokenSet> = {}): NativeTokenSet => ({
   accessToken: 'AGENT-AT-1',
   refreshToken: '',
   expiresAt: 10_000,
-  provider: 'hermes-cloud-agent',
+  provider: 'synapse-cloud-agent',
   userId: 'agt_1',
   ...overrides
 })
@@ -66,7 +66,7 @@ function wiring(overrides: Partial<DesktopNativeTokenDeps> & { registry?: Record
 
 // --- T1 ---
 
-test('T1: an unregistered set claiming provider hermes-cloud-agent with no refresh token is cleared, never refreshed or exchanged', async () => {
+test('T1: an unregistered set claiming provider synapse-cloud-agent with no refresh token is cleared, never refreshed or exchanged', async () => {
   const { deps, coordinator, store, calls } = wiring({ registry: { [AGENT_URL]: 'agt_1' } })
   const claimed = agentSet({ userId: 'agt_1', expiresAt: 1 })
 

@@ -2,10 +2,10 @@ import type { SessionControlGoal } from '@/store/session-control'
 
 export type GoalDisplayState = 'active' | 'blocked' | 'done' | 'needsYou' | 'paused' | 'waiting'
 
-// `hermes_cli/goals/manager.py::UNACHIEVABLE_PAUSE_PREFIX` / `NEEDS_USER_PAUSE_PREFIX`: the judge's own pauses.
+// `synapse_cli/goals/manager.py::UNACHIEVABLE_PAUSE_PREFIX` / `NEEDS_USER_PAUSE_PREFIX`: the judge's own pauses.
 const JUDGE_BLOCKED_PAUSE_PREFIX = 'judged unachievable'
 const NEEDS_USER_PAUSE_PREFIX = 'waiting on you:'
-// `hermes_cli/goals/manager.py::BUDGET_PAUSE_PREFIX`: the goal used every turn of its round.
+// `synapse_cli/goals/manager.py::BUDGET_PAUSE_PREFIX`: the goal used every turn of its round.
 const BUDGET_PAUSE_PREFIX = 'turn budget exhausted'
 
 /** Paused only because it ran out of turns: Resume starts a fresh round of `max_turns`, offered as Continue. */

@@ -1,4 +1,4 @@
-"""Child-scoped desktop build tools, independent of the invoking Hermes install.
+"""Child-scoped desktop build tools, independent of the invoking Synapse install.
 
 This module is stdlib-only until preparation runs inside the isolated child.
 """
@@ -17,10 +17,10 @@ import uuid
 
 
 _INSTALL_ENV = {
-    "HERMES_INSTALL_ROOT", "HERMES_PAYLOAD_ROOT", "HERMES_PAYLOAD_TAG", "HERMES_BUILD_COMMIT",
-    "HERMES_SITE", "HERMES_PYTHON", "HERMES_NODE", "HERMES_PROFILE", "HERMES_REAL_HOME",
-    "HERMES_DATA_DIR_SUFFIX", "HERMES_BUNDLED_SKILLS", "HERMES_OPTIONAL_SKILLS",
-    "HERMES_BUNDLED_PLUGINS", "HERMES_BUNDLED_LOCALES",
+    "SYNAPSE_INSTALL_ROOT", "SYNAPSE_PAYLOAD_ROOT", "SYNAPSE_PAYLOAD_TAG", "SYNAPSE_BUILD_COMMIT",
+    "SYNAPSE_SITE", "SYNAPSE_PYTHON", "SYNAPSE_NODE", "SYNAPSE_PROFILE", "SYNAPSE_REAL_HOME",
+    "SYNAPSE_DATA_DIR_SUFFIX", "SYNAPSE_BUNDLED_SKILLS", "SYNAPSE_OPTIONAL_SKILLS",
+    "SYNAPSE_BUNDLED_PLUGINS", "SYNAPSE_BUNDLED_LOCALES",
     "PYTHONPATH", "PYTHONHOME", "PYTHONUSERBASE", "VIRTUAL_ENV", "CONDA_PREFIX",
 }
 
@@ -29,8 +29,8 @@ def bootstrap_environment(source: Path, work: Path, cache: Path,
                           env: Mapping[str, str]) -> dict[str, str]:
     """Return launch state; never import PM, mutate the process, or write files."""
     source, work, cache = source.resolve(), work.resolve(), cache.resolve()
-    owned = {"HOME", "USERPROFILE", "LOCALAPPDATA", "APPDATA", "HERMES_HOME", "HERMES_RUNTIME_DIR",
-             "HERMES_PYTHON_SRC_ROOT", "XDG_CONFIG_HOME", "XDG_CACHE_HOME", "XDG_DATA_HOME", "XDG_STATE_HOME",
+    owned = {"HOME", "USERPROFILE", "LOCALAPPDATA", "APPDATA", "SYNAPSE_HOME", "SYNAPSE_RUNTIME_DIR",
+             "SYNAPSE_PYTHON_SRC_ROOT", "XDG_CONFIG_HOME", "XDG_CACHE_HOME", "XDG_DATA_HOME", "XDG_STATE_HOME",
              "UV_CACHE_DIR", "NPM_CONFIG_CACHE", "NPM_EXECPATH", "NPM_NODE_EXECPATH",
              "NPM_CONFIG_USERCONFIG", "NPM_CONFIG_GLOBALCONFIG", "NPM_CONFIG_PREFIX",
              "PNPM_CONFIG_STORE_DIR", "PNPM_CONFIG_CACHE_DIR", "PNPM_CONFIG_STATE_DIR",
@@ -39,7 +39,7 @@ def bootstrap_environment(source: Path, work: Path, cache: Path,
     canonical = {key.upper(): value for key, value in env.items()}
     # Rustup must still find the runner's installed toolchain after HOME moves.
     home_key = "USERPROFILE" if os.name == "nt" else "HOME"
-    original_home = Path(canonical.get("HERMES_REAL_HOME") or canonical.get(home_key) or Path.home())
+    original_home = Path(canonical.get("SYNAPSE_REAL_HOME") or canonical.get(home_key) or Path.home())
     for key, directory in (("CARGO_HOME", ".cargo"), ("RUSTUP_HOME", ".rustup")):
         result[key] = canonical.get(key) or str(original_home / directory)
     home = work / "home"
@@ -47,9 +47,9 @@ def bootstrap_environment(source: Path, work: Path, cache: Path,
         "HOME": str(home), "USERPROFILE": str(home),
         "LOCALAPPDATA": str(home / "AppData/Local"),
         "APPDATA": str(home / "AppData/Roaming"),
-        "HERMES_HOME": str(work / "hermes-home"),
-        "HERMES_RUNTIME_DIR": str(cache / "tools"),
-        "HERMES_PYTHON_SRC_ROOT": str(source),
+        "SYNAPSE_HOME": str(work / "synapse-home"),
+        "SYNAPSE_RUNTIME_DIR": str(cache / "tools"),
+        "SYNAPSE_PYTHON_SRC_ROOT": str(source),
         "XDG_CONFIG_HOME": str(home / "config"), "XDG_CACHE_HOME": str(home / "cache"),
         "XDG_DATA_HOME": str(home / "data"), "XDG_STATE_HOME": str(home / "state"),
         "UV_CACHE_DIR": str(cache / "python/runtime"),
@@ -132,7 +132,7 @@ def prepare_tools(source: Path, work: Path, cache: Path,
     uv_cache = native_cache_path(cache, prepared)
     if os.name == "nt":
         uv_cache = short_alias(uv_cache, work / "uv")
-    prepared.update({"HERMES_PYTHON": str(binaries["python"]), "HERMES_NODE": str(binaries["node"]),
+    prepared.update({"SYNAPSE_PYTHON": str(binaries["python"]), "SYNAPSE_NODE": str(binaries["node"]),
                      "UV_CACHE_DIR": str(uv_cache)})
     return binaries["python"], binaries["node"], prepared
 
@@ -159,8 +159,8 @@ def short_alias(directory: Path, link: Path) -> Path:
 
 def _msvc_identity() -> dict[str, str] | None:
     """The newest VC toolset vswhere reports, with its default tools version."""
-    from hermes_platform.resolver import locate_command
-    from hermes_platform.resolver.known_dirs import visual_studio_installer_dirs
+    from synapse_platform.resolver import locate_command
+    from synapse_platform.resolver.known_dirs import visual_studio_installer_dirs
 
     vswhere = locate_command("vswhere.exe", known_dirs=visual_studio_installer_dirs())
     if not vswhere.found:

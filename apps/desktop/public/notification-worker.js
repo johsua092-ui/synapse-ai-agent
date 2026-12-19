@@ -5,20 +5,20 @@
 // lands here.
 //
 // It has no fetch handler and caches nothing, on purpose: it never serves a
-// page, so it can never keep an old renderer alive after `hermes update`.
+// page, so it can never keep an old renderer alive after `synapse update`.
 
 /** What the tab a click brings forward receives; src/lib/browser-notifications.ts reads it. */
-const FOCUS_SESSION_MESSAGE = 'hermes:focus-session'
+const FOCUS_SESSION_MESSAGE = 'synapse:focus-session'
 /** Asks a tab for the id it puts in the notifications it shows; it answers on the port sent with it. */
-const TAB_QUERY = 'hermes:tab-query'
+const TAB_QUERY = 'synapse:tab-query'
 /** Asks the worker for the calling tab's browser-assigned WindowClient.id so clicks find suspended tabs. */
-const CLIENT_ID_QUERY = 'hermes:client-id'
+const CLIENT_ID_QUERY = 'synapse:client-id'
 /** How long a tab gets to answer. Firefox lets a click focus a window for one second only, and a tab that
  *  is awake answers within milliseconds. */
 const TAB_ANSWER_MS = 250
 /** Non-secret tab-id -> WindowClient.id map mirrored to IndexedDB so a reloaded launch-link tab
  *  remains reachable even if suspended and even after a Service Worker restart. */
-const NOTIFIER_DB_NAME = 'hermes-notification-tabs'
+const NOTIFIER_DB_NAME = 'synapse-notification-tabs'
 const NOTIFIER_STORE = 'tabs'
 const MAX_TRACKED_NOTIFIERS = 32
 const notifierClients = new Map()
@@ -304,7 +304,7 @@ self.addEventListener('message', event => {
 
 self.addEventListener('notificationclick', event => {
   event.notification.close()
-  event.waitUntil(openHermes(event.notification.data ?? {}))
+  event.waitUntil(openSynapse(event.notification.data ?? {}))
 })
 
 /** Whether *url* is a Webapp tab: its base path, with or without the trailing slash, or its index.html. The
@@ -381,7 +381,7 @@ async function focusTab(tab, session, focusOwner) {
  *  so suspended mobile tabs need no JS query, then by exact sessionStorage notifier id so reloaded
  *  launch-link tabs keep their grant), else open the captured owner URL directly from notificationclick
  *  (preserving OS user activation instead of guessing an unrelated or silent tab). */
-async function openHermes({ clientId, connectionId, focusOwner, focusSessionId, profile, tab: notifier }) {
+async function openSynapse({ clientId, connectionId, focusOwner, focusSessionId, profile, tab: notifier }) {
   const session = typeof focusSessionId === 'string' && focusSessionId ? focusSessionId : ''
   const conn = typeof connectionId === 'string' ? connectionId.trim() : ''
   const owner = typeof profile === 'string' ? profile.trim() : ''

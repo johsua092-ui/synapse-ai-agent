@@ -17,7 +17,7 @@ import random
 
 import pytest
 
-import hermes_yaml as yaml
+import synapse_yaml as yaml
 
 WORDS = ("alpha", "beta", "gamma", "delta", "theta")
 # Leaves include empty flow collections: ``- {}`` opening a commented list is a no-op-save trigger.

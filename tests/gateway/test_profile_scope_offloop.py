@@ -201,12 +201,12 @@ def test_handoff_watcher_reads_the_launch_scope_off_the_loop(monkeypatch):
     while the loop keeps serving callbacks; the body still sees the launch profile's terminal policy."""
     import types
 
-    from hermes_cli import profile_env
+    from synapse_cli import profile_env
     from gateway import run
-    from hermes_constants import get_process_hermes_home
+    from synapse_constants import get_process_synapse_home
     from tui_gateway.launch_profile_policy import activate_multi_profile_hosting
 
-    launch_env = get_process_hermes_home() / ".env"
+    launch_env = get_process_synapse_home() / ".env"
     launch_env.parent.mkdir(parents=True, exist_ok=True)
     launch_env.write_text("LAUNCH_TOKEN=x\n", encoding="utf-8")
     (launch_env.parent / "config.yaml").write_text("terminal:\n  timeout: 77\n", encoding="utf-8")
@@ -271,12 +271,12 @@ def test_async_routed_scope_builds_the_policy_under_the_routed_profile(profile_h
     under the TARGET profile's home and secrets, so a managed ``${VAR}`` in ``terminal:`` resolves
     against the routed profile, never the caller's environment."""
     from gateway import run
-    from hermes_cli import managed_scope
+    from synapse_cli import managed_scope
 
     managed = tmp_path / "managed"
     managed.mkdir()
     (managed / "config.yaml").write_text("terminal:\n  ssh_host: ${SSH_TARGET}\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_MANAGED_DIR", str(managed))
+    monkeypatch.setenv("SYNAPSE_MANAGED_DIR", str(managed))
     monkeypatch.setenv("SSH_TARGET", "launch-host")
     managed_scope.invalidate_managed_cache()
     with (profile_home / ".env").open("a", encoding="utf-8") as f:

@@ -1,6 +1,6 @@
-import type { SharedControl } from '@hermes/shared/gateway-canonical'
-import type { ProjectInfo, SubagentStatus, ToolLabel } from '@hermes/shared/gateway-events'
-import type { SessionInfo, SlashCategory } from '@hermes/shared/gateway-types'
+import type { SharedControl } from '@synapse/shared/gateway-canonical'
+import type { ProjectInfo, SubagentStatus, ToolLabel } from '@synapse/shared/gateway-events'
+import type { SessionInfo, SlashCategory } from '@synapse/shared/gateway-types'
 
 export interface ActiveTool {
   context?: string

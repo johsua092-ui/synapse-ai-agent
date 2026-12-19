@@ -12,7 +12,7 @@ describe('ResponseTurns', () => {
     vi.useRealTimers()
   })
 
-  it("a progress line still waiting when Hermes' answer arrives is never said after it", () => {
+  it("a progress line still waiting when Synapse' answer arrives is never said after it", () => {
     const io = { create: vi.fn(), say: vi.fn() }
     const turns = new ResponseTurns(io)
 
@@ -20,7 +20,7 @@ describe('ResponseTurns', () => {
     turns.responseCreated('ack')
     // A progress line is asked for while the acknowledgement plays: it waits for the slot.
     turns.requestResponse()
-    // Hermes finished: its answer is handed over before the slot frees.
+    // Synapse finished: its answer is handed over before the slot frees.
     turns.speak('Lisbon will be warmest this weekend.', true)
     turns.responseDone('ack')
     expect(io.say).toHaveBeenCalledWith('Lisbon will be warmest this weekend.')
@@ -68,7 +68,7 @@ describe('ResponseTurns', () => {
 
     turns.speak('First of three picks.', true)
     turns.responseCreated('say1')
-    // The close restates Hermes' answer: it is not a stale progress line.
+    // The close restates Synapse' answer: it is not a stale progress line.
     turns.requestResponse('close')
     turns.speak('Second of three picks.', true)
     turns.responseDone('say1')

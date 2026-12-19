@@ -124,7 +124,7 @@ def test_welcome_refusal_keeps_sibling_wait(monkeypatch):
     import openai
     from agent.error_classifier import classify_api_error
 
-    monkeypatch.setattr("hermes_cli.anon_auth.is_anonymous_request", lambda *_: True)
+    monkeypatch.setattr("synapse_cli.anon_auth.is_anonymous_request", lambda *_: True)
     response = httpx.Response(429, request=httpx.Request("POST", "https://provider.test/v1"),
                               json={"error": {"reason": "at_capacity", "message": "busy"}, "retry_after": 19})
     with openai.OpenAI(api_key="test", base_url="https://provider.test/v1") as client:

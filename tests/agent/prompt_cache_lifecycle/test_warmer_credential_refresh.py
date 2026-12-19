@@ -86,10 +86,10 @@ def _armed(agent) -> tuple[PromptCacheWarmer, _Run]:
 def bound_pool(tmp_path, monkeypatch):
     """One OAuth pool row the agent is bound to (the reporter's two-login pool, reduced to its bound row)."""
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    home = Path(os.environ["HERMES_HOME"])
+    home = Path(os.environ["SYNAPSE_HOME"])
     (home / "config.yaml").write_text("model:\n  provider: anthropic\n", encoding="utf-8")
     row = PooledCredential(
-        provider="anthropic", id="bound", label="bound", auth_type="oauth", priority=0, source="manual:hermes_pkce",
+        provider="anthropic", id="bound", label="bound", auth_type="oauth", priority=0, source="manual:synapse_pkce",
         access_token=ARMED, refresh_token="fake-refresh", expires_at_ms=int((time.time() + 8 * 3600) * 1000),
         base_url=_BASE)
     (home / "auth.json").write_text(json.dumps({
@@ -192,7 +192,7 @@ def test_a_pool_row_revoked_before_expiry_is_renewed_and_never_rotated(wire, bou
     home, _ = bound_pool
     store = json.loads((home / "auth.json").read_text(encoding="utf-8-sig"))
     other = PooledCredential(
-        provider="anthropic", id="other", label="other", auth_type="oauth", priority=1, source="manual:hermes_pkce",
+        provider="anthropic", id="other", label="other", auth_type="oauth", priority=1, source="manual:synapse_pkce",
         access_token="sk-ant-oat01-other-test-only", refresh_token="fake-refresh-other",
         expires_at_ms=int((time.time() + 8 * 3600) * 1000), base_url=_BASE)
     store["credential_pool"]["anthropic"].append(other.to_dict())

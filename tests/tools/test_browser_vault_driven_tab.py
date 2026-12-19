@@ -127,7 +127,7 @@ def test_the_driven_tab_wins_across_every_saved_origin_of_the_item(supervisor):
 @pytest.mark.platforms("linux", "macos")
 def test_harness_current_target_reads_the_daemons_attached_tab():
     """The daemon socket the harness binds for ``env`` answers ``current_tab`` with its targetId."""
-    from hermes_constants import socket_safe_tmpdir
+    from synapse_constants import socket_safe_tmpdir
     from tools.browser_harness_dirs import harness_current_target
 
     runtime = tempfile.mkdtemp(prefix="bhct-", dir=socket_safe_tmpdir())

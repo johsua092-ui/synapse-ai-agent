@@ -75,9 +75,9 @@ def gate(monkeypatch):
         parser_budget._scans.clear()
     monkeypatch.setattr(approval_context, "_get_approval_mode", lambda: mode["value"])
     monkeypatch.setattr(approval, "_YOLO_MODE_FROZEN", False)
-    monkeypatch.setenv("HERMES_INTERACTIVE", "1")
-    monkeypatch.setenv("HERMES_SESSION_KEY", SESSION)
-    for name in ("HERMES_GATEWAY_SESSION", "HERMES_EXEC_ASK", "HERMES_YOLO_MODE", "HERMES_CRON_SESSION"):
+    monkeypatch.setenv("SYNAPSE_INTERACTIVE", "1")
+    monkeypatch.setenv("SYNAPSE_SESSION_KEY", SESSION)
+    for name in ("SYNAPSE_GATEWAY_SESSION", "SYNAPSE_EXEC_ASK", "SYNAPSE_YOLO_MODE", "SYNAPSE_CRON_SESSION"):
         monkeypatch.delenv(name, raising=False)
     token = approval_context.set_current_session_key(SESSION)
     saved = set(approval._permanent_approved)
@@ -128,8 +128,8 @@ def test_yolo_and_off_refuse_a_prompt_expansion(bypass, command, gate, monkeypat
     pytest.param("PS4='\\140touch marker\\140'; set -x; :", id="ps4-xtrace")])
 def test_cron_approve_mode_refuses_a_prompt_expansion(command, gate, monkeypatch, tmp_path):
     (tmp_path / "config.yaml").write_text("approvals:\n  cron_mode: approve\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-    monkeypatch.setenv("HERMES_CRON_SESSION", "1")
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_CRON_SESSION", "1")
     result = check_all_command_guards(command, "local")
     assert result["approved"] is False and "no human is present" in result["message"]
 

@@ -106,7 +106,7 @@ export function usePortalComposerGrown(
   // forward typing skips `getComputedStyle` + `document.body` probe layout completely.
   const tooWidePrefixRef = useRef<null | string>(null)
 
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- local, non-atom bookkeeping (grown-row latch)
+  // eslint-disable-next-line synapse-desktop/no-atom-mirrored-ref -- local, non-atom bookkeeping (grown-row latch)
   useEffect(() => {
     if (forcedExpanded) {
       grownRef.current = false
@@ -270,7 +270,7 @@ export function usePortalComposerGrown(
  * or a plugin's own composer control. A contribution in `composer.leading` / `composer.actions` is
  * an icon the single row has no room for — the input's 6rem floor and the model name's truncation
  * are what gave way (HADESK-626) — and a plugin may reorder itself deeper into the lane with its own
- * `order` (hermes-desktop-camera), so no measurement can predict it. A slot mounts only what carries
+ * `order` (synapse-desktop-camera), so no measurement can predict it. A slot mounts only what carries
  * `render`; a data row in the same area is not UI.
  */
 export function usePortalComposerExpanded(

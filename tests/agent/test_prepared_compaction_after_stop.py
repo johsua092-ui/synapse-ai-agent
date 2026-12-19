@@ -33,7 +33,7 @@ def _response(*, tool_call_id: str | None = None, content=None):
 def test_turn_end_pass_is_scheduled_only_when_the_turn_was_not_stopped(stop_at):
     from run_agent import AIAgent
 
-    Path(os.environ["HERMES_HOME"], "config.yaml").write_text(
+    Path(os.environ["SYNAPSE_HOME"], "config.yaml").write_text(
         "compression:\n  prepare_ahead: true\n", encoding="utf-8",
     )
     tool_defs = [{"type": "function", "function": {

@@ -5,7 +5,7 @@ carries its own copy of that route's key, and pool rotation moved only the agent
 revokes the rotated OAuth token, so every later compaction 401'd while the main loop kept working.
 
 Driven end to end: real ``ContextCompressor`` -> real ``call_llm`` -> a loopback server that answers
-the rotated-away token with Anthropic's revoked-token 401, against the test's temporary HERMES_HOME.
+the rotated-away token with Anthropic's revoked-token 401, against the test's temporary SYNAPSE_HOME.
 """
 
 import json
@@ -120,7 +120,7 @@ def _rotated_agent(compressor, base_url):
     """
     from agent.credential_pool import load_pool
 
-    auth = Path(os.environ["HERMES_HOME"], "auth.json")
+    auth = Path(os.environ["SYNAPSE_HOME"], "auth.json")
     auth.write_text(json.dumps({"credential_pool": {"anthropic": [
         {"id": seat, "label": seat, "auth_type": "oauth", "priority": priority, "source": "manual",
          "access_token": key, "base_url": base_url}
@@ -165,7 +165,7 @@ def test_latched_summary_after_pool_rotation_sends_the_live_key(wire, compressor
 
 def test_access_error_on_the_pinned_main_route_hands_back_to_auxiliary_compression(wire):
     """A dead main route must not stay pinned: the next attempt uses the configured auxiliary.compression."""
-    Path(os.environ["HERMES_HOME"], "config.yaml").write_text(
+    Path(os.environ["SYNAPSE_HOME"], "config.yaml").write_text(
         f"auxiliary:\n  compression:\n    provider: custom\n    base_url: {wire.root}/v1\n"
         f"    api_key: aux-test-key\n    model: aux-fixed-model\n", encoding="utf-8")
     compressor = _latched_compressor(wire.root + "/anthropic")

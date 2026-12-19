@@ -28,9 +28,9 @@ const gatewayMocks = vi.hoisted(() => {
   }
 })
 
-vi.mock('@/hermes', () => ({
+vi.mock('@/synapse', () => ({
   setApiRequestConnection: vi.fn(),
-  HermesGateway: class {
+  SynapseGateway: class {
     connectionState = 'closed'
     close = vi.fn(() => {
       this.connectionState = 'closed'
@@ -99,7 +99,7 @@ const {
 } = await import('./gateway')
 
 function installDesktop(stub: Record<string, unknown>): void {
-  ;(window as unknown as { hermesDesktop: unknown }).hermesDesktop = stub
+  ;(window as unknown as { synapseDesktop: unknown }).synapseDesktop = stub
 }
 
 beforeEach(() => {
@@ -113,7 +113,7 @@ afterEach(() => {
   vi.clearAllMocks()
   vi.restoreAllMocks()
   vi.useRealTimers()
-  delete (window as unknown as { hermesDesktop?: unknown }).hermesDesktop
+  delete (window as unknown as { synapseDesktop?: unknown }).synapseDesktop
 })
 
 describe('ensureGatewayForProfile — secondary connect failure surfaces (#81094)', () => {
@@ -365,12 +365,12 @@ describe('secondary connection timeout (#93454)', () => {
 
   it('surfaces a rejected shared-primary route lookup instead of retrying it as a secondary dial', async () => {
     const getConnection = vi.fn(async () => {
-      throw new Error('Hermes gateway did not start')
+      throw new Error('Synapse gateway did not start')
     })
 
     installDesktop({ getConnection })
 
-    await expect(ensureGatewayForProfile('work')).rejects.toThrow('Hermes gateway did not start')
+    await expect(ensureGatewayForProfile('work')).rejects.toThrow('Synapse gateway did not start')
     expect(getConnection).toHaveBeenCalledTimes(1)
     expect(gatewayMocks.instances).toHaveLength(0)
   })
@@ -578,7 +578,7 @@ describe('one saved connection, several profile scopes (ws-ticket mint rate)', (
   })
 })
 
-describe('a sleeping Hermes Cloud machine', () => {
+describe('a sleeping Synapse Cloud machine', () => {
   it('is never opened by a background open (hover prewarm, redial), only by the user', async () => {
     const { $connectionsRegistry } = await import('@/store/connection-registry-state')
     const { $fleetRoster } = await import('@/store/fleet-roster')

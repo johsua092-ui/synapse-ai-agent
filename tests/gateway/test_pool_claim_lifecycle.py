@@ -6,8 +6,8 @@ import pytest
 
 from tests.gateway.test_normal_runtime_boot import control
 from tests.gateway.test_pool_claim import AUTH, ROUTE, SECRET
-from tests.hermes_cli import test_cloud_machines as cloud
-from tests.hermes_cli.live_gateway import launch_gateway, live_gateway
+from tests.synapse_cli import test_cloud_machines as cloud
+from tests.synapse_cli.live_gateway import launch_gateway, live_gateway
 from tests.waiting import wait_until
 
 portal = cloud.portal
@@ -54,10 +54,10 @@ def test_owner_services_without_opening_machines(tmp_path, portal, warm):
     (dist / "index.html").write_text("test webapp")
 
     def prepare(home, env):
-        env.update(HERMES_WEBAPP_DIST=str(dist), HERMES_PORTAL_BASE_URL=url,
-                   HERMES_DASHBOARD_OAUTH_CLIENT_ID="agent:self", GATEWAY_RELAY_URL=url.replace("http:", "ws:") + "/relay")
+        env.update(SYNAPSE_WEBAPP_DIST=str(dist), SYNAPSE_PORTAL_BASE_URL=url,
+                   SYNAPSE_DASHBOARD_OAUTH_CLIENT_ID="agent:self", GATEWAY_RELAY_URL=url.replace("http:", "ws:") + "/relay")
         if warm:
-            env["HERMES_POOL_CLAIM_SECRET"] = SECRET
+            env["SYNAPSE_POOL_CLAIM_SECRET"] = SECRET
         else:
             (home / "auth.json").write_text(json.dumps(auth))
 

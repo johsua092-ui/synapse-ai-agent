@@ -20,7 +20,7 @@ from storage_user_copy import describe_storage_failure, format_session_db_unavai
 
 @pytest.fixture(params=["APFS", "HFS+"])
 def full_home(request, tmp_path, monkeypatch):
-    """A Hermes home on a tiny volume with no room left: ``(home, filler)``; delete ``filler`` to free it."""
+    """A Synapse home on a tiny volume with no room left: ``(home, filler)``; delete ``filler`` to free it."""
     image, home = tmp_path / "home.dmg", tmp_path / "home"
     subprocess.run(["hdiutil", "create", "-size", "8m", "-fs", request.param, "-volname", "home", str(image)],
                    check=True, capture_output=True)
@@ -37,7 +37,7 @@ def full_home(request, tmp_path, monkeypatch):
                 with pytest.raises(OSError):
                     while True:
                         handle.write(os.urandom(chunk))
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        monkeypatch.setenv("SYNAPSE_HOME", str(home))
         yield home, filler
     finally:
         subprocess.run(["hdiutil", "detach", str(home), "-force"], capture_output=True, check=False)

@@ -12,7 +12,7 @@ from gateway.config import load_gateway_config
 
 
 def test_repeated_config_loads_parse_no_bundled_manifest(monkeypatch, tmp_path):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     load_gateway_config()  # the first load may scan once for the process
     parsed: list = []
     original = gc._bundled_platform_manifest_name

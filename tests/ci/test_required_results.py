@@ -331,7 +331,7 @@ def test_release_rejects_allow_superseded(monkeypatch, capsys):
 def test_gate_scripts_run_from_the_gate_jobs_sparse_checkout(tmp_path):
     """The gate job checks out only its sparse list; a script import outside it would turn the
     required check red on every PR, and the report steps' failure would pass silently."""
-    yaml = pytest.importorskip("hermes_yaml")
+    yaml = pytest.importorskip("synapse_yaml")
     root = SCRIPT.parents[2]
     gate = yaml.safe_load((root / ".github/workflows/ci.yaml").read_text(encoding="utf-8"))["jobs"]["all-checks-pass"]
     sparse = next(s["with"]["sparse-checkout"] for s in gate["steps"] if "sparse-checkout" in s.get("with", {}))

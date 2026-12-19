@@ -2,7 +2,7 @@ import type { ChatTextEffect } from '@/lib/chat-overlay'
 
 import { release, sharedHighlight } from './highlights'
 
-const MASK = 'hermes-text-effect-scatter'
+const MASK = 'synapse-text-effect-scatter'
 const MAX_GLYPHS = 360
 
 interface Scene {

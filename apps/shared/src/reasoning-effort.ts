@@ -1,5 +1,5 @@
-/** Hermes' reasoning levels, in ascending order — mirrors the backend's
- *  VALID_REASONING_EFFORTS (hermes_constants.py). `none` is not a level: it's
+/** Synapse' reasoning levels, in ascending order — mirrors the backend's
+ *  VALID_REASONING_EFFORTS (synapse_constants.py). `none` is not a level: it's
  *  thinking disabled. */
 export const REASONING_EFFORTS = [
   'minimal',
@@ -19,7 +19,7 @@ export const REASONING_EFFORT_VALUES = ['none', ...REASONING_EFFORTS] as const
 
 export type ReasoningEffortValue = (typeof REASONING_EFFORT_VALUES)[number]
 
-/** Hermes' built-in level when neither the surface nor the profile config
+/** Synapse' built-in level when neither the surface nor the profile config
  *  specifies one (mirrors the backend's own fallback). */
 export const DEFAULT_REASONING_EFFORT: ReasoningEffort = 'medium'
 

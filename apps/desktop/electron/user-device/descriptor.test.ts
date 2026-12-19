@@ -9,7 +9,7 @@ function host(overrides: Partial<DescriptorHost>): DescriptorHost {
     env: {},
     exists: () => false,
     findOnPath: () => null,
-    hermesToolsDirs: [],
+    synapseToolsDirs: [],
     home: '/home/me',
     hostname: 'box',
     platform: 'linux',
@@ -76,7 +76,7 @@ describe('detectDeviceFacts', () => {
     const facts = detectDeviceFacts(
       host({
         exists: file => file === '/bin/bash' || file === '/h/tools/cua-driver-0.52.0-linux-x64/cua-driver',
-        hermesToolsDirs: ['/h/tools'],
+        synapseToolsDirs: ['/h/tools'],
         readText: () => 'NAME="Ubuntu"\nPRETTY_NAME="Ubuntu 26.04 LTS"\n',
         readdir: () => ['cua-driver-0.21.0-linux-x64', 'cua-driver-0.52.0-linux-x64']
       }),
@@ -93,7 +93,7 @@ describe('detectDeviceFacts', () => {
       host({
         exists: file => file === '/bin/bash' || file === pinned,
         findOnPath: name => (name === 'cua-driver' ? '/home/me/.local/bin/cua-driver' : null),
-        hermesToolsDirs: ['/h/tools'],
+        synapseToolsDirs: ['/h/tools'],
         readdir: () => ['cua-driver-0.52.0-linux-x64']
       }),
       'd'

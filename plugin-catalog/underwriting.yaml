@@ -1,5 +1,5 @@
 name: underwriting
-repo: https://github.com/johnnyminer/hermes-underwriting
+repo: https://github.com/johnnyminer/synapse-underwriting
 sha: a98c126953989cbcedd00bd3572760b2bcea890a
 description: >-
   Commercial real estate underwriting that shows its work: rebuilds net operating income from the
@@ -14,13 +14,13 @@ description: >-
   a URL passthrough fetches anything over the network. Writes are confined to the plugin's own data
   directory: memos and extraction audit trails take a bare filename under <data_dir>/exports/, and
   the deal book is JSON under <data_dir>. Document input is treated as untrusted, because it is:
-  local reads go through Hermes' read block list with no $HOME fallback, and URL input is limited to
+  local reads go through Synapse' read block list with no $HOME fallback, and URL input is limited to
   public http(s) with every redirect hop re-checked. Not investment advice.
 maintainer: johnnyminer
 tier: community
 category: tools
-requires_hermes: ">=0.22.0"
-docs_url: https://github.com/johnnyminer/hermes-underwriting#readme
+requires_synapse: ">=0.22.0"
+docs_url: https://github.com/johnnyminer/synapse-underwriting#readme
 version: "0.1.1"
 platforms: []
 capabilities:

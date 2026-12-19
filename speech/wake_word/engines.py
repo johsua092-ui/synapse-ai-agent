@@ -91,7 +91,7 @@ class _OpenWakeWordEngine(_Engine):
         from pyopen_wakeword import OpenWakeWord, OpenWakeWordFeatures
 
         model_ref = str(sub.get("model") or ww._BUNDLED_MODEL_NAME).strip()
-        # Default (or explicit "hey_hermes") → the bundled model; a custom path
+        # Default (or explicit "hey_synapse") → the bundled model; a custom path
         # is used as-is. pyopen-wakeword bundles the shared feature models
         # (melspectrogram + embedding — byte-identical to the openWakeWord
         # v0.5.1 files) inside its wheel, so there is no download_models step.
@@ -144,7 +144,7 @@ class _OpenWakeWordEngine(_Engine):
 
 
 # sherpa-onnx open-vocabulary KWS model: small streaming zipformer transducer (English,
-# GigaSpeech), downloaded once under HERMES_HOME. Keywords are tokenized at RUNTIME.
+# GigaSpeech), downloaded once under SYNAPSE_HOME. Keywords are tokenized at RUNTIME.
 _SHERPA_KWS_MODEL_URL = (
     "https://github.com/k2-fsa/sherpa-onnx/releases/download/kws-models/"
     "sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01.tar.bz2"
@@ -153,8 +153,8 @@ _SHERPA_KWS_MODEL_DIR = "sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01"
 
 
 def _sherpa_model_root() -> Path:
-    from hermes_constants import get_hermes_home
-    return get_hermes_home() / "cache" / "wakewords"
+    from synapse_constants import get_synapse_home
+    return get_synapse_home() / "cache" / "wakewords"
 
 
 def _ensure_sherpa_model(root: Optional[Path] = None) -> Path:
@@ -201,7 +201,7 @@ class _SherpaKwsEngine(_Engine):
         self._display_to_profile: dict[str, str] = {}
         routes = wake_phrase_routes(cfg)
         unheard: list[UnheardPhrase] = list(routes.taken)
-        kw = tempfile.NamedTemporaryFile(mode="w", suffix=".txt", prefix="hermes-kws-", delete=False,
+        kw = tempfile.NamedTemporaryFile(mode="w", suffix=".txt", prefix="synapse-kws-", delete=False,
                                          encoding="utf-8")
         spelled: dict[str, str] = {}  # token sequence -> the agent whose phrase spells it
         for phrase, profile in routes.routes.items():

@@ -46,9 +46,9 @@ export const deProjects: NonNullable<TranslationOverrides['sidebar']>['projects'
   undoHide: 'Rückgängig',
   createFailed: 'Projekt konnte nicht erstellt werden',
   staleBackend:
-    'Aktualisieren Sie das Hermes-Backend, um Projekte zu erstellen – Ihr Backend ist älter als diese Desktop-App (Einstellungen → Updates → Backend).',
+    'Aktualisieren Sie das Synapse-Backend, um Projekte zu erstellen – Ihr Backend ist älter als diese Desktop-App (Einstellungen → Updates → Backend).',
   deleteConfirm:
-    'Das entfernt das gespeicherte Projekt aus Hermes. Dateien, Git-Repos und Worktrees bleiben unberührt.',
+    'Das entfernt das gespeicherte Projekt aus Synapse. Dateien, Git-Repos und Worktrees bleiben unberührt.',
   startWork: 'Neuer Worktree',
   newWorktreeTitle: 'Neuer Worktree',
   newWorktreeDesc: 'Benennen Sie den Branch für diesen Worktree.',
@@ -58,10 +58,10 @@ export const deProjects: NonNullable<TranslationOverrides['sidebar']>['projects'
   baseBranchNone: 'Keine Branches gefunden',
   startWorkFailed: 'Worktree konnte nicht erstellt werden',
   worktreeStaleBackend:
-    'Aktualisieren Sie das Hermes-Backend, um Worktrees über diese Remote-Verbindung zu erstellen – es ist älter als die Git-Worktree-API.',
+    'Aktualisieren Sie das Synapse-Backend, um Worktrees über diese Remote-Verbindung zu erstellen – es ist älter als die Git-Worktree-API.',
   lowDiskTitle: 'Nicht genug Speicherplatz für einen neuen Worktree',
   lowDiskBody: (free, need) =>
-    `Ein neuer Worktree braucht ${need} freien Speicher auf diesem Datenträger, frei sind nur ${free}. Geben Sie Speicher mit \`hermes worktree prune --emergency\` frei, oder setzen Sie \`worktree_min_free_gb: 0\` in config.yaml, um diese Prüfung abzuschalten.`,
+    `Ein neuer Worktree braucht ${need} freien Speicher auf diesem Datenträger, frei sind nur ${free}. Geben Sie Speicher mit \`synapse worktree prune --emergency\` frei, oder setzen Sie \`worktree_min_free_gb: 0\` in config.yaml, um diese Prüfung abzuschalten.`,
   lowDiskFree: 'Frei',
   lowDiskNeeded: 'Benötigt',
   lowDiskRepo: 'Repository',

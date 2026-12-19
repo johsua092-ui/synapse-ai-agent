@@ -1,11 +1,11 @@
-"""OpenAI-shape bridge shared by Hermes' ACP clients.
+"""OpenAI-shape bridge shared by Synapse' ACP clients.
 
-ACP has no OpenAI-style ``tools``/``tool_calls`` channel, so Hermes' tool schemas travel INTO the
+ACP has no OpenAI-style ``tools``/``tool_calls`` channel, so Synapse' tool schemas travel INTO the
 prompt as text (:func:`render_tool_bridge_sections`) and calls are parsed back OUT of the response
 text (:func:`extract_tool_calls_from_text`). Clients differ only in WHICH tools they forward
 (``allowlist``): a CLI with no tools of its own forwards everything; an autonomous agent with its own
-read/edit/execute tools forwards only Hermes' agent-level tools, since re-offering overlapping ones
-makes Hermes redo finished work.
+read/edit/execute tools forwards only Synapse' agent-level tools, since re-offering overlapping ones
+makes Synapse redo finished work.
 """
 
 from __future__ import annotations
@@ -42,8 +42,8 @@ __all__ = [
 
 
 class StreamChunks(list):
-    """Chunk list that also carries response-level attributes (e.g. ``hermes_projected_messages``)
-    Hermes reads off the ``create`` result; a plain list would drop them on the stream path."""
+    """Chunk list that also carries response-level attributes (e.g. ``synapse_projected_messages``)
+    Synapse reads off the ``create`` result; a plain list would drop them on the stream path."""
 
 
 def completion_to_stream_chunks(completion: SimpleNamespace) -> StreamChunks:

@@ -44,7 +44,7 @@ def db(tmp_path):
 
 
 def _configure(*, streaming: bool) -> None:
-    (Path(os.environ["HERMES_HOME"]) / "config.yaml").write_text(
+    (Path(os.environ["SYNAPSE_HOME"]) / "config.yaml").write_text(
         json.dumps({"model": {"streaming": streaming}}), encoding="utf-8")  # JSON is YAML
 
 

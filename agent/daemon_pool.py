@@ -17,7 +17,7 @@ import weakref
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures.thread import _worker
 
-from hermes_scope import carry
+from synapse_scope import carry
 
 __all__ = ["DaemonThreadPoolExecutor"]
 

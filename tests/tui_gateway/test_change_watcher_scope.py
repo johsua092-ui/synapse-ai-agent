@@ -34,7 +34,7 @@ def multi_profile_watcher(tmp_path, monkeypatch):
         home.mkdir(parents=True)
         (home / "config.yaml").write_text("display: {}\n", encoding="utf-8")
 
-    monkeypatch.setattr(server, "_hermes_home", str(default_home))
+    monkeypatch.setattr(server, "_synapse_home", str(default_home))
     monkeypatch.setattr(server, "_served_profile_homes", {coder_home, ops_home})
     monkeypatch.setattr(server, "_cfg_cache", None)
     monkeypatch.setattr(server, "_change_sigs", {})
@@ -431,7 +431,7 @@ def test_mixed_full_refresh_and_scoped_delta_keeps_scoped_profile_targeted(multi
 
 def test_read_session_fingerprints_handles_untrackable_connection_error(tmp_path, monkeypatch):
     import persistence_assembly
-    from hermes_cli.sqlite_safe_read import UntrackableConnectionError
+    from synapse_cli.sqlite_safe_read import UntrackableConnectionError
     from tui_gateway import change_notice_log
 
     db = tmp_path / "state.db"
@@ -485,7 +485,7 @@ def test_an_unavailable_config_backend_reads_as_unknown(tmp_path, monkeypatch):
 
     with open_persistence(profile_scope(home=tmp_path), eager=True):
         pass
-    monkeypatch.setenv("HERMES_CONFIG_BACKEND", "unavailable")
+    monkeypatch.setenv("SYNAPSE_CONFIG_BACKEND", "unavailable")
     assert read_session_fingerprints(tmp_path / "state.db") is None
 
 

@@ -1,15 +1,15 @@
-#!/usr/bin/env -S bash -c 'exec "$BASH" "$(dirname "$0")/run-in-hermes-env" python3 "$0" "$@"'
+#!/usr/bin/env -S bash -c 'exec "$BASH" "$(dirname "$0")/run-in-synapse-env" python3 "$0" "$@"'
 """Standalone structural validator for plugin-catalog entry files.
 
 Validates ``plugin-catalog/*.yaml`` catalog entries and
 ``plugin-catalog/removed.yaml`` against the catalog contract schema, using
 only stdlib + ruamel.yaml so the admission CI (and third-party repos) can run it
-WITHOUT installing hermes-agent.
+WITHOUT installing synapse-agent.
 
 NOTE: this script intentionally duplicates the schema rules instead of
-importing ``hermes_cli`` — the whole point is the no-install requirement for
+importing ``synapse_cli`` — the whole point is the no-install requirement for
 cheap cross-repo CI use. The runtime twin of this schema lives in
-``hermes_cli/plugin_catalog.py``; if the contract changes there, update the
+``synapse_cli/plugin_catalog.py``; if the contract changes there, update the
 rules here in lockstep.
 
 Usage:
@@ -67,7 +67,7 @@ KNOWN_KEYS = {
     "maintainer",
     "tier",
     "category",
-    "requires_hermes",
+    "requires_synapse",
     "docs_url",
     "version",
     "image",
@@ -94,7 +94,7 @@ MAX_SCREENSHOTS = 6
 README_REPO_HOSTS = ("github.com", "gitlab.com")
 REQUIRED_KEYS = ("name", "repo", "sha", "description", "maintainer")
 
-# One comparator clause of a requires_hermes spec, e.g. ">=0.19" or "!=1.2.3".
+# One comparator clause of a requires_synapse spec, e.g. ">=0.19" or "!=1.2.3".
 _COMPARATOR_RE = re.compile(r"^(>=|<=|==|!=|>|<)\s*\d+(\.\d+)*\Z")
 
 
@@ -146,16 +146,16 @@ def _check_page_fields(data: dict, errors: list[str]) -> None:
             errors.append(f"readme: true needs a repo on {list(README_REPO_HOSTS)} (the site fetches it from the pinned commit); omit it for other forges")
 
 
-def _check_requires_hermes(spec: object, errors: list[str]) -> None:
+def _check_requires_synapse(spec: object, errors: list[str]) -> None:
     if not isinstance(spec, str):
-        errors.append(f"requires_hermes must be a string, got {type(spec).__name__}")
+        errors.append(f"requires_synapse must be a string, got {type(spec).__name__}")
         return
     if spec.strip() == "":
         return  # empty = no constraint
     for clause in spec.split(","):
         if not _COMPARATOR_RE.match(clause.strip()):
             errors.append(
-                f"requires_hermes clause {clause.strip()!r} is not a valid "
+                f"requires_synapse clause {clause.strip()!r} is not a valid "
                 "comparator spec (expected e.g. '>=0.19')"
             )
 
@@ -217,8 +217,8 @@ def validate_entry(data: object) -> tuple[list[str], list[str]]:
     if category not in CATEGORIES:
         errors.append(f"category {category!r} must be one of {list(CATEGORIES)}")
 
-    if "requires_hermes" in data:
-        _check_requires_hermes(data["requires_hermes"], errors)
+    if "requires_synapse" in data:
+        _check_requires_synapse(data["requires_synapse"], errors)
 
     version = data.get("version")
     if version is not None and (not isinstance(version, str) or not VERSION_RE.match(version)):
@@ -268,17 +268,17 @@ def validate_entry(data: object) -> tuple[list[str], list[str]]:
 
 
 def _check_default(data: dict, errors: list[str]) -> None:
-    """``default: true`` installs the entry in every home (``default: ">=X"``: every home on Hermes X or
+    """``default: true`` installs the entry in every home (``default: ">=X"``: every home on Synapse X or
     newer), so only an entry Nous or the vendor stands behind (tier official or verified) may carry it."""
     default = data.get("default")
     if default is None:
         return
     if isinstance(default, str):
         if not default.strip() or not all(_COMPARATOR_RE.match(c.strip()) for c in default.split(",")):
-            errors.append(f"default must be true, false or a Hermes version spec like '>=0.23.6', got {default!r}")
+            errors.append(f"default must be true, false or a Synapse version spec like '>=0.23.6', got {default!r}")
             return
     elif not isinstance(default, bool):
-        errors.append(f"default must be true, false or a Hermes version spec like '>=0.23.6', got {default!r}")
+        errors.append(f"default must be true, false or a Synapse version spec like '>=0.23.6', got {default!r}")
         return
     if default and data.get("tier", "community") not in DEFAULT_TIERS:
         errors.append(f"default is only allowed on tier {' or '.join(DEFAULT_TIERS)} entries")

@@ -22,9 +22,9 @@ from urllib.parse import quote, urlencode
 
 from agent.memory_provider import spawn_context_thread
 from agent.skill_utils import clip_skill_description, get_disabled_skill_names, parse_qualified_name
-from hermes_cli.anon_auth import is_guest_state
-from hermes_cli.auth_constants import _decode_jwt_claims
-from hermes_constants import get_hermes_home
+from synapse_cli.anon_auth import is_guest_state
+from synapse_cli.auth_constants import _decode_jwt_claims
+from synapse_constants import get_synapse_home
 from tools.connectors.gateway.config import load_config
 from tools.managed_gateway_auth import (
     connector_gateway_origin,
@@ -159,7 +159,7 @@ def _resolve_scope() -> Optional[GatewayScope]:
     sub, org = claims.get("sub"), claims.get("org_id") or claims.get("organisation_id")
     account = f"sub:{sub}" if isinstance(sub, str) and sub else f"token:{_hash(token)}"
     org_part = f"org:{org}" if isinstance(org, str) and org else "org:none"
-    home = get_hermes_home().resolve()
+    home = get_synapse_home().resolve()
     key = _hash(str(home), origin, account, org_part)
     return GatewayScope(origin=origin, key=key, catalog_path=home / "cache" / "gateway_skills" / key / "catalog.json")
 

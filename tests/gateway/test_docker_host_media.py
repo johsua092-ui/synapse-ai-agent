@@ -5,7 +5,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 
-import hermes_yaml as yaml
+import synapse_yaml as yaml
 import pytest
 
 from agent.image_routing import build_native_content_parts
@@ -14,7 +14,7 @@ from gateway.platforms.event import MessageEvent, MessageType
 from gateway.run import _build_media_placeholder, _profile_runtime_scope
 from gateway.run_inbound_native_media import consume_native_media
 from gateway.session import SessionSource
-from hermes_constants import get_hermes_dir
+from synapse_constants import get_synapse_dir
 from plugins.platforms.whatsapp_cloud import adapter as cloud
 from tests.gateway import test_inbound_media_profile_scope as media
 from tests.gateway.test_native_media_buffer import _make_runner
@@ -79,10 +79,10 @@ async def test_readable_media_after_failed_move(two_homes, monkeypatch, mode, ki
 @pytest.mark.parametrize('mode', _MODES)
 @pytest.mark.parametrize('kind,mime', [('document', 'application/pdf'), ('video', 'video/mp4'), ('audio', 'audio/mpeg')])
 async def test_cloud_attachment_notes(tmp_path, monkeypatch, mode, kind, mime):
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SYNAPSE_HOME', str(tmp_path))
     monkeypatch.setenv('TERMINAL_ENV', mode if mode in ('local', 'ssh') else 'docker')
     monkeypatch.setenv('TERMINAL_CONTAINER_PERSISTENT', str(mode == 'persistent'))
-    monkeypatch.setattr(cloud, '_INBOUND_MEDIA_CACHE', get_hermes_dir('platforms/whatsapp_cloud/media', 'whatsapp_cloud/media'))
+    monkeypatch.setattr(cloud, '_INBOUND_MEDIA_CACHE', get_synapse_dir('platforms/whatsapp_cloud/media', 'whatsapp_cloud/media'))
     adapter = object.__new__(cloud.WhatsAppCloudAdapter)
     adapter._http_client = MagicMock()
     adapter._api_version = 'v1'

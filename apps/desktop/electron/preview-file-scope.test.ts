@@ -27,7 +27,7 @@ vi.mock('node:url', async importOriginal => {
   }
 })
 
-import { setSensitiveHermesHome } from './hardening'
+import { setSensitiveSynapseHome } from './hardening'
 import {
   fileUrlHostOutsidePin,
   installPreviewFileScope,
@@ -327,30 +327,30 @@ describe('preview file:// gate', () => {
 
 describe('pages opened from a shared folder load only themselves', () => {
   let home: string
-  let hermesHome: string
+  let synapseHome: string
 
   beforeAll(() => {
     home = at('home')
-    hermesHome = at('home', '.hermes')
+    synapseHome = at('home', '.synapse')
 
     for (const rel of [
       'home/report.html',
       'home/notes.txt',
       'home/docs/a.txt',
-      'home/.hermes/cache/documents/mail.html',
-      'home/.hermes/cache/documents/other-chat.pdf',
-      'home/.hermes/profiles/work/cache/documents/mail.html',
-      'home/.hermes/profiles/work/cache/documents/other.txt',
-      'home/.hermes/cache/scratch/page.html',
-      'home/.hermes/cache/scratch/other.txt',
-      'home/.hermes/attachments/uploaded.html',
-      'home/.hermes/attachments/other-chat.pdf',
-      'home/.hermes/profiles/work/attachments/uploaded.html',
-      'home/.hermes/profiles/work/attachments/other-chat.txt',
-      'home/.hermes/uploads/web-page.html',
-      'home/.hermes/uploads/web-other.txt',
-      'home/.hermes/cache/images/page.html',
-      'home/.hermes/cache/images/other.png',
+      'home/.synapse/cache/documents/mail.html',
+      'home/.synapse/cache/documents/other-chat.pdf',
+      'home/.synapse/profiles/work/cache/documents/mail.html',
+      'home/.synapse/profiles/work/cache/documents/other.txt',
+      'home/.synapse/cache/scratch/page.html',
+      'home/.synapse/cache/scratch/other.txt',
+      'home/.synapse/attachments/uploaded.html',
+      'home/.synapse/attachments/other-chat.pdf',
+      'home/.synapse/profiles/work/attachments/uploaded.html',
+      'home/.synapse/profiles/work/attachments/other-chat.txt',
+      'home/.synapse/uploads/web-page.html',
+      'home/.synapse/uploads/web-other.txt',
+      'home/.synapse/cache/images/page.html',
+      'home/.synapse/cache/images/other.png',
       'elsewhere/work/attachments/uploaded.html',
       'elsewhere/work/attachments/other-chat.txt'
     ]) {
@@ -358,27 +358,27 @@ describe('pages opened from a shared folder load only themselves', () => {
     }
 
     if (linked) {
-      fs.symlinkSync(at('elsewhere', 'work'), at('home', '.hermes', 'profiles', 'linked'))
+      fs.symlinkSync(at('elsewhere', 'work'), at('home', '.synapse', 'profiles', 'linked'))
     }
   })
 
   afterEach(() => {
     vi.unstubAllEnvs()
-    setSensitiveHermesHome(null)
+    setSensitiveSynapseHome(null)
   })
 
   it.each([
     ['home folder', 'home', 'report.html', 'notes.txt'],
-    ['attachment cache', 'home/.hermes/cache/documents', 'mail.html', 'other-chat.pdf'],
-    ['profile attachment cache', 'home/.hermes/profiles/work/cache/documents', 'mail.html', 'other.txt'],
-    ['scratch folder', 'home/.hermes/cache/scratch', 'page.html', 'other.txt'],
-    ['chat attachments', 'home/.hermes/attachments', 'uploaded.html', 'other-chat.pdf'],
-    ['profile chat attachments', 'home/.hermes/profiles/work/attachments', 'uploaded.html', 'other-chat.txt'],
-    ['browser uploads', 'home/.hermes/uploads', 'web-page.html', 'web-other.txt'],
-    ['gateway image cache', 'home/.hermes/cache/images', 'page.html', 'other.png']
+    ['attachment cache', 'home/.synapse/cache/documents', 'mail.html', 'other-chat.pdf'],
+    ['profile attachment cache', 'home/.synapse/profiles/work/cache/documents', 'mail.html', 'other.txt'],
+    ['scratch folder', 'home/.synapse/cache/scratch', 'page.html', 'other.txt'],
+    ['chat attachments', 'home/.synapse/attachments', 'uploaded.html', 'other-chat.pdf'],
+    ['profile chat attachments', 'home/.synapse/profiles/work/attachments', 'uploaded.html', 'other-chat.txt'],
+    ['browser uploads', 'home/.synapse/uploads', 'web-page.html', 'web-other.txt'],
+    ['gateway image cache', 'home/.synapse/cache/images', 'page.html', 'other.png']
   ])('%s', async (_label, dir, page, neighbour) => {
     stubHome(home)
-    setSensitiveHermesHome(hermesHome)
+    setSensitiveSynapseHome(synapseHome)
     const { guest, load } = await openedAt(path.join(fixture, dir, page))
 
     expect(await load(path.join(fixture, dir, page), 'subFrame', guest)).toBe(true)
@@ -386,16 +386,16 @@ describe('pages opened from a shared folder load only themselves', () => {
   })
 
   // Trailing spaces are legal in POSIX names (not on Windows); a registered home is never trimmed.
-  it.skipIf(process.platform === 'win32')('a registered Hermes home whose name ends in a space', async () => {
-    for (const rel of ['spaced/hermes /attachments/uploaded.html', 'spaced/hermes /attachments/other-chat.txt']) {
+  it.skipIf(process.platform === 'win32')('a registered Synapse home whose name ends in a space', async () => {
+    for (const rel of ['spaced/synapse /attachments/uploaded.html', 'spaced/synapse /attachments/other-chat.txt']) {
       write(rel)
     }
 
-    setSensitiveHermesHome(at('spaced', 'hermes '))
-    const { guest, load } = await openedAt(at('spaced', 'hermes ', 'attachments', 'uploaded.html'))
+    setSensitiveSynapseHome(at('spaced', 'synapse '))
+    const { guest, load } = await openedAt(at('spaced', 'synapse ', 'attachments', 'uploaded.html'))
 
-    expect(await load(at('spaced', 'hermes ', 'attachments', 'uploaded.html'), 'subFrame', guest)).toBe(true)
-    expect(await load(at('spaced', 'hermes ', 'attachments', 'other-chat.txt'), 'xhr', guest)).toBe(false)
+    expect(await load(at('spaced', 'synapse ', 'attachments', 'uploaded.html'), 'subFrame', guest)).toBe(true)
+    expect(await load(at('spaced', 'synapse ', 'attachments', 'other-chat.txt'), 'xhr', guest)).toBe(false)
   })
 
   it('an empty HOME names no shared folder, so a page in the working directory keeps its siblings', async () => {
@@ -435,7 +435,7 @@ describe('pages opened from a shared folder load only themselves', () => {
 
     write('later/attachments/uploaded.html')
     write('later/attachments/other-chat.txt')
-    setSensitiveHermesHome(hermesHome)
+    setSensitiveSynapseHome(synapseHome)
     const { load, session } = fakeSession()
     installPreviewFileScope(session)
 
@@ -446,8 +446,8 @@ describe('pages opened from a shared folder load only themselves', () => {
     before.emit('did-navigate', {}, pathToFileURL(outside).href)
     expect(await load(at('later', 'attachments', 'other-chat.txt'), 'xhr', before)).toBe(true)
 
-    fs.symlinkSync(at('later'), at('home', '.hermes', 'profiles', 'later'))
-    const page = at('home', '.hermes', 'profiles', 'later', 'attachments', 'uploaded.html')
+    fs.symlinkSync(at('later'), at('home', '.synapse', 'profiles', 'later'))
+    const page = at('home', '.synapse', 'profiles', 'later', 'attachments', 'uploaded.html')
     const guest = fakeGuest()
     expect(await load(page, 'mainFrame', guest)).toBe(true)
     guest.emit('did-navigate', {}, pathToFileURL(page).href)
@@ -455,13 +455,13 @@ describe('pages opened from a shared folder load only themselves', () => {
     expect(await load(at('later', 'attachments', 'other-chat.txt'), 'xhr', guest)).toBe(false)
   })
 
-  it('a profile home linked from outside the Hermes home', async context => {
+  it('a profile home linked from outside the Synapse home', async context => {
     if (!linked) {
       context.skip('Windows symlinks require Developer Mode or elevation')
     }
 
-    setSensitiveHermesHome(hermesHome)
-    const { guest, load } = await openedAt(at('home', '.hermes', 'profiles', 'linked', 'attachments', 'uploaded.html'))
+    setSensitiveSynapseHome(synapseHome)
+    const { guest, load } = await openedAt(at('home', '.synapse', 'profiles', 'linked', 'attachments', 'uploaded.html'))
 
     expect(await load(at('elsewhere', 'work', 'attachments', 'other-chat.txt'), 'xhr', guest)).toBe(false)
   })

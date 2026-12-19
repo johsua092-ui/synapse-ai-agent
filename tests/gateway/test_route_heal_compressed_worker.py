@@ -100,12 +100,12 @@ def test_a_worker_the_chat_adopted_keeps_its_compression_tip(tmp_path):
 
 def test_a_named_profiles_worker_tip_is_checked_in_that_profiles_store(tmp_path, monkeypatch):
     """The tip is not in the route index yet, so only the route key names the store that holds it."""
-    from hermes_cli.profiles import get_profile_dir
+    from synapse_cli.profiles import get_profile_dir
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-    monkeypatch.setenv("HERMES_BASE_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_BASE_HOME", str(tmp_path))
     import gateway.run as gw
-    monkeypatch.setattr(gw, "_hermes_home", tmp_path)
+    monkeypatch.setattr(gw, "_synapse_home", tmp_path)
     home = get_profile_dir("alpha")
     home.mkdir(parents=True)
     (home / "config.yaml").write_text("{}\n")

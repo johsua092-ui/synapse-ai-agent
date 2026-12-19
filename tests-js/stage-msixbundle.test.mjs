@@ -7,9 +7,9 @@ import { expect, test } from 'vitest'
 import { buildBundlePlan, stageAndSignBundles } from '../scripts/stage-msixbundle.mjs'
 
 const VERSION = '2026.7988.2224.0'
-const UNIVERSAL = `HermesBundled-${VERSION}-win.msixbundle`
-const X64 = 'HermesBundled-0.23.6-win-x64.msixbundle'
-const ARM64 = 'HermesBundled-0.23.6-win-arm64.msixbundle'
+const UNIVERSAL = `SynapseBundled-${VERSION}-win.msixbundle`
+const X64 = 'SynapseBundled-0.23.6-win-x64.msixbundle'
+const ARM64 = 'SynapseBundled-0.23.6-win-arm64.msixbundle'
 
 function release(inputs) {
   const releaseDir = fs.mkdtempSync(path.join(os.tmpdir(), 'stage-msixbundle-'))
@@ -18,16 +18,16 @@ function release(inputs) {
     fs.writeFileSync(path.join(releaseDir, name), name)
   }
 
-  const plan = buildBundlePlan({ releaseDir, name: 'HermesBundled', version: VERSION, fileVersion: '0.23.6' })
+  const plan = buildBundlePlan({ releaseDir, name: 'SynapseBundled', version: VERSION, fileVersion: '0.23.6' })
 
   return { releaseDir, plan }
 }
 
 test('each bundle is assembled at the feed version from its own inputs, then signed, then verified', async () => {
   const { releaseDir, plan } = release([
-    'HermesBundled-0.23.6-win-x64.msix',
-    'HermesBundled-0.23.6-win-arm64.msix',
-    'Store-HermesBundled-0.23.6-win-x64.msix'
+    'SynapseBundled-0.23.6-win-x64.msix',
+    'SynapseBundled-0.23.6-win-arm64.msix',
+    'Store-SynapseBundled-0.23.6-win-x64.msix'
   ])
 
   try {
@@ -77,9 +77,9 @@ test('each bundle is assembled at the feed version from its own inputs, then sig
     expect(signAttempts).toBe(4)
     // Store packages never ride inside an out-of-store bundle.
     expect(staged).toEqual({
-      [UNIVERSAL]: ['HermesBundled-0.23.6-win-arm64.msix', 'HermesBundled-0.23.6-win-x64.msix'],
-      [X64]: ['HermesBundled-0.23.6-win-x64.msix'],
-      [ARM64]: ['HermesBundled-0.23.6-win-arm64.msix']
+      [UNIVERSAL]: ['SynapseBundled-0.23.6-win-arm64.msix', 'SynapseBundled-0.23.6-win-x64.msix'],
+      [X64]: ['SynapseBundled-0.23.6-win-x64.msix'],
+      [ARM64]: ['SynapseBundled-0.23.6-win-arm64.msix']
     })
     expect(plan.filter(spec => fs.existsSync(spec.stagingDir))).toEqual([])
   } finally {
@@ -88,7 +88,7 @@ test('each bundle is assembled at the feed version from its own inputs, then sig
 })
 
 test('a missing input .msix is refused before any tool runs', async () => {
-  const { releaseDir, plan } = release(['HermesBundled-0.23.6-win-x64.msix'])
+  const { releaseDir, plan } = release(['SynapseBundled-0.23.6-win-x64.msix'])
 
   try {
     const calls = []
@@ -107,16 +107,16 @@ test('canary bundle plans use underscore per-arch filenames and native quad univ
   const releaseDir = fs.mkdtempSync(path.join(os.tmpdir(), 'stage-msixbundle-canary-'))
   try {
     const fileVersion = '0.23.6_canary.20261208T031250Z'
-    const plan = buildBundlePlan({ releaseDir, name: 'HermesBundled', version: '26.1208.3.1250', fileVersion })
+    const plan = buildBundlePlan({ releaseDir, name: 'SynapseBundled', version: '26.1208.3.1250', fileVersion })
     expect(plan.map(spec => path.basename(spec.out))).toEqual([
-      'HermesBundled-26.1208.3.1250-win.msixbundle',
-      `HermesBundled-${fileVersion}-win-x64.msixbundle`,
-      `HermesBundled-${fileVersion}-win-arm64.msixbundle`
+      'SynapseBundled-26.1208.3.1250-win.msixbundle',
+      `SynapseBundled-${fileVersion}-win-x64.msixbundle`,
+      `SynapseBundled-${fileVersion}-win-arm64.msixbundle`
     ])
     expect(plan.every(spec => !path.basename(spec.out).includes('+'))).toBe(true)
     expect(plan[0].inputs.map(file => path.basename(file))).toEqual([
-      `HermesBundled-${fileVersion}-win-x64.msix`,
-      `HermesBundled-${fileVersion}-win-arm64.msix`
+      `SynapseBundled-${fileVersion}-win-x64.msix`,
+      `SynapseBundled-${fileVersion}-win-arm64.msix`
     ])
   } finally {
     fs.rmSync(releaseDir, { recursive: true, force: true })
@@ -131,24 +131,24 @@ test('commit claims accept legacy + inputs on the controller while canary stays 
     const commitLegacy = '0.23.6+commit.20261208T031250Z'
     const commitFileVersion = '0.23.6_commit.20261208T031250Z'
     for (const arch of ['x64', 'arm64']) {
-      fs.writeFileSync(path.join(commitDir, `HermesBundled-${commitLegacy}-win-${arch}.msix`), arch)
+      fs.writeFileSync(path.join(commitDir, `SynapseBundled-${commitLegacy}-win-${arch}.msix`), arch)
     }
 
     const commitPlan = buildBundlePlan({
       releaseDir: commitDir,
-      name: 'HermesBundled',
+      name: 'SynapseBundled',
       version: '26.1208.3.1250',
       fileVersion: commitFileVersion,
       tag: commitTag
     })
     expect(commitPlan[0].inputs.map(file => path.basename(file))).toEqual([
-      `HermesBundled-${commitLegacy}-win-x64.msix`,
-      `HermesBundled-${commitLegacy}-win-arm64.msix`
+      `SynapseBundled-${commitLegacy}-win-x64.msix`,
+      `SynapseBundled-${commitLegacy}-win-arm64.msix`
     ])
     expect(commitPlan.map(spec => path.basename(spec.out))).toEqual([
-      'HermesBundled-26.1208.3.1250-win.msixbundle',
-      `HermesBundled-${commitFileVersion}-win-x64.msixbundle`,
-      `HermesBundled-${commitFileVersion}-win-arm64.msixbundle`
+      'SynapseBundled-26.1208.3.1250-win.msixbundle',
+      `SynapseBundled-${commitFileVersion}-win-x64.msixbundle`,
+      `SynapseBundled-${commitFileVersion}-win-arm64.msixbundle`
     ])
     const built = await stageAndSignBundles({
       plan: commitPlan,
@@ -161,18 +161,18 @@ test('commit claims accept legacy + inputs on the controller while canary stays 
       }
     })
     expect(built.map(file => path.basename(file))).toEqual([
-      'HermesBundled-26.1208.3.1250-win.msixbundle',
-      `HermesBundled-${commitFileVersion}-win-x64.msixbundle`,
-      `HermesBundled-${commitFileVersion}-win-arm64.msixbundle`
+      'SynapseBundled-26.1208.3.1250-win.msixbundle',
+      `SynapseBundled-${commitFileVersion}-win-x64.msixbundle`,
+      `SynapseBundled-${commitFileVersion}-win-arm64.msixbundle`
     ])
 
     const canaryTag = 'canary.20261208T031250Z-v0.23.6'
     for (const arch of ['x64', 'arm64']) {
-      fs.writeFileSync(path.join(canaryDir, `HermesBundled-0.23.6+canary.20261208T031250Z-win-${arch}.msix`), arch)
+      fs.writeFileSync(path.join(canaryDir, `SynapseBundled-0.23.6+canary.20261208T031250Z-win-${arch}.msix`), arch)
     }
     const canaryPlan = buildBundlePlan({
       releaseDir: canaryDir,
-      name: 'HermesBundled',
+      name: 'SynapseBundled',
       version: '26.1208.3.1250',
       fileVersion: '0.23.6_canary.20261208T031250Z',
       tag: canaryTag
@@ -183,18 +183,18 @@ test('commit claims accept legacy + inputs on the controller while canary stays 
 
     // When canonical '_' commit-claim inputs exist, they take precedence over legacy '+'.
     for (const arch of ['x64', 'arm64']) {
-      fs.writeFileSync(path.join(commitDir, `HermesBundled-${commitFileVersion}-win-${arch}.msix`), arch)
+      fs.writeFileSync(path.join(commitDir, `SynapseBundled-${commitFileVersion}-win-${arch}.msix`), arch)
     }
     const canonicalCommitPlan = buildBundlePlan({
       releaseDir: commitDir,
-      name: 'HermesBundled',
+      name: 'SynapseBundled',
       version: '26.1208.3.1250',
       fileVersion: commitFileVersion,
       tag: commitTag
     })
     expect(canonicalCommitPlan[0].inputs.map(file => path.basename(file))).toEqual([
-      `HermesBundled-${commitFileVersion}-win-x64.msix`,
-      `HermesBundled-${commitFileVersion}-win-arm64.msix`
+      `SynapseBundled-${commitFileVersion}-win-x64.msix`,
+      `SynapseBundled-${commitFileVersion}-win-arm64.msix`
     ])
   } finally {
     fs.rmSync(commitDir, { recursive: true, force: true })
@@ -204,8 +204,8 @@ test('commit claims accept legacy + inputs on the controller while canary stays 
 
 test('stageAndSignBundles runs all planned bundles concurrently, retries signing, and cleans staging dirs', async () => {
   const { releaseDir, plan } = release([
-    'HermesBundled-0.23.6-win-x64.msix',
-    'HermesBundled-0.23.6-win-arm64.msix',
+    'SynapseBundled-0.23.6-win-x64.msix',
+    'SynapseBundled-0.23.6-win-arm64.msix',
   ])
 
   try {

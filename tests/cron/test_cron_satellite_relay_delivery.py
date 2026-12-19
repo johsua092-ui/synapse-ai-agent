@@ -4,7 +4,7 @@ import threading
 from types import SimpleNamespace
 from unittest.mock import ANY, AsyncMock
 
-import hermes_yaml as yaml
+import synapse_yaml as yaml
 import pytest
 
 from cron import delivery_queue
@@ -38,7 +38,7 @@ def gateway_loop():
 def satellite(tmp_path, monkeypatch):
     home = tmp_path / "profiles" / "fitness"
     (home / "cron").mkdir(parents=True)
-    monkeypatch.setattr("hermes_constants.get_default_hermes_root", lambda: tmp_path)
+    monkeypatch.setattr("synapse_constants.get_default_synapse_root", lambda: tmp_path)
     monkeypatch.setenv("GATEWAY_RELAY_URL", "wss://connector.example/relay")
     monkeypatch.setenv("GATEWAY_RELAY_PLATFORMS", "telegram")
     for var in ("TELEGRAM_BOT_TOKEN", "DISCORD_BOT_TOKEN", "GATEWAY_RELAY_ALLOW_DIRECT_PLATFORMS"):

@@ -14,7 +14,7 @@ export function wakingMessage(notices: readonly AppNotification[]): string | und
 /** An answer slower than this is a cold start: the user is told the machine is waking. */
 const WAKING_NOTICE_AFTER_MS = 1_500
 
-/** *work* (the user's own open of the Hermes Cloud machine *connectionId*), saying "Waking <label>…"
+/** *work* (the user's own open of the Synapse Cloud machine *connectionId*), saying "Waking <label>…"
  *  once it outlasts a warm answer, for Desktop and the Webapp alike: one notice per machine. */
 export async function wakingWhile<T>(connectionId: string, label: string, work: Promise<T>): Promise<T> {
   const noticeId = `${WAKING_NOTICE_PREFIX}${connectionId}`

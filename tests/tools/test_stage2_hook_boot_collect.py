@@ -5,7 +5,7 @@ generation. The collector's usual one-day grace kept every generation built in t
 volume that a day of plugin installs filled stayed full across restarts. A generation a live process
 still leases (a ``docker exec`` racing boot) is kept, as always.
 
-Runs the checked-in stage2 block with only its drop to the ``hermes`` user (``drop_to_hermes``) stubbed
+Runs the checked-in stage2 block with only its drop to the ``synapse`` user (``drop_to_synapse``) stubbed
 (an ``s6-setuidgid`` call in the image).
 """
 
@@ -19,14 +19,14 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli.runtime_state import collect_generations
+from synapse_cli.runtime_state import collect_generations
 from tests._fixtures.dependency_generations import make_generations, read_line, spawn_reader, stop_reader
 
 REPO = Path(__file__).resolve().parents[2]
 STAGE2_HOOK = REPO / "docker" / "stage2-hook.sh"
 
 LEASE = '''
-from hermes_cli.runtime_state import lease_generation
+from synapse_cli.runtime_state import lease_generation
 from pm.environments import install_state_dir
 lease_generation(install_state_dir(Path(sys.argv[1])) / "environments" / sys.argv[2] / "venv")
 say("leased")
@@ -44,8 +44,8 @@ def _block() -> str:
 def _boot(root: Path, env: dict) -> str:
     if shutil.which("sh") is None:
         pytest.skip("sh not available")
-    # The hook's drop to hermes, stubbed: the image's venv python is this one.
-    drop = f'drop_to_hermes() {{ shift; "{sys.executable}" "$@"; }}\n'
+    # The hook's drop to synapse, stubbed: the image's venv python is this one.
+    drop = f'drop_to_synapse() {{ shift; "{sys.executable}" "$@"; }}\n'
     script = f'set -eu\n{drop}INSTALL_DIR="{REPO}"\n' + _block()
     proc = subprocess.run(["sh", "-c", script], capture_output=True, text=True, encoding="utf-8", timeout=120, cwd=REPO,
                           stdin=subprocess.DEVNULL, env=env, check=False)
@@ -55,7 +55,7 @@ def _boot(root: Path, env: dict) -> str:
 
 
 def test_boot_collects_day_young_superseded_generations_but_never_a_leased_one(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / "home"))
     environments = make_generations(REPO, "superseded", "leased")
     pinned = spawn_reader(REPO, LEASE, home=tmp_path, args=("leased",))
     try:

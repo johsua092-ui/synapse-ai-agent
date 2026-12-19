@@ -1,4 +1,4 @@
-import type { TranslationOverride } from '@hermes/shared/i18n'
+import type { TranslationOverride } from '@synapse/shared/i18n'
 
 import type { Translations } from './types'
 
@@ -11,14 +11,14 @@ export const deReportExport: TranslationOverride<Translations['preview']['report
   checking: 'Prüfe, was dieser Computer exportieren kann…',
   formats: { md: 'Markdown (.md)', docx: 'Word (.docx)', pdf: 'PDF (.pdf)' },
   reasons: {
-    documents_env_missing: 'Benötigt die Dokumentumgebung. Bitte Hermes, sie einzurichten.',
+    documents_env_missing: 'Benötigt die Dokumentumgebung. Bitte Synapse, sie einzurichten.',
     python_docx_missing: 'python-docx ist nicht installiert',
     needs_word: 'Benötigt den Word-Export, der nicht verfügbar ist',
     libreoffice_missing: 'LibreOffice ist nicht installiert',
-    remote_workspace: 'Diese Datei liegt in einem SSH-Arbeitsbereich; der Export läuft auf dem Computer, auf dem Hermes läuft',
+    remote_workspace: 'Diese Datei liegt in einem SSH-Arbeitsbereich; der Export läuft auf dem Computer, auf dem Synapse läuft',
     not_written: 'Der Export hat dieses Format nicht geschrieben'
   },
-  unsupported: 'Dieses Backend kann keine Berichte exportieren. Aktualisiere Hermes, um es zu aktivieren.',
+  unsupported: 'Dieses Backend kann keine Berichte exportieren. Aktualisiere Synapse, um es zu aktivieren.',
   preflightFailed: 'Verfügbare Formate konnten nicht geprüft werden',
   exportAction: count => `${count} ${count === 1 ? 'Format' : 'Formate'} exportieren`,
   exporting: 'Exportiere…',

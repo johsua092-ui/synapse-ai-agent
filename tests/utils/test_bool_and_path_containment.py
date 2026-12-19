@@ -38,9 +38,9 @@ def test_parse_bool_token_and_default_preservation():
 
 def test_migrated_bool_token_callers_and_moa_compat_alias(tmp_path, monkeypatch):
     from gateway.run_config_loaders import _allow_silence_value
-    from hermes_cli import moa_config
-    from hermes_cli.gateway_multiplex_mode import explicit_multiplex_flag
-    from hermes_cli.profiles import _standalone_truthy
+    from synapse_cli import moa_config
+    from synapse_cli.gateway_multiplex_mode import explicit_multiplex_flag
+    from synapse_cli.profiles import _standalone_truthy
 
     assert _allow_silence_value("false") is False
     assert _allow_silence_value("true") is None
@@ -50,7 +50,7 @@ def test_migrated_bool_token_callers_and_moa_compat_alias(tmp_path, monkeypatch)
     assert _standalone_truthy("off") is False
     assert _standalone_truthy("invalid") is False
 
-    # Catalog plugin compatibility (hermes-council imports hermes_cli.moa_config._coerce_bool).
+    # Catalog plugin compatibility (synapse-council imports synapse_cli.moa_config._coerce_bool).
     assert moa_config._coerce_bool(None) is True
     assert moa_config._coerce_bool("off", True) is False
     assert moa_config._coerce_bool("maybe", True) is True
@@ -61,7 +61,7 @@ def test_migrated_bool_token_callers_and_moa_compat_alias(tmp_path, monkeypatch)
 
 
 def test_mixed_version_update_imports_succeed_with_preupdate_cached_utils(monkeypatch):
-    """A worker that cached pre-update utils.env / utils.path_safety before `hermes update`
+    """A worker that cached pre-update utils.env / utils.path_safety before `synapse update`
     must still import utils.booleans, utils.path_containment, and gateway.bot_loop_guard cleanly."""
     preupdate_env = types.ModuleType("utils.env")
     preupdate_env.__dict__["TRUTHY_STRINGS"] = frozenset({"1", "true", "yes", "on"})
@@ -82,7 +82,7 @@ def test_mixed_version_update_imports_succeed_with_preupdate_cached_utils(monkey
 
 
 def test_warm_preupdate_reader_importing_bool_token_from_cold_gateway_config(monkeypatch):
-    """Reverse mixed-version skew: a v1.0.3 process with warm hermes_cli.profiles and cold
+    """Reverse mixed-version skew: a v1.0.3 process with warm synapse_cli.profiles and cold
     gateway.config imports _bool_token from the new gateway.config on demand."""
     monkeypatch.delitem(sys.modules, "gateway.config", raising=False)
     from gateway.config import _bool_token

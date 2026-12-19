@@ -38,7 +38,7 @@ const nousSignInSucceeds = () => {
 afterEach(() => {
   clearNotifications()
   vi.clearAllMocks()
-  delete (window as { hermesDesktop?: unknown }).hermesDesktop
+  delete (window as { synapseDesktop?: unknown }).synapseDesktop
 })
 
 it("a pop-out's Sign in to Nous runs in the main window, which starts the Nous sign-in", async () => {
@@ -46,7 +46,7 @@ it("a pop-out's Sign in to Nous runs in the main window, which starts the Nous s
   const queue = { pending: false }
   let poke: (() => void) | null = null
   const take = async () => ((queue.pending = false), true)
-  ;(window as { hermesDesktop?: unknown }).hermesDesktop = {
+  ;(window as { synapseDesktop?: unknown }).synapseDesktop = {
     onCloudSignInRequested: (callback: () => void) => ((poke = callback), () => undefined),
     requestCloudSignIn: () => ((queue.pending = true), requestCloudSignIn()),
     takeCloudSignInRequest: async () => (queue.pending ? take() : false)
@@ -75,7 +75,7 @@ it("a pop-out's Sign in to Nous runs in the main window, which starts the Nous s
 it("the main window's successful sign-in redials the pop-out parked on the refusal", async () => {
   let signedIn: (() => void) | null = null
   const cloudSignInDone = vi.fn(() => signedIn!())
-  ;(window as { hermesDesktop?: unknown }).hermesDesktop = {
+  ;(window as { synapseDesktop?: unknown }).synapseDesktop = {
     cloudSignInDone,
     onCloudSignedIn: (callback: () => void) => ((signedIn = callback), () => undefined),
     onCloudSignInRequested: () => () => undefined,
@@ -113,7 +113,7 @@ it("the main window's successful sign-in redials the pop-out parked on the refus
 it('a Nous sign-in from any entry point retires the stale prompt and redials the parked window', async () => {
   let signedIn: (() => void) | null = null
   const cloudSignInDone = vi.fn(() => signedIn!())
-  ;(window as { hermesDesktop?: unknown }).hermesDesktop = {
+  ;(window as { synapseDesktop?: unknown }).synapseDesktop = {
     cloudSignInDone,
     onCloudSignedIn: (callback: () => void) => ((signedIn = callback), () => undefined),
     onCloudSignInRequested: () => () => undefined,

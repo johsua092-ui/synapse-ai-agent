@@ -21,7 +21,7 @@ from tests.fixtures.storage_holder import raw_holder
 
 @pytest.fixture
 def db(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path))
     database = open_persistence(profile_scope(home=tmp_path))
     try:
         yield database

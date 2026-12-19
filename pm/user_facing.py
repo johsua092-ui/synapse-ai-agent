@@ -1,9 +1,9 @@
-"""The terminal's PATH: the user's own tools first, Hermes's after them.
+"""The terminal's PATH: the user's own tools first, Synapse's after them.
 
-Hermes's process puts its store's tool dirs first (``pm.install.activate``), so Hermes's own
+Synapse's process puts its store's tool dirs first (``pm.install.activate``), so Synapse's own
 code resolves the pinned binaries. Terminal commands belong to the user and the agent, so they
-run the tools the user installed, and Hermes's tools are the fallback for a machine without
-them. Hermes's own operations must not depend on this PATH: they resolve pinned tools
+run the tools the user installed, and Synapse's tools are the fallback for a machine without
+them. Synapse's own operations must not depend on this PATH: they resolve pinned tools
 through PM (``pm.env_for``, ``pm.installed_package``).
 
 A sealed Windows payload's store sits under ``WindowsApps``. In the process tree that the
@@ -113,7 +113,7 @@ def git_path_for_children(path: str) -> str:
     """
     if "windowsapps" not in path.casefold():
         return path
-    from hermes_platform.resolver.windows_package import package_full_name
+    from synapse_platform.resolver.windows_package import package_full_name
     from pm import paths
     from pm.install import sealed
 
@@ -181,7 +181,7 @@ def npm_command(base_env: dict[str, str] | None = None, *,
     """The selected PM npm executable and its runnable, paired Node environment.
 
     Resolve from installed facts, including the writable copy on sealed Windows. Never
-    search CWD or PATH for Hermes's npm. Provision a missing toolchain under PM's
+    search CWD or PATH for Synapse's npm. Provision a missing toolchain under PM's
     existing lazy-install and explicit-consent policy.
     """
     from pm import ensure, is_installed
@@ -228,10 +228,10 @@ def _python_dirs() -> list[str]:
 
 
 def user_facing_path(path: str) -> str:
-    """*path* with Hermes's store tool dirs (their writable copies, see :func:`copies`) moved
+    """*path* with Synapse's store tool dirs (their writable copies, see :func:`copies`) moved
     behind the user's own entries.
 
-    Hermes's Python stops just before the app-alias dir that holds the Store stub, so a
+    Synapse's Python stops just before the app-alias dir that holds the Store stub, so a
     machine without Python still runs a real one.
     """
     from pm.install import _store_path_dirs

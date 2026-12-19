@@ -118,7 +118,7 @@ export function PortalUpdatePitch(props: PortalUpdatePitchProps) {
           href={notesUrl}
           onClick={event => {
             event.preventDefault()
-            void window.hermesDesktop?.openExternal?.(event.currentTarget.href)
+            void window.synapseDesktop?.openExternal?.(event.currentTarget.href)
           }}
           rel="noreferrer"
           target="_blank"
@@ -154,7 +154,7 @@ function reachedStages(apply: UpdateApplyState): { stage: DesktopUpdateStage; me
 }
 
 /**
- * The redesign's install progress (Figma E3 18677:29591): "Updating Hermes…" as the heading and each
+ * The redesign's install progress (Figma E3 18677:29591): "Updating Synapse…" as the heading and each
  * stage the updater has reached as a row, done or under way, with the real progress under them. Figma's
  * rows name the person's work (chats, agents, routines, machines); the updater reports its own
  * stages, not per-area progress, so the rows are those.

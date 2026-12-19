@@ -18,7 +18,7 @@ const checkerCli = fileURLToPath(new URL('../scripts/check-source-links.mjs', im
 
 /** A scratch app whose content tree mirrors the shapes the corpus uses. */
 function buildApp(t, { plant } = {}) {
-  const root = mkdtempSync(path.join(tmpdir(), 'hermes-source-links-'));
+  const root = mkdtempSync(path.join(tmpdir(), 'synapse-source-links-'));
   const appDir = path.join(root, 'apps', 'docs');
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const en = (...segments) => {
@@ -51,7 +51,7 @@ test('extensionless page links resolve; assets, fragments and routes stay out of
 
 test('rejects unresolved Docusaurus file links without rejecting app links', async (t) => {
   const appDir = buildApp(t);
-  writeFileSync(path.join(appDir, 'content/en/index.mdx'), '[Index](pathname:///docs/llms.txt) [Open](hermes://open)');
+  writeFileSync(path.join(appDir, 'content/en/index.mdx'), '[Index](pathname:///docs/llms.txt) [Open](synapse://open)');
   const { errors } = await checkSourceLinks(appDir);
   assert.equal(errors.length, 1);
   assert.match(errors[0], /pathname:.*llms\.txt/);

@@ -5,7 +5,7 @@ from __future__ import annotations
 import importlib
 
 _EXPORTS: dict[str, str] = {
-    "HermesTokenStorage": "tools.mcp.auth.storage",
+    "SynapseTokenStorage": "tools.mcp.auth.storage",
     "RefreshFenceTimeout": "tools.mcp.auth.storage",
     "acquire_refresh_fence": "tools.mcp.auth.storage",
     "release_refresh_fence": "tools.mcp.auth.storage",
@@ -82,7 +82,7 @@ _EXPORTS: dict[str, str] = {
     "enforce_refresh_token_issuer": "tools.mcp.auth.coordinator",
     "prepare_oauth_config": "tools.mcp.auth.coordinator",
     "build_provider_kwargs": "tools.mcp.auth.coordinator",
-    "HermesMCPOAuthProvider": "tools.mcp.auth.coordinator",
+    "SynapseMCPOAuthProvider": "tools.mcp.auth.coordinator",
     "MCPOAuthManager": "tools.mcp.auth.coordinator",
     "get_manager": "tools.mcp.auth.coordinator",
     "DashboardOAuthFlow": "tools.mcp.auth.flows",

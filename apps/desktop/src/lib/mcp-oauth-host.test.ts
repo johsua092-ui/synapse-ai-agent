@@ -32,7 +32,7 @@ function setBrowserLocation(url: string, basePath = '') {
       search: parsed.search
     }
   })
-  ;(window as Window & BrowserHostGlobals).__HERMES_BASE_PATH__ = basePath
+  ;(window as Window & BrowserHostGlobals).__SYNAPSE_BASE_PATH__ = basePath
 }
 
 interface HarnessOptions {
@@ -97,19 +97,19 @@ function harness({
     }
   }
 
-  Object.defineProperty(window, 'hermesDesktop', { configurable: true, value: bridge })
+  Object.defineProperty(window, 'synapseDesktop', { configurable: true, value: bridge })
 
   return { api, open, openExternal, popup }
 }
 
 beforeEach(() => {
-  document.documentElement.dataset.hermesDesktopHost = 'browser'
+  document.documentElement.dataset.synapseDesktopHost = 'browser'
   setBrowserLocation('https://chat.example.com/')
 })
 
 afterEach(() => {
-  delete document.documentElement.dataset.hermesDesktopHost
-  delete (window as Window & BrowserHostGlobals).__HERMES_BASE_PATH__
+  delete document.documentElement.dataset.synapseDesktopHost
+  delete (window as Window & BrowserHostGlobals).__SYNAPSE_BASE_PATH__
   Object.defineProperty(window, 'location', { configurable: true, value: originalLocation })
   vi.restoreAllMocks()
   vi.resetAllMocks()
@@ -161,7 +161,7 @@ describe('browser-hosted MCP OAuth', () => {
       }
     })
 
-    Object.defineProperty(window, 'hermesDesktop', { configurable: true, value: { api, openExternal: vi.fn() } })
+    Object.defineProperty(window, 'synapseDesktop', { configurable: true, value: { api, openExternal: vi.fn() } })
 
     await completeMcpOAuth({ serverName: 'reports', sleep: async () => {} })
 
@@ -169,11 +169,11 @@ describe('browser-hosted MCP OAuth', () => {
   })
 
   it('accepts reverse-proxy path prefixes and Python-quoted special characters in server names', async () => {
-    setBrowserLocation('https://chat.example.com/my%20hermes/settings', '/my%20hermes')
+    setBrowserLocation('https://chat.example.com/my%20synapse/settings', '/my%20synapse')
     const serverName = "org/my!server'(1)*"
     // Python's urllib.parse.quote(name, safe='') escapes `! ' ( ) * /`, whereas encodeURIComponent leaves `! ' ( ) *`.
     const pyQuoted = 'org%2Fmy%21server%27%281%29%2A'
-    const callback = `https://chat.example.com/my%20hermes/api/mcp/oauth/callback/${pyQuoted}`
+    const callback = `https://chat.example.com/my%20synapse/api/mcp/oauth/callback/${pyQuoted}`
     const authUrl = `https://idp.example/authorize?state=s1&redirect_uri=${encodeURIComponent(callback)}`
     const { popup } = harness({ authorizationUrl: authUrl, serverName, statuses: ['approved'] })
 
@@ -184,7 +184,7 @@ describe('browser-hosted MCP OAuth', () => {
   })
 
   it('rejects a reverse-proxy prefix mismatch before navigating the popup and cancels the server flow', async () => {
-    setBrowserLocation('https://chat.example.com/hermes/', '/hermes')
+    setBrowserLocation('https://chat.example.com/synapse/', '/synapse')
     const wrongPrefixCallback = 'https://chat.example.com/api/mcp/oauth/callback/reports'
     const authUrl = `https://idp.example/authorize?state=s1&redirect_uri=${encodeURIComponent(wrongPrefixCallback)}`
     const { api, popup } = harness({ authorizationUrl: authUrl, statuses: ['approved'] })
@@ -220,7 +220,7 @@ describe('browser-hosted MCP OAuth', () => {
     const { api, popup } = harness({ authorizationUrl: pinnedAuthUrl, statuses: ['approved'] })
 
     await expect(completeMcpOAuth({ serverName: 'reports', profile: 'work', sleep: async () => {} })).rejects.toThrow(
-      'hermes --profile work mcp login reports'
+      'synapse --profile work mcp login reports'
     )
     expect(popup.location.href).toBe('')
     expect(popup.close).toHaveBeenCalled()

@@ -56,10 +56,10 @@ from agent.shell_hooks.spawn import spawn_hook
 from agent.skill_commands import skills_loaded_by_scaffold, slugify_skill_name
 from gateway.message_timestamps import strip_leading_message_timestamps
 from gateway.session_context import async_delivery_supported, get_session_env
-from hermes_cli import _subprocess_compat
-from hermes_cli.goals import CONTINUATION_PROMPT_TEMPLATE
-from hermes_cli.heartbeat import HEARTBEAT_PROMPT_TEMPLATE
-from hermes_cli.loops import WAKEUP_PROMPT_TEMPLATE, load_loop
+from synapse_cli import _subprocess_compat
+from synapse_cli.goals import CONTINUATION_PROMPT_TEMPLATE
+from synapse_cli.heartbeat import HEARTBEAT_PROMPT_TEMPLATE
+from synapse_cli.loops import WAKEUP_PROMPT_TEMPLATE, load_loop
 
 logger = logging.getLogger(__name__)
 
@@ -71,9 +71,9 @@ MAX_TRACKED_FILES = 4096  # file revisions kept per process; a dropped file star
 _STOP_GRACE_SECONDS = 2.0
 # Event payload field -> the session var that carries it (the route a background process stamps).
 _ROUTE_ENV = (
-    ("chat_id", "HERMES_SESSION_CHAT_ID"), ("user_id", "HERMES_SESSION_USER_ID"),
-    ("user_name", "HERMES_SESSION_USER_NAME"), ("thread_id", "HERMES_SESSION_THREAD_ID"),
-    ("message_id", "HERMES_SESSION_MESSAGE_ID"),
+    ("chat_id", "SYNAPSE_SESSION_CHAT_ID"), ("user_id", "SYNAPSE_SESSION_USER_ID"),
+    ("user_name", "SYNAPSE_SESSION_USER_NAME"), ("thread_id", "SYNAPSE_SESSION_THREAD_ID"),
+    ("message_id", "SYNAPSE_SESSION_MESSAGE_ID"),
 )
 
 
@@ -206,19 +206,19 @@ def _route(kwargs: dict[str, Any]) -> Optional[tuple[str, str]]:
     if is_delegated_child_context() or not async_delivery_supported():
         return None
     named = str(kwargs.get("session_id") or kwargs.get("parent_session_id") or "")  # subagent_stop names its parent
-    bound = get_session_env("HERMES_SESSION_ID", "")
+    bound = get_session_env("SYNAPSE_SESSION_ID", "")
     if not bound or (named and named != bound):
         return None
-    return bound, get_session_env("HERMES_SESSION_KEY", "")
+    return bound, get_session_env("SYNAPSE_SESSION_KEY", "")
 
 
 def _wake_event(spec: Any, session_id: str, session_key: str, get_session_env) -> dict[str, Any]:
     """The ``hook_wake`` event minus its output. ``session_id`` is the producer id, as a background
-    process's ``proc_...`` is; the Hermes session rides ``parent_session_id`` and ``session_key``. A
+    process's ``proc_...`` is; the Synapse session rides ``parent_session_id`` and ``session_key``. A
     session with no key (the in-process CLI) is keyed by its id, so the drain demands ownership proof
     (compression-lineage aware) instead of handing the wake to whichever session drains first."""
     event_id = uuid.uuid4().hex
-    platform = get_session_env("HERMES_SESSION_PLATFORM", "")
+    platform = get_session_env("SYNAPSE_SESSION_PLATFORM", "")
     return {
         "type": "hook_wake", "event_id": event_id, "session_id": f"hook_{event_id[:12]}",
         "session_key": session_key or session_id, "parent_session_id": session_id,
@@ -507,7 +507,7 @@ def _on_compaction(**kwargs: Any) -> None:
 
 
 def _on_turn_start(**kwargs: Any) -> None:
-    """A turn the user started ends every wake streak of its session. Hermes' own turns (a heartbeat,
+    """A turn the user started ends every wake streak of its session. Synapse' own turns (a heartbeat,
     a background-process or delegation notice, another hook wake) do not: they are no sign of a
     person, and a heartbeat would otherwise keep the budget from ever stopping a loop."""
     route = _route(kwargs)
@@ -527,7 +527,7 @@ def _on_turn_start(**kwargs: Any) -> None:
 
 def _turn_text(text: str) -> str:
     """A turn's input without a gateway's rendered message timestamp and the ``[System note: ...]``
-    Hermes puts ahead of a message (the gateway's restart and auto-continue notes)."""
+    Synapse puts ahead of a message (the gateway's restart and auto-continue notes)."""
     text = strip_leading_message_timestamps(text)[0].strip()
     while (note := re.match(r"\[System note:[^\]]*\]", text, re.IGNORECASE)) is not None:
         text = text[note.end():].strip()
@@ -558,7 +558,7 @@ def _taken_by_loop_tick(session_id: str, text: str) -> bool:
 def _from_the_user(text: str) -> bool:
     """Whether a turn's input (after ``_turn_text``) reads as a message the user wrote. A /skill the
     user typed, or their message under a channel's auto-loaded skill, is theirs. Not theirs: an empty
-    turn, user-role scaffolding, a turn that opens with one of Hermes' own control frames
+    turn, user-role scaffolding, a turn that opens with one of Synapse' own control frames
     (``CONTROL_FRAME_OPENERS``: every ``[IMPORTANT: ...]`` notice, runtime notes, the steer marker,
     compaction handoffs, delegation results), or one of its recurring prompts (/heartbeat, /loop,
     /goal). Text is all this hook sees, so a producer that sends plain text as the user (a plugin's

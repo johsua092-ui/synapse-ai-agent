@@ -126,10 +126,10 @@ describe('Live voice: an answer the user changed is never read out', () => {
   const PARIS = voiceReply(false, ['a1', 'Lisbon will be warmest at 15 degrees. Paris reaches 11.'])
   const ROME: [string, string] = ['a2', 'Lisbon is still warmest at 15 degrees. Rome reaches 14.']
 
-  // lvf-s3-01: the steer joined the turn as it was finishing its Paris answer. Hermes never read it;
+  // lvf-s3-01: the steer joined the turn as it was finishing its Paris answer. Synapse never read it;
   // the gateway ran it as a follow-up turn whose Rome answer the voice never said, because the Paris
   // answer was read out first (the follow-up's aside row only reaches the chat on a later refresh).
-  it('an answer finished before Hermes could read an aside is never voiced: the follow-up answer is', async () => {
+  it('an answer finished before Synapse could read an aside is never voiced: the follow-up answer is', async () => {
     const turn: Turn = { reply: null, steps: 2, tool: null }
     const { aside, hook, onAside, said, wait } = await delegatingWithAside(turn)
 
@@ -219,7 +219,7 @@ describe('Live voice: an answer the user changed is never read out', () => {
     expect(session.dropQueuedSpeech).toHaveBeenCalled()
   })
 
-  it('an aside Hermes read at a later step leaves its answer to be voiced as usual', async () => {
+  it('an aside Synapse read at a later step leaves its answer to be voiced as usual', async () => {
     const turn: Turn = { reply: null, steps: 2, tool: null }
     const { aside, hook, said, wait } = await delegatingWithAside(turn)
 
@@ -250,7 +250,7 @@ describe('Live voice: an answer the user changed is never read out', () => {
   })
 })
 
-describe('Live voice: a side question while Hermes works', () => {
+describe('Live voice: a side question while Synapse works', () => {
   beforeEach(() => {
     transport.handlers.length = 0
     transport.sessions.length = 0
@@ -261,8 +261,8 @@ describe('Live voice: a side question while Hermes works', () => {
     vi.useRealTimers()
   })
 
-  // Hermes answers questions (Teknium): GPT-Live only acknowledges one asked mid-task, and the words
-  // join the running turn as one aside note; nothing restarts, cancels or answers it beside Hermes.
+  // Synapse answers questions (Teknium): GPT-Live only acknowledges one asked mid-task, and the words
+  // join the running turn as one aside note; nothing restarts, cancels or answers it beside Synapse.
   it('joins the running task as one aside: no new request, no cancel, nothing spoken for it', async () => {
     const onAside = vi.fn(async () => true)
     const onInterrupt = vi.fn()

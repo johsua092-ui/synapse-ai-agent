@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import type { HermesApiRequest } from '@/global'
+import type { SynapseApiRequest } from '@/global'
 
 import { createBrowserFilesBridge } from './browser-files'
 import type { BrowserBootstrap } from './browser-transport'
@@ -19,8 +19,8 @@ afterEach(() => {
 
 describe('createBrowserFilesBridge', () => {
   it('wires renamePath through POST /api/fs/rename with the active profile', async () => {
-    const apiMock = vi.fn(async (_request: HermesApiRequest) => ({ ok: true, path: '/srv/work/renamed.md' }))
-    const api = <T,>(request: HermesApiRequest) => apiMock(request) as Promise<T>
+    const apiMock = vi.fn(async (_request: SynapseApiRequest) => ({ ok: true, path: '/srv/work/renamed.md' }))
+    const api = <T,>(request: SynapseApiRequest) => apiMock(request) as Promise<T>
     const files = createBrowserFilesBridge({
       api,
       bootstrap,
@@ -40,7 +40,7 @@ describe('createBrowserFilesBridge', () => {
   })
 
   it('preserves readDir and readFileText alongside renamePath', async () => {
-    const apiMock = vi.fn(async ({ path }: HermesApiRequest): Promise<unknown> => {
+    const apiMock = vi.fn(async ({ path }: SynapseApiRequest): Promise<unknown> => {
       if (path.startsWith('/api/fs/list?')) {
         return { entries: [{ isDirectory: false, name: 'a.txt', path: '/srv/a.txt' }] }
       }
@@ -51,7 +51,7 @@ describe('createBrowserFilesBridge', () => {
 
       return { ok: true, path: '/srv/b.txt' }
     })
-    const api = <T,>(request: HermesApiRequest) => apiMock(request) as Promise<T>
+    const api = <T,>(request: SynapseApiRequest) => apiMock(request) as Promise<T>
 
     const files = createBrowserFilesBridge({
       api,

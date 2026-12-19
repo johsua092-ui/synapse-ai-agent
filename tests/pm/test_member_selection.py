@@ -11,7 +11,7 @@ from pm.workspace import enabled_member_dirs
 
 def test_scoped_members_respect_disabled_and_keep_other_profiles(tmp_path, monkeypatch):
     home = tmp_path / "home"
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SYNAPSE_HOME", str(home))
     current = home / "plugins" / "group" / "plugin"
     other_home = home / "profiles" / "other"
     other = other_home / "plugins" / "same"
@@ -26,7 +26,7 @@ def test_scoped_members_respect_disabled_and_keep_other_profiles(tmp_path, monke
 
 
 def test_manifest_only_member_is_named_after_its_plugin_dir_and_stays_unique(tmp_path):
-    """uv's conflict text names the workspace member (``hermes-plugin-<key> depends on …``);
+    """uv's conflict text names the workspace member (``synapse-plugin-<key> depends on …``);
     a bare path hash left the user with nothing to disable. Two same-named plugins from
     different homes are one member when they declare the same requirements, distinct otherwise."""
     import tomllib
@@ -41,7 +41,7 @@ def test_manifest_only_member_is_named_after_its_plugin_dir_and_stays_unique(tmp
         root.mkdir()
         members.append(_workspace_member(plugin, root, identity=plugin))
     names = [tomllib.loads((m / "pyproject.toml").read_text(encoding="utf-8"))["project"]["name"] for m in members]
-    assert all(name.startswith("hermes-plugin-my-plugin-") for name in names), names
+    assert all(name.startswith("synapse-plugin-my-plugin-") for name in names), names
     assert names[0] == names[1] and members[0].name == members[1].name
     assert names[0] != names[2]
     assert members[0].name != members[2].name
@@ -62,7 +62,7 @@ def test_pyproject_member_is_renamed_by_its_key_and_stays_unique(tmp_path):
         plugin = tmp_path / home / "plugins" / "hindsight"
         plugin.mkdir(parents=True)
         (plugin / "pyproject.toml").write_text(
-            '[project]\nname = "hermes-plugin-hindsight"\nversion = "1.0.0"\n'
+            '[project]\nname = "synapse-plugin-hindsight"\nversion = "1.0.0"\n'
             f'dependencies = ["hindsight-client{pin}"]\n',
             encoding="utf-8",
         )
@@ -70,7 +70,7 @@ def test_pyproject_member_is_renamed_by_its_key_and_stays_unique(tmp_path):
         root.mkdir()
         members.append(_workspace_member(plugin, root, identity=plugin))
     names = [tomllib.loads((m / "pyproject.toml").read_text(encoding="utf-8"))["project"]["name"] for m in members]
-    assert all(name.startswith("hermes-plugin-hindsight-") for name in names), names
+    assert all(name.startswith("synapse-plugin-hindsight-") for name in names), names
     assert names[0] == names[1]
     assert names[0] != names[2]
     document = tomllib.loads((members[0] / "pyproject.toml").read_text(encoding="utf-8"))
@@ -108,7 +108,7 @@ def test_virtual_member_without_project_metadata_gets_a_version(tmp_path):
     import tomllib
     from pm.workspace import _workspace_member
 
-    plugin = tmp_path / "home" / "plugins" / "hermes-lcm"
+    plugin = tmp_path / "home" / "plugins" / "synapse-lcm"
     plugin.mkdir(parents=True)
     (plugin / "pyproject.toml").write_text('[tool.ruff]\ntarget-version = "py311"\n', encoding="utf-8")
     root = tmp_path / "gen"
@@ -167,9 +167,9 @@ def test_tooling_only_pyproject_with_dev_group_stages_the_manifest_dependencies(
     import tomllib
     from pm.workspace import _workspace_member
 
-    plugin = tmp_path / "home" / "plugins" / "hermes-lcm"
+    plugin = tmp_path / "home" / "plugins" / "synapse-lcm"
     plugin.mkdir(parents=True)
-    (plugin / "plugin.yaml").write_text("name: hermes-lcm\npip_dependencies: ['fixturedep>=1,<2']\n",
+    (plugin / "plugin.yaml").write_text("name: synapse-lcm\npip_dependencies: ['fixturedep>=1,<2']\n",
                                         encoding="utf-8")
     (plugin / "pyproject.toml").write_text(
         '[tool.ruff]\ntarget-version = "py311"\n[dependency-groups]\ndev = ["ruff"]\n', encoding="utf-8")
@@ -195,19 +195,19 @@ def test_identical_buildable_copies_in_two_homes_join_the_workspace_once(tmp_pat
 
     core = tmp_path / "core"
     core.mkdir()
-    (core / "pyproject.toml").write_text('[project]\nname = "hermes-agent"\nversion = "1"\n', encoding="utf-8")
+    (core / "pyproject.toml").write_text('[project]\nname = "synapse-agent"\nversion = "1"\n', encoding="utf-8")
 
     def plugin_at(home: str, installed_at: str) -> Path:
         plugin = tmp_path / home / "plugins" / "custodian"
         plugin.mkdir(parents=True)
         (plugin / "pyproject.toml").write_text(
-            '[project]\nname = "hermes-custodian-plugin"\nversion = "0.1.0"\ndependencies = ["httpx"]\n'
+            '[project]\nname = "synapse-custodian-plugin"\nversion = "0.1.0"\ndependencies = ["httpx"]\n'
             '[build-system]\nrequires = ["hatchling"]\nbuild-backend = "hatchling.build"\n'
             # A dev-only sibling checkout: resolved per home, but the generation never installs it.
             '[dependency-groups]\ndev = ["devlib"]\n'
             '[tool.uv.sources]\ndevlib = { path = "../devlib", group = "dev" }\n', encoding="utf-8")
         (plugin / "__init__.py").write_text("VALUE = 1\n", encoding="utf-8")
-        (plugin / ".hermes-catalog.json").write_text(f'{{"installed_at": "{installed_at}"}}', encoding="utf-8")
+        (plugin / ".synapse-catalog.json").write_text(f'{{"installed_at": "{installed_at}"}}', encoding="utf-8")
         return plugin
 
     default = plugin_at("home", "2026-11-01")
@@ -220,7 +220,7 @@ def test_identical_buildable_copies_in_two_homes_join_the_workspace_once(tmp_pat
     folded = members(tmp_path / "gen")
     assert len(folded) == 1, folded
     kept = tomllib.loads((tmp_path / "gen" / folded[0] / "pyproject.toml").read_text(encoding="utf-8"))
-    assert kept["project"]["name"] == "hermes-custodian-plugin"  # still buildable, not renamed
+    assert kept["project"]["name"] == "synapse-custodian-plugin"  # still buildable, not renamed
 
     (profile / "__init__.py").write_text("VALUE = 2\n", encoding="utf-8")  # the copies diverge
     assert len(members(tmp_path / "gen2")) == 2
@@ -234,15 +234,15 @@ import os, zipfile
 from pathlib import Path
 
 def build_wheel(wheel_directory, config_settings=None, metadata_directory=None):
-    name = "hermes_custodian_plugin-1-py3-none-any.whl"
-    dist = "hermes_custodian_plugin-1.dist-info/"
+    name = "synapse_custodian_plugin-1-py3-none-any.whl"
+    dist = "synapse_custodian_plugin-1.dist-info/"
     with zipfile.ZipFile(Path(wheel_directory) / name, "w") as archive:
         for path in sorted(Path(".").rglob("*")):
-            if path.is_file() and path.name != ".hermes-catalog.json" and "__pycache__" not in path.parts:
+            if path.is_file() and path.name != ".synapse-catalog.json" and "__pycache__" not in path.parts:
                 info = zipfile.ZipInfo("data/" + path.as_posix(), date_time=(1980, 1, 1, 0, 0, 0))
                 info.external_attr = os.stat(path).st_mode << 16
                 archive.writestr(info, path.read_bytes())
-        for meta, body in (("METADATA", "Metadata-Version: 2.1\\nName: hermes-custodian-plugin\\nVersion: 1\\n"),
+        for meta, body in (("METADATA", "Metadata-Version: 2.1\\nName: synapse-custodian-plugin\\nVersion: 1\\n"),
                            ("WHEEL", "Wheel-Version: 1.0\\nRoot-Is-Purelib: true\\nTag: py3-none-any\\n"),
                            ("RECORD", "")):
             archive.writestr(zipfile.ZipInfo(dist + meta, date_time=(1980, 1, 1, 0, 0, 0)), body)
@@ -255,7 +255,7 @@ def _diverge_install_record(tree, home):
 
 
 def _diverge_root_dotfile(tree, home):
-    (tree / ".hermes-settings.json").write_text(f'{{"home": "{home}"}}', encoding="utf-8")
+    (tree / ".synapse-settings.json").write_text(f'{{"home": "{home}"}}', encoding="utf-8")
 
 
 def _diverge_symlink_against_file(tree, home):
@@ -285,18 +285,18 @@ def test_buildable_copies_fold_exactly_when_their_real_builds_match(tmp_path, di
 
     core = tmp_path / "core"
     core.mkdir()
-    (core / "pyproject.toml").write_text('[project]\nname = "hermes-agent"\nversion = "1"\n', encoding="utf-8")
+    (core / "pyproject.toml").write_text('[project]\nname = "synapse-agent"\nversion = "1"\n', encoding="utf-8")
     trees = []
     for home in ("a", "b"):
         tree = tmp_path / home / "plugins" / "custodian"
         tree.mkdir(parents=True)
         (tree / "pyproject.toml").write_text(
-            '[project]\nname = "hermes-custodian-plugin"\nversion = "1"\nrequires-python = ">=3.11"\n'
+            '[project]\nname = "synapse-custodian-plugin"\nversion = "1"\nrequires-python = ">=3.11"\n'
             '[build-system]\nrequires = []\nbuild-backend = "local_backend"\nbackend-path = ["."]\n',
             encoding="utf-8")
         (tree / "local_backend.py").write_text(_PACK_ALL_BACKEND, encoding="utf-8")
         (tree / "custodian_plugin.py").write_text("VALUE = 1\n", encoding="utf-8")
-        (tree / ".hermes-catalog.json").write_text(f'{{"installed_at": "{home}"}}', encoding="utf-8")
+        (tree / ".synapse-catalog.json").write_text(f'{{"installed_at": "{home}"}}', encoding="utf-8")
         diverge(tree, home)
         trees.append(tree)
 

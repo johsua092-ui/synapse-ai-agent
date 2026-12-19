@@ -99,18 +99,18 @@ except ImportError:  # pragma: no cover - plugin loaded outside package context
 
 logger = logging.getLogger(__name__)
 
-# User-Agent prefix (``HermesAgent/<version>``) for platform-partner attribution of API calls.
-from hermes_cli.version_info import hermes_user_agent
+# User-Agent prefix (``SynapseAgent/<version>``) for platform-partner attribution of API calls.
+from synapse_cli.version_info import synapse_user_agent
 
 _SLACK_ERROR_BODY_LIMIT_BYTES = 8 * 1024
 _BOOL_WORDS = frozenset({"1", "0", "true", "false", "yes", "no", "on", "off"})
 
 # Model picker Block Kit action IDs. The picker is a two-step drill-down:
 # provider static_select → model static_select, plus Back/Cancel buttons.
-_MODEL_PICKER_PROVIDER_ACTION = "hermes_model_provider"
-_MODEL_PICKER_MODEL_ACTION = "hermes_model_model"
-_MODEL_PICKER_BACK_ACTION = "hermes_model_back"
-_MODEL_PICKER_CANCEL_ACTION = "hermes_model_cancel"
+_MODEL_PICKER_PROVIDER_ACTION = "synapse_model_provider"
+_MODEL_PICKER_MODEL_ACTION = "synapse_model_model"
+_MODEL_PICKER_BACK_ACTION = "synapse_model_back"
+_MODEL_PICKER_CANCEL_ACTION = "synapse_model_cancel"
 # Rendered when a live-looking picker message can no longer resolve (gateway
 # restart, aged-out state entry, or a value the stored state no longer
 # covers): the message is rewritten to this so the control visibly dies.
@@ -419,7 +419,7 @@ def _rewrite_known_bang_command(text: str) -> str:
     if not text.startswith("!"):
         return text
     try:
-        from hermes_cli.commands import is_command_on_input
+        from synapse_cli.commands import is_command_on_input
         first_token = text[1:].split(maxsplit=1)[0]
         cmd_name = first_token.split("@", 1)[0].lower()
         if cmd_name and "/" not in cmd_name and is_command_on_input(cmd_name):
@@ -696,7 +696,7 @@ def _normalize_slack_text_for_dedupe(text: str, bot_uid: str = "") -> str:
 
     canonical = text or ""
     # Order matters: unescape before links (same brackets/``&``); permalinks after links (bare
-    # URL); labels after dates (dates carry a label); bot mention after labels (``<@U…|hermes>``).
+    # URL); labels after dates (dates carry a label); bot mention after labels (``<@U…|synapse>``).
     canonical = _unescape_slack_entities(canonical)
     canonical = _SLACK_MRKDWN_LINK_RE.sub(_link, canonical)
     canonical = _SLACK_DATE_RE.sub(_date, canonical)
@@ -1516,7 +1516,7 @@ class SlackAdapter(SlackSocketLifecycleMixin, SlackVaultCodeMixin, BasePlatformA
                     "is missing the 'mpim:history' scope and 'message.mpim' event. Add "
                     "'mpim:history' (and 'mpim:read') to bot scopes, add 'message.mpim' to event "
                     "subscriptions, then REINSTALL the app to the workspace. Regenerating the app "
-                    "from `hermes slack` produces a manifest with these already included.",
+                    "from `synapse slack` produces a manifest with these already included.",
                     team_key or "this workspace")
         except Exception:  # pragma: no cover - diagnostics must never break connect
             pass
@@ -1587,7 +1587,7 @@ class SlackAdapter(SlackSocketLifecycleMixin, SlackVaultCodeMixin, BasePlatformA
             self._app.event(event_type)(_listener_for(handler))
         # Catch-all ack: unacked envelopes count as failures and past 95%/60-min Slack disables
         # Event Subscriptions (ALL inbound). Registered AFTER all named handlers (first match wins).
-        # Catch-all no-op ack for any other subscribed event type that Hermes has no listener for (e.g.
+        # Catch-all no-op ack for any other subscribed event type that Synapse has no listener for (e.g.
         # user_change, user_huddle_changed, member_joined_channel, channel_archive, pin_added, etc.). Two
         # reasons this must exist (issues #6572 and the Event Subscriptions auto-disable failure mode): 1.
         # Correctness at scale: without a matching listener, slack-bolt returns HTTP 404 for every unhandled
@@ -1605,33 +1605,33 @@ class SlackAdapter(SlackSocketLifecycleMixin, SlackVaultCodeMixin, BasePlatformA
         async def handle_unhandled_event(event, body, logger):
             logger.debug(
                 "[Slack] Ignoring unhandled event type=%s (no listener registered; subscribed "
-                "events not handled by Hermes can be removed from the Slack app manifest via "
-                "`hermes slack manifest`)",
+                "events not handled by Synapse can be removed from the Slack app manifest via "
+                "`synapse slack manifest`)",
                 (event or {}).get("type", (body or {}).get("event", {}).get("type", "unknown")))
 
         # Every COMMAND_REGISTRY command is a native slash via one regex matcher. Commands must
-        # ALSO be declared in the app manifest (`hermes slack manifest`): Socket Mode won't
+        # ALSO be declared in the app manifest (`synapse slack manifest`): Socket Mode won't
         # deliver undeclared commands at all.
-        from hermes_cli.commands_platforms import slack_native_slashes
+        from synapse_cli.commands_platforms import slack_native_slashes
         _slash_names = [name for name, _d, _h in slack_native_slashes()]
         if _slash_names:
             _slash_pattern = re.compile(
                 r"^/(?:" + "|".join(re.escape(n) for n in _slash_names) + r")$")
         else:  # pragma: no cover - registry always non-empty
-            _slash_pattern = re.compile(r"^/hermes$")
+            _slash_pattern = re.compile(r"^/synapse$")
 
-        self._app.command(_slash_pattern)(self._handle_hermes_command)
+        self._app.command(_slash_pattern)(self._handle_synapse_command)
 
         # Approval buttons, slash-confirm buttons (approval/slash_confirm.py), feedback.
         for _action_id in self._APPROVAL_CHOICES:
             self._app.action(_action_id)(self._handle_approval_action)
         for _action_id in self._CONFIRM_CHOICES:
             self._app.action(_action_id)(self._handle_slash_confirm_action)
-        self._app.action("hermes_feedback")(self._handle_feedback_action)
+        self._app.action("synapse_feedback")(self._handle_feedback_action)
         # Clarify buttons (approval/clarify_gateway.py); indexed action IDs because
         # Block Kit requires unique IDs within an actions block.
-        self._app.action(re.compile(r"^hermes_clarify_choice_\d+$"))(self._handle_clarify_action)
-        self._app.action("hermes_clarify_other")(self._handle_clarify_action)
+        self._app.action(re.compile(r"^synapse_clarify_choice_\d+$"))(self._handle_clarify_action)
+        self._app.action("synapse_clarify_other")(self._handle_clarify_action)
         # Register Block Kit action handlers for the model picker
         # (provider/model static_select + Back/Cancel buttons).
         for _action_id in _MODEL_PICKER_ACTION_IDS:
@@ -1648,7 +1648,7 @@ class SlackAdapter(SlackSocketLifecycleMixin, SlackVaultCodeMixin, BasePlatformA
         a ``(action_id, plugin)`` already registered on the live app is skipped, so the late
         re-wire (#87770) never stacks a second listener that would run the callback twice."""
         try:
-            from hermes_cli.plugins import get_plugin_manager
+            from synapse_cli.plugins import get_plugin_manager
             _plugin_handlers = get_plugin_manager().get_slack_action_handlers()
         except Exception as e:  # pragma: no cover - defensive
             logger.warning("[Slack] Could not load plugin action handlers: %s", e)
@@ -1695,7 +1695,7 @@ class SlackAdapter(SlackSocketLifecycleMixin, SlackVaultCodeMixin, BasePlatformA
 
     @staticmethod
     def _new_web_client(token: str, proxy_url: Optional[str]) -> Any:
-        client = AsyncWebClient(token=token, user_agent_prefix=hermes_user_agent("HermesAgent"))
+        client = AsyncWebClient(token=token, user_agent_prefix=synapse_user_agent("SynapseAgent"))
         _apply_slack_proxy(client, proxy_url)
         return client
 
@@ -1759,7 +1759,7 @@ class SlackAdapter(SlackSocketLifecycleMixin, SlackVaultCodeMixin, BasePlatformA
             # Reset so a reconnect with dropped/rotated tokens carries no stale identities.
             self._bot_user_id = self._bot_display_name = None
             self._team_clients, self._team_bot_user_ids, self._team_bot_names = {}, {}, {}
-            self._app = AsyncApp(name="hermes-slack",
+            self._app = AsyncApp(name="synapse-slack",
                 token=bot_tokens[0], client=self._new_web_client(bot_tokens[0], proxy_url),
                 before_authorize=_slack_per_request_proxy_middleware(proxy_url))
             _apply_slack_proxy(self._app.client, proxy_url)
@@ -1793,13 +1793,13 @@ class SlackAdapter(SlackSocketLifecycleMixin, SlackVaultCodeMixin, BasePlatformA
     def _fatal_missing_env(self, env_name: str) -> None:
         """Log + record the permanent config error for a missing SLACK_* token."""
         logger.error(
-            "[Slack] %s not set — this is a permanent config error; set %s via `hermes "
-            "gateway setup` or in the active profile's ~/.hermes/.env file, then restart the "
+            "[Slack] %s not set — this is a permanent config error; set %s via `synapse "
+            "gateway setup` or in the active profile's ~/.synapse/.env file, then restart the "
             "gateway.", env_name, env_name)
         self._set_fatal_error(
             f"missing_{env_name.lower()}",
-            f"{env_name} not configured. Use `hermes gateway setup` "
-            "or add it to your active profile's ~/.hermes/.env file, then restart the gateway.",
+            f"{env_name} not configured. Use `synapse gateway setup` "
+            "or add it to your active profile's ~/.synapse/.env file, then restart the gateway.",
             retryable=False)
 
     def _hint_allow_bots(self) -> None:
@@ -1819,7 +1819,7 @@ class SlackAdapter(SlackSocketLifecycleMixin, SlackVaultCodeMixin, BasePlatformA
             logger.info(
                 "[Slack] allow_bots=%s — for bot-to-bot interop also ensure: (a) the Slack "
                 "app manifest subscribes to message.channels / message.groups / message.im as "
-                "appropriate (run 'hermes slack manifest' if unsure), and (b) the other bot's "
+                "appropriate (run 'synapse slack manifest' if unsure), and (b) the other bot's "
                 "Slack user id is in SLACK_ALLOWED_USERS or GATEWAY_ALLOW_ALL_USERS=true. "
                 "Without these, bot events are silently dropped upstream of the allow_bots "
                 "gate.", _allow_bots_cfg)
@@ -3044,7 +3044,7 @@ class SlackAdapter(SlackSocketLifecycleMixin, SlackVaultCodeMixin, BasePlatformA
             "elements": [
                 {
                     "type": "feedback_buttons",
-                    "action_id": "hermes_feedback",
+                    "action_id": "synapse_feedback",
                     "positive_button": {
                         "text": {"type": "plain_text", "text": t("platform.slack.feedback.good")[:75]},
                         "accessibility_label": t("platform.slack.feedback.good_a11y")[:75],
@@ -3916,8 +3916,8 @@ class SlackAdapter(SlackSocketLifecycleMixin, SlackVaultCodeMixin, BasePlatformA
     def _synthetic_reaction_event(
         self, event: dict, action: str, thread_ts: str, team_id: str) -> dict:
         """Message-shaped event for a reaction. The reaction's own event_ts keeps the deduplicator
-        from conflating it with the reacted-to message; ``_hermes_force_process`` skips the mention
-        requirement (user auth and allowed_channels still apply); ``_hermes_reaction`` is
+        from conflating it with the reacted-to message; ``_synapse_force_process`` skips the mention
+        requirement (user auth and allowed_channels still apply); ``_synapse_reaction`` is
         informational. An optional handoff target channel replaces the reacted-to channel; a
         channel-only target is a handoff, not a reply — respond top-level there."""
         item = event.get("item") or {}
@@ -3931,8 +3931,8 @@ class SlackAdapter(SlackSocketLifecycleMixin, SlackVaultCodeMixin, BasePlatformA
             "channel": channel_id,
             "ts": event.get("event_ts") or f"reaction-{msg_ts}-{reaction_name}-{user_id}",
             "thread_ts": thread_ts,
-            "_hermes_force_process": True,
-            "_hermes_reaction": {
+            "_synapse_force_process": True,
+            "_synapse_reaction": {
                 "name": reaction_name, "action": action, "reacted_to_ts": msg_ts,
                 "event_ts": event.get("event_ts")}}
         if team_id:
@@ -3944,12 +3944,12 @@ class SlackAdapter(SlackSocketLifecycleMixin, SlackVaultCodeMixin, BasePlatformA
         if target_channel:
             synthetic["channel"] = target_channel
             synthetic["channel_type"] = "im" if target_channel.startswith("D") else "channel"
-            synthetic["_hermes_reaction_source_channel"] = channel_id
+            synthetic["_synapse_reaction_source_channel"] = channel_id
             if target_thread:
                 synthetic["thread_ts"] = target_thread
             else:
                 synthetic.pop("thread_ts", None)
-                synthetic["_hermes_no_thread_response"] = True
+                synthetic["_synapse_no_thread_response"] = True
         return synthetic
 
     async def _reaction_thread_ts(
@@ -4356,7 +4356,7 @@ class SlackAdapter(SlackSocketLifecycleMixin, SlackVaultCodeMixin, BasePlatformA
             if not thread_ts and self._dm_top_level_threads_as_sessions():
                 thread_ts = ts
             return thread_ts
-        if event.get("_hermes_no_thread_response"):
+        if event.get("_synapse_no_thread_response"):
             return event.get("thread_ts") or None
         # Reaction handoff into a configured target channel (#45265): the response should be a new top-level
         # message in the target channel, never a thread under the synthetic ts (which is the reaction's
@@ -4572,7 +4572,7 @@ class SlackAdapter(SlackSocketLifecycleMixin, SlackVaultCodeMixin, BasePlatformA
                 break
         is_dm_event = (
             event.get("channel_type") == "im" or str(channel_id).startswith("D")
-            or str(event.get("_hermes_reaction_source_channel", "")).startswith("D"))
+            or str(event.get("_synapse_reaction_source_channel", "")).startswith("D"))
         if is_dm_event and self._is_foreign_author(author_team, dedup_team_id):
             logger.info(
                 "[Slack] Ignoring DM from external-org user %s (team %s) in %s",
@@ -4725,7 +4725,7 @@ class SlackAdapter(SlackSocketLifecycleMixin, SlackVaultCodeMixin, BasePlatformA
         is_thread_reply = bool(event_thread_ts and event_thread_ts != ts)
         # Internal triggers (reactions) skip the mention requirement but NOT
         # allowed_channels or user authorization.
-        force_process = bool(event.get("_hermes_force_process"))
+        force_process = bool(event.get("_synapse_force_process"))
         if await self._peer_bot_drop(event, user_id, bot_uid, channel_id, team_id, is_mentioned):
             return
         if (
@@ -5059,8 +5059,8 @@ class SlackAdapter(SlackSocketLifecycleMixin, SlackVaultCodeMixin, BasePlatformA
 
     _EA_REASON_BUDGET = 500
     _EA_CARD_CAP = 3000  # section text cap: a longer one → invalid_blocks → no buttons at all
-    _EA_ACTION_IDS = {"once": "hermes_approve_once", "session": "hermes_approve_session",
-                      "always": "hermes_approve_always", "deny": "hermes_deny"}
+    _EA_ACTION_IDS = {"once": "synapse_approve_once", "session": "synapse_approve_session",
+                      "always": "synapse_approve_always", "deny": "synapse_deny"}
 
     async def _send_exec_approval_prompt(self, prompt: ExecApprovalPrompt) -> SendResult:
         """Block Kit approval prompt; the buttons call ``resolve_gateway_approval()`` to unblock the
@@ -5104,11 +5104,11 @@ class SlackAdapter(SlackSocketLifecycleMixin, SlackVaultCodeMixin, BasePlatformA
                     "type": "actions",
                     "elements": [
                         self._button(t("platform.slack.confirm.approve_once")[:75],
-                                     "hermes_confirm_once", value, style="primary"),
+                                     "synapse_confirm_once", value, style="primary"),
                         self._button(t("platform.slack.confirm.always_approve")[:75],
-                                     "hermes_confirm_always", value),
+                                     "synapse_confirm_always", value),
                         self._button(t("platform.slack.confirm.cancel")[:75],
-                                     "hermes_confirm_cancel", value, style="danger")]}]
+                                     "synapse_confirm_cancel", value, style="danger")]}]
             return f"{_title}: {body[:100]}", blocks
 
         return await self._send_interactive_prompt(chat_id, metadata, _build, "send_slash_confirm")
@@ -5174,7 +5174,7 @@ class SlackAdapter(SlackSocketLifecycleMixin, SlackVaultCodeMixin, BasePlatformA
         provider = next((p for p in providers if p["slug"] == provider_slug), None)
         pname = provider.get("name", provider_slug) if provider else provider_slug
         models = (provider or {}).get("models", [])[:100]
-        from hermes_cli.model_picker_usage import picker_row_suffix
+        from synapse_cli.model_picker_usage import picker_row_suffix
         options = []
         for idx, model_id in enumerate(models):
             short = model_id.split("/")[-1] if "/" in model_id else model_id
@@ -5247,7 +5247,7 @@ class SlackAdapter(SlackSocketLifecycleMixin, SlackVaultCodeMixin, BasePlatformA
             thread_ts = self._resolve_thread_ts(None, metadata)
 
             try:
-                from hermes_cli.providers import get_label
+                from synapse_cli.providers import get_label
                 provider_label = get_label(current_provider)
             except Exception:
                 provider_label = current_provider
@@ -5420,7 +5420,7 @@ class SlackAdapter(SlackSocketLifecycleMixin, SlackVaultCodeMixin, BasePlatformA
             state["stage"] = "provider"
             state["selected_provider_slug"] = ""
             try:
-                from hermes_cli.providers import get_label
+                from synapse_cli.providers import get_label
                 provider_label = get_label(
                     state.get("current_provider", "")
                 )
@@ -5505,8 +5505,8 @@ class SlackAdapter(SlackSocketLifecycleMixin, SlackVaultCodeMixin, BasePlatformA
     async def send_clarify(
         self, chat_id: str, question: str, choices: Optional[list], clarify_id: str,
         session_key: str, metadata: Optional[dict[str, Any]] = None) -> SendResult:
-        """Clarify prompt as Block Kit buttons: one ``hermes_clarify_choice_<idx>`` per option
-        (value ``clarify_id|idx``) plus "✏️ Other…" (``hermes_clarify_other``), which flips the
+        """Clarify prompt as Block Kit buttons: one ``synapse_clarify_choice_<idx>`` per option
+        (value ``clarify_id|idx``) plus "✏️ Other…" (``synapse_clarify_other``), which flips the
         entry into text-capture mode for the gateway's text-intercept. No choices → base impl."""
         if not choices:
             return await super().send_clarify(
@@ -5530,10 +5530,10 @@ class SlackAdapter(SlackSocketLifecycleMixin, SlackVaultCodeMixin, BasePlatformA
                 label = str(idx + 1) if numbered else (str(choice).strip() or t("platform.slack.clarify.option_n", n=str(idx + 1)))
                 elements.append(
                     self._button(
-                        label[:75], f"hermes_clarify_choice_{idx}",
+                        label[:75], f"synapse_clarify_choice_{idx}",
                         f"{clarify_id}|{idx}", emoji=True))
             elements.append(
-                self._button(t("platform.slack.clarify.other")[:75], "hermes_clarify_other",
+                self._button(t("platform.slack.clarify.other")[:75], "synapse_clarify_other",
                              f"{clarify_id}|other", emoji=True)
             )
             blocks: list = [{"type": "section", "text": {"type": "mrkdwn", "text": body}}]
@@ -5658,15 +5658,15 @@ class SlackAdapter(SlackSocketLifecycleMixin, SlackVaultCodeMixin, BasePlatformA
 
     # Button action_id → choice, and choice → outcome text (``{user}`` = clicker's name).
     _APPROVAL_CHOICES: ClassVar[dict[str, str]] = {
-        "hermes_approve_once": "once", "hermes_approve_session": "session",
-        "hermes_approve_always": "always", "hermes_deny": "deny"}
+        "synapse_approve_once": "once", "synapse_approve_session": "session",
+        "synapse_approve_always": "always", "synapse_deny": "deny"}
     # choice → catalog key; resolved through ``t()`` at click time so the active language applies.
     _APPROVAL_DECISION_KEYS: ClassVar[dict[str, str]] = {
         "once": "platform.slack.approval.resolved_once", "session": "platform.slack.approval.resolved_session",
         "always": "platform.slack.approval.resolved_always", "deny": "platform.slack.approval.resolved_deny"}
     _CONFIRM_CHOICES: ClassVar[dict[str, str]] = {
-        "hermes_confirm_once": "once", "hermes_confirm_always": "always",
-        "hermes_confirm_cancel": "cancel"}
+        "synapse_confirm_once": "once", "synapse_confirm_always": "always",
+        "synapse_confirm_cancel": "cancel"}
     _CONFIRM_DECISION_KEYS: ClassVar[dict[str, str]] = {
         "once": "platform.slack.approval.resolved_once", "always": "platform.slack.confirm.resolved_always",
         "cancel": "platform.slack.confirm.resolved_cancel"}
@@ -5801,7 +5801,7 @@ class SlackAdapter(SlackSocketLifecycleMixin, SlackVaultCodeMixin, BasePlatformA
         # "Other" → text-capture mode: mark_awaiting_text flips the entry and the
         # gateway's text-intercept resolves it from the user's next message.
         expired_text = t("platform.slack.clarify.expired", user=user_name)
-        if action_id == "hermes_clarify_other" or token == "other":
+        if action_id == "synapse_clarify_other" or token == "other":
             if not _clarify_mod.mark_awaiting_text(clarify_id):
                 # Entry evicted/gateway restarted — a typed answer would go nowhere.
                 self._clarify_messages.pop(clarify_id, None)
@@ -6173,7 +6173,7 @@ class SlackAdapter(SlackSocketLifecycleMixin, SlackVaultCodeMixin, BasePlatformA
         allowed_channels = self._slack_allowed_channels()
         return bool(allowed_channels) and not str(channel_id).startswith("D") and channel_id not in allowed_channels
 
-    async def _handle_hermes_command(self, ack, command: dict) -> None:
+    async def _handle_synapse_command(self, ack, command: dict) -> None:
         """Bolt listener for every native slash: ack within 3s, then run. A gated channel gets a
         bare ack, never a "Running /x" promise the gate in _handle_slash_command will break."""
         if self._slash_channel_gated(command.get("channel_id", "")):
@@ -6185,7 +6185,7 @@ class SlackAdapter(SlackSocketLifecycleMixin, SlackVaultCodeMixin, BasePlatformA
 
     async def _handle_slash_command(self, command: dict) -> None:
         """Slash commands: native ``/<command> [args]`` for every COMMAND_REGISTRY entry, or
-        ``/hermes <subcommand> [args]``; other text after ``/hermes`` is a regular message."""
+        ``/synapse <subcommand> [args]``; other text after ``/synapse`` is a regular message."""
         user_id = command.get("user_id", "")
         channel_id = command.get("channel_id", "")
         team_id = command.get("team_id", "")
@@ -6217,13 +6217,13 @@ class SlackAdapter(SlackSocketLifecycleMixin, SlackVaultCodeMixin, BasePlatformA
             message_type=(MessageType.COMMAND if text.startswith("/") else MessageType.TEXT),
             source=source, raw_message=command,
             channel_prompt=self._channel_prompt_with_identity(channel_id, team_id),
-            # Bound skills load only when a session starts; "/hermes <question>" can start one.
+            # Bound skills load only when a session starts; "/synapse <question>" can start one.
             auto_skill=resolve_channel_skills(self.config.extra, channel_id, None))
         # A slash turn is a human turn: it re-pins the channel prompt and session context, so it
         # must carry the same names as a message here or the next message flips them. A command
         # that interrupts, unblocks or pauses work starts no turn of its own, and a slow
         # users.info must not hold /stop or /pause back while the worker keeps running.
-        from hermes_cli.commands import resolve_command
+        from synapse_cli.commands import resolve_command
         cmd = resolve_command(event.get_command() or "")
         controls_running_turn = cmd is not None and (
             cmd.busy_policy == "interrupt_then_dispatch" or cmd.name in ("approve", "deny", "pause"))
@@ -6232,7 +6232,7 @@ class SlackAdapter(SlackSocketLifecycleMixin, SlackVaultCodeMixin, BasePlatformA
             lane = self._event_session_key(event)  # slot taken before any lookup is awaited
             ahead, handed_off = self._slash_lanes.reserve(lane)
         # This invocation's replies go ephemeral. COMMAND events only: free-form
-        # "/hermes <question>" replies must stay public.
+        # "/synapse <question>" replies must stay public.
         if command.get("response_url") and user_id and channel_id and text.startswith("/"):
             attach_reply_owner(command, user_id, channel_id, team_id)
         try:
@@ -6606,7 +6606,7 @@ class SlackAdapter(SlackSocketLifecycleMixin, SlackVaultCodeMixin, BasePlatformA
 # ``interactive_setup``, ``_apply_yaml_config``, ``_is_connected``) that replace the
 # per-platform core touchpoints (the ``Platform.SLACK`` elif in ``gateway/run.py``, the ``slack_cfg``
 # YAML→env block in ``gateway/config.py``, the ``_setup_slack`` wizard + ``_PLATFORMS["slack"]`` static dict
-# in ``hermes_cli/{setup,gateway}.py``, and the ``_send_slack`` dispatch in ``gateway/outbound/send.py``).
+# in ``synapse_cli/{setup,gateway}.py``, and the ``_send_slack`` dispatch in ``gateway/outbound/send.py``).
 # ──────────────────────────────────────────────────────────────────────────
 _slack_dm_cache: dict[str, str] = {}
 _SLACK_DM_CACHE_MAX = 5000
@@ -6630,8 +6630,8 @@ def _load_slack_bot_tokens(raw_token: str, *, quiet: bool) -> list[str]:
     order). ``quiet`` (standalone): no permission warning / per-token INFO; failures swallowed."""
     tokens = [t.strip() for t in raw_token.split(",") if t.strip()]
     try:
-        from hermes_constants import get_hermes_home
-        tokens_file = get_hermes_home() / "slack_tokens.json"
+        from synapse_constants import get_synapse_home
+        tokens_file = get_synapse_home() / "slack_tokens.json"
         present = tokens_file.exists()
     except Exception:
         if quiet:
@@ -6910,7 +6910,7 @@ _SETUP_STEPS = (
     "   3. Install to Workspace: Settings → Install App",
     "   4. After installing, invite the bot to channels: /invite @YourBot",)
 _SETUP_HOME_CHANNEL_HELP = (
-    "📬 Home Channel: where Hermes delivers cron job results,",
+    "📬 Home Channel: where Synapse delivers cron job results,",
     "   cross-platform messages, and notifications.",
     "   To get a channel ID: open the channel in Slack, then right-click",
     "   the channel name → Copy link — the ID starts with C (e.g. C01ABC2DE3F).",
@@ -6918,14 +6918,14 @@ _SETUP_HOME_CHANNEL_HELP = (
 
 
 def _write_slack_manifest_and_instruct() -> None:
-    """Write the manifest under HERMES_HOME and print paste instructions; non-fatal."""
-    from hermes_cli.cli_output import print_info, print_success, print_warning
+    """Write the manifest under SYNAPSE_HOME and print paste instructions; non-fatal."""
+    from synapse_cli.cli_output import print_info, print_success, print_warning
     try:
-        from hermes_cli.slack_cli import _build_full_manifest
-        from hermes_constants import get_hermes_home
+        from synapse_cli.slack_cli import _build_full_manifest
+        from synapse_constants import get_synapse_home
         manifest = _build_full_manifest(
-            bot_name="Hermes", bot_description="Your Hermes agent on Slack")
-        target = _Path(get_hermes_home()) / "slack-manifest.json"
+            bot_name="Synapse", bot_description="Your Synapse agent on Slack")
+        target = _Path(get_synapse_home()) / "slack-manifest.json"
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(
             json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -6935,8 +6935,8 @@ def _write_slack_manifest_and_instruct() -> None:
             "→ App Manifest → Edit, then Save.  Slack will prompt to "
             "reinstall if scopes or slash commands changed.")
         print_info(
-            "   Re-run `hermes slack manifest --write` anytime to refresh after "
-            "Hermes adds new commands.")
+            "   Re-run `synapse slack manifest --write` anytime to refresh after "
+            "Synapse adds new commands.")
     except Exception as e:
         print_warning(f"Could not write Slack manifest: {e}")
 
@@ -6944,23 +6944,23 @@ def _write_slack_manifest_and_instruct() -> None:
 def interactive_setup() -> None:
     """Guide the user through Slack bot setup (manifest, tokens, allowlist, home channel).
     CLI helpers are lazy-imported to keep the plugin's import surface small."""
-    from hermes_cli.config import remove_env_value, save_env_value
-    from hermes_cli.cli_output import (
+    from synapse_cli.config import remove_env_value, save_env_value
+    from synapse_cli.cli_output import (
         prompt, prompt_yes_no, print_header, print_info, print_success, print_warning)
-    from hermes_cli.setup_platforms import declines_reconfigure
+    from synapse_cli.setup_platforms import declines_reconfigure
 
     print_header("Slack")
     if declines_reconfigure("Slack", "Reconfigure Slack?", "SLACK_BOT_TOKEN"):
         # Still offer a manifest refresh so new commands get registered.
         if prompt_yes_no(
             "Regenerate the Slack app manifest with the latest command "
-            "list? (recommended after `hermes update`)", True):
+            "list? (recommended after `synapse update`)", True):
             _write_slack_manifest_and_instruct()
         return
     for line in _SETUP_STEPS:
         print_info(line)
     print()
-    print_info("   Full guide: https://hermes-agent.nousresearch.com/docs/user-guide/messaging/slack/")
+    print_info("   Full guide: https://synapse-agent.nousresearch.com/docs/user-guide/messaging/slack/")
     print()
     # Write the manifest up-front for the "Create from manifest" flow.
     _write_slack_manifest_and_instruct()
@@ -7021,7 +7021,7 @@ _is_connected = _env_is_connected("SLACK_BOT_TOKEN")
 
 
 def register(ctx) -> None:
-    """Plugin entry point — called by the Hermes plugin system."""
+    """Plugin entry point — called by the Synapse plugin system."""
     from .adapter_hint import PLATFORM_HINT
     from .send_targets import SEND_ENTRY_KWARGS
     from .dashboard_card import DASHBOARD_CARD
@@ -7036,7 +7036,7 @@ def register(ctx) -> None:
         ensure_deps_fn=check_slack_requirements,
         is_connected=_is_connected,
         required_env=["SLACK_BOT_TOKEN", "SLACK_APP_TOKEN"],
-        install_hint="Run `hermes setup` to install Slack support.",
+        install_hint="Run `synapse setup` to install Slack support.",
         setup_fn=interactive_setup,
         # YAML→env config bridge — owns the translation of config.yaml slack: keys (require_mention,
         # strict_mention, ignore_other_user_mentions, thread_require_mention, allow_bots,

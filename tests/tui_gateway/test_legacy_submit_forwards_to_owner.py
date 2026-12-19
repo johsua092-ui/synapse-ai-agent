@@ -40,7 +40,7 @@ class _OwnerClient:
     async def rpc(self, method, **params):
         reply = await self.conn.dispatch({"jsonrpc": "2.0", "id": 1, "method": method, "params": params})
         if "error" in reply:
-            from hermes_cli.gateway_client import rpc_error
+            from synapse_cli.gateway_client import rpc_error
             raise rpc_error(reply["error"])
         return reply["result"]
 
@@ -221,7 +221,7 @@ def test_a_receipt_lost_after_the_owner_queued_it_is_unconfirmed_not_resendable(
     server runs the real ``AuthorityConnection``; the relay uses the real ``GatewayClient``."""
     import json
     from gateway.session_controls import AuthorityConnection
-    from hermes_cli.gateway_client import GatewayClient
+    from synapse_cli.gateway_client import GatewayClient
     from websockets.asyncio.client import connect
     from websockets.asyncio.server import serve
     from tui_gateway import owner_forward

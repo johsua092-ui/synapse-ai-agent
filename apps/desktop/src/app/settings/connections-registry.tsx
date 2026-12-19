@@ -44,7 +44,7 @@ export interface EditorState {
   label: string
   host: string
   keyPath: string
-  remoteHermesPath: string
+  remoteSynapsePath: string
   agentExec: boolean
   // ssh remote profile, hydrated on edit so the duplicate key matches the
   // main-process one (user@host:port + profile); the editor doesn't expose it.
@@ -69,7 +69,7 @@ function editorFromConnection(conn: DesktopRegistryConnection): EditorState {
     // would silently resurrect the old values.
     host: conn.host ? `${conn.user ? `${conn.user}@` : ''}${conn.host}${conn.port ? `:${conn.port}` : ''}` : '',
     keyPath: conn.keyPath || '',
-    remoteHermesPath: conn.remoteHermesPath || '',
+    remoteSynapsePath: conn.remoteSynapsePath || '',
     agentExec: Boolean(conn.agentExec),
     remoteProfile: conn.remoteProfile || '',
     headers: (conn.headerNames || []).map(name => ({ name, stored: true, value: '' }))
@@ -83,7 +83,7 @@ function emptyEditor(kind: DesktopConnectionKind): EditorState {
     label: '',
     host: '',
     keyPath: '',
-    remoteHermesPath: '',
+    remoteSynapsePath: '',
     agentExec: false,
     remoteProfile: '',
     headers: []
@@ -190,7 +190,7 @@ function scrollableAncestor(element: HTMLElement): HTMLElement | null {
  * registry repair changed the list: show it without a spinner or closing an open editor.
  */
 function useRegistryChanges(
-  bridge: Window['hermesDesktop']['connections'],
+  bridge: Window['synapseDesktop']['connections'],
   publish: (next: DesktopConnectionsRegistry) => void
 ): void {
   useEffect(
@@ -255,7 +255,7 @@ function ComposeCard({ dialogs, fields }: { dialogs: ReactNode; fields: ReactNod
 
 /**
  * The connections registry section of Settings → Gateways: manage the named
- * agent sources (local runtime + any number of remote gateways / Hermes Cloud
+ * agent sources (local runtime + any number of remote gateways / Synapse Cloud
  * machines / SSH hosts). Storage-level management — the active/primary
  * switchover UX is the connection-mode controls above this section.
  */
@@ -328,7 +328,7 @@ export function ConnectionsRegistrySection({
 
   remoteAuthModeRef.current = remote.credentials.authMode
 
-  const bridge = window.hermesDesktop?.connections
+  const bridge = window.synapseDesktop?.connections
   const cloud = useCloudRegistryWiring(editor, s.removeConfirmDesc, registry?.connections)
   const hasLocal = Boolean(registry?.connections.some(c => c.kind === 'local'))
 
@@ -432,7 +432,7 @@ export function ConnectionsRegistrySection({
           // of truth — never send separate user/port (see editorFromConnection).
           payload.host = editor.host
           payload.keyPath = editor.keyPath || undefined
-          payload.remoteHermesPath = editor.remoteHermesPath.trim()
+          payload.remoteSynapsePath = editor.remoteSynapsePath.trim()
           payload.agentExec = editor.agentExec
         }
 

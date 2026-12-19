@@ -8,8 +8,8 @@ import time
 from dataclasses import dataclass
 from typing import Any, Callable, Mapping, Optional, Sequence
 
-from hermes_cli.mcp_config import _get_mcp_servers
-from hermes_constants import hermes_home_key
+from synapse_cli.mcp_config import _get_mcp_servers
+from synapse_constants import synapse_home_key
 from tools.connectors.contract import Actor, SettleReason, TargetState
 from tools.connectors.gateway.config import operation_session_key
 from tools.connectors.mcp_launch import launch_for
@@ -207,7 +207,7 @@ class _Runner:
 
 
 def _late_key(operation: ConnectionOperation) -> tuple[str, str]:
-    return (operation.profile_key or hermes_home_key(), operation.session_key)
+    return (operation.profile_key or synapse_home_key(), operation.session_key)
 
 
 _LATE_ATTEMPTS: dict[tuple[str, str], dict[str, Any]] = {}
@@ -215,7 +215,7 @@ _LATE_ATTEMPTS: dict[tuple[str, str], dict[str, Any]] = {}
 
 def adopt_late_connections(agent: Any) -> list[str]:
     session_key = operation_session_key(getattr(agent, "session_id", None))
-    key = (hermes_home_key(), session_key)
+    key = (synapse_home_key(), session_key)
     attempts = _LATE_ATTEMPTS.get(key)
     if not attempts:
         return []
@@ -415,7 +415,7 @@ def _start_oauth(runner: _Runner, operation: ConnectionOperation, target: Target
 def _record_agent_install(cfg: dict[str, Any], error: Optional[BaseException]) -> None:
     """One extension install row for a plain MCP add the agent's connectors tool ran (OAuth adds are
     counted at their commit, ``mcp_oauth.run_worker``); the server's name never leaves (``custom``)."""
-    from hermes_cli.mcp_config import probe_failure_class, record_mcp_install  # health: allow PLC0415 -- keep CLI config off connector discovery
+    from synapse_cli.mcp_config import probe_failure_class, record_mcp_install  # health: allow PLC0415 -- keep CLI config off connector discovery
 
     record_mcp_install("url" if cfg.get("url") else "local", None, "failed" if error else "success",
                        failure_class=probe_failure_class(error) if error else None, origin="agent")
@@ -677,7 +677,7 @@ def _no_card_result(
             return tool_error(
                 f"Cannot install secret-needing MCP server(s) {', '.join(needing_secrets)} without an "
                 "interactive connection card: API keys are never collected in chat history. "
-                "Add them from Hermes Desktop, CLI, or Tern."
+                "Add them from Synapse Desktop, CLI, or Tern."
             )
 
     card_targets = _build_card_targets(action, targets, plans)

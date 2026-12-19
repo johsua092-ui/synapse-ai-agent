@@ -1,5 +1,5 @@
 /**
- * The machine link (`cloudAccountId` + `cloudMachineId`) is what makes a saved row a Hermes Cloud
+ * The machine link (`cloudAccountId` + `cloudMachineId`) is what makes a saved row a Synapse Cloud
  * machine for the roster and updates, whatever kind the row was saved with.
  */
 
@@ -9,7 +9,7 @@ import { test } from 'vitest'
 
 import { normalizeRegistry, rememberSshEnumeration, rosterSourceKind, updateEligibility } from './connection-registry'
 
-test('a row with the machine link is a Hermes Cloud machine whatever kind it was saved with', () => {
+test('a row with the machine link is a Synapse Cloud machine whatever kind it was saved with', () => {
   const adopted = { kind: 'remote' as const, cloudAccountId: 'user-1:o1', cloudMachineId: 'm2' }
 
   assert.equal(rosterSourceKind(adopted), 'cloud')

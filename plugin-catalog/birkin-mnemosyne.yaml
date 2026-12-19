@@ -1,7 +1,7 @@
 name: birkin-mnemosyne
 repo: https://github.com/ashmoonori-afk/birkin-mnemosyne
 sha: 63a34526973fc9ad0e5a030a474c67a5fca873e7
-subdir: integrations/hermes
+subdir: integrations/synapse
 version: "0.9.0"
 description: >-
   Local Markdown memory provider with multilingual lexical recall and profile-local
@@ -9,11 +9,11 @@ description: >-
   preview-by-default archive and restore, which never delete files. Uses
   published birkin-mnemosyne 0.9.0 with compatible updates below 1.0;
   no API key, network service or telemetry.
-  Session handoff capture is opt-in. Native Hermes memory files remain separate.
+  Session handoff capture is opt-in. Native Synapse memory files remain separate.
 maintainer: ashmoonori-afk
 tier: community
 category: memory
-docs_url: https://github.com/ashmoonori-afk/birkin-mnemosyne/tree/63a34526973fc9ad0e5a030a474c67a5fca873e7/integrations/hermes
+docs_url: https://github.com/ashmoonori-afk/birkin-mnemosyne/tree/63a34526973fc9ad0e5a030a474c67a5fca873e7/integrations/synapse
 capabilities:
   provides_tools: []
   provides_hooks: []

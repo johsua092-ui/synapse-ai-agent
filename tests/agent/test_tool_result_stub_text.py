@@ -107,8 +107,8 @@ def test_static_fallback_keeps_refusals_did_not_run(tmp_path):
     args = {"command": "printf OK > receipt", "workdir": str(tmp_path / ("x" * 220) / ("y" * 220) / "missing")}
     refused = terminal_tool(args["command"], workdir=args["workdir"], task_id="refused-long-workdir-fallback")
     assert len(refused) > 700  # past _FALLBACK_TURN_MAX_CHARS, so the old path parsed an elided envelope
-    archived = _summary("terminal", args, refused) + ARCHIVE_POINTER_SEP + "~/.hermes/cache/pruned/t-1.txt"
-    quoted = json.dumps({"output": f'{{"executed": false}}{ARCHIVE_POINTER_SEP}~/.hermes/cache/pruned/q.txt',
+    archived = _summary("terminal", args, refused) + ARCHIVE_POINTER_SEP + "~/.synapse/cache/pruned/t-1.txt"
+    quoted = json.dumps({"output": f'{{"executed": false}}{ARCHIVE_POINTER_SEP}~/.synapse/cache/pruned/q.txt',
                          "exit_code": 0})
     ran_126 = json.dumps({"output": "\n".join(f"row {i}" for i in range(400)) + "\nEXCERPT-TAIL", "exit_code": 126})
     rows = [{"content": body} for body in (refused, archived, json.dumps({"output": "", "exit_code": 126}), quoted)]
@@ -117,7 +117,7 @@ def test_static_fallback_keeps_refusals_did_not_run(tmp_path):
         rows.append(row)
     assert "EXCERPT-TAIL" in rows[-1]["content"]
     blocked = _summary("terminal", {"command": "printf first\nprintf second"}, json.dumps({"status": "blocked", "error": "locked skill"}))
-    archived_block = blocked + ARCHIVE_POINTER_SEP + "~/.hermes/cache/pruned/t-2.txt"
+    archived_block = blocked + ARCHIVE_POINTER_SEP + "~/.synapse/cache/pruned/t-2.txt"
     turns = []
     for i, row in enumerate(rows):
         call = {"id": f"t{i}", "type": "function", "function": {"name": "terminal", "arguments": json.dumps(args)}}

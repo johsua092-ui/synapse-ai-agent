@@ -33,7 +33,7 @@ export function createMinimizeToTray(options: Options) {
   const status = (): MinimizeToTrayStatus => ({ enabled, available: !!tray && !tray.isDestroyed() })
 
   const broadcast = () => {
-    sendToEveryWindow(BrowserWindow.getAllWindows(), 'hermes:minimize-to-tray:changed', status())
+    sendToEveryWindow(BrowserWindow.getAllWindows(), 'synapse:minimize-to-tray:changed', status())
   }
 
   const showDock = () => {
@@ -181,13 +181,13 @@ export function createMinimizeToTray(options: Options) {
             height: process.platform === 'darwin' ? 18 : 24
           })
         )
-        tray.setToolTip('Hermes')
+        tray.setToolTip('Synapse')
         tray.setContextMenu(
           Menu.buildFromTemplate([
-            { label: 'Show Hermes', click: restore },
+            { label: 'Show Synapse', click: restore },
             { type: 'separator' },
             // Do not bypass the ordinary active-work confirmation or teardown.
-            { label: 'Quit Hermes', click: () => app.quit() }
+            { label: 'Quit Synapse', click: () => app.quit() }
           ])
         )
 
@@ -332,8 +332,8 @@ export function createMinimizeToTray(options: Options) {
     return operation
   }
 
-  ipcMain.handle('hermes:minimize-to-tray:get', status)
-  ipcMain.handle('hermes:minimize-to-tray:set', (_event, on) => setEnabled(on === true))
+  ipcMain.handle('synapse:minimize-to-tray:get', status)
+  ipcMain.handle('synapse:minimize-to-tray:set', (_event, on) => setEnabled(on === true))
   app.on('will-quit', () => {
     quitting = true
     destroyTray()

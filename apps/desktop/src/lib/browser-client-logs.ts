@@ -2,7 +2,7 @@
  * Bounded, force-redacted in-memory client log capture for the browser Webapp.
  *
  * Native Electron captures renderer errors, `[boot]` timings, `notifyError`
- * details, and identity traces into `HERMES_HOME/logs/desktop.log`. A browser
+ * details, and identity traces into `SYNAPSE_HOME/logs/desktop.log`. A browser
  * tab has no main process or local log file, so `getRecentLogs()` previously
  * returned `[]` and omitted browser-side diagnostics from both Send Diagnostics
  * and the boot-failure recovery log view.
@@ -40,12 +40,12 @@ export interface BrowserClientLogsOptions {
 }
 
 export interface BrowserClientLogsController {
-  bridge: Pick<Window['hermesDesktop'], 'getRecentLogs' | 'logLine' | 'reportRendererError'>
+  bridge: Pick<Window['synapseDesktop'], 'getRecentLogs' | 'logLine' | 'reportRendererError'>
   clear: () => void
   dispose: () => void
   getLines: () => string[]
   logLine: (line: string) => void
-  reportRendererError: NonNullable<Window['hermesDesktop']['reportRendererError']>
+  reportRendererError: NonNullable<Window['synapseDesktop']['reportRendererError']>
 }
 
 let activeGlobalController: BrowserClientLogsController | null = null
@@ -243,7 +243,7 @@ export function createBrowserClientLogs(options: BrowserClientLogsOptions = {}):
     recordSafely('[browser]', () => line.slice(0, 6_000))
   }
 
-  const reportRendererError: NonNullable<Window['hermesDesktop']['reportRendererError']> = report => {
+  const reportRendererError: NonNullable<Window['synapseDesktop']['reportRendererError']> = report => {
     if (!report || typeof report !== 'object') {
       return
     }

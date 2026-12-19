@@ -18,5 +18,5 @@ capabilities:
     - svault_list
   hooks:
     - pre_tool_call
-requires_hermes: ">=0.22.5"
+requires_synapse: ">=0.22.5"
 version: "1.1.0"

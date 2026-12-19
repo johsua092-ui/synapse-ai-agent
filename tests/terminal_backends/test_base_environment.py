@@ -32,7 +32,7 @@ class _TestableEnv(BaseEnvironment):
 
 def test_prepare_command_uses_selected_environment_for_nopasswd(monkeypatch):
     monkeypatch.delenv("SUDO_PASSWORD", raising=False)
-    monkeypatch.setenv("HERMES_INTERACTIVE", "1")
+    monkeypatch.setenv("SYNAPSE_INTERACTIVE", "1")
     env = _TestableEnv()
     monkeypatch.setattr(env, "_sudo_nopasswd_works", lambda: True)
 
@@ -106,7 +106,7 @@ def test_prompted_sudo_password_authenticates_once_in_real_local_backend(tmp_pat
     (home / ".profile").write_text(f'PATH="{bin_dir}:$PATH"; export PATH\n', encoding="utf-8")
     monkeypatch.setenv("HOME", str(home))
     monkeypatch.delenv("SUDO_PASSWORD", raising=False)
-    monkeypatch.setenv("HERMES_INTERACTIVE", "1")
+    monkeypatch.setenv("SYNAPSE_INTERACTIVE", "1")
     terminal_tool_sudo._reset_cached_sudo_passwords()
     answers = iter(["right", "typo"])
     terminal_tool.set_sudo_password_callback(lambda: next(answers))
@@ -178,7 +178,7 @@ class TestAtomicSnapshotWrite:
         env._snapshot_ready = True
         wrapped = env._wrap_command("echo hi", "/tmp")
         # Env dump goes to a temp file (``>|``: noclobber must not refuse mktemp's file), not the live snapshot.
-        assert "export -p" in wrapped and '>| "$__hermes_snap_tmp"' in wrapped
+        assert "export -p" in wrapped and '>| "$__synapse_snap_tmp"' in wrapped
         assert ".tmp." in wrapped
         # Then an atomic rename onto the real snapshot path.
         assert "mv -f " in wrapped

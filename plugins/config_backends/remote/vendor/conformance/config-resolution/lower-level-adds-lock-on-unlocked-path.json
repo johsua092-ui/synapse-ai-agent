@@ -23,7 +23,7 @@
       "kind": "principal",
       "values": {
         "model": {
-          "default": "hermes-4-405b"
+          "default": "synapse-4-405b"
         }
       },
       "locks": [
@@ -34,7 +34,7 @@
       "kind": "agent",
       "values": {
         "model": {
-          "default": "hermes-4-70b"
+          "default": "synapse-4-70b"
         }
       },
       "locks": []
@@ -55,7 +55,7 @@
         "use_gateway": true
       },
       "model": {
-        "default": "hermes-4-405b"
+        "default": "synapse-4-405b"
       }
     },
     "provenance": {
@@ -78,7 +78,7 @@
       "by": "agent",
       "op": "set",
       "path": "model.default",
-      "value": "hermes-4-8b",
+      "value": "synapse-4-8b",
       "expect": {
         "result": "reject",
         "error": "config_key_locked",
@@ -102,7 +102,7 @@
       "by": "tenant",
       "op": "set",
       "path": "model.default",
-      "value": "hermes-3",
+      "value": "synapse-3",
       "expect": {
         "result": "accept"
       }
@@ -111,7 +111,7 @@
       "by": "principal",
       "op": "set",
       "path": "model.default",
-      "value": "hermes-4-70b",
+      "value": "synapse-4-70b",
       "expect": {
         "result": "accept"
       }

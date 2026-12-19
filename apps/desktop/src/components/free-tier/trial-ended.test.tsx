@@ -45,7 +45,7 @@ afterEach(() => {
 
 function stubDesktop() {
   const spy = vi.fn()
-  vi.stubGlobal('hermesDesktop', { openExternal: spy })
+  vi.stubGlobal('synapseDesktop', { openExternal: spy })
 
   return spy
 }

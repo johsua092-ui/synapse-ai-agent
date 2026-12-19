@@ -6,17 +6,17 @@ import type {
   CustomEndpointUpdate,
   CustomEndpointValidationResponse,
   EnvVarInfo,
-  HermesConfig,
-  HermesConfigRecord,
+  SynapseConfig,
+  SynapseConfigRecord,
   LogsResponse,
   OAuthPollResponse,
   OAuthProvidersResponse,
   OAuthStartResponse,
   OAuthSubmitResponse,
   StatusResponse
-} from '@/types/hermes'
+} from '@/types/synapse'
 
-import { capabilityScoped, hermesApi, type ProfileScope, STARTUP_REQUEST_TIMEOUT_MS } from './client'
+import { capabilityScoped, synapseApi, type ProfileScope, STARTUP_REQUEST_TIMEOUT_MS } from './client'
 
 type ConfigReadOrigin = { connectionId?: string; priority?: 'foreground'; profile?: string }
 
@@ -87,7 +87,7 @@ export function resolveConfigWriteScope(
 }
 
 export function getStatus(profile?: ProfileScope): Promise<StatusResponse> {
-  return hermesApi<StatusResponse>({
+  return synapseApi<StatusResponse>({
     ...capabilityScoped(profile),
     path: '/api/status'
   })
@@ -127,14 +127,14 @@ export function getLogs(
 
   const suffix = query.toString()
 
-  return hermesApi<LogsResponse>({
+  return synapseApi<LogsResponse>({
     ...capabilityScoped(profile),
     path: suffix ? `/api/logs?${suffix}` : '/api/logs'
   })
 }
 
-export function getHermesConfig(profile?: ProfileScope): Promise<HermesConfig> {
-  return hermesApi<HermesConfig>({
+export function getSynapseConfig(profile?: ProfileScope): Promise<SynapseConfig> {
+  return synapseApi<SynapseConfig>({
     ...capabilityScoped(profile),
     path: '/api/config',
     timeoutMs: STARTUP_REQUEST_TIMEOUT_MS
@@ -146,10 +146,10 @@ export function getHermesConfig(profile?: ProfileScope): Promise<HermesConfig> {
 async function fetchBoundConfigRecord(
   profile: ProfileScope,
   request: { path: string; timeoutMs?: number }
-): Promise<HermesConfigRecord> {
+): Promise<SynapseConfigRecord> {
   const origin = capabilityScoped(profile ?? undefined)
 
-  const record = await window.hermesDesktop.api<HermesConfigRecord>({ ...origin, ...request })
+  const record = await window.synapseDesktop.api<SynapseConfigRecord>({ ...origin, ...request })
 
   if (record && typeof record === 'object') {
     bindConfigReadOrigin(record, origin)
@@ -158,25 +158,25 @@ async function fetchBoundConfigRecord(
   return record
 }
 
-export function getHermesConfigRecord(
+export function getSynapseConfigRecord(
   profile?: ProfileScope,
   { includeDefaults = true }: { includeDefaults?: boolean } = {}
-): Promise<HermesConfigRecord> {
+): Promise<SynapseConfigRecord> {
   return fetchBoundConfigRecord(profile, {
     path: includeDefaults ? '/api/config' : '/api/config?include_defaults=false'
   })
 }
 
-/** `profile` binds the read to the backend a following saveHermesConfig (reset) writes to. */
-export function getHermesConfigDefaults(profile?: ProfileScope): Promise<HermesConfigRecord> {
+/** `profile` binds the read to the backend a following saveSynapseConfig (reset) writes to. */
+export function getSynapseConfigDefaults(profile?: ProfileScope): Promise<SynapseConfigRecord> {
   return fetchBoundConfigRecord(profile, {
     path: '/api/config/defaults',
     timeoutMs: STARTUP_REQUEST_TIMEOUT_MS
   })
 }
 
-export function getHermesConfigSchema(profile?: ProfileScope): Promise<ConfigSchemaResponse> {
-  return hermesApi<ConfigSchemaResponse>({
+export function getSynapseConfigSchema(profile?: ProfileScope): Promise<ConfigSchemaResponse> {
+  return synapseApi<ConfigSchemaResponse>({
     ...capabilityScoped(profile),
     path: '/api/config/schema'
   })
@@ -190,18 +190,18 @@ export interface ConfigIssue {
 
 /** The config.yaml structure warnings the gateway prints to stderr at launch. */
 export function getConfigIssues(profile?: ProfileScope): Promise<{ issues: ConfigIssue[] }> {
-  return hermesApi<{ issues: ConfigIssue[] }>({
+  return synapseApi<{ issues: ConfigIssue[] }>({
     ...capabilityScoped(profile),
     path: '/api/config/issues'
   })
 }
 
-export function saveHermesConfig(
-  config: HermesConfigRecord,
+export function saveSynapseConfig(
+  config: SynapseConfigRecord,
   profile?: ProfileScope,
   { preserveLanguage = false, unset = [] }: { preserveLanguage?: boolean; unset?: readonly string[][] } = {}
 ): Promise<{ ok: boolean }> {
-  return window.hermesDesktop.api<{ ok: boolean }>({
+  return window.synapseDesktop.api<{ ok: boolean }>({
     ...resolveConfigWriteScope(config, profile),
     path: preserveLanguage ? '/api/config?preserve_language=true' : '/api/config',
     method: 'PUT',
@@ -210,11 +210,11 @@ export function saveHermesConfig(
   })
 }
 
-/** Capability-scoped counterpart of saveHermesConfig — writes the config of
+/** Capability-scoped counterpart of saveSynapseConfig — writes the config of
  *  the profile/connection the Capabilities scope selector points at (possibly
- *  on another registered gateway), mirroring getHermesConfigRecord. */
-export function saveHermesConfigRecord(config: HermesConfigRecord, profile?: ProfileScope): Promise<{ ok: boolean }> {
-  return window.hermesDesktop.api<{ ok: boolean }>({
+ *  on another registered gateway), mirroring getSynapseConfigRecord. */
+export function saveSynapseConfigRecord(config: SynapseConfigRecord, profile?: ProfileScope): Promise<{ ok: boolean }> {
+  return window.synapseDesktop.api<{ ok: boolean }>({
     ...resolveConfigWriteScope(config, profile),
     path: '/api/config',
     method: 'PUT',
@@ -223,7 +223,7 @@ export function saveHermesConfigRecord(config: HermesConfigRecord, profile?: Pro
 }
 
 export function getEnvVars(profile?: ProfileScope): Promise<Record<string, EnvVarInfo>> {
-  return hermesApi<Record<string, EnvVarInfo>>({
+  return synapseApi<Record<string, EnvVarInfo>>({
     ...capabilityScoped(profile),
     path: '/api/env'
   })
@@ -237,7 +237,7 @@ export function setEnvVar(
   profile?: ProfileScope,
   { providerSetup = false }: { providerSetup?: boolean } = {}
 ): Promise<{ ok: boolean }> {
-  return window.hermesDesktop.api<{ ok: boolean }>({
+  return window.synapseDesktop.api<{ ok: boolean }>({
     ...capabilityScoped(profile),
     path: '/api/env',
     method: 'PUT',
@@ -246,7 +246,7 @@ export function setEnvVar(
 }
 
 export function deleteEnvVar(key: string, profile?: ProfileScope): Promise<{ ok: boolean }> {
-  return window.hermesDesktop.api<{ ok: boolean }>({
+  return window.synapseDesktop.api<{ ok: boolean }>({
     ...capabilityScoped(profile),
     path: '/api/env',
     method: 'DELETE',
@@ -255,7 +255,7 @@ export function deleteEnvVar(key: string, profile?: ProfileScope): Promise<{ ok:
 }
 
 export function revealEnvVar(key: string, profile?: ProfileScope): Promise<{ key: string; value: string }> {
-  return window.hermesDesktop.api<{ key: string; value: string }>({
+  return window.synapseDesktop.api<{ key: string; value: string }>({
     ...capabilityScoped(profile),
     path: '/api/env/reveal',
     method: 'POST',
@@ -269,7 +269,7 @@ export function validateProviderCredential(
   apiKey?: string,
   profile?: ProfileScope
 ): Promise<{ ok: boolean; reachable: boolean; message: string; models?: string[]; resolved_base_url?: string }> {
-  return window.hermesDesktop.api<{
+  return window.synapseDesktop.api<{
     ok: boolean
     reachable: boolean
     message: string
@@ -284,7 +284,7 @@ export function validateProviderCredential(
 }
 
 export function getCustomEndpoints(profile?: ProfileScope): Promise<CustomEndpointsResponse> {
-  return hermesApi<CustomEndpointsResponse>({
+  return synapseApi<CustomEndpointsResponse>({
     ...capabilityScoped(profile),
     path: '/api/providers/custom-endpoints'
   })
@@ -294,7 +294,7 @@ export function saveCustomEndpoint(
   endpoint: CustomEndpointUpdate,
   profile?: ProfileScope
 ): Promise<CustomEndpointsResponse> {
-  return hermesApi<CustomEndpointsResponse>({
+  return synapseApi<CustomEndpointsResponse>({
     ...capabilityScoped(profile),
     path: '/api/providers/custom-endpoints',
     method: 'POST',
@@ -306,7 +306,7 @@ export function validateCustomEndpoint(
   endpoint: CustomEndpointUpdate,
   profile?: ProfileScope
 ): Promise<CustomEndpointValidationResponse> {
-  return hermesApi<CustomEndpointValidationResponse>({
+  return synapseApi<CustomEndpointValidationResponse>({
     ...capabilityScoped(profile),
     path: '/api/providers/custom-endpoints/validate',
     method: 'POST',
@@ -318,7 +318,7 @@ export function activateCustomEndpoint(
   id: string,
   profile?: ProfileScope
 ): Promise<{ ok: boolean; provider: string; model: string }> {
-  return hermesApi<{ ok: boolean; provider: string; model: string }>({
+  return synapseApi<{ ok: boolean; provider: string; model: string }>({
     ...capabilityScoped(profile),
     path: `/api/providers/custom-endpoints/${encodeURIComponent(id)}/activate`,
     method: 'POST'
@@ -326,7 +326,7 @@ export function activateCustomEndpoint(
 }
 
 export function deleteCustomEndpoint(id: string, profile?: ProfileScope): Promise<CustomEndpointsResponse> {
-  return hermesApi<CustomEndpointsResponse>({
+  return synapseApi<CustomEndpointsResponse>({
     ...capabilityScoped(profile),
     path: `/api/providers/custom-endpoints/${encodeURIComponent(id)}`,
     method: 'DELETE'
@@ -334,7 +334,7 @@ export function deleteCustomEndpoint(id: string, profile?: ProfileScope): Promis
 }
 
 export function listOAuthProviders(profile?: ProfileScope): Promise<OAuthProvidersResponse> {
-  return window.hermesDesktop.api<OAuthProvidersResponse>({
+  return window.synapseDesktop.api<OAuthProvidersResponse>({
     ...capabilityScoped(profile),
     path: '/api/providers/oauth'
   })
@@ -366,7 +366,7 @@ export function disconnectOAuthProvider(
 
   const query = params.toString()
 
-  return hermesApi<DisconnectOAuthResult>({
+  return synapseApi<DisconnectOAuthResult>({
     ...capabilityScoped(profile),
     path: `/api/providers/oauth/${encodeURIComponent(providerId)}${query ? `?${query}` : ''}`,
     method: 'DELETE'
@@ -379,7 +379,7 @@ export function startOAuthLogin(
   profile?: ProfileScope,
   account?: string
 ): Promise<OAuthStartResponse> {
-  return window.hermesDesktop.api<OAuthStartResponse>({
+  return window.synapseDesktop.api<OAuthStartResponse>({
     ...capabilityScoped(profile),
     path: `/api/providers/oauth/${encodeURIComponent(providerId)}/start`,
     method: 'POST',
@@ -391,14 +391,14 @@ export function listCliLoginAccounts(
   providerId: string,
   profile?: ProfileScope
 ): Promise<{ accounts: CliLoginAccount[]; provider: string }> {
-  return window.hermesDesktop.api<{ accounts: CliLoginAccount[]; provider: string }>({
+  return window.synapseDesktop.api<{ accounts: CliLoginAccount[]; provider: string }>({
     ...capabilityScoped(profile),
     path: `/api/providers/oauth/${encodeURIComponent(providerId)}/accounts`
   })
 }
 
 export function removeCliLoginAccount(providerId: string, entryId: string, profile?: ProfileScope) {
-  return hermesApi<{ ok: boolean }>({
+  return synapseApi<{ ok: boolean }>({
     ...capabilityScoped(profile),
     path: `/api/providers/oauth/${encodeURIComponent(providerId)}/accounts/${encodeURIComponent(entryId)}`,
     method: 'DELETE'
@@ -411,7 +411,7 @@ export function submitOAuthCode(
   code: string,
   profile?: ProfileScope
 ): Promise<OAuthSubmitResponse> {
-  return window.hermesDesktop.api<OAuthSubmitResponse>({
+  return window.synapseDesktop.api<OAuthSubmitResponse>({
     ...capabilityScoped(profile),
     path: `/api/providers/oauth/${encodeURIComponent(providerId)}/submit`,
     method: 'POST',
@@ -434,7 +434,7 @@ export function pollOAuthSession(
 ): Promise<OAuthPollResponse> {
   const query = waitSeconds > 0 ? `?wait=${waitSeconds}` : ''
 
-  return window.hermesDesktop.api<OAuthPollResponse>({
+  return window.synapseDesktop.api<OAuthPollResponse>({
     ...capabilityScoped(profile),
     path: `/api/providers/oauth/${encodeURIComponent(providerId)}/poll/${encodeURIComponent(sessionId)}${query}`,
     ...(waitSeconds > 0 ? { timeoutMs: OAUTH_LONG_POLL_TIMEOUT_MS } : {})
@@ -446,7 +446,7 @@ export function pollOAuthSession(
 export function getNousHandoffStatus(since: null | string, profile?: ProfileScope): Promise<AppHandoffStatus> {
   const query = new URLSearchParams({ wait: String(OAUTH_LONG_POLL_SECONDS), ...(since ? { since } : {}) })
 
-  return window.hermesDesktop.api<AppHandoffStatus>({
+  return window.synapseDesktop.api<AppHandoffStatus>({
     ...capabilityScoped(profile),
     path: `/api/providers/oauth/nous/handoff?${query}`,
     timeoutMs: OAUTH_LONG_POLL_TIMEOUT_MS
@@ -454,7 +454,7 @@ export function getNousHandoffStatus(since: null | string, profile?: ProfileScop
 }
 
 export function cancelOAuthSession(sessionId: string, profile?: ProfileScope): Promise<{ ok: boolean }> {
-  return window.hermesDesktop.api<{ ok: boolean }>({
+  return window.synapseDesktop.api<{ ok: boolean }>({
     ...capabilityScoped(profile),
     path: `/api/providers/oauth/sessions/${encodeURIComponent(sessionId)}`,
     method: 'DELETE'

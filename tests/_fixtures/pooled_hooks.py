@@ -1,7 +1,7 @@
 """Env-gated pytest hooks for pooled worker runs (per-file timing + shuffle).
 
 Driven through environment variables rather than ``-p <plugin>`` CLI flags so
-``hermes_cli.main`` never misreads a pytest ``-p`` token as a profile name.
+``synapse_cli.main`` never misreads a pytest ``-p`` token as a profile name.
 """
 from __future__ import annotations
 
@@ -12,8 +12,8 @@ import random
 from pathlib import Path
 from typing import Any
 
-_REPORT_PATH_ENV = "HERMES_TEST_POOLED_REPORT"
-_SHUFFLE_SEED_ENV = "HERMES_TEST_SHUFFLE_SEED"
+_REPORT_PATH_ENV = "SYNAPSE_TEST_POOLED_REPORT"
+_SHUFFLE_SEED_ENV = "SYNAPSE_TEST_SHUFFLE_SEED"
 
 _FILE_STATS: dict[str, dict[str, Any]] = {}
 
@@ -65,7 +65,7 @@ def record_collected_items(items: list[Any]) -> None:
 
 
 def maybe_shuffle_items(items: list[Any]) -> None:
-    """Shuffle collected items grouped by file when ``HERMES_TEST_SHUFFLE_SEED`` is set.
+    """Shuffle collected items grouped by file when ``SYNAPSE_TEST_SHUFFLE_SEED`` is set.
 
     Shuffling after collection (never by interleaving CLI paths) keeps
     subdirectory ``conftest.py`` discovery intact under pytest 9.1.1 and keeps

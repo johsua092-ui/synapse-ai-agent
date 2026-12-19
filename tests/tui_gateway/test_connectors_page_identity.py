@@ -1,14 +1,14 @@
 """The desktop Connectors page, the CLI and the agent tool, and the guest identity behind hosted connectors.
 
 Contracts, for a user with no Nous identity (the fake account service in
-``tests.hermes_cli.anon_portal``, Hermes' real RPC handlers and CLI):
+``tests.synapse_cli.anon_portal``, Synapse' real RPC handlers and CLI):
 - opening the page (list, catalog, accounts) creates no identity; the catalog comes from the Portal's
   public route, asked once and without a bearer, and rules are refused rather than invented
-- ``hermes connectors list`` and the agent's ``manage_connections`` status each create exactly one
+- ``synapse connectors list`` and the agent's ``manage_connections`` status each create exactly one
   identity and make the gateway list call, as before
 - the first connect creates one identity, arms the connector sign-in offer, and the page then reads
   the signed-in routes; a connect by link that a later status read sees connected arms it too, and
-  so does a page list that shows a guest's app connected on an older Hermes
+  so does a page list that shows a guest's app connected on an older Synapse
 """
 
 from __future__ import annotations
@@ -19,8 +19,8 @@ from argparse import Namespace
 import pytest
 
 import tui_gateway.server as srv
-from hermes_cli import free_tier_offer
-from tests.hermes_cli.anon_portal import install_portal
+from synapse_cli import free_tier_offer
+from tests.synapse_cli.anon_portal import install_portal
 from tests.waiting import wait_until
 from tools.connectors import live
 
@@ -106,7 +106,7 @@ def test_opening_the_page_creates_no_identity_and_reads_the_public_catalog(porta
 
 @pytest.mark.parametrize("entry", ["cli", "agent"])
 def test_explicit_lists_still_create_one_identity_and_list_from_the_gateway(portal, gateway, entry):
-    from hermes_cli.connectors_cmd import cmd_connectors
+    from synapse_cli.connectors_cmd import cmd_connectors
     from tools.connectors.gateway.config import connectors_available
     from tools.connectors.tool import manage_connections
 
@@ -151,8 +151,8 @@ def test_a_connect_by_link_seen_by_a_status_read_arms_the_connector_offer(portal
     assert portal.creates() == 1
 
 
-def test_the_page_list_arms_the_offer_for_apps_a_guest_connected_on_an_older_hermes(portal, gateway, monkeypatch):
-    """The guest exists without the connected-app flag (an older Hermes connected its apps); the
+def test_the_page_list_arms_the_offer_for_apps_a_guest_connected_on_an_older_synapse(portal, gateway, monkeypatch):
+    """The guest exists without the connected-app flag (an older Synapse connected its apps); the
     first page read that lists one connected must still arm the connector offer."""
     from tools.connectors import ensure_guest_identity
 

@@ -1,6 +1,6 @@
 """Resumable, hash-verified, multi-connection downloads.
 
-Every large fetch in Hermes goes through this one downloader: pm
+Every large fetch in Synapse goes through this one downloader: pm
 packages (pinned sha256 from lock.json) and local models (deliberately
 unverified — catalog sizes may lag an upstream re-upload, so sha256 is
 optional per source).
@@ -52,7 +52,7 @@ from pm.network import edge_block, is_transient, retry_network
 # TUR's pool 302s to) 403s unknown tool UAs from CI runner IP ranges --
 # their docs require a real User-Agent. A browser-shaped one is the
 # least-privileged string every asset CDN accepts.
-_UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) hermes-pm/1.0", "Accept-Encoding": "identity"}
+_UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) synapse-pm/1.0", "Accept-Encoding": "identity"}
 _LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
 _CHUNK = 1 << 20  # read/write block, also the minimum range size
 _CHECKPOINT_SECONDS = 5.0
@@ -66,10 +66,10 @@ _PINNED = re.compile(r"[a-f0-9]{64}")
 def _https_required() -> bool:
     """``security.require_https_downloads`` in config.yaml: refuse even the user's plain-http npm mirror.
 
-    Off without hermes_cli (bootstrap). A config that cannot be read counts as on: a broken
+    Off without synapse_cli (bootstrap). A config that cannot be read counts as on: a broken
     security policy must not widen transport (as ``pm.install.lazy_installs_allowed``)."""
     try:
-        from hermes_cli.config import cfg_get, load_config_readonly, require_readable_config_before_write
+        from synapse_cli.config import cfg_get, load_config_readonly, require_readable_config_before_write
     except ImportError:
         return False
     try:
@@ -710,7 +710,7 @@ class Download:
                     pending -= 1
                     updated.set()
 
-        with ThreadPoolExecutor(max_workers=connections, thread_name_prefix="hermes-download") as pool:
+        with ThreadPoolExecutor(max_workers=connections, thread_name_prefix="synapse-download") as pool:
             futures = [pool.submit(worker, start, end) for start, end in ranges]
             observer_failed = False
             finished = not ranges

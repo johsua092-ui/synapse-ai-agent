@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from urllib.parse import urlsplit
 
-import hermes_yaml
+import synapse_yaml
 import pytest
 
 from scripts.releases import r2, signature_cache
@@ -31,7 +31,7 @@ _UNTRUSTED_DISPATCHES = {
 
 
 def _signature_cache_steps() -> list[tuple[str, dict]]:
-    jobs = hermes_yaml.safe_load(
+    jobs = synapse_yaml.safe_load(
         (ROOT / ".github/workflows/desktop-bundled-release.yml").read_text(encoding="utf-8")
     )["jobs"]
     return [(job_name, step) for job_name, job in jobs.items() for step in job.get("steps", [])
@@ -42,7 +42,7 @@ def _step_ctx(inputs: dict, target: str) -> dict:
     return {
         "inputs": inputs,
         "needs": admitted(["validate"], channel=bool(inputs.get("channel") or inputs.get("disposable_channel"))),
-        "vars": {"CLOUDFLARE_R2_BUCKET": "hermes-releases"},
+        "vars": {"CLOUDFLARE_R2_BUCKET": "synapse-releases"},
         "matrix": {"target": {"label": target}},
         "__status__": {"success": True, "always": True, "failure": False, "cancelled": False},
     }
@@ -247,7 +247,7 @@ def test_r2_signature_cache_steps_skip_an_admitted_commit_without_the_helper(tmp
 
 
 def test_workflow_wires_r2_signature_cache_and_l1_keys():
-    jobs = hermes_yaml.safe_load(
+    jobs = synapse_yaml.safe_load(
         (ROOT / ".github/workflows/desktop-bundled-release.yml").read_text(encoding="utf-8")
     )["jobs"]
 

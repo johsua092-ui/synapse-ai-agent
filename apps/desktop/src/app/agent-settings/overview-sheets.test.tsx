@@ -17,7 +17,7 @@ const modelOptions = vi.hoisted(() => ({
 }))
 const setMainModelAssignment = vi.hoisted(() => vi.fn())
 
-vi.mock('@/hermes', async importOriginal => ({
+vi.mock('@/synapse', async importOriginal => ({
   ...(await importOriginal<object>()),
   getGlobalModelOptions: vi.fn(async () => modelOptions.current)
 }))

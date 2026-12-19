@@ -43,7 +43,7 @@ def _run_history_check(tmp_path: Path, status: str | None) -> subprocess.Complet
     gh.write_text("#!/bin/sh\n" + ('exit 1\n' if status is None else
                   f'echo "$@" > "{tmp_path}/argv"\necho {status}\n'), encoding="utf-8")
     gh.chmod(0o755)
-    env = {"PATH": f"{tmp_path}:/usr/bin:/bin", "REPOSITORY": "NousResearch/hermes-agent",
+    env = {"PATH": f"{tmp_path}:/usr/bin:/bin", "REPOSITORY": "NousResearch/synapse-agent",
            "COMMIT": COMMIT, "HEAD_SHA": MAIN_TIP, "REF_NAME": "main", "GH_TOKEN": "x"}
     return subprocess.run(["bash", "-eo", "pipefail", "-c", _history_step()["run"]], cwd=tmp_path,
                           env=env, capture_output=True, text=True, check=False)
@@ -58,7 +58,7 @@ def test_canary_e2e_runs_only_commits_in_the_dispatched_refs_history(tmp_path, s
     assert (result.returncode == 0) is allowed, result.stdout + result.stderr
     if status is not None:
         assert (tmp_path / "argv").read_text().split()[:2] == [
-            "api", f"repos/NousResearch/hermes-agent/compare/{COMMIT}...{MAIN_TIP}"]
+            "api", f"repos/NousResearch/synapse-agent/compare/{COMMIT}...{MAIN_TIP}"]
     if not allowed and status is not None:
         assert "--ref <branch>" in result.stdout
 

@@ -5,7 +5,7 @@ import { StatusDot } from '@/components/status-dot'
 import { Button } from '@/components/ui/button'
 import { LogView } from '@/components/ui/log-view'
 import { Tip } from '@/components/ui/tooltip'
-import { getLogs } from '@/hermes'
+import { getLogs } from '@/synapse'
 import { useI18n } from '@/i18n'
 import { LayoutDashboard, Power, RefreshCw } from '@/lib/icons'
 import { platformStatusTone } from '@/lib/platform-status'
@@ -17,7 +17,7 @@ import { recordIaAction } from '@/store/ia-metrics'
 import { useMachineState } from '@/store/machine-status'
 import { notifyError } from '@/store/notifications'
 import { runGatewayRestart } from '@/store/system-actions'
-import type { StatusResponse } from '@/types/hermes'
+import type { StatusResponse } from '@/types/synapse'
 
 interface GatewayMenuPanelProps {
   gatewayState: string

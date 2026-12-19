@@ -69,7 +69,7 @@ on:
         default: true
       strict_acceptance:
         description: >-
-          Acceptance runs only: known_failure owners whose gaps FAIL this run instead of xfailing ('upd-txn', a comma list, or '1' for every gap). Sets HERMES_E2E_STRICT_ACCEPTANCE for the E2E suites (tests/e2e/core/_pending_fixes.py).
+          Acceptance runs only: known_failure owners whose gaps FAIL this run instead of xfailing ('upd-txn', a comma list, or '1' for every gap). Sets SYNAPSE_E2E_STRICT_ACCEPTANCE for the E2E suites (tests/e2e/core/_pending_fixes.py).
         type: string
         required: false
         default: ''
@@ -204,7 +204,7 @@ jobs:
       - name: Set up locked Python and test dependencies
         uses: ./.github/actions/setup-pm
         with:
-          # Installer stage tests inherit setup-pm's HERMES_RUNTIME_DIR. Prepare
+          # Installer stage tests inherit setup-pm's SYNAPSE_RUNTIME_DIR. Prepare
           # the verified Git pin once, before per-file parallelism; otherwise
           # each isolated PowerShell stage races to download/extract the archive.
           # pnpm (and with it PM's Node): tests that drive the real
@@ -327,7 +327,7 @@ jobs:
             -v --tb=short
         env:
           # Per row: see the matrix comments.
-          HERMES_TEST_WORKERS: ${{ matrix.workers }}
+          SYNAPSE_TEST_WORKERS: ${{ matrix.workers }}
           # Belt-and-suspenders with tests/conftest.py's env blanking: no
           # test may reach a real provider API.
           OPENROUTER_API_KEY: ''
@@ -359,7 +359,7 @@ jobs:
     # test_install_ps1_pinned_git_extract.py alone (~115-130 s, one test) sets the
     # step's length, so the job got ~90 s shorter for ~1.6x the price per run. Not 8
     # cores: there test_failed_setup_never_runs_child_and_releases_handles
-    # (tests/hermes_cli/test_local_runtime_processes.py) failed in 2 of 7 runs.
+    # (tests/synapse_cli/test_local_runtime_processes.py) failed in 2 of 7 runs.
     # Separated from os-tests so pull requests outside ARM64 paths skip it while
     # push, dispatch, and release runs still execute it.
     name: Windows-only tests (arm64)
@@ -429,7 +429,7 @@ jobs:
             -m "platforms and not integration" \
             -v --tb=short
         env:
-          HERMES_TEST_WORKERS: '16'
+          SYNAPSE_TEST_WORKERS: '16'
           OPENROUTER_API_KEY: ''
           OPENAI_API_KEY: ''
           NOUS_API_KEY: ''
@@ -445,7 +445,7 @@ jobs:
         uses: ./.github/actions/check-clean-worktree
 
   install-update-e2e:
-    # The real scripts/install.ps1 -> `hermes update` HEAD -> NEXT journey on a real Windows
+    # The real scripts/install.ps1 -> `synapse update` HEAD -> NEXT journey on a real Windows
     # host (tests/e2e/core/windows_update): fresh install, gateway across the update,
     # interpreter selection, non-ASCII profile paths and tool ACLs, partial-clone fetch and
     # venv holders. Its own workflow so wine2e-install/** pushes can run it alone.
@@ -457,8 +457,8 @@ jobs:
       strict_acceptance: ${{ inputs.strict_acceptance }}
 
   e2e-windows:
-    # Real Hermes processes on a real Windows host (tests/e2e/core/windows): hermes.exe,
-    # `hermes serve`, `hermes gateway run/stop`, the tui_gateway stdio process, cron script
+    # Real Synapse processes on a real Windows host (tests/e2e/core/windows): synapse.exe,
+    # `synapse serve`, `synapse gateway run/stop`, the tui_gateway stdio process, cron script
     # jobs, the terminal tool's Git Bash / PowerShell / cmd children and a ConPTY console,
     # all against the loopback fake provider (tests/fakes/fake_llm_provider.py). Separate
     # from os-tests above: those are unit-level Windows tests, these spawn process
@@ -496,27 +496,27 @@ jobs:
           scripts/run_tests.sh tests/e2e/core/windows/ -- \
             -m "platforms and integration" -v --tb=short -rA
         env:
-          HERMES_E2E_STRICT_ACCEPTANCE: ${{ inputs.strict_acceptance }}
-          HERMES_TEST_WORKERS: '6'
-          HERMES_TEST_FILE_TIMEOUT: '900'
-          HERMES_TEST_FILE_RETRIES: '0'
+          SYNAPSE_E2E_STRICT_ACCEPTANCE: ${{ inputs.strict_acceptance }}
+          SYNAPSE_TEST_WORKERS: '6'
+          SYNAPSE_TEST_FILE_TIMEOUT: '900'
+          SYNAPSE_TEST_FILE_RETRIES: '0'
           OPENROUTER_API_KEY: ''
           OPENAI_API_KEY: ''
           NOUS_API_KEY: ''
 
-      - name: No leftover Python / Hermes processes
+      - name: No leftover Python / Synapse processes
         # Backstop for the per-test ownership checks: a file killed by its 900 s timeout,
         # or a detached grandchild some test's cleanup missed, leaves an interpreter behind
         # (Windows never re-parents, so nothing reaps it). The runner itself runs no
-        # python.exe / hermes.exe once the suite is done.
+        # python.exe / synapse.exe once the suite is done.
         if: always()
         shell: pwsh
         run: |
-          $names = 'python.exe', 'pythonw.exe', 'hermes.exe'
+          $names = 'python.exe', 'pythonw.exe', 'synapse.exe'
           $deadline = (Get-Date).AddSeconds(20)
           do {
             $left = @(Get-CimInstance Win32_Process | Where-Object { $names -contains $_.Name.ToLower() })
-            if ($left.Count -eq 0) { 'no leftover python/hermes processes'; exit 0 }
+            if ($left.Count -eq 0) { 'no leftover python/synapse processes'; exit 0 }
             Start-Sleep -Milliseconds 500
           } while ((Get-Date) -lt $deadline)
           foreach ($p in $left) {

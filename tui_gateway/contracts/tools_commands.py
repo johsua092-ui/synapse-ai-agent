@@ -197,7 +197,7 @@ class CliExecResult(Result):
 
 
 method("cli.exec", params=CliExecParams, result=CliExecResult,
-       doc="Run ``hermes <argv>`` non-interactively and capture its output; ``blocked`` explains a refusal.")
+       doc="Run ``synapse <argv>`` non-interactively and capture its output; ``blocked`` explains a refusal.")
 
 
 # ── command catalog / resolve / dispatch / slash.exec ─────────────────────────────────────────

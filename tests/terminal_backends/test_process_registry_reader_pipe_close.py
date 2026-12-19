@@ -30,7 +30,7 @@ from tests.waiting import wait_until
 @pytest.mark.live_system_guard_bypass  # the orphan is reparented to init: signalling it is the point
 def test_the_one_shot_linger_completes_with_a_reader_owned_pipe(tmp_path, monkeypatch):
     """The reported symptom: a live descendant holds the pipe, and the linger must still finish."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes-home"))
+    monkeypatch.setenv("SYNAPSE_HOME", str(tmp_path / "synapse-home"))
     import terminal_backends.process_registry as pr
 
     registry = pr.ProcessRegistry()

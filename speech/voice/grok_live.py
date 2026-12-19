@@ -1,9 +1,9 @@
-"""Grok Voice live engine: xAI's realtime speech-to-speech model as the voice of Hermes.
+"""Grok Voice live engine: xAI's realtime speech-to-speech model as the voice of Synapse.
 
 ``voice.voice_chat_mode: grok-live`` (or ``auto`` with an xAI credential and no OpenAI key) gives
 the microphone and speaker to xAI's Voice Agent API (``wss://api.x.ai/v1/realtime``). The model
-answers what it can itself and hands real work to Hermes through the shared ``ask_hermes`` /
-``steer_hermes`` / ``cancel_hermes`` tools (``speech.voice.live_policy``).
+answers what it can itself and hands real work to Synapse through the shared ``ask_synapse`` /
+``steer_synapse`` / ``cancel_synapse`` tools (``speech.voice.live_policy``).
 
 Division of labour:
 
@@ -11,7 +11,7 @@ Division of labour:
   (``POST /v1/realtime/client_secrets``) and builds the ``session.update`` the renderer sends
   verbatim after the handshake, so the key and the persona stay on this host;
 * the renderer (``apps/desktop/src/lib/grok-live.ts``) holds the WebSocket, streams PCM16 both
-  ways, turns tool calls into Hermes turns and speaks Hermes' streamed reply with
+  ways, turns tool calls into Synapse turns and speaks Synapse' streamed reply with
   ``force_message`` (exact text, no extra model pass).
 
 Salvaged from the xAI realtime work in #163685 (Jaaneek) and #111940 (pswong661-eng); the
@@ -28,8 +28,8 @@ import urllib.request
 from dataclasses import replace
 from typing import Any, Optional
 
-from hermes_cli.auth_constants import DEFAULT_XAI_API_BASE_URL
-from hermes_cli.urllib_security import open_credentialed_url
+from synapse_cli.auth_constants import DEFAULT_XAI_API_BASE_URL
+from synapse_cli.urllib_security import open_credentialed_url
 from speech.voice import live_auth
 from speech.voice.live_auth import LiveCredential
 from speech.voice.live_policy import MissingLiveCredential, openai_function_tools, realtime_instructions
@@ -54,7 +54,7 @@ SOURCE_CONFIG = "voice.grok_live.api_key"
 SOURCE_OAUTH = "SuperGrok sign-in"
 SOURCE_API_KEY = "xAI API key"
 ACCESS = live_auth.EngineAccess(engine="Grok Voice", account="SuperGrok / X Premium+", vendor="xAI",
-                                config_key="voice.grok_live.auth", sign_in="hermes auth add xai-oauth")
+                                config_key="voice.grok_live.auth", sign_in="synapse auth add xai-oauth")
 
 _RESULT_DELIVERY = (
     "The task's result is spoken to the user automatically, word for word, as soon as it arrives; do "
@@ -70,7 +70,7 @@ def _section(voice: dict[str, Any]) -> dict[str, Any]:
 def _sign_in(read_only: bool) -> Optional[LiveCredential]:
     """The xAI OAuth login (SuperGrok / X Premium+), which mints realtime client secrets although
     xAI's TTS refuses it. ``read_only`` (status) peeks at the pool without refreshing a token."""
-    from hermes_cli.auth_xai import resolve_xai_http_credentials  # lazy: pulls the auth store
+    from synapse_cli.auth_xai import resolve_xai_http_credentials  # lazy: pulls the auth store
 
     if read_only:
         from agent.credential_pool import load_pool
@@ -88,7 +88,7 @@ def _sign_in(read_only: bool) -> Optional[LiveCredential]:
 
 def _api_key(section: dict[str, Any]) -> Optional[LiveCredential]:
     """``voice.grok_live.api_key``, else ``XAI_API_KEY`` (never touches the OAuth pool)."""
-    from hermes_cli.auth_xai import _resolve_explicit_xai_api_key, resolve_xai_http_credentials
+    from synapse_cli.auth_xai import _resolve_explicit_xai_api_key, resolve_xai_http_credentials
 
     inline = str(section.get("api_key") or "").strip()
     if inline:
@@ -179,7 +179,7 @@ def _mint_signed_in(cred: LiveCredential, timeout_s: float) -> tuple[dict[str, A
     except live_auth.VendorRefusal as exc:
         if cred.kind != live_auth.KIND_SUBSCRIPTION or exc.status not in (401, 403):
             raise
-        from hermes_cli.auth_xai import resolve_xai_http_credentials
+        from synapse_cli.auth_xai import resolve_xai_http_credentials
 
         fresh = resolve_xai_http_credentials(force_refresh=True, api_key_hint=cred.bearer)
         token = str(fresh.get("api_key") or "").strip()

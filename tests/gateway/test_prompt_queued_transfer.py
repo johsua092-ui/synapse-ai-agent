@@ -96,7 +96,7 @@ class BufferedAgent(InterruptControlMixin):
 @pytest.mark.asyncio
 @pytest.mark.parametrize('outcome', ['applied', 'held', 'held_alone', 'stopped', 'restart_limit', 'abandoned', 'tools', 'between_requests', 'no_goal'])
 async def test_queued_goal_correction_yields_without_losing_its_admission(tmp_path, monkeypatch, outcome):
-    from hermes_cli.goals import GoalState
+    from synapse_cli.goals import GoalState
     from tests.agent.test_turn_iteration_prep import MAX_RETRIES, _apply
 
     db, authority = _authority(tmp_path, monkeypatch)
@@ -247,7 +247,7 @@ def _runner_authority(tmp_path, monkeypatch):
     from types import SimpleNamespace
     from gateway.run import GatewayRunner
     from gateway.session_authority import LiveSession, SessionAuthority
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SYNAPSE_HOME', str(tmp_path))
     db = storage_handle(tmp_path)
     seed_session(db, 's', 'gui')
     runner = object.__new__(GatewayRunner)

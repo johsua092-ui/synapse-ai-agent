@@ -91,7 +91,7 @@ class TestNousParity:
     def test_tags(self, transport):
         from agent.portal_tags import nous_portal_tags
         kw = transport.build_kwargs(
-            model="hermes-3-llama-3.1-405b",
+            model="synapse-3-llama-3.1-405b",
             messages=_simple_messages(),
             tools=None,
             provider_profile=get_provider_profile("nous"),

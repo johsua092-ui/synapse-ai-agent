@@ -7,7 +7,7 @@ import logging
 import threading
 from typing import Any, Callable, Optional
 
-from hermes_constants import get_hermes_home
+from synapse_constants import get_synapse_home
 
 from agent.shell_hooks import consent, rewake
 from agent.shell_hooks.consent import (
@@ -36,7 +36,7 @@ _skip_logged: set[tuple[str, str, str]] = set()
 
 
 def _home_key() -> str:
-    return str(get_hermes_home().expanduser().resolve())
+    return str(get_synapse_home().expanduser().resolve())
 
 
 def _forget_home_registrations(registry: set[tuple], lock: threading.Lock) -> None:
@@ -59,7 +59,7 @@ def register_from_config(cfg: Optional[dict[str, Any]], *, accept_hooks: bool = 
     specs, _complete = _hook_specs(cfg)
     if not specs:
         return []
-    from hermes_cli.plugins import get_plugin_manager  # lazy: avoids import cycle
+    from synapse_cli.plugins import get_plugin_manager  # lazy: avoids import cycle
     manager, home_key = get_plugin_manager(), _home_key()
     with _registered_lock:  # an already-wired hook is never re-asked for (main checked this first)
         specs = [spec for spec in specs if _key(home_key, spec) not in _registered]
@@ -71,7 +71,7 @@ def register_from_config(cfg: Optional[dict[str, Any]], *, accept_hooks: bool = 
             consented.append(spec)
         else:
             logger.warning("shell hook for %s (%s) not allowlisted in %s — skipped. Use --accept-hooks / "
-                           "HERMES_ACCEPT_HOOKS=1 / hooks_auto_accept: true, or approve it at a CLI prompt "
+                           "SYNAPSE_ACCEPT_HOOKS=1 / hooks_auto_accept: true, or approve it at a CLI prompt "
                            "for this profile.", spec.event, spec.command, allowlist_path())
     with _registered_lock:
         return _wire(manager, home_key, consented)
@@ -82,12 +82,12 @@ def sync_from_config(load_cfg: Callable[[], dict[str, Any]]) -> None:
     consent, for a long-lived process (the gateway) that must behave as a new process would: hooks
     configured and consented since start register, hooks removed from config or revoked are
     unregistered. Consent is the allowlist, an opt-in in force (``hooks_auto_accept`` /
-    ``HERMES_ACCEPT_HOOKS`` / this process's own ``--accept-hooks``), or a launch's ``--accept-hooks``
+    ``SYNAPSE_ACCEPT_HOOKS`` / this process's own ``--accept-hooks``), or a launch's ``--accept-hooks``
     whose allowlist write failed (``accept_for_launch``). Never prompts or writes. An empty config
     (a loader that failed open), a malformed ``hooks:`` entry or an unreadable allowlist must never
     disarm a ``fail_closed`` guard, so each adds but never removes. Config and allowlist are read
     under the same lock as the apply, so the last sync to run always applies the newest state."""
-    from hermes_cli.plugins import get_plugin_manager  # lazy: avoids import cycle
+    from synapse_cli.plugins import get_plugin_manager  # lazy: avoids import cycle
     with _sync_lock:
         cfg = load_cfg()
         specs, complete = _hook_specs(cfg)
@@ -107,7 +107,7 @@ def sync_from_config(load_cfg: Callable[[], dict[str, Any]]) -> None:
             elif (home_key, spec.event, spec.command) not in _skip_logged:  # once per process, not per open
                 _skip_logged.add((home_key, spec.event, spec.command))
                 logger.warning("shell hook for %s (%s) not allowlisted in %s — skipped. Approve it at a CLI "
-                               "prompt for this profile, or use --accept-hooks / HERMES_ACCEPT_HOOKS=1 / "
+                               "prompt for this profile, or use --accept-hooks / SYNAPSE_ACCEPT_HOOKS=1 / "
                                "hooks_auto_accept: true.", spec.event, spec.command, allowlist_path())
         manager = get_plugin_manager()
         with _registered_lock:
@@ -150,7 +150,7 @@ def accept_for_launch(cfg: Optional[dict[str, Any]]) -> None:
     """A launch's ``--accept-hooks`` on the gateway: record every configured hook in the allowlist,
     and keep the consent in memory when that write fails, so it still registers
     the hook at the next ``sync_from_config`` (main registered it in memory). Only an unsaved approval
-    is held, so a later ``hermes hooks revoke`` of a saved one takes effect."""
+    is held, so a later ``synapse hooks revoke`` of a saved one takes effect."""
     specs = record_consent_from_config(cfg, accept_hooks=True)
     if not specs:
         return
@@ -168,8 +168,8 @@ def _hook_specs(cfg: Optional[dict[str, Any]]) -> tuple[Optional[list[ShellHookS
     from utils import env_var_enabled
     if safe_worker_enabled() or not isinstance(cfg, dict):
         return None, True
-    if env_var_enabled("HERMES_SAFE_MODE"):  # hooks are user customizations too — fire zero user-configured code
-        logger.info("HERMES_SAFE_MODE=1 — shell-hook registration skipped")
+    if env_var_enabled("SYNAPSE_SAFE_MODE"):  # hooks are user customizations too — fire zero user-configured code
+        logger.info("SYNAPSE_SAFE_MODE=1 — shell-hook registration skipped")
         return None, True
     return _parse_hooks(cfg.get("hooks"))
 
@@ -207,13 +207,13 @@ def re_register_config_hooks() -> None:
     startup (they are config-owned, not plugin-owned, so the ledger cannot restore them). Clear the
     idempotence set and re-run ``register_from_config()`` so hooks are wired again (#60036 / PR #60267;
     tracking #64178 — salvaged from PR #64188).
-    Only the idempotence keys for the *current* Hermes home are cleared — ``discover_and_load(force=True)``
+    Only the idempotence keys for the *current* Synapse home are cleared — ``discover_and_load(force=True)``
     only unloads the manager scoped to that one home, so clearing every home's keys would make a
     force-reload in profile A drop profile B's still-live registration from the ledger and duplicate it on
     B's next registration call (#92682 review).
     """
     _forget_home_registrations(_registered, _registered_lock)
-    from hermes_cli.config import load_config
+    from synapse_cli.config import load_config
     register_from_config(load_config())
 
 

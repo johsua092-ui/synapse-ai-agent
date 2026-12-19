@@ -1,5 +1,5 @@
 name: ctx-monitor
-repo: https://github.com/brunomalveira/hermes-ctx-monitor
+repo: https://github.com/brunomalveira/synapse-ctx-monitor
 sha: 5de23e31975ac5aab18e756a72c66f9636171a1c
 title: Context Monitor
 description: >-
@@ -19,8 +19,8 @@ description: >-
 maintainer: brunomalveira
 tier: community
 category: desktop
-requires_hermes: ">=0.23.4"
-docs_url: https://github.com/brunomalveira/hermes-ctx-monitor#readme
+requires_synapse: ">=0.23.4"
+docs_url: https://github.com/brunomalveira/synapse-ctx-monitor#readme
 version: "1.0.0"
 platforms: []
 capabilities:

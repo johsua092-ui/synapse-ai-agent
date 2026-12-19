@@ -1,4 +1,4 @@
-import type { ModelOptionProvider } from '@hermes/shared'
+import type { ModelOptionProvider } from '@synapse/shared'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 import { modelPickerCopy } from '../copy'

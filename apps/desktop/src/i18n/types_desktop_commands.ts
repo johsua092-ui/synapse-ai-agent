@@ -25,7 +25,7 @@ export interface DesktopCommandNotices {
   historyHeader: (count: string) => string
   historyEmpty: string
   historyYou: string
-  historyHermes: string
+  historySynapse: string
   saveUsage: string
   backupUsage: string
   saveLegacyRefused: string

@@ -1,4 +1,4 @@
-"""Browser Use caller -> browser-harness on Hermes's own interpreter -> actual child."""
+"""Browser Use caller -> browser-harness on Synapse's own interpreter -> actual child."""
 import importlib.metadata
 import json
 import subprocess
@@ -40,7 +40,7 @@ def test_browser_exec_child_environment(tmp_path, monkeypatch):
                      "print('ok')\n",
                      encoding="utf-8")
     monkeypatch.setattr(bu, "_find_cli", lambda: [sys.executable, str(probe)])
-    monkeypatch.setattr("hermes_cli.config_effective.load_user_config_effective", lambda: {"browser": {}})
+    monkeypatch.setattr("synapse_cli.config_effective.load_user_config_effective", lambda: {"browser": {}})
     monkeypatch.setattr("browser.session_cdp.get_cdp_override", lambda: "")
     monkeypatch.setattr("browser.session_cdp.resolve_cdp_override", lambda url: url)
     monkeypatch.setattr("browser.session_cloud.get_cloud_provider", lambda: None)
@@ -63,7 +63,7 @@ def test_browser_exec_child_environment(tmp_path, monkeypatch):
     assert result["success"], result
     child = json.loads(child_view.read_text(encoding="utf-8"))
     assert child["stdin"] == "print('payload')"
-    for key in ("PYTHONHOME", "OPENAI_API_KEY", "BROWSERBASE_API_KEY", "_HERMES_BU_PRIVATE_BROWSER"):
+    for key in ("PYTHONHOME", "OPENAI_API_KEY", "BROWSERBASE_API_KEY", "_SYNAPSE_BU_PRIVATE_BROWSER"):
         assert key not in child["env"]
     site_dir = bu._harness_site_dir()
     assert site_dir is not None
@@ -79,14 +79,14 @@ def test_browser_exec_child_environment(tmp_path, monkeypatch):
 @pytest.mark.platforms("posix", "windows")
 def test_harness_subprocess_imports_hpkg_listed_in_pth(tmp_path, monkeypatch):
     """Regression for #166342: Windows MSIX packs cdp_use into cdp_use.hpkg listed in
-    _hermes_hpkg.pth. Python does not process .pth files on PYTHONPATH, so both the
+    _synapse_hpkg.pth. Python does not process .pth files on PYTHONPATH, so both the
     browser_harness CLI and its daemon grandchild need .pth entries expanded onto PYTHONPATH."""
     site_dir = tmp_path / "site-packages"
     site_dir.mkdir()
     with zipfile.ZipFile(site_dir / "cdp_use.hpkg", "w", compression=zipfile.ZIP_STORED) as zf:
         zf.writestr("cdp_use/__init__.py", "")
         zf.writestr("cdp_use/client.py", "class CDPClient:\n    pass\n")
-    (site_dir / "_hermes_hpkg.pth").write_text("cdp_use.hpkg\n", encoding="utf-8")
+    (site_dir / "_synapse_hpkg.pth").write_text("cdp_use.hpkg\n", encoding="utf-8")
     monkeypatch.setattr(bu, "_harness_site_dir", lambda: str(site_dir))
 
     # -S emulates the bundled store Python (no venv site-packages); the nested child mirrors

@@ -18,7 +18,7 @@ vi.mock('@/store/notifications', () => ({ notify: vi.fn(), notifyError: vi.fn() 
 vi.mock('../use-simplified-agents', () => ({
   useSimplifiedAgents: () => ({
     agents: [
-      { connectionId: null, gateway: 'This device', id: '["local","default"]', label: 'Hermes', profile: 'default' },
+      { connectionId: null, gateway: 'This device', id: '["local","default"]', label: 'Synapse', profile: 'default' },
       { connectionId: null, gateway: 'This device', id: '["local","ops"]', label: 'Ops', profile: 'ops' }
     ],
     owner: null,
@@ -33,7 +33,7 @@ vi.mock('@/store/projects', async importOriginal => ({
   pickProjectFolder: (owner?: unknown) => pickProjectFolder(owner)
 }))
 
-import type { SessionInfo } from '@/hermes'
+import type { SessionInfo } from '@/synapse'
 import { notify } from '@/store/notifications'
 import {
   $portalAgentProjects,
@@ -127,11 +127,11 @@ describe('shared project creation', () => {
   it('checks the current agent and sends every checked agent in one create', async () => {
     createPortalProjectSynced.mockResolvedValue({ previousProjectId: undefined, project })
     render(<PortalCreateProjectDialog />)
-    openPortalCreateProjectDialog({ agentLabel: 'Hermes', owner })
+    openPortalCreateProjectDialog({ agentLabel: 'Synapse', owner })
 
     fireEvent.change(await screen.findByRole('textbox'), { target: { value: 'Shared new' } })
 
-    const current = await screen.findByRole('checkbox', { name: 'Hermes' })
+    const current = await screen.findByRole('checkbox', { name: 'Synapse' })
     expect(current.hasAttribute('disabled')).toBe(true)
     const ops = await screen.findByRole('checkbox', { name: 'Ops' })
     fireEvent.click(ops)
@@ -152,7 +152,7 @@ describe('create share support', () => {
     recordPortalProjectSharingSupport(owner, false)
     createPortalProjectSynced.mockResolvedValue({ previousProjectId: undefined, project })
     render(<PortalCreateProjectDialog />)
-    openPortalCreateProjectDialog({ agentLabel: 'Hermes', owner })
+    openPortalCreateProjectDialog({ agentLabel: 'Synapse', owner })
 
     expect(screen.queryByText('Share with agents')).toBeNull()
 

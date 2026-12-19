@@ -25,7 +25,7 @@ main-checkout install):
     cd <worktree>
     PYTHONPATH="$PWD" ../../.venv/bin/python tests/manual/cron_inchannel_e2e.py
 
-Uses a throwaway HERMES_HOME so it never touches ~/.hermes. No real names.
+Uses a throwaway SYNAPSE_HOME so it never touches ~/.synapse. No real names.
 """
 
 import os
@@ -35,16 +35,16 @@ from pathlib import Path
 
 
 def _fresh_home():
-    """Point HERMES_HOME at a throwaway dir BEFORE importing gateway modules
-    (mirror.py binds _SESSIONS_INDEX from get_hermes_home() at import time)."""
+    """Point SYNAPSE_HOME at a throwaway dir BEFORE importing gateway modules
+    (mirror.py binds _SESSIONS_INDEX from get_synapse_home() at import time)."""
     d = tempfile.mkdtemp(prefix="cron_inchannel_e2e_")
-    os.environ["HERMES_HOME"] = d
+    os.environ["SYNAPSE_HOME"] = d
     return Path(d)
 
 
 HOME = _fresh_home()
 
-# Import AFTER HERMES_HOME is set.
+# Import AFTER SYNAPSE_HOME is set.
 import cron.scheduler as sched
 from cron import scheduler_delivery as sched_delivery
 from gateway import mirror
@@ -52,7 +52,7 @@ from gateway.config import GatewayConfig, Platform
 from gateway.session import SessionStore, SessionSource, build_session_key
 
 # Force mirror.py's module-level index path to our temp home (it may have bound
-# a different get_hermes_home() at import if something imported it earlier).
+# a different get_synapse_home() at import if something imported it earlier).
 mirror._SESSIONS_DIR = HOME / "sessions"
 mirror._SESSIONS_INDEX = HOME / "sessions" / "sessions.json"
 
@@ -143,7 +143,7 @@ def _brief_in_transcript(store, sid):
 
 def main():
     print(f"scheduler module: {sched.__file__}")
-    print(f"HERMES_HOME (throwaway): {HOME}")
+    print(f"SYNAPSE_HOME (throwaway): {HOME}")
     if "cron-inchannel" not in sched.__file__:
         print("WARNING: not the worktree scheduler — set PYTHONPATH=$PWD", file=sys.stderr)
 

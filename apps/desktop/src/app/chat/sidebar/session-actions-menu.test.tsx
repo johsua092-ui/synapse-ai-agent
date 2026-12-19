@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { openSession } from '@/app/open-session'
 import { ConfirmHost } from '@/components/confirm-host'
 import { $narrowViewport } from '@/components/pane-shell/tree/store'
-import type { SessionInfo } from '@/hermes'
+import type { SessionInfo } from '@/synapse'
 import { $confirmRequest } from '@/store/confirm'
 import { notify } from '@/store/notifications'
 import {
@@ -74,7 +74,7 @@ vi.mock('@/components/pane-shell/tree/store', async importOriginal => {
     treeTabCloseTargets: vi.fn(() => null)
   }
 })
-vi.mock('@/hermes', () => ({
+vi.mock('@/synapse', () => ({
   renameSession: vi.fn(),
   setApiRequestProfile: vi.fn(),
   setSessionUnreadRemote: vi.fn(() => Promise.resolve({ ok: true }))
@@ -365,7 +365,7 @@ describe('SessionActionsMenu', () => {
   })
 
   it('passes profile to renameSession when submitting from RenameSessionDialog', async () => {
-    const { renameSession } = await import('@/hermes')
+    const { renameSession } = await import('@/synapse')
     vi.mocked(renameSession).mockResolvedValue({ ok: true, title: 'Prep Butler' })
 
     render(

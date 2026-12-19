@@ -19,7 +19,7 @@ interface CheckInProps {
 }
 
 /**
- * "How's Hermes going so far?" (Onboarding C7 18677:28705) in place of the landing's heading, once two
+ * "How's Synapse going so far?" (Onboarding C7 18677:28705) in place of the landing's heading, once two
  * chats have had a task finish (store/check-in.ts). Its first two suggestions are tasks, sent through
  * the composer like a starter idea (the routine sheet takes no prefilled prompt, so "Keep me updated
  * weekly" asks the agent, which can set the routine up); the third reopens the tour. Going well and

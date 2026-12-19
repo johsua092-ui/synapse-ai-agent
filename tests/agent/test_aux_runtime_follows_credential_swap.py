@@ -48,16 +48,16 @@ def _fake_sdk_client(token: str, sent: list) -> SimpleNamespace:
 @pytest.fixture
 def pool(tmp_path, monkeypatch):
     """The store after the main loop's refresh: the seat holds the new access token; a second seat is idle."""
-    root = tmp_path / "hermes-root"
+    root = tmp_path / "synapse-root"
     root.mkdir()
     (tmp_path / "fakehome").mkdir()
     monkeypatch.setenv("HOME", str(tmp_path / "fakehome"))
     monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "fakehome"))
     for var in ("ANTHROPIC_TOKEN", "ANTHROPIC_API_KEY", "CLAUDE_CODE_OAUTH_TOKEN"):
         monkeypatch.delenv(var, raising=False)
-    monkeypatch.setenv("HERMES_HOME", str(root))
-    import hermes_constants
-    hermes_constants._default_hermes_root_memo = None  # type: ignore[attr-defined]
+    monkeypatch.setenv("SYNAPSE_HOME", str(root))
+    import synapse_constants
+    synapse_constants._default_synapse_root_memo = None  # type: ignore[attr-defined]
     (root / "auth.json").write_text(json.dumps({"credential_pool": {"anthropic": [
         {"id": seat, "label": seat, "auth_type": "api_key", "priority": priority, "source": "manual", "access_token": key}
         for priority, (seat, key) in enumerate([("seat", NEW), ("spare", SPARE)])

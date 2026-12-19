@@ -52,7 +52,7 @@ name: Desktop Bundled Release
 # dependency caches. Their receipts use releases/channel-builds/<id>/; only the
 # trusted publish-channel controller may CAS the channel after all smoke passes.
 #
-# Payload staging is `hermes pm bundle` on the native runner. There is
+# Payload staging is `synapse pm bundle` on the native runner. There is
 # no cross-target staging. The darwin legs sign (CSC_LINK) and notarize
 # (afterSign notarize.mjs) when the release-signing environment carries the
 # Apple credentials. Downloadable commit artifacts require the same signing
@@ -183,7 +183,7 @@ on:
         type: string
         default: ''
       branding:
-        description: 'Channel app name, icon and package ID: preview (own app) or stable (the regular Hermes app). Fixed when the channel is first created.'
+        description: 'Channel app name, icon and package ID: preview (own app) or stable (the regular Synapse app). Fixed when the channel is first created.'
         required: false
         type: choice
         options: [preview, stable]
@@ -457,17 +457,17 @@ jobs:
             runner: blacksmith-32vcpu-windows-2025
     env: &win32-env
       CHANNEL_BUILD: ${{ needs.validate.outputs.channel-build }}
-      HERMES_DESKTOP_VARIANT: bundled
-      HERMES_PAYLOAD_TAG: ${{ inputs.tag }}
+      SYNAPSE_DESKTOP_VARIANT: bundled
+      SYNAPSE_PAYLOAD_TAG: ${{ inputs.tag }}
       RELEASE_CLAIM_TAG: ${{ inputs.claim-tag }}
       # Archive ref for handoff stage/fetch: attempt ref for stable phases.
-      HERMES_ARCHIVE_TAG: ${{ needs.validate.outputs.archive-tag }}
+      SYNAPSE_ARCHIVE_TAG: ${{ needs.validate.outputs.archive-tag }}
       # The commit identity: a tagless commit build's, or a commit claim's in the candidate phase
       # (commit.<stamp>-vX.Y.Z keeps the Commit<sha7> identity; its tag still versions the packages).
-      HERMES_BUILD_COMMIT: ${{ (inputs.build_commit != '' && needs.validate.outputs.channel-build == '' && needs.validate.outputs.sha) || (inputs.release-phase == 'candidate' && startsWith(inputs.tag, 'commit.') && needs.validate.outputs.sha) || '' }}
-      HERMES_RELEASE_COMMIT: ${{ inputs.release-phase != '' && needs.validate.outputs.sha || '' }}
-      HERMES_PAYLOAD_VERSION: ${{ needs.validate.outputs.payload-version }}
-      HERMES_CORE_VERSION: ${{ needs.validate.outputs.core-version }}
+      SYNAPSE_BUILD_COMMIT: ${{ (inputs.build_commit != '' && needs.validate.outputs.channel-build == '' && needs.validate.outputs.sha) || (inputs.release-phase == 'candidate' && startsWith(inputs.tag, 'commit.') && needs.validate.outputs.sha) || '' }}
+      SYNAPSE_RELEASE_COMMIT: ${{ inputs.release-phase != '' && needs.validate.outputs.sha || '' }}
+      SYNAPSE_PAYLOAD_VERSION: ${{ needs.validate.outputs.payload-version }}
+      SYNAPSE_CORE_VERSION: ${{ needs.validate.outputs.core-version }}
       LEGACY_COMMIT_BUILD: ${{ needs.validate.outputs.legacy-commit-build }}
       # Signature outputs are separate from the prepared dependency snapshot.
       ELECTRON_BUILDER_CACHE: ${{ github.workspace }}/.cache/electron-builder
@@ -570,18 +570,18 @@ jobs:
         id: prepare
         shell: bash
         env:
-          HERMES_BUNDLE_ENV_JSON: ${{ inputs.bundle_env }}
+          SYNAPSE_BUNDLE_ENV_JSON: ${{ inputs.bundle_env }}
           CACHE_RESTORE_OUTCOME: ${{ steps.build-cache.outcome }}
         run: |
           # A restore killed by its timeout may have left torn files: prepare cold.
           if [ "$CACHE_RESTORE_OUTCOME" = failure ]; then rm -rf "$GITHUB_WORKSPACE/.cache/desktop-inputs"; fi
-          args=(--tag "$HERMES_PAYLOAD_TAG")
-          if [ -n "$HERMES_BUILD_COMMIT" ] && [ -z "$HERMES_PAYLOAD_TAG" ]; then args=(--commit "$HERMES_BUILD_COMMIT"); fi
-          if [ -n "$HERMES_RELEASE_COMMIT" ]; then args+=(--release-commit "$HERMES_RELEASE_COMMIT"); fi
+          args=(--tag "$SYNAPSE_PAYLOAD_TAG")
+          if [ -n "$SYNAPSE_BUILD_COMMIT" ] && [ -z "$SYNAPSE_PAYLOAD_TAG" ]; then args=(--commit "$SYNAPSE_BUILD_COMMIT"); fi
+          if [ -n "$SYNAPSE_RELEASE_COMMIT" ]; then args+=(--release-commit "$SYNAPSE_RELEASE_COMMIT"); fi
           if [ "${LEGACY_COMMIT_BUILD:-false}" = true ]; then
-            unset HERMES_PAYLOAD_TAG
-            export HERMES_PAYLOAD_VERSION="$HERMES_CORE_VERSION"
-            args=(--commit "$HERMES_BUILD_COMMIT")
+            unset SYNAPSE_PAYLOAD_TAG
+            export SYNAPSE_PAYLOAD_VERSION="$SYNAPSE_CORE_VERSION"
+            args=(--commit "$SYNAPSE_BUILD_COMMIT")
           fi
           if [ -n "${CHANNEL_BUILD:-}" ]; then args=(--channel-request "$RUNNER_TEMP/channel-request.json"); fi
           python scripts/bundles/desktop.py "${args[@]}" --variant bundled --prepare-only \
@@ -709,7 +709,7 @@ jobs:
         # A Store-only build gets no signing vars: after-pack and electron-builder sign payload binaries
         # whenever they are set, and this job skips the Azure login that would let them.
         env:
-          HERMES_BUNDLE_ENV_JSON: ${{ inputs.bundle_env }}
+          SYNAPSE_BUNDLE_ENV_JSON: ${{ inputs.bundle_env }}
           PYTHONUTF8: '1'
           AZURE_SIGN_ENDPOINT: ${{ inputs.skip-signed != true && vars.AZURE_SIGN_ENDPOINT || '' }}
           AZURE_SIGN_ACCOUNT: ${{ inputs.skip-signed != true && vars.AZURE_SIGN_ACCOUNT || '' }}
@@ -723,8 +723,8 @@ jobs:
           RELEASE_PHASE: ${{ inputs.release-phase }}
         run: |
           if ($env:LEGACY_COMMIT_BUILD -eq 'true') {
-              Remove-Item Env:HERMES_PAYLOAD_TAG -ErrorAction SilentlyContinue
-              $env:HERMES_PAYLOAD_VERSION = $env:HERMES_CORE_VERSION
+              Remove-Item Env:SYNAPSE_PAYLOAD_TAG -ErrorAction SilentlyContinue
+              $env:SYNAPSE_PAYLOAD_VERSION = $env:SYNAPSE_CORE_VERSION
           }
           $builtShared = $false
           if ($env:SKIP_SIGNED -ne 'true') {
@@ -734,7 +734,7 @@ jobs:
           }
           # A canary candidate (the Stable Release pipeline in canary mode) builds the Store package
           # like any candidate; only the legacy direct canary dispatch leaves it out.
-          if ($env:SKIP_STORE -ne 'true' -and -not $env:CHANNEL_BUILD -and -not $env:HERMES_BUILD_COMMIT -and ($env:RELEASE_PHASE -eq 'candidate' -or $env:HERMES_PAYLOAD_TAG -notlike "canary.*")) {
+          if ($env:SKIP_STORE -ne 'true' -and -not $env:CHANNEL_BUILD -and -not $env:SYNAPSE_BUILD_COMMIT -and ($env:RELEASE_PHASE -eq 'candidate' -or $env:SYNAPSE_PAYLOAD_TAG -notlike "canary.*")) {
               $storeArgs = @('--prepared', "$env:RUNNER_TEMP/desktop-job/prepared.json", '--variant', 'store')
               # Older maintenance commits predate --reuse-built-assets; fall back cleanly.
               if ($builtShared -and (python scripts/bundles/desktop.py --help 2>&1 | Select-String -Quiet -- '--reuse-built-assets')) {
@@ -806,7 +806,7 @@ jobs:
       - name: Stage Windows packages to R2
         # A channel dispatch carries build_commit as provenance, not as the
         # receipt mode: its packages are staged by the pinned channel request
-        # step above, and HERMES_PAYLOAD_TAG/HERMES_BUILD_COMMIT are both
+        # step above, and SYNAPSE_PAYLOAD_TAG/SYNAPSE_BUILD_COMMIT are both
         # empty here. Commit claims stage on a fresh controller-only runner.
         if: needs.validate.outputs.channel-build == '' && !(inputs.release-phase == 'candidate' && startsWith(inputs.tag, 'commit.')) && (inputs.upload_release == true || inputs.release-phase == 'candidate' || inputs.build_commit != '')
         shell: bash
@@ -824,19 +824,19 @@ jobs:
         run: |
           root="$GITHUB_WORKSPACE/apps/desktop/release"
           args=(--include '*.msix')
-          if [ "$SKIP_SIGNED" != true ] && { [ "$RELEASE_PHASE" = candidate ] || { [ "$HERMES_DESKTOP_VARIANT" = bundled ] && [[ "$HERMES_PAYLOAD_TAG" == canary.* ]]; }; }; then
+          if [ "$SKIP_SIGNED" != true ] && { [ "$RELEASE_PHASE" = candidate ] || { [ "$SYNAPSE_DESKTOP_VARIANT" = bundled ] && [[ "$SYNAPSE_PAYLOAD_TAG" == canary.* ]]; }; }; then
             python -m scripts.bundles.release_artifacts record --platform windows --arch "${TARGET##*-}" \
-              --root "$root" --tag "$HERMES_PAYLOAD_TAG" --commit "$RELEASE_COMMIT" \
+              --root "$root" --tag "$SYNAPSE_PAYLOAD_TAG" --commit "$RELEASE_COMMIT" \
               --out "$root/metadata-windows-${TARGET##*-}.json"
             args+=(--include 'metadata-*.json')
           fi
-          if [ -n "$HERMES_BUILD_COMMIT" ] && [ -z "$HERMES_PAYLOAD_TAG" ]; then
+          if [ -n "$SYNAPSE_BUILD_COMMIT" ] && [ -z "$SYNAPSE_PAYLOAD_TAG" ]; then
             # Commit-only mode: schema-2 receipts under releases/commit/<sha>/.
-            python -m scripts.releases.handoff stage --commit-build "$HERMES_BUILD_COMMIT" \
+            python -m scripts.releases.handoff stage --commit-build "$SYNAPSE_BUILD_COMMIT" \
               --commit "$RELEASE_COMMIT" \
               --name "$TARGET" --root "$root" "${args[@]}"
           else
-            python -m scripts.releases.handoff stage --tag "${HERMES_ARCHIVE_TAG:-$HERMES_PAYLOAD_TAG}" --commit "$RELEASE_COMMIT" \
+            python -m scripts.releases.handoff stage --tag "${SYNAPSE_ARCHIVE_TAG:-$SYNAPSE_PAYLOAD_TAG}" --commit "$RELEASE_COMMIT" \
               --name "$TARGET" --root "$root" "${args[@]}"
           fi
 
@@ -965,7 +965,7 @@ jobs:
       - name: Record commit claim packages
         shell: bash
         env:
-          HERMES_PAYLOAD_TAG: ${{ inputs.tag }}
+          SYNAPSE_PAYLOAD_TAG: ${{ inputs.tag }}
           RELEASE_COMMIT: ${{ needs.validate.outputs.sha }}
           LEGACY_COMMIT_BUILD: ${{ needs.validate.outputs.legacy-commit-build }}
         run: |
@@ -1001,14 +1001,14 @@ jobs:
           record_args=()
           if [ "${LEGACY_COMMIT_BUILD:-false}" = true ]; then record_args+=(--legacy-commit-build); fi
           python -m scripts.bundles.release_artifacts record --platform "$platform" --arch "$arch" \
-            --root "$root" --tag "$HERMES_PAYLOAD_TAG" --commit "$RELEASE_COMMIT" \
+            --root "$root" --tag "$SYNAPSE_PAYLOAD_TAG" --commit "$RELEASE_COMMIT" \
             "${record_args[@]}" \
             --out "$root/metadata-${platform}-${arch}.json"
       - name: Stage commit claim packages to R2
         shell: bash
         env:
-          HERMES_PAYLOAD_TAG: ${{ inputs.tag }}
-          HERMES_ARCHIVE_TAG: ${{ needs.validate.outputs.archive-tag }}
+          SYNAPSE_PAYLOAD_TAG: ${{ inputs.tag }}
+          SYNAPSE_ARCHIVE_TAG: ${{ needs.validate.outputs.archive-tag }}
           RELEASE_COMMIT: ${{ needs.validate.outputs.sha }}
           CLOUDFLARE_R2_BUCKET: ${{ vars.CLOUDFLARE_R2_BUCKET }}
           CLOUDFLARE_R2_PUBLIC_URL: ${{ needs.validate.outputs.public-root }}
@@ -1017,7 +1017,7 @@ jobs:
           CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ secrets.CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
         run: |
           root="$GITHUB_WORKSPACE/staged-artifacts"; read -ra includes <<< "$STAGE_INCLUDES"
-          python -m scripts.releases.handoff stage --tag "${HERMES_ARCHIVE_TAG:-$HERMES_PAYLOAD_TAG}" --commit "$RELEASE_COMMIT" \
+          python -m scripts.releases.handoff stage --tag "${SYNAPSE_ARCHIVE_TAG:-$SYNAPSE_PAYLOAD_TAG}" --commit "$RELEASE_COMMIT" \
             --name "$TARGET" --root "$root" "${includes[@]}"
 
   stage-commit-win32-arm64:
@@ -1116,17 +1116,17 @@ jobs:
             runner: ${{ vars.MACOS_BUILD_RUNNER || 'blacksmith-12vcpu-macos-15' }}
     env: &darwin-env
       CHANNEL_BUILD: ${{ needs.validate.outputs.channel-build }}
-      HERMES_DESKTOP_VARIANT: bundled
-      HERMES_PAYLOAD_TAG: ${{ inputs.tag }}
+      SYNAPSE_DESKTOP_VARIANT: bundled
+      SYNAPSE_PAYLOAD_TAG: ${{ inputs.tag }}
       RELEASE_CLAIM_TAG: ${{ inputs.claim-tag }}
       # Archive ref for handoff stage/fetch: attempt ref for stable phases.
-      HERMES_ARCHIVE_TAG: ${{ needs.validate.outputs.archive-tag }}
+      SYNAPSE_ARCHIVE_TAG: ${{ needs.validate.outputs.archive-tag }}
       # The commit identity: a tagless commit build's, or a commit claim's in the candidate phase
       # (commit.<stamp>-vX.Y.Z keeps the Commit<sha7> identity; its tag still versions the packages).
-      HERMES_BUILD_COMMIT: ${{ (inputs.build_commit != '' && needs.validate.outputs.channel-build == '' && needs.validate.outputs.sha) || (inputs.release-phase == 'candidate' && startsWith(inputs.tag, 'commit.') && needs.validate.outputs.sha) || '' }}
-      HERMES_RELEASE_COMMIT: ${{ inputs.release-phase != '' && needs.validate.outputs.sha || '' }}
-      HERMES_PAYLOAD_VERSION: ${{ needs.validate.outputs.payload-version }}
-      HERMES_CORE_VERSION: ${{ needs.validate.outputs.core-version }}
+      SYNAPSE_BUILD_COMMIT: ${{ (inputs.build_commit != '' && needs.validate.outputs.channel-build == '' && needs.validate.outputs.sha) || (inputs.release-phase == 'candidate' && startsWith(inputs.tag, 'commit.') && needs.validate.outputs.sha) || '' }}
+      SYNAPSE_RELEASE_COMMIT: ${{ inputs.release-phase != '' && needs.validate.outputs.sha || '' }}
+      SYNAPSE_PAYLOAD_VERSION: ${{ needs.validate.outputs.payload-version }}
+      SYNAPSE_CORE_VERSION: ${{ needs.validate.outputs.core-version }}
       LEGACY_COMMIT_BUILD: ${{ needs.validate.outputs.legacy-commit-build }}
       CLOUDFLARE_R2_BUCKET: ${{ vars.CLOUDFLARE_R2_BUCKET }}
       CLOUDFLARE_R2_PUBLIC_URL: ${{ needs.validate.outputs.public-root }}
@@ -1217,18 +1217,18 @@ jobs:
         id: prepare
         shell: bash
         env:
-          HERMES_BUNDLE_ENV_JSON: ${{ inputs.bundle_env }}
+          SYNAPSE_BUNDLE_ENV_JSON: ${{ inputs.bundle_env }}
           CACHE_RESTORE_OUTCOME: ${{ steps.build-cache.outcome }}
         run: |
           # A restore killed by its timeout may have left torn files: prepare cold.
           if [ "$CACHE_RESTORE_OUTCOME" = failure ]; then rm -rf "$GITHUB_WORKSPACE/.cache/desktop-inputs"; fi
-          args=(--tag "$HERMES_PAYLOAD_TAG")
-          if [ -n "$HERMES_BUILD_COMMIT" ] && [ -z "$HERMES_PAYLOAD_TAG" ]; then args=(--commit "$HERMES_BUILD_COMMIT"); fi
-          if [ -n "$HERMES_RELEASE_COMMIT" ]; then args+=(--release-commit "$HERMES_RELEASE_COMMIT"); fi
+          args=(--tag "$SYNAPSE_PAYLOAD_TAG")
+          if [ -n "$SYNAPSE_BUILD_COMMIT" ] && [ -z "$SYNAPSE_PAYLOAD_TAG" ]; then args=(--commit "$SYNAPSE_BUILD_COMMIT"); fi
+          if [ -n "$SYNAPSE_RELEASE_COMMIT" ]; then args+=(--release-commit "$SYNAPSE_RELEASE_COMMIT"); fi
           if [ "${LEGACY_COMMIT_BUILD:-false}" = true ]; then
-            unset HERMES_PAYLOAD_TAG
-            export HERMES_PAYLOAD_VERSION="$HERMES_CORE_VERSION"
-            args=(--commit "$HERMES_BUILD_COMMIT")
+            unset SYNAPSE_PAYLOAD_TAG
+            export SYNAPSE_PAYLOAD_VERSION="$SYNAPSE_CORE_VERSION"
+            args=(--commit "$SYNAPSE_BUILD_COMMIT")
           fi
           if [ -n "${CHANNEL_BUILD:-}" ]; then args=(--channel-request "$RUNNER_TEMP/channel-request.json"); fi
           python3 scripts/bundles/desktop.py "${args[@]}" --variant bundled --prepare-only \
@@ -1301,8 +1301,8 @@ jobs:
             python .build/channel-controller/scripts/ci/check_macos_notary_auth.py
           elif [ -f scripts/ci/check_macos_notary_auth.py ]; then
             python -m scripts.ci.check_macos_notary_auth
-          elif [ -n "$HERMES_BUILD_COMMIT" ]; then
-            echo "::warning::scripts/ci/check_macos_notary_auth.py not present in commit $HERMES_BUILD_COMMIT; skipping notarization credential preflight"
+          elif [ -n "$SYNAPSE_BUILD_COMMIT" ]; then
+            echo "::warning::scripts/ci/check_macos_notary_auth.py not present in commit $SYNAPSE_BUILD_COMMIT; skipping notarization credential preflight"
           else
             echo "::error::scripts/ci/check_macos_notary_auth.py is missing from the release checkout"
             exit 1
@@ -1354,9 +1354,9 @@ jobs:
         # every leg needs it.
         shell: bash
         run: |
-          echo 'block return out quick proto udp to any port 443' | sudo pfctl -a com.apple/hermes-no-quic -f -
+          echo 'block return out quick proto udp to any port 443' | sudo pfctl -a com.apple/synapse-no-quic -f -
           sudo pfctl -E
-          sudo pfctl -a com.apple/hermes-no-quic -sr
+          sudo pfctl -a com.apple/synapse-no-quic -sr
 
       # Holds the production R2 writer: trusted release builds only, like the save.
       - name: Restore verified macOS payload signatures from R2
@@ -1386,8 +1386,8 @@ jobs:
         shell: bash
         timeout-minutes: 330
         env:
-          HERMES_BUNDLE_ENV_JSON: ${{ inputs.bundle_env }}
-          HERMES_MAC_SIGNATURE_CACHE: ${{ github.workspace }}/.cache/mac-payload-signatures
+          SYNAPSE_BUNDLE_ENV_JSON: ${{ inputs.bundle_env }}
+          SYNAPSE_MAC_SIGNATURE_CACHE: ${{ github.workspace }}/.cache/mac-payload-signatures
           PYTHONUTF8: '1'
           # electron-osx-sign*/electron-notarize* keep the sign+notarize
           # phase visible: without them NOTHING logs between "signing
@@ -1404,8 +1404,8 @@ jobs:
           ulimit -n 16384 2>/dev/null || true
           echo "file descriptor limit: soft=$(ulimit -Sn) hard=$(ulimit -Hn)"
           if [ "${LEGACY_COMMIT_BUILD:-false}" = true ]; then
-            unset HERMES_PAYLOAD_TAG
-            export HERMES_PAYLOAD_VERSION="$HERMES_CORE_VERSION"
+            unset SYNAPSE_PAYLOAD_TAG
+            export SYNAPSE_PAYLOAD_VERSION="$SYNAPSE_CORE_VERSION"
           fi
           python scripts/bundles/desktop.py --prepared "$RUNNER_TEMP/desktop-job/prepared.json" --variant bundled
 
@@ -1514,10 +1514,10 @@ jobs:
           RELEASE_COMMIT: ${{ needs.validate.outputs.sha }}
         run: |
           root="$GITHUB_WORKSPACE/apps/desktop/release"
-          if [ "$RELEASE_PHASE" = candidate ] || { [ "$HERMES_DESKTOP_VARIANT" = bundled ] && [[ "$HERMES_PAYLOAD_TAG" == canary.* ]]; }; then
+          if [ "$RELEASE_PHASE" = candidate ] || { [ "$SYNAPSE_DESKTOP_VARIANT" = bundled ] && [[ "$SYNAPSE_PAYLOAD_TAG" == canary.* ]]; }; then
             python -m scripts.ci.python_packages ruamel.yaml==0.18.17 -- \
               -m scripts.bundles.release_artifacts record --platform macos --arch "${TARGET##*-}" \
-              --root "$root" --tag "$HERMES_PAYLOAD_TAG" --commit "$RELEASE_COMMIT" \
+              --root "$root" --tag "$SYNAPSE_PAYLOAD_TAG" --commit "$RELEASE_COMMIT" \
               --out "$root/metadata-macos-${TARGET##*-}.json"
           fi
 
@@ -1543,14 +1543,14 @@ jobs:
           root="$GITHUB_WORKSPACE/apps/desktop/release"
           args=(--include '*.dmg' --include '*.zip' --include '*.blockmap' --include '*-mac.yml')
           if [ -f "$root/metadata-macos-${TARGET##*-}.json" ]; then args+=(--include 'metadata-*.json'); fi
-          if [ -n "$HERMES_BUILD_COMMIT" ] && [ -z "$HERMES_PAYLOAD_TAG" ]; then
+          if [ -n "$SYNAPSE_BUILD_COMMIT" ] && [ -z "$SYNAPSE_PAYLOAD_TAG" ]; then
             # Commit-only mode: binaries only — no feed yml exists without a tag.
-            python -m scripts.releases.handoff stage --commit-build "$HERMES_BUILD_COMMIT" \
+            python -m scripts.releases.handoff stage --commit-build "$SYNAPSE_BUILD_COMMIT" \
               --commit "$RELEASE_COMMIT" \
               --name "$TARGET" --root "$root" \
               --include '*.dmg' --include '*.zip' --include '*.blockmap'
           else
-            python -m scripts.releases.handoff stage --tag "${HERMES_ARCHIVE_TAG:-$HERMES_PAYLOAD_TAG}" --commit "$RELEASE_COMMIT" \
+            python -m scripts.releases.handoff stage --tag "${SYNAPSE_ARCHIVE_TAG:-$SYNAPSE_PAYLOAD_TAG}" --commit "$RELEASE_COMMIT" \
               --name "$TARGET" --root "$root" "${args[@]}"
           fi
 
@@ -1626,8 +1626,8 @@ jobs:
     timeout-minutes: 30
     env:
       TARGET: darwin-arm64
-      HERMES_PAYLOAD_TAG: ${{ inputs.tag }}
-      HERMES_ARCHIVE_TAG: ${{ needs.validate.outputs.archive-tag }}
+      SYNAPSE_PAYLOAD_TAG: ${{ inputs.tag }}
+      SYNAPSE_ARCHIVE_TAG: ${{ needs.validate.outputs.archive-tag }}
       RELEASE_COMMIT: ${{ needs.validate.outputs.sha }}
       CLOUDFLARE_R2_BUCKET: ${{ vars.CLOUDFLARE_R2_BUCKET }}
       CLOUDFLARE_R2_PUBLIC_URL: ${{ needs.validate.outputs.public-root }}
@@ -1657,7 +1657,7 @@ jobs:
           CLOUDFLARE_R2_ACCESS_KEY_ID: ${{ secrets.CLOUDFLARE_R2_ACCESS_KEY_ID }}
           CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ secrets.CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
         run: |
-          python -m scripts.releases.handoff stage --tag "${HERMES_ARCHIVE_TAG:-$HERMES_PAYLOAD_TAG}" --commit "$RELEASE_COMMIT" \
+          python -m scripts.releases.handoff stage --tag "${SYNAPSE_ARCHIVE_TAG:-$SYNAPSE_PAYLOAD_TAG}" --commit "$RELEASE_COMMIT" \
             --name "$TARGET" --root "$GITHUB_WORKSPACE/staged-artifacts" \
             --include '*.dmg' --include '*.zip' --include '*.blockmap' --include '*-mac.yml' --include 'metadata-*.json'
 
@@ -1877,14 +1877,14 @@ jobs:
     env:
       CHANNEL_BUILD: ${{ needs.validate.outputs.channel-build }}
       CHANNEL_REQUEST_SHA256: ${{ needs.validate.outputs.channel-request-sha256 }}
-      HERMES_PAYLOAD_TAG: ${{ inputs.tag }}
+      SYNAPSE_PAYLOAD_TAG: ${{ inputs.tag }}
       # Archive ref for the universal-bundle handoff: attempt ref for stable.
-      HERMES_ARCHIVE_TAG: ${{ needs.validate.outputs.archive-tag }}
+      SYNAPSE_ARCHIVE_TAG: ${{ needs.validate.outputs.archive-tag }}
       # The commit identity: a tagless commit build's, or a commit claim's in the candidate phase
       # (commit.<stamp>-vX.Y.Z keeps the Commit<sha7> identity; its tag still versions the packages).
-      HERMES_BUILD_COMMIT: ${{ (inputs.build_commit != '' && needs.validate.outputs.channel-build == '' && needs.validate.outputs.sha) || (inputs.release-phase == 'candidate' && startsWith(inputs.tag, 'commit.') && needs.validate.outputs.sha) || '' }}
-      HERMES_PAYLOAD_VERSION: ${{ needs.validate.outputs.payload-version }}
-      HERMES_CORE_VERSION: ${{ needs.validate.outputs.core-version }}
+      SYNAPSE_BUILD_COMMIT: ${{ (inputs.build_commit != '' && needs.validate.outputs.channel-build == '' && needs.validate.outputs.sha) || (inputs.release-phase == 'candidate' && startsWith(inputs.tag, 'commit.') && needs.validate.outputs.sha) || '' }}
+      SYNAPSE_PAYLOAD_VERSION: ${{ needs.validate.outputs.payload-version }}
+      SYNAPSE_CORE_VERSION: ${{ needs.validate.outputs.core-version }}
       LEGACY_COMMIT_BUILD: ${{ needs.validate.outputs.legacy-commit-build }}
       # The paths build-win32-x64 saves its bundle-assembly caches from.
       ELECTRON_BUILDER_CACHE: ${{ github.workspace }}/.cache/desktop-inputs/packager/builder
@@ -1963,12 +1963,12 @@ jobs:
           if [ -n "${CHANNEL_BUILD:-}" ]; then
             python -m scripts.releases.handoff fetch --channel-request "$RUNNER_TEMP/channel-request.json" \
               --name win32-x64 --name win32-arm64 --root apps/desktop/release --include '*.msix'
-          elif [ -n "$HERMES_BUILD_COMMIT" ] && [ -z "$HERMES_PAYLOAD_TAG" ]; then
-            python -m scripts.releases.handoff fetch --commit-build "$HERMES_BUILD_COMMIT" \
+          elif [ -n "$SYNAPSE_BUILD_COMMIT" ] && [ -z "$SYNAPSE_PAYLOAD_TAG" ]; then
+            python -m scripts.releases.handoff fetch --commit-build "$SYNAPSE_BUILD_COMMIT" \
               --commit "$RELEASE_COMMIT" \
               --name win32-x64 --name win32-arm64 --root apps/desktop/release --include '*.msix'
           else
-            python -m scripts.releases.handoff fetch --tag "${HERMES_ARCHIVE_TAG:-$HERMES_PAYLOAD_TAG}" --commit "$RELEASE_COMMIT" \
+            python -m scripts.releases.handoff fetch --tag "${SYNAPSE_ARCHIVE_TAG:-$SYNAPSE_PAYLOAD_TAG}" --commit "$RELEASE_COMMIT" \
               --name win32-x64 --name win32-arm64 --root apps/desktop/release --include '*.msix'
           fi
 
@@ -2010,22 +2010,22 @@ jobs:
             node scripts/stage-msixbundle.mjs --channel-request "$RUNNER_TEMP/channel-request.json" --variant bundled
             exit 0
           fi
-          if [ -n "$HERMES_BUILD_COMMIT" ] && [ -z "$HERMES_PAYLOAD_TAG" ]; then
-            node scripts/stage-msixbundle.mjs --commit "$HERMES_BUILD_COMMIT" --version "$HERMES_PAYLOAD_VERSION" --variant bundled --no-upload
+          if [ -n "$SYNAPSE_BUILD_COMMIT" ] && [ -z "$SYNAPSE_PAYLOAD_TAG" ]; then
+            node scripts/stage-msixbundle.mjs --commit "$SYNAPSE_BUILD_COMMIT" --version "$SYNAPSE_PAYLOAD_VERSION" --variant bundled --no-upload
             exit 0
           fi
           if [ "${LEGACY_COMMIT_BUILD:-false}" = true ]; then
-            unset HERMES_PAYLOAD_TAG
-            node scripts/stage-msixbundle.mjs --commit "$HERMES_BUILD_COMMIT" --version "$HERMES_CORE_VERSION" --variant bundled --no-upload
+            unset SYNAPSE_PAYLOAD_TAG
+            node scripts/stage-msixbundle.mjs --commit "$SYNAPSE_BUILD_COMMIT" --version "$SYNAPSE_CORE_VERSION" --variant bundled --no-upload
             exit 0
           fi
           args=()
           if [ "$RELEASE_PHASE" = candidate ]; then args+=(--candidate); fi
           if [ "$SKIP_SIGNED" != true ]; then
-            node scripts/stage-msixbundle.mjs --tag "$HERMES_PAYLOAD_TAG" --variant bundled "${args[@]}"
+            node scripts/stage-msixbundle.mjs --tag "$SYNAPSE_PAYLOAD_TAG" --variant bundled "${args[@]}"
           fi
-          if [ "$RELEASE_PHASE" = candidate ] && [ "$SKIP_STORE" != true ] && [[ "$HERMES_PAYLOAD_TAG" != commit.* ]]; then
-            node scripts/bundle-store-msixbundle.mjs --tag "$HERMES_PAYLOAD_TAG"
+          if [ "$RELEASE_PHASE" = candidate ] && [ "$SKIP_STORE" != true ] && [[ "$SYNAPSE_PAYLOAD_TAG" != commit.* ]]; then
+            node scripts/bundle-store-msixbundle.mjs --tag "$SYNAPSE_PAYLOAD_TAG"
           fi
 
       - name: Stage universal bundles to R2
@@ -2036,8 +2036,8 @@ jobs:
           if [ -n "${CHANNEL_BUILD:-}" ]; then
             python -m scripts.releases.handoff stage --channel-request "$RUNNER_TEMP/channel-request.json" \
               --name windows-universal --root apps/desktop/release --include '*.msixbundle'
-          elif [ -n "$HERMES_BUILD_COMMIT" ] && [ -z "$HERMES_PAYLOAD_TAG" ]; then
-            python -m scripts.releases.handoff stage --commit-build "$HERMES_BUILD_COMMIT" \
+          elif [ -n "$SYNAPSE_BUILD_COMMIT" ] && [ -z "$SYNAPSE_PAYLOAD_TAG" ]; then
+            python -m scripts.releases.handoff stage --commit-build "$SYNAPSE_BUILD_COMMIT" \
               --commit "$RELEASE_COMMIT" \
               --name windows-universal --root apps/desktop/release --include '*.msixbundle'
           else
@@ -2045,12 +2045,12 @@ jobs:
             # per-arch bundles' uap13:AutoUpdate facts ride the handoff, bound to their digests.
             # A commit claim feeds no channel, and a claimed payload older than the recorder has
             # none to run (this checkout is the payload): both stage no verdict.
-            if [ -z "$HERMES_BUILD_COMMIT" ] && [ -f scripts/bundles/msix_autoupdate.py ]; then
+            if [ -z "$SYNAPSE_BUILD_COMMIT" ] && [ -f scripts/bundles/msix_autoupdate.py ]; then
               python -m scripts.bundles.msix_autoupdate record --release-dir apps/desktop/release
             fi
             includes=(--include '*.msixbundle')
             if [ -f apps/desktop/release/windows-autoupdate.json ]; then includes+=(--include windows-autoupdate.json); fi
-            python -m scripts.releases.handoff stage --tag "${HERMES_ARCHIVE_TAG:-$HERMES_PAYLOAD_TAG}" --commit "$RELEASE_COMMIT" \
+            python -m scripts.releases.handoff stage --tag "${SYNAPSE_ARCHIVE_TAG:-$SYNAPSE_PAYLOAD_TAG}" --commit "$RELEASE_COMMIT" \
               --name windows-universal --root apps/desktop/release "${includes[@]}"
           fi
 
@@ -2146,12 +2146,12 @@ jobs:
     cache-mode: write
     timeout-minutes: 90
     env:
-      HERMES_PAYLOAD_TAG: ${{ inputs.tag }}
+      SYNAPSE_PAYLOAD_TAG: ${{ inputs.tag }}
       # Archive ref for the termux handoff: attempt ref for stable phases.
-      HERMES_ARCHIVE_TAG: ${{ needs.validate.outputs.archive-tag }}
+      SYNAPSE_ARCHIVE_TAG: ${{ needs.validate.outputs.archive-tag }}
       # The commit identity: a tagless commit build's, or a commit claim's in the candidate phase.
-      HERMES_BUILD_COMMIT: ${{ (inputs.build_commit != '' && needs.validate.outputs.channel-build == '' && needs.validate.outputs.sha) || (inputs.release-phase == 'candidate' && startsWith(inputs.tag, 'commit.') && needs.validate.outputs.sha) || '' }}
-      HERMES_RELEASE_COMMIT: ${{ inputs.release-phase != '' && needs.validate.outputs.sha || '' }}
+      SYNAPSE_BUILD_COMMIT: ${{ (inputs.build_commit != '' && needs.validate.outputs.channel-build == '' && needs.validate.outputs.sha) || (inputs.release-phase == 'candidate' && startsWith(inputs.tag, 'commit.') && needs.validate.outputs.sha) || '' }}
+      SYNAPSE_RELEASE_COMMIT: ${{ inputs.release-phase != '' && needs.validate.outputs.sha || '' }}
       LEGACY_COMMIT_BUILD: ${{ needs.validate.outputs.legacy-commit-build }}
       # termux_build.sh gates on `gh release view <tag>` (refuse to build
       # before the release exists); gh needs GH_TOKEN or it errors out and
@@ -2203,7 +2203,7 @@ jobs:
 
       - name: Preserve and retrieve pinned inputs
         shell: bash
-        run: python -m scripts.ci.archive_inputs --target linux-arm64-bionic --payload termux-build/payload --store "$HERMES_RUNTIME_DIR"
+        run: python -m scripts.ci.archive_inputs --target linux-arm64-bionic --payload termux-build/payload --store "$SYNAPSE_RUNTIME_DIR"
 
       - name: Build the Termux payload, wheelhouse, and .deb
         uses: ./.build/termux-action/.github/actions/build-termux-deb
@@ -2269,7 +2269,7 @@ jobs:
           # the same version must never reuse a pool key.
           python3 scripts/termux/stage_apt_repo.py \
             --pool termux-build/deb --out termux-build/apt \
-            --suite "hermes-$CHANNEL" --pool-subdir "$RELEASE_CLAIM_TAG" \
+            --suite "synapse-$CHANNEL" --pool-subdir "$RELEASE_CLAIM_TAG" \
             --gpg-key-file "$RUNNER_TEMP/termux-apt-gpg.asc"
 
           debs=(termux-build/deb/*.deb)
@@ -2280,7 +2280,7 @@ jobs:
             -v "$PWD/termux-build/apt:/apt:ro" \
             -v "$PWD/scripts/termux/check_apt.sh:/tmp/check-apt.sh:ro" \
             -v "$PWD/scripts/termux/validate_installed.py:/tmp/validate_installed.py:ro" \
-            "termux/termux-docker@$digest" bash /tmp/check-apt.sh "hermes-$CHANNEL" "$version"
+            "termux/termux-docker@$digest" bash /tmp/check-apt.sh "synapse-$CHANNEL" "$version"
           if [ -n "$PREVIOUS_TAG" ]; then
             previous=(termux-build/previous/deb/*.deb)
             test "${#previous[@]}" -eq 1
@@ -2289,13 +2289,13 @@ jobs:
               -v "$PWD/${previous[0]}:/previous.deb:ro" \
               -v "$PWD/scripts/termux/check_apt.sh:/tmp/check-apt.sh:ro" \
               -v "$PWD/scripts/termux/validate_installed.py:/tmp/validate_installed.py:ro" \
-              "termux/termux-docker@$digest" bash /tmp/check-apt.sh "hermes-$CHANNEL" "$version"
+              "termux/termux-docker@$digest" bash /tmp/check-apt.sh "synapse-$CHANNEL" "$version"
           fi
 
           python -m scripts.bundles.release_artifacts record --platform termux --arch aarch64 \
-            --root termux-build --tag "$HERMES_PAYLOAD_TAG" --commit "$RELEASE_COMMIT" \
+            --root termux-build --tag "$SYNAPSE_PAYLOAD_TAG" --commit "$RELEASE_COMMIT" \
             --out termux-build/metadata-termux-aarch64.json
-          python -m scripts.releases.handoff stage --tag "${HERMES_ARCHIVE_TAG:-$HERMES_PAYLOAD_TAG}" --commit "$RELEASE_COMMIT" \
+          python -m scripts.releases.handoff stage --tag "${SYNAPSE_ARCHIVE_TAG:-$SYNAPSE_PAYLOAD_TAG}" --commit "$RELEASE_COMMIT" \
             --name termux --root termux-build --include 'deb/*.deb' --include 'apt/**/*' --include 'metadata-*.json'
 
   termux-deb-commit:
@@ -2320,10 +2320,10 @@ jobs:
     outputs:
       commit-artifact-id: ${{ steps.commit_artifact.outputs.artifact-id }}
     env:
-      HERMES_PAYLOAD_TAG: ${{ inputs.tag }}
-      HERMES_ARCHIVE_TAG: ${{ needs.validate.outputs.archive-tag }}
-      HERMES_BUILD_COMMIT: ${{ (inputs.build_commit != '' && needs.validate.outputs.channel-build == '' && needs.validate.outputs.sha) || (inputs.release-phase == 'candidate' && startsWith(inputs.tag, 'commit.') && needs.validate.outputs.sha) || '' }}
-      HERMES_RELEASE_COMMIT: ${{ inputs.release-phase != '' && needs.validate.outputs.sha || '' }}
+      SYNAPSE_PAYLOAD_TAG: ${{ inputs.tag }}
+      SYNAPSE_ARCHIVE_TAG: ${{ needs.validate.outputs.archive-tag }}
+      SYNAPSE_BUILD_COMMIT: ${{ (inputs.build_commit != '' && needs.validate.outputs.channel-build == '' && needs.validate.outputs.sha) || (inputs.release-phase == 'candidate' && startsWith(inputs.tag, 'commit.') && needs.validate.outputs.sha) || '' }}
+      SYNAPSE_RELEASE_COMMIT: ${{ inputs.release-phase != '' && needs.validate.outputs.sha || '' }}
       LEGACY_COMMIT_BUILD: ${{ needs.validate.outputs.legacy-commit-build }}
       CLOUDFLARE_R2_BUCKET: ${{ vars.CLOUDFLARE_R2_BUCKET }}
       CLOUDFLARE_R2_PUBLIC_URL: ${{ vars.CLOUDFLARE_R2_PUBLIC_URL }}
@@ -2373,7 +2373,7 @@ jobs:
           CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ secrets.CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
         run: |
           root="$GITHUB_WORKSPACE/termux-build"
-          python -m scripts.releases.handoff stage --commit-build "$HERMES_BUILD_COMMIT" \
+          python -m scripts.releases.handoff stage --commit-build "$SYNAPSE_BUILD_COMMIT" \
             --name termux --root "$root" --include 'deb/*.deb'
 
       - name: Upload commit claim artifacts for staging
@@ -2456,7 +2456,7 @@ jobs:
           filter: blob:none
       - name: Render the full expected-binary matrix
         env:
-          HERMES_BUNDLE_ENV_JSON: ${{ inputs.bundle_env }}
+          SYNAPSE_BUNDLE_ENV_JSON: ${{ inputs.bundle_env }}
           CLOUDFLARE_R2_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_R2_ACCOUNT_ID }}
           CLOUDFLARE_R2_ACCESS_KEY_ID: ${{ secrets.CLOUDFLARE_R2_ACCESS_KEY_ID }}
           CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ secrets.CLOUDFLARE_R2_SECRET_ACCESS_KEY }}

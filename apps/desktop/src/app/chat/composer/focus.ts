@@ -68,16 +68,16 @@ interface FilePasteDetail {
   surfaceId: string
 }
 
-const FOCUS_EVENT = 'hermes:composer-focus'
-const FILE_PASTE_EVENT = 'hermes:composer-file-paste'
-const INSERT_EVENT = 'hermes:composer-insert'
-const INSERT_REPLY_EVENT = 'hermes:composer-insert-reply'
-const ATTACH_IMAGES_EVENT = 'hermes:composer-attach-images'
-const INSERT_REFS_EVENT = 'hermes:composer-insert-refs'
-const SUBMIT_EVENT = 'hermes:composer-submit'
-const VOICE_TOGGLE_EVENT = 'hermes:composer-voice-toggle'
-const DICTATION_EVENT = 'hermes:composer-dictation'
-const MODEL_MENU_EVENT = 'hermes:composer-model-menu'
+const FOCUS_EVENT = 'synapse:composer-focus'
+const FILE_PASTE_EVENT = 'synapse:composer-file-paste'
+const INSERT_EVENT = 'synapse:composer-insert'
+const INSERT_REPLY_EVENT = 'synapse:composer-insert-reply'
+const ATTACH_IMAGES_EVENT = 'synapse:composer-attach-images'
+const INSERT_REFS_EVENT = 'synapse:composer-insert-refs'
+const SUBMIT_EVENT = 'synapse:composer-submit'
+const VOICE_TOGGLE_EVENT = 'synapse:composer-voice-toggle'
+const DICTATION_EVENT = 'synapse:composer-dictation'
+const MODEL_MENU_EVENT = 'synapse:composer-model-menu'
 
 /** Inline edit composer root — mounted only while a user bubble is being edited. */
 export const EDIT_COMPOSER_ROOT = '[data-slot="aui_edit-composer-root"]'
@@ -581,9 +581,9 @@ interface DraftReplyDetail {
   token: number
 }
 
-const GET_DRAFT_EVENT = 'hermes:composer-get-draft'
-const SET_DRAFT_EVENT = 'hermes:composer-set-draft'
-const DRAFT_REPLY_EVENT = 'hermes:composer-draft-reply'
+const GET_DRAFT_EVENT = 'synapse:composer-get-draft'
+const SET_DRAFT_EVENT = 'synapse:composer-set-draft'
+const DRAFT_REPLY_EVENT = 'synapse:composer-draft-reply'
 const DRAFT_REPLY_TIMEOUT_MS = 50
 
 let draftToken = 0

@@ -1,4 +1,4 @@
-import type { ModelOptionsResult } from '@hermes/shared'
+import type { ModelOptionsResult } from '@synapse/shared'
 
 import type {
   AnalyticsResponse,
@@ -7,9 +7,9 @@ import type {
   ModelAssignmentRequest,
   ModelAssignmentResponse,
   ModelInfoResponse
-} from '@/types/hermes'
+} from '@/types/synapse'
 
-import { capabilityScoped, hermesApi, type ProfileScope, profileScoped, STARTUP_REQUEST_TIMEOUT_MS } from './client'
+import { capabilityScoped, synapseApi, type ProfileScope, profileScoped, STARTUP_REQUEST_TIMEOUT_MS } from './client'
 
 // /api/model/info resolves the live context window, which probes the configured
 // provider's /models endpoint. An unreachable provider must not hold the Model
@@ -19,7 +19,7 @@ import { capabilityScoped, hermesApi, type ProfileScope, profileScoped, STARTUP_
 const MODEL_INFO_REQUEST_TIMEOUT_MS = 10_000
 
 export function getGlobalModelInfo(profile?: ProfileScope): Promise<ModelInfoResponse> {
-  return hermesApi<ModelInfoResponse>({
+  return synapseApi<ModelInfoResponse>({
     ...capabilityScoped(profile),
     path: '/api/model/info',
     timeoutMs: MODEL_INFO_REQUEST_TIMEOUT_MS
@@ -27,7 +27,7 @@ export function getGlobalModelInfo(profile?: ProfileScope): Promise<ModelInfoRes
 }
 
 export function getUsageAnalytics(days = 30, profile?: ProfileScope): Promise<AnalyticsResponse> {
-  return window.hermesDesktop.api<AnalyticsResponse>({
+  return window.synapseDesktop.api<AnalyticsResponse>({
     ...capabilityScoped(profile),
     path: `/api/analytics/usage?days=${Math.max(1, Math.floor(days))}`
   })
@@ -60,7 +60,7 @@ export function getGlobalModelOptions(
     params.set('explicit_only', '1')
   }
 
-  return window.hermesDesktop.api<ModelOptionsResult>({
+  return window.synapseDesktop.api<ModelOptionsResult>({
     ...capabilityScoped(profile),
     path: params.size > 0 ? `/api/model/options?${params.toString()}` : '/api/model/options',
     timeoutMs: STARTUP_REQUEST_TIMEOUT_MS
@@ -75,10 +75,10 @@ export interface RecommendedDefaultModel {
 }
 
 // Recommended default model for a freshly-authenticated provider. Mirrors the
-// curation `hermes model` does — for Nous it honors the free/paid tier so a
+// curation `synapse model` does — for Nous it honors the free/paid tier so a
 // free user gets a free model instead of a paid default.
 export function getRecommendedDefaultModel(provider: string, profile?: ProfileScope): Promise<RecommendedDefaultModel> {
-  return window.hermesDesktop.api<RecommendedDefaultModel>({
+  return window.synapseDesktop.api<RecommendedDefaultModel>({
     ...capabilityScoped(profile),
     path: `/api/model/recommended-default?provider=${encodeURIComponent(provider)}`
   })
@@ -88,7 +88,7 @@ export function setGlobalModel(
   provider: string,
   model: string
 ): Promise<{ ok: boolean; provider: string; model: string }> {
-  return hermesApi<{ ok: boolean; provider: string; model: string }>({
+  return synapseApi<{ ok: boolean; provider: string; model: string }>({
     ...profileScoped(),
     path: '/api/model/set',
     method: 'POST',
@@ -101,14 +101,14 @@ export function setGlobalModel(
 }
 
 export function getAuxiliaryModels(profile?: ProfileScope): Promise<AuxiliaryModelsResponse> {
-  return hermesApi<AuxiliaryModelsResponse>({
+  return synapseApi<AuxiliaryModelsResponse>({
     ...capabilityScoped(profile),
     path: '/api/model/auxiliary'
   })
 }
 
 export function getMoaModels(profile?: ProfileScope): Promise<MoaConfigResponse> {
-  return hermesApi<MoaConfigResponse>({
+  return synapseApi<MoaConfigResponse>({
     ...capabilityScoped(profile),
     path: '/api/model/moa'
   })
@@ -118,7 +118,7 @@ export function saveMoaModels(
   body: MoaConfigResponse,
   profile?: ProfileScope
 ): Promise<MoaConfigResponse & { ok: boolean }> {
-  return hermesApi<MoaConfigResponse & { ok: boolean }>({
+  return synapseApi<MoaConfigResponse & { ok: boolean }>({
     ...capabilityScoped(profile),
     path: '/api/model/moa',
     method: 'PUT',
@@ -130,7 +130,7 @@ export function setModelAssignment(
   body: ModelAssignmentRequest,
   profile?: ProfileScope
 ): Promise<ModelAssignmentResponse> {
-  return window.hermesDesktop.api<ModelAssignmentResponse>({
+  return window.synapseDesktop.api<ModelAssignmentResponse>({
     ...capabilityScoped(profile),
     path: '/api/model/set',
     method: 'POST',

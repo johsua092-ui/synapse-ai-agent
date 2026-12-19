@@ -1,4 +1,4 @@
-import { DEFAULT_REASONING_EFFORT } from '@hermes/shared'
+import { DEFAULT_REASONING_EFFORT } from '@synapse/shared'
 import { useStore } from '@nanostores/react'
 import { useEffect } from 'react'
 

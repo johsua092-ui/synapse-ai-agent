@@ -19,8 +19,8 @@ const PLUGIN_ID = 'sheet-scale-probe'
 // The left sheet leaves a 56px strip of scrim to tap (`--portal-sheet-panel-max-width`).
 const LEFT_SCRIM_PX = 56
 
-function writeSheetPlugin(hermesHome: string): void {
-  const dir = path.join(hermesHome, 'desktop-plugins', PLUGIN_ID)
+function writeSheetPlugin(synapseHome: string): void {
+  const dir = path.join(synapseHome, 'desktop-plugins', PLUGIN_ID)
   fs.mkdirSync(dir, { recursive: true })
   fs.writeFileSync(
     path.join(dir, 'plugin.js'),
@@ -61,11 +61,11 @@ interface SheetGeometry {
 
 async function setUiScale(page: Page, percent: number): Promise<void> {
   const applied = await page.evaluate(async value => {
-    const zoom = (window as unknown as { hermesDesktop?: { zoom?: { setPercent?: (p: number) => void } } })
-      .hermesDesktop?.zoom
+    const zoom = (window as unknown as { synapseDesktop?: { zoom?: { setPercent?: (p: number) => void } } })
+      .synapseDesktop?.zoom
 
     if (typeof zoom?.setPercent !== 'function') {
-      throw new Error('window.hermesDesktop.zoom.setPercent is unavailable')
+      throw new Error('window.synapseDesktop.zoom.setPercent is unavailable')
     }
 
     zoom.setPercent(value)
@@ -87,7 +87,7 @@ async function openSheet(page: Page, side: 'left' | 'right'): Promise<SheetGeome
     .poll(
       async () => {
         await page.evaluate(paneId => {
-          window.dispatchEvent(new CustomEvent('hermes:pane-toggle-reveal', { detail: { id: paneId, mode: 'open' } }))
+          window.dispatchEvent(new CustomEvent('synapse:pane-toggle-reveal', { detail: { id: paneId, mode: 'open' } }))
         }, id)
 
         return sheet.isVisible()
@@ -136,9 +136,9 @@ test('plugin side sheets stay on screen under Webapp UI scale without shrinking 
   test.setTimeout(300_000)
 
   await withWebapp('webapp-plugin-sheets-ui-scale', async (sandbox, _provider, browser) => {
-    writeSheetPlugin(sandbox.hermesHome)
-    seedUiPreferences(sandbox.hermesHome, {
-      'hermes.desktop.guidance.v1': JSON.stringify({
+    writeSheetPlugin(sandbox.synapseHome)
+    seedUiPreferences(sandbox.synapseHome, {
+      'synapse.desktop.guidance.v1': JSON.stringify({
         checkIn: 'dismissed',
         firstTimeSplash: 'seen',
         renameSplash: 'not_applicable',
@@ -157,7 +157,7 @@ test('plugin side sheets stay on screen under Webapp UI scale without shrinking 
         viewport: { height: viewport.height, width: viewport.width }
       })
       await context.addInitScript(() => {
-        localStorage.setItem('hermes:update-toast-snooze-until', String(Date.now() + 86_400_000))
+        localStorage.setItem('synapse:update-toast-snooze-until', String(Date.now() + 86_400_000))
       })
 
       const page = await context.newPage()

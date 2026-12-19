@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import pytest
 
-import hermes_cli.left_core_migration as lcm
+import synapse_cli.left_core_migration as lcm
 from gateway.config import GatewayConfig, platform_value
 from gateway.platform_registry import PlatformEntry, platform_registry
 

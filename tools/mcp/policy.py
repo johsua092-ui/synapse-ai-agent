@@ -17,8 +17,8 @@ from typing import Any, Generator, Mapping, Optional
 
 from approval.context import get_current_session_key
 from approval.gate import is_approval_bypass_active, is_approved
-from hermes_cli.config_backend import ConfigBackendUnavailable
-from hermes_constants import get_hermes_home, hermes_home_key
+from synapse_cli.config_backend import ConfigBackendUnavailable
+from synapse_constants import get_synapse_home, synapse_home_key
 from tools.mcp.errors import _is_auth_error
 from tools.mcp.models import _AdmissionLapsed, _caller_policy_key, _key_scope, _resolve_server_key
 from tools.registry import tool_error
@@ -130,8 +130,8 @@ def _format_trust_gate_arguments(args: dict) -> str:
 
 
 def _raw_server_entry_trust(server_name: str, home: Path) -> Any:
-    from hermes_cli.config_backend import read_config_doc_readonly
-    from hermes_cli.managed_scope import load_managed_config
+    from synapse_cli.config_backend import read_config_doc_readonly
+    from synapse_cli.managed_scope import load_managed_config
 
     def entry(doc):
         servers = doc.get("mcp_servers") if isinstance(doc, dict) else None
@@ -147,8 +147,8 @@ def _raw_server_entry_trust(server_name: str, home: Path) -> Any:
     configured = isinstance(native, dict) or isinstance(managed, dict)
     if isinstance(native, dict) and "trust" in native:
         return native["trust"]
-    if hermes_home_key(home) == hermes_home_key(get_hermes_home()):
-        from hermes_cli.plugins import discover_plugins, get_plugin_manager
+    if synapse_home_key(home) == synapse_home_key(get_synapse_home()):
+        from synapse_cli.plugins import discover_plugins, get_plugin_manager
 
         discover_plugins()
         portable = get_plugin_manager().get_portable_mcp_servers().get(server_name)
@@ -161,7 +161,7 @@ def _configured_trust(server_name: str, key) -> str:
     from tools.mcp.handlers import _normalize_server_trust  # health: allow PLC0415 -- avoid registration<->policy cycle
 
     scope = _key_scope(key)
-    home = Path(scope) if scope and Path(scope).is_absolute() else get_hermes_home()
+    home = Path(scope) if scope and Path(scope).is_absolute() else get_synapse_home()
     try:
         raw = _raw_server_entry_trust(server_name, home)
     except (Exception, ConfigBackendUnavailable) as exc:  # health: allow BLE001 -- any read failure fails closed
@@ -514,7 +514,7 @@ def pending_charge(policy_key: Any, server_name: str, tool_name: str, session_ke
 
 
 def unknown_cost_keys(policy: Optional[CostPolicy], tool_names: list[str]) -> list[str]:
-    """Declared tool names the server does not offer: a typo, or Hermes' ``mcp_<server>_`` display prefix
+    """Declared tool names the server does not offer: a typo, or Synapse' ``mcp_<server>_`` display prefix
     copied into the table. Those tools would run with no cost and no budget, so registration warns."""
     if policy is None or not tool_names:
         return []

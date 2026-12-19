@@ -27,7 +27,7 @@ def mod():
 
 
 def _catalog(tmp_path: Path, *repos: str) -> Path:
-    import hermes_yaml as yaml
+    import synapse_yaml as yaml
 
     cat = tmp_path / "plugin-catalog"
     cat.mkdir()
@@ -124,7 +124,7 @@ def test_a_mirror_outage_keeps_the_docs_copy_of_the_counts(mod, tmp_path, monkey
     published = {"fetched_at": "2026-12-16T06:00:00+00:00", "stars": {"a/one": 7}}
 
     def http_json(url, headers, timeout=15.0):
-        if "hermes-assets" in url:
+        if "synapse-assets" in url:
             raise urllib.error.URLError("mirror down")
         return published
     monkeypatch.setattr(mod, "_http_json", http_json)

@@ -116,11 +116,11 @@ async function runScheduledBuild(f, { env, run, dmgBehavior = 'emit', includeZip
 
 test('single-pass notarization activates only for canary DMG builds without a channel request', () => {
   const dmgAndZip = [{ name: 'dmg' }, { name: 'zip' }]
-  expect(isSinglePassNotarize({ HERMES_PAYLOAD_TAG: CANARY_TAG }, dmgAndZip)).toBe(true)
-  expect(isSinglePassNotarize({ HERMES_PAYLOAD_TAG: CANARY_TAG, _HERMES_CHANNEL_REQUEST_JSON: '{}' }, dmgAndZip)).toBe(false)
-  expect(isSinglePassNotarize({ HERMES_PAYLOAD_TAG: CANARY_TAG }, [{ name: 'zip' }])).toBe(false)
-  expect(isSinglePassNotarize({ HERMES_PAYLOAD_TAG: 'v1.0.0' }, dmgAndZip)).toBe(false)
-  expect(isSinglePassNotarize({ HERMES_PAYLOAD_TAG: 'rc.1-v1.0.0' }, dmgAndZip)).toBe(false)
+  expect(isSinglePassNotarize({ SYNAPSE_PAYLOAD_TAG: CANARY_TAG }, dmgAndZip)).toBe(true)
+  expect(isSinglePassNotarize({ SYNAPSE_PAYLOAD_TAG: CANARY_TAG, _SYNAPSE_CHANNEL_REQUEST_JSON: '{}' }, dmgAndZip)).toBe(false)
+  expect(isSinglePassNotarize({ SYNAPSE_PAYLOAD_TAG: CANARY_TAG }, [{ name: 'zip' }])).toBe(false)
+  expect(isSinglePassNotarize({ SYNAPSE_PAYLOAD_TAG: 'v1.0.0' }, dmgAndZip)).toBe(false)
+  expect(isSinglePassNotarize({ SYNAPSE_PAYLOAD_TAG: 'rc.1-v1.0.0' }, dmgAndZip)).toBe(false)
   expect(isSinglePassNotarize({}, dmgAndZip)).toBe(false)
 })
 
@@ -130,7 +130,7 @@ test('real electron-builder scheduling holds macOS zip until single-pass DMG not
   const appPath = path.join(f.outDir, 'mac-arm64', `${f.packager.appInfo.productFilename}.app`)
   const ticketFile = path.join(appPath, 'Contents', 'CodeResources')
 
-  const env = { ...f.signedEnv, HERMES_PAYLOAD_TAG: CANARY_TAG }
+  const env = { ...f.signedEnv, SYNAPSE_PAYLOAD_TAG: CANARY_TAG }
   const calls = []
   const run = vi.fn(async (command, args) => {
     calls.push(`${command} ${args.join(' ')}`)
@@ -164,7 +164,7 @@ test('real electron-builder scheduling holds macOS zip until single-pass DMG not
 test('real electron-builder scheduling fails promptly without deadlocking zip when DMG fails before artifactBuildCompleted', async () => {
   const f = await createBuilderFixture(roots)
   await signAppWith(f)
-  const env = { ...f.signedEnv, HERMES_PAYLOAD_TAG: CANARY_TAG }
+  const env = { ...f.signedEnv, SYNAPSE_PAYLOAD_TAG: CANARY_TAG }
 
   await expect(
     runScheduledBuild(f, { env, run: vi.fn(), dmgBehavior: 'throw-before-complete' })
@@ -174,7 +174,7 @@ test('real electron-builder scheduling fails promptly without deadlocking zip wh
 test('real electron-builder scheduling fails promptly without deadlocking zip when DMG returns early without artifactBuildCompleted', async () => {
   const f = await createBuilderFixture(roots)
   await signAppWith(f)
-  const env = { ...f.signedEnv, HERMES_PAYLOAD_TAG: CANARY_TAG }
+  const env = { ...f.signedEnv, SYNAPSE_PAYLOAD_TAG: CANARY_TAG }
 
   await expect(
     runScheduledBuild(f, { env, run: vi.fn(), dmgBehavior: 'return-early' })
@@ -184,7 +184,7 @@ test('real electron-builder scheduling fails promptly without deadlocking zip wh
 test('real electron-builder scheduling fails on a canary DMG-only build when DMG returns early without artifactBuildCompleted', async () => {
   const f = await createBuilderFixture(roots)
   await signAppWith(f)
-  const env = { ...f.signedEnv, HERMES_PAYLOAD_TAG: CANARY_TAG }
+  const env = { ...f.signedEnv, SYNAPSE_PAYLOAD_TAG: CANARY_TAG }
 
   await expect(
     runScheduledBuild(f, { env, run: vi.fn(), dmgBehavior: 'return-early', includeZip: false })
@@ -194,7 +194,7 @@ test('real electron-builder scheduling fails on a canary DMG-only build when DMG
 test('real electron-builder scheduling propagates DMG notarization failures to waiting zip without deadlocking', async () => {
   const f = await createBuilderFixture(roots)
   await signAppWith(f)
-  const env = { ...f.signedEnv, HERMES_PAYLOAD_TAG: CANARY_TAG }
+  const env = { ...f.signedEnv, SYNAPSE_PAYLOAD_TAG: CANARY_TAG }
   const failingRun = vi.fn(async (command, args) => {
     if (command === 'xcrun' && args[0] === 'notarytool' && args[1] === 'submit') {
       throw Object.assign(new Error('notary rejected'), { code: 1 })
@@ -213,7 +213,7 @@ test('canary single-pass rejects waiting zip target if cancellationToken cancels
   const appPath = path.join(appOutDir, `${f.packager.appInfo.productFilename}.app`)
   fs.mkdirSync(appPath, { recursive: true })
 
-  const env = { ...f.signedEnv, HERMES_PAYLOAD_TAG: CANARY_TAG }
+  const env = { ...f.signedEnv, SYNAPSE_PAYLOAD_TAG: CANARY_TAG }
   await notarize(
     {
       electronPlatformName: 'darwin',
@@ -226,7 +226,7 @@ test('canary single-pass rejects waiting zip target if cancellationToken cancels
   )
 
   const zipHold = waitForAppStaple(
-    { targetPresentableName: 'macOS zip', file: path.join(f.outDir, 'HermesBundled-mac-arm64.zip') },
+    { targetPresentableName: 'macOS zip', file: path.join(f.outDir, 'SynapseBundled-mac-arm64.zip') },
     { log: vi.fn() }
   )
   f.info.cancellationToken.cancel()

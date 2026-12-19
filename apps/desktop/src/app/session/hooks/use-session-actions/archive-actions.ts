@@ -1,7 +1,7 @@
 import { useCallback } from 'react'
 
-import type { SessionInfo } from '@/hermes'
-import { setSessionArchived } from '@/hermes'
+import type { SessionInfo } from '@/synapse'
+import { setSessionArchived } from '@/synapse'
 import { translateNow, useI18n } from '@/i18n'
 import { forgetArchivedSession, rememberArchivedSession, undoArchiveEntry } from '@/store/archive-undo'
 import { currentGatewaySwitchToken, isCurrentGatewaySwitch } from '@/store/gateway-switch'

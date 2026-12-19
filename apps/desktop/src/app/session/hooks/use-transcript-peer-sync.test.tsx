@@ -2,13 +2,13 @@ import { act, cleanup, render } from '@testing-library/react'
 import { useRef } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type * as HermesModule from '@/hermes'
+import type * as SynapseModule from '@/synapse'
 import { textPart } from '@/lib/chat-messages'
 import { createClientSessionState } from '@/lib/chat-runtime'
 import { $sessionTiles, publishSessionState } from '@/store/session-states'
 
-vi.mock('@/hermes', async importOriginal => {
-  const actual = await importOriginal<typeof HermesModule>()
+vi.mock('@/synapse', async importOriginal => {
+  const actual = await importOriginal<typeof SynapseModule>()
 
   return {
     ...actual,
@@ -84,7 +84,7 @@ describe('useTranscriptPeerSync (#65047)', () => {
 
     publishSessionState(RUNTIME, local)
 
-    const { getLatestSessionMessages } = await import('@/hermes')
+    const { getLatestSessionMessages } = await import('@/synapse')
     vi.mocked(getLatestSessionMessages).mockClear()
     vi.mocked(getLatestSessionMessages).mockResolvedValue({
       session_id: STORED,
@@ -123,7 +123,7 @@ describe('useTranscriptPeerSync (#65047)', () => {
       render(<Harness />)
     })
 
-    const peer = new FakeBroadcastChannel('hermes:transcript')
+    const peer = new FakeBroadcastChannel('synapse:transcript')
 
     await act(async () => {
       peer.postMessage({ messageCount: 4, sessionId: STORED })
@@ -144,7 +144,7 @@ describe('useTranscriptPeerSync (#65047)', () => {
   })
 
   it('ignores a peer ping for a session this window is not viewing', async () => {
-    const { getLatestSessionMessages } = await import('@/hermes')
+    const { getLatestSessionMessages } = await import('@/synapse')
     vi.mocked(getLatestSessionMessages).mockClear()
     const { useTranscriptPeerSync } = await import('./use-transcript-peer-sync')
 
@@ -167,7 +167,7 @@ describe('useTranscriptPeerSync (#65047)', () => {
       render(<Harness />)
     })
 
-    const peer = new FakeBroadcastChannel('hermes:transcript')
+    const peer = new FakeBroadcastChannel('synapse:transcript')
 
     await act(async () => {
       peer.postMessage({ sessionId: 'some-other-chat', messageCount: 9 })
@@ -180,7 +180,7 @@ describe('useTranscriptPeerSync (#65047)', () => {
     const local = createClientSessionState(STORED, [{ id: 'u1', role: 'user', parts: [textPart('local')] }])
     publishSessionState(RUNTIME, local)
 
-    const { getLatestSessionMessages } = await import('@/hermes')
+    const { getLatestSessionMessages } = await import('@/synapse')
     vi.mocked(getLatestSessionMessages).mockClear()
     const { setConnection } = await import('@/store/session')
     setConnection({ connectionId: 'local', mode: 'remote', profile: 'default' } as never)
@@ -206,7 +206,7 @@ describe('useTranscriptPeerSync (#65047)', () => {
       render(<Harness />)
     })
 
-    const peer = new FakeBroadcastChannel('hermes:transcript')
+    const peer = new FakeBroadcastChannel('synapse:transcript')
 
     await act(async () => {
       peer.postMessage({ connectionId: 'mini', messageCount: 4, profile: 'research', sessionId: STORED })
@@ -226,7 +226,7 @@ describe('useTranscriptPeerSync (#65047)', () => {
     const local = createClientSessionState(STORED, [{ id: 'u1', role: 'user', parts: [textPart('mini-q')] }])
     publishSessionState(RUNTIME, local)
 
-    const { getLatestSessionMessages } = await import('@/hermes')
+    const { getLatestSessionMessages } = await import('@/synapse')
     vi.mocked(getLatestSessionMessages).mockClear()
     const { setConnection, setSessions } = await import('@/store/session')
     setConnection({ connectionId: 'local', mode: 'remote', profile: 'default' } as never)
@@ -254,7 +254,7 @@ describe('useTranscriptPeerSync (#65047)', () => {
         render(<Harness />)
       })
 
-      const peer = new FakeBroadcastChannel('hermes:transcript')
+      const peer = new FakeBroadcastChannel('synapse:transcript')
 
       await act(async () => {
         peer.postMessage({ connectionId: 'mini', messageCount: 4, profile: 'default', sessionId: STORED })
@@ -275,7 +275,7 @@ describe('useTranscriptPeerSync (#65047)', () => {
     const local = createClientSessionState(STORED, [{ id: 'u1', role: 'user', parts: [textPart('mini-q')] }])
     publishSessionState(RUNTIME, local)
 
-    const { getLatestSessionMessages } = await import('@/hermes')
+    const { getLatestSessionMessages } = await import('@/synapse')
     vi.mocked(getLatestSessionMessages).mockClear()
     const { setConnection, setSessions } = await import('@/store/session')
     const { clearAllSessionStates, recordSessionEventScope } = await import('@/store/session-states')
@@ -308,7 +308,7 @@ describe('useTranscriptPeerSync (#65047)', () => {
         render(<Harness />)
       })
 
-      const peer = new FakeBroadcastChannel('hermes:transcript')
+      const peer = new FakeBroadcastChannel('synapse:transcript')
 
       await act(async () => {
         peer.postMessage({ connectionId: 'local', messageCount: 4, profile: 'default', sessionId: STORED })
@@ -336,7 +336,7 @@ describe('useTranscriptPeerSync (#65047)', () => {
     const local = createClientSessionState(STORED, [{ id: 'u1', role: 'user', parts: [textPart('mini-unlisted')] }])
     publishSessionState(RUNTIME, local)
 
-    const { getLatestSessionMessages } = await import('@/hermes')
+    const { getLatestSessionMessages } = await import('@/synapse')
     vi.mocked(getLatestSessionMessages).mockClear()
     const { _resetSessionOwnerHintsForTests, setConnection, setSessionOwnerHint, setSessions } = await import(
       '@/store/session'
@@ -369,7 +369,7 @@ describe('useTranscriptPeerSync (#65047)', () => {
         render(<Harness />)
       })
 
-      const peer = new FakeBroadcastChannel('hermes:transcript')
+      const peer = new FakeBroadcastChannel('synapse:transcript')
 
       await act(async () => {
         peer.postMessage({ connectionId: 'local', messageCount: 4, profile: 'default', sessionId: STORED })

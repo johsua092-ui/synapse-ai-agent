@@ -4,7 +4,7 @@
  *
  * A synchronous `appendFileSync` on the Electron main thread freezes every
  * window's IPC for as long as the disk takes to accept the write — and the
- * hot paths (a failed `hermes:api` invoke, a renderer error toast) fire while
+ * hot paths (a failed `synapse:api` invoke, a renderer error toast) fire while
  * the disk is already full or thrashing, so the freeze becomes the incident
  * (#HADESK-916). Writes therefore go through `fs.promises` here, one in flight
  * at a time and coalesced behind a trailing timer; a full disk (`ENOSPC`) or

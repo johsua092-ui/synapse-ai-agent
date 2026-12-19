@@ -28,7 +28,7 @@ beforeEach(() => {
     ['files', { dock: { pane: 'workspace', pos: 'right' }, placement: 'right' }],
     ['review', { placement: 'right' }],
     ['terminal', { placement: 'bottom' }],
-    ['plugin-workspace:hermes-bots:screen:ops', { dock: { pane: 'portal-overview', pos: 'center' }, placement: 'right' }]
+    ['plugin-workspace:synapse-bots:screen:ops', { dock: { pane: 'portal-overview', pos: 'center' }, placement: 'right' }]
   ] as const) {
     disposers.push(registry.register({ area: 'panes', data, id, render: () => null, title: id }))
   }
@@ -81,7 +81,7 @@ describe('adoptMissingPanes keeps non-left panes out of sessions', () => {
       split('row', [
         group(['sessions'], { id: 'grp-sessions' }),
         group(['workspace'], { id: 'grp-main' }),
-        group(['portal-overview', 'plugin-workspace:hermes-bots:screen:ops'], { id: 'grp-overview' })
+        group(['portal-overview', 'plugin-workspace:synapse-bots:screen:ops'], { id: 'grp-overview' })
       ])
     )
 
@@ -91,7 +91,7 @@ describe('adoptMissingPanes keeps non-left panes out of sessions', () => {
     expect(findGroupOfPane(tree, 'sessions')?.panes).toEqual(['sessions'])
     const overviewGroup = findGroupOfPane(tree, 'portal-overview')!
     expect(overviewGroup.id).not.toBe(findGroupOfPane(tree, 'sessions')?.id)
-    expect(findGroupOfPane(tree, 'plugin-workspace:hermes-bots:screen:ops')?.id).toBe(overviewGroup.id)
+    expect(findGroupOfPane(tree, 'plugin-workspace:synapse-bots:screen:ops')?.id).toBe(overviewGroup.id)
   })
 
   it('does not pull portal-overview into sessions when a preset stacks files with sessions', () => {
@@ -128,7 +128,7 @@ describe('adoptMissingPanes keeps non-left panes out of sessions', () => {
       registry.register({
         area: 'panes',
         data: { dock: { pane: 'files', pos: 'center' }, placement: 'right' },
-        id: 'plugin-workspace:hermes-bots:screen:docked-to-files',
+        id: 'plugin-workspace:synapse-bots:screen:docked-to-files',
         render: () => null,
         title: 'Docked to files'
       })
@@ -145,7 +145,7 @@ describe('adoptMissingPanes keeps non-left panes out of sessions', () => {
     const tree = $layoutTree.get()!
     const sessionsId = findGroupOfPane(tree, 'sessions')?.id
     expect(findGroupOfPane(tree, 'sessions')?.panes).toEqual(['sessions', 'files', 'bots'])
-    expect(findGroupOfPane(tree, 'plugin-workspace:hermes-bots:screen:docked-to-files')?.id).not.toBe(sessionsId)
+    expect(findGroupOfPane(tree, 'plugin-workspace:synapse-bots:screen:docked-to-files')?.id).not.toBe(sessionsId)
     expect(findGroupOfPane(tree, 'review')?.id).not.toBe(sessionsId)
     expect(findGroupOfPane(tree, 'portal-overview')?.id).not.toBe(sessionsId)
   })

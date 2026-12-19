@@ -1,6 +1,6 @@
 """``prompt.history.list`` / ``prompt.history.add``: the profile's typed-prompt history for Desktop.
 
-The classic CLI and the TUI keep every prompt the owner typed in ``<profile home>/.hermes_history``
+The classic CLI and the TUI keep every prompt the owner typed in ``<profile home>/.synapse_history``
 (prompt_toolkit's ``FileHistory`` format) and ghost-complete new input from it. Desktop reads and
 appends the same file through the owner, so a prompt typed on any surface completes on every other.
 Only the machine owner reads it: it spans every chat, so a peer or bot principal never does.
@@ -27,10 +27,10 @@ def _history_file(connection, params) -> Path:
     from gateway.session_tui_ops import _profile_home
     home = _profile_home(authority)
     if params.get('profile'):
-        from hermes_cli.profiles import profile_matches_home
+        from synapse_cli.profiles import profile_matches_home
         if not profile_matches_home(params['profile'], home):
             raise AuthorityRefusal('profile_mismatch')
-    return home / '.hermes_history'
+    return home / '.synapse_history'
 
 
 def _carries_credential(text: str) -> bool:

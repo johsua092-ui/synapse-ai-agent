@@ -1,4 +1,4 @@
-import type { ConnectionState } from '@hermes/shared'
+import type { ConnectionState } from '@synapse/shared'
 
 import type { DesktopAgentRoster, DesktopRegistryConnection } from '@/global'
 import { type MachineRowFacts, machineState, type MachineState } from '@/store/machine-status'
@@ -9,7 +9,7 @@ export type ConnectionStatus = 'offline' | 'online' | 'pending'
 interface ConnectionFacts {
   /** The connection this window is on: its own socket says how it is. */
   activeConnectionId: null | string
-  /** Its saved row's facts (`machineRowFacts`): a Hermes Cloud link, a real failure its dial met. */
+  /** Its saved row's facts (`machineRowFacts`): a Synapse Cloud link, a real failure its dial met. */
   row?: MachineRowFacts
   gatewayState: ConnectionState
   /** The fleet probe: every other saved connection's reachability and the agents it serves. */
@@ -26,7 +26,7 @@ const MACHINE_STATUS: Record<MachineState, ConnectionStatus> = {
 
 /**
  * The Machines page's badge, from the one machine status every surface reads (`machineState`): a
- * Hermes Cloud machine asleep or waiting on a Nous sign-in is CONNECTED here as in the sidebar and
+ * Synapse Cloud machine asleep or waiting on a Nous sign-in is CONNECTED here as in the sidebar and
  * its popover. Any other connection the probe has not reached yet, or that only dials when asked
  * (`connect-on-demand`, an undialed SSH box), has no known state, so it gets none rather than a
  * guessed OFFLINE; once this window holds a socket to it, that socket's state is known.

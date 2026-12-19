@@ -20,7 +20,7 @@ test('index filenames and explicit slugs retain their existing document URLs', (
 });
 
 test('Markdown links resolve relative paths, bare names, overrides and locale fallback', (t) => {
-  const root = mkdtempSync(join(tmpdir(), 'hermes-doc-links-'));
+  const root = mkdtempSync(join(tmpdir(), 'synapse-doc-links-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   for (const lang of ['en', 'zh-Hans']) mkdirSync(join(root, lang, 'guides'), { recursive: true });
   writeFileSync(join(root, 'en/guides/target.md'), '---\nslug: /guides/destination\n---\n# Target');
@@ -34,7 +34,7 @@ test('Markdown links resolve relative paths, bare names, overrides and locale fa
 });
 
 test('a trailing slash on an extensionless sibling link resolves like the bare form', (t) => {
-  const root = mkdtempSync(join(tmpdir(), 'hermes-doc-links-'));
+  const root = mkdtempSync(join(tmpdir(), 'synapse-doc-links-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   mkdirSync(join(root, 'en/user-guide/features'), { recursive: true });
   writeFileSync(join(root, 'en/user-guide/features/kanban.md'), '# Kanban');
@@ -46,7 +46,7 @@ test('a trailing slash on an extensionless sibling link resolves like the bare f
 });
 
 test('extensionless relative links resolve pages, fall back across locales and reject escapes', (t) => {
-  const root = mkdtempSync(join(tmpdir(), 'hermes-doc-links-'));
+  const root = mkdtempSync(join(tmpdir(), 'synapse-doc-links-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const en = join(root, 'en');
   const zh = join(root, 'zh-Hans');
@@ -81,7 +81,7 @@ test('extensionless relative links resolve pages, fall back across locales and r
 });
 
 test('absolute Markdown links resolve in-locale and reject escapes to existing outside files', (t) => {
-  const root = mkdtempSync(join(tmpdir(), 'hermes-doc-links-'));
+  const root = mkdtempSync(join(tmpdir(), 'synapse-doc-links-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   for (const lang of ['en', 'zh-Hans']) mkdirSync(join(root, lang, 'guides'), { recursive: true });
   writeFileSync(join(root, 'en', 'guides', 'target.md'), '---\nslug: /guides/destination\n---\n# Target');
@@ -94,7 +94,7 @@ test('absolute Markdown links resolve in-locale and reject escapes to existing o
 });
 
 test('a bare .. target cannot reach the content root above the locale', (t) => {
-  const root = mkdtempSync(join(tmpdir(), 'hermes-doc-links-'));
+  const root = mkdtempSync(join(tmpdir(), 'synapse-doc-links-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   for (const lang of ['en', 'zh-Hans']) mkdirSync(join(root, lang), { recursive: true });
   writeFileSync(join(root, 'index.md'), '# Content root above the locales');
@@ -104,7 +104,7 @@ test('a bare .. target cannot reach the content root above the locale', (t) => {
 });
 
 test('link paths with a null byte or malformed percent-encoding fail with clear errors', (t) => {
-  const root = mkdtempSync(join(tmpdir(), 'hermes-doc-links-'));
+  const root = mkdtempSync(join(tmpdir(), 'synapse-doc-links-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   mkdirSync(join(root, 'zh-Hans', 'guides'), { recursive: true });
   const source = join(root, 'zh-Hans', 'guides', 'start.md');
