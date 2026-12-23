@@ -24,7 +24,7 @@ def channel_request(commit: str, sequence: int = 65536) -> dict:
             "appId": f"com.nousresearch.synapse-channel-{token}",
             "appNamePascal": f"SynapseChannel{token}", "artifactNamePascal": "SynapseBundled",
             "cliName": "synapse-unregistered-preview", "windowsExecutableName": "synapse-unregistered-preview",
-            "msixAppIdWithOrg": f"NousResearch.SynapseChannel{token}",
+            "msixAppIdWithOrg": f"Joshresesrch.SynapseChannel{token}",
         },
         "bundleEnv": {"SYNAPSE_PREVIEW_FULL_CONNECTORS": "1", "SYNAPSE_HOME": None},
         "publicBase": "https://builds.example.test",

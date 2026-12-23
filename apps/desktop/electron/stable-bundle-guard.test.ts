@@ -74,7 +74,7 @@ describe('isStableBundledStamp and isStableBundledDesktop', () => {
           buildId: 'b1',
           channel: 'pr-123',
           sequence: 1,
-          repository: 'NousResearch/synapse-agent',
+          repository: 'Joshresesrch/synapse-agent',
           commit: 'abc1234',
           sourceVersion: '0.25.0',
           version: '0.25.0-pr.1',
@@ -87,7 +87,7 @@ describe('isStableBundledStamp and isStableBundledDesktop', () => {
             artifactNamePascal: 'SynapseBundledPR123',
             cliName: 'synapse-pr123',
             windowsExecutableName: 'SynapseAgentPR123.exe',
-            msixAppIdWithOrg: 'NousResearch.SynapseAgentPR123'
+            msixAppIdWithOrg: 'Joshresesrch.SynapseAgentPR123'
           },
           bundleEnv: {},
           publicBase: 'https://downloads.example.com'

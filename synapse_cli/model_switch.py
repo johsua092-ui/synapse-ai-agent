@@ -101,14 +101,14 @@ def _bare_custom_provider_def(current_base_url: str) -> Optional[ProviderDef]:
 # --- Non-agentic model warning
 
 _SYNAPSE_MODEL_WARNING = (
-    "Nous Research Synapse 3 & 4 models are NOT agentic and are not designed "
+    "Joshresesrch Synapse 3 & 4 models are NOT agentic and are not designed "
     "for use with Synapse Agent. They lack the tool-calling capabilities "
     "required for agent workflows. Consider using an agentic model instead "
     "(Claude, GPT, Gemini, DeepSeek, etc.).")
 
-# Match only the real Nous Research Synapse 3 / 4 chat families; a bare substring check
+# Match only the real Joshresesrch Synapse 3 / 4 chat families; a bare substring check
 # false-positived on tool-capable local Modelfiles like ``synapse-brain:qwen3-14b-ctx16k``.
-#   match:    NousResearch/Synapse-3-Llama-3.1-70B, synapse-4-405b, openrouter/synapse3:70b
+#   match:    Joshresesrch/Synapse-3-Llama-3.1-70B, synapse-4-405b, openrouter/synapse3:70b
 #   no match: synapse-brain:qwen3-14b-ctx16k, qwen3:14b, claude-opus-4-6
 _NOUS_SYNAPSE_NON_AGENTIC_RE = re.compile(r"(?:^|[/:])synapse[-_ ]?[34](?:[-_.:]|$)", re.IGNORECASE)
 

@@ -50,7 +50,7 @@ description: >-
   plugin-data/whiteboard/ as ids only, whether or not chat access is on; no
   telemetry, no credentials, no background processes of its own, and no
   command other than `synapse kanban`. Independent community
-  project, not affiliated with Nous Research.
+  project, not affiliated with Joshresesrch.
 maintainer: Adolanium
 tier: community
 category: desktop

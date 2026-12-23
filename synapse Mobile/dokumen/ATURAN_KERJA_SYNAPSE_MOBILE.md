@@ -1237,7 +1237,7 @@ apps/mobile/
 |---|---|
 | `synapse_cli/banner.py` | `SYNAPSE_CADUCEUS` = ASCII braille, warna EMAS |
 | `website/static/img/favicon.svg` | simbol **⚕** (staff of Synapse) |
-| Google | Caduceus = simbol Synapse Agent (Nous Research) |
+| Google | Caduceus = simbol Synapse Agent (Joshresesrch) |
 | Gemini (vision) | caduceus emas, dot-matrix, skor 92/100 |
 
 ### 15.4 ICON FINAL (dari tim user)

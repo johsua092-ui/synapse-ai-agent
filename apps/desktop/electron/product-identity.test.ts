@@ -302,8 +302,8 @@ test('commit builds cannot claim the official Store package; a canary builds one
   assert.equal(canary.store, true)
   assert.equal(canary.channel, null)
   assert.match(canary.displayName, /Canary$/)
-  assert.equal(canary.storeMsix?.identityName, 'NousResearchInc.SynapseAgentCanary')
-  assert.notEqual(canary.storeMsix?.identityName, 'NousResearchInc.SynapseAgent')
+  assert.equal(canary.storeMsix?.identityName, 'JoshresesrchInc.SynapseAgentCanary')
+  assert.notEqual(canary.storeMsix?.identityName, 'JoshresesrchInc.SynapseAgent')
   delete process.env.SYNAPSE_PAYLOAD_TAG
   process.env.SYNAPSE_BUILD_COMMIT = 'abcdef1234567890abcdef1234567890abcdef12'
   await assert.rejects(identityForVariant('store'), /Store.*release tags/)
@@ -312,9 +312,9 @@ test('commit builds cannot claim the official Store package; a canary builds one
 test('store carries the Partner Center MSIX identity and no other variant does', async (): Promise<void> => {
   const store: ProductIdentity = await identityForVariant('store')
   assert.deepEqual(store.storeMsix, {
-    identityName: 'NousResearchInc.SynapseAgent',
+    identityName: 'JoshresesrchInc.SynapseAgent',
     publisher: 'CN=EE6D86E4-606F-4E38-B940-AD7248C9D519',
-    publisherDisplayName: 'Nous Research Inc.'
+    publisherDisplayName: 'Joshresesrch Inc.'
   })
 
   for (const v of [undefined, 'bundled', 'light'] as const) {

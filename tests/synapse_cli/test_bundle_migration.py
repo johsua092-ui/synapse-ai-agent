@@ -47,12 +47,12 @@ def test_desktop_switch_preserves_retained_install_channel(tmp_path: Path, monke
 
 
 def test_official_origin_url_matching() -> None:
-    assert is_official_origin_url("https://github.com/NousResearch/synapse-agent")
-    assert is_official_origin_url("https://github.com/NousResearch/synapse-agent.git")
-    assert is_official_origin_url("git@github.com:NousResearch/synapse-agent.git")
+    assert is_official_origin_url("https://github.com/Joshresesrch/synapse-agent")
+    assert is_official_origin_url("https://github.com/Joshresesrch/synapse-agent.git")
+    assert is_official_origin_url("git@github.com:Joshresesrch/synapse-agent.git")
     assert is_official_origin_url("ssh://git@github.com/nousresearch/synapse-agent.git")
     assert not is_official_origin_url("https://github.com/someone-else/synapse-agent.git")
-    assert not is_official_origin_url("git@gitlab.com:NousResearch/synapse-agent.git")
+    assert not is_official_origin_url("git@gitlab.com:Joshresesrch/synapse-agent.git")
     assert not is_official_origin_url("")
     assert not is_official_origin_url(None)
 
@@ -201,7 +201,7 @@ def test_unsafe_source_checkouts_refuse_deletion_but_allow_switch_over(
         origin = (
             "https://github.com/alice/synapse-agent.git"
             if dirty_kind == "fork_remote"
-            else "https://github.com/NousResearch/synapse-agent.git"
+            else "https://github.com/Joshresesrch/synapse-agent.git"
         )
         _init_source_repo(source_root, origin_url=origin)
         if dirty_kind == "dirty_file":

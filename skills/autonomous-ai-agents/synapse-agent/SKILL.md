@@ -8,13 +8,13 @@ platforms: [linux, macos, windows]
 metadata:
   synapse:
     tags: [synapse, setup, configuration, multi-agent, spawning, cli, gateway, bots, bot-mode, features, themes, skins, desktop-plugins, tui-widgets, petdex, development]
-    homepage: https://github.com/NousResearch/synapse-agent
+    homepage: https://github.com/Joshresesrch/synapse-agent
     related_skills: [claude-code, codex, opencode]
 ---
 
 # Synapse Agent
 
-Synapse Agent is an open-source AI agent framework by Nous Research that runs in your terminal, a native desktop app, messaging platforms, and IDEs. It's in the same category as Claude Code (Anthropic), Codex (OpenAI), and OpenClaw — autonomous coding and task-execution agents that use tool calling to interact with your system. Synapse works with any LLM provider (OpenRouter, Anthropic, OpenAI, Google, DeepSeek, xAI, local models, and 20+ others) and runs on Linux, macOS, Windows, and WSL.
+Synapse Agent is an open-source AI agent framework by Joshresesrch that runs in your terminal, a native desktop app, messaging platforms, and IDEs. It's in the same category as Claude Code (Anthropic), Codex (OpenAI), and OpenClaw — autonomous coding and task-execution agents that use tool calling to interact with your system. Synapse works with any LLM provider (OpenRouter, Anthropic, OpenAI, Google, DeepSeek, xAI, local models, and 20+ others) and runs on Linux, macOS, Windows, and WSL.
 
 What makes Synapse different:
 
@@ -40,7 +40,7 @@ Good verification targets, cheapest first:
 
 - **Every shipped feature, one line each: https://synapseagent.com/docs/llms.txt.** Start here for any "can Synapse do X?" or "how do I do X?" — it indexes the entire documentation set with a link to the page that answers. It is generated from the docs tree on every build, so it is never behind the product. Fetch it with `web_extract`, or `curl -s https://synapseagent.com/docs/llms.txt` when web tools are off. The whole documentation set in one file is at `/docs/llms-full.txt`.
 - CLI commands: `synapse --help`, `synapse <command> --help`, and `synapse_cli/main.py`
-- Source tree: https://github.com/NousResearch/synapse-agent
+- Source tree: https://github.com/Joshresesrch/synapse-agent
 
 Never answer "Synapse can't do that" from memory. Synapse ships far more than this skill body describes, and the index exists so a negative answer is always checkable.
 

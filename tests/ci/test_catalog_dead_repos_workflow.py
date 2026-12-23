@@ -29,7 +29,7 @@ def test_only_current_deletions_have_a_fresh_app_pr(tmp_path, has_deletions, ope
       esac
     }
     gh() {
-      if [[ "$1" == api && "$*" == *"head=NousResearch:bot/catalog-dead-repos"* ]]; then
+      if [[ "$1" == api && "$*" == *"head=Joshresesrch:bot/catalog-dead-repos"* ]]; then
         echo "$OPEN_PR"
         return
       fi
@@ -47,7 +47,7 @@ def test_only_current_deletions_have_a_fresh_app_pr(tmp_path, has_deletions, ope
         cwd=tmp_path,
         check=False,
         env={
-            "GITHUB_REPOSITORY_OWNER": "NousResearch",
+            "GITHUB_REPOSITORY_OWNER": "Joshresesrch",
             "APP_CLIENT_ID": "" if open_pr is None else "configured",
             "DIFF": str(int(has_deletions)),
             "OPEN_PR": "42" if open_pr is None else open_pr,

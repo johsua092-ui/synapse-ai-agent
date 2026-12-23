@@ -15,7 +15,7 @@ from scripts.ci.docker_preview import actions, gate, github
 from scripts.ci.docker_preview.github import Fetch
 
 API = "https://api.github.com"
-ORG = "NousResearch"
+ORG = "Joshresesrch"
 TEAM_SLUG = "all-of-nous"
 
 

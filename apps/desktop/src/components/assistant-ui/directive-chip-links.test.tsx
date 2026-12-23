@@ -8,7 +8,7 @@ import { DirectiveContent } from './directive-content'
 
 const desktopWindow = window as unknown as { synapseDesktop?: Window['synapseDesktop'] }
 
-const PR_URL = 'https://github.com/NousResearch/synapse-agent/pull/107950'
+const PR_URL = 'https://github.com/Joshresesrch/synapse-agent/pull/107950'
 
 function installDesktopBridge() {
   const openExternal = vi.fn().mockResolvedValue(undefined)

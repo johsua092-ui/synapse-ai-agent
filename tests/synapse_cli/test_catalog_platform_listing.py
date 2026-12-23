@@ -14,7 +14,7 @@ from synapse_cli.config import load_config, save_config
 from synapse_constants import get_synapse_home
 
 
-LABS = "https://github.com/NousResearch/synapse-labs-plugins"
+LABS = "https://github.com/Joshresesrch/synapse-labs-plugins"
 
 
 @pytest.fixture
@@ -23,9 +23,9 @@ def fixture_catalog(monkeypatch):
     from synapse_cli import plugin_catalog
     from synapse_cli.plugin_catalog import PluginCatalogEntry
 
-    def entry(name, tier, repo="https://github.com/NousResearch/synapse-official-plugins", category="platform"):
+    def entry(name, tier, repo="https://github.com/Joshresesrch/synapse-official-plugins", category="platform"):
         return PluginCatalogEntry(name=name, repo=repo, sha="1" * 40, description=f"{name} platform. More words.",
-                                  maintainer="Nous Research", tier=tier, category=category)
+                                  maintainer="Joshresesrch", tier=tier, category=category)
 
     entries = [entry("chatone", "official"), entry("chattwo", "verified"), entry("labschat", "community", repo=LABS),
                entry("commchat", "community", repo="https://github.com/someone/commchat"),
@@ -172,7 +172,7 @@ def test_platform_plugin_installed_after_import_is_labelled_and_masked():
 
 
 def _install_late_platform(dir_name: str, platform: str, *, catalog_name: str = "",
-                           repo: str = "https://github.com/NousResearch/synapse-official-plugins") -> None:
+                           repo: str = "https://github.com/Joshresesrch/synapse-official-plugins") -> None:
     """What an installer running in another process leaves behind: the tree, its install record when
     it came from the catalog, and the enable in config.yaml."""
     import json

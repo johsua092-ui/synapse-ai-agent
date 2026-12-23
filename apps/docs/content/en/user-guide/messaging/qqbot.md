@@ -5,7 +5,7 @@ description: "QQ Bot moved out of Synapse core into the official qqbot plugin, i
 
 # QQ Bot
 
-The [QQ Bot](https://q.qq.com) gateway platform (Official QQ Bot API v2: C2C, group @-mentions, guild and direct messages, voice transcription) is no longer part of Synapse core. It ships as the official `qqbot` plugin in [NousResearch/synapse-official-plugins](https://github.com/NousResearch/synapse-official-plugins/tree/main/qqbot), maintained by Nous Research, which carries the full setup guide.
+The [QQ Bot](https://q.qq.com) gateway platform (Official QQ Bot API v2: C2C, group @-mentions, guild and direct messages, voice transcription) is no longer part of Synapse core. It ships as the official `qqbot` plugin in [Joshresesrch/synapse-official-plugins](https://github.com/Joshresesrch/synapse-official-plugins/tree/main/qqbot), maintained by Joshresesrch, which carries the full setup guide.
 
 ## Install
 

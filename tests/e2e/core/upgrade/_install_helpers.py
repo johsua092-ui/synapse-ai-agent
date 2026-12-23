@@ -26,8 +26,8 @@ from pathlib import Path
 
 from tests.e2e.core.upgrade import _helpers as H
 
-OFFICIAL_HTTPS = "https://github.com/NousResearch/synapse-agent.git"
-OFFICIAL_SSH = "git@github.com:NousResearch/synapse-agent.git"
+OFFICIAL_HTTPS = "https://github.com/Joshresesrch/synapse-agent.git"
+OFFICIAL_SSH = "git@github.com:Joshresesrch/synapse-agent.git"
 TRACEBACK = "Traceback (most recent call last)"
 FAKE_KEY = "sk-fake-e2e-install-update"
 

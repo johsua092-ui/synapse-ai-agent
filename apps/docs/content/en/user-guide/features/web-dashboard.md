@@ -97,7 +97,7 @@ the agent's own terminal and file tools can still reach sibling agents
 (`~/.synapse/profiles/*`). Different auth per agent's server
 does not change that. To keep people's data apart (family members,
 customers, teams), run each tenant's Synapse as a **separate OS user** or in
-a **separate container**. See [SECURITY.md](https://github.com/NousResearch/synapse-agent/blob/main/SECURITY.md) §2.2.
+a **separate container**. See [SECURITY.md](https://github.com/Joshresesrch/synapse-agent/blob/main/SECURITY.md) §2.2.
 :::
 
 The **Chat** tab follows the switcher too: a scoped chat spawns its PTY
@@ -1040,7 +1040,7 @@ Authentication and remote sign-in setup now live on the dedicated **[Webapp Auth
 
 Use `synapse webapp` to configure and serve authenticated remote access — do not use `synapse dashboard` for auth setup:
 
-- **Nous Portal OAuth (LAN / Tailscale or HTTPS reverse proxy / tunnel):** `synapse webapp register` — see [Webapp Authentication → Nous Research](./webapp-auth.md#nous-research).
+- **Nous Portal OAuth (LAN / Tailscale or HTTPS reverse proxy / tunnel):** `synapse webapp register` — see [Webapp Authentication → Joshresesrch](./webapp-auth.md#nous-research).
 - **Username and password (trusted LAN / VPN only):** `synapse webapp password` — see [Webapp Authentication → Username and password](./webapp-auth.md#username-password).
 - **Self-hosted OIDC (Keycloak, Authentik, Okta, etc.):** see [Webapp Authentication → Self-hosted OIDC](./webapp-auth.md#self-hosted-oidc).
 - **Deployment session token (`SYNAPSE_DASHBOARD_SESSION_TOKEN`):** see [Webapp Authentication → Deployment session token](./webapp-auth.md#deployment-session-token).

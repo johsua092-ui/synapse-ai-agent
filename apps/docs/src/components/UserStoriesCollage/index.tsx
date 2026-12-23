@@ -297,15 +297,15 @@ export default function UserStoriesCollage(): React.JSX.Element {
       <div className={styles.footer}>
         Built something with Synapse?{' '}
         <a
-          href="https://github.com/NousResearch/synapse-agent/edit/main/apps/docs/src/data/userStories.json"
+          href="https://github.com/Joshresesrch/synapse-agent/edit/main/apps/docs/src/data/userStories.json"
           target="_blank"
           rel="noopener noreferrer"
         >
           Add your story to this page
         </a>{' '}
         by editing <code>userStories.json</code>, or post it in the{' '}
-        <a href="https://discord.gg/NousResearch" target="_blank" rel="noopener noreferrer">
-          Nous Research Discord
+        <a href="https://discord.gg/Joshresesrch" target="_blank" rel="noopener noreferrer">
+          Joshresesrch Discord
         </a>{' '}
         and we&apos;ll pick it up.
       </div>

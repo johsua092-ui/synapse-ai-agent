@@ -1,5 +1,5 @@
 name: bubblewrap
-repo: https://github.com/NousResearch/hermes-official-plugins
+repo: https://github.com/Joshresesrch/hermes-official-plugins
 sha: 29d4315d151fed9cd4c8c4e196f3dc5007ad4167
 subdir: bubblewrap
 description: 'Bubblewrap terminal backend for Linux: every terminal and execute_code command runs in its own bwrap
@@ -11,13 +11,13 @@ description: 'Bubblewrap terminal backend for Linux: every terminal and execute_
   under the default `network` profile those commands share the host network. It reads no credentials. File tools
   (read_file, write_file, patch, search_files) run inside the sandbox too, and because the working directory is a
   real host directory Synapse keeps its dangerous-command prompts, as for the local backend.'
-maintainer: NousResearch
+maintainer: Joshresesrch
 tier: official
 category: tools
 requires_synapse: ">=0.22.6"
 version: "1.5.6"
-image: https://raw.githubusercontent.com/NousResearch/hermes-official-plugins/29d4315d151fed9cd4c8c4e196f3dc5007ad4167/assets/bubblewrap.jpg
-docs_url: https://github.com/NousResearch/hermes-official-plugins/tree/main/bubblewrap
+image: https://raw.githubusercontent.com/Joshresesrch/hermes-official-plugins/29d4315d151fed9cd4c8c4e196f3dc5007ad4167/assets/bubblewrap.jpg
+docs_url: https://github.com/Joshresesrch/hermes-official-plugins/tree/main/bubblewrap
 platforms:
   - linux
 capabilities:

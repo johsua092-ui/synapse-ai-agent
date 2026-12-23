@@ -17,7 +17,7 @@ Gmail, Calendar, Drive, Docs, Sheets via gws CLI or Python.
 | Source | Optional — install with `synapse skills install official/productivity/google-workspace` |
 | Path | `optional-skills/productivity/google-workspace` |
 | Version | `1.2.0` |
-| Author | Nous Research |
+| Author | Joshresesrch |
 | License | MIT |
 | Platforms | linux, macos, windows |
 | Tags | `Google`, `Gmail`, `Calendar`, `Drive`, `Sheets`, `Docs`, `Contacts`, `Email`, `OAuth` |

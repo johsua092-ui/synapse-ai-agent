@@ -1,5 +1,5 @@
 name: claude-subscription-directsdk
-repo: https://github.com/NousResearch/hermes-official-plugins
+repo: https://github.com/Joshresesrch/hermes-official-plugins
 sha: 29d4315d151fed9cd4c8c4e196f3dc5007ad4167
 subdir: claude-subscription-directsdk
 description: Experimental model provider that runs Synapse turns on a Claude Pro/Max subscription through
@@ -10,13 +10,13 @@ description: Experimental model provider that runs Synapse turns on a Claude Pro
   account claude is logged into. On a Synapse with credential-pool support, synapse auth add can hold several of
   your own Claude logins in one profile; Synapse moves to the next one when a login hits its plan limit.
   In Synapse Desktop the claude sign-in and adding more accounts are buttons.
-maintainer: NousResearch
+maintainer: Joshresesrch
 tier: official
 category: models
 requires_synapse: ">=0.21.4"
-docs_url: https://github.com/NousResearch/hermes-official-plugins/tree/main/claude-subscription-directsdk
+docs_url: https://github.com/Joshresesrch/hermes-official-plugins/tree/main/claude-subscription-directsdk
 version: "0.5.6"
-image: https://raw.githubusercontent.com/NousResearch/hermes-official-plugins/29d4315d151fed9cd4c8c4e196f3dc5007ad4167/assets/claude-subscription-directsdk.jpg
+image: https://raw.githubusercontent.com/Joshresesrch/hermes-official-plugins/29d4315d151fed9cd4c8c4e196f3dc5007ad4167/assets/claude-subscription-directsdk.jpg
 platforms: []
 capabilities:
   provides_tools: []

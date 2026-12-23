@@ -19,7 +19,7 @@ import pytest
 
 pytestmark = pytest.mark.real_release_channels
 
-_OFFICIAL_URL = "https://github.com/NousResearch/synapse-agent.git"
+_OFFICIAL_URL = "https://github.com/Joshresesrch/synapse-agent.git"
 
 
 def _rest_client(repo: Path, root: Path, worker: Path, monkeypatch):
@@ -97,11 +97,11 @@ def checkout_env(tmp_path, monkeypatch):
     monkeypatch.setattr(source_check, "remote_git_run", local_remote_git_run)
 
     responses = {
-        "/repos/NousResearch/synapse-agent/releases/latest": (
+        "/repos/Joshresesrch/synapse-agent/releases/latest": (
             200, {"tag_name": "v0.23.6", "draft": False, "prerelease": False},
         ),
-        "/repos/NousResearch/synapse-agent/commits/v0.23.6": (200, {"sha": release_sha}),
-        "/repos/NousResearch/synapse-agent/commits/main": (200, main_tip),
+        "/repos/Joshresesrch/synapse-agent/commits/v0.23.6": (200, {"sha": release_sha}),
+        "/repos/Joshresesrch/synapse-agent/commits/main": (200, main_tip),
     }
 
     class Handler(BaseHTTPRequestHandler):
@@ -135,7 +135,7 @@ def checkout_env(tmp_path, monkeypatch):
     monkeypatch.setattr(github_api, "_gh_cli_token", lambda: None)
 
     canary_record = {
-        "schema": 1, "name": "canary", "repository": "NousResearch/synapse-agent",
+        "schema": 1, "name": "canary", "repository": "Joshresesrch/synapse-agent",
         "policy": "preview", "state": "active", "identity": {}, "nextSequence": 2,
         "head": {"buildId": "canary-build", "sequence": 1},
     }
@@ -148,7 +148,7 @@ def checkout_env(tmp_path, monkeypatch):
                 "buildId": "canary-build",
                 "channel": "canary",
                 "sequence": 1,
-                "repository": "NousResearch/synapse-agent",
+                "repository": "Joshresesrch/synapse-agent",
                 "commit": canary_sha,
                 "sourceVersion": "0.24.0",
                 "version": "0.24.0+canary.20261210T022429Z",

@@ -986,7 +986,7 @@ def _stub_search(monkeypatch, results):
 
 
 @pytest.mark.parametrize("identifier", [
-    "computer-use", "NousResearch/synapse-agent/skills/productivity/pdf",
+    "computer-use", "Joshresesrch/synapse-agent/skills/productivity/pdf",
     "skills-sh/nousresearch/synapse-agent/himalaya", "blender-bpy-enhanced"])
 def test_install_by_name_resolves_to_the_skill_it_names(monkeypatch, tmp_path, identifier):
     """`synapse skills install <bundled skill>` failed every time: the name resolved to a stranger's

@@ -53,7 +53,7 @@ class NousDashboardAuthProvider(JwtOAuthProvider):
     """Nous Portal OAuth via authorization-code + PKCE (S256)."""
 
     name = "nous"
-    display_name = "Nous Research"
+    display_name = "Joshresesrch"
     supports_peer_pass = True
     single_account = True  # Portal admits only the account that registered this agent client
     _warned_foreign_pass = False  # issued_to_native_app's one WARNING per provider

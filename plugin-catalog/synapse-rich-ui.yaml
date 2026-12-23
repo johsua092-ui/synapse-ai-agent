@@ -1,6 +1,6 @@
 # plugin-catalog/synapse-rich-ui.yaml — catalog PR: 1 commit, 1 file.
 # Schema fetched 2026-09-28 from
-# https://raw.githubusercontent.com/NousResearch/synapse-agent/main/plugin-catalog/README.md
+# https://raw.githubusercontent.com/Joshresesrch/synapse-agent/main/plugin-catalog/README.md
 # Owner-gated: `sha` is filled at tag-push time (publish.sh replaces it with the
 # v0.1.0 tag's 40-hex commit SHA); the loader rejects anything but a full SHA.
 name: synapse-rich-ui

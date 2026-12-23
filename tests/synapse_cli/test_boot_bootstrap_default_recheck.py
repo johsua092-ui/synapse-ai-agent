@@ -164,10 +164,10 @@ def test_settled_marker_fallback_spawns_for_unrecorded_home(install, tmp_path, m
 
     entry = {
         "name": "synapse-security",
-        "repo": "https://github.com/NousResearch/synapse-official-plugins",
+        "repo": "https://github.com/Joshresesrch/synapse-official-plugins",
         "sha": "a" * 40,
         "description": "security plugin",
-        "maintainer": "NousResearch",
+        "maintainer": "Joshresesrch",
         "tier": "official",
         "default": True,
     }
@@ -209,8 +209,8 @@ def test_settled_marker_fast_path_holds_for_every_profile_copy(install, tmp_path
     monkeypatch.setattr(pm.plugins_state, "dependency_homes", lambda: [home, profile])
     monkeypatch.setattr(pc, "get_catalog_dir", lambda: tmp_path / "empty-in-tree")
     monkeypatch.setattr(default_plugins, "spawn_install", lambda h=None: pytest.fail("settled: no installer"))
-    entry = {"name": "p", "repo": "https://github.com/NousResearch/p", "sha": "a" * 40, "description": "p",
-             "maintainer": "NousResearch", "tier": "official", "default": False}
+    entry = {"name": "p", "repo": "https://github.com/Joshresesrch/p", "sha": "a" * 40, "description": "p",
+             "maintainer": "Joshresesrch", "tier": "official", "default": False}
     for i, h in enumerate((home, profile)):
         (h / "cache").mkdir(parents=True)
         (h / "config.yaml").write_text("{}\n", encoding="utf-8")

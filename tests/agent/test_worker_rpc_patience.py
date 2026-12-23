@@ -1,4 +1,4 @@
-"""Contract (NousResearch/synapse-agent#145022 field data): the worker's RPC deadline must
+"""Contract (Joshresesrch/synapse-agent#145022 field data): the worker's RPC deadline must
 outlast the owner's own transcript-write patience.
 
 The owner answers worker.persist only after committing a transcript write that gets

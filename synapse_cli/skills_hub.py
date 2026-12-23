@@ -454,7 +454,7 @@ def _render_browse_page(c: Console, deduped, page_items, page: int, total_pages:
     c.print(f"\n[bold]Skills Hub — Browse — {source if source != 'all' else 'all sources'}[/]"
             f"  [dim]({loaded_label}, page {page}/{total_pages})[/]")
     if official_count > 0 and page == 1:
-        c.print(f"[bright_cyan]★ {official_count} official optional skill(s) from Nous Research[/]")
+        c.print(f"[bright_cyan]★ {official_count} official optional skill(s) from Joshresesrch[/]")
     c.print()
 
     table = _table(("#", {"style": "dim", "width": 4, "justify": "right"}),
@@ -743,7 +743,7 @@ def _is_official_adapter(matched_source) -> bool:
 
 def _scan_source_for_install(bundle, meta, identifier: str, matched_source) -> tuple[str, str | None]:
     """``(scan source, explicit trust tier or None)`` for a resolved hub bundle. Builtin trust only for the
-    official adapter's own optional-skills bytes (local, or its NousResearch/synapse-agent live-repo fallback): a
+    official adapter's own optional-skills bytes (local, or its Joshresesrch/synapse-agent live-repo fallback): a
     catalog stub's upstream bundle is live third-party content labelled ``trusted``, so a dangerous verdict blocks."""
     if _is_official_adapter(matched_source):
         bundle_trust = getattr(bundle, "trust_level", "")
@@ -777,14 +777,14 @@ def _scan_quarantined(c: Console, q_path: Path, bundle, meta, identifier: str, m
 
 _INSTALL_PANELS = {
     "official": (
-        "[bold bright_cyan]This is an official optional skill maintained by Nous Research.[/]\n\n"
+        "[bold bright_cyan]This is an official optional skill maintained by Joshresesrch.[/]\n\n"
         "It ships with synapse-agent but is not activated by default.\n"
         "Installing will copy it to your skills directory where the agent can use it.\n\n",
         "Official Skill", "bright_cyan"),
     "upstream": (
         "[bold yellow]This catalog entry installs third-party content from "
         "[cyan]https://github.com/{repo}[/] (live default branch).[/]\n\n"
-        "It is listed in the Synapse optional-skills catalog but is not maintained by Nous Research.\n"
+        "It is listed in the Synapse optional-skills catalog but is not maintained by Joshresesrch.\n"
         "Review the installed files before use.\n\n",
         "Third-Party Skill", "yellow"),
     "external": (
@@ -1068,7 +1068,7 @@ def _install_skill(identifier: str, category: str, force: bool, c: Console, skip
     # keeps only the tail (the dashboard's action log) still shows it after a long file list.
     if official and (upstream_repo := _upstream_repo(bundle)) and (force or skip_confirm):
         c.print(f"[yellow]Third-party content:[/] '{_display_value(bundle.name)}' installs the live default branch of "
-                f"[cyan]https://github.com/{_display_value(upstream_repo, before_tag=True)}[/] (not maintained by Nous Research).", emoji=False)
+                f"[cyan]https://github.com/{_display_value(upstream_repo, before_tag=True)}[/] (not maintained by Joshresesrch).", emoji=False)
     c.print()
     _announce_blueprint(c, bundle.name)
     _finish_change(c, invalidate_cache, "Skill will be available", "activate")

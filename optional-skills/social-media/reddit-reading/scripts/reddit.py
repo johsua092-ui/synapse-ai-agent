@@ -42,7 +42,7 @@ try:  # hardened parser wherever defusedxml is installed (every Synapse environm
 except ImportError:  # a bare Python: stdlib, which never fetches external entities
     from xml.etree.ElementTree import fromstring as _xml_fromstring
 
-USER_AGENT = "synapse-agent/1.0 (reddit-reading skill; +https://github.com/NousResearch/synapse-agent)"
+USER_AGENT = "synapse-agent/1.0 (reddit-reading skill; +https://github.com/Joshresesrch/synapse-agent)"
 TIMEOUT = 25
 ATOM = {"a": "http://www.w3.org/2005/Atom"}
 WWW = "https://www.reddit.com"

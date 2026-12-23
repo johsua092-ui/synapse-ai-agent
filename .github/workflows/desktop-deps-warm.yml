@@ -45,7 +45,7 @@ concurrency:
 jobs:
   warm:
     name: warm ${{ matrix.producer }} win32-arm64
-    if: github.repository == 'NousResearch/synapse-agent' && github.ref == 'refs/heads/main'
+    if: github.repository == 'Joshresesrch/synapse-agent' && github.ref == 'refs/heads/main'
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     strategy:

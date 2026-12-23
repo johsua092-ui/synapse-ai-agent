@@ -1,14 +1,14 @@
 name: synapse-memory-wiki
-repo: https://github.com/NousResearch/hermes-official-plugins
+repo: https://github.com/Joshresesrch/hermes-official-plugins
 sha: 29d4315d151fed9cd4c8c4e196f3dc5007ad4167
 subdir: memory-wiki
 description: 'Memory Wiki dashboard tab and opt-in native Desktop page: browsable subject pages and daily logs derived from local session
   history, plus a read-only Persistent Memory (MEMORY.md / USER.md) audit panel.'
-maintainer: NousResearch
+maintainer: Joshresesrch
 tier: official
 requires_synapse: ">=0.21"
-docs_url: https://github.com/NousResearch/hermes-official-plugins/tree/main/memory-wiki
-image: https://raw.githubusercontent.com/NousResearch/hermes-official-plugins/29d4315d151fed9cd4c8c4e196f3dc5007ad4167/assets/memory-wiki.jpg
+docs_url: https://github.com/Joshresesrch/hermes-official-plugins/tree/main/memory-wiki
+image: https://raw.githubusercontent.com/Joshresesrch/hermes-official-plugins/29d4315d151fed9cd4c8c4e196f3dc5007ad4167/assets/memory-wiki.jpg
 platforms: []
 capabilities:
   provides_tools: []

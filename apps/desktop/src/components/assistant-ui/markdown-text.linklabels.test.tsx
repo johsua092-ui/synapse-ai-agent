@@ -67,7 +67,7 @@ describe('MarkdownLink authored labels', () => {
     render(
       <MarkdownTextContent
         isRunning={false}
-        text="[`my fix`](https://github.com/NousResearch/synapse-agent/pull/164443#discussion_r4809715896)"
+        text="[`my fix`](https://github.com/Joshresesrch/synapse-agent/pull/164443#discussion_r4809715896)"
       />
     )
 
@@ -76,13 +76,13 @@ describe('MarkdownLink authored labels', () => {
     expect(anchor.textContent).toBe('my fix')
     expect(anchor.querySelector('code')?.textContent).toBe('my fix')
     expect(anchor.getAttribute('href')).toBe(
-      'https://github.com/NousResearch/synapse-agent/pull/164443#discussion_r4809715896'
+      'https://github.com/Joshresesrch/synapse-agent/pull/164443#discussion_r4809715896'
     )
   })
 
   it('shortens a bare GitHub pull-request URL to PR #N', () => {
     render(
-      <MarkdownTextContent isRunning={false} text="See https://github.com/NousResearch/synapse-agent/pull/164443" />
+      <MarkdownTextContent isRunning={false} text="See https://github.com/Joshresesrch/synapse-agent/pull/164443" />
     )
 
     expect(screen.getByRole('link').textContent).toBe('PR #164443')

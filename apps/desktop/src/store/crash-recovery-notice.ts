@@ -2,7 +2,7 @@ import { translateNow } from '@/i18n'
 import { notify } from '@/store/notifications'
 
 // Where a person gets help with a crash they cannot explain. Opening it sends nothing.
-export const CRASH_HELP_URL = 'https://github.com/NousResearch/synapse-agent/issues'
+export const CRASH_HELP_URL = 'https://github.com/Joshresesrch/synapse-agent/issues'
 
 type CrashRecoveryNotice = Awaited<
   ReturnType<NonNullable<NonNullable<Window['synapseDesktop']>['takeCrashRecoveryNotices']>>

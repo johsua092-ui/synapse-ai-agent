@@ -2619,7 +2619,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
         # Portal upstream serving the model is one where native is known clean. Native is the
         # better wire but on the OpenRouter-served path it re-writes the previous turn's cache on
         # 14-20% of consecutive calls in concurrent tool loops (measured 2026-09-06;
-        # NousResearch/api#227), so chat is the default until that is fixed.
+        # Joshresesrch/api#227), so chat is the default until that is fixed.
         "anthropic_wire": "chat",
         # Nous free tier: with no other provider configured, Synapse sets up a free Nous identity on
         # first use (inference on nous/welcome + connectors) and offers `/login` (terminal:

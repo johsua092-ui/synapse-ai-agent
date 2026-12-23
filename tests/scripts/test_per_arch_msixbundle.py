@@ -70,7 +70,7 @@ def test_validate_windows_arch_bundle_enforces_exact_single_architecture(tmp_pat
     """A single-arch .msixbundle must match package identity/version and carry ONLY its arch."""
     from scripts.bundles.release_artifacts import validate_windows_arch_bundle
 
-    row = {"identity": "NousResearch.SynapseBundled", "publisher": "CN=Test",
+    row = {"identity": "Joshresesrch.SynapseBundled", "publisher": "CN=Test",
            "version": "2026.7988.2224.0", "arch": "x64"}
     good = tmp_path / "SynapseBundled-0.23.6-win-x64.msixbundle"
     _write_bundle(good, name=row["identity"], publisher=row["publisher"],
@@ -216,7 +216,7 @@ def test_channel_artifacts_assemble_validates_per_arch_bundles_and_rejects_incom
         "version": "2.0.0",
         "windowsVersion": "2.0.0.0",
         "releaseTag": "v2.0.0",
-        "repository": "NousResearch/synapse-agent",
+        "repository": "Joshresesrch/synapse-agent",
         "publicBase": "https://cdn.example",
         "identity": identity,
         "bundleEnv": {},

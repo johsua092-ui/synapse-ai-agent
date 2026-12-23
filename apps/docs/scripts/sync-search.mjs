@@ -52,8 +52,8 @@ export async function searchIndex(source) {
 function publisher() {
   const { GITHUB_EVENT_NAME, GITHUB_REF, GITHUB_REPOSITORY } = process.env;
   if (GITHUB_EVENT_NAME !== 'push' || GITHUB_REF !== 'refs/heads/main'
-    || GITHUB_REPOSITORY !== 'NousResearch/synapse-agent') {
-    throw new Error('Search publishing requires a push to main in NousResearch/synapse-agent');
+    || GITHUB_REPOSITORY !== 'Joshresesrch/synapse-agent') {
+    throw new Error('Search publishing requires a push to main in Joshresesrch/synapse-agent');
   }
   const appId = process.env.NEXT_PUBLIC_ALGOLIA_APP_ID?.trim();
   const key = process.env.ALGOLIA_WRITE_KEY?.trim();

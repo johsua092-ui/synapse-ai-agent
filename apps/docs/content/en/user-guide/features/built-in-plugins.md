@@ -141,7 +141,7 @@ The file is still written. The model reads the warning in the next turn's tool m
 ### Langfuse (moved to the plugin catalog)
 
 Langfuse tracing is no longer bundled with Synapse. It ships as the official
-[`langfuse`](https://github.com/NousResearch/synapse-official-plugins/tree/main/langfuse) catalog plugin, with the same hooks, `SYNAPSE_LANGFUSE_*`
+[`langfuse`](https://github.com/Joshresesrch/synapse-official-plugins/tree/main/langfuse) catalog plugin, with the same hooks, `SYNAPSE_LANGFUSE_*`
 environment variables and capture modes:
 
 ```bash
@@ -151,14 +151,14 @@ synapse plugins install langfuse
 Agents that had `observability/langfuse` enabled get the plugin installed and
 enabled automatically by `synapse update` (or on the first start after updating),
 and keep tracing to the same Langfuse project. Setup, tuning and capture modes
-are documented in the [plugin's README](https://github.com/NousResearch/synapse-official-plugins/tree/main/langfuse).
+are documented in the [plugin's README](https://github.com/Joshresesrch/synapse-official-plugins/tree/main/langfuse).
 
 ### Google Meet and Teams meeting pipeline (moved to the plugin catalog)
 
 The Google Meet participant and the Microsoft Teams meeting pipeline are no
 longer bundled with Synapse. They ship as the official
-[`google-meet`](https://github.com/NousResearch/synapse-official-plugins/tree/main/google-meet)
-and [`teams-pipeline`](https://github.com/NousResearch/synapse-official-plugins/tree/main/teams-pipeline)
+[`google-meet`](https://github.com/Joshresesrch/synapse-official-plugins/tree/main/google-meet)
+and [`teams-pipeline`](https://github.com/Joshresesrch/synapse-official-plugins/tree/main/teams-pipeline)
 catalog plugins. Both stay opt-in — install only the one you want:
 
 ```bash
@@ -188,7 +188,7 @@ shared token. The plugin's README has the full list with code references.
 Known limitation: Synapse runs `on_session_end` after every agent turn, and the
 plugin's hook stops a running bot, so a meeting joined with `meet_join` is left
 when that turn ends
-([synapse-official-plugins#518](https://github.com/NousResearch/synapse-official-plugins/issues/518)).
+([synapse-official-plugins#518](https://github.com/Joshresesrch/synapse-official-plugins/issues/518)).
 Remote nodes run transcribe mode only.
 
 The `synapse-agent[google-meet]` extra is gone: `synapse plugins install

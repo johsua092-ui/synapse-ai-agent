@@ -41,7 +41,7 @@ See the full [Pluggable interfaces table](../../user-guide/features/plugins.md#p
 :::
 
 :::caution[Third-party-product plugins ship standalone — not into the core tree]
-Plugins that integrate **someone else's product or project** — observability/metrics backends, vendor SaaS connectors, analytics dashboards, paid-service tie-ins — are built and distributed as **standalone plugin repos**, not merged into `NousResearch/synapse-agent`. Users install them into `~/.synapse/plugins/` or via a pip entry point; everything in this guide works the same way from a standalone repo. This is a coupling-and-maintenance decision (the core moves fast and we don't own your backend), not a quality bar — a plugin can be excellent and still belong in its own repo. Promote it in the Nous Research Discord `#plugins-skills-and-skins` channel. See [CONTRIBUTING.md](https://github.com/NousResearch/synapse-agent/blob/main/CONTRIBUTING.md) for the policy.
+Plugins that integrate **someone else's product or project** — observability/metrics backends, vendor SaaS connectors, analytics dashboards, paid-service tie-ins — are built and distributed as **standalone plugin repos**, not merged into `Joshresesrch/synapse-agent`. Users install them into `~/.synapse/plugins/` or via a pip entry point; everything in this guide works the same way from a standalone repo. This is a coupling-and-maintenance decision (the core moves fast and we don't own your backend), not a quality bar — a plugin can be excellent and still belong in its own repo. Promote it in the Joshresesrch Discord `#plugins-skills-and-skins` channel. See [CONTRIBUTING.md](https://github.com/Joshresesrch/synapse-agent/blob/main/CONTRIBUTING.md) for the policy.
 :::
 
 :::tip[Already built in: check here before you hand-roll it]
@@ -310,7 +310,7 @@ load with an `ImportError` (the reason shows in `synapse plugins list`).
 
 To fix such a plugin, import the name from the module that defines it now, or better, use `ctx` and the
 documented ABCs instead of internals. The full old-to-new map is the
-[`COMPAT_MANIFEST.md`](https://github.com/NousResearch/synapse-agent/blob/5912ed81ed9/COMPAT_MANIFEST.md)
+[`COMPAT_MANIFEST.md`](https://github.com/Joshresesrch/synapse-agent/blob/5912ed81ed9/COMPAT_MANIFEST.md)
 from the last commit that shipped the layer.
 
 ### `synapse_state` deprecated: use the storage interface

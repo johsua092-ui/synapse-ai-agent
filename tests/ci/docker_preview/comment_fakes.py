@@ -9,7 +9,7 @@ from __future__ import annotations
 import copy
 from pathlib import Path
 
-REPOSITORY = "NousResearch/synapse-agent"
+REPOSITORY = "Joshresesrch/synapse-agent"
 PR = 1234
 RUN_ID = 5000
 LOGIN = "octocat"

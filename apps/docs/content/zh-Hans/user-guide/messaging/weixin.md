@@ -8,7 +8,7 @@ description: "Weixin（个人微信）已移出 Synapse 核心，改为默认安
 
 Synapse 通过腾讯的 **iLink Bot API** 连接[微信](https://weixin.qq.com/)个人账号。这与企业微信（WeCom）不同；企业微信请参阅 [WeCom 适配器](./wecom.md)。
 
-Weixin 网关平台已不再属于 Synapse 核心，而是作为 [NousResearch/synapse-official-plugins](https://github.com/NousResearch/synapse-official-plugins/tree/main/weixin) 中的官方 `weixin` 插件发布，由 Nous Research 维护。访问策略、媒体、context token 和故障排查等完整指南见插件仓库。
+Weixin 网关平台已不再属于 Synapse 核心，而是作为 [Joshresesrch/synapse-official-plugins](https://github.com/Joshresesrch/synapse-official-plugins/tree/main/weixin) 中的官方 `weixin` 插件发布，由 Joshresesrch 维护。访问策略、媒体、context token 和故障排查等完整指南见插件仓库。
 
 ## 安装
 

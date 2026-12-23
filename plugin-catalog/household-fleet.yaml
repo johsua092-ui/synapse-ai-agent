@@ -1,7 +1,7 @@
 # Plugin-catalog entry for household-fleet.
 #
 # This file is the artifact to submit: copy it to `plugin-catalog/household-fleet.yaml`
-# in NousResearch/synapse-agent and open a PR. The `sha` below is the exact commit it pins;
+# in Joshresesrch/synapse-agent and open a PR. The `sha` below is the exact commit it pins;
 # re-pin (new PR) whenever the code changes upstream.
 name: household-fleet
 repo: https://github.com/rishiruben/synapse-household-fleet

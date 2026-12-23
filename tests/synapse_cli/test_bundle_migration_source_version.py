@@ -163,7 +163,7 @@ def _official_release_checkout(synapse_home: Path) -> tuple[Path, str]:
     """An official v1.0.0 source install: detached at the tag, origin refs at HEAD, nothing local."""
     repo = synapse_home / "synapse-agent"
     head = _placeholder_checkout(repo)
-    _git(repo, "remote", "add", "origin", "https://github.com/NousResearch/synapse-agent.git")
+    _git(repo, "remote", "add", "origin", "https://github.com/Joshresesrch/synapse-agent.git")
     _git(repo, "update-ref", "refs/remotes/origin/main", head)
     _git(repo, "tag", "-a", "v1.0.0", "-m", "v1.0.0")
     _git(repo, "checkout", "--detach", "v1.0.0")
@@ -196,7 +196,7 @@ def test_pm_managed_git_inspects_cleanly_when_path_git_is_unresolvable(
     assert state.version == "1.0.0"
     assert state.commit == head
     assert state.is_official_origin is True
-    assert state.origin_url == "https://github.com/NousResearch/synapse-agent.git"
+    assert state.origin_url == "https://github.com/Joshresesrch/synapse-agent.git"
     assert state.is_clean is True
     assert state.has_unpushed_commits is False
     assert state.keep_reasons == ()
@@ -270,7 +270,7 @@ def test_tag_version_feeds_downgrade_guard(tmp_path: Path, bundle_version: str, 
     synapse_home = tmp_path / "home"
     repo = synapse_home / "synapse-agent"
     _placeholder_checkout(repo)
-    _git(repo, "remote", "add", "origin", "https://github.com/NousResearch/synapse-agent.git")
+    _git(repo, "remote", "add", "origin", "https://github.com/Joshresesrch/synapse-agent.git")
     _git(repo, "tag", "-a", "v1.0.5", "-m", "v1.0.5")
     _git(repo, "checkout", "--detach", "v1.0.5")
     state = inspect_git_state(repo, synapse_home=synapse_home, git_cmd=_GIT)

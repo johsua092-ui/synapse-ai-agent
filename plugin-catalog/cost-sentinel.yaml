@@ -1,5 +1,5 @@
 # Catalog entry draft — Cost Sentinel
-# PR target: NousResearch/synapse-agent → plugin-catalog/cost-sentinel.yaml
+# PR target: Joshresesrch/synapse-agent → plugin-catalog/cost-sentinel.yaml
 # Fill `sha` + `repo` after the plugin repo is pushed to GitHub.
 name: cost-sentinel
 repo: https://github.com/SongotenU/synapse-cost-sentinel

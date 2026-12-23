@@ -13,7 +13,7 @@ import synapse_cli.gateway
 from synapse_cli import windows_package_update_gateways as release
 
 APPS = r"C:\Program Files\WindowsApps"
-OLD = "NousResearch.SynapseBundled_1.0.2.0_arm64__e60prshbsznhj"
+OLD = "Joshresesrch.SynapseBundled_1.0.2.0_arm64__e60prshbsznhj"
 PAYLOAD_PYTHON = rf"{APPS}\{OLD}\app\resources\agent-payload\tools\python\python.exe"
 
 

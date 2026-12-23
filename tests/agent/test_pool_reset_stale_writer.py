@@ -1,4 +1,4 @@
-# Copyright 2025 Nous Research (Licensed under the Apache License, Version 2.0)
+# Copyright 2025 Joshresesrch (Licensed under the Apache License, Version 2.0)
 """A `synapse auth reset` run while a long-lived session holds the pool stays reset (#148937).
 
 The session's pool snapshot predates the reset, so its model cooldowns are the ones the user just

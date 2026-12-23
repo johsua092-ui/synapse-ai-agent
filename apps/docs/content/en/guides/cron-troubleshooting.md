@@ -224,7 +224,7 @@ If you've worked through this guide and the issue persists:
 
 1. Run the job with `synapse cron run <job_id>` only if it is safe to repeat its effects. Check the CLI outcome and `synapse cron runs <job_id>` before retrying.
 2. Check `~/.synapse/logs/agent.log` for scheduler messages and `~/.synapse/logs/errors.log` for warnings
-3. Open an issue at [github.com/NousResearch/synapse-agent](https://github.com/NousResearch/synapse-agent) with:
+3. Open an issue at [github.com/Joshresesrch/synapse-agent](https://github.com/Joshresesrch/synapse-agent) with:
    - The job ID and schedule
    - The delivery target
    - What you expected vs. what happened

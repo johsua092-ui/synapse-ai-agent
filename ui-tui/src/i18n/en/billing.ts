@@ -56,7 +56,7 @@ export const billingEn = {
       title: 'Confirm purchase',
       total: (amount: string) => `Total: ${amount}`,
       portalCardCharged: 'Your card saved on the portal will be charged.',
-      authorization: 'By confirming, you allow Nous Research to charge your card.',
+      authorization: 'By confirming, you allow Joshresesrch to charge your card.',
       payNow: (amount: string) => `Pay ${amount} now`,
       hint: '↑/↓ select · Enter confirm · Y/N quick · Esc back'
     },
@@ -120,7 +120,7 @@ export const billingEn = {
       thresholdLabel: 'When balance falls below:',
       reloadToLabel: 'Reload balance to:',
       authorization: (card: string) =>
-        `By confirming, you authorize Nous Research to charge ${card} whenever your balance falls below the threshold. Turn off any time here or on the portal.`,
+        `By confirming, you authorize Joshresesrch to charge ${card} whenever your balance falls below the threshold. Turn off any time here or on the portal.`,
       hint: '↑/↓ move · Tab switch field · Enter next/confirm · Esc back'
     },
     limit: {

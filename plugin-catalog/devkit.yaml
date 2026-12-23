@@ -13,7 +13,7 @@ image: https://raw.githubusercontent.com/Zek-Takai/synapse-devkit/dbfa6b26ac64c6
 screenshots:
   - https://raw.githubusercontent.com/Zek-Takai/synapse-devkit/dbfa6b26ac64c65ec3e58a937890a912de3d628d/docs/scratchpad-desktop.png
 known_issues:
-  - "scratchpad action=open needs the Desktop window bridge on the session gateway (NousResearch/synapse-agent#138917); on v0.22.1 open reports 'The preview pane is only available in the Synapse desktop app'. Every other action works."
+  - "scratchpad action=open needs the Desktop window bridge on the session gateway (Joshresesrch/synapse-agent#138917); on v0.22.1 open reports 'The preview pane is only available in the Synapse desktop app'. Every other action works."
   - "The agent may not always pick the scratchpad on its own (the model chooses its tools). If it writes a loose file or pastes code instead, ask it to use the scratchpad."
 capabilities:
   provides_tools: [scratchpad]

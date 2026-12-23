@@ -16,7 +16,7 @@ const readFileText = vi.fn<(path: string) => Promise<{ text: string }>>()
 
 const ORIGIN = {
   catalogName: 'accent-picker',
-  repo: 'https://github.com/NousResearch/synapse-official-plugins',
+  repo: 'https://github.com/Joshresesrch/synapse-official-plugins',
   sha: 'a'.repeat(40)
 }
 

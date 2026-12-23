@@ -61,7 +61,7 @@ function makeInspection(overrides: Partial<SourceInspectionReport> = {}): Source
       is_worktree: false,
       is_clean: true,
       has_unpushed_commits: false,
-      origin_url: 'https://github.com/NousResearch/synapse-agent.git',
+      origin_url: 'https://github.com/Joshresesrch/synapse-agent.git',
       is_official_origin: true,
       branch: 'main',
       commit: '1111111111111',

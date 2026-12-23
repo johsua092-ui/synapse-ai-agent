@@ -377,7 +377,7 @@ echo "HINDSIGHT_API_KEY=your-key" >> ~/.synapse/.env
 | `retain_assistant_prefix` | `Assistant` | 自动保留的对话记录中助手轮次前的标签 |
 | `recall_tags` | — | 召回时用于过滤的标签 |
 
-完整配置参考参见[插件 README](https://github.com/NousResearch/synapse-agent/blob/main/plugins/memory/hindsight/README.md)。
+完整配置参考参见[插件 README](https://github.com/Joshresesrch/synapse-agent/blob/main/plugins/memory/hindsight/README.md)。
 
 ---
 
@@ -420,7 +420,7 @@ synapse config set memory.provider holographic
 ### ByteRover 与 RetainDB（Synapse Labs）
 
 :::caution[Synapse Labs 插件：不提供支持]
-ByteRover 和 RetainDB 曾内置于 Synapse，现在作为 [Synapse Labs](https://github.com/NousResearch/synapse-labs-plugins) 插件从插件目录安装：由 Nous Research 构建，**不提供支持**，今后很可能不再维护，欢迎社区修复。已配置 `memory.provider: byterover` 或 `retaindb` 的智能体会自动安装该插件，并收到一次性提示。
+ByteRover 和 RetainDB 曾内置于 Synapse，现在作为 [Synapse Labs](https://github.com/Joshresesrch/synapse-labs-plugins) 插件从插件目录安装：由 Joshresesrch 构建，**不提供支持**，今后很可能不再维护，欢迎社区修复。已配置 `memory.provider: byterover` 或 `retaindb` 的智能体会自动安装该插件，并收到一次性提示。
 :::
 
 **ByteRover**：通过外部 `brv` CLI 实现持久化记忆（分层知识树 + 分层检索），本地优先，可选云端同步（`BRV_API_KEY`）。工具：`brv_query`、`brv_curate`、`brv_status`。
@@ -546,7 +546,7 @@ Base URL 优先级为 `supermemory.json` → `SUPERMEMORY_BASE_URL` → `https:/
 - **云端提供者**（RetainDB）自动派生智能体范围的项目名称
 - **环境变量提供者**（OpenViking）通过每个智能体的 `.env` 文件配置
 
-ByteRover 和 RetainDB 没有找到维护者，因此移入 [Synapse Labs](https://github.com/NousResearch/synapse-labs-plugins) 仓库（由 Nous Research 构建，不提供支持）。`synapse update` 或下一次 Agent 启动会为配置了它们的智能体安装插件目录中的插件，并提示一次它现在是不受支持的 Synapse Labs 插件。你的配置、数据目录和密钥保持不变。
+ByteRover 和 RetainDB 没有找到维护者，因此移入 [Synapse Labs](https://github.com/Joshresesrch/synapse-labs-plugins) 仓库（由 Joshresesrch 构建，不提供支持）。`synapse update` 或下一次 Agent 启动会为配置了它们的智能体安装插件目录中的插件，并提示一次它现在是不受支持的 Synapse Labs 插件。你的配置、数据目录和密钥保持不变。
 
 ## 构建记忆提供者
 

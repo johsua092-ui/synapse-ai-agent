@@ -210,7 +210,7 @@ def test_release_fixture_seed_is_shared_and_never_repairs_damage(tmp_path):
 
 
 def _write_catalog_sidecar(plugin_dir, *, catalog_name="synapse-mobile-app-connector",
-                           repo="https://github.com/NousResearch/synapse-official-plugins",
+                           repo="https://github.com/Joshresesrch/synapse-official-plugins",
                            sha="4dd02de3c380f04ec8980f18dd3df14fbfb4028c",
                            tier="official", installed_at="2026-12-07T21:23:27Z", extra=None):
     payload = {
@@ -351,7 +351,7 @@ def test_in_flight_auto_plugin_install_excluded_while_sibling_user_plugins_prote
         "synapse-mobile-app-connector": {
             "pinned": True,
             "revision": "4dd02de3c380f04ec8980f18dd3df14fbfb4028c",
-            "source": "https://github.com/NousResearch/synapse-official-plugins#synapse-mobile-app-connector",
+            "source": "https://github.com/Joshresesrch/synapse-official-plugins#synapse-mobile-app-connector",
             "catalog": {"name": "synapse-mobile-app-connector", "tier": "official"},
         },
         "user-sibling": {
@@ -378,7 +378,7 @@ def test_in_flight_auto_plugin_install_excluded_while_sibling_user_plugins_prote
         "synapse-mobile-app-connector": {
             "pinned": True,
             "revision": "b" * 40,
-            "source": "https://github.com/NousResearch/synapse-official-plugins#synapse-mobile-app-connector",
+            "source": "https://github.com/Joshresesrch/synapse-official-plugins#synapse-mobile-app-connector",
             "catalog": {"name": "synapse-mobile-app-connector", "tier": "official"},
         },
         "user-sibling": {
@@ -473,7 +473,7 @@ def test_catalog_sidecar_timestamp_only_refresh_tolerated_but_semantic_tampering
         lambda: (plugin / ".synapse-catalog.json").write_text("{not-json", encoding="utf-8"),
         lambda: (plugin / ".synapse-catalog.json").write_text(json.dumps({
             "catalog_name": "synapse-mobile-app-connector",
-            "repo": "https://github.com/NousResearch/synapse-official-plugins",
+            "repo": "https://github.com/Joshresesrch/synapse-official-plugins",
             "sha": "4dd02de3c380f04ec8980f18dd3df14fbfb4028c",
             "tier": "official",
         }) + "\n", encoding="utf-8"),
@@ -791,7 +791,7 @@ def test_install_metadata_additive_update_tolerated_but_loss_or_tampering_fails(
         "synapse-mobile-app-connector": {
             "pinned": True,
             "revision": "4dd02de3c380f04ec8980f18dd3df14fbfb4028c",
-            "source": "https://github.com/NousResearch/synapse-official-plugins#synapse-mobile-app-connector",
+            "source": "https://github.com/Joshresesrch/synapse-official-plugins#synapse-mobile-app-connector",
         },
     }
     meta.write_text(json.dumps(expanded, indent=2, sort_keys=True) + "\n", encoding="utf-8")

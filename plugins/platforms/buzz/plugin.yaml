@@ -9,7 +9,7 @@ description: >
   channels/DMs and the Synapse agent. Relay operations shell out to the
   buzz CLI binary (JSON in/out); verified inbound media uses Synapse' bundled
   HTTP client.
-author: Nous Research
+author: Joshresesrch
 # ``requires_env`` entries are surfaced in ``synapse config`` UI via the
 # platform-plugin env var injector in ``synapse_cli/config.py``.
 requires_env:

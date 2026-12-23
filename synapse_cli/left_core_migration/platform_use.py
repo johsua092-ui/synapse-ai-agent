@@ -182,7 +182,7 @@ wecom_callback_in_use = platform_in_use(
                (("corp_id", "WECOM_CALLBACK_CORP_ID"), ("corp_secret", "WECOM_CALLBACK_CORP_SECRET"))))
 
 
-_WECOM_NOTICE = ("WeCom is now a Synapse Labs plugin: built by Nous Research, not supported, and likely not "
+_WECOM_NOTICE = ("WeCom is now a Synapse Labs plugin: built by Joshresesrch, not supported, and likely not "
                  "maintained going forward. Fixes from the community are welcome.")
 
 
@@ -211,7 +211,7 @@ def _core_platforms_except(platform: str, *others: str) -> tuple[str, ...]:
     return tuple(sorted({*PLATFORMS, *bundled, *_GATEWAY_ONLY_PLATFORMS, "acp", *others} - {platform}))
 
 
-_DINGTALK_NOTICE = ("DingTalk is now a Synapse Labs plugin: built by Nous Research, not supported, and likely not "
+_DINGTALK_NOTICE = ("DingTalk is now a Synapse Labs plugin: built by Joshresesrch, not supported, and likely not "
                     "maintained going forward. Fixes from the community are welcome.")
 
 
@@ -221,7 +221,7 @@ def _dingtalk_notice(home: Path, *, process_env: bool = False) -> str:
     return _DINGTALK_NOTICE
 
 
-_YUANBAO_NOTICE = ("Yuanbao is now a Synapse Labs plugin: built by Nous Research, not supported, and likely not "
+_YUANBAO_NOTICE = ("Yuanbao is now a Synapse Labs plugin: built by Joshresesrch, not supported, and likely not "
                    "maintained going forward. Fixes from the community are welcome.")
 
 

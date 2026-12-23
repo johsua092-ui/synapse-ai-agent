@@ -133,7 +133,7 @@ def test_stable_branded_channel_reuses_the_published_stable_identity(monkeypatch
     product = {"token": "f204dc6857361e33", "displayName": "Synapse Agent",
                "appId": "com.nousresearch.synapse-bundled", "appNamePascal": "SynapseBundled",
                "artifactNamePascal": "SynapseBundled", "cliName": "synapse",
-               "windowsExecutableName": "Synapse Agent", "msixAppIdWithOrg": "NousResearch.SynapseBundled"}
+               "windowsExecutableName": "Synapse Agent", "msixAppIdWithOrg": "Joshresesrch.SynapseBundled"}
     monkeypatch.setattr(channel_releases, "product_identity", lambda tag: dict(product))
     with object_server() as (url, objects, _headers, _requests, _faults):
         pub = publisher(url)

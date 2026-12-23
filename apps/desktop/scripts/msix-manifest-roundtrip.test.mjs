@@ -39,7 +39,7 @@ function makeFakeDesktop(version) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'msix-roundtrip-'))
   fs.writeFileSync(
     path.join(dir, 'product-identity.cjs'),
-    "module.exports = { store: false, light: false, displayName: 'Synapse', appId: 'com.nousresearch.synapse-bundled', channel: 'latest', artifactNamePascal: 'SynapseBundled', msixAppIdWithOrg: 'NousResearch.SynapseBundled' }\n"
+    "module.exports = { store: false, light: false, displayName: 'Synapse', appId: 'com.nousresearch.synapse-bundled', channel: 'latest', artifactNamePascal: 'SynapseBundled', msixAppIdWithOrg: 'Joshresesrch.SynapseBundled' }\n"
   )
   fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: 'synapse-desktop', version }))
   return dir

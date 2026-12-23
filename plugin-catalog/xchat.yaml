@@ -1,5 +1,5 @@
 name: xchat
-repo: https://github.com/NousResearch/hermes-official-plugins
+repo: https://github.com/Joshresesrch/hermes-official-plugins
 sha: 29d4315d151fed9cd4c8c4e196f3dc5007ad4167
 subdir: xchat
 description: 'X Chat gateway platform: talk to Synapse in X''s end-to-end encrypted DMs. Synapse runs as the X
@@ -8,13 +8,13 @@ description: 'X Chat gateway platform: talk to Synapse in X''s end-to-end encryp
   Messages arrive by polling, or live over the X Activity API stream when an app Bearer token
   (XCHAT_BEARER_TOKEN) is set; each streamed message is billed like a DM event read. Encrypted media,
   threaded replies, group mention gating and cron delivery.'
-maintainer: NousResearch
+maintainer: Joshresesrch
 tier: official
 category: platform
 requires_synapse: ">=0.21.5"
 version: "0.1.3"
-image: https://raw.githubusercontent.com/NousResearch/hermes-official-plugins/29d4315d151fed9cd4c8c4e196f3dc5007ad4167/assets/xchat.jpg
-docs_url: https://github.com/NousResearch/hermes-official-plugins/tree/main/xchat
+image: https://raw.githubusercontent.com/Joshresesrch/hermes-official-plugins/29d4315d151fed9cd4c8c4e196f3dc5007ad4167/assets/xchat.jpg
+docs_url: https://github.com/Joshresesrch/hermes-official-plugins/tree/main/xchat
 platforms: []
 capabilities:
   provides_tools: []

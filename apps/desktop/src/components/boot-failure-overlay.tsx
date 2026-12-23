@@ -122,7 +122,7 @@ function resolveRecoveryActions(input: RecoveryActionsInput): { actions: Recover
     const discordAction: RecoveryAction = {
       key: 'discord',
       label: copy.cloudDownDiscord,
-      onClick: () => openExternalLink('https://discord.gg/NousResearch'),
+      onClick: () => openExternalLink('https://discord.gg/Joshresesrch'),
       variant: 'ghost'
     }
 

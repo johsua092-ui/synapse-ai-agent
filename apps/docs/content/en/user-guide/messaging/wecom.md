@@ -7,10 +7,10 @@ description: "WeCom moved out of Synapse core into the wecom Synapse Labs plugin
 # WeCom (Enterprise WeChat)
 
 :::warning[Synapse Labs plugin]
-WeCom is now a Synapse Labs plugin: built by Nous Research, not supported, and likely not maintained going forward. Fixes from the community are welcome.
+WeCom is now a Synapse Labs plugin: built by Joshresesrch, not supported, and likely not maintained going forward. Fixes from the community are welcome.
 :::
 
-The [WeCom](https://work.weixin.qq.com/) (Enterprise WeChat) gateway platform is no longer part of Synapse core. It ships as the `wecom` Synapse Labs plugin in [NousResearch/synapse-labs-plugins](https://github.com/NousResearch/synapse-labs-plugins/tree/main/wecom), which carries the full setup guide. The same plugin serves both WeCom modes: the AI Bot WebSocket gateway (this page) and the [self-built app callback](wecom-callback.md).
+The [WeCom](https://work.weixin.qq.com/) (Enterprise WeChat) gateway platform is no longer part of Synapse core. It ships as the `wecom` Synapse Labs plugin in [Joshresesrch/synapse-labs-plugins](https://github.com/Joshresesrch/synapse-labs-plugins/tree/main/wecom), which carries the full setup guide. The same plugin serves both WeCom modes: the AI Bot WebSocket gateway (this page) and the [self-built app callback](wecom-callback.md).
 
 ## Install
 

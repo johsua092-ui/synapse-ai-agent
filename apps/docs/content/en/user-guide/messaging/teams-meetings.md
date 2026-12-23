@@ -37,7 +37,7 @@ run against stand-ins (stubbed Graph responses, a stand-in summarizer and
 sender); no real Microsoft 365 tenant has been exercised. The plugin's README
 lists what each test covers.
 
-The pipeline ships as the official [`teams-pipeline`](https://github.com/NousResearch/synapse-official-plugins/tree/main/teams-pipeline) catalog plugin (opt-in, not installed by default). Install it first; it registers the `teams-pipeline` CLI and binds itself to the core `msgraph_webhook` adapter:
+The pipeline ships as the official [`teams-pipeline`](https://github.com/Joshresesrch/synapse-official-plugins/tree/main/teams-pipeline) catalog plugin (opt-in, not installed by default). Install it first; it registers the `teams-pipeline` CLI and binds itself to the core `msgraph_webhook` adapter:
 
 ```bash
 synapse plugins install teams-pipeline --enable

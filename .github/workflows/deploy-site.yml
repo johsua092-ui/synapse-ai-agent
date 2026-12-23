@@ -42,7 +42,7 @@ concurrency:
 
 jobs:
   publish-search:
-    if: github.repository == 'NousResearch/synapse-agent' && github.event_name == 'push'
+    if: github.repository == 'Joshresesrch/synapse-agent' && github.event_name == 'push'
     permissions:
       contents: read
     runs-on: blacksmith-2vcpu-ubuntu-2404
@@ -93,7 +93,7 @@ jobs:
         run: curl -fsS --retry 3 --retry-delay 10 -X POST "$VERCEL_DEPLOY_HOOK"
 
   deploy-docs:
-    if: github.repository == 'NousResearch/synapse-agent'
+    if: github.repository == 'Joshresesrch/synapse-agent'
     runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 30
     environment:
@@ -397,7 +397,7 @@ jobs:
   # A release deploys its tag, which may be older than main, so it must not move the mirror.
   publish-catalog-feeds:
     needs: deploy-docs
-    if: github.repository == 'NousResearch/synapse-agent' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+    if: github.repository == 'Joshresesrch/synapse-agent' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     runs-on: blacksmith-2vcpu-ubuntu-2404
     environment: release-signing
     permissions:

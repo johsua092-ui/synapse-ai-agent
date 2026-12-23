@@ -83,7 +83,7 @@ edges, conservative at the waist.
   SaaS connectors, analytics dashboards, and other "someone else's product" plugins do NOT
   land under `plugins/` — every one becomes our burden against a fast-moving core for a
   backend we don't own. Ship as a **standalone plugin repo** (`~/.synapse/plugins/` or pip
-  entry point), promoted in the Nous Research Discord `#plugins-skills-and-skins`. This is a
+  entry point), promoted in the Joshresesrch Discord `#plugins-skills-and-skins`. This is a
   coupling decision, not a quality bar; such PRs are closed with a pointer to publish.
 
 ### Before you call it a bug — verify the premise (and when NOT to close)
@@ -351,7 +351,7 @@ See [Package management](../reference/package-management.md) for PM commands and
 - **Comments**: Only when explaining non-obvious intent, trade-offs, or API quirks
 - **Error handling**: Catch specific exceptions. Use `logger.warning()`/`logger.error()` with `exc_info=True` for unexpected errors
 - **Cross-platform**: Never assume Unix (see below)
-- **Agent-safe paths**: Never hardcode `~/.synapse` — use `get_synapse_home()` from `synapse_constants` for code paths and `display_synapse_home()` for user-facing messages. See [AGENTS.md](https://github.com/NousResearch/synapse-agent/blob/main/AGENTS.md#profiles-multi-instance-support) for full rules.
+- **Agent-safe paths**: Never hardcode `~/.synapse` — use `get_synapse_home()` from `synapse_constants` for code paths and `display_synapse_home()` for user-facing messages. See [AGENTS.md](https://github.com/Joshresesrch/synapse-agent/blob/main/AGENTS.md#profiles-multi-instance-support) for full rules.
 
 ## Cross-Platform Compatibility
 
@@ -496,7 +496,7 @@ When you ask Synapse to review a PR in a repository that has `.agents/checks/`, 
 
 ## Reporting Issues
 
-- Use [GitHub Issues](https://github.com/NousResearch/synapse-agent/issues)
+- Use [GitHub Issues](https://github.com/Joshresesrch/synapse-agent/issues)
 - Include: OS, Python version, Synapse version (`synapse --version`), full error traceback
 - Include steps to reproduce
 - Check existing issues before creating duplicates
@@ -504,10 +504,10 @@ When you ask Synapse to review a PR in a repository that has `.agents/checks/`, 
 
 ## Community
 
-- **Discord**: [discord.gg/NousResearch](https://discord.gg/NousResearch)
+- **Discord**: [discord.gg/Joshresesrch](https://discord.gg/Joshresesrch)
 - **GitHub Discussions**: For design proposals and architecture discussions
 - **Skills Hub**: Upload specialized skills and share with the community
 
 ## License
 
-By contributing, you agree that your contributions will be licensed under the [MIT License](https://github.com/NousResearch/synapse-agent/blob/main/LICENSE).
+By contributing, you agree that your contributions will be licensed under the [MIT License](https://github.com/Joshresesrch/synapse-agent/blob/main/LICENSE).

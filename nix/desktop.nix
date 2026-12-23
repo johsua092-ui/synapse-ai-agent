@@ -228,7 +228,7 @@ stdenv.mkDerivation {
 
   meta = with lib; {
     description = "Native Electron desktop shell for Synapse Agent";
-    homepage = "https://github.com/NousResearch/synapse-agent";
+    homepage = "https://github.com/Joshresesrch/synapse-agent";
     license = licenses.mit;
     platforms = platforms.unix;
     mainProgram = "synapse-desktop";

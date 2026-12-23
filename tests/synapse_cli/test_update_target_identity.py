@@ -284,7 +284,7 @@ def test_stable_zip_consumes_the_same_commit_through_the_real_swap(update_tree, 
     archive_bytes = archive.read_bytes()
     _publish_stable(monkeypatch, t)
     routes = {
-        f'/NousResearch/synapse-agent/archive/{t.wanted}.zip': archive_bytes,
+        f'/Joshresesrch/synapse-agent/archive/{t.wanted}.zip': archive_bytes,
     }
 
     class Handler(BaseHTTPRequestHandler):
@@ -385,7 +385,7 @@ def test_stable_zip_consumes_the_same_commit_through_the_real_swap(update_tree, 
             assert request['snapshot_id'] == 'release-snapshot'
             assert (t.clone / 'content.txt').read_text(encoding='utf-8-sig') == 'release\n'
             assert [url for url in urls if '/archive/' in url] == [
-                f'https://github.com/NousResearch/synapse-agent/archive/{t.wanted}.zip']
+                f'https://github.com/Joshresesrch/synapse-agent/archive/{t.wanted}.zip']
         assert t.resumed
         if transport in {'git-error', 'dirty'}:
             assert failed and fetched

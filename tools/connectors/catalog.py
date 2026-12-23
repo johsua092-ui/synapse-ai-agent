@@ -348,7 +348,7 @@ def _installed_row(target: Target, outcome: dict[str, Any]) -> tuple:
         already = bool(outcome.get("already_installed"))
         detail = "already installed; left as it is (Advanced, force reinstall replaces it)" if already else ""
         if upstream := outcome.get("upstream_repo"):
-            third_party = f"third-party content from https://github.com/{upstream} (not maintained by Nous Research)"
+            third_party = f"third-party content from https://github.com/{upstream} (not maintained by Joshresesrch)"
             detail = f"{detail}; {third_party}" if detail else third_party
         return {**extra, "skill": outcome["name"], "tools": [], "already_installed": already,
                 **({"upstream_repo": upstream} if upstream else {})}, detail

@@ -60,7 +60,7 @@ command. A hook with no concrete consumer is speculative infrastructure and is r
   PR is a coupling decision, not a quality judgment.
 - Reference/docs-companion plugins (`example-dashboard`, `strike-freedom-cockpit`,
   `plugin-llm-example`, `plugin-llm-async-example`) live in
-  [`synapse-example-plugins`](https://github.com/NousResearch/synapse-example-plugins), not here.
+  [`synapse-example-plugins`](https://github.com/Joshresesrch/synapse-example-plugins), not here.
 
 ## Plugin catalog (`plugin-catalog/`, Sep 2026)
 

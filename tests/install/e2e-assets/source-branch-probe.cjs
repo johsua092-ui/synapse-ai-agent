@@ -11,8 +11,8 @@ function sourceProbeGit(userData, realGit, stagedUrl, platform = process.platfor
   if (!/^file:\/\/[^\s]+$/.test(stagedUrl)) throw new Error('source check must use a staged file:// Git origin')
   const file = path.join(userData, platform === 'win32' ? 'source-probe-git.cmd' : 'source-probe-git.sh')
   const args = [
-    `url.${stagedUrl}.insteadOf=https://github.com/NousResearch/synapse-agent.git`,
-    `url.${stagedUrl}.insteadOf=git@github.com:NousResearch/synapse-agent.git`,
+    `url.${stagedUrl}.insteadOf=https://github.com/Joshresesrch/synapse-agent.git`,
+    `url.${stagedUrl}.insteadOf=git@github.com:Joshresesrch/synapse-agent.git`,
   ]
   if (platform === 'win32') {
     const quote = value => `"${value.replace(/"/g, '""')}"`
@@ -160,8 +160,8 @@ if (process.env.SYNAPSE_E2E_SOURCE_ROOT && process.env.SYNAPSE_E2E_SOURCE_GIT) {
         // The driver shadows git with a fork-detection shim that always
         // reports the official URL for remote get-url, even with -c flags.
         return spawn.call(this, process.env.SYNAPSE_E2E_SOURCE_REAL_GIT, [
-          '-c', `url.${staged}.insteadOf=https://github.com/NousResearch/synapse-agent.git`,
-          '-c', `url.${staged}.insteadOf=git@github.com:NousResearch/synapse-agent.git`,
+          '-c', `url.${staged}.insteadOf=https://github.com/Joshresesrch/synapse-agent.git`,
+          '-c', `url.${staged}.insteadOf=git@github.com:Joshresesrch/synapse-agent.git`,
           ...args,
         ], options)
       }

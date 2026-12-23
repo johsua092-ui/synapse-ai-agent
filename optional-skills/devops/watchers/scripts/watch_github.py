@@ -6,7 +6,7 @@ Usage (via cron with --no-agent):
     synapse cron create synapse-issues \\
       --schedule "*/5 * * * *" --no-agent \\
       --script "$SYNAPSE_HOME/skills/devops/watchers/scripts/watch_github.py" \\
-      --script-args "--name synapse-issues --repo NousResearch/synapse-agent --scope issues"
+      --script-args "--name synapse-issues --repo Joshresesrch/synapse-agent --scope issues"
 
 Set GITHUB_TOKEN (or GH_TOKEN) in the Synapse .env file
 (``${SYNAPSE_HOME:-~/.synapse}/.env``) to avoid the 60 req/hr

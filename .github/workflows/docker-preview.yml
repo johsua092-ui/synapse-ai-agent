@@ -30,7 +30,7 @@ jobs:
   # and a re-run reaches it so it is refused loudly.
   auth:
     if: >-
-      github.repository == 'NousResearch/synapse-agent' && github.event.issue.pull_request &&
+      github.repository == 'Joshresesrch/synapse-agent' && github.event.issue.pull_request &&
       (startsWith(github.event.comment.body, '/preview ') || github.event.comment.body == '/preview')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -71,7 +71,7 @@ jobs:
         with:
           client-id: ${{ vars.APP_CLIENT_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
-          owner: NousResearch
+          owner: Joshresesrch
           permission-members: read
 
       - id: membership
@@ -114,7 +114,7 @@ jobs:
           WORKFLOW_SHA: ${{ github.workflow_sha }}
         run: |
           git init -q "$RUNNER_TEMP/trusted"
-          git -C "$RUNNER_TEMP/trusted" -c core.hooksPath=/dev/null -c protocol.file.allow=never fetch -q --depth=1 --no-tags https://github.com/NousResearch/synapse-agent "$WORKFLOW_SHA"
+          git -C "$RUNNER_TEMP/trusted" -c core.hooksPath=/dev/null -c protocol.file.allow=never fetch -q --depth=1 --no-tags https://github.com/Joshresesrch/synapse-agent "$WORKFLOW_SHA"
           git -C "$RUNNER_TEMP/trusted" -c core.hooksPath=/dev/null checkout -q --detach FETCH_HEAD
           test "$(git -C "$RUNNER_TEMP/trusted" rev-parse HEAD)" = "$WORKFLOW_SHA"
 
@@ -146,7 +146,7 @@ jobs:
           WORKFLOW_SHA: ${{ github.workflow_sha }}
         run: |
           git init -q "$RUNNER_TEMP/trusted"
-          git -C "$RUNNER_TEMP/trusted" -c core.hooksPath=/dev/null -c protocol.file.allow=never fetch -q --depth=1 --no-tags https://github.com/NousResearch/synapse-agent "$WORKFLOW_SHA"
+          git -C "$RUNNER_TEMP/trusted" -c core.hooksPath=/dev/null -c protocol.file.allow=never fetch -q --depth=1 --no-tags https://github.com/Joshresesrch/synapse-agent "$WORKFLOW_SHA"
           git -C "$RUNNER_TEMP/trusted" -c core.hooksPath=/dev/null checkout -q --detach FETCH_HEAD
           test "$(git -C "$RUNNER_TEMP/trusted" rev-parse HEAD)" = "$WORKFLOW_SHA"
 
@@ -183,7 +183,7 @@ jobs:
           WORKFLOW_SHA: ${{ github.workflow_sha }}
         run: |
           git init -q "$RUNNER_TEMP/trusted"
-          git -C "$RUNNER_TEMP/trusted" -c core.hooksPath=/dev/null -c protocol.file.allow=never fetch -q --depth=1 --no-tags https://github.com/NousResearch/synapse-agent "$WORKFLOW_SHA"
+          git -C "$RUNNER_TEMP/trusted" -c core.hooksPath=/dev/null -c protocol.file.allow=never fetch -q --depth=1 --no-tags https://github.com/Joshresesrch/synapse-agent "$WORKFLOW_SHA"
           git -C "$RUNNER_TEMP/trusted" -c core.hooksPath=/dev/null checkout -q --detach FETCH_HEAD
           test "$(git -C "$RUNNER_TEMP/trusted" rev-parse HEAD)" = "$WORKFLOW_SHA"
 
@@ -270,7 +270,7 @@ jobs:
           for pair in "trusted $WORKFLOW_SHA" "src $HEAD_SHA"; do
             set -- $pair
             git init -q "$RUNNER_TEMP/$1"
-            git -C "$RUNNER_TEMP/$1" -c core.hooksPath=/dev/null -c protocol.file.allow=never fetch -q --depth=1 --no-tags https://github.com/NousResearch/synapse-agent "$2"
+            git -C "$RUNNER_TEMP/$1" -c core.hooksPath=/dev/null -c protocol.file.allow=never fetch -q --depth=1 --no-tags https://github.com/Joshresesrch/synapse-agent "$2"
             git -C "$RUNNER_TEMP/$1" -c core.hooksPath=/dev/null checkout -q --detach FETCH_HEAD
             test "$(git -C "$RUNNER_TEMP/$1" rev-parse HEAD)" = "$2"
           done
@@ -333,7 +333,7 @@ jobs:
             --provenance=false \
             --sbom=false \
             --label "org.opencontainers.image.revision=$HEAD_SHA" \
-            --label "org.opencontainers.image.source=https://github.com/NousResearch/synapse-agent" \
+            --label "org.opencontainers.image.source=https://github.com/Joshresesrch/synapse-agent" \
             --label "org.opencontainers.image.version=$VERSION" \
             --label "com.nousresearch.synapse-agent.preview.pr=$PR" \
             --label "com.nousresearch.synapse-agent.preview.variant=$VARIANT" \
@@ -515,7 +515,7 @@ jobs:
           WORKFLOW_SHA: ${{ github.workflow_sha }}
         run: |
           git init -q "$RUNNER_TEMP/trusted"
-          git -C "$RUNNER_TEMP/trusted" -c core.hooksPath=/dev/null -c protocol.file.allow=never fetch -q --depth=1 --no-tags https://github.com/NousResearch/synapse-agent "$WORKFLOW_SHA"
+          git -C "$RUNNER_TEMP/trusted" -c core.hooksPath=/dev/null -c protocol.file.allow=never fetch -q --depth=1 --no-tags https://github.com/Joshresesrch/synapse-agent "$WORKFLOW_SHA"
           git -C "$RUNNER_TEMP/trusted" -c core.hooksPath=/dev/null checkout -q --detach FETCH_HEAD
           test "$(git -C "$RUNNER_TEMP/trusted" rev-parse HEAD)" = "$WORKFLOW_SHA"
 

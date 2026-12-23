@@ -169,7 +169,7 @@ describe('AppInstallerStrategy.apply', () => {
         onProgress({ stage: 'fetch', message: 'Staging package', percent: 50 })
 
         return {
-          stagedFullName: 'NousResearch.SynapseBundled_26.1201.2.4413_x64__e60prshbsznhj',
+          stagedFullName: 'Joshresesrch.SynapseBundled_26.1201.2.4413_x64__e60prshbsznhj',
           version: '26.1201.2.4413'
         }
       },
@@ -200,7 +200,7 @@ describe('AppInstallerStrategy.apply', () => {
     expect(calls).not.toContain('open')
     expect(handoffs).toEqual([
       {
-        stagedPackageFullName: 'NousResearch.SynapseBundled_26.1201.2.4413_x64__e60prshbsznhj',
+        stagedPackageFullName: 'Joshresesrch.SynapseBundled_26.1201.2.4413_x64__e60prshbsznhj',
         fallbackInstallerFile: 'update.appinstaller'
       }
     ])
@@ -245,7 +245,7 @@ describe('AppInstallerStrategy.apply', () => {
         calls.push('stage')
 
         return {
-          stagedFullName: 'NousResearch.SynapseBundled_26.1201.2.4413_x64__e60prshbsznhj',
+          stagedFullName: 'Joshresesrch.SynapseBundled_26.1201.2.4413_x64__e60prshbsznhj',
           version: '26.1201.2.4413'
         }
       },
@@ -349,7 +349,7 @@ it('pinned channel feeds skip pre-stop staging and preserve verified App Install
     stagePackage: async () => {
       events.push('stage-package')
 
-      return { stagedFullName: 'NousResearch.SynapseBundledCanary_26.1201.2.4413_x64__e60prshbsznhj' }
+      return { stagedFullName: 'Joshresesrch.SynapseBundledCanary_26.1201.2.4413_x64__e60prshbsznhj' }
     },
     installer: {
       prepare: async (): Promise<string> => {
@@ -400,7 +400,7 @@ it('pre-stages MSIX in the background while Synapse runs so apply skips staging 
       events.push('stage-msix')
 
       return {
-        stagedFullName: 'NousResearch.SynapseBundledCanary_26.1201.2.4413_x64__e60prshbsznhj',
+        stagedFullName: 'Joshresesrch.SynapseBundledCanary_26.1201.2.4413_x64__e60prshbsznhj',
         version: '26.1201.2.4413'
       }
     },
@@ -434,7 +434,7 @@ it('pre-stages MSIX in the background while Synapse runs so apply skips staging 
   expect(result.handedOff).toBe(true)
   expect(events).toEqual(['register-relaunch', 'teardown', 'quit'])
   expect(registeredHandoff).toEqual({
-    stagedPackageFullName: 'NousResearch.SynapseBundledCanary_26.1201.2.4413_x64__e60prshbsznhj',
+    stagedPackageFullName: 'Joshresesrch.SynapseBundledCanary_26.1201.2.4413_x64__e60prshbsznhj',
     fallbackInstallerFile: 'C:\\temp\\canary.appinstaller'
   })
 })
@@ -456,7 +456,7 @@ it('invalidates a pre-staged MSIX and stages the newer release when the feed adv
       stagedVersions.push(feedVersion)
 
       return {
-        stagedFullName: `NousResearch.SynapseBundledCanary_${feedVersion}_x64__e60prshbsznhj`,
+        stagedFullName: `Joshresesrch.SynapseBundledCanary_${feedVersion}_x64__e60prshbsznhj`,
         version: feedVersion
       }
     },
@@ -492,7 +492,7 @@ it('invalidates a pre-staged MSIX and stages the newer release when the feed adv
   expect(result.handedOff).toBe(true)
   expect(stagedVersions).toEqual(['26.1201.2.4413', '26.1201.2.4413', '26.1202.9.1000'])
   expect(registeredHandoff).toEqual({
-    stagedPackageFullName: 'NousResearch.SynapseBundledCanary_26.1202.9.1000_x64__e60prshbsznhj',
+    stagedPackageFullName: 'Joshresesrch.SynapseBundledCanary_26.1202.9.1000_x64__e60prshbsznhj',
     fallbackInstallerFile: 'C:\\temp\\canary-26.1202.9.1000.appinstaller'
   })
 })
@@ -524,7 +524,7 @@ it('falls back to the already-staged MSIX when offline during apply and serializ
     },
     readDescriptorVersion: async () => feedVersion,
     stagePackage: async () => ({
-      stagedFullName: `NousResearch.SynapseBundledCanary_${feedVersion}_x64__e60prshbsznhj`,
+      stagedFullName: `Joshresesrch.SynapseBundledCanary_${feedVersion}_x64__e60prshbsznhj`,
       version: feedVersion
     }),
     registerPendingRelaunch: async (_from, handoff) => {
@@ -544,7 +544,7 @@ it('falls back to the already-staged MSIX when offline during apply and serializ
   const result = await strategy.apply()
   expect(result.handedOff).toBe(true)
   expect(registeredHandoff).toEqual({
-    stagedPackageFullName: 'NousResearch.SynapseBundledCanary_26.1201.2.4413_x64__e60prshbsznhj',
+    stagedPackageFullName: 'Joshresesrch.SynapseBundledCanary_26.1201.2.4413_x64__e60prshbsznhj',
     fallbackInstallerFile: 'C:\\temp\\canary-26.1201.2.4413.appinstaller'
   })
 })

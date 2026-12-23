@@ -3,7 +3,7 @@
 Synapse runs shell commands through a pluggable set of **terminal backends**.
 The built-in backends (local, Docker, Modal, Daytona, Vercel Sandbox, SSH)
 live in the core repo under `terminal_backends/`. The official
-[Singularity/Apptainer plugin](https://github.com/NousResearch/synapse-official-plugins/tree/main/singularity)
+[Singularity/Apptainer plugin](https://github.com/Joshresesrch/synapse-official-plugins/tree/main/singularity)
 is a complete worked example of this page. Third-party
 sandbox vendors integrate as **plugins** instead — a standalone plugin repo
 installed under `~/.synapse/plugins/`, registering a backend the user selects

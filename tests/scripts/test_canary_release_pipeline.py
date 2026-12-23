@@ -183,7 +183,7 @@ def canary_candidates(tag=CANARY, *, digest="2" * 64, include_termux=True):
         suffix = ".msixbundle" if platform == "windows" else ".zip"
         packages.append({
             "platform": platform, "arch": arch, "tag": tag, "commit": COMMIT,
-            "identity": "NousResearch.SynapseBundledCanary",
+            "identity": "Joshresesrch.SynapseBundledCanary",
             "version": quad if platform == "windows" else stable.payload_version(tag),
             **({"executableVersion": quad, "publisher": "CN=Test", "applicationId": "SynapseBundledCanary"}
                if platform == "windows" else {"teamId": "ABCDEFGHIJ"}),

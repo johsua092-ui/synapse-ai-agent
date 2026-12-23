@@ -36,8 +36,8 @@
     "category": "DeveloperTool",
     "shortDescription": "Synapse",
     "longDescription": "Installs Synapse Agent on your machine. Drives scripts/install.ps1 (Windows) and scripts/install.sh (macOS/Linux).",
-    "publisher": "Nous Research",
-    "copyright": "Copyright © 2026 Nous Research",
+    "publisher": "Joshresesrch",
+    "copyright": "Copyright © 2026 Joshresesrch",
     "targets": [
       "app",
       "dmg",

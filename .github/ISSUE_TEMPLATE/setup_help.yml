@@ -12,8 +12,8 @@ body:
         - Run `synapse debug share` and paste the links in the Debug Report section below
         - If you're in a chat session, you can use `/debug` instead — it does the same thing
         - Try `synapse update` to get the latest version
-        - Check the [README troubleshooting section](https://github.com/NousResearch/synapse-agent#troubleshooting)
-        - For general questions, consider the [Nous Research Discord](https://discord.gg/NousResearch) for faster help
+        - Check the [README troubleshooting section](https://github.com/Joshresesrch/synapse-agent#troubleshooting)
+        - For general questions, consider the [Joshresesrch Discord](https://discord.gg/Joshresesrch) for faster help
 
   - type: textarea
     id: description

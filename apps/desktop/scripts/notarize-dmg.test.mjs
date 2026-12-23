@@ -31,10 +31,10 @@ const desktopDir = path.resolve(import.meta.dirname, '..')
 const builderConfig = require(path.join(desktopDir, 'electron-builder.config.cjs'))
 
 const SECOND_IDENTITY_HASH = 'FEDCBA9876543210FEDCBA9876543210FEDCBA98'
-const IDENTITY_LIST = `  1) ${IDENTITY_HASH} "Developer ID Application: Nous Research (TEAM123456)"\n  1 valid identities found\n`
+const IDENTITY_LIST = `  1) ${IDENTITY_HASH} "Developer ID Application: Joshresesrch (TEAM123456)"\n  1 valid identities found\n`
 const TWO_IDENTITY_LIST =
   `  1) ${IDENTITY_HASH} "Developer ID Application: Other Org (OTHER12345)"\n` +
-  `  2) ${SECOND_IDENTITY_HASH} "Developer ID Application: Nous Research (TEAM123456)"\n` +
+  `  2) ${SECOND_IDENTITY_HASH} "Developer ID Application: Joshresesrch (TEAM123456)"\n` +
   '  2 valid identities found\n'
 const SUBMISSION_ID = '00000000-0000-4000-8000-000000000042'
 const NOTARY_TIMEOUT = `Error: HTTPError(statusCode: nil, error: Error Domain=NSURLErrorDomain Code=-1001 "The request timed out." UserInfo={NSErrorFailingURLStringKey=https://appstoreconnect.apple.com/notary/v2/submissions/${SUBMISSION_ID}?})`

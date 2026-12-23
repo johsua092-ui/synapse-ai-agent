@@ -71,7 +71,7 @@ In the `model:` config section, you can use either `default:` or `model:` as the
 
 ### Nous Portal
 
-[Nous Portal](https://portal.nousresearch.com) is Nous Research's unified subscription gateway and **the recommended way to run Synapse Agent**. One OAuth login covers 300+ frontier agentic models (Claude, GPT, Gemini, DeepSeek, Qwen, Kimi, GLM, MiniMax, Grok, ...) plus the [Tool Gateway](../user-guide/features/tool-gateway.mdx) (web search, image generation, TTS, browser automation) — billed against your Nous subscription instead of separate per-provider accounts.
+[Nous Portal](https://portal.nousresearch.com) is Joshresesrch's unified subscription gateway and **the recommended way to run Synapse Agent**. One OAuth login covers 300+ frontier agentic models (Claude, GPT, Gemini, DeepSeek, Qwen, Kimi, GLM, MiniMax, Grok, ...) plus the [Tool Gateway](../user-guide/features/tool-gateway.mdx) (web search, image generation, TTS, browser automation) — billed against your Nous subscription instead of separate per-provider accounts.
 
 ```bash
 synapse setup --portal     # fresh install — OAuth + provider + gateway in one command
@@ -207,7 +207,7 @@ model:
 
 ### GitHub Copilot (labs plugin)
 
-The GitHub Copilot providers (`copilot` for the Copilot API, `copilot-acp` for the Copilot CLI over ACP) are no longer built into Synapse. They ship as the `github-copilot` **labs plugin** — built by Nous Research, but not supported:
+The GitHub Copilot providers (`copilot` for the Copilot API, `copilot-acp` for the Copilot CLI over ACP) are no longer built into Synapse. They ship as the `github-copilot` **labs plugin** — built by Joshresesrch, but not supported:
 
 ```bash
 synapse plugins install github-copilot
@@ -217,7 +217,7 @@ Agents that already use `copilot` or `copilot-acp` (main model, fallback, auxili
 
 Sign in with `synapse auth add copilot` (device-code login), or set `COPILOT_GITHUB_TOKEN`, `GH_TOKEN` or `GITHUB_TOKEN`. Logins made with the `gh` CLI or the Copilot CLI are no longer read: if you relied on them, run `synapse auth add copilot`.
 
-Setup, models and environment variables: [github-copilot plugin docs](https://github.com/NousResearch/synapse-labs-plugins/tree/main/github-copilot).
+Setup, models and environment variables: [github-copilot plugin docs](https://github.com/Joshresesrch/synapse-labs-plugins/tree/main/github-copilot).
 
 ### First-Class API-Key Providers
 
@@ -477,7 +477,7 @@ vertex:
 ### Qwen Portal (OAuth)
 
 :::warning[Discontinued]
-Qwen ended the Qwen OAuth free tier on 2026-04-15, and current Qwen CLI no longer offers the login or writes `~/.qwen/oauth_creds.json`. New logins cannot complete. To keep using Qwen models, pick an API-key provider in `synapse model`: **Alibaba Cloud (Token Plan)** (`alibaba-token-plan`), **Alibaba Cloud (Coding Plan)** (`alibaba-coding-plan`) or **Qwen Cloud** (`alibaba`, `DASHSCOPE_API_KEY`). Qwen Plus subscription logins (`~/.qwen/subscription_credentials.json`) are not supported yet ([#156945](https://github.com/NousResearch/synapse-agent/issues/156945)).
+Qwen ended the Qwen OAuth free tier on 2026-04-15, and current Qwen CLI no longer offers the login or writes `~/.qwen/oauth_creds.json`. New logins cannot complete. To keep using Qwen models, pick an API-key provider in `synapse model`: **Alibaba Cloud (Token Plan)** (`alibaba-token-plan`), **Alibaba Cloud (Coding Plan)** (`alibaba-coding-plan`) or **Qwen Cloud** (`alibaba`, `DASHSCOPE_API_KEY`). Qwen Plus subscription logins (`~/.qwen/subscription_credentials.json`) are not supported yet ([#156945](https://github.com/Joshresesrch/synapse-agent/issues/156945)).
 :::
 
 `qwen-oauth` reads the token file the old Qwen CLI free-tier login wrote (`~/.qwen/oauth_creds.json`) and keeps working only while an existing token from that login is still accepted. Synapse refreshes that token in place but cannot create a new login.

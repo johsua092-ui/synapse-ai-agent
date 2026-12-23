@@ -156,7 +156,7 @@ TERMINAL_SSH_KEY=~/.ssh/id_rsa
 
 ### Singularity/Apptainer
 
-An official plugin ([`singularity`](https://github.com/NousResearch/synapse-official-plugins/tree/main/singularity)), formerly built in; `synapse update` installs it for agents that already use it.
+An official plugin ([`singularity`](https://github.com/Joshresesrch/synapse-official-plugins/tree/main/singularity)), formerly built in; `synapse update` installs it for agents that already use it.
 
 ```bash
 synapse plugins install singularity
@@ -171,10 +171,10 @@ synapse config set terminal.singularity_image ~/python.sif
 
 ### Sprites
 
-A plugin ([`sprites`](https://github.com/NousResearch/synapse-plugin-sprites)) that runs commands in a stateful [Sprite](https://fly.io/sprites) on Fly.io. See [Sprites Backend](../configuration.mdx#sprites-backend).
+A plugin ([`sprites`](https://github.com/Joshresesrch/synapse-plugin-sprites)) that runs commands in a stateful [Sprite](https://fly.io/sprites) on Fly.io. See [Sprites Backend](../configuration.mdx#sprites-backend).
 
 ```bash
-synapse plugins install NousResearch/synapse-plugin-sprites --enable
+synapse plugins install Joshresesrch/synapse-plugin-sprites --enable
 synapse config set terminal.backend sprites
 # Add SPRITES_TOKEN to ~/.synapse/.env
 ```

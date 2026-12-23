@@ -48,7 +48,7 @@ _LEFT_CORE = frozenset({"hindsight", "honcho", "mem0", "supermemory", "openvikin
 # Providers that left core for the Synapse Labs repo rather than a maintained home: the one install
 # that moves a home onto the plugin also says, once, that nobody supports it any more.
 _LABS_NOTICES = {
-    name: (f" {label} is now a Synapse Labs plugin: built by Nous Research, not supported, and likely not "
+    name: (f" {label} is now a Synapse Labs plugin: built by Joshresesrch, not supported, and likely not "
            f"maintained going forward. Fixes from the community are welcome.")
     for name, label in (("byterover", "ByteRover"), ("retaindb", "RetainDB"))
 }

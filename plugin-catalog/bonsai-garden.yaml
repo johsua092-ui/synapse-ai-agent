@@ -1,7 +1,7 @@
 # Catalog entry — bonsai-garden
 #
 # Add this file at `plugin-catalog/bonsai-garden.yaml` in a PR against
-# NousResearch/synapse-agent (one file, nothing else). The `sha` below is the
+# Joshresesrch/synapse-agent (one file, nothing else). The `sha` below is the
 # commit that already contains the catalog layout; re-check it matches the
 # pushed commit before opening the PR, and re-pin `version`/`image`/
 # `screenshots` whenever the sha moves.

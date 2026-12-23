@@ -111,7 +111,7 @@ function channelRecord(channel: 'stable' | 'canary', sequence: number): FixtureR
   return {
     schema: 1,
     name: channel,
-    repository: 'NousResearch/synapse-agent',
+    repository: 'Joshresesrch/synapse-agent',
     policy: channel === 'stable' ? 'stable-release' : 'canary-release',
     state: 'active',
     revision: 1,
@@ -122,7 +122,7 @@ function channelRecord(channel: 'stable' | 'canary', sequence: number): FixtureR
       appNamePascal: 'Synapse',
       artifactNamePascal: 'Synapse',
       appId: 'chat.nous.synapse',
-      msixAppIdWithOrg: 'NousResearch.Synapse',
+      msixAppIdWithOrg: 'Joshresesrch.Synapse',
       cliName: 'synapse',
       windowsExecutableName: 'synapse'
     },
@@ -148,7 +148,7 @@ function buildManifest(
     appNamePascal: 'Synapse',
     artifactNamePascal: 'Synapse',
     appId: 'chat.nous.synapse',
-    msixAppIdWithOrg: 'NousResearch.Synapse',
+    msixAppIdWithOrg: 'Joshresesrch.Synapse',
     cliName: 'synapse',
     windowsExecutableName: 'synapse'
   }
@@ -161,7 +161,7 @@ function buildManifest(
       schema: 1,
       buildId: id,
       channel,
-      repository: 'NousResearch/synapse-agent',
+      repository: 'Joshresesrch/synapse-agent',
       commit: sha,
       sourceVersion: releaseTagVersion(tag)!.split('+')[0],
       releaseTag: tag,
@@ -261,16 +261,16 @@ it.each(['stable', 'canary', 'main'] as const)('carries the %s install channel f
         })
       )
       responses.set(`/${manifestKey(channel)}`, body)
-      responses.set(`/repos/NousResearch/synapse-agent/releases/tags/${tags[channel]}`, {
+      responses.set(`/repos/Joshresesrch/synapse-agent/releases/tags/${tags[channel]}`, {
         tag_name: tags[channel],
         draft: false,
         prerelease: channel === 'canary'
       })
-      responses.set(`/repos/NousResearch/synapse-agent/commits/${tags[channel]}`, { sha })
+      responses.set(`/repos/Joshresesrch/synapse-agent/commits/${tags[channel]}`, { sha })
     }
 
     // Stable IS the latest published GitHub release; no R2 record is consulted for it.
-    responses.set('/repos/NousResearch/synapse-agent/releases/latest', {
+    responses.set('/repos/Joshresesrch/synapse-agent/releases/latest', {
       tag_name: tags.stable,
       draft: false,
       prerelease: false

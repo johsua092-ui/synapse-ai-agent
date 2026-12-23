@@ -29,8 +29,8 @@ description: >-
   provisioning. Optional api.typesafe.ai requests require explicit consent and a user-supplied key.
   The 0.2.7 web app's opt-in Show tools panel displays tool call arguments and results for the current
   Synapse conversation, fetched from the local Orbit server and local Synapse session API and kept in
-  the browser only. The Nous Atelier theme contains Nous Research logo artwork and is unofficial;
-  Orbit is not affiliated with Nous Research.
+  the browser only. The Nous Atelier theme contains Joshresesrch logo artwork and is unofficial;
+  Orbit is not affiliated with Joshresesrch.
 maintainer: mojomast
 tier: community
 category: desktop

@@ -1,4 +1,4 @@
-# Submitted: https://github.com/NousResearch/synapse-agent/pull/159051
+# Submitted: https://github.com/Joshresesrch/synapse-agent/pull/159051
 # SHA bump 0.1.0 -> 0.2.0 (DeepSeek + per-service selection).
 # El sha fija el commit publicado; cualquier cambio de código requiere un SHA nuevo.
 name: synapse-quota-live

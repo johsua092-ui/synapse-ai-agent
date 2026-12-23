@@ -110,7 +110,7 @@ def test_sideload_autoupdate_inspection_strict_namespace_ignorable_and_uri_check
     canary_feed = "https://cdn.example/releases/win32/canary/canary.appinstaller"
     canary_bundle_uri = "https://cdn.example/releases/win32/canary/SynapseBundled-26.1130.14.414-win.msixbundle"
     common = dict(
-        identity="NousResearch.SynapseBundled",
+        identity="Joshresesrch.SynapseBundled",
         publisher="CN=Test",
         version="2026.7988.2224.0",
         arch="x64",
@@ -145,7 +145,7 @@ def test_sideload_autoupdate_inspection_strict_namespace_ignorable_and_uri_check
     good_canary = tmp_path / "good-canary-arm64.msixbundle"
     _build_nested_arch_bundle(
         good_canary,
-        identity="NousResearch.SynapseBundledCanary",
+        identity="Joshresesrch.SynapseBundledCanary",
         publisher="CN=Test",
         version="26.1130.14.414",
         arch="arm64",
@@ -158,7 +158,7 @@ def test_sideload_autoupdate_inspection_strict_namespace_ignorable_and_uri_check
         good_canary,
         expected_feed_uri=canary_feed,
         expected_bundle_uri=canary_bundle_uri,
-        expected_identity="NousResearch.SynapseBundledCanary",
+        expected_identity="Joshresesrch.SynapseBundledCanary",
         expected_publisher="CN=Test",
         expected_version="26.1130.14.414",
         expected_arch="arm64",
@@ -325,7 +325,7 @@ def _run_assemble(case_dir: Path, *, tag: str, archive: str, win_ver: str, feed_
     from scripts.releases import handoff
 
     commit = "a" * 40
-    identity = "NousResearch.SynapseBundled"
+    identity = "Joshresesrch.SynapseBundled"
     publisher = "CN=Test"
     universal_name = f"SynapseBundled-{win_ver}-win.msixbundle"
     case_dir.mkdir(parents=True, exist_ok=True)

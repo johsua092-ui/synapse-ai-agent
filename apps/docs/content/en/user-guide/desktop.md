@@ -827,7 +827,7 @@ There are two ways in, both under **Settings → Machines**.
      gets a plain **Sign in** button ("This machine uses a username and
      password"); clicking it opens the backend's `/login` page in an app
      window, where you enter the configured credentials. An OAuth backend gets
-     **Sign in with `<provider>`** (e.g. *Sign in with Nous Research*), which
+     **Sign in with `<provider>`** (e.g. *Sign in with Joshresesrch*), which
      runs that provider's browser sign-in. If the probe fails or returns no
      providers, the label stays **Sign in with your identity provider**.
 3. Complete sign-in when using the **Sign in** option, then click
@@ -949,7 +949,7 @@ Synapse: **one row per plugin**, with two switch columns.
   half is **not** installed in the selected agent shows **Install here**,
   which pre-fills the install dialog from the package's origin (catalog entry
   or git remote) for that agent only. Optional extras such as the
-  [Accent Picker](https://github.com/NousResearch/synapse-official-plugins/tree/main/accent-picker)
+  [Accent Picker](https://github.com/Joshresesrch/synapse-official-plugins/tree/main/accent-picker)
   install from the plugin catalog.
 - **Uninstall** — every plugin installed under the selected agent's
   `plugins/` folder (user or git install) has a trash button beside its name.

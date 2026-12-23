@@ -56,14 +56,14 @@ test('azureConfigFromEnv composes the Azure signing config from the environment'
       AZURE_SIGN_ENDPOINT: 'https://cus.codesigning.azure.net',
       AZURE_SIGN_ACCOUNT: 'codesign2',
       AZURE_SIGN_PROFILE: 'synapseagent',
-      AZURE_SIGN_PUBLISHER: 'CN=Nous Research Inc.'
+      AZURE_SIGN_PUBLISHER: 'CN=Joshresesrch Inc.'
     }),
     {
       type: 'azure',
       endpoint: 'https://cus.codesigning.azure.net',
       codeSigningAccountName: 'codesign2',
       certificateProfileName: 'synapseagent',
-      publisherName: 'CN=Nous Research Inc.'
+      publisherName: 'CN=Joshresesrch Inc.'
     }
   )
   // Missing vars stay undefined — the manager's ctor handles that.

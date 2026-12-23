@@ -5,7 +5,7 @@ Messaging page list the same rows and install a pick through the same path: the 
 ``synapse plugins install <name>`` uses (pinned commit, kill list, security scan), then enable, so
 the platform is configurable the moment the install returns. Only supported entries are offered
 here (``official`` / ``verified`` tiers); community platforms, Synapse Labs ones among them (built by
-Nous Research, unsupported, possibly out of date), stay in the plugin browser, where their status
+Joshresesrch, unsupported, possibly out of date), stay in the plugin browser, where their status
 is the first thing shown.
 
 Callers bind the owning profile (``_profile_scope`` / ``-p``) before calling; every read and the

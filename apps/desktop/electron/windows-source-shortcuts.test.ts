@@ -17,7 +17,7 @@ const EXE = `${UNPACKED}\\Synapse.exe`
 const DESKTOP = 'C:\\Users\\u\\Desktop'
 const PROGRAMS = 'C:\\Users\\u\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs'
 const ENV = { USERPROFILE: 'C:\\Users\\u', SystemRoot: 'C:\\Windows' }
-const FAMILY = 'NousResearch.SynapseBundled_e60prshbsznhj'
+const FAMILY = 'Joshresesrch.SynapseBundled_e60prshbsznhj'
 const ACTIVATION_ARGS = `shell:AppsFolder\\${FAMILY}!SynapseBundled`
 
 vi.mock('./updater/channel-native', () => ({
@@ -354,7 +354,7 @@ describe('repairSourceDesktopShortcuts', () => {
   it('rejects a malformed activation identity instead of guessing', async () => {
     const h = harness(
       { [DESKTOP_LNK]: desktopShortcut(), [PROGRAMS_LNK]: programsShortcut() },
-      { resolveActivation: async () => ({ familyName: 'NousResearch.SynapseBundled_2026.1.0.0_x64__e60prshbsznhj', appId: 'SynapseBundled' }) }
+      { resolveActivation: async () => ({ familyName: 'Joshresesrch.SynapseBundled_2026.1.0.0_x64__e60prshbsznhj', appId: 'SynapseBundled' }) }
     )
 
     expect((await repairSourceDesktopShortcuts(h.deps)).status).toBe('unsupported')

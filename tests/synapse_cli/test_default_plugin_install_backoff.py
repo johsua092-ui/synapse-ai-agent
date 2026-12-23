@@ -31,7 +31,7 @@ _COORDINATOR = textwrap.dedent("""
     from synapse_cli.plugin_catalog import entry_from_mapping
 
     signals = Path(sys.argv[1])
-    entry = entry_from_mapping({"name": "standin", "repo": "https://github.com/NousResearch/standin",
+    entry = entry_from_mapping({"name": "standin", "repo": "https://github.com/Joshresesrch/standin",
                                 "sha": "a" * 40, "tier": "official", "default": True, "category": "platform"}, "x")
     default_plugins.default_entries = lambda: [entry]
     catalog.fetch_live_catalog = lambda **kwargs: {"entries": [{}]}

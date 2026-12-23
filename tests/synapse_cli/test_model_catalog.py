@@ -264,11 +264,11 @@ class TestFallbackChain:
     PRIMARY = "https://synapse-assets.nousresearch.com/api/model-catalog.json"
     DOCS = "https://synapse-agent.nousresearch.com/docs/api/model-catalog.json"
     NEW_RAW = (
-        "https://raw.githubusercontent.com/NousResearch/synapse-agent"
+        "https://raw.githubusercontent.com/Joshresesrch/synapse-agent"
         "/main/apps/docs/public/api/model-catalog.json"
     )
     LEGACY_RAW = (
-        "https://raw.githubusercontent.com/NousResearch/synapse-agent"
+        "https://raw.githubusercontent.com/Joshresesrch/synapse-agent"
         "/main/website/static/api/model-catalog.json"
     )
 

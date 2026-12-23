@@ -5,7 +5,7 @@ description: "QQ Bot 已移出 Synapse 核心，改为默认安装的官方 qqbo
 
 # QQ Bot
 
-[QQ Bot](https://q.qq.com) 网关平台（官方 QQ Bot API v2：私聊（C2C）、群组 @-提及、频道及直接消息、语音转写）已不再属于 Synapse 核心，而是作为 [NousResearch/synapse-official-plugins](https://github.com/NousResearch/synapse-official-plugins/tree/main/qqbot) 中的官方 `qqbot` 插件发布，由 Nous Research 维护，完整的配置指南见插件仓库。
+[QQ Bot](https://q.qq.com) 网关平台（官方 QQ Bot API v2：私聊（C2C）、群组 @-提及、频道及直接消息、语音转写）已不再属于 Synapse 核心，而是作为 [Joshresesrch/synapse-official-plugins](https://github.com/Joshresesrch/synapse-official-plugins/tree/main/qqbot) 中的官方 `qqbot` 插件发布，由 Joshresesrch 维护，完整的配置指南见插件仓库。
 
 ## 安装
 

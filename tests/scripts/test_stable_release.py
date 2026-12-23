@@ -1397,7 +1397,7 @@ def test_a_known_failure_windows_leg_reaches_the_gate_as_its_job_success(tmp_pat
     env = {**os.environ, "RELEASE_NEEDS": json.dumps(passed), "GITHUB_STEP_SUMMARY": str(summary),
            "PYTHONPATH": str(ROOT), "LANES": json.dumps(lane_set.flags(lane_set.NAMES)),
            # A stable claim reads waivers only for a red job; a set claim tag must not change that.
-           "RELEASE_CLAIM_TAG": "rc.5-v1.0.4", "GITHUB_REPOSITORY": "NousResearch/synapse-agent"}
+           "RELEASE_CLAIM_TAG": "rc.5-v1.0.4", "GITHUB_REPOSITORY": "Joshresesrch/synapse-agent"}
     argv = [sys.executable, "-m", "scripts.releases.stable", "gate", *required]
     assert subprocess.run(argv, cwd=tmp_path, env=env, capture_output=True, check=False).returncode == 0
     assert "WAIVED" not in summary.read_text(encoding="utf-8")

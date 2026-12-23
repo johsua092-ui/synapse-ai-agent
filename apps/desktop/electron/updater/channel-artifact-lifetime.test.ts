@@ -46,7 +46,7 @@ test('ordinary Windows preparation owns temporary bytes while a resumable downlo
     artifactNamePascal: 'Preview',
     cliName: 'preview',
     windowsExecutableName: 'preview',
-    msixAppIdWithOrg: 'NousResearch.Preview'
+    msixAppIdWithOrg: 'Joshresesrch.Preview'
   }
 
   const target: ChannelTarget = {
@@ -54,7 +54,7 @@ test('ordinary Windows preparation owns temporary bytes while a resumable downlo
       schema: 1,
       state: 'active',
       name: 'preview',
-      repository: 'NousResearch/synapse-agent',
+      repository: 'Joshresesrch/synapse-agent',
       policy: 'preview',
       revision: 1,
       nextSequence: 2,
@@ -69,7 +69,7 @@ test('ordinary Windows preparation owns temporary bytes while a resumable downlo
         buildId: 'b'.repeat(32),
         channel: 'preview',
         sequence: 1,
-        repository: 'NousResearch/synapse-agent',
+        repository: 'Joshresesrch/synapse-agent',
         commit: 'c'.repeat(40),
         sourceVersion: '1.0.0',
         version: '0.0.1',

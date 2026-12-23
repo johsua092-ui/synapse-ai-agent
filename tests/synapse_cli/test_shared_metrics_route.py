@@ -80,7 +80,7 @@ def test_fallback_scores_each_attempt_on_its_own_route(tmp_path):
 def test_alias_and_owner_named_model_ids_collapse():
     from synapse_cli.observability.shared_metrics_catalog import model_metric_name, provider_metric_name
 
-    assert {provider_metric_name(p) for p in ("nous", "nous-portal", "NousResearch")} == {"nous"}
+    assert {provider_metric_name(p) for p in ("nous", "nous-portal", "Joshresesrch")} == {"nous"}
     for model in ("ft:gpt-4o:fictional-company:private-project:123",
                   "accounts/acme/models/legal-tune", "openai/gpt-4o:ft-acme-2024"):
         assert model_metric_name(model, "openai-api", max_length=256) == "custom"

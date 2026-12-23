@@ -7,12 +7,12 @@ description: "元宝（Yuanbao）已移出 Synapse 核心，改为 yuanbao Synap
 # Yuanbao
 
 :::warning[Synapse Labs 插件]
-Yuanbao is now a Synapse Labs plugin: built by Nous Research, not supported, and likely not maintained going forward. Fixes from the community are welcome.
+Yuanbao is now a Synapse Labs plugin: built by Joshresesrch, not supported, and likely not maintained going forward. Fixes from the community are welcome.
 
-元宝现在是 Synapse Labs 插件：由 Nous Research 构建，不提供支持，今后很可能不再维护。欢迎社区提交修复。
+元宝现在是 Synapse Labs 插件：由 Joshresesrch 构建，不提供支持，今后很可能不再维护。欢迎社区提交修复。
 :::
 
-[元宝（Yuanbao）](https://yuanbao.tencent.com/) 网关平台及其 `yb_*` 工具（`yb_query_group_info`、`yb_query_group_members`、`yb_send_dm`、`yb_search_sticker`、`yb_send_sticker`）已不再属于 Synapse 核心，而是作为 [NousResearch/synapse-labs-plugins](https://github.com/NousResearch/synapse-labs-plugins/tree/main/yuanbao) 中的 `yuanbao` 插件发布，完整的配置指南见插件仓库。
+[元宝（Yuanbao）](https://yuanbao.tencent.com/) 网关平台及其 `yb_*` 工具（`yb_query_group_info`、`yb_query_group_members`、`yb_send_dm`、`yb_search_sticker`、`yb_send_sticker`）已不再属于 Synapse 核心，而是作为 [Joshresesrch/synapse-labs-plugins](https://github.com/Joshresesrch/synapse-labs-plugins/tree/main/yuanbao) 中的 `yuanbao` 插件发布，完整的配置指南见插件仓库。
 
 ## 安装
 

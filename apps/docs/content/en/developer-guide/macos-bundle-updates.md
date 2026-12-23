@@ -90,7 +90,7 @@ conditional publication, and retention. They are not proof of a signed install
 or actual app replacement.
 
 Native macOS packaged-update drivers are part of the existing
-[install/update family](https://github.com/NousResearch/synapse-agent/blob/main/tests/install/BUNDLED_UPDATES.md). The stable gate
+[install/update family](https://github.com/Joshresesrch/synapse-agent/blob/main/tests/install/BUNDLED_UPDATES.md). The stable gate
 requires signed-package transitions on both architectures. Each acceptance
 claim needs a successful native run for the exact old/new package pair.
 Workflow definitions and historical helper results do not establish acceptance

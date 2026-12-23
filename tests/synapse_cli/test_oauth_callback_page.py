@@ -50,7 +50,7 @@ def test_render_oauth_callback_page_includes_nous_girl_card_and_themes():
     assert "You can close this tab and return to Synapse Agent." in html_text
     assert "<span>Google AI Ultra plan</span>" in html_text
     assert '<span class="brand">Synapse Agent</span>' in html_text
-    assert "<span>Nous Research</span>" in html_text
+    assert "<span>Joshresesrch</span>" in html_text
     assert 'class="card status-success"' in html_text
     # Packaged light + dark Nous Girl artwork embedded via zero-JS <picture>
     assert "<picture>" in html_text

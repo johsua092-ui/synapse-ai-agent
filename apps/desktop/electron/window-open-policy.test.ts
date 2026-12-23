@@ -15,7 +15,7 @@ describe('createWindowOpenHandler', () => {
       throw new Error('log failed')
     })
 
-    expect(handler({ url: 'https://github.com/NousResearch/synapse-agent' })).toEqual({ action: 'deny' })
+    expect(handler({ url: 'https://github.com/Joshresesrch/synapse-agent' })).toEqual({ action: 'deny' })
   })
 })
 

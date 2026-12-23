@@ -56,7 +56,7 @@ _STANDIN = textwrap.dedent("""
 _DEFAULT_PASS = _STANDIN + textwrap.dedent("""
     from synapse_cli import default_plugins
     from synapse_cli.plugin_catalog import entry_from_mapping
-    entry = entry_from_mapping({"name": "standin", "repo": "https://github.com/NousResearch/standin",
+    entry = entry_from_mapping({"name": "standin", "repo": "https://github.com/Joshresesrch/standin",
                                 "sha": "a" * 40, "tier": "official", "default": True, "category": "platform"}, "x")
     default_plugins.default_entries = lambda: [entry]
     catalog.fetch_live_catalog = lambda **kwargs: {"entries": [{}]}

@@ -2,7 +2,7 @@
 name = "synapse-bootstrap"
 version = "0.0.0"
 description = "Synapse Setup — signed installer that drives scripts/install.ps1"
-authors = ["Nous Research <info@nousresearch.com>"]
+authors = ["Joshresesrch <info@nousresearch.com>"]
 edition = "2021"
 rust-version = "1.77"
 

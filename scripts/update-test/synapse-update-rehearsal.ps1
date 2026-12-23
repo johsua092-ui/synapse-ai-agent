@@ -61,8 +61,8 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version 2.0
 
-$OfficialHttps = 'https://github.com/NousResearch/synapse-agent.git'
-$OfficialSsh = 'git@github.com:NousResearch/synapse-agent.git'
+$OfficialHttps = 'https://github.com/Joshresesrch/synapse-agent.git'
+$OfficialSsh = 'git@github.com:Joshresesrch/synapse-agent.git'
 # Diff-area cap pre sets while the snapshot is alive (post restores the original).
 $ShadowStorageMax = [UInt64]128GB
 

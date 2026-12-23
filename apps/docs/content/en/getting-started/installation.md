@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2
 title: "Installation"
-seo_title: "Install Synapse Agent: Official Guide | Nous Research"
+seo_title: "Install Synapse Agent: Official Guide | Joshresesrch"
 description: "Install Synapse Agent with desktop bundles, source installers, Docker, Nix, or the Termux APT package"
 ---
 
@@ -23,7 +23,7 @@ built on canary and opt-in `--with linux` stable releases, but no download page
 lists them yet. Until one does, install Synapse on Linux with
 [`install.sh`](#linux--macos--wsl2), or build an AppImage yourself with
 `scripts/build-bundle.sh` (see the
-[desktop build guide](https://github.com/NousResearch/synapse-agent/blob/main/apps/desktop/BUILDING.md)).
+[desktop build guide](https://github.com/Joshresesrch/synapse-agent/blob/main/apps/desktop/BUILDING.md)).
 A local build is a one-off commit build: its CLI command is
 `synapse-<short-sha>`, and it does not update itself.
 

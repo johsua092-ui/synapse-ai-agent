@@ -7,7 +7,7 @@ sidebar_position: 5
 
 # Home Assistant Integration
 
-Synapse Agent integrates with [Home Assistant](https://www.home-assistant.io/) through the official **`homeassistant` plugin** from the [plugin catalog](../features/plugins.md). The plugin is maintained by Nous Research in [NousResearch/synapse-official-plugins](https://github.com/NousResearch/synapse-official-plugins/tree/main/homeassistant) and is not part of Synapse core. It provides two things:
+Synapse Agent integrates with [Home Assistant](https://www.home-assistant.io/) through the official **`homeassistant` plugin** from the [plugin catalog](../features/plugins.md). The plugin is maintained by Joshresesrch in [Joshresesrch/synapse-official-plugins](https://github.com/Joshresesrch/synapse-official-plugins/tree/main/homeassistant) and is not part of Synapse core. It provides two things:
 
 1. **Gateway platform** — subscribes to real-time state changes via WebSocket and responds to events
 2. **Smart home tools** — four LLM-callable tools (the `homeassistant` toolset) for querying and controlling devices via the REST API

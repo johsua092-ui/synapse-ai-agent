@@ -9,54 +9,54 @@
 # Workflows, composite actions, and this file: they decide what CI executes
 # and what the autofix job pushes to main. The scripts the workflows run get the
 # same review for the same reason.
-/.github/                       @NousResearch/synapse-agent-core
-/scripts/ci/                    @NousResearch/synapse-agent-core
+/.github/                       @Joshresesrch/synapse-agent-core
+/scripts/ci/                    @Joshresesrch/synapse-agent-core
 # The code-health gate decides whether a PR passes; weakening it is a CI change.
-/scripts/check                  @NousResearch/synapse-agent-core
-/scripts/code_health/           @NousResearch/synapse-agent-core
+/scripts/check                  @Joshresesrch/synapse-agent-core
+/scripts/code_health/           @Joshresesrch/synapse-agent-core
 
 # The committed system prompt + tools[] render every session sends (scripts/ci/prompt_surface.py).
 # The prompt-surface-review ruleset requires one synapse-agent-core approval here; this line requests it.
-/tests/fixtures/prompt_surface/ @NousResearch/synapse-agent-core
+/tests/fixtures/prompt_surface/ @Joshresesrch/synapse-agent-core
 
 # oxlint configs and JS plugins execute arbitrary code at lint time.
-oxlint.config.*                 @NousResearch/synapse-agent-core
-/apps/desktop/oxlint-plugins/   @NousResearch/synapse-agent-core
-/.oxfmtrc.json                  @NousResearch/synapse-agent-core
+oxlint.config.*                 @Joshresesrch/synapse-agent-core
+/apps/desktop/oxlint-plugins/   @Joshresesrch/synapse-agent-core
+/.oxfmtrc.json                  @Joshresesrch/synapse-agent-core
 
 # Files that execute at pip-install or interpreter startup.
-/setup.py                       @NousResearch/synapse-agent-core
-/setup.cfg                      @NousResearch/synapse-agent-core
-/sitecustomize.py               @NousResearch/synapse-agent-core
-/usercustomize.py               @NousResearch/synapse-agent-core
-*.pth                           @NousResearch/synapse-agent-core
+/setup.py                       @Joshresesrch/synapse-agent-core
+/setup.cfg                      @Joshresesrch/synapse-agent-core
+/sitecustomize.py               @Joshresesrch/synapse-agent-core
+/usercustomize.py               @Joshresesrch/synapse-agent-core
+*.pth                           @Joshresesrch/synapse-agent-core
 
 # Dependency manifests, resolved pins, and image builds: an edit here changes
 # what gets installed and run without touching any reviewed source.
-pyproject.toml                  @NousResearch/synapse-agent-core
-package.json                    @NousResearch/synapse-agent-core
-uv.lock                         @NousResearch/synapse-agent-core
-*package-lock.json              @NousResearch/synapse-agent-core
-/pnpm-lock.yaml                 @NousResearch/synapse-agent-core
-/flake.lock                     @NousResearch/synapse-agent-core
-/pm/lock.json                   @NousResearch/synapse-agent-core
-*Dockerfile                     @NousResearch/synapse-agent-core
+pyproject.toml                  @Joshresesrch/synapse-agent-core
+package.json                    @Joshresesrch/synapse-agent-core
+uv.lock                         @Joshresesrch/synapse-agent-core
+*package-lock.json              @Joshresesrch/synapse-agent-core
+/pnpm-lock.yaml                 @Joshresesrch/synapse-agent-core
+/flake.lock                     @Joshresesrch/synapse-agent-core
+/pm/lock.json                   @Joshresesrch/synapse-agent-core
+*Dockerfile                     @Joshresesrch/synapse-agent-core
 
 # A root .npmrc (registry, auth) would apply to every pnpm install.
-.npmrc                          @NousResearch/synapse-agent-core
+.npmrc                          @Joshresesrch/synapse-agent-core
 # The pnpm workspace's quarantine (minimumReleaseAge), its overrides, and the
 # dependencies allowed to run build scripts (allowBuilds) live here.
-/pnpm-workspace.yaml            @NousResearch/synapse-agent-core
+/pnpm-workspace.yaml            @Joshresesrch/synapse-agent-core
 
 # Where PM fetches artifacts from.
-/pm/artifact-mirror.json        @NousResearch/synapse-agent-core
+/pm/artifact-mirror.json        @Joshresesrch/synapse-agent-core
 
 # The installers users pipe into a shell, and the generator for the pins they carry.
-/scripts/install.sh             @NousResearch/synapse-agent-core
-/scripts/install.ps1            @NousResearch/synapse-agent-core
-/scripts/install.cmd            @NousResearch/synapse-agent-core
-/scripts/gen-bootstrap-pins.py  @NousResearch/synapse-agent-core
+/scripts/install.sh             @Joshresesrch/synapse-agent-core
+/scripts/install.ps1            @Joshresesrch/synapse-agent-core
+/scripts/install.cmd            @Joshresesrch/synapse-agent-core
+/scripts/gen-bootstrap-pins.py  @Joshresesrch/synapse-agent-core
 
 # The trust model and the scope authority for security reports.
-/SECURITY.md                    @NousResearch/synapse-agent-core
+/SECURITY.md                    @Joshresesrch/synapse-agent-core
 

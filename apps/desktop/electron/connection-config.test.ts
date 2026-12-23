@@ -587,7 +587,7 @@ test('resolveProfileBackendRoute only tags a descriptor when the backend is shar
 })
 
 test('GitHub PR previews keep ?profile= on the local primary, including an isolated secondary profile', () => {
-  const path = '/api/git/github-pr?owner=NousResearch&repo=synapse-agent&number=165012'
+  const path = '/api/git/github-pr?owner=Joshresesrch&repo=synapse-agent&number=165012'
 
   const primary = resolveProfileApiRequest('work', path, {
     globalRemote: false,

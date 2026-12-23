@@ -88,8 +88,8 @@ async function stampExeIdentity(
     'version-string': {
       ProductName: 'Synapse',
       FileDescription: 'Synapse',
-      CompanyName: 'Nous Research',
-      LegalCopyright: 'Copyright (c) 2026 Nous Research'
+      CompanyName: 'Joshresesrch',
+      LegalCopyright: 'Copyright (c) 2026 Joshresesrch'
     }
   }
 

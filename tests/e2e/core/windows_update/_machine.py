@@ -75,9 +75,9 @@ UPDATE_TIMEOUT = 1200.0
 CMD_TIMEOUT = 300.0
 GATEWAY_READY_TIMEOUT = 240.0
 CANONICAL_URLS = (
-    "https://github.com/NousResearch/synapse-agent.git",
-    "https://github.com/NousResearch/synapse-agent",
-    "git@github.com:NousResearch/synapse-agent.git",
+    "https://github.com/Joshresesrch/synapse-agent.git",
+    "https://github.com/Joshresesrch/synapse-agent",
+    "git@github.com:Joshresesrch/synapse-agent.git",
 )
 NEXT_MARKER = ".synapse-e2e-next"
 # Captured before any machine strips PATH: harness plumbing (serve.git, rev-parse) only.

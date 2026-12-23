@@ -347,7 +347,7 @@ describe('PluginsTab', () => {
         kind: 'disk',
         status: 'loaded',
         packageName: 'synapse-media-studio',
-        packageOrigin: { repo: 'https://github.com/NousResearch/synapse-media-studio.git', sha: 'abc' }
+        packageOrigin: { repo: 'https://github.com/Joshresesrch/synapse-media-studio.git', sha: 'abc' }
       }
     })
 
@@ -360,7 +360,7 @@ describe('PluginsTab', () => {
       expect($pluginInstallRequest.get()).toMatchObject({
         legacyHint: 'agent',
         profile: 'workbot',
-        repo: 'https://github.com/NousResearch/synapse-media-studio.git',
+        repo: 'https://github.com/Joshresesrch/synapse-media-studio.git',
         sha: 'abc'
       })
     })
@@ -377,7 +377,7 @@ describe('PluginsTab', () => {
         packageName: 'synapse-media-studio',
         packageOrigin: {
           catalogName: 'synapse-media-studio',
-          repo: 'https://github.com/NousResearch/synapse-media-studio.git',
+          repo: 'https://github.com/Joshresesrch/synapse-media-studio.git',
           sha: 'abc'
         }
       }

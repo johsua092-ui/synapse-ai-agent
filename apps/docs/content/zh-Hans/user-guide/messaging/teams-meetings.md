@@ -25,7 +25,7 @@ description: "使用 Microsoft Graph webhook 配置 Microsoft Teams 会议摘要
 4. 在本地存储持久化任务状态和 sink 记录
 5. 可将摘要写入 Notion、Linear 和 Microsoft Teams
 
-该流水线作为官方目录插件 [`teams-pipeline`](https://github.com/NousResearch/synapse-official-plugins/tree/main/teams-pipeline) 提供（需手动选择安装，默认不安装）。请先安装它；它会注册 `teams-pipeline` CLI，并将自身绑定到核心的 `msgraph_webhook` 适配器：
+该流水线作为官方目录插件 [`teams-pipeline`](https://github.com/Joshresesrch/synapse-official-plugins/tree/main/teams-pipeline) 提供（需手动选择安装，默认不安装）。请先安装它；它会注册 `teams-pipeline` CLI，并将自身绑定到核心的 `msgraph_webhook` 适配器：
 
 ```bash
 synapse plugins install teams-pipeline --enable

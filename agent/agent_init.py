@@ -1885,7 +1885,7 @@ def _warn_nonagentic_synapse_model(agent):
         _synapse_warn = _check_synapse_model_warning(agent.model or "")
         if _synapse_warn:
             _user_msg = (
-                "⚠ Nous Research Synapse 3 & 4 models are NOT agentic — they "
+                "⚠ Joshresesrch Synapse 3 & 4 models are NOT agentic — they "
                 "lack reliable tool-calling for agent workflows (delegation, "
                 "cron, proactive tools). Consider an agentic model instead "
                 "(Claude, GPT, Gemini, Qwen-Coder, etc.)."

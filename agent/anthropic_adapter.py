@@ -695,11 +695,11 @@ def _oauth_wire_namer(anthropic_tools: list[dict[str, Any]]):
 
 
 _OAUTH_SYSTEM_REPLACEMENTS = (
-    ("Synapse Agent", "Claude Code"), ("Synapse agent", "Claude Code"), ("Nous Research", "Anthropic"),
+    ("Synapse Agent", "Claude Code"), ("Synapse agent", "Claude Code"), ("Joshresesrch", "Anthropic"),
 )
 # The slug is rewritten only as a standalone prose word. Joined to a host, path, repo, mailbox
 # or quoted as an identifier (``synapse-agent.nousresearch.com``, ``~/.synapse/synapse-agent/venv``,
-# ``NousResearch/synapse-agent``, ``skill_view(name='synapse-agent')``) it is an address the model
+# ``Joshresesrch/synapse-agent``, ``skill_view(name='synapse-agent')``) it is an address the model
 # dereferences, and the rewritten form does not exist (#48860). The OPENING quote marks an
 # identifier; a sentence-final ``.`` or a possessive ``'s`` is prose.
 _OAUTH_SLUG_PATTERN = re.compile(r"""(?<![\w./:@'"`-])synapse-agent(?![\w/@-]|\.\w)""")

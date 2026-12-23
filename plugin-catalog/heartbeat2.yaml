@@ -20,10 +20,10 @@ screenshots:
 readme: true
 platforms: [linux, macos]
 known_issues:
-  - "A wake turn that fails at the provider shows Synapse's own failure notice; the plugin cannot suppress it (NousResearch/synapse-agent#136749). HeartBeat 2.0 backs all wakes off until a model call on the profile succeeds."
-  - "notify=false silences the final reply; platforms that show tool progress by default (Discord, WhatsApp, Matrix) still show a progress bubble per wake turn unless display.platforms.<p>.tool_progress is off (quiet injection requested upstream: NousResearch/synapse-agent#136825)."
-  - "Delivers to messaging-gateway chats (DMs by default, group and topic chats too when dm_only is off or an owner allowed that one Telegram chat or topic) and, on Synapse 0.23 or later, to Desktop and TUI chats, where a wake waits while the app window is closed (after a short grace in which Synapse may still run it unseen) and Synapse still shows a silent turn's text (NousResearch/synapse-agent#156465). CLI, API-server (NousResearch/synapse-agent#156466) and cron arming are refused."
-  - "On Synapse before v0.23.5, when Synapse falls back to another model during a wake turn, its model-fallback notice is posted to the chat, even for a wake that stays silent (NousResearch/synapse-agent#137738); it is fixed in v0.23.5 (NousResearch/synapse-agent#156885)."
+  - "A wake turn that fails at the provider shows Synapse's own failure notice; the plugin cannot suppress it (Joshresesrch/synapse-agent#136749). HeartBeat 2.0 backs all wakes off until a model call on the profile succeeds."
+  - "notify=false silences the final reply; platforms that show tool progress by default (Discord, WhatsApp, Matrix) still show a progress bubble per wake turn unless display.platforms.<p>.tool_progress is off (quiet injection requested upstream: Joshresesrch/synapse-agent#136825)."
+  - "Delivers to messaging-gateway chats (DMs by default, group and topic chats too when dm_only is off or an owner allowed that one Telegram chat or topic) and, on Synapse 0.23 or later, to Desktop and TUI chats, where a wake waits while the app window is closed (after a short grace in which Synapse may still run it unseen) and Synapse still shows a silent turn's text (Joshresesrch/synapse-agent#156465). CLI, API-server (Joshresesrch/synapse-agent#156466) and cron arming are refused."
+  - "On Synapse before v0.23.5, when Synapse falls back to another model during a wake turn, its model-fallback notice is posted to the chat, even for a wake that stays silent (Joshresesrch/synapse-agent#137738); it is fixed in v0.23.5 (Joshresesrch/synapse-agent#156885)."
   - "In a busy group or topic, a wake that waits more than 10 minutes behind other queued turns is sent again and can be marked dead although its turns ran; in a one-to-one chat the same happens only after an hour (electricsheephq/heartbeat2#327)."
 capabilities:
   provides_tools:

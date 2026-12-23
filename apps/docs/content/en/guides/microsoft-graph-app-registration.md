@@ -137,7 +137,7 @@ chmod 600 ~/.synapse/.env
 
 ## Step 6: Verify the Token Flow
 
-The Graph auth smoke-test ships with the official [`teams-pipeline`](https://github.com/NousResearch/synapse-official-plugins/tree/main/teams-pipeline) catalog plugin. Install it, then force a token acquisition:
+The Graph auth smoke-test ships with the official [`teams-pipeline`](https://github.com/Joshresesrch/synapse-official-plugins/tree/main/teams-pipeline) catalog plugin. Install it, then force a token acquisition:
 
 ```bash
 synapse plugins install teams-pipeline --enable

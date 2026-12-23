@@ -1,10 +1,10 @@
-# Catalog entry for NousResearch/synapse-agent/plugin-catalog/
+# Catalog entry for Joshresesrch/synapse-agent/plugin-catalog/
 # Pin: the v0.7.2 release commit of the public plugin repo
 # (https://github.com/Blackleets/synapse-gazette).
 name: synapse-gazette
 repo: https://github.com/Blackleets/synapse-gazette
 sha: e52186dbc2c4d26a15b4d1214a5217d5aa653c90
-description: "The Synapse Gazette — a daily newspaper for the Nous Research / Synapse ecosystem. Fetches RSS/Atom/JSON feeds with a stdlib-only engine, prints only stories with a verified publication date, and renders a mobile-first newsprint edition (HTML + Markdown + JSON) readable in the dashboard, Synapse Desktop, or delivered to a phone via the gateway."
+description: "The Synapse Gazette — a daily newspaper for the Joshresesrch / Synapse ecosystem. Fetches RSS/Atom/JSON feeds with a stdlib-only engine, prints only stories with a verified publication date, and renders a mobile-first newsprint edition (HTML + Markdown + JSON) readable in the dashboard, Synapse Desktop, or delivered to a phone via the gateway."
 maintainer: Blackleets
 tier: community
 category: tools

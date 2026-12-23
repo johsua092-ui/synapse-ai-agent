@@ -384,7 +384,7 @@ exact names of the jobs that failed in the run's latest attempt (a waiver must
 quote them byte for byte; GitHub writes `->` in matrix names):
 
 ```bash
-gh run view <run-id> --repo NousResearch/synapse-agent --json jobs \
+gh run view <run-id> --repo Joshresesrch/synapse-agent --json jobs \
   --jq '.jobs[] | select(.conclusion == "failure" or .conclusion == "timed_out" or .conclusion == "cancelled") | .name'
 ```
 
@@ -940,7 +940,7 @@ claim tag object's immutable tagger timestamp (`year.hourOfYear.secondOfHour.0`)
 independently of the SemVer payload tag.
 Missing baseline
 artifacts are a blocker, not permission to fabricate or skip acceptance.
-See [the bundled update contract](https://github.com/NousResearch/synapse-agent/blob/main/tests/install/BUNDLED_UPDATES.md).
+See [the bundled update contract](https://github.com/Joshresesrch/synapse-agent/blob/main/tests/install/BUNDLED_UPDATES.md).
 
 ## Explicit exclusions and policy
 

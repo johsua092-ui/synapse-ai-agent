@@ -1,13 +1,13 @@
 # Synapse Desktop ☤
 
 <p align="center">
-  <a href="https://github.com/NousResearch/synapse-agent/releases"><img src="https://img.shields.io/badge/Download-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-FFD700?style=for-the-badge" alt="Download"></a>
+  <a href="https://github.com/Joshresesrch/synapse-agent/releases"><img src="https://img.shields.io/badge/Download-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-FFD700?style=for-the-badge" alt="Download"></a>
   <a href="https://synapse-agent.nousresearch.com/docs/"><img src="https://img.shields.io/badge/Docs-synapse--agent.nousresearch.com-FFD700?style=for-the-badge" alt="Documentation"></a>
-  <a href="https://discord.gg/NousResearch"><img src="https://img.shields.io/badge/Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord"></a>
-  <a href="https://github.com/NousResearch/synapse-agent/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="License: MIT"></a>
+  <a href="https://discord.gg/Joshresesrch"><img src="https://img.shields.io/badge/Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord"></a>
+  <a href="https://github.com/Joshresesrch/synapse-agent/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="License: MIT"></a>
 </p>
 
-**The native desktop app for [Synapse Agent](../../README.md) — the self-improving AI agent from [Nous Research](https://nousresearch.com).** Same agent, same skills, same memory as the CLI and gateway, in a polished native window — chat with streaming tool output, side-by-side previews, a file browser, voice, and settings, no terminal required. Available for **macOS, Windows, and Linux**.
+**The native desktop app for [Synapse Agent](../../README.md) — the self-improving AI agent from [Joshresesrch](https://nousresearch.com).** Same agent, same skills, same memory as the CLI and gateway, in a polished native window — chat with streaming tool output, side-by-side previews, a file browser, voice, and settings, no terminal required. Available for **macOS, Windows, and Linux**.
 
 > **Intel Macs:** the `Synapse-Setup.dmg` bootstrap installer is built for
 > Apple Silicon (arm64) only, so on an Intel Mac it reports "not supported on
@@ -262,9 +262,9 @@ Remove-Item -Recurse -Force "$env:LOCALAPPDATA\synapse\synapse-agent\venv"
 
 ## Community
 
-- 💬 [Discord](https://discord.gg/NousResearch)
+- 💬 [Discord](https://discord.gg/Joshresesrch)
 - 📖 [Documentation](https://synapse-agent.nousresearch.com/docs/)
-- 🐛 [Issues](https://github.com/NousResearch/synapse-agent/issues)
+- 🐛 [Issues](https://github.com/Joshresesrch/synapse-agent/issues)
 
 ---
 
@@ -272,4 +272,4 @@ Remove-Item -Recurse -Force "$env:LOCALAPPDATA\synapse\synapse-agent\venv"
 
 MIT — see [LICENSE](../../LICENSE).
 
-Built by [Nous Research](https://nousresearch.com).
+Built by [Joshresesrch](https://nousresearch.com).

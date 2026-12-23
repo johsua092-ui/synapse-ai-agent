@@ -19,7 +19,7 @@ test('the official home-page SEO title survives the content schema and overrides
   const frontmatter = parse(readFileSync(home, 'utf8').match(/^---\n([\s\S]*?)\n---/)[1]);
   const data = docs.docs.schema({ path: fileURLToPath(home) }).parse(frontmatter);
   const metadata = pageMetadata({ url: '/', data });
-  const officialTitle = 'Synapse Agent Docs (Official) | Nous Research';
+  const officialTitle = 'Synapse Agent Docs (Official) | Joshresesrch';
   assert.deepEqual(metadata.title, { absolute: officialTitle });
   assert.equal(metadata.openGraph.title, officialTitle);
   assert.equal(data.title, 'Synapse Agent Documentation', 'SEO must not change the visible/sidebar title');
@@ -106,7 +106,7 @@ test("the installation page's SEO title comes from seo_title, not a raw head blo
   const frontmatter = parse(readFileSync(file, 'utf8').match(/^---\n([\s\S]*?)\n---/)[1]);
   const data = docs.docs.schema({ path: fileURLToPath(file) }).parse(frontmatter);
   const metadata = pageMetadata({ url: '/getting-started/installation', data });
-  const officialTitle = 'Install Synapse Agent: Official Guide | Nous Research';
+  const officialTitle = 'Install Synapse Agent: Official Guide | Joshresesrch';
   assert.deepEqual(metadata.title, { absolute: officialTitle });
   assert.equal(metadata.openGraph.title, officialTitle);
   assert.equal(data.title, 'Installation', 'the visible H1/sidebar title stays authored');

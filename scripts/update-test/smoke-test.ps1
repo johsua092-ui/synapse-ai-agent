@@ -39,7 +39,7 @@ function Find-RealPython {
   $wa = Join-Path $env:ProgramFiles 'WindowsApps'
   if (Test-Path -LiteralPath $wa) {
     $cands += Get-ChildItem -LiteralPath $wa -Directory -ErrorAction SilentlyContinue |
-      Where-Object { $_.Name -like 'NousResearch.Synapse*' } |
+      Where-Object { $_.Name -like 'Joshresesrch.Synapse*' } |
       ForEach-Object {
         Get-ChildItem -LiteralPath (Join-Path $_.FullName 'app\resources\agent-payload\tools') -Directory -ErrorAction SilentlyContinue |
           Where-Object { $_.Name -like 'python-*' } | ForEach-Object { Join-Path $_.FullName 'python.exe' }
@@ -194,7 +194,7 @@ con.close()
   Set-Content -LiteralPath (Join-Path $Install 'module_name.py') -Value 'print(1)'
   & git -C $Install add -A | Out-Null
   & git -C $Install -c commit.gpgsign=false commit -qm initial | Out-Null
-  & git -C $Install remote add origin https://github.com/NousResearch/synapse-agent.git
+  & git -C $Install remote add origin https://github.com/Joshresesrch/synapse-agent.git
   New-Item -ItemType Directory -Force -Path (Join-Path $Install '.synapse\bin'), (Join-Path $Install '.synapse-runtime\python') | Out-Null
   Set-Content -LiteralPath (Join-Path $Install '.synapse\bin\synapse.cmd') -Value "@echo off`r`necho synapse 0.0.0"
   Set-Content -LiteralPath (Join-Path $Install '.synapse-runtime\python\interpreter.bin') -Value 'big'
@@ -252,7 +252,7 @@ try {
   $getUrl = (& git -C $Install remote get-url origin | Out-String).Trim()
   Check 'remote get-url resolves to -Source' ($getUrl -eq $Install)
   $configured = (& git -C $Install config --get remote.origin.url | Out-String).Trim()
-  Check 'config --get remote.origin.url stays official' ($configured -match 'NousResearch')
+  Check 'config --get remote.origin.url stays official' ($configured -match 'Joshresesrch')
 
   Write-Host "`n--- pre changed nothing else ---"
   Check 'checkout untouched by pre' (((& git -C $Install rev-parse HEAD | Out-String).Trim()) -eq $HeadSha)
@@ -285,13 +285,13 @@ try {
   Check 'PM store restored' (Test-Path -LiteralPath (Join-Path $Install '.synapse-runtime\python\interpreter.bin'))
   Check 'checkout restored' (Test-Path -LiteralPath (Join-Path $Install '.git'))
   Check 'checkout HEAD restored' (((& git -C $Install rev-parse HEAD | Out-String).Trim()) -eq $HeadSha)
-  Check 'origin remote restored' (((& git -C $Install config --get remote.origin.url | Out-String).Trim()) -eq 'https://github.com/NousResearch/synapse-agent.git')
+  Check 'origin remote restored' (((& git -C $Install config --get remote.origin.url | Out-String).Trim()) -eq 'https://github.com/Joshresesrch/synapse-agent.git')
   Check 'userData connection.json restored' (Test-Path -LiteralPath (Join-Path $env:SYNAPSE_DESKTOP_USER_DATA_DIR 'connection.json'))
   $cfg2 = (& git -C $Install config --local --get-regexp 'insteadOf' 2>$null | Out-String)
   if (-not $cfg2) { $cfg2 = '' }
   Check 'no stale insteadOf left in the checkout' ((([regex]::Matches($cfg2, 'insteadOf', 'IgnoreCase')).Count) -eq 0)
   Check 'upstream-prompt marker removed' (-not (Test-Path -LiteralPath (Join-Path $H '.skip_upstream_prompt')))
-  Check 'origin resolves officially again' (((& git -C $Install remote get-url origin | Out-String).Trim()) -match 'NousResearch')
+  Check 'origin resolves officially again' (((& git -C $Install remote get-url origin | Out-String).Trim()) -match 'Joshresesrch')
   Check 'bin shim restored' (Test-Path -LiteralPath (Join-Path $H 'bin\synapse.cmd'))
   Check 'post deleted the snapshot' (-not (Get-CimInstance Win32_ShadowCopy | Where-Object { $ShadowIds -contains $_.ID }))
   Check 'post removed its mount link' (-not (Test-Path -LiteralPath (Join-Path $Snap 'vss-C')))

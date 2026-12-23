@@ -1,18 +1,18 @@
 name: spotify
-repo: https://github.com/NousResearch/hermes-official-plugins
+repo: https://github.com/Joshresesrch/hermes-official-plugins
 sha: 29d4315d151fed9cd4c8c4e196f3dc5007ad4167
 subdir: spotify
 description: 'Spotify for Synapse: seven tools (playback, devices, queue, search, playlists, albums,
   library) over the Spotify Web API, plus `synapse spotify login|status|logout` (loopback PKCE with your
   own Spotify developer app; Premium needed for playback control). Formerly built into Synapse core;
   existing users are migrated automatically.'
-maintainer: NousResearch
+maintainer: Joshresesrch
 tier: official
 category: tools
 requires_synapse: ">=0.21.6"
 version: "2.2.2"
-image: https://raw.githubusercontent.com/NousResearch/hermes-official-plugins/29d4315d151fed9cd4c8c4e196f3dc5007ad4167/assets/spotify.jpg
-docs_url: https://github.com/NousResearch/hermes-official-plugins/tree/main/spotify
+image: https://raw.githubusercontent.com/Joshresesrch/hermes-official-plugins/29d4315d151fed9cd4c8c4e196f3dc5007ad4167/assets/spotify.jpg
+docs_url: https://github.com/Joshresesrch/hermes-official-plugins/tree/main/spotify
 platforms: []
 capabilities:
   provides_tools:

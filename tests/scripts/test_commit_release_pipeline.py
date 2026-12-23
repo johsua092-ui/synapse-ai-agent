@@ -47,7 +47,7 @@ def _write_msix(path: Path, *, arch: str, version: str, identity: str, stamp: di
     manifest = (
         '<?xml version="1.0" encoding="utf-8"?>'
         '<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10">'
-        f'<Identity Name="{identity}" Publisher="CN=Nous Research" Version="{version}" '
+        f'<Identity Name="{identity}" Publisher="CN=Joshresesrch" Version="{version}" '
         f'ProcessorArchitecture="{arch}" />'
         '<Applications><Application Id="SynapseBundled" Executable="app\\Synapse.exe" /></Applications>'
         '</Package>'
@@ -171,7 +171,7 @@ def test_legacy_commit_record_and_candidate_validation_round_trip(tmp_path):
     }
     msix = tmp_path / "SynapseBundled-0.33.0-win-x64.msix"
     _write_msix(msix, arch="x64", version="0.33.0.0",
-                identity=f"NousResearch.SynapseBundledCommit{COMMIT[:7]}", stamp=stamp)
+                identity=f"Joshresesrch.SynapseBundledCommit{COMMIT[:7]}", stamp=stamp)
     (tmp_path / "version-info-x64.json").write_text(json.dumps({"productVersion": "0.33.0"}), encoding="utf-8")
     out = tmp_path / "metadata-windows-x64.json"
 
@@ -181,7 +181,7 @@ def test_legacy_commit_record_and_candidate_validation_round_trip(tmp_path):
     assert row["legacyCommitBuild"] is True
     assert row["version"] == "0.33.0.0"
     assert row["executableVersion"] == "0.33.0"
-    assert row["identity"] == f"NousResearch.SynapseBundledCommit{COMMIT[:7]}"
+    assert row["identity"] == f"Joshresesrch.SynapseBundledCommit{COMMIT[:7]}"
 
     # Stable or canary tags may never use legacy_commit_build.
     with pytest.raises(ValueError, match="Legacy commit build"):
@@ -251,10 +251,10 @@ def test_commit_claim_page_lists_all_downloadable_assets_commit_link_and_bundle_
     ]
     bundle_env = {"SYNAPSE_PREVIEW_FULL_CONNECTORS": "1", "SYNAPSE_HOME": None}
     page = render.render_page(
-        COMMIT_TAG, {}, PUBLIC_BASE, repo="NousResearch/synapse-agent",
+        COMMIT_TAG, {}, PUBLIC_BASE, repo="Joshresesrch/synapse-agent",
         commit=COMMIT, bundle_env=bundle_env, commit_files=files,
     )
-    assert f'href="https://github.com/NousResearch/synapse-agent/commit/{COMMIT}"' in page
+    assert f'href="https://github.com/Joshresesrch/synapse-agent/commit/{COMMIT}"' in page
     assert "Bundle environment" in page and "SYNAPSE_PREVIEW_FULL_CONNECTORS" in page and "Unset" in page
     for expected in (".msixbundle", "-win-x64.msix", "-win-arm64.msix",
                      "-mac-arm64.dmg", "-mac-arm64.zip", ".deb"):

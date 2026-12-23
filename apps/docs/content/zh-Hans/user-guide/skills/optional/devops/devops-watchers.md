@@ -81,7 +81,7 @@ python $SYNAPSE_HOME/skills/devops/watchers/scripts/watch_rss.py \
 
 ```bash
 python $SYNAPSE_HOME/skills/devops/watchers/scripts/watch_github.py \
-  --name synapse-issues --repo NousResearch/synapse-agent --scope issues
+  --name synapse-issues --repo Joshresesrch/synapse-agent --scope issues
 ```
 
 轮询任意 JSON API：

@@ -251,7 +251,7 @@ capabilities:
   requires_env: []           # uppercase variable names ([A-Z][A-Z0-9_]*), not plugin.yaml mappings
 ```
 
-`tier` says who stands behind an entry. `official`: maintained by NousResearch.
+`tier` says who stands behind an entry. `official`: maintained by Joshresesrch.
 `verified`: verified by the Nous team to come from the company that makes what
 the plugin integrates into Synapse, and that company is well known or reputable.
 `community`: everything else. Only Nous maintainers set `official` or

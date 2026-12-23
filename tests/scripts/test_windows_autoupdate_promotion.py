@@ -110,7 +110,7 @@ def _stage_full_release_with_per_arch_bundles(
     built.mkdir(parents=True, exist_ok=True)
 
     mac_id = "com.nousresearch.synapse-bundled" if channel == "stable" else "com.nousresearch.synapse-bundled-canary"
-    win_id = "NousResearch.SynapseBundled" if channel == "stable" else "NousResearch.SynapseBundledCanary"
+    win_id = "Joshresesrch.SynapseBundled" if channel == "stable" else "Joshresesrch.SynapseBundledCanary"
     mac_feed_leg = f"arm64-{channel}-mac.yml"
 
     zip_name = f"SynapseBundled-{file_version}-mac-arm64.zip"

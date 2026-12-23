@@ -18,7 +18,7 @@ description: >-
   SYNAPSE_HOME/skins/ with a .chroma sidecar, and ten chroma-* keys through
   ctx.storage (chroma-* localStorage fallback). Never writes synapse-desktop-*
   or synapse-boot-* keys: those are read only as a one-shot seed, and the SDK-gap
-  request is filed as NousResearch/synapse-agent#156281. No agent
+  request is filed as Joshresesrch/synapse-agent#156281. No agent
   tools, hooks, middleware or environment variables, no credentials, no shells
   or child processes started by the plugin (the repository also ships optional
   install helper scripts that a user may run deliberately), no background

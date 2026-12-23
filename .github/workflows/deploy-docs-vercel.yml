@@ -26,7 +26,7 @@ jobs:
   deploy:
     # The Vercel policy accepts only main's OIDC token. Gating here keeps a branch dispatch
     # out of the concurrency group, where it would replace the pending main run.
-    if: github.repository == 'NousResearch/synapse-agent' && github.ref == 'refs/heads/main'
+    if: github.repository == 'Joshresesrch/synapse-agent' && github.ref == 'refs/heads/main'
     concurrency:
       group: docs-vercel-production
       # A pending run replaced by a newer one is fine: every run deploys the tip of main.

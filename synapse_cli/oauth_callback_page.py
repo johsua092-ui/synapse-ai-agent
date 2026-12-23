@@ -3,7 +3,7 @@
 Every browser-based sign-in callback (provider PKCE/DPoP, Codex/OpenRouter
 loopback, MCP OAuth, and remote gateway connections) lands the user on a
 short-lived tab. This module renders one self-contained, script-free page
-matching the Synapse Agent / Nous Research Portal visual language (light + dark
+matching the Synapse Agent / Joshresesrch Portal visual language (light + dark
 via ``prefers-color-scheme``) and attaches strict no-referrer / no-store / CSP
 headers so callback query parameters (``code`` / ``state``) never leak.
 """
@@ -219,7 +219,7 @@ def _render_brand_mark() -> str:
     return (
         '<div class="hero">'
         f'<picture>{dark_source}'
-        f'<img src="{fallback}" alt="Nous Research" width="84" height="84" draggable="false">'
+        f'<img src="{fallback}" alt="Joshresesrch" width="84" height="84" draggable="false">'
         "</picture>"
         '<span class="hero-line" aria-hidden="true"></span>'
         "</div>"
@@ -273,7 +273,7 @@ def render_oauth_callback_page(
         f"{pill_html}\n"
         '<footer class="foot">'
         '<span class="brand">Synapse Agent</span>'
-        "<span>Nous Research</span>"
+        "<span>Joshresesrch</span>"
         "</footer>\n"
         "</main>\n"
         "</body>\n"

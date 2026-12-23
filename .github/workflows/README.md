@@ -122,7 +122,7 @@ did not select it. In release mode a skipped required job **fails** the gate
   GitHub App credentials. Do not add them.
 - Jobs that need secrets either run only on `main` pushes or dispatches
   (`docker.yml` publish, `archive-inputs.yml`, `deploy-site.yml`) or check the
-  repo (`github.repository == 'NousResearch/synapse-agent'`). On a fork they
+  repo (`github.repository == 'Joshresesrch/synapse-agent'`). On a fork they
   skip.
 - Jobs that need R2 read the secret into job `env` and skip their steps when
   it is empty (a job-level `if:` cannot read `secrets`). This applies to
@@ -419,7 +419,7 @@ workflow never overwrites a tag it finds (see L11 for the remaining race). A run
 
 | Job | Holds | Does |
 |---|---|---|
-| `auth` | environment `trusted-automation` (the repository's GitHub App, token limited to `members: read`), `contents: read`, `pull-requests: read` | Checks that a newly created comment by a user (not a bot) on attempt 1 is `/preview` and the full SHA, the commenter's `active` membership of `NousResearch/all-of-nous` with an App token limited to `members: read`, and that the named commit is the PR's head SHA (else no build, and the head for `notify`'s reply). |
+| `auth` | environment `trusted-automation` (the repository's GitHub App, token limited to `members: read`), `contents: read`, `pull-requests: read` | Checks that a newly created comment by a user (not a bot) on attempt 1 is `/preview` and the full SHA, the commenter's `active` membership of `Joshresesrch/all-of-nous` with an App token limited to `members: read`, and that the named commit is the PR's head SHA (else no build, and the head for `notify`'s reply). |
 | `admit` | `actions: read` | Decides whether another admitted run of the PR is still unfinished (ignored) or whether it cannot tell (could not start). One decision per PR at a time (group `docker-preview-admit-pr-<N>`, never cancelled); its own success is what the next decision looks for. |
 | `ack`, `notify`, `finish` | `pull-requests: write` | Post the "started" comment, post the "ignored", "could not start" or "not started" (with the PR's current head) reply, and edit the "started" comment (by the id `ack` returned) when the run ends. |
 | `plan` | `contents: read` | Base, version and tags from git data of the head; which variants the registry does not hold yet. |
@@ -469,7 +469,7 @@ Security notes:
 
 1. **App permission**: an org owner adds Organization permissions → Members: Read-only to the
    repository's GitHub App (the one whose client id is `APP_CLIENT_ID` in `trusted-automation`,
-   key `APP_PRIVATE_KEY`) and accepts the updated permissions for the NousResearch installation.
+   key `APP_PRIVATE_KEY`) and accepts the updated permissions for the Joshresesrch installation.
    This is the step that switches `/preview` on: until then every request fails closed in `auth`
    and nothing is built. Adding the permission also gives every other workflow's token from that
    App members read.
@@ -572,7 +572,7 @@ merge:
 
 ## Scheduled monitors
 
-`language-packs-pin.yml` checks the public `NousResearch/synapse-language-packs` main
+`language-packs-pin.yml` checks the public `Joshresesrch/synapse-language-packs` main
 manifest every eight hours. Enable `LANGUAGE_PACKS_PIN=on` in core only after the
 initial catalog entry lands and the packs are public. The main-only `trusted-automation`
 App opens or updates `i18n/pin-language-packs-<current-pin>` for review; it never merges. The job
@@ -597,7 +597,7 @@ stays open for a maintainer. Branches are left in place; the next proposal uses 
 this repository does not run:
 
 1. A core change adds or edits English strings on `main`.
-2. `language-packs-sync.yml` in `NousResearch/synapse-language-packs` translates what changed
+2. `language-packs-sync.yml` in `Joshresesrch/synapse-language-packs` translates what changed
    since its `tools/language-packs/.source-sha` and pushes to the pack's `main`. Its
    `LANGUAGE_PACKS_SYNC` variable controls when it runs: `on` runs every eight hours,
    `manual` runs only on `workflow_dispatch`, and any other value runs nothing.
@@ -607,7 +607,7 @@ this repository does not run:
 
 Owner: when merging English changes, ask the pack maintainers to include them in the next sync.
 In `manual` mode a pack maintainer reviews the preview and dispatches the sync before a pin
-request (`gh workflow run language-packs-sync.yml -R NousResearch/synapse-language-packs`).
+request (`gh workflow run language-packs-sync.yml -R Joshresesrch/synapse-language-packs`).
 Until then new strings use the English fallback. Pack repository admins own that variable. Changes to locales or `requires_synapse`
 are never proposed automatically; update `plugin-catalog/synapse-language-packs.yaml` by hand.
 

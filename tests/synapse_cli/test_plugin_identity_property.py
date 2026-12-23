@@ -196,8 +196,8 @@ def test_every_plugin_list_reader_gives_the_loaders_verdict(
     monkeypatch.setattr(plugins_discovery, "scan_directory", _cached_bundled_scan)
 
     row = next((f for f in LEFT_CORE if f.plugin == plugin), None)
-    entry = entry_from_mapping({"name": plugin, "repo": "https://github.com/NousResearch/synapse-official-plugins",
-                                "sha": "a" * 40, "description": "d", "maintainer": "NousResearch",
+    entry = entry_from_mapping({"name": plugin, "repo": "https://github.com/Joshresesrch/synapse-official-plugins",
+                                "sha": "a" * 40, "description": "d", "maintainer": "Joshresesrch",
                                 "tier": "official", "default": True}, plugin)
     rng = random.Random(f"plugin-identity-{plugin}")
     monkeypatch.setattr(pstate, "_profiles_root", lambda: tmp_path / "no-profiles")

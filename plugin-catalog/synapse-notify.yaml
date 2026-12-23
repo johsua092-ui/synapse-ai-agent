@@ -1,4 +1,4 @@
-# Catalog entry for NousResearch/synapse-agent plugin-catalog/synapse-notify.yaml.
+# Catalog entry for Joshresesrch/synapse-agent plugin-catalog/synapse-notify.yaml.
 # 0.2.0 merged in #149220. 0.2.3 (SHA-bump PR #153618): Linux and Windows, `synapse notify setup`, phone approvals by default,
 # inbound answer webhooks, stale-runtime and reply-collection fixes.
 name: synapse-notify

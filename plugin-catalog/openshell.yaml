@@ -1,5 +1,5 @@
 name: openshell
-repo: https://github.com/NousResearch/synapse-nvidia
+repo: https://github.com/Joshresesrch/synapse-nvidia
 sha: 4deb6313c86bdffb53c8e4334a0a21ffb311713d
 subdir: openshell
 description: "Run a Synapse profile in an NVIDIA OpenShell sandbox. You get OS-enforced control over the files and
@@ -13,11 +13,11 @@ description: "Run a Synapse profile in an NVIDIA OpenShell sandbox. You get OS-e
   sign-in tokens on the host; the proxy adds each credential only to requests to its provider's addresses;
   OpenShell's telemetry is off."
 title: NVIDIA OpenShell Sandbox
-maintainer: NousResearch
+maintainer: Joshresesrch
 tier: verified
 category: tools
 requires_synapse: ">=0.23.6"
-docs_url: https://github.com/NousResearch/synapse-nvidia/tree/main/openshell
+docs_url: https://github.com/Joshresesrch/synapse-nvidia/tree/main/openshell
 version: "0.1.2"
 platforms: [windows, linux]
 known_issues:

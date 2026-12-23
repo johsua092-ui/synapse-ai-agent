@@ -55,7 +55,7 @@ SCRIPT = r"""
 set -u
 apk add --no-cache -q bash git curl >/dev/null 2>&1 || { echo "HARNESS: apk add failed"; exit 90; }
 git config --global safe.directory '*'
-git config --global url."file://$ORIGIN".insteadOf https://github.com/NousResearch/synapse-agent.git
+git config --global url."file://$ORIGIN".insteadOf https://github.com/Joshresesrch/synapse-agent.git
 echo "=== libc: $(ldd --version 2>&1 | head -n1)"
 bash /work/install.sh --non-interactive </dev/null
 echo "=== install rc=$?"

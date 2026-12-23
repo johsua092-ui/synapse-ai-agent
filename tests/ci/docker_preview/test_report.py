@@ -15,7 +15,7 @@ HEAD = "1a2b3c4" + "d" * 33
 WORKFLOW_SHA = "9" * 40
 SLIM = "v0.23.3-pr1234-1a2b3c4"
 DIGEST = {"slim": "sha256:" + "a" * 64, "desktop": "sha256:" + "b" * 64}
-EVENT = {"action": "created", "repository": {"full_name": "NousResearch/synapse-agent"},
+EVENT = {"action": "created", "repository": {"full_name": "Joshresesrch/synapse-agent"},
          "issue": {"number": 1234, "pull_request": {}, "title": "TITLE-MUST-NOT-LEAK"},
          "comment": {"id": 555, "body": f"/preview {HEAD}", "user": {"login": "octocat", "id": 583231, "type": "User"}}}
 
@@ -44,7 +44,7 @@ def env(tmp_path, event_path):
         "DESKTOP_OUTCOME": "published", "DESKTOP_DIGEST": DIGEST["desktop"], "DESKTOP_DETAIL": "",
         "GITHUB_EVENT_NAME": "issue_comment", "GITHUB_EVENT_PATH": event_path(), "GITHUB_RUN_ID": "4242",
         "GITHUB_RUN_ATTEMPT": "1", "GITHUB_SERVER_URL": "https://github.com",
-        "GITHUB_REPOSITORY": "NousResearch/synapse-agent", "GITHUB_WORKFLOW_SHA": WORKFLOW_SHA,
+        "GITHUB_REPOSITORY": "Joshresesrch/synapse-agent", "GITHUB_WORKFLOW_SHA": WORKFLOW_SHA,
         "RUNNER_TEMP": str(tmp_path), "GITHUB_STEP_SUMMARY": str(tmp_path / "summary.md"),
     }
 
@@ -59,7 +59,7 @@ def test_a_full_publish_has_the_whole_schema(env):
     assert data == {
         "schema": 1,
         "status": "published",
-        "repository": "NousResearch/synapse-agent",
+        "repository": "Joshresesrch/synapse-agent",
         "pr": 1234, "headSha": HEAD, "headRepo": "someone/synapse-agent",
         "request": {"commentId": 555, "login": "octocat", "userId": 583231, "authorized": True},
         "base": "0.23.3", "version": "0.23.3+12.g1a2b3c4",
@@ -73,7 +73,7 @@ def test_a_full_publish_has_the_whole_schema(env):
         "jobs": {"auth": "success", "plan": "success", "build": "success", "publish": "success"},
         "admission": {"decision": "proceed", "activeRunId": None},
         "comment": {"ackCommentId": 987},
-        "run": {"id": 4242, "attempt": 1, "url": "https://github.com/NousResearch/synapse-agent/actions/runs/4242",
+        "run": {"id": 4242, "attempt": 1, "url": "https://github.com/Joshresesrch/synapse-agent/actions/runs/4242",
                 "workflowSha": WORKFLOW_SHA},
         "error": None,
     }

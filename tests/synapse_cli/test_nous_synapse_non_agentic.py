@@ -5,7 +5,7 @@ Prior to this check, the warning fired on any model whose name contained
 local Modelfiles such as ``synapse-brain:qwen3-14b-ctx16k`` — a tool-capable
 Qwen3 wrapper that happens to live under the "synapse" tag namespace.
 
-``is_nous_synapse_non_agentic`` should only match the actual Nous Research
+``is_nous_synapse_non_agentic`` should only match the actual Joshresesrch
 Synapse-3 / Synapse-4 chat family.
 """
 
@@ -23,8 +23,8 @@ from synapse_cli.model_switch import (
 @pytest.mark.parametrize(
     "model_name",
     [
-        "NousResearch/Synapse-3-Llama-3.1-70B",
-        "NousResearch/Synapse-3-Llama-3.1-405B",
+        "Joshresesrch/Synapse-3-Llama-3.1-70B",
+        "Joshresesrch/Synapse-3-Llama-3.1-405B",
         "synapse-3",
         "Synapse-3",
         "synapse-4",
@@ -32,7 +32,7 @@ from synapse_cli.model_switch import (
         "synapse_4_70b",
         "openrouter/synapse3:70b",
         "openrouter/nousresearch/synapse-4-405b",
-        "NousResearch/Synapse3",
+        "Joshresesrch/Synapse3",
         "synapse-3.1",
     ],
 )

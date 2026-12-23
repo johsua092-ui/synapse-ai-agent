@@ -1,4 +1,4 @@
-"""Regression for NousResearch/synapse-agent#149497: shared tool-store pins stay usable."""
+"""Regression for Joshresesrch/synapse-agent#149497: shared tool-store pins stay usable."""
 
 import shutil
 

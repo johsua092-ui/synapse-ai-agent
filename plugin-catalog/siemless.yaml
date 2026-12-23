@@ -1,4 +1,4 @@
-# Catalog entry for NousResearch/synapse-agent plugin-catalog/siemless.yaml.
+# Catalog entry for Joshresesrch/synapse-agent plugin-catalog/siemless.yaml.
 # sha: pin to the release COMMIT (not the annotated tag object) when v0.1.0 is published.
 name: siemless
 repo: https://github.com/ASV-Labs/siemless

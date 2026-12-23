@@ -87,7 +87,7 @@ def _parse_porcelain_status(status_out: str) -> tuple[bool, bool]:
 
 
 def is_official_origin_url(url: str | None) -> bool:
-    """True only when *url* points at ``NousResearch/synapse-agent`` on github.com."""
+    """True only when *url* points at ``Joshresesrch/synapse-agent`` on github.com."""
     if not url or not isinstance(url, str):
         return False
     raw = url.strip()

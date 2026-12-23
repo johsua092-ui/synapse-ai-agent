@@ -29,8 +29,8 @@
 
 set -euo pipefail
 
-OFFICIAL_HTTPS="https://github.com/NousResearch/synapse-agent.git"
-OFFICIAL_SSH="git@github.com:NousResearch/synapse-agent.git"
+OFFICIAL_HTTPS="https://github.com/Joshresesrch/synapse-agent.git"
+OFFICIAL_SSH="git@github.com:Joshresesrch/synapse-agent.git"
 DEFAULT_SOURCE="https://github.com/ethernet8023/synapse-agent.git"
 
 SUBCMD=""

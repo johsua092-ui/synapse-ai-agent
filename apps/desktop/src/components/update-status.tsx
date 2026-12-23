@@ -26,7 +26,7 @@ import {
   type UpdateTarget
 } from '@/store/updates'
 
-const RELEASE_NOTES_URL = 'https://github.com/NousResearch/synapse-agent/releases'
+const RELEASE_NOTES_URL = 'https://github.com/Joshresesrch/synapse-agent/releases'
 const INSTALLER_URL = 'https://synapse-agent.nousresearch.com/'
 
 export type UpdateStatusTone = 'idle' | 'available' | 'error' | 'unsupported'

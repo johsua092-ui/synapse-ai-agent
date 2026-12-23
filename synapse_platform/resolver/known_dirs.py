@@ -38,10 +38,10 @@ def machine_marker_files() -> tuple[str, ...]:
     The first entry is the one written; the rest are read too (Windows: MSIX builds that ran with
     filesystem virtualisation wrote under the package's LocalCache)."""
     if _WIN:
-        return ("%LOCALAPPDATA%/Nous Research/.machine",
-                "%LOCALAPPDATA%/Packages/NousResearch*_*/LocalCache/Local/Nous Research/.machine")
+        return ("%LOCALAPPDATA%/Joshresesrch/.machine",
+                "%LOCALAPPDATA%/Packages/Joshresesrch*_*/LocalCache/Local/Joshresesrch/.machine")
     if sys.platform == "darwin":
-        return ("~/Library/Application Support/Nous Research/.machine",)
+        return ("~/Library/Application Support/Joshresesrch/.machine",)
     return ("$XDG_STATE_HOME/nous-research/.machine", "~/.local/state/nous-research/.machine")
 
 
@@ -50,7 +50,7 @@ def synapse_home_globs() -> tuple[str, ...]:
     root, and the per-package roots of MSIX builds that ran with filesystem virtualisation."""
     if _WIN:
         return ("%LOCALAPPDATA%/synapse*", "%USERPROFILE%/.synapse",
-                "%LOCALAPPDATA%/Packages/NousResearch*_*/LocalCache/Local/synapse*")
+                "%LOCALAPPDATA%/Packages/Joshresesrch*_*/LocalCache/Local/synapse*")
     return ("~/.synapse*",)
 
 

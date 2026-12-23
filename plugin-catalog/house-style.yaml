@@ -26,7 +26,7 @@ description: >-
   confirm, and never through a symlinked context file; calls your configured model once per /house-style learn and nothing else; on a
   remote backend asks that task's terminal tool for `pwd` once per task; no telemetry, no
   subprocesses, no network beyond that model call. Needs ctx.redact_text()
-  (NousResearch/synapse-agent#150220); on a build without it the plugin records nothing and
+  (Joshresesrch/synapse-agent#150220); on a build without it the plugin records nothing and
   says so in /house-style status. On a chat platform the commands act on the profile's
   terminal.cwd.
 maintainer: Sahil-SS9

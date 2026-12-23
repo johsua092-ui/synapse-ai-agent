@@ -3,7 +3,7 @@ name: neuroskill-bci
 description: "Use live BCI cognitive and mood state from NeuroSkill."
 platforms: [linux, macos, windows]
 version: 1.0.0
-author: Synapse Agent + Nous Research
+author: Synapse Agent + Joshresesrch
 license: MIT
 metadata:
   synapse:

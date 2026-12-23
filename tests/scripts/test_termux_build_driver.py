@@ -258,7 +258,7 @@ def test_builder_image_no_push_falls_back_to_digest_pinned_base_image(tmp_path, 
     )
     docker_stub.chmod(0o755)
     env = {**os.environ, "PATH": f"{tools}{os.pathsep}{os.environ['PATH']}",
-           "GITHUB_REPOSITORY_OWNER": "NousResearch", "DOCKER_LOG": str(docker_log)}
+           "GITHUB_REPOSITORY_OWNER": "Joshresesrch", "DOCKER_LOG": str(docker_log)}
     env.pop("GITHUB_TOKEN", None)
     args = ["bash", str(scripts / "build_builder_image.sh")]
     if mode == "flag":

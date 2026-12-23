@@ -7,12 +7,12 @@ description: "钉钉（DingTalk）已移出 Synapse 核心，改为 dingtalk Syn
 # DingTalk
 
 :::warning[Synapse Labs 插件]
-DingTalk is now a Synapse Labs plugin: built by Nous Research, not supported, and likely not maintained going forward. Fixes from the community are welcome.
+DingTalk is now a Synapse Labs plugin: built by Joshresesrch, not supported, and likely not maintained going forward. Fixes from the community are welcome.
 
-钉钉现在是 Synapse Labs 插件：由 Nous Research 构建，不提供支持，今后很可能不再维护。欢迎社区提交修复。
+钉钉现在是 Synapse Labs 插件：由 Joshresesrch 构建，不提供支持，今后很可能不再维护。欢迎社区提交修复。
 :::
 
-[钉钉（DingTalk）](https://www.dingtalk.com/) 网关平台（Stream 模式机器人、AI 卡片、扫码配置）已不再属于 Synapse 核心，而是作为 [NousResearch/synapse-labs-plugins](https://github.com/NousResearch/synapse-labs-plugins/tree/main/dingtalk) 中的 `dingtalk` 插件发布，完整的配置指南见插件仓库。
+[钉钉（DingTalk）](https://www.dingtalk.com/) 网关平台（Stream 模式机器人、AI 卡片、扫码配置）已不再属于 Synapse 核心，而是作为 [Joshresesrch/synapse-labs-plugins](https://github.com/Joshresesrch/synapse-labs-plugins/tree/main/dingtalk) 中的 `dingtalk` 插件发布，完整的配置指南见插件仓库。
 
 ## 安装
 

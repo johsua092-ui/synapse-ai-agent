@@ -1,6 +1,6 @@
 """Loopback Webapp stays strictly launch-link-only (no browser login cookies).
 
-Regression suite for https://github.com/NousResearch/synapse-agent/issues/159500:
+Regression suite for https://github.com/Joshresesrch/synapse-agent/issues/159500:
 Cookies on ``127.0.0.1`` are not isolated by port (RFC 6265 §8.5), so a loopback
 gateway-hosted Webapp (``ui_surface="webapp"``, ``auth_required=False``,
 ``withhold_session_token=True`` — i.e. ``private_launch(app.state)``) must NEVER mint or

@@ -18,8 +18,8 @@ import pytest
 pytestmark = pytest.mark.platforms("windows")
 
 CHECKER = Path(__file__).resolve().parents[3] / "tests" / "install" / "e2e-assets" / "windows-stale-processes.ps1"
-OLD_LOC = r"C:\Program Files\WindowsApps\NousResearch.SynapseBundled_2026.6864.2132.0_x64__e60prshbsznhj"
-NEW_LOC = r"C:\Program Files\WindowsApps\NousResearch.SynapseBundled_2026.7952.1914.0_x64__e60prshbsznhj"
+OLD_LOC = r"C:\Program Files\WindowsApps\Joshresesrch.SynapseBundled_2026.6864.2132.0_x64__e60prshbsznhj"
+NEW_LOC = r"C:\Program Files\WindowsApps\Joshresesrch.SynapseBundled_2026.7952.1914.0_x64__e60prshbsznhj"
 
 
 def _run_checker(tmp_path: Path, fake_cim: str, *, settle_seconds: int = 2, poll_ms: int = 25):

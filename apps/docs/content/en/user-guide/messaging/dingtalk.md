@@ -7,10 +7,10 @@ description: "DingTalk moved out of Synapse core into the dingtalk Synapse Labs 
 # DingTalk
 
 :::warning[Synapse Labs plugin]
-DingTalk is now a Synapse Labs plugin: built by Nous Research, not supported, and likely not maintained going forward. Fixes from the community are welcome.
+DingTalk is now a Synapse Labs plugin: built by Joshresesrch, not supported, and likely not maintained going forward. Fixes from the community are welcome.
 :::
 
-The [DingTalk](https://www.dingtalk.com/) gateway platform (Stream Mode bot, AI Cards, QR-code setup) is no longer part of Synapse core. It ships as the `dingtalk` plugin in [NousResearch/synapse-labs-plugins](https://github.com/NousResearch/synapse-labs-plugins/tree/main/dingtalk), which carries the full setup guide.
+The [DingTalk](https://www.dingtalk.com/) gateway platform (Stream Mode bot, AI Cards, QR-code setup) is no longer part of Synapse core. It ships as the `dingtalk` plugin in [Joshresesrch/synapse-labs-plugins](https://github.com/Joshresesrch/synapse-labs-plugins/tree/main/dingtalk), which carries the full setup guide.
 
 ## Install
 

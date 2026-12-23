@@ -111,7 +111,7 @@ def _stage_stable_release(
                     "arch": arch,
                     "tag": tag,
                     "commit": commit,
-                    "identity": "NousResearch.SynapseBundled",
+                    "identity": "Joshresesrch.SynapseBundled",
                     "publisher": "CN=Test",
                     "applicationId": "SynapseBundled",
                     "version": windows_version,
@@ -126,7 +126,7 @@ def _stage_stable_release(
     with zipfile.ZipFile(built / bundle_name, "w") as archive:
         archive.writestr(
             "AppxMetadata/AppxBundleManifest.xml",
-            f'<Bundle><Identity Name="NousResearch.SynapseBundled" Publisher="CN=Test" '
+            f'<Bundle><Identity Name="Joshresesrch.SynapseBundled" Publisher="CN=Test" '
             f'Version="{windows_version}"/><Packages>'
             '<Package Type="application" Architecture="arm64"/>'
             '<Package Type="application" Architecture="x64"/></Packages></Bundle>',

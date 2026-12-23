@@ -8,7 +8,7 @@ description: "Weixin (personal WeChat) moved out of Synapse core into the offici
 
 Synapse connects to [WeChat](https://weixin.qq.com/) (微信) personal accounts through Tencent's **iLink Bot API**. This is not WeCom (Enterprise WeChat); for that, see the [WeCom adapter](./wecom.md).
 
-The Weixin gateway platform is no longer part of Synapse core. It ships as the official `weixin` plugin in [NousResearch/synapse-official-plugins](https://github.com/NousResearch/synapse-official-plugins/tree/main/weixin), maintained by Nous Research. The plugin repository has the full guide: access policies, media, context tokens and troubleshooting.
+The Weixin gateway platform is no longer part of Synapse core. It ships as the official `weixin` plugin in [Joshresesrch/synapse-official-plugins](https://github.com/Joshresesrch/synapse-official-plugins/tree/main/weixin), maintained by Joshresesrch. The plugin repository has the full guide: access policies, media, context tokens and troubleshooting.
 
 ## Install
 

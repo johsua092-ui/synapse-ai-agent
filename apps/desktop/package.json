@@ -4,10 +4,10 @@
   "private": true,
   "version": "0.0.0",
   "description": "Native desktop shell for Synapse Agent.",
-  "author": "Nous Research",
+  "author": "Joshresesrch",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/NousResearch/synapse-agent.git"
+    "url": "git+https://github.com/Joshresesrch/synapse-agent.git"
   },
   "type": "module",
   "main": "dist/electron-main.mjs",

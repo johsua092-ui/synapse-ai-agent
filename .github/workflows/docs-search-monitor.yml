@@ -30,7 +30,7 @@ concurrency:
 
 jobs:
   probe:
-    if: github.repository == 'NousResearch/synapse-agent'
+    if: github.repository == 'Joshresesrch/synapse-agent'
     runs-on: blacksmith-2vcpu-ubuntu-2404
     timeout-minutes: 15
     steps:

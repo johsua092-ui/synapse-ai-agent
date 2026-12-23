@@ -152,7 +152,7 @@ Signing out or disconnecting your Google Account only removes authentication cre
 
 ### Forks and Redistributions
 
-Google sign-in in official Synapse builds uses a client registered by Nous Research. Open-source forks and redistributions of Synapse Agent need their own Google Cloud client registration and must not reuse Nous Research's Client ID. A fork's own client will not receive Google AI Ultra plan access unless Google approves it; until then, users of that build can still use a [Gemini API key](#option-2-gemini-api-key).
+Google sign-in in official Synapse builds uses a client registered by Joshresesrch. Open-source forks and redistributions of Synapse Agent need their own Google Cloud client registration and must not reuse Joshresesrch's Client ID. A fork's own client will not receive Google AI Ultra plan access unless Google approves it; until then, users of that build can still use a [Gemini API key](#option-2-gemini-api-key).
 
 ---
 

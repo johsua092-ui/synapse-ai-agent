@@ -1,4 +1,4 @@
-# Copyright 2025 Nous Research (Licensed under the Apache License, Version 2.0)
+# Copyright 2025 Joshresesrch (Licensed under the Apache License, Version 2.0)
 """Auxiliary pool recovery must bench a credential for the window the provider reported.
 
 The aux ladder is the only caller of ``mark_exhausted_and_rotate`` that used to hand it an

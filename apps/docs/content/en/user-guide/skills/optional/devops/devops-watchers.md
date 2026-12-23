@@ -81,7 +81,7 @@ Watch a GitHub repo (set `GITHUB_TOKEN` in `${SYNAPSE_HOME:-~/.synapse}/.env` to
 
 ```bash
 python $SYNAPSE_HOME/skills/devops/watchers/scripts/watch_github.py \
-  --name synapse-issues --repo NousResearch/synapse-agent --scope issues
+  --name synapse-issues --repo Joshresesrch/synapse-agent --scope issues
 ```
 
 Poll an arbitrary JSON API:

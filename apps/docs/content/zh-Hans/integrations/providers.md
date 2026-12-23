@@ -51,7 +51,7 @@ Google Gemini 支持（`gemini`、`google-ai-ultra`）由官方 `google` 插件�
 
 ### Nous Portal
 
-[Nous Portal](https://portal.nousresearch.com) 是 Nous Research 的统一订阅网关，也是**运行 Synapse Agent 的推荐方式**。一次 OAuth 登录即可访问 300+ 前沿智能体模型（Claude、GPT、Gemini、DeepSeek、Qwen、Kimi、GLM、MiniMax、Grok 等）以及 [Tool Gateway](../user-guide/features/tool-gateway.md)（网页搜索、图像生成、TTS、浏览器自动化）——费用从你的 Nous 订阅中扣除，无需单独管理各提供商账户。
+[Nous Portal](https://portal.nousresearch.com) 是 Joshresesrch 的统一订阅网关，也是**运行 Synapse Agent 的推荐方式**。一次 OAuth 登录即可访问 300+ 前沿智能体模型（Claude、GPT、Gemini、DeepSeek、Qwen、Kimi、GLM、MiniMax、Grok 等）以及 [Tool Gateway](../user-guide/features/tool-gateway.md)（网页搜索、图像生成、TTS、浏览器自动化）——费用从你的 Nous 订阅中扣除，无需单独管理各提供商账户。
 
 ```bash
 synapse setup --portal     # 全新安装——一条命令完成 OAuth + 提供商 + 网关配置
@@ -147,7 +147,7 @@ model:
 
 ### GitHub Copilot（labs 插件）
 
-GitHub Copilot 提供商（`copilot` 对应 Copilot API，`copilot-acp` 对应通过 ACP 驱动的 Copilot CLI）已不再内置于 Synapse，而是以 `github-copilot` **labs 插件**的形式发布——由 Nous Research 构建，但不提供支持：
+GitHub Copilot 提供商（`copilot` 对应 Copilot API，`copilot-acp` 对应通过 ACP 驱动的 Copilot CLI）已不再内置于 Synapse，而是以 `github-copilot` **labs 插件**的形式发布——由 Joshresesrch 构建，但不提供支持：
 
 ```bash
 synapse plugins install github-copilot
@@ -157,7 +157,7 @@ synapse plugins install github-copilot
 
 使用 `synapse auth add copilot`（设备码登录）登录，或设置 `COPILOT_GITHUB_TOKEN`、`GH_TOKEN` 或 `GITHUB_TOKEN`。插件不再读取 `gh` CLI 或 Copilot CLI 的登录信息：如果你此前依赖它们，请运行 `synapse auth add copilot`。
 
-安装、模型和环境变量说明：[github-copilot 插件文档](https://github.com/NousResearch/synapse-labs-plugins/tree/main/github-copilot)。
+安装、模型和环境变量说明：[github-copilot 插件文档](https://github.com/Joshresesrch/synapse-labs-plugins/tree/main/github-copilot)。
 
 ### 一等 API Key 提供商
 
@@ -317,7 +317,7 @@ Bedrock 底层使用 **Converse API**——请求被转换为 Bedrock 的模型�
 ### Qwen Portal（OAuth）
 
 :::warning[已停用]
-Qwen 已于 2026-04-15 停止 Qwen OAuth 免费层，当前 Qwen CLI 不再提供该登录，也不再写入 `~/.qwen/oauth_creds.json`，新的登录无法完成。如需继续使用 Qwen 模型，请在 `synapse model` 中选择 API key 提供商：**Alibaba Cloud (Token Plan)**（`alibaba-token-plan`）、**Alibaba Cloud (Coding Plan)**（`alibaba-coding-plan`）或 **Qwen Cloud**（`alibaba`，`DASHSCOPE_API_KEY`）。Qwen Plus 订阅登录（`~/.qwen/subscription_credentials.json`）暂不支持（[#156945](https://github.com/NousResearch/synapse-agent/issues/156945)）。
+Qwen 已于 2026-04-15 停止 Qwen OAuth 免费层，当前 Qwen CLI 不再提供该登录，也不再写入 `~/.qwen/oauth_creds.json`，新的登录无法完成。如需继续使用 Qwen 模型，请在 `synapse model` 中选择 API key 提供商：**Alibaba Cloud (Token Plan)**（`alibaba-token-plan`）、**Alibaba Cloud (Coding Plan)**（`alibaba-coding-plan`）或 **Qwen Cloud**（`alibaba`，`DASHSCOPE_API_KEY`）。Qwen Plus 订阅登录（`~/.qwen/subscription_credentials.json`）暂不支持（[#156945](https://github.com/Joshresesrch/synapse-agent/issues/156945)）。
 :::
 
 `qwen-oauth` 读取旧版 Qwen CLI 免费层登录写入的 token 文件（`~/.qwen/oauth_creds.json`），仅在该登录的已有 token 仍被接受时可用。Synapse 会原地刷新该 token，但无法创建新的登录。

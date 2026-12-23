@@ -246,7 +246,7 @@ def test_clt_stub_never_spawns_web_boot_and_auxiliary_git_callers(tmp_path, monk
     assert trace_upload._git_branch(str(repo)) == ""
     assert working_diff._run(["diff"], str(repo)) == (127, "")
     assert dump._git_output(repo, "rev-parse", "HEAD") == ""
-    assert git_credentials._credential_fill("https://github.com/NousResearch/synapse-agent") is None
+    assert git_credentials._credential_fill("https://github.com/Joshresesrch/synapse-agent") is None
     assert main_tui_launch._restore_tui_workspace(repo / "ui-tui") is False
     assert boot_bootstrap.read_git_head(repo) is None
 

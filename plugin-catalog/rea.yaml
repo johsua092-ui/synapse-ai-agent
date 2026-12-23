@@ -1,5 +1,5 @@
 name: rea
-repo: https://github.com/NousResearch/hermes-official-plugins
+repo: https://github.com/Joshresesrch/hermes-official-plugins
 sha: 76b76ff8b7a872b62d8fcc35f4b81dfa68a9aae1
 subdir: rea
 description: 'Reverse engineer programs with REA (rea.tools): native binaries, .NET assemblies,
@@ -15,13 +15,13 @@ description: 'Reverse engineer programs with REA (rea.tools): native binaries, .
   require REA''s cached runtime archive; only screen judging and solver runs send screenshots to a
   model endpoint). Synapse does not prompt before them; the bundled skill tells the agent to ask
   first and to skip them in unattended runs.'
-maintainer: NousResearch
+maintainer: Joshresesrch
 tier: official
 category: tools
 requires_synapse: ">=0.22.3"
 version: "0.3.0"
-docs_url: https://github.com/NousResearch/hermes-official-plugins/tree/main/rea
-image: https://raw.githubusercontent.com/NousResearch/hermes-official-plugins/76b76ff8b7a872b62d8fcc35f4b81dfa68a9aae1/assets/rea.jpg
+docs_url: https://github.com/Joshresesrch/hermes-official-plugins/tree/main/rea
+image: https://raw.githubusercontent.com/Joshresesrch/hermes-official-plugins/76b76ff8b7a872b62d8fcc35f4b81dfa68a9aae1/assets/rea.jpg
 platforms: []
 capabilities:
   provides_tools: []

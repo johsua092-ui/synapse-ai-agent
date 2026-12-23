@@ -13,8 +13,8 @@ docs_url: https://github.com/Sahil-SS9/synapse-share#readme
 readme: true
 platforms: [linux, macos, windows]
 known_issues:
-  - "Needs `ctx.redact_text()` on the host (NousResearch/synapse-agent#150220). On a Synapse without it, /share refuses by name instead of importing an internal module."
-  - "Synapse-to-Synapse import needs `synapse sessions import --from synapse` (NousResearch/synapse-agent#87988); until a host has it that path refuses by name. Claude Code and Codex imports work today."
+  - "Needs `ctx.redact_text()` on the host (Joshresesrch/synapse-agent#150220). On a Synapse without it, /share refuses by name instead of importing an internal module."
+  - "Synapse-to-Synapse import needs `synapse sessions import --from synapse` (Joshresesrch/synapse-agent#87988); until a host has it that path refuses by name. Claude Code and Codex imports work today."
   - "Import from a chat platform is refused until `plugins.entries.synapse-share.settings.allow_gateway_import` is true, because an import writes into that Synapse's own store. Sharing and /unshare work on chat platforms without it."
   - "On a chat platform, /share covers only the calling session and /share list and /unshare see only that chat's gists, until `plugins.entries.synapse-share.settings.allow_gateway_selectors` is true. Gists shared by 0.2.0 carry no session key, so they can be removed only from a local session (or with that setting on)."
   - "A gist is secret, not private: unlisted and not searchable, but readable by anyone with the URL."

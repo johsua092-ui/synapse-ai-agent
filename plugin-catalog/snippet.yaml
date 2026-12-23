@@ -13,7 +13,7 @@ version: "1.0.0"
 readme: true
 platforms: []
 known_issues:
-  - "Portable synapse mcp login against this package does not start OAuth today (https://github.com/NousResearch/synapse-agent/issues/87253). Sign in with synapse mcp add and keep trust: untrusted."
+  - "Portable synapse mcp login against this package does not start OAuth today (https://github.com/Joshresesrch/synapse-agent/issues/87253). Sign in with synapse mcp add and keep trust: untrusted."
 capabilities:
   provides_tools: []
   provides_hooks: []

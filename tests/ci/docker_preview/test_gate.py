@@ -18,8 +18,8 @@ from tests.ci.docker_preview.fakes import read_outputs
 HEAD = "1a2b3c4" + "d" * 33
 EVENT = {
     "action": "created",
-    "repository": {"full_name": "NousResearch/synapse-agent"},
-    "issue": {"number": 1234, "pull_request": {"url": "https://api.github.com/repos/NousResearch/synapse-agent/pulls/1234"},
+    "repository": {"full_name": "Joshresesrch/synapse-agent"},
+    "issue": {"number": 1234, "pull_request": {"url": "https://api.github.com/repos/Joshresesrch/synapse-agent/pulls/1234"},
               "title": "TITLE-MUST-NOT-LEAK"},
     "comment": {"id": 987654321, "body": f"/preview {HEAD}", "user": {"login": "octocat", "id": 583231, "type": "User"}},
 }
@@ -28,7 +28,7 @@ EVENT = {
 def run(tmp_path, event=None, **env_overrides):
     path = tmp_path / "event.json"
     path.write_text(json.dumps(EVENT if event is None else event), encoding="utf-8")
-    env = {"GITHUB_EVENT_NAME": "issue_comment", "GITHUB_EVENT_PATH": str(path), "GITHUB_REPOSITORY": "NousResearch/synapse-agent",
+    env = {"GITHUB_EVENT_NAME": "issue_comment", "GITHUB_EVENT_PATH": str(path), "GITHUB_REPOSITORY": "Joshresesrch/synapse-agent",
            "GITHUB_RUN_ATTEMPT": "1", "GITHUB_OUTPUT": str(tmp_path / "out")}
     env.update(env_overrides)
     code = gate.main(env)
@@ -61,7 +61,7 @@ def test_an_exact_request_is_admitted_with_its_outputs(tmp_path, capsys):
 
 
 def test_the_exact_form_binds_its_commit():
-    request = gate.check(event_name="issue_comment", event=EVENT, repository="NousResearch/synapse-agent",
+    request = gate.check(event_name="issue_comment", event=EVENT, repository="Joshresesrch/synapse-agent",
                          run_attempt="1")
 
     assert request.commit == HEAD
@@ -86,7 +86,7 @@ UNBOUND = {
     "arabic-indic-digits": "/preview " + "\u0660" * 40,
     "fullwidth-digits": "/preview " + "\uff10" * 40,
     "sha256-prefix": f"/preview sha256:{HEAD}",
-    "url": f"/preview https://github.com/NousResearch/synapse-agent/commit/{HEAD}",
+    "url": f"/preview https://github.com/Joshresesrch/synapse-agent/commit/{HEAD}",
 }
 
 
@@ -99,7 +99,7 @@ def test_a_command_in_any_other_form_binds_no_commit(tmp_path, case):
     assert code == 0
     assert outputs == {"pr": "1234", "comment-id": "987654321", "requester-login": "octocat", "requester-id": "583231",
                        "commit": ""}
-    assert gate.check(event_name="issue_comment", event=event, repository="NousResearch/synapse-agent",
+    assert gate.check(event_name="issue_comment", event=event, repository="Joshresesrch/synapse-agent",
                       run_attempt="1").commit is None
 
 
@@ -122,7 +122,7 @@ def test_trailing_whitespace_after_the_sha_still_binds_its_commit(tmp_path, case
 
     assert code == 0
     assert outputs["commit"] == HEAD
-    assert gate.check(event_name="issue_comment", event=event, repository="NousResearch/synapse-agent",
+    assert gate.check(event_name="issue_comment", event=event, repository="Joshresesrch/synapse-agent",
                       run_attempt="1").commit == HEAD
 
 
@@ -139,7 +139,7 @@ NOT_TRIMMED = {
 def test_other_trailing_characters_bind_no_commit(case):
     event = edit(("comment", "body"), NOT_TRIMMED[case])
 
-    assert gate.check(event_name="issue_comment", event=event, repository="NousResearch/synapse-agent",
+    assert gate.check(event_name="issue_comment", event=event, repository="Joshresesrch/synapse-agent",
                       run_attempt="1").commit is None
 
 
@@ -221,7 +221,7 @@ def test_a_rerun_names_the_way_forward(tmp_path, capsys):
 
 def test_an_unreadable_event_file_refuses(tmp_path):
     env = {"GITHUB_EVENT_NAME": "issue_comment", "GITHUB_EVENT_PATH": str(tmp_path / "missing.json"),
-           "GITHUB_REPOSITORY": "NousResearch/synapse-agent", "GITHUB_RUN_ATTEMPT": "1", "GITHUB_OUTPUT": str(tmp_path / "out")}
+           "GITHUB_REPOSITORY": "Joshresesrch/synapse-agent", "GITHUB_RUN_ATTEMPT": "1", "GITHUB_OUTPUT": str(tmp_path / "out")}
 
     assert gate.main(env) == 1
 
@@ -233,7 +233,7 @@ def test_an_unreadable_event_file_refuses(tmp_path):
 def test_refusals_say_whether_it_was_a_request(case, kind):
     event, env = REFUSALS[case]
     values = {"event_name": env.get("GITHUB_EVENT_NAME", "issue_comment"), "event": EVENT if event is None else event,
-              "repository": "NousResearch/synapse-agent", "run_attempt": env.get("GITHUB_RUN_ATTEMPT", "1")}
+              "repository": "Joshresesrch/synapse-agent", "run_attempt": env.get("GITHUB_RUN_ATTEMPT", "1")}
 
     with pytest.raises(gate.Refused) as refused:
         gate.check(**values)
@@ -254,7 +254,7 @@ def test_the_cli_runs_the_gate(tmp_path, monkeypatch):
     path = tmp_path / "event.json"
     path.write_text(json.dumps(EVENT), encoding="utf-8")
     for key, value in {"GITHUB_EVENT_NAME": "issue_comment", "GITHUB_EVENT_PATH": str(path),
-                       "GITHUB_REPOSITORY": "NousResearch/synapse-agent", "GITHUB_RUN_ATTEMPT": "1",
+                       "GITHUB_REPOSITORY": "Joshresesrch/synapse-agent", "GITHUB_RUN_ATTEMPT": "1",
                        "GITHUB_OUTPUT": str(tmp_path / "out")}.items():
         monkeypatch.setenv(key, value)
 

@@ -2210,7 +2210,7 @@ exception: this command builds it, and the running gateway serves it at once.
 Register the Webapp with Nous Portal for remote sign-in. Stores the Webapp's own OAuth client in
 `<gateway_home>/webapp/sign-in-registration.json` (never touching `SYNAPSE_DASHBOARD_OAUTH_CLIENT_ID`
 in `.env`). Requires being logged into Nous Portal (`synapse auth add nous` or `synapse setup --portal`).
-See [Webapp Authentication → Nous Research](../user-guide/features/webapp-auth.md#nous-research).
+See [Webapp Authentication → Joshresesrch](../user-guide/features/webapp-auth.md#nous-research).
 
 | Option | Description |
 |--------|-------------|

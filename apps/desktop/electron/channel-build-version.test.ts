@@ -34,7 +34,7 @@ function request(sequence: number = 65536, token: string = 'ab12cd34ef56ab78'): 
       artifactNamePascal: `SynapseChannel${token}`,
       cliName: 'synapse-no-registry-needed',
       windowsExecutableName: 'synapse-no-registry-needed',
-      msixAppIdWithOrg: `NousResearch.SynapseChannel${token}`
+      msixAppIdWithOrg: `Joshresesrch.SynapseChannel${token}`
     },
     bundleEnv: { SYNAPSE_PREVIEW_FULL_CONNECTORS: '1' },
     publicBase: 'https://builds.example.test'

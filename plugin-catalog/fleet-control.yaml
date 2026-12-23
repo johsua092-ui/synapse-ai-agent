@@ -12,7 +12,7 @@ screenshots:
   - https://raw.githubusercontent.com/driptothebone/fleet-control/730904e247ab36c92c694f108d4eb4bfd60688d8/docs/phone-demo.png
 known_issues:
   - Requires an in-process dashboard and the local-file config backend. Isolated plugin workers and remote backends are unsupported.
-  - Synapse config saves have no revision check yet (NousResearch/synapse-agent#156100). Each profile is rechecked right before saving, so only a change made in that same instant is missed.
+  - Synapse config saves have no revision check yet (Joshresesrch/synapse-agent#156100). Each profile is rechecked right before saving, so only a change made in that same instant is missed.
 capabilities:
   provides_tools: []
   provides_hooks: []

@@ -180,8 +180,8 @@ def test_no_channels_install_takes_the_labs_plugin_for_a_set_up_wecom_home(monke
     from synapse_cli.plugin_catalog import PluginCatalogEntry
     from synapse_constants import get_synapse_home
 
-    entry = PluginCatalogEntry(name="wecom", repo="https://github.com/NousResearch/synapse-labs-plugins",
-                               sha="1" * 40, description="WeCom.", maintainer="Nous Research", tier="community",
+    entry = PluginCatalogEntry(name="wecom", repo="https://github.com/Joshresesrch/synapse-labs-plugins",
+                               sha="1" * 40, description="WeCom.", maintainer="Joshresesrch", tier="community",
                                category="platform")
     monkeypatch.setattr(plugin_catalog, "load_catalog_live", lambda: [entry])
     monkeypatch.setattr(plugin_catalog, "load_catalog", lambda *a, **k: [entry])

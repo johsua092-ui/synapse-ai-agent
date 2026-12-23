@@ -599,7 +599,7 @@ Holographic used to ship inside the Synapse tree. If your `config.yaml` already 
 
 Your facts (`$SYNAPSE_HOME/memory_store.db`, or the `db_path` you set) and your `plugins.synapse-memory-store` settings are read exactly as before, so no memory is lost. Verify with `synapse memory status` and `synapse plugins list`.
 
-If you installed Nous Research's interim copy by URL (`NousResearch/synapse-plugin-holographic`, now archived), `synapse plugins update holographic` moves it onto the catalog entry; your data stays where it is.
+If you installed Joshresesrch's interim copy by URL (`Joshresesrch/synapse-plugin-holographic`, now archived), `synapse plugins update holographic` moves it onto the catalog entry; your data stays where it is.
 
 ---
 
@@ -705,7 +705,7 @@ What changes on disk: the plugin appears in `~/.synapse/plugins/supermemory/` an
 
 :::caution[Synapse Labs plugins: not supported]
 ByteRover and RetainDB used to ship inside Synapse. They now install from the plugin catalog as
-[Synapse Labs](https://github.com/NousResearch/synapse-labs-plugins) plugins: built by Nous Research,
+[Synapse Labs](https://github.com/Joshresesrch/synapse-labs-plugins) plugins: built by Joshresesrch,
 **not supported**, and likely not maintained going forward. Fixes from the community are welcome.
 An agent that already had `memory.provider: byterover` or `retaindb` gets the plugin installed
 automatically (same migration as the other providers below) with a one-time notice saying so.
@@ -817,8 +817,8 @@ in Desktop, or with the first reply on a messaging platform. If the install cann
 `synapse plugins install <name>` command.
 
 ByteRover and RetainDB found no maintainer, so they moved to the
-[Synapse Labs](https://github.com/NousResearch/synapse-labs-plugins) repository instead (built by
-Nous Research, not supported). They migrate the same way: `synapse update` or the next agent start
+[Synapse Labs](https://github.com/Joshresesrch/synapse-labs-plugins) repository instead (built by
+Joshresesrch, not supported). They migrate the same way: `synapse update` or the next agent start
 installs the catalog plugin for an agent that names one, and that install line adds once that it
 is now an unsupported Synapse Labs plugin. Your config, data directory and keys stay as they are.
 

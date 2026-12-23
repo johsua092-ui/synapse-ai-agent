@@ -29,7 +29,7 @@ from tests.gateway.restart_test_helpers import (
     make_restart_source,
 )
 
-PACKAGE = "NousResearchInc.SynapseAgent"
+PACKAGE = "JoshresesrchInc.SynapseAgent"
 PUBLISHER = "sznbd6dv1j3v4"
 OLD = f"{PACKAGE}_2026.100.0.0_x64__{PUBLISHER}"
 NEW = f"{PACKAGE}_2026.200.0.0_x64__{PUBLISHER}"

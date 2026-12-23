@@ -1,5 +1,5 @@
 name: nvidia-broadcast
-repo: https://github.com/NousResearch/synapse-nvidia
+repo: https://github.com/Joshresesrch/synapse-nvidia
 sha: de75692b479dc88b95e428a9cb25091d3fb0e327
 subdir: nvidia-broadcast
 description: "NVIDIA Broadcast control through its local MCP gateway: camera, microphone and speaker
@@ -9,11 +9,11 @@ description: "NVIDIA Broadcast control through its local MCP gateway: camera, mi
   desktop session. Disclosure: the tools change live audio and video effects on this machine; nothing
   leaves loopback."
 title: NVIDIA Broadcast
-maintainer: NousResearch
+maintainer: Joshresesrch
 tier: verified
 category: tools
 requires_synapse: ">=0.21.4"
-docs_url: https://github.com/NousResearch/synapse-nvidia/tree/main/nvidia-broadcast
+docs_url: https://github.com/Joshresesrch/synapse-nvidia/tree/main/nvidia-broadcast
 version: "0.1.0"
 platforms: [windows]
 onboarding: true

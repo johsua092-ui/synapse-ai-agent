@@ -554,7 +554,7 @@ def test_build_termux_deb_action_never_saves_caches_or_pushes_ghcr_in_commit_mod
                 "PATH": f"{tools}{os.pathsep}{os.environ['PATH']}"}
     out = workflow_steps.outputs(
         {**local_step, "env": {**local_step.get("env", {}), **base_env}},
-        {"github": {"repository_owner": "NousResearch"}},
+        {"github": {"repository_owner": "Joshresesrch"}},
         cwd=repo,
     )
     assert out["image"] == expected_base, out
@@ -681,11 +681,11 @@ def test_commit_policy_runs_bundles_and_smoke_only_and_never_touches_release_or_
     assert evaluate(stable_wf["concurrency"]["group"], {"tag": "v0.33.0"}, {}) == "stable-release"
 
     pub_wf = _workflow("stable-release-publication.yml")
-    commit_wf_run = {"event_name": "workflow_run", "repository": "NousResearch/synapse-agent",
+    commit_wf_run = {"event_name": "workflow_run", "repository": "Joshresesrch/synapse-agent",
                      "event": {"workflow_run": {
                          "conclusion": "success",
                          "display_title": f"Commit release {COMMIT_TAG}",
-                         "head_repository": {"full_name": "NousResearch/synapse-agent"},
+                         "head_repository": {"full_name": "Joshresesrch/synapse-agent"},
                      }}}
     assert not gate(pub_wf["jobs"]["reconcile"]["if"], {}, {}, github=commit_wf_run)
     sandbox_wf = _workflow("sandbox-image.yml")

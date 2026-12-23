@@ -10,10 +10,10 @@ from synapse_cli.gateway_runtime_service_identity import _vbs_identity
 pytestmark = pytest.mark.platforms("any")
 
 _PACKAGE_PYTHON = (
-    r"C:\Program Files\WindowsApps\NousResearchInc.SynapseAgent_2026.7512.1650.0_x64__sznbd6dv1j3v4"
+    r"C:\Program Files\WindowsApps\JoshresesrchInc.SynapseAgent_2026.7512.1650.0_x64__sznbd6dv1j3v4"
     r"\app\resources\agent-payload\tools\python-3.14\python.exe"
 )
-_ALIAS = r"C:\Users\Sam\AppData\Local\Microsoft\WindowsApps\NousResearchInc.SynapseAgent_sznbd6dv1j3v4\synapse.exe"
+_ALIAS = r"C:\Users\Sam\AppData\Local\Microsoft\WindowsApps\JoshresesrchInc.SynapseAgent_sznbd6dv1j3v4\synapse.exe"
 _HOME = r"C:\Users\Sam\AppData\Local\synapse"
 
 

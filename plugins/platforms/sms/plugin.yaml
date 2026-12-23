@@ -6,7 +6,7 @@ description: >
   SMS gateway adapter for Synapse Agent via Twilio. Sends and receives SMS
   through the Twilio REST API + inbound webhook, relaying texts between phone
   numbers and the Synapse agent. Markdown is stripped to plain text.
-author: NousResearch
+author: Joshresesrch
 requires_env:
   - name: TWILIO_ACCOUNT_SID
     description: "Twilio Account SID"

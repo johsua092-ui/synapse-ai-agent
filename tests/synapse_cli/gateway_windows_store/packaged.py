@@ -4,10 +4,10 @@ Windows spellings, handled with ``ntpath`` by the code under test, so the tests 
 """
 from synapse_cli import gateway_windows
 
-FULL_NAME = "NousResearchInc.SynapseAgent_2026.7946.591.0_x64__sznbd6dv1j3v4"
+FULL_NAME = "JoshresesrchInc.SynapseAgent_2026.7946.591.0_x64__sznbd6dv1j3v4"
 PYTHON = rf"C:\Program Files\WindowsApps\{FULL_NAME}\app\resources\agent-payload\tools\python-3.14\python.exe"
 ALIASES = r"C:\Users\Sam\AppData\Local\Microsoft\WindowsApps"
-PER_PACKAGE = rf"{ALIASES}\NousResearchInc.SynapseAgent_sznbd6dv1j3v4\synapse-canary.exe"
+PER_PACKAGE = rf"{ALIASES}\JoshresesrchInc.SynapseAgent_sznbd6dv1j3v4\synapse-canary.exe"
 # The shared path every package declaring ``synapse-canary`` competes for; a launcher never runs it.
 SHARED = rf"{ALIASES}\synapse-canary.exe"
 

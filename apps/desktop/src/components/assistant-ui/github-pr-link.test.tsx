@@ -11,7 +11,7 @@ import { wipeSessionListsForGatewaySwitch } from '@/store/gateway-switch'
 import { closeGithubPrCard, placeGithubPrCard, PR_CARD_HIDE_GRACE_MS, PR_CARD_OPEN_DELAY_MS } from './github-pr-link'
 import { MarkdownTextContent } from './markdown-text'
 
-const URL_164443 = 'https://github.com/NousResearch/synapse-agent/pull/164443'
+const URL_164443 = 'https://github.com/Joshresesrch/synapse-agent/pull/164443'
 
 function preview(number: number, state: string, extra: Record<string, unknown> = {}) {
   return {
@@ -26,12 +26,12 @@ function preview(number: number, state: string, extra: Record<string, unknown> =
     isPrivate: false,
     merged: state === 'merged',
     number,
-    owner: 'NousResearch',
+    owner: 'Joshresesrch',
     repo: 'synapse-agent',
     state,
     title: `PR ${number} title`,
     updatedAt: '2026-12-05T08:00:44Z',
-    url: `https://github.com/NousResearch/synapse-agent/pull/${number}`,
+    url: `https://github.com/Joshresesrch/synapse-agent/pull/${number}`,
     ...extra
   }
 }
@@ -125,7 +125,7 @@ function bringNear(target: Element) {
 function chipFor(number: number): HTMLElement {
   const anchor = screen
     .getAllByRole('link')
-    .find(link => link.getAttribute('href') === `https://github.com/NousResearch/synapse-agent/pull/${number}`)!
+    .find(link => link.getAttribute('href') === `https://github.com/Joshresesrch/synapse-agent/pull/${number}`)!
 
   return anchor.closest('[data-slot="github-pr-link"]') as HTMLElement
 }
@@ -175,7 +175,7 @@ describe('GitHub PR inline links', () => {
     [3, 'Closed']
   ])('marks PR #%i as %s on its glyph', async (number, label) => {
     render(
-      <MarkdownTextContent isRunning={false} text={`See https://github.com/NousResearch/synapse-agent/pull/${number}`} />
+      <MarkdownTextContent isRunning={false} text={`See https://github.com/Joshresesrch/synapse-agent/pull/${number}`} />
     )
 
     expect(await screen.findByRole('img', { name: label })).toBeTruthy()
@@ -187,13 +187,13 @@ describe('GitHub PR inline links', () => {
     render(
       <MarkdownTextContent
         isRunning={false}
-        text={`[NousResearch/synapse-agent#164443](${URL_164443}) and [#164443](${URL_164443}) and [discussion_r4809715896](${URL_164443}#discussion_r4809715896) and [my fix](${URL_164443}/files)`}
+        text={`[Joshresesrch/synapse-agent#164443](${URL_164443}) and [#164443](${URL_164443}) and [discussion_r4809715896](${URL_164443}#discussion_r4809715896) and [my fix](${URL_164443}/files)`}
       />
     )
 
     const links = (await screen.findAllByRole('link')) as HTMLAnchorElement[]
     expect(links.map(link => link.textContent)).toEqual([
-      'NousResearch/synapse-agent#164443',
+      'Joshresesrch/synapse-agent#164443',
       'PR #164443',
       'discussion_r4809715896',
       'my fix'
@@ -224,10 +224,10 @@ describe('GitHub PR inline links', () => {
   })
 
   it('leaves non-PR GitHub links alone', async () => {
-    render(<MarkdownTextContent isRunning={false} text="See https://github.com/NousResearch/synapse-agent/issues/12" />)
+    render(<MarkdownTextContent isRunning={false} text="See https://github.com/Joshresesrch/synapse-agent/issues/12" />)
 
     const anchor = await screen.findByRole('link')
-    expect(anchor.textContent).toContain('github.com/NousResearch/synapse-agent/issues/12')
+    expect(anchor.textContent).toContain('github.com/Joshresesrch/synapse-agent/issues/12')
     expect(api).not.toHaveBeenCalled()
   })
 })
@@ -254,7 +254,7 @@ describe('GitHub PR hover card', () => {
     })
 
     const card = screen.getByRole('tooltip')
-    expect(card.textContent).toContain('NousResearch/synapse-agent')
+    expect(card.textContent).toContain('Joshresesrch/synapse-agent')
     expect(card.textContent).toContain('#164443')
     expect(card.textContent).toContain('PR 164443 title')
     expect(card.textContent).toContain('fix/relayed-cron-run-now-and-docker-docs')
@@ -561,7 +561,7 @@ describe('GitHub PR link: early hover and live refresh', () => {
     render(
       <MarkdownTextContent
         isRunning={false}
-        text="See https://github.com/NousResearch/synapse-agent/pull/1, https://github.com/NousResearch/synapse-agent/pull/2 and https://github.com/NousResearch/synapse-agent/pull/3."
+        text="See https://github.com/Joshresesrch/synapse-agent/pull/1, https://github.com/Joshresesrch/synapse-agent/pull/2 and https://github.com/Joshresesrch/synapse-agent/pull/3."
       />
     )
     await flush()
@@ -656,7 +656,7 @@ describe('GitHub PR link: early hover and live refresh', () => {
 
 describe('GitHub PR link: near-viewport loading', () => {
   const THREE =
-    'See https://github.com/NousResearch/synapse-agent/pull/1, https://github.com/NousResearch/synapse-agent/pull/2 and https://github.com/NousResearch/synapse-agent/pull/3.'
+    'See https://github.com/Joshresesrch/synapse-agent/pull/1, https://github.com/Joshresesrch/synapse-agent/pull/2 and https://github.com/Joshresesrch/synapse-agent/pull/3.'
 
   it('asks for a link only once it nears the viewport, through one shared observer', async () => {
     near = 'manual'

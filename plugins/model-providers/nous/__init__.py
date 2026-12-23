@@ -70,7 +70,7 @@ class NousProfile(ProviderProfile):
 
 nous = NousProfile(
     name="nous", aliases=("nous-portal", "nousresearch"), env_vars=("NOUS_API_KEY",),
-    display_name="Nous Research", description="Nous Research — Synapse model family",
+    display_name="Joshresesrch", description="Joshresesrch — Synapse model family",
     signup_url="https://nousresearch.com/", fallback_models=("synapse-3-405b", "synapse-3-70b"),
     base_url="https://inference-api.nousresearch.com/v1", auth_type="oauth_device_code",
     # The Portal keeps (and bills) Claude's 1h tier: a 1h entry still read back after 25 idle minutes,

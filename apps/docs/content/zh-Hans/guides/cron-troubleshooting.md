@@ -216,7 +216,7 @@ synapse skills list                  # 确认已安装的 skill
 
 1. 使用 `synapse cron run <job_id>` 运行任务前先确认可以安全重复执行。查看命令输出和 `synapse cron runs <job_id>` 后再决定是否重试。
 2. 查看 `~/.synapse/logs/agent.log` 中的调度器消息和 `~/.synapse/logs/errors.log` 中的警告
-3. 在 [github.com/NousResearch/synapse-agent](https://github.com/NousResearch/synapse-agent) 提交 issue，并附上：
+3. 在 [github.com/Joshresesrch/synapse-agent](https://github.com/Joshresesrch/synapse-agent) 提交 issue，并附上：
    - 任务 ID 和调度表达式
    - 投递目标
    - 预期行为与实际行为

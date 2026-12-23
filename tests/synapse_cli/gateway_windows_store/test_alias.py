@@ -63,4 +63,4 @@ def test_an_unreadable_launcher_name_falls_back_to_the_stable_alias(store, monke
 
     monkeypatch.setattr(environments, "cli_command_name", broken_manifest)
     monkeypatch.setattr(gateway_windows_store, "_alias_name", _READ_ALIAS_NAME)
-    assert gateway_windows_store.own_alias(PYTHON) == rf"{ALIASES}\NousResearchInc.SynapseAgent_sznbd6dv1j3v4\synapse.exe"
+    assert gateway_windows_store.own_alias(PYTHON) == rf"{ALIASES}\JoshresesrchInc.SynapseAgent_sznbd6dv1j3v4\synapse.exe"

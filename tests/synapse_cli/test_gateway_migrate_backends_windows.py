@@ -733,7 +733,7 @@ def test_the_by_hand_rollback_steps_name_the_task_or_the_entry(tmp_path):
 
 # --------------------------------------------------------------------------- Microsoft Store (MSIX) installs
 
-_PKG = r"C:\Program Files\WindowsApps\NousResearchInc.SynapseAgent_2026.7946.591.0_x64__abc123"
+_PKG = r"C:\Program Files\WindowsApps\JoshresesrchInc.SynapseAgent_2026.7946.591.0_x64__abc123"
 _PAYLOAD_PY = _PKG + r"\agent-payload\tools\python-3.14.9-win32-x64\python.exe"
 _ALIAS = r"C:\Users\u\AppData\Local\Microsoft\WindowsApps\synapse.exe"
 

@@ -172,7 +172,7 @@ class OpenRouterVideoGenProvider(VideoGenProvider):
 
     def _headers(self, api_key: str) -> dict[str, str]:
         return {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json",
-                "HTTP-Referer": "https://github.com/NousResearch/synapse-agent", "X-Title": "Synapse Agent"}
+                "HTTP-Referer": "https://github.com/Joshresesrch/synapse-agent", "X-Title": "Synapse Agent"}
 
     def _session(self) -> Any:
         import requests

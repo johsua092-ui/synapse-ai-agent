@@ -19,9 +19,9 @@ screenshots:
 readme: true
 platforms: [linux, macos]
 known_issues:
-  - "Synapse's text normaliser alters <|speaker:N|> markup and Drama 3 closing tags such as </whisper> on the plain text_to_speech path; use fish_speak for multi-speaker speech and Drama 3 word tags (NousResearch/synapse-agent#133131)."
-  - "An empty API key field in Settings is hard to see, worst in the dark theme; a fix is proposed (NousResearch/synapse-agent#138994)."
-  - "In Synapse Desktop voice conversations, part or all of a reply sometimes goes unspoken because Desktop stops passing it to speech mid-turn; this affects every speech provider, and fixes are proposed (NousResearch/synapse-agent#129305)."
+  - "Synapse's text normaliser alters <|speaker:N|> markup and Drama 3 closing tags such as </whisper> on the plain text_to_speech path; use fish_speak for multi-speaker speech and Drama 3 word tags (Joshresesrch/synapse-agent#133131)."
+  - "An empty API key field in Settings is hard to see, worst in the dark theme; a fix is proposed (Joshresesrch/synapse-agent#138994)."
+  - "In Synapse Desktop voice conversations, part or all of a reply sometimes goes unspoken because Desktop stops passing it to speech mid-turn; this affects every speech provider, and fixes are proposed (Joshresesrch/synapse-agent#129305)."
   - "Under plugins.isolation: host the synapse fish terminal command is unavailable and voice replies use whole-file speech instead of streaming; /fish, the tools and both providers still work."
 capabilities:
   provides_tools:

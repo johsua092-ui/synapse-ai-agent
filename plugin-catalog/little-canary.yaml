@@ -4,7 +4,7 @@ sha: 5587b5565e90057785c3f30a03f58337cfeadee6
 subdir: integrations/synapse-agent
 version: "0.5.1"
 description: Screens user turns for prompt injection. A BLOCK withholds downstream tools while the original prompt still reaches the model.
-maintainer: roli-lpci (Synapse Labs; independent of Nous Research)
+maintainer: roli-lpci (Synapse Labs; independent of Joshresesrch)
 tier: community
 category: general
 requires_synapse: ">=0.21.3"

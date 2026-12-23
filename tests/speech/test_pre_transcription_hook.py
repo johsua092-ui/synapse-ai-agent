@@ -35,7 +35,7 @@ import synapse_cli.plugins as plugins_mod
 from speech.transcription import transcriber as transcription_tools
 
 
-PROMPT = "Synapse, Teknium, Nous Research, kanban"
+PROMPT = "Synapse, Teknium, Joshresesrch, kanban"
 
 
 # ---------------------------------------------------------------------------

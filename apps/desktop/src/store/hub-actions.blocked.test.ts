@@ -57,7 +57,7 @@ test('the current CLI "Not installed:" tail parses into findings + trust', () =>
   // hard-block clause between "never" and "installs" (seen on a live arxiv install).
   const wrappedHardBlock = [
     'Not installed: the security scan found 9 high-risk pattern(s) in ',
-    "'NousResearch/synapse-agent/skills/research/arxiv' (listed above). Synapse never ",
+    "'Joshresesrch/synapse-agent/skills/research/arxiv' (listed above). Synapse never ",
     'installs unverified skills with high-risk findings, even with --force. Review '
   ]
 

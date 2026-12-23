@@ -7,10 +7,10 @@ description: "WeCom callback mode moved out of Synapse core into the wecom Synap
 # WeCom Callback (Self-Built App)
 
 :::warning[Synapse Labs plugin]
-WeCom is now a Synapse Labs plugin: built by Nous Research, not supported, and likely not maintained going forward. Fixes from the community are welcome.
+WeCom is now a Synapse Labs plugin: built by Joshresesrch, not supported, and likely not maintained going forward. Fixes from the community are welcome.
 :::
 
-The WeCom (Enterprise WeChat) self-built app callback platform (`wecom_callback`) is no longer part of Synapse core. It ships in the `wecom` Synapse Labs plugin in [NousResearch/synapse-labs-plugins](https://github.com/NousResearch/synapse-labs-plugins/tree/main/wecom), together with the [WeCom AI Bot](wecom.md) mode; the plugin carries the full setup guide.
+The WeCom (Enterprise WeChat) self-built app callback platform (`wecom_callback`) is no longer part of Synapse core. It ships in the `wecom` Synapse Labs plugin in [Joshresesrch/synapse-labs-plugins](https://github.com/Joshresesrch/synapse-labs-plugins/tree/main/wecom), together with the [WeCom AI Bot](wecom.md) mode; the plugin carries the full setup guide.
 
 ## Install
 

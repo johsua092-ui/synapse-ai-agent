@@ -7,7 +7,7 @@ description: >-
   Prepare, slice, preflight and export 3D prints with stock OrcaSlicer profiles.
   Includes explicit printer upload/control, camera snapshots and monitoring
   through supported protocols. Protocol and hardware limits are documented.
-  Independent of OrcaSlicer and Nous Research.
+  Independent of OrcaSlicer and Joshresesrch.
   Disclosure — executes the installed local slicer and exposes printer upload,
   start, pause, resume and cancel; agent-supplied confirmation is not independent
   human authentication. Printer/camera credentials are read from ORCA_*/SYNAPSE_ORCA_*

@@ -26,7 +26,7 @@ export function siteMetadata(locale: Locale): Metadata {
   return {
     metadataBase: new URL(SITE_URL),
     title: { default: 'Synapse Agent Documentation', template: '%s | Synapse Agent' },
-    description: 'The self-improving AI agent built by Nous Research.',
+    description: 'The self-improving AI agent built by Joshresesrch.',
     icons: { icon: publicHref('/img/favicon.ico'), apple: publicHref('/img/apple-touch-icon.png') },
     openGraph: SITE_OPEN_GRAPH,
     twitter: SITE_TWITTER,

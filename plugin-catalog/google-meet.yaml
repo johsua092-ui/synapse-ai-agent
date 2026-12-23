@@ -1,5 +1,5 @@
 name: google-meet
-repo: https://github.com/NousResearch/hermes-official-plugins
+repo: https://github.com/Joshresesrch/hermes-official-plugins
 sha: 29d4315d151fed9cd4c8c4e196f3dc5007ad4167
 subdir: google-meet
 description: 'Google Meet for Synapse: the agent joins a meet.google.com call you give it (meet_join),
@@ -22,13 +22,13 @@ description: 'Google Meet for Synapse: the agent joins a meet.google.com call yo
   SYNAPSE_MEET_REALTIME_KEY or OPENAI_API_KEY and plays the returned speech into the call; meeting
   audio is never sent to OpenAI. A remote node is reached over a plain WebSocket (no TLS built in)
   with a shared token you approve.'
-maintainer: NousResearch
+maintainer: Joshresesrch
 tier: official
 category: general
 requires_synapse: ">=0.23.3"
 version: "0.5.0"
-image: https://raw.githubusercontent.com/NousResearch/hermes-official-plugins/29d4315d151fed9cd4c8c4e196f3dc5007ad4167/assets/google-meet.jpg
-docs_url: https://github.com/NousResearch/hermes-official-plugins/tree/main/google-meet
+image: https://raw.githubusercontent.com/Joshresesrch/hermes-official-plugins/29d4315d151fed9cd4c8c4e196f3dc5007ad4167/assets/google-meet.jpg
+docs_url: https://github.com/Joshresesrch/hermes-official-plugins/tree/main/google-meet
 platforms:
   - linux
   - macos

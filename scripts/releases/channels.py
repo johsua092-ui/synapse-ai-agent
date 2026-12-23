@@ -98,7 +98,7 @@ def preview_identity(name: str, token: str) -> dict:
     return {"token": token, "displayName": f"Synapse {name}",
             "appId": f"ai.synapse.channel.h{token}", "appNamePascal": pascal,
             "artifactNamePascal": pascal, "cliName": f"synapse-{name}",
-            "windowsExecutableName": pascal, "msixAppIdWithOrg": f"NousResearch.{pascal}"}
+            "windowsExecutableName": pascal, "msixAppIdWithOrg": f"Joshresesrch.{pascal}"}
 
 
 class ChannelPublisher:

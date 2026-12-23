@@ -114,7 +114,7 @@ synapse plugins disable disk-cleanup
 
 ### Langfuse（已移至插件目录）
 
-Langfuse 追踪不再随 Synapse 内置，而是作为官方目录插件 [`langfuse`](https://github.com/NousResearch/synapse-official-plugins/tree/main/langfuse) 提供，
+Langfuse 追踪不再随 Synapse 内置，而是作为官方目录插件 [`langfuse`](https://github.com/Joshresesrch/synapse-official-plugins/tree/main/langfuse) 提供，
 hook、`SYNAPSE_LANGFUSE_*` 环境变量和捕获模式保持不变：
 
 ```bash
@@ -122,13 +122,13 @@ synapse plugins install langfuse
 ```
 
 已启用 `observability/langfuse` 的智能体会在 `synapse update`（或更新后的首次启动）时自动安装并启用该插件，
-继续向同一个 Langfuse 项目发送 trace。安装、调优和捕获模式见[插件 README](https://github.com/NousResearch/synapse-official-plugins/tree/main/langfuse)。
+继续向同一个 Langfuse 项目发送 trace。安装、调优和捕获模式见[插件 README](https://github.com/Joshresesrch/synapse-official-plugins/tree/main/langfuse)。
 
 ### Google Meet 与 Teams 会议流水线（已移至插件目录）
 
 Google Meet 参与者和 Microsoft Teams 会议流水线不再随 Synapse 内置，而是作为官方目录插件
-[`google-meet`](https://github.com/NousResearch/synapse-official-plugins/tree/main/google-meet) 和
-[`teams-pipeline`](https://github.com/NousResearch/synapse-official-plugins/tree/main/teams-pipeline) 提供。
+[`google-meet`](https://github.com/Joshresesrch/synapse-official-plugins/tree/main/google-meet) 和
+[`teams-pipeline`](https://github.com/Joshresesrch/synapse-official-plugins/tree/main/teams-pipeline) 提供。
 两者仍需手动选择启用——只安装你需要的那个：
 
 ```bash

@@ -246,7 +246,7 @@ def _codesign_nous(fake):
             fake.calls.append([str(a) for a in argv])
             return subprocess.CompletedProcess(argv, 0, stdout="", stderr=(
                 "Executable=.../CuaDriver.app/Contents/MacOS/cua-driver\nIdentifier=com.trycua.driver\n"
-                "Authority=Developer ID Application: Nous Research (763K57MW7Z)\nTeamIdentifier=763K57MW7Z\n"))
+                "Authority=Developer ID Application: Joshresesrch (763K57MW7Z)\nTeamIdentifier=763K57MW7Z\n"))
         return fake(argv, *args, **kwargs)
     return run
 

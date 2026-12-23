@@ -57,7 +57,7 @@ _STEWARD_DESKTOP = "desktop-app"
 # Native identity fields that collide with regular Stable (apps/desktop/product-identity.cjs).
 _STABLE_DESKTOP_IDENTITY_MARKERS = (
     ("appId", "com.nousresearch.synapse-bundled"),
-    ("msixAppIdWithOrg", "NousResearch.SynapseBundled"),
+    ("msixAppIdWithOrg", "Joshresesrch.SynapseBundled"),
     ("cliName", "synapse"),
 )
 

@@ -41,7 +41,7 @@ def test_the_identity_check_accepts_this_install_s_alias(store, program):
 @pytest.mark.parametrize("program", [
     SHARED,  # whichever package claimed the name last
     rf"{ALIASES}\synapse-canary-acp.exe",
-    rf"{ALIASES}\NousResearchInc.SynapseAgent_sznbd6dv1j3v4\synapse-canary-acp.exe",  # another launcher of the package
+    rf"{ALIASES}\JoshresesrchInc.SynapseAgent_sznbd6dv1j3v4\synapse-canary-acp.exe",  # another launcher of the package
     rf"{ALIASES}\Contoso.Other_8wekyb3d8bbwe\synapse-canary.exe",  # another package's alias folder
     r"C:\Temp\synapse-canary.exe",
 ])

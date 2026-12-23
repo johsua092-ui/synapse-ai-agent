@@ -36,8 +36,8 @@ DEFAULT_CATALOG_URL = "https://synapse-assets.nousresearch.com/api/model-catalog
 # scripts/build_model_catalog.py keeps the two byte-identical.
 DEFAULT_CATALOG_FALLBACK_URLS: tuple[str, ...] = (
     "https://synapse-agent.nousresearch.com/docs/api/model-catalog.json",
-    "https://raw.githubusercontent.com/NousResearch/synapse-agent/main/apps/docs/public/api/model-catalog.json",
-    "https://raw.githubusercontent.com/NousResearch/synapse-agent/main/website/static/api/model-catalog.json",
+    "https://raw.githubusercontent.com/Joshresesrch/synapse-agent/main/apps/docs/public/api/model-catalog.json",
+    "https://raw.githubusercontent.com/Joshresesrch/synapse-agent/main/website/static/api/model-catalog.json",
 )
 DEFAULT_TTL_MINUTES = 20
 # Legacy key, honoured only when the user set it explicitly; ``ttl_minutes`` is the shipped default.

@@ -48,7 +48,7 @@ export interface RelaunchWaiterOptions {
   processId: number
   /** Wall-clock ms the parent process started (PID-reuse guard). */
   processStartTimeMs: number
-  /** The MSIX identity name of this install (e.g. NousResearch.SynapseBundled). */
+  /** The MSIX identity name of this install (e.g. Joshresesrch.SynapseBundled). */
   identityName: string
   /** Absolute path to the waiter script shipped in the app's resources. */
   scriptPath: string

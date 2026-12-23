@@ -1,5 +1,5 @@
 """Optional-skill stubs that pull live third-party content name their upstream repository wherever
-they are listed or installed, and never claim Nous Research maintenance."""
+they are listed or installed, and never claim Joshresesrch maintenance."""
 
 from io import StringIO
 from types import SimpleNamespace
@@ -42,7 +42,7 @@ def test_install_panel_names_upstream_repo_and_drops_nous_wording(monkeypatch, u
     text = out.getvalue()
 
     assert ("https://github.com/example-owner/brag" in text) is upstream
-    assert ("official optional skill maintained by Nous Research" in text) is not upstream
+    assert ("official optional skill maintained by Joshresesrch" in text) is not upstream
 
 
 @pytest.mark.parametrize(("force", "skip_confirm"), [(True, False), (False, True)])
@@ -64,7 +64,7 @@ def test_unprompted_install_still_discloses_upstream_repo(monkeypatch, tmp_path,
                               skip_confirm=skip_confirm, console=Console(file=out, width=200),
                               invalidate_cache=False) is True
     text = out.getvalue()
-    assert "https://github.com/example-owner/brag" in text and "not maintained by Nous Research" in text
+    assert "https://github.com/example-owner/brag" in text and "not maintained by Joshresesrch" in text
     # Last, after the file list: the dashboard's action log shows only the tail of a long install.
     assert text.index("Third-party content") > text.index("Files:")
 
@@ -97,7 +97,7 @@ def test_index_fallback_bundle_keeps_upstream_identity(monkeypatch):
         {"name": "brag", "source": "official", "identifier": "official/creative/brag",
          "repo": "example-owner/brag", "path": "skills/brag"},
         {"name": "arxiv", "source": "official", "identifier": "official/research/arxiv",
-         "repo": "NousResearch/synapse-agent", "path": "optional-skills/research/arxiv"},
+         "repo": "Joshresesrch/synapse-agent", "path": "optional-skills/research/arxiv"},
     ]}, True
     monkeypatch.setattr(src, "_get_github", lambda: SimpleNamespace(fetch=lambda _ident: SkillBundle(
         **{**fetched.__dict__, "metadata": {}})))
@@ -127,7 +127,7 @@ def test_headless_catalog_install_reports_upstream_repo(monkeypatch, tmp_path):
 
     row, detail = _installed_row(SimpleNamespace(kind="skill", extra={}), outcome)
     assert row["upstream_repo"] == "example-owner/brag"
-    assert "https://github.com/example-owner/brag" in detail and "not maintained by Nous Research" in detail
+    assert "https://github.com/example-owner/brag" in detail and "not maintained by Joshresesrch" in detail
 
     # The row rides the gateway's connection.update / operation.status payloads, which forbid unknown keys.
     from tui_gateway.contracts.connectors_operation import ConnectionOperationTarget

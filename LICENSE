@@ -1,6 +1,6 @@
 MIT License
 
-Copyright (c) 2025 Nous Research
+Copyright (c) 2025 Joshresesrch
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -25,8 +25,8 @@ SOFTWARE.
 Third-Party Credentials and Fork Notice
 
 Open-source forks and redistributions of Synapse Agent need their own Google
-Cloud OAuth client and must not reuse Nous Research's Google Cloud OAuth Client
+Cloud OAuth client and must not reuse Joshresesrch's Google Cloud OAuth Client
 ID. A fork's or redistribution's own OAuth client will not get Connect with
 Gemini access unless it is approved by Google. The MIT License above applies to
-the software source code and does not grant permission to reuse Nous Research's
+the software source code and does not grant permission to reuse Joshresesrch's
 registered client credentials.

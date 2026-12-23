@@ -31,10 +31,10 @@ def _raw(**over):
         "merged": False,
         "merged_at": None,
         "head": {"ref": "fix/branch"},
-        "base": {"ref": "main", "repo": {"full_name": "NousResearch/synapse-agent", "private": False}},
+        "base": {"ref": "main", "repo": {"full_name": "Joshresesrch/synapse-agent", "private": False}},
         "user": {"login": "octocat"},
         "body": "## ELI5\n\n<!-- hidden -->When **Run now** is clicked, see [the docs](https://x.y).",
-        "html_url": "https://github.com/NousResearch/synapse-agent/pull/7",
+        "html_url": "https://github.com/Joshresesrch/synapse-agent/pull/7",
         "additions": 10,
         "deletions": 2,
         "changed_files": 3,
@@ -104,7 +104,7 @@ def test_validate_rejects_non_ascii_digits_with_400(number):
 
 
 def test_validate_accepts_real_refs():
-    assert g.validate_pr_ref("NousResearch", "synapse-agent", "164443") == ("NousResearch", "synapse-agent", 164443)
+    assert g.validate_pr_ref("Joshresesrch", "synapse-agent", "164443") == ("Joshresesrch", "synapse-agent", 164443)
     assert g.validate_pr_ref("a-b", "x.y_z", 1) == ("a-b", "x.y_z", 1)
 
 
@@ -130,7 +130,7 @@ def test_state_normalization(over, state):
 
 def test_payload_shape_and_excerpt():
     payload = g.normalize_pr("nousresearch", "synapse-agent", 7, _raw())
-    assert payload["owner"] == "NousResearch"  # canonical casing from GitHub
+    assert payload["owner"] == "Joshresesrch"  # canonical casing from GitHub
     assert payload["headRef"] == "fix/branch" and payload["baseRef"] == "main"
     assert payload["author"] == "octocat"
     assert payload["bodyExcerpt"] == "When Run now is clicked, see the docs."

@@ -60,7 +60,7 @@ test.beforeAll(async () => {
   const entry = {
     category: 'desktop',
     description: 'OKLCH accent colour picker for the status bar. Desktop-only.',
-    maintainer: 'NousResearch',
+    maintainer: 'Joshresesrch',
     name: NAME,
     repo: pathToFileURL(repo).href,
     sha,

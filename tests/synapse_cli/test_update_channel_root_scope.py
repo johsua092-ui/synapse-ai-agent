@@ -16,14 +16,14 @@ import pytest
 
 pytestmark = pytest.mark.real_release_channels
 
-_OFFICIAL_URL = "https://github.com/NousResearch/synapse-agent.git"
+_OFFICIAL_URL = "https://github.com/Joshresesrch/synapse-agent.git"
 _STABLE_CHANNEL = "/releases/channels/stable.json"
 _MAIN_CHANNEL = "/releases/channels/main.json"
 
 
 def _source_main_record() -> dict:
     return {
-        "schema": 1, "name": "main", "repository": "NousResearch/synapse-agent",
+        "schema": 1, "name": "main", "repository": "Joshresesrch/synapse-agent",
         "policy": "source-branch", "state": "active", "revision": 1, "nextSequence": 1,
         "identity": None, "head": None, "delivery": {"kind": "source-branch", "branch": "main"},
     }
@@ -31,7 +31,7 @@ def _source_main_record() -> dict:
 
 def _stable_release_record(commit: str, version: str = "0.23.6") -> dict:
     return {
-        "schema": 1, "name": "stable", "repository": "NousResearch/synapse-agent",
+        "schema": 1, "name": "stable", "repository": "Joshresesrch/synapse-agent",
         "policy": "release", "state": "active", "revision": 1, "nextSequence": 1,
         "identity": {"version": version, "tag": f"v{version}", "commit": commit, "buildId": "a" * 32},
         "head": {"version": version, "tag": f"v{version}", "commit": commit, "buildId": "a" * 32},
@@ -109,14 +109,14 @@ def official_checkout(tmp_path, isolated_profile_env, monkeypatch):
     responses = {
         _STABLE_CHANNEL: (200, _stable_release_record(release_sha, "0.23.6")),
         _MAIN_CHANNEL: (200, _source_main_record()),
-        "/repos/NousResearch/synapse-agent/releases/latest": (
+        "/repos/Joshresesrch/synapse-agent/releases/latest": (
             200, {"tag_name": "v0.23.6", "draft": False, "prerelease": False},
         ),
-        "/repos/NousResearch/synapse-agent/commits/v0.23.6": (
+        "/repos/Joshresesrch/synapse-agent/commits/v0.23.6": (
             200, {"sha": release_sha},
         ),
-        "/repos/NousResearch/synapse-agent/commits/main": (200, upstream_sha),
-        f"/repos/NousResearch/synapse-agent/compare/{installed_sha}...{upstream_sha}": (
+        "/repos/Joshresesrch/synapse-agent/commits/main": (200, upstream_sha),
+        f"/repos/Joshresesrch/synapse-agent/compare/{installed_sha}...{upstream_sha}": (
             200,
             {
                 "ahead_by": 1,

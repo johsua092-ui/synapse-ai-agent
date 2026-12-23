@@ -417,8 +417,8 @@ def test_a_qqbot_tree_the_default_installer_left_unfinished_is_installed_by_the_
             return {"ok": False, "error": "enable refused: dependency resolution failed"}
         return install
     monkeypatch.setattr(lcm_migrate, "_install_into", default_install)
-    entry = entry_from_mapping({"name": "qqbot", "repo": "https://github.com/NousResearch/synapse-official-plugins",
-                                "sha": "a" * 40, "description": "d", "maintainer": "NousResearch",
+    entry = entry_from_mapping({"name": "qqbot", "repo": "https://github.com/Joshresesrch/synapse-official-plugins",
+                                "sha": "a" * 40, "description": "d", "maintainer": "Joshresesrch",
                                 "tier": "official", "default": True}, "qqbot")
     if stop == "killed":
         with pytest.raises(SystemExit):

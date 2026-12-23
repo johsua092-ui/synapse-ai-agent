@@ -26,8 +26,8 @@ function mkdtemp(prefix: string) {
 
 describe('resolvePluginGitUrl', () => {
   it('maps owner/repo shorthand to github git url', () => {
-    expect(resolvePluginGitUrl('NousResearch/synapse-example-plugins')).toEqual({
-      gitUrl: 'https://github.com/NousResearch/synapse-example-plugins.git',
+    expect(resolvePluginGitUrl('Joshresesrch/synapse-example-plugins')).toEqual({
+      gitUrl: 'https://github.com/Joshresesrch/synapse-example-plugins.git',
       subdir: null
     })
   })

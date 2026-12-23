@@ -1846,7 +1846,7 @@ def my_callback(
 **Use cases:** Inject a per-user or per-chat vocabulary list before the audio is uploaded, force `language` from the caller's locale, downgrade `model` for long recordings, route noisy sources to a different model.
 
 ```python
-VOCAB = "Synapse, Teknium, Nous Research, kanban"
+VOCAB = "Synapse, Teknium, Joshresesrch, kanban"
 
 def add_vocab(provider, prompt, source, **kwargs):
     if source != "gateway":

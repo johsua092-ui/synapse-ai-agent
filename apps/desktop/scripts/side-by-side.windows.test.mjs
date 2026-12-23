@@ -101,7 +101,7 @@ foreach ($asset in @(@('Square44x44Logo.png',44,44), @('Square150x150Logo.png',1
     identity: { token: 'ab12cd34ef56ab78', displayName: 'Synapse sdk-preview',
       appId: 'ai.synapse.channel.hab12cd34ef56ab78', appNamePascal: 'SynapseChannelab12cd34ef56ab78',
       artifactNamePascal: 'SynapseChannelab12cd34ef56ab78', cliName: 'synapse-sdk-preview',
-      windowsExecutableName: 'SynapseChannelab12cd34ef56ab78', msixAppIdWithOrg: 'NousResearch.SynapseChannelab12cd34ef56ab78' },
+      windowsExecutableName: 'SynapseChannelab12cd34ef56ab78', msixAppIdWithOrg: 'Joshresesrch.SynapseChannelab12cd34ef56ab78' },
     bundleEnv: {}, publicBase: 'https://example.invalid'
   })
   const cases = [

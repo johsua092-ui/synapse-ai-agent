@@ -1,4 +1,4 @@
-# Entrada para o plugin-catalog do Synapse (NousResearch/synapse-agent).
+# Entrada para o plugin-catalog do Synapse (Joshresesrch/synapse-agent).
 #
 # Destino: plugin-catalog/openalgo-charts.yaml no repositório upstream, via PR.
 # Sem isso o cartão em Settings -> Plugins mostra apenas "on disk" (plugin instalado

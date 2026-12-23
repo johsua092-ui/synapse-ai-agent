@@ -1,5 +1,5 @@
 name: agent-importers
-repo: https://github.com/NousResearch/hermes-official-plugins
+repo: https://github.com/Joshresesrch/hermes-official-plugins
 sha: da4bf389299e9ffa08923efe89c523efd7e0ecbf
 subdir: agent-importers
 description: '`synapse import-agent`: import an OpenClaw (~/.openclaw, or legacy ~/.clawdbot /
@@ -35,13 +35,13 @@ description: '`synapse import-agent`: import an OpenClaw (~/.openclaw, or legacy
   recorded in grok-bot-import/imported.json; credential-looking export keys
   refuse the file, and secret MCP env vars and headers are stripped and listed. OpenBot''s database is opened
   read-only (or read from a scratch copy that is deleted after the read).'
-maintainer: NousResearch
+maintainer: Joshresesrch
 tier: official
 category: tools
 requires_synapse: ">=0.21.6"
 version: "1.3.2"
-image: https://raw.githubusercontent.com/NousResearch/hermes-official-plugins/da4bf389299e9ffa08923efe89c523efd7e0ecbf/assets/agent-importers.jpg
-docs_url: https://github.com/NousResearch/hermes-official-plugins/tree/main/agent-importers
+image: https://raw.githubusercontent.com/Joshresesrch/hermes-official-plugins/da4bf389299e9ffa08923efe89c523efd7e0ecbf/assets/agent-importers.jpg
+docs_url: https://github.com/Joshresesrch/hermes-official-plugins/tree/main/agent-importers
 platforms: []
 capabilities:
   provides_tools: []

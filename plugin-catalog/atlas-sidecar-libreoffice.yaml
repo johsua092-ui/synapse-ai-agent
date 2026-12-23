@@ -55,7 +55,7 @@ description: >-
   external-agent runtimes bypass it and are unsupported. Unresolved runs can continue
   with full Synapse tools after disable/reload removes the hook. Read the pinned README
   and SECURITY.md and the known issues before enabling chat. Not affiliated with or
-  endorsed by The Document Foundation, Microsoft or Nous Research; LibreOffice is a
+  endorsed by The Document Foundation, Microsoft or Joshresesrch; LibreOffice is a
   trademark of The Document Foundation.
 maintainer: AtlasOmnia
 tier: community

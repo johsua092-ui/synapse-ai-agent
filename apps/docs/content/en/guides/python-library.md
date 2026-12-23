@@ -15,7 +15,7 @@ Synapse isn't just a CLI tool. You can import `AIAgent` directly and use it prog
 Clone Synapse and prepare its source environment through PM. The Bash recipe is:
 
 ```bash
-git clone https://github.com/NousResearch/synapse-agent.git
+git clone https://github.com/Joshresesrch/synapse-agent.git
 cd synapse-agent
 source ./activate
 ```

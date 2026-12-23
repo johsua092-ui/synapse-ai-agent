@@ -10,7 +10,7 @@
 "known_issues":
 - "Requires the matching Wing Android client (Wing 1.5+ for interactive answers). Other clients see card/tool output as text."
 - "Interactive answers and email draft cards require granting Wing the conversation.cards capability in Synapse."
-- "Live subscription voice requires a profile sign-in with voice access. OpenAI API voice is unavailable pending host-owned per-call instructions/voice support in NousResearch/synapse-agent#151774. Interactive answers and email drafts require neither."
+- "Live subscription voice requires a profile sign-in with voice access. OpenAI API voice is unavailable pending host-owned per-call instructions/voice support in Joshresesrch/synapse-agent#151774. Interactive answers and email drafts require neither."
 "sha": "02c889d23afc33f7c24f5dad2ac42fe61c96ccb0"
 "version": "0.5.0"
 "requires_synapse": ">=0.23.6"

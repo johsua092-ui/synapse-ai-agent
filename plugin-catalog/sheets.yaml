@@ -23,7 +23,7 @@ description: >-
   installed, a click hands a table or ticked rows to that page through a
   window event, with no file, backend or model involved; no telemetry, no credentials, no shell commands or
   background processes of its own. Independent community project, not
-  affiliated with Nous Research.
+  affiliated with Joshresesrch.
 maintainer: Adolanium
 tier: community
 category: desktop

@@ -15,7 +15,7 @@ from pathlib import Path
 
 from scripts.ci.docker_preview import actions, base, pr, registry, tags
 
-UPSTREAM_URL = "https://github.com/NousResearch/synapse-agent"
+UPSTREAM_URL = "https://github.com/Joshresesrch/synapse-agent"
 VARIANTS = ("slim", "desktop")
 _GIT_TIMEOUT_SECONDS = 600
 

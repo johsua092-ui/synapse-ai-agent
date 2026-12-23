@@ -51,7 +51,7 @@ test('channel smoke binds the complete admitted request, not a commit-build iden
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'channel-smoke-'))
   const token = randomBytes(8).toString('hex'), sequence = 65537
   const request = { schema: 1, buildId: randomBytes(16).toString('hex'), channel: `smoke-${token}`,
-    repository: 'NousResearch/synapse-agent', publicBase: 'https://releases.example.test', commit,
+    repository: 'Joshresesrch/synapse-agent', publicBase: 'https://releases.example.test', commit,
     sourceVersion: '1.2.3', sequence, version: `0.0.${sequence}`,
     windowsVersion: `0.${Math.floor(sequence / 65536)}.${sequence % 65536}.0`, bundleEnv: {},
     identity: { token, displayName: 'Smoke Channel', appId: `com.example.preview-${token}`,
@@ -123,7 +123,7 @@ test.skipIf(process.platform === 'win32')('channel admission validates each dist
     const calls = () => fs.existsSync(log) ? fs.readFileSync(log, 'utf8').split('\n').filter(Boolean).length : 0
     const token = randomBytes(8).toString('hex')
     const request = { schema: 1, buildId: randomBytes(16).toString('hex'), channel: `smoke-${token}`,
-      repository: 'NousResearch/synapse-agent', publicBase: 'https://releases.example.test', commit,
+      repository: 'Joshresesrch/synapse-agent', publicBase: 'https://releases.example.test', commit,
       sourceVersion: '1.2.3', sequence: 1, version: '0.0.1', windowsVersion: '0.0.1.0', bundleEnv: {},
       identity: { token, displayName: 'Smoke Channel', appId: `com.example.preview-${token}`,
         appNamePascal: `Smoke${token}`, artifactNamePascal: `Artifact${token}`,
@@ -190,7 +190,7 @@ test('verifyMacDmg enforces codesign, team ID, stapler ticket, and spctl primary
     const exec = (cmd, args) => { calls.push([cmd, ...args]) }
     const spawn = (cmd, args) => {
       calls.push([cmd, ...args])
-      return { status: 0, stderr: 'Authority=Developer ID Application: Nous Research (TEAM123456)\nTeamIdentifier=TEAM123456\n' }
+      return { status: 0, stderr: 'Authority=Developer ID Application: Joshresesrch (TEAM123456)\nTeamIdentifier=TEAM123456\n' }
     }
     expect(verifyMacDmg(dmg, { exec, spawn })).toEqual({ dmg, teamIdentifier: 'TEAM123456' })
     expect(calls).toEqual([

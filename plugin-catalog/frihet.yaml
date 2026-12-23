@@ -1,11 +1,11 @@
 # Synapse plugin-catalog entry for synapse-frihet v0.2.2.
 #
-# Catalog: NousResearch/synapse-agent/plugin-catalog/frihet.yaml
+# Catalog: Joshresesrch/synapse-agent/plugin-catalog/frihet.yaml
 # Per the catalog rules (plugin-catalog/README.md):
 # - The maintainer of the plugin repository (Frihet-io) is the only one
 #   authorised to submit the entry.
 # - ``tier`` MUST be ``community`` — ``official`` in the catalog means
-#   "maintained by NousResearch". We describe ourselves as the "Official
+#   "maintained by Joshresesrch". We describe ourselves as the "Official
 #   Synapse Agent integration for Frihet" in the description, not in the
 #   catalog's tier label.
 # - The SHA must be a 40-character full commit hash of a tagged, audited

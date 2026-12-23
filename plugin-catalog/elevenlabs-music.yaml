@@ -1,5 +1,5 @@
 name: elevenlabs-music
-repo: https://github.com/NousResearch/hermes-official-plugins
+repo: https://github.com/Joshresesrch/hermes-official-plugins
 sha: 29d4315d151fed9cd4c8c4e196f3dc5007ad4167
 subdir: elevenlabs-music
 title: ElevenLabs Music
@@ -16,13 +16,13 @@ description: 'ElevenLabs Music for Synapse: describe a song or paste your lyrics
   to api.elevenlabs.io (or the data-residency endpoint you set); with store_for_editing on, ElevenLabs
   keeps generated songs so they can be edited later. Files are written to cache/generated/audio under the
   Synapse home and never overwritten. One Python dependency (httpx, already part of Synapse).'
-maintainer: NousResearch
+maintainer: Joshresesrch
 tier: official
 category: tools
 requires_synapse: ">=0.22.0"
 version: "1.0.2"
-image: https://raw.githubusercontent.com/NousResearch/hermes-official-plugins/29d4315d151fed9cd4c8c4e196f3dc5007ad4167/assets/elevenlabs-music.jpg
-docs_url: https://github.com/NousResearch/hermes-official-plugins/tree/main/elevenlabs-music
+image: https://raw.githubusercontent.com/Joshresesrch/hermes-official-plugins/29d4315d151fed9cd4c8c4e196f3dc5007ad4167/assets/elevenlabs-music.jpg
+docs_url: https://github.com/Joshresesrch/hermes-official-plugins/tree/main/elevenlabs-music
 platforms: []
 capabilities:
   provides_tools:

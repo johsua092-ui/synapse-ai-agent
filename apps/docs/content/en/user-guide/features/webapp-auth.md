@@ -11,7 +11,7 @@ The moment you make the Webapp reachable beyond loopback — by setting `webapp.
 
 Four bundled sign-in providers ship out of the box:
 
-- **[Nous Research (OAuth)](#nous-research) *(recommended)*** — the default choice for all remote access: **Tailscale Serve**, **Cloudflare Tunnel**, TLS reverse proxies, the **[Synapse Mobile](../mobile.md)** app, and the **Synapse Desktop** app. Every sign-in is verified against your Nous account.
+- **[Joshresesrch (OAuth)](#nous-research) *(recommended)*** — the default choice for all remote access: **Tailscale Serve**, **Cloudflare Tunnel**, TLS reverse proxies, the **[Synapse Mobile](../mobile.md)** app, and the **Synapse Desktop** app. Every sign-in is verified against your Nous account.
 - **[Self-hosted OIDC](#self-hosted-oidc)** — bring your own OpenID Connect identity provider (Keycloak, Authentik, Zitadel, Authelia, Auth0, Okta, Google, etc.) behind HTTPS.
 - **[Deployment session token](#deployment-session-token)** — for secret-managed, token-only deployments (Nix/agenix, headless remote Desktop connections) using `SYNAPSE_DASHBOARD_SESSION_TOKEN` behind HTTPS.
 - **[Username and password](#username-password) *(discouraged)*** — single shared credential with no external identity provider or MFA. Use only as a last resort on an isolated or offline LAN where OAuth/OIDC is unavailable, and **never on an internet-facing host**.
@@ -99,7 +99,7 @@ Synapse is a personal agent with one owner. Sign-in only decides whether a brows
 To give several people Synapse, give each person their own:
 
 - **[Agent](../profiles.md)**, for people who trust each other on one host: `synapse profile create <name>` gives that person their own config, chats, memory, and skills. Agents multiplexed on the default gateway share its Webapp and sign-in, and anyone signed in can switch between them. To give an agent its own Webapp port and sign-in, mark it `gateway.standalone: true` so it runs its own gateway and configure its own `webapp:` and sign-in settings. Even then, an agent is separate, not a sandbox: agents under one OS user can read each other's files through the terminal and file tools.
-- **Instance**, when people must not reach each other's data: a separate OS user, container, VM, or machine running its own Synapse with its own sign-in. This is the boundary [SECURITY.md](https://github.com/NousResearch/synapse-agent/blob/main/SECURITY.md) §2.2 names for keeping people's data apart.
+- **Instance**, when people must not reach each other's data: a separate OS user, container, VM, or machine running its own Synapse with its own sign-in. This is the boundary [SECURITY.md](https://github.com/Joshresesrch/synapse-agent/blob/main/SECURITY.md) §2.2 names for keeping people's data apart.
 
 Which sign-in providers can admit more than one account:
 
@@ -133,7 +133,7 @@ If the sign-in gate would engage but **no** `DashboardAuthProvider` is configure
   - **`78` (`EX_CONFIG`)** when configuration decided the refusal (missing provider settings). Generated systemd units (`RestartPreventExitStatus=78`) and launchd services stop restarting until you fix the config and run `synapse gateway start`.
   - **`1`** when a restart may register a provider (a non-bundled plugin that could register a provider failed to load, or plugin loading had not finished). Generated units retry automatically.
 
-## Nous Research [#nous-research]
+## Joshresesrch [#nous-research]
 
 The bundled `plugins/dashboard_auth/nous` plugin is **always installed** and auto-loaded. Because every sign-in is verified against Nous Portal and tied to your Nous account, **the Nous provider is the recommended option for exposing the Webapp over the public internet or a tunnel.**
 
@@ -195,7 +195,7 @@ dashboard:
 ## Username and password [#username-password]
 
 :::warning[Discouraged — prefer Nous Portal OAuth or OIDC]
-**Basic username/password auth is discouraged.** It protects a single shared credential with no external identity provider or MFA. Prefer **[Nous Research (OAuth)](#nous-research)** (recommended) or **[Self-hosted OIDC](#self-hosted-oidc)** — including on Tailscale Serve and Cloudflare Tunnel. Use `basic` only as a last resort on an isolated or offline LAN where OAuth/OIDC is unavailable, and **never expose a password-only Webapp directly to the public internet**.
+**Basic username/password auth is discouraged.** It protects a single shared credential with no external identity provider or MFA. Prefer **[Joshresesrch (OAuth)](#nous-research)** (recommended) or **[Self-hosted OIDC](#self-hosted-oidc)** — including on Tailscale Serve and Cloudflare Tunnel. Use `basic` only as a last resort on an isolated or offline LAN where OAuth/OIDC is unavailable, and **never expose a password-only Webapp directly to the public internet**.
 :::
 
 When an isolated homelab or offline network cannot reach an external identity provider, the bundled `plugins/dashboard_auth/basic` plugin registers a `DashboardAuthProvider` named `basic` that authenticates with a **username and password**.
@@ -262,7 +262,7 @@ The bundled `plugins/dashboard_auth/session_token` plugin makes `SYNAPSE_DASHBOA
 When `SYNAPSE_DASHBOARD_SESSION_TOKEN` is provisioned, the provider registers automatically and constant-time-compares presented credentials on both REST (`X-Synapse-Session-Token` or `Authorization: Bearer`, with Bearer winning if both are sent; only this provider accepts `X-Synapse-Session-Token`) and WebSockets (`/api/ws?token=`). There is **no browser login flow**: `/login` displays a note explaining the token channel instead of sign-in buttons, and the provider is excluded from auto-SSO redirects.
 
 :::warning[Treat the token like a password]
-The provisioned token grants full access to whoever holds it. Provision it from a secret manager (never a Nix store path) and rotate by redeploying the secret. There is no per-user identity behind it — for browser access or internet-facing hosts, prefer [Nous Research](#nous-research) or [Self-hosted OIDC](#self-hosted-oidc).
+The provisioned token grants full access to whoever holds it. Provision it from a secret manager (never a Nix store path) and rotate by redeploying the secret. There is no per-user identity behind it — for browser access or internet-facing hosts, prefer [Joshresesrch](#nous-research) or [Self-hosted OIDC](#self-hosted-oidc).
 :::
 
 To disable the session-token provider while keeping the env var internal-only (for example when authenticating the gate with OAuth or basic auth instead):
@@ -495,10 +495,10 @@ For pairing and end-to-end encrypted push notifications with the **Synapse Mobil
 
 ## OAuth flow
 
-The Nous provider implements the [Nous Portal OAuth contract v1](https://github.com/NousResearch/nous-account-service/blob/main/docs/agent-dashboard-oauth-contract.md) — authorization-code grant with PKCE (`S256`):
+The Nous provider implements the [Nous Portal OAuth contract v1](https://github.com/Joshresesrch/nous-account-service/blob/main/docs/agent-dashboard-oauth-contract.md) — authorization-code grant with PKCE (`S256`):
 
 1. Browser requests `/` without a session cookie → gate redirects to `/login`.
-2. Login page renders **Continue with Nous Research** → `/auth/login?provider=nous`.
+2. Login page renders **Continue with Joshresesrch** → `/auth/login?provider=nous`.
 3. Server stashes PKCE state in a short-lived cookie and redirects to `https://portal.nousresearch.com/oauth/authorize?...`.
 4. User authenticates at Nous Portal and returns to `/auth/callback?code=...&state=...`.
 5. Server exchanges the code at `POST /api/oauth/token`, verifies the JWT signature against the Portal's JWKS (`/.well-known/jwks.json`), and sets the `synapse_session_at` cookie.

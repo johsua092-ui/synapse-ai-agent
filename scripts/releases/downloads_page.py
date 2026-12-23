@@ -8,7 +8,7 @@ from urllib.parse import quote
 
 from scripts.releases import r2, semver, stable, versioning
 
-DEFAULT_REPO = "NousResearch/synapse-agent"
+DEFAULT_REPO = "Joshresesrch/synapse-agent"
 
 _ASSET_RE = re.compile(
     r"^(?P<app>SynapseBundled|SynapseLight)-(?P<version>[^-]+)"

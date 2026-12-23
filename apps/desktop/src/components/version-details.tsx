@@ -210,7 +210,7 @@ function VersionDetailsList({
           <dd className="break-all text-right">
             <ExternalLink
               className="break-all font-mono text-xs"
-              href={`https://github.com/NousResearch/synapse-agent/commit/${version.commit}`}
+              href={`https://github.com/Joshresesrch/synapse-agent/commit/${version.commit}`}
               native
             >
               {version.commit.slice(0, 14)}

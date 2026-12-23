@@ -25,7 +25,7 @@ export async function DocumentPage({ slugs, locale }: { slugs?: string[]; locale
   const toc = page.data.hide_table_of_contents ? [] : content.toc.filter((item) => item.depth >= 2 && item.depth <= 3);
   const pageUrl = canonicalUrl(page.url);
   const markdownUrl = `${new URL(pageUrl).pathname}${page.slugs.length ? '' : '/index'}.md`;
-  const editUrl = `https://github.com/NousResearch/synapse-agent/edit/main/apps/docs/content/${page.path}`;
+  const editUrl = `https://github.com/Joshresesrch/synapse-agent/edit/main/apps/docs/content/${page.path}`;
   return (
     <DocsPage toc={toc} full={page.data.hide_table_of_contents}>
       <div className="flex flex-wrap items-center gap-2">

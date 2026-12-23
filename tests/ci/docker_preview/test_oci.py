@@ -30,7 +30,7 @@ def expected(variant="slim"):
 def labels(variant="slim"):
     return {
         "org.opencontainers.image.revision": HEAD,
-        "org.opencontainers.image.source": "https://github.com/NousResearch/synapse-agent",
+        "org.opencontainers.image.source": "https://github.com/Joshresesrch/synapse-agent",
         "org.opencontainers.image.version": "0.23.3+12.g1a2b3c4",
         "com.nousresearch.synapse-agent.preview.pr": "1234",
         "com.nousresearch.synapse-agent.preview.variant": variant,

@@ -19,7 +19,7 @@
     <assemblyIdentity
         version="0.0.1.0"
         processorArchitecture="*"
-        name="NousResearch.Synapse.Setup"
+        name="Joshresesrch.Synapse.Setup"
         type="win32"
     />
     <description>Synapse Setup</description>

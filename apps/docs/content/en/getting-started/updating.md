@@ -625,7 +625,7 @@ A few situations stop with a message rather than carry on, because carrying on c
 synapse --version
 ```
 
-Compare against the latest release at the [GitHub releases page](https://github.com/NousResearch/synapse-agent/releases).
+Compare against the latest release at the [GitHub releases page](https://github.com/Joshresesrch/synapse-agent/releases).
 
 ### Updating from Messaging Platforms
 

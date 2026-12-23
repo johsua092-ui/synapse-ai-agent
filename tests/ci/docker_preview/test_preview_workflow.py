@@ -27,7 +27,7 @@ from tests.ci import _gha_expr as gha
 
 ROOT = Path(__file__).resolve().parents[3]
 WORKFLOW_PATH = ROOT / ".github/workflows/docker-preview.yml"
-REPOSITORY = "NousResearch/synapse-agent"
+REPOSITORY = "Joshresesrch/synapse-agent"
 PR = 1234
 HEAD_SHA = "1a2b3c4" + "deadbeef" * 4 + "d"
 WORKFLOW_SHA = "f" * 40
@@ -147,7 +147,7 @@ def located(path: tuple) -> tuple:
 def github(**overrides: Any) -> dict:
     """The ``github`` context of an ``issue_comment`` run on PR #1234 of the upstream repository."""
     base = {
-        "event_name": "issue_comment", "repository": REPOSITORY, "repository_owner": "NousResearch",
+        "event_name": "issue_comment", "repository": REPOSITORY, "repository_owner": "Joshresesrch",
         "run_id": 77, "run_attempt": "1", "workflow_sha": WORKFLOW_SHA, "token": "***",
         "event": {"action": "created", "comment": {"body": f"/preview {HEAD_SHA}", "user": {"login": "octocat"}},
                   "issue": {"number": PR, "pull_request": {"url": "https://api.github.com/x"}},
@@ -269,7 +269,7 @@ def test_the_members_token_is_a_members_read_app_token_with_no_fallback():
     assert token.get("with") == {
         "client-id": "${{ vars.APP_CLIENT_ID }}",
         "private-key": "${{ secrets.APP_PRIVATE_KEY }}",
-        "owner": "NousResearch",
+        "owner": "Joshresesrch",
         "permission-members": "read",
     }
 
@@ -523,8 +523,8 @@ def test_auth_runs_for_a_preview_comment_on_an_upstream_pull_request():
     pytest.param({"repository": "someone/synapse-agent", "repository_owner": "someone",
                   "event": event(repository={"full_name": "someone/synapse-agent", "name": "synapse-agent"})},
                  id="fork repository"),
-    pytest.param({"repository": "NousResearch/other", "repository_owner": "NousResearch",
-                  "event": event(repository={"full_name": "NousResearch/other", "name": "other"})},
+    pytest.param({"repository": "Joshresesrch/other", "repository_owner": "Joshresesrch",
+                  "event": event(repository={"full_name": "Joshresesrch/other", "name": "other"})},
                  id="other upstream repository"),
     pytest.param({"event": event(comment={"body": "looks good", "user": {"login": "octocat"}})}, id="other comment"),
 ])
@@ -558,7 +558,7 @@ PREFILTER_AND_GATE = {
     "/Preview": (True, "ignored"),
     "/PREVIEW": (True, "ignored"),
     "https://example.com/preview/x": (False, "ignored"),
-    "see https://github.com/NousResearch/synapse-agent/pull/1/preview": (False, "ignored"),
+    "see https://github.com/Joshresesrch/synapse-agent/pull/1/preview": (False, "ignored"),
     f"see /preview {HEAD_SHA}": (False, "ignored"),
     "please /preview": (False, "ignored"),
     "/preview\n": (False, "ignored"),
@@ -805,7 +805,7 @@ RETIRED_IN_PREVIEW = re.compile(
     r"labeled|'preview-image'|preview-image([^-s]|$)|preview-publish-approval|docker-preview-cleanup"
     r"|azurecr|synapseagentpreviews|\bACR_|PREVIEW_AUTH_|(?<![\w-])preview-auth(?![\w-])"
     r"|(?<![\w-])preview-publish(?![\w-])", re.IGNORECASE)
-# Docker Hub's lowercase image name; the GitHub repository NousResearch/synapse-agent is fine.
+# Docker Hub's lowercase image name; the GitHub repository Joshresesrch/synapse-agent is fine.
 DOCKER_HUB_IMAGE = re.compile(r"nousresearch/synapse-agent")
 
 

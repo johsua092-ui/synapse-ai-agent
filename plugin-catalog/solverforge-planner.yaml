@@ -22,7 +22,7 @@ known_issues:
   - "Run `synapse solverforge-planner install` once after installing the plugin: the engine binary is downloaded separately (about 5 MB) and checked against a pinned SHA-256"
   - "Engine builds exist for Linux (x86_64, arm64), macOS (Apple silicon, Intel) and Windows (x86_64)"
   - "Synapse builds a session's tool list from the plugins it saw at the previous launch, so the first session right after installing has no planner tools: start Synapse once more"
-  - "On a Desktop app serving several profiles, the Planner pane shows the planner of the profile the app started with, whichever profile the chat is in (NousResearch/synapse-agent#166998); the pane header names the profile it shows"
+  - "On a Desktop app serving several profiles, the Planner pane shows the planner of the profile the app started with, whichever profile the chat is in (Joshresesrch/synapse-agent#166998); the pane header names the profile it shows"
 capabilities:
   provides_tools:
     - planner_status

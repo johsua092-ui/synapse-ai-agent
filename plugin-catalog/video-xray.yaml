@@ -1,6 +1,6 @@
 # @format: yaml-en @entry:1
 # synapse plugin catalog — entry: video-xray
-# (generated draft for PR to NousResearch/synapse-agent plugin-catalog/)
+# (generated draft for PR to Joshresesrch/synapse-agent plugin-catalog/)
 
 # --- identity ---
 name: video-xray

@@ -1,6 +1,6 @@
 """Keepalive probe ping → list_tools fallback contracts.
 
-Regression for https://github.com/NousResearch/synapse-agent/issues/166206: a hosted server that answers
+Regression for https://github.com/Joshresesrch/synapse-agent/issues/166206: a hosted server that answers
 ``ping`` with a generic JSON-RPC error (not -32601, not a timeout) while ``list_tools`` works must not be
 reconnect-looped into a park; auth, dead-transport and cancellation failures must still surface.
 """

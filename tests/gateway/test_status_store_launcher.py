@@ -12,7 +12,7 @@ from pm import environments
 
 pytestmark = pytest.mark.platforms("any")
 
-_PACKAGE = r"C:\Program Files\WindowsApps\NousResearchInc.SynapseAgent_2026.7946.591.0_x64__sznbd6dv1j3v4"
+_PACKAGE = r"C:\Program Files\WindowsApps\JoshresesrchInc.SynapseAgent_2026.7946.591.0_x64__sznbd6dv1j3v4"
 _PYTHON = rf'"{_PACKAGE}\app\resources\agent-payload\tools\python-3.14\python.exe"'
 _ALIASES = r"C:\Users\Sam\AppData\Local\Microsoft\WindowsApps"
 
@@ -21,7 +21,7 @@ def _shapes(name):
     exe = rf'"{_PACKAGE}\app\resources\agent-payload\bin\{name}.exe"'
     return [
         rf'"{_ALIASES}\{name}.exe" gateway run',  # how the launcher spells it
-        rf'"{_ALIASES}\NousResearchInc.SynapseAgent_sznbd6dv1j3v4\{name}.exe" --profile work gateway run',
+        rf'"{_ALIASES}\JoshresesrchInc.SynapseAgent_sznbd6dv1j3v4\{name}.exe" --profile work gateway run',
         f"{exe} gateway run",  # the launcher exe Windows started
         f"{_PYTHON} {exe} gateway run",  # its python child
         f"{_PYTHON} {exe} -p work gateway run --quiet",

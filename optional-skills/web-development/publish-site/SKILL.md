@@ -2,7 +2,7 @@
 name: publish-site
 description: Versioned site deploys to GitHub/Cloudflare/Netlify Pages.
 version: 1.0.0
-author: Synapse Agent (Nous Research)
+author: Synapse Agent (Joshresesrch)
 license: MIT
 platforms: [linux, macos, windows]
 metadata:

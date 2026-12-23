@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   delist:
-    if: github.repository == 'NousResearch/synapse-agent'
+    if: github.repository == 'Joshresesrch/synapse-agent'
     runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 20
     environment: trusted-automation

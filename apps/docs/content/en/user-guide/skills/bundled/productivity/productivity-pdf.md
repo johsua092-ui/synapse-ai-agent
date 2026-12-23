@@ -17,7 +17,7 @@ PDF files: create, read, merge, fill, OCR, edit text.
 | Source | Bundled (installed by default) |
 | Path | `skills/productivity/pdf` |
 | Version | `1.1.0` |
-| Author | Nous Research |
+| Author | Joshresesrch |
 | License | MIT |
 | Platforms | linux, macos, windows |
 | Tags | `pdf`, `documents`, `forms`, `ocr`, `text-extraction`, `reportlab`, `pypdf`, `pdfplumber`, `pymupdf`, `marker` |

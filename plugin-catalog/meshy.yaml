@@ -1,6 +1,6 @@
 name: meshy
 title: Meshy
-repo: https://github.com/NousResearch/hermes-official-plugins
+repo: https://github.com/Joshresesrch/hermes-official-plugins
 sha: 29d4315d151fed9cd4c8c4e196f3dc5007ad4167
 subdir: meshy
 version: "0.5.2"
@@ -17,12 +17,12 @@ description: >-
   Downloads go to the plugin's data folder or the folder the agent names (never over an existing file); the Desktop backend fetches only from Meshy's
   asset hosts. The skill's helper scripts (model stats, preview render, optional Blender hand-off) run
   locally through the terminal tool.
-maintainer: NousResearch
+maintainer: Joshresesrch
 tier: official
 category: tools
 requires_synapse: ">=0.22.3"
-docs_url: https://github.com/NousResearch/hermes-official-plugins/tree/main/meshy
-image: https://raw.githubusercontent.com/NousResearch/hermes-official-plugins/29d4315d151fed9cd4c8c4e196f3dc5007ad4167/assets/meshy.jpg
+docs_url: https://github.com/Joshresesrch/hermes-official-plugins/tree/main/meshy
+image: https://raw.githubusercontent.com/Joshresesrch/hermes-official-plugins/29d4315d151fed9cd4c8c4e196f3dc5007ad4167/assets/meshy.jpg
 platforms: [windows, macos, linux]
 capabilities:
   provides_tools: []

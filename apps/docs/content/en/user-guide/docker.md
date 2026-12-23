@@ -196,7 +196,7 @@ Point the tunnel's public hostname at `http://synapse:9120`.
 
 The deprecated dashboard (`SYNAPSE_DASHBOARD=1`, port `9119`) and the gateway Webapp (port `9120`) can run in the same container on separate hostnames: `dashboard.public_url` applies only to the dashboard and `webapp.public_url` applies only to the Webapp. Username/password and OIDC settings are shared between them.
 
-For Nous Portal sign-in on the Webapp, run `docker exec synapse synapse webapp register --public-url https://<webapp-host>`. It saves a dedicated OAuth client in `/opt/data/webapp/sign-in-registration.json` without changing `SYNAPSE_DASHBOARD_OAUTH_CLIENT_ID` in `.env`, so an existing legacy dashboard keeps its own client. See [Webapp Authentication → Nous Research](features/webapp-auth.md#nous-research).
+For Nous Portal sign-in on the Webapp, run `docker exec synapse synapse webapp register --public-url https://<webapp-host>`. It saves a dedicated OAuth client in `/opt/data/webapp/sign-in-registration.json` without changing `SYNAPSE_DASHBOARD_OAUTH_CLIENT_ID` in `.env`, so an existing legacy dashboard keeps its own client. See [Webapp Authentication → Joshresesrch](features/webapp-auth.md#nous-research).
 
 ## Running the dashboard (deprecated) [#running-the-dashboard]
 
@@ -923,7 +923,7 @@ From inside the Synapse container, the sidecar is reachable at `http://my-tool:<
 
 ### Broadly useful tools — open an issue or pull request
 
-If a tool is likely to be useful to most Synapse Agent users, consider contributing it upstream rather than carrying it in a private derived image. Open an issue or pull request on the [synapse-agent repository](https://github.com/NousResearch/synapse-agent) describing the tool and its use case. Tools that get bundled into the official image benefit every user and avoid the maintenance overhead of a downstream fork.
+If a tool is likely to be useful to most Synapse Agent users, consider contributing it upstream rather than carrying it in a private derived image. Open an issue or pull request on the [synapse-agent repository](https://github.com/Joshresesrch/synapse-agent) describing the tool and its use case. Tools that get bundled into the official image benefit every user and avoid the maintenance overhead of a downstream fork.
 
 ## Connecting to local inference servers (vLLM, Ollama, etc.)
 

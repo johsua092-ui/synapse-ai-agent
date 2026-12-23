@@ -27,7 +27,7 @@ Full docs: https://synapseagent.com/docs/integrations/providers
 | bedrock / vertex / azure-foundry | Cloud SDK / key | AWS SDK creds / Vertex ADC / `AZURE_FOUNDRY_API_KEY` |
 | custom | Config | `model.base_url` + `model.api_key` in config.yaml |
 
-GitHub Copilot (`copilot`, `copilot-acp`) is a labs plugin, not core: `synapse plugins install github-copilot`, then `synapse auth add copilot` (https://github.com/NousResearch/synapse-labs-plugins/tree/main/github-copilot).
+GitHub Copilot (`copilot`, `copilot-acp`) is a labs plugin, not core: `synapse plugins install github-copilot`, then `synapse auth add copilot` (https://github.com/Joshresesrch/synapse-labs-plugins/tree/main/github-copilot).
 
 Multiple credentials per provider pool and rotate automatically (`synapse auth`).
 Fallback chain when the primary fails: `synapse fallback add|remove|list`.

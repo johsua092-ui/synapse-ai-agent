@@ -1,11 +1,11 @@
 name: icarus-flight
 title: Icarus
-repo: https://github.com/NousResearch/hermes-labs-plugins
+repo: https://github.com/Joshresesrch/hermes-labs-plugins
 sha: 5be87828a29338f8f15e9f5a372d47819a97d335
 subdir: icarus-flight
 version: "1.0.0"
 requires_synapse: ">=1.0.3"
-maintainer: NousResearch
+maintainer: Joshresesrch
 tier: community
 category: desktop
 description: >-
@@ -16,8 +16,8 @@ description: >-
   sound and companion mode on this device. No network requests or agent tools.
 # The pinned README describes manual testing before catalog publication.
 readme: false
-docs_url: https://github.com/NousResearch/hermes-labs-plugins/tree/5be87828a29338f8f15e9f5a372d47819a97d335/icarus-flight
-image: https://raw.githubusercontent.com/NousResearch/hermes-labs-plugins/5be87828a29338f8f15e9f5a372d47819a97d335/assets/icarus-flight.jpg
+docs_url: https://github.com/Joshresesrch/hermes-labs-plugins/tree/5be87828a29338f8f15e9f5a372d47819a97d335/icarus-flight
+image: https://raw.githubusercontent.com/Joshresesrch/hermes-labs-plugins/5be87828a29338f8f15e9f5a372d47819a97d335/assets/icarus-flight.jpg
 screenshots:
   - https://raw.githubusercontent.com/unsupportedpastels/synapse-labs-plugins/e053ceec6052966fa03e82d6e62ad6224165df44/flight.gif
   - https://raw.githubusercontent.com/unsupportedpastels/synapse-labs-plugins/e053ceec6052966fa03e82d6e62ad6224165df44/sleepy-iggy.gif

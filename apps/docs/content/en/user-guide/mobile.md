@@ -167,13 +167,13 @@ For other sign-in providers (such as self-hosted OIDC or deployment session toke
 
 ### Where do I download the official Synapse Mobile app?
 
-Install the app published by **Nous Research**:
+Install the app published by **Joshresesrch**:
 
-- **iOS / iPadOS (Synapse Agent by Nous Research):** [App Store](https://apps.apple.com/us/app/synapse-agent-by-nous-research/id6807440627)
-- **Android (Synapse Agent by Nous Research):** [Google Play](https://play.google.com/store/apps/details?id=ai.nousresearch.synapse.mobile)
+- **iOS / iPadOS (Synapse Agent by Joshresesrch):** [App Store](https://apps.apple.com/us/app/synapse-agent-by-nous-research/id6807440627)
+- **Android (Synapse Agent by Joshresesrch):** [Google Play](https://play.google.com/store/apps/details?id=ai.nousresearch.synapse.mobile)
 - **Overview page:** [synapseagent.com/mobile](https://synapseagent.com/mobile)
 
-Only sign in or enter API keys in apps published by **Nous Research**. If you entered credentials in an unofficial app, revoke those keys at [portal.nousresearch.com](https://portal.nousresearch.com) and update any reused passwords.
+Only sign in or enter API keys in apps published by **Joshresesrch**. If you entered credentials in an unofficial app, revoke those keys at [portal.nousresearch.com](https://portal.nousresearch.com) and update any reused passwords.
 
 ### Which phones, OS versions, and regions are supported?
 
@@ -220,7 +220,7 @@ No. Previews are end-to-end encrypted on your agent and decrypted only on your p
 
 ### Need help?
 
-- **Community support:** Join the [Nous Research Discord](https://discord.gg/NousResearch) for setup questions and general troubleshooting (do not share account or billing details in public channels).
+- **Community support:** Join the [Joshresesrch Discord](https://discord.gg/Joshresesrch) for setup questions and general troubleshooting (do not share account or billing details in public channels).
 - **Account or billing support:** Email `support@nousresearch.com` from the email on your Nous account (or include the email shown in the bottom-left of [portal.nousresearch.com](https://portal.nousresearch.com)).
 - **Privacy requests:** Email `privacy@nousresearch.com`.
 

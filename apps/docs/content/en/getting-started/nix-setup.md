@@ -63,17 +63,17 @@ No clone needed. Nix fetches, builds, and runs everything:
 
 ```bash
 # Run the desktop app
-nix run github:NousResearch/synapse-agent#desktop
+nix run github:Joshresesrch/synapse-agent#desktop
 
 # Or install persistently
-nix profile install github:NousResearch/synapse-agent#desktop
+nix profile install github:Joshresesrch/synapse-agent#desktop
 
 # run the tui
-nix run github:NousResearch/synapse-agent -- setup
-nix run github:NousResearch/synapse-agent -- --tui
+nix run github:Joshresesrch/synapse-agent -- setup
+nix run github:Joshresesrch/synapse-agent -- --tui
 
 # or install it in your profile
-nix profile install github:NousResearch/synapse-agent
+nix profile install github:Joshresesrch/synapse-agent
 synapse setup
 synapse --tui
 ```
@@ -91,7 +91,7 @@ The `default` package adds ~700 MB to the closure. If you only need messaging pl
 <summary><strong>Running from a local clone</strong></summary>
 
 ```bash
-git clone https://github.com/NousResearch/synapse-agent.git
+git clone https://github.com/Joshresesrch/synapse-agent.git
 cd synapse-agent
 nix develop
 synapse-checkout setup
@@ -116,7 +116,7 @@ This module needs NixOS. Synapse is an agent for one person. If you want an agen
 {
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    synapse-agent.url = "github:NousResearch/synapse-agent";
+    synapse-agent.url = "github:Joshresesrch/synapse-agent";
   };
 
   outputs = { nixpkgs, synapse-agent, ... }: {
@@ -665,7 +665,7 @@ The option set is the same set that the NixOS module uses. It is `services.synap
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     home-manager.url = "github:nix-community/home-manager";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
-    synapse-agent.url = "github:NousResearch/synapse-agent";
+    synapse-agent.url = "github:Joshresesrch/synapse-agent";
   };
 }
 ```
@@ -948,7 +948,7 @@ requirements can still fail that resolution. The table lists common groups;
 
 Memory providers that live in the [plugin catalog](../user-guide/features/plugins.md) rather than in the Synapse tree (e.g. Hindsight) are not extras. Install them like any catalog plugin with `synapse plugins install hindsight`, or declaratively via [`extraPlugins`](#directory-plugins-extraplugins) pointing at the plugin's source tree.
 
-The same goes for Google Meet: the `google-meet` extra no longer exists, so drop it from `extraDependencyGroups`. Meet support is the [`google-meet`](https://github.com/NousResearch/synapse-official-plugins/tree/main/google-meet) catalog plugin, which brings its own Python dependencies (Playwright, `websockets`). On Nix the plugin source alone does not bring them: add the plugin through [`extraPlugins`](#directory-plugins-extraplugins) and Playwright through `extraPythonPackages` (`websockets` already ships with Synapse), e.g. `extraPythonPackages = with config.services.synapse-agent.package.python.pkgs; [ playwright ];`.
+The same goes for Google Meet: the `google-meet` extra no longer exists, so drop it from `extraDependencyGroups`. Meet support is the [`google-meet`](https://github.com/Joshresesrch/synapse-official-plugins/tree/main/google-meet) catalog plugin, which brings its own Python dependencies (Playwright, `websockets`). On Nix the plugin source alone does not bring them: add the plugin through [`extraPlugins`](#directory-plugins-extraplugins) and Playwright through `extraPythonPackages` (`websockets` already ships with Synapse), e.g. `extraPythonPackages = with config.services.synapse-agent.package.python.pkgs; [ playwright ];`.
 
 Or use the pre-built `#messaging` or `#full` flake packages instead of per-extra configuration (see [Quick Start](#quick-start-any-nix-user)).
 
@@ -979,7 +979,7 @@ External flakes can override the package directly:
 
 ```nix
 {
-  inputs.synapse-agent.url = "github:NousResearch/synapse-agent";
+  inputs.synapse-agent.url = "github:Joshresesrch/synapse-agent";
   outputs = { synapse-agent, nixpkgs, ... }: {
     nixpkgs.overlays = [ synapse-agent.overlays.default ];
     # Then:

@@ -70,7 +70,7 @@ async function fixture(): Promise<{
       artifactNamePascal: 'SynapseH1234567890abcdef',
       cliName: 'synapse-fresh-preview-29',
       windowsExecutableName: 'SynapseH1234567890abcdef.exe',
-      msixAppIdWithOrg: 'NousResearch.SynapseH1234567890abcdef'
+      msixAppIdWithOrg: 'Joshresesrch.SynapseH1234567890abcdef'
     }
   }
 
@@ -231,7 +231,7 @@ test('protected canary accepts bounded Windows revisions without relaxing stable
       variant: 'bundled',
       version: '1.2.4.10',
       identity: f.build.identity.msixAppIdWithOrg,
-      publisher: 'CN=Nous Research',
+      publisher: 'CN=Joshresesrch',
       artifact: {
         key: `releases/channel-builds/${f.manifest.request.buildId}/win32/Synapse.msixbundle`,
         sha256: 'd'.repeat(64),
@@ -247,7 +247,7 @@ test('protected canary accepts bounded Windows revisions without relaxing stable
   f.manifest.request.version = '1.2.4+canary.20260913T001000Z'
   f.manifest.request.windowsVersion = '1.2.4.10'
   f.publish()
-  const resolver = new ChannelResolver({ build: f.build, platform: 'win32', arch: 'x64', signer: 'CN=Nous Research' })
+  const resolver = new ChannelResolver({ build: f.build, platform: 'win32', arch: 'x64', signer: 'CN=Joshresesrch' })
   expect((await resolver.resolve()).kind).toBe('active')
 
   for (const version of ['1.2.4.65536', '65536.2.4.0', '1.2.4.-1', '1.2.4.1.0', '1.2.4.x']) {
@@ -646,7 +646,7 @@ test('Windows resolves its numeric native version, publisher and immutable descr
       variant: 'bundled',
       version: '0.0.2.0',
       identity: f.build.identity.msixAppIdWithOrg,
-      publisher: 'CN=Nous Research',
+      publisher: 'CN=Joshresesrch',
       artifact: {
         key: `releases/channel-builds/${f.manifest.request.buildId}/win32/Synapse.msixbundle`,
         sha256: 'd'.repeat(64),
@@ -664,7 +664,7 @@ test('Windows resolves its numeric native version, publisher and immutable descr
     build: f.build,
     platform: 'win32',
     arch: 'x64',
-    signer: 'CN=Nous Research'
+    signer: 'CN=Joshresesrch'
   }).resolve()
 
   expect(result.kind).toBe('active')

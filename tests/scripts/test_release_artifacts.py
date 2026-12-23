@@ -78,7 +78,7 @@ def test_windows_executable_version_is_read_from_msix_not_clobbered_unpacked_dir
     package = root / 'SynapseBundled-0.23.3_canary.20261120T173138Z-win-x64.msix'
     manifest = (
         '<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10">'
-        '<Identity Name="NousResearch.SynapseBundledCanary" Publisher="CN=Test" '
+        '<Identity Name="Joshresesrch.SynapseBundledCanary" Publisher="CN=Test" '
         'Version="26.1120.17.3138" ProcessorArchitecture="x64"/>'
         '<Applications><Application Id="SynapseBundledCanary" '
         'Executable="app\\Synapse Agent Canary.exe"/></Applications></Package>'
@@ -145,7 +145,7 @@ def test_commit_claim_windows_record_accepts_underscore_and_legacy_plus_filename
     package = root / filename
     manifest = (
         '<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10">'
-        '<Identity Name="NousResearch.SynapseBundledCommitbbbbbbb" Publisher="CN=Test" '
+        '<Identity Name="Joshresesrch.SynapseBundledCommitbbbbbbb" Publisher="CN=Test" '
         'Version="26.1120.17.3138" ProcessorArchitecture="x64"/>'
         '<Applications><Application Id="SynapseBundledCommitbbbbbbb" '
         'Executable="app\\Synapse Agent.exe"/></Applications></Package>'
@@ -173,7 +173,7 @@ def test_windows_executable_is_found_under_its_percent_encoded_msix_part_name(tm
     package = root / 'SynapseBundled-0.23.3-win-x64.msix'
     manifest = (
         '<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10">'
-        '<Identity Name="NousResearch.SynapseBundled" Publisher="CN=Test" '
+        '<Identity Name="Joshresesrch.SynapseBundled" Publisher="CN=Test" '
         'Version="2026.7769.1898.0" ProcessorArchitecture="x64"/>'
         '<Applications><Application Id="SynapseBundled" '
         'Executable="app\\Synapse Agent.exe"/></Applications></Package>'

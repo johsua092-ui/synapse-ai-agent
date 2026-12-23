@@ -46,11 +46,11 @@ uv2nix 环境、覆盖包、插件依赖和开发 shell 使用同一个解释器
 
 ```bash
 # 直接运行（首次使用时构建，之后使用缓存）
-nix run github:NousResearch/synapse-agent -- setup
-nix run github:NousResearch/synapse-agent -- chat
+nix run github:Joshresesrch/synapse-agent -- setup
+nix run github:Joshresesrch/synapse-agent -- chat
 
 # 或持久化安装
-nix profile install github:NousResearch/synapse-agent
+nix profile install github:Joshresesrch/synapse-agent
 synapse setup
 synapse chat
 ```
@@ -61,7 +61,7 @@ synapse chat
 <summary><strong>从本地克隆构建</strong></summary>
 
 ```bash
-git clone https://github.com/NousResearch/synapse-agent.git
+git clone https://github.com/Joshresesrch/synapse-agent.git
 cd synapse-agent
 nix build
 ./result/bin/synapse setup
@@ -86,7 +86,7 @@ nix build
 {
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    synapse-agent.url = "github:NousResearch/synapse-agent";
+    synapse-agent.url = "github:Joshresesrch/synapse-agent";
   };
 
   outputs = { nixpkgs, synapse-agent, ... }: {
@@ -674,7 +674,7 @@ services.synapse-agent.extraPythonPackages = [
 services.synapse-agent.extraDependencyGroups = [ "mistral" ];
 ```
 
-这由 uv 与核心依赖在单次解析中完成——不需要 PYTHONPATH 补丁，没有冲突风险。可用的组与 `pyproject.toml` 中 `[project.optional-dependencies]` 的键对应（例如 `"voice"`、`"matrix"`、`"mistral"`、`"bedrock"`）。`google-meet` extra 已不存在，请将其从 `extraDependencyGroups` 中移除；Meet 支持由目录插件 [`google-meet`](https://github.com/NousResearch/synapse-official-plugins/tree/main/google-meet) 提供，它会自行安装所需的 Python 依赖（Playwright、`websockets`）。在 Nix 上仅有插件源码并不会带来这些依赖：请通过 [`extraPlugins`](#directory-plugins-extraplugins) 添加插件，并通过 `extraPythonPackages` 添加 Playwright（`websockets` 已随 Synapse 提供），例如 `extraPythonPackages = with config.services.synapse-agent.package.python.pkgs; [ playwright ];`。
+这由 uv 与核心依赖在单次解析中完成——不需要 PYTHONPATH 补丁，没有冲突风险。可用的组与 `pyproject.toml` 中 `[project.optional-dependencies]` 的键对应（例如 `"voice"`、`"matrix"`、`"mistral"`、`"bedrock"`）。`google-meet` extra 已不存在，请将其从 `extraDependencyGroups` 中移除；Meet 支持由目录插件 [`google-meet`](https://github.com/Joshresesrch/synapse-official-plugins/tree/main/google-meet) 提供，它会自行安装所需的 Python 依赖（Playwright、`websockets`）。在 Nix 上仅有插件源码并不会带来这些依赖：请通过 [`extraPlugins`](#directory-plugins-extraplugins) 添加插件，并通过 `extraPythonPackages` 添加 Playwright（`websockets` 已随 Synapse 提供），例如 `extraPythonPackages = with config.services.synapse-agent.package.python.pkgs; [ playwright ];`。
 
 `extraDependencyGroups` 和 `extraPythonPackages` 是在所选包已附带的组之上**追加**，从不替换它们。`default` 包已附带 `messaging`、`voice`、`exa` 等组，因此再写这些组不会有任何变化；`pkgs.synapse-agent.override { extraDependencyGroups = [ ... ]; }` 同理。如需更小的构建，请从更小的包开始：`package = inputs.synapse-agent.packages.${system}.minimal;`（或 `#messaging`），或使用 `.override { defaultDependencyGroups = [ ]; }` 去掉附带的组，只列出你需要的组。
 
@@ -705,7 +705,7 @@ services.synapse-agent = {
 
 ```nix
 {
-  inputs.synapse-agent.url = "github:NousResearch/synapse-agent";
+  inputs.synapse-agent.url = "github:Joshresesrch/synapse-agent";
   outputs = { synapse-agent, nixpkgs, ... }: {
     nixpkgs.overlays = [ synapse-agent.overlays.default ];
     # 然后：

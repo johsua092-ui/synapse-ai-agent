@@ -1,4 +1,4 @@
-# Catalog entry for NousResearch/synapse-agent: plugin-catalog/usage-guard.yaml
+# Catalog entry for Joshresesrch/synapse-agent: plugin-catalog/usage-guard.yaml
 # Pinned to the release commit of v0.6.0. Bump sha and version together.
 name: usage-guard
 repo: https://github.com/mister-ideas/usage-guard

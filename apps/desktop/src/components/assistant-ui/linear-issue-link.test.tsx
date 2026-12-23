@@ -20,7 +20,7 @@ import {
 import { MarkdownTextContent } from './markdown-text'
 
 const URL_455 = 'https://linear.app/synapse/issue/HADESK-455/linear-issue-link-previews'
-const PR_URL = 'https://github.com/NousResearch/synapse-agent/pull/164443'
+const PR_URL = 'https://github.com/Joshresesrch/synapse-agent/pull/164443'
 
 const STATES: Record<string, [LinearIssuePreview['stateType'], string]> = {
   'HADESK-1': ['backlog', 'Backlog'],
@@ -77,7 +77,7 @@ function defaultAnswer(path: string): unknown {
       isPrivate: false,
       merged: true,
       number: Number(params.get('number')),
-      owner: 'NousResearch',
+      owner: 'Joshresesrch',
       repo: 'synapse-agent',
       state: 'merged',
       title: 'PR title',

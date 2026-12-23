@@ -1068,7 +1068,7 @@ synapse plugins install mcp-serve
 }
 ```
 
-It used to be built in as `synapse mcp serve`. An MCP client configured with `"args": ["mcp", "serve"]` changes them to `["mcp-serve"]`; the tool names and parameters are unchanged, and `synapse mcp serve` now prints the new spelling and the install line. Tools, the `--tools` mode and its safety limits are documented in the [plugin's README](https://github.com/NousResearch/synapse-official-plugins/tree/main/mcp-serve).
+It used to be built in as `synapse mcp serve`. An MCP client configured with `"args": ["mcp", "serve"]` changes them to `["mcp-serve"]`; the tool names and parameters are unchanged, and `synapse mcp serve` now prints the new spelling and the install line. Tools, the `--tools` mode and its safety limits are documented in the [plugin's README](https://github.com/Joshresesrch/synapse-official-plugins/tree/main/mcp-serve).
 
 ## Related docs
 

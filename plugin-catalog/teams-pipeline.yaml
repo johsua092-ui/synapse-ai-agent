@@ -1,5 +1,5 @@
 name: teams-pipeline
-repo: https://github.com/NousResearch/hermes-official-plugins
+repo: https://github.com/Joshresesrch/hermes-official-plugins
 sha: 29d4315d151fed9cd4c8c4e196f3dc5007ad4167
 subdir: teams-pipeline
 description: 'Microsoft Teams meeting pipeline: turns Microsoft Graph change notifications from the
@@ -17,13 +17,13 @@ description: 'Microsoft Teams meeting pipeline: turns Microsoft Graph change not
   summarized; summaries go only to the destinations you enable: Teams, plus Notion (api.notion.com,
   NOTION_API_KEY) and Linear (api.linear.app, LINEAR_API_KEY) when those sinks are on. Job state, including the Graph
   subscription clientState, is kept in teams_pipeline_store.json in your profile.'
-maintainer: NousResearch
+maintainer: Joshresesrch
 tier: official
 category: general
 requires_synapse: ">=0.21.7"
 version: "0.2.3"
-image: https://raw.githubusercontent.com/NousResearch/hermes-official-plugins/29d4315d151fed9cd4c8c4e196f3dc5007ad4167/assets/teams-pipeline.jpg
-docs_url: https://github.com/NousResearch/hermes-official-plugins/tree/main/teams-pipeline
+image: https://raw.githubusercontent.com/Joshresesrch/hermes-official-plugins/29d4315d151fed9cd4c8c4e196f3dc5007ad4167/assets/teams-pipeline.jpg
+docs_url: https://github.com/Joshresesrch/hermes-official-plugins/tree/main/teams-pipeline
 platforms: []
 capabilities:
   provides_tools: []

@@ -16,7 +16,7 @@ import pytest
 
 pytestmark = pytest.mark.platforms("windows")
 COLLECTOR = Path(__file__).resolve().parents[3] / "tests" / "install" / "e2e-assets" / "windows-update-evidence.ps1"
-IDENTITY = "NousResearch.Synapse.EvidenceTest"
+IDENTITY = "Joshresesrch.Synapse.EvidenceTest"
 LOGS = ("AppxPackaging_Operational", "AppXDeploymentServer_Operational",
         "AppXDeployment_Operational", "AppModel-Runtime_Admin")
 
@@ -163,7 +163,7 @@ def test_keeps_app_installer_diagnostics_written_since_the_leg_began(tmp_path):
 
 
 def test_saves_matching_process_snapshot_with_full_identity(tmp_path):
-    old_loc = r"C:\Program Files\WindowsApps\NousResearch.Synapse.EvidenceTest_0.22.0.0_x64"
+    old_loc = r"C:\Program Files\WindowsApps\Joshresesrch.Synapse.EvidenceTest_0.22.0.0_x64"
     fakes = FAKE_HOST + rf"""
 function Get-CimInstance {{ [CmdletBinding()] param([string]$ClassName)
     if ($ClassName -eq 'Win32_Process') {{

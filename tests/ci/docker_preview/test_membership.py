@@ -1,4 +1,4 @@
-"""Team membership: only an active member of NousResearch/all-of-nous, checked with the members token.
+"""Team membership: only an active member of Joshresesrch/all-of-nous, checked with the members token.
 
 Every answer other than HTTP 200 with ``state == "active"`` denies, and the public text never says why.
 """
@@ -13,7 +13,7 @@ from scripts.ci.docker_preview import github, membership
 from tests.ci.docker_preview.fakes import Canned
 
 USER = ("GET", "/users/octocat")
-TEAM = ("GET", "/orgs/NousResearch/teams/all-of-nous/memberships/octocat")
+TEAM = ("GET", "/orgs/Joshresesrch/teams/all-of-nous/memberships/octocat")
 ACTIVE = {USER: (200, {"login": "octocat", "id": 583231}), TEAM: (200, {"state": "active", "role": "member"})}
 
 

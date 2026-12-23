@@ -492,7 +492,7 @@ def register(ctx):
 
 @pytest.mark.parametrize("held_in", [
     # Held inside register() hung the Windows lane past its file timeout:
-    # https://github.com/NousResearch/synapse-agent/actions/runs/47593399012/job/145904822711
+    # https://github.com/Joshresesrch/synapse-agent/actions/runs/47593399012/job/145904822711
     pytest.param("import", marks=pytest.mark.platforms("posix")),
     pytest.param("register", marks=pytest.mark.platforms("posix")),
     pytest.param("host_start", marks=pytest.mark.platforms("any")),

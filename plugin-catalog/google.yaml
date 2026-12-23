@@ -1,17 +1,17 @@
 name: google
-repo: https://github.com/NousResearch/hermes-official-plugins
+repo: https://github.com/Joshresesrch/hermes-official-plugins
 sha: 035163ebd1e1163f5ae3bb9a4510781372ace7ca
 subdir: google
 title: Google Gemini
-description: "Official Google model-provider plugin for Synapse: run Gemini models from Google using your Google AI Ultra plan (`google-ai-ultra`, sign in with `Sign in with Google (AI Ultra)` in CLI/Desktop via PKCE + ES256 DPoP) or a Gemini API key (`gemini`, via `GOOGLE_API_KEY` / `GEMINI_API_KEY` or Vertex Express). Formerly built into Synapse core; existing Gemini/Google users are migrated automatically and new homes receive it by default with zero extra Python packages. Disclosure — Google AI Ultra plan sign-in fetches Nous Research's registered Desktop client configuration from the Nous Portal desktop-config endpoint, authenticates directly with Google (`accounts.google.com` and `oauth2.googleapis.com`) using PKCE and device-bound ES256 DPoP keys stored in your OS keychain (or a 0600 file under `$SYNAPSE_HOME/credentials/` outside project workspaces), and sends inference requests directly to `generativelanguage.googleapis.com` under the Gemini API Unpaid Services Terms (https://ai.google.dev/gemini-api/terms); Gemini API key requests go directly to Google AI Studio or your configured base URL. Credentials are never passed to agent shell subprocesses. No telemetry, no shell commands, no self-updates."
-maintainer: NousResearch
+description: "Official Google model-provider plugin for Synapse: run Gemini models from Google using your Google AI Ultra plan (`google-ai-ultra`, sign in with `Sign in with Google (AI Ultra)` in CLI/Desktop via PKCE + ES256 DPoP) or a Gemini API key (`gemini`, via `GOOGLE_API_KEY` / `GEMINI_API_KEY` or Vertex Express). Formerly built into Synapse core; existing Gemini/Google users are migrated automatically and new homes receive it by default with zero extra Python packages. Disclosure — Google AI Ultra plan sign-in fetches Joshresesrch's registered Desktop client configuration from the Nous Portal desktop-config endpoint, authenticates directly with Google (`accounts.google.com` and `oauth2.googleapis.com`) using PKCE and device-bound ES256 DPoP keys stored in your OS keychain (or a 0600 file under `$SYNAPSE_HOME/credentials/` outside project workspaces), and sends inference requests directly to `generativelanguage.googleapis.com` under the Gemini API Unpaid Services Terms (https://ai.google.dev/gemini-api/terms); Gemini API key requests go directly to Google AI Studio or your configured base URL. Credentials are never passed to agent shell subprocesses. No telemetry, no shell commands, no self-updates."
+maintainer: Joshresesrch
 tier: official
 default: ">=1.0.0"
 version: "1.2.0"
 category: models
 requires_synapse: ">=0.23.6"
 docs_url: https://synapse-agent.nousresearch.com/docs/guides/google-gemini
-image: https://raw.githubusercontent.com/NousResearch/hermes-official-plugins/035163ebd1e1163f5ae3bb9a4510781372ace7ca/assets/google.jpg
+image: https://raw.githubusercontent.com/Joshresesrch/hermes-official-plugins/035163ebd1e1163f5ae3bb9a4510781372ace7ca/assets/google.jpg
 platforms: []
 capabilities:
   provides_tools: []
