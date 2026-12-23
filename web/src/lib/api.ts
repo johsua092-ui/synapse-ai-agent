@@ -1422,6 +1422,56 @@ export const api = {
     fetchJSON<SkillHubScan>(
       `/api/skills/hub/scan?identifier=${encodeURIComponent(identifier)}`,
     ),
+
+  // ── Agents dashboard: saved subagent definitions + Agent Teams ────────
+  getAgents: (profile?: string) =>
+    fetchJSON<{ agents: AgentInfo[] }>(`/api/agents${profileQuery(profile)}`),
+  createAgent: (
+    body: { name: string; model?: string; task?: string; skills?: string[]; toolsets?: string[]; timeout?: number },
+    profile?: string,
+  ) =>
+    fetchJSON<AgentInfo>("/api/agents", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...body, profile: profile || undefined }),
+    }),
+  updateAgent: (
+    name: string,
+    body: { model?: string; task?: string; skills?: string[]; toolsets?: string[]; timeout?: number },
+    profile?: string,
+  ) =>
+    fetchJSON<AgentInfo>(`/api/agents/${encodeURIComponent(name)}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...body, profile: profile || undefined }),
+    }),
+  deleteAgent: (name: string, profile?: string) =>
+    fetchJSON<{ ok: boolean }>(`/api/agents/${encodeURIComponent(name)}${profileQuery(profile)}`, {
+      method: "DELETE",
+    }),
+  getTeams: (profile?: string) =>
+    fetchJSON<{ teams: AgentTeamInfo[] }>(`/api/agents/teams${profileQuery(profile)}`),
+  createTeam: (body: { name: string; agents: string[]; max_parallel?: number }, profile?: string) =>
+    fetchJSON<AgentTeamInfo>("/api/agents/teams", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...body, profile: profile || undefined }),
+    }),
+  deleteTeam: (name: string, profile?: string) =>
+    fetchJSON<{ ok: boolean }>(`/api/agents/teams/${encodeURIComponent(name)}${profileQuery(profile)}`, {
+      method: "DELETE",
+    }),
+  runTeam: (name: string, goal?: string, profile?: string) =>
+    fetchJSON<{ team: string; tasks: AgentTeamTask[] }>(
+      `/api/agents/teams/${encodeURIComponent(name)}/run`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ goal: goal || undefined, profile: profile || undefined }),
+      },
+    ),
+  getActiveSubagents: () =>
+    fetchJSON<{ active: ActiveSubagent[] }>("/api/agents/active"),
 };
 
 /** Identity payload returned by ``GET /api/auth/me`` (Phase 7).
@@ -2478,4 +2528,43 @@ export interface AgentPluginInstallResponse {
   after_install_path?: string | null;
   enabled?: boolean;
   error?: string;
+}
+
+// ── Agents dashboard types ────────────────────────────────────────────
+
+export interface AgentInfo {
+  name: string;
+  model: string;
+  skills: string[];
+  toolsets: string[];
+  task: string;
+}
+
+export interface AgentTeamInfo {
+  name: string;
+  max_parallel: number | null;
+  agents: string[];
+}
+
+export interface AgentTeamTask {
+  agent: string | null;
+  goal: string;
+  skills: string[];
+  toolsets: string[];
+  model: string;
+  error?: string | null;
+}
+
+export interface ActiveSubagent {
+  subagent_id: string;
+  parent_id?: string | null;
+  depth?: number | null;
+  goal?: string | null;
+  delegation_id?: string | null;
+  model?: string | null;
+  started_at?: number | null;
+  status?: string | null;
+  tool_count?: number | null;
+  owner_agent_session_id?: string | null;
+  [key: string]: unknown;
 }
