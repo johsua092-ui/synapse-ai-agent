@@ -205,7 +205,13 @@ function installedLockMatches(lockText, installedLock, selected) {
   if (!existsSync(installedLock)) return false
   const wanted = lockImporters(lockText)
   const installed = lockImporters(readFileSync(installedLock, 'utf8'))
-  const same = (a = {}, b = {}) => JSON.stringify(a) === JSON.stringify(b)
+  // pnpm writes importer entries sorted by name; the source lockfile keeps the manifest's
+  // declaration order. Compare content, not key order.
+  const canonical = value => Array.isArray(value) ? value.map(canonical)
+    : value && typeof value === 'object'
+      ? Object.fromEntries(Object.keys(value).sort().map(key => [key, canonical(value[key])]))
+      : value
+  const same = (a = {}, b = {}) => JSON.stringify(canonical(a)) === JSON.stringify(canonical(b))
   return ['.', ...selected].every(project => project in installed)
     && Object.entries(installed).every(([project, fields]) => project in wanted
       && same(fields.dependencies, wanted[project].dependencies)
