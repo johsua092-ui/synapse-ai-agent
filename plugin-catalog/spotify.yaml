@@ -1,5 +1,5 @@
 name: spotify
-repo: https://github.com/NousResearch/synapse-official-plugins
+repo: https://github.com/NousResearch/hermes-official-plugins
 sha: 29d4315d151fed9cd4c8c4e196f3dc5007ad4167
 subdir: spotify
 description: 'Spotify for Synapse: seven tools (playback, devices, queue, search, playlists, albums,
@@ -11,8 +11,8 @@ tier: official
 category: tools
 requires_synapse: ">=0.21.6"
 version: "2.2.2"
-image: https://raw.githubusercontent.com/NousResearch/synapse-official-plugins/29d4315d151fed9cd4c8c4e196f3dc5007ad4167/assets/spotify.jpg
-docs_url: https://github.com/NousResearch/synapse-official-plugins/tree/main/spotify
+image: https://raw.githubusercontent.com/NousResearch/hermes-official-plugins/29d4315d151fed9cd4c8c4e196f3dc5007ad4167/assets/spotify.jpg
+docs_url: https://github.com/NousResearch/hermes-official-plugins/tree/main/spotify
 platforms: []
 capabilities:
   provides_tools:

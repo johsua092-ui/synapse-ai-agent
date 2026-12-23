@@ -1,5 +1,5 @@
 name: qqbot
-repo: https://github.com/NousResearch/synapse-official-plugins
+repo: https://github.com/NousResearch/hermes-official-plugins
 sha: 29d4315d151fed9cd4c8c4e196f3dc5007ad4167
 subdir: qqbot
 description: "QQ Bot messaging platform on Tencent's official QQ Bot API v2, where messages and media travel between Tencent's QQ Bot servers (bots.qq.com, api.sgroup.qq.com and the bot WebSocket) and your Synapse gateway using your own QQ Bot App ID and App Secret: DMs, group and guild chats over QQ's bot WebSocket, native media, voice transcription, scan-to-configure setup and cron home-channel delivery. Installed by default on Synapse 0.24.0 and newer; it stays idle until you set a QQ App ID and secret. Formerly built into Synapse core; existing users are migrated automatically. Disclosure — the plugin downloads attachment URLs from received messages, uploads voice audio to your configured speech-to-text provider (Zhipu GLM-ASR by default) when QQ has no transcript, contacts q.qq.com only during scan-to-configure setup, and its requests carry a User-Agent with the adapter, Python, OS and Synapse versions."
@@ -9,8 +9,8 @@ default: ">=0.24.0"
 category: platform
 requires_synapse: ">=0.23.4"
 version: "2.0.2"
-docs_url: https://github.com/NousResearch/synapse-official-plugins/tree/main/qqbot
-image: https://raw.githubusercontent.com/NousResearch/synapse-official-plugins/29d4315d151fed9cd4c8c4e196f3dc5007ad4167/assets/qqbot.jpg
+docs_url: https://github.com/NousResearch/hermes-official-plugins/tree/main/qqbot
+image: https://raw.githubusercontent.com/NousResearch/hermes-official-plugins/29d4315d151fed9cd4c8c4e196f3dc5007ad4167/assets/qqbot.jpg
 platforms: []
 capabilities:
   provides_tools: []

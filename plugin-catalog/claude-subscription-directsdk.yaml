@@ -1,5 +1,5 @@
 name: claude-subscription-directsdk
-repo: https://github.com/NousResearch/synapse-official-plugins
+repo: https://github.com/NousResearch/hermes-official-plugins
 sha: 29d4315d151fed9cd4c8c4e196f3dc5007ad4167
 subdir: claude-subscription-directsdk
 description: Experimental model provider that runs Synapse turns on a Claude Pro/Max subscription through
@@ -14,9 +14,9 @@ maintainer: NousResearch
 tier: official
 category: models
 requires_synapse: ">=0.21.4"
-docs_url: https://github.com/NousResearch/synapse-official-plugins/tree/main/claude-subscription-directsdk
+docs_url: https://github.com/NousResearch/hermes-official-plugins/tree/main/claude-subscription-directsdk
 version: "0.5.6"
-image: https://raw.githubusercontent.com/NousResearch/synapse-official-plugins/29d4315d151fed9cd4c8c4e196f3dc5007ad4167/assets/claude-subscription-directsdk.jpg
+image: https://raw.githubusercontent.com/NousResearch/hermes-official-plugins/29d4315d151fed9cd4c8c4e196f3dc5007ad4167/assets/claude-subscription-directsdk.jpg
 platforms: []
 capabilities:
   provides_tools: []

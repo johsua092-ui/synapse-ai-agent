@@ -1,6 +1,6 @@
 name: patsnap
 title: Patsnap
-repo: https://github.com/NousResearch/synapse-labs-plugins
+repo: https://github.com/NousResearch/hermes-labs-plugins
 sha: a6c7854f6fbd8ec8109199d5ded0c9c871c069d6
 subdir: patsnap
 version: "0.1.0"
@@ -16,7 +16,7 @@ description: >-
 maintainer: NousResearch
 tier: community
 category: tools
-docs_url: https://github.com/NousResearch/synapse-labs-plugins/tree/main/patsnap
+docs_url: https://github.com/NousResearch/hermes-labs-plugins/tree/main/patsnap
 platforms: [windows, macos, linux]
 capabilities:
   provides_tools: []

@@ -1,5 +1,5 @@
 name: rea
-repo: https://github.com/NousResearch/synapse-official-plugins
+repo: https://github.com/NousResearch/hermes-official-plugins
 sha: 76b76ff8b7a872b62d8fcc35f4b81dfa68a9aae1
 subdir: rea
 description: 'Reverse engineer programs with REA (rea.tools): native binaries, .NET assemblies,
@@ -20,8 +20,8 @@ tier: official
 category: tools
 requires_synapse: ">=0.22.3"
 version: "0.3.0"
-docs_url: https://github.com/NousResearch/synapse-official-plugins/tree/main/rea
-image: https://raw.githubusercontent.com/NousResearch/synapse-official-plugins/76b76ff8b7a872b62d8fcc35f4b81dfa68a9aae1/assets/rea.jpg
+docs_url: https://github.com/NousResearch/hermes-official-plugins/tree/main/rea
+image: https://raw.githubusercontent.com/NousResearch/hermes-official-plugins/76b76ff8b7a872b62d8fcc35f4b81dfa68a9aae1/assets/rea.jpg
 platforms: []
 capabilities:
   provides_tools: []
