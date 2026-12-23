@@ -74,3 +74,11 @@ def _ensure_utf8() -> bool:
 # package as a library; rewriting their os.environ would leak into every child they spawn, so the
 # child-process UTF-8 hint is applied by the CLI entry point (synapse_cli.main.main) instead.
 _stdio_repaired = _ensure_utf8()
+
+# Legacy module-name aliases for third-party plugins written before the rename.
+try:
+    from synapse_cli import legacy_imports as _legacy_imports
+
+    _legacy_imports.install()
+except Exception:
+    pass
